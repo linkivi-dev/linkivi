@@ -45,8 +45,11 @@ jobs:
         shell: pwsh
         run: ./scripts/verifier.ps1
 
+      # Les captures aident à comprendre un échec, mais un quota de stockage GitHub atteint
+      # ne doit pas rendre la vérification rouge.
       - name: Captures et traces E2E
         if: failure() || success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: e2e-captures
