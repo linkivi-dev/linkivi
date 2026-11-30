@@ -1,0 +1,45 @@
+@* Confirm, or name the screens that still show the playlist (rule 11). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  @if (Screens.Count > 0)
+  {
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <div class="modal-head">
+        <h2 id="delete-title">@T["InUseTitle", Name]</h2>
+        <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+      </div>
+      <div class="modal-body"><p>@T["InUseText", string.Join(", ", Screens)]</p></div>
+      <div class="modal-foot"><a class="btn btn-primary" href="@Back">@T["Understood"]</a></div>
+    </div>
+  }
+  else
+  {
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-playlist" @onsubmit="OnSubmit">
+      <AntiforgeryToken />
+      <div class="modal-head">
+        <h2 id="delete-title">@T["DeleteTitle", Name]</h2>
+        <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+      </div>
+      <div class="modal-body"><p>@T["DeleteText"]</p></div>
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-danger" type="submit">@T["Delete"]</button>
+      </div>
+    </form>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public IReadOnlyList<string> Screens { get; set; } = [];
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

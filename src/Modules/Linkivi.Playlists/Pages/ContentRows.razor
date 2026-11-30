@@ -1,0 +1,44 @@
+@* The contents of the draft, each with its duration, the moment it starts, and ↑ ↓ Retirer (rules 2 and 4). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<ul class="content-list" aria-label="@T["Contents"]">
+  @for (var index = 0; index < View.Contents.Count; index++)
+  {
+    var content = View.Contents[index];
+    var position = index;
+    <li class="content-row">
+      <span class="content-pos">@(position + 1)</span>
+      @if (content.MediaId is { } media)
+      {
+        <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
+      }
+      <a class="content-open" href="/playlists/@View.Id?content=@content.Id"><b>@content.Name</b><small>@T["AppImage"]</small></a>
+      <span class="content-time">@Durations.Clock(content.DurationSeconds)<small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small></span>
+      @if (CanEdit)
+      {
+        <form class="row-actions" method="post" @formname="@($"content-{content.Id}")" @onsubmit="() => OnAct.InvokeAsync(content.Id)">
+          <AntiforgeryToken />
+          <input type="hidden" name="Input.Version" value="@View.Version" />
+          <button class="icon-btn" type="submit" name="act" value="up" disabled="@(position == 0)" aria-label="@T["MoveUp", content.Name]">↑</button>
+          <button class="icon-btn" type="submit" name="act" value="down" disabled="@(position == View.Contents.Count - 1)" aria-label="@T["MoveDown", content.Name]">↓</button>
+          <button class="link-button" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]">@T["Remove"]</button>
+        </form>
+      }
+      else
+      {
+        <span></span>
+      }
+    </li>
+  }
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public PlaylistView View { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public EventCallback<Guid> OnAct { get; set; }
+}

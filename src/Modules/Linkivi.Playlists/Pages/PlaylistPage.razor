@@ -1,0 +1,208 @@
+@page "/playlists/{Id:guid}"
+@using Linkivi.Media.Contracts
+@using Linkivi.Organizations.Contracts
+@inject PlaylistService Playlists
+@inject PlaylistEditor Editor
+@inject PlaylistAccess Access
+@inject IMediaLibrary Library
+@inject IOrganizationDirectory Organizations
+@inject IStringLocalizer<PlaylistText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
+
+<div class="page-full">
+  <a class="back" href="/playlists">← @T["Title"]</a>
+  @if (Done == "Published" && view is not null)
+  {
+    <div class="alert alert-success" role="status">@(view.Screens.Count switch { 0 => T["DonePublishedNowhere"], 1 => T["DonePublishedOne"], var n => T["DonePublishedMany", n] })</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span>@if (changed)
+      {
+        <a class="btn btn-secondary btn-small" href="/playlists/@Id">@T["Reload"]</a>
+      }</div></div>
+  }
+  @if (view is null)
+  {
+    <div class="empty"><b>@T["GoneTitle"]</b><p>@T["GoneText"]</p></div>
+  }
+  else
+  {
+    <PlaylistHead View="view" CanEdit="Access.CanEdit" OutOfScope="@Access.OutOfScope(view.Screens)?.Name" OnPublish="PublishAsync" />
+    @if (view.Contents.Count > 0)
+    {
+      <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
+      <div class="list-foot">
+        @if (Access.CanEdit)
+        {
+          <a class="btn btn-secondary" href="@Back?add=true">@T["AddImages"]</a>
+        }
+        <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
+      </div>
+    }
+    else
+    {
+      <div class="empty">
+        <b>@T["EmptyPlaylistTitle"]</b>
+        <p>@T["EmptyPlaylistText"]</p>
+        @if (Access.CanEdit)
+        {
+          <a class="btn btn-primary" href="@Back?add=true">@T["AddImages"]</a>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (view is not null && Access.CanEdit && Add)
+{
+  <AddImagesDialog Back="@Back" Version="view.Version" Media="library" Search="@Search" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" />
+}
+else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
+{
+  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Minutes="@(PostedMinutes ?? content.DurationSeconds / 60)" Seconds="@(PostedSeconds ?? content.DurationSeconds % 60)" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
+}
+else if (view is not null && Access.CanEdit && Rename)
+{
+  <NameDialog FormName="rename-playlist" Title="@T["RenameTitle"]" Submit="@T["Save"]" Back="@Back" Name="@(Form("Input.Name") ?? view.Name)" Version="view.Version" Error="@dialogError" OnSubmit="RenameAsync" />
+}
+else if (view is not null && Access.CanEdit && Delete)
+{
+  <DeletePlaylistDialog Name="@view.Name" Back="@Back" Screens="view.Screens.Select(s => s.Name).ToList()" OnSubmit="DeleteAsync" />
+}
+
+@code {
+  [Parameter]
+  public Guid Id { get; set; }
+
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [SupplyParameterFromQuery(Name = "add")]
+  private bool Add { get; set; }
+
+  [SupplyParameterFromQuery(Name = "q")]
+  private string? Search { get; set; }
+
+  [SupplyParameterFromQuery(Name = "content")]
+  private Guid? Content { get; set; }
+
+  [SupplyParameterFromQuery(Name = "rename")]
+  private bool Rename { get; set; }
+
+  [SupplyParameterFromQuery(Name = "delete")]
+  private bool Delete { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  private PlaylistView? view;
+  private IReadOnlyList<MediaSummary> library = [];
+  private int defaultSeconds;
+  private string? error;
+  private string? dialogError;
+  private bool changed;
+
+  private string Back => $"/playlists/{Id}";
+
+  private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
+
+  private int? PostedMinutes => int.TryParse(Form("Input.Minutes"), out var minutes) ? minutes : null;
+
+  private int? PostedSeconds => int.TryParse(Form("Input.Seconds"), out var seconds) ? seconds : null;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+
+    view = await Playlists.FindAsync(Id);
+    if (view is not null && Add && Access.CanEdit)
+    {
+      library = await Library.ListAsync(Search, 120);
+      defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
+    }
+  }
+
+  private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
+
+  private async Task PublishAsync() => await AfterAsync(await Playlists.PublishAsync(Id, PostedVersion), "?done=Published");
+
+  private async Task ActAsync(Guid contentId)
+  {
+    var outcome = Form("act") switch
+    {
+      "up" => await Editor.MoveAsync(Id, contentId, PostedVersion, up: true),
+      "down" => await Editor.MoveAsync(Id, contentId, PostedVersion, up: false),
+      _ => await Editor.RemoveAsync(Id, contentId, PostedVersion),
+    };
+    await AfterAsync(outcome, "");
+  }
+
+  private async Task AddAsync()
+  {
+    var ids = Http?.Request.Form["MediaIds"].Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).ToList() ?? [];
+    await AfterAsync(await Editor.AddImagesAsync(Id, PostedVersion, ids), "");
+  }
+
+  private async Task SaveContentAsync(Guid contentId)
+  {
+    var outcome = Form("act") == "remove"
+      ? await Editor.RemoveAsync(Id, contentId, PostedVersion)
+      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedMinutes, PostedSeconds);
+    await AfterAsync(outcome, "");
+  }
+
+  private async Task RenameAsync() => await AfterAsync(await Playlists.RenameAsync(Id, Form("Input.Name"), PostedVersion), "");
+
+  private async Task DeleteAsync()
+  {
+    var outcome = await Playlists.DeleteAsync(Id);
+    if (outcome == PlaylistOutcome.Done)
+    {
+      Navigation.NavigateTo("/playlists?done=Deleted");
+      return;
+    }
+
+    await AfterAsync(outcome, "");
+  }
+
+  /// <summary>Back to the playlist after a change; otherwise the reason, in the window or at the top of the page.</summary>
+  private async Task AfterAsync(PlaylistOutcome outcome, string query)
+  {
+    if (outcome == PlaylistOutcome.Done)
+    {
+      Navigation.NavigateTo(Back + query);
+      return;
+    }
+
+    var text = outcome switch
+    {
+      PlaylistOutcome.NameMissing => T["NameMissing"].Value,
+      PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
+      PlaylistOutcome.DurationInvalid => T["DurationInvalid"].Value,
+      PlaylistOutcome.NothingChosen => T["NothingChosen"].Value,
+      PlaylistOutcome.Empty => T["AddFirst"].Value,
+      PlaylistOutcome.NothingToPublish => T["NothingToPublish"].Value,
+      PlaylistOutcome.OutOfScope => T["OutOfScopeRefused"].Value,
+      PlaylistOutcome.InUse => T["InUseRefused"].Value,
+      PlaylistOutcome.NotFound when view is null => T["GoneText"].Value,
+      _ => T["Changed"].Value,
+    };
+    if (outcome is PlaylistOutcome.NameMissing or PlaylistOutcome.NameTooLong or PlaylistOutcome.DurationInvalid or PlaylistOutcome.NothingChosen)
+    {
+      dialogError = text;
+      return;
+    }
+
+    (Add, Content, Rename, Delete) = (false, null, false, false);
+    changed = outcome is PlaylistOutcome.Changed or PlaylistOutcome.NotFound;
+    error = text;
+    view = await Playlists.FindAsync(Id);
+  }
+}

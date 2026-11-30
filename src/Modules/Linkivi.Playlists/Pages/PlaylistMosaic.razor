@@ -1,0 +1,21 @@
+@* The first four images of a playlist (rule 5). *@
+@inject IStringLocalizer<PlaylistText> T
+
+@if (MediaIds.Count == 0)
+{
+  <span class="mosaic mosaic-empty">@T["EmptyMosaic"]</span>
+}
+else
+{
+  <span class="mosaic @(MediaIds.Count switch { 1 => "mosaic-one", 2 => "mosaic-two", 3 => "mosaic-three", _ => "" })">
+    @foreach (var id in MediaIds)
+    {
+      <img src="/media/@id/thumbnail" alt="" loading="lazy" />
+    }
+  </span>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<Guid> MediaIds { get; set; } = [];
+}

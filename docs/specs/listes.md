@@ -1,9 +1,9 @@
-# Listes de diffusion et publication
+# Listes de lecture et publication
 
 - **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : à reprendre du POC : `liste-lecture-onglets.html`, `liste-diffusion-carte-apercu.html`
+- **Maquettes** : `maquettes/listes-lecture.html` (validée le 2026-11-30)
 
 ## But
 Composer ce qui passe sur les écrans, le vérifier, puis le publier explicitement : rien ne s'affiche tant qu'on n'a pas publié.
@@ -45,6 +45,14 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 9. Une liste vide ne peut pas être publiée : « Ajoutez au moins un contenu. » Une liste jamais publiée ne peut pas être choisie pour un écran.
 10. Deux personnes qui modifient la même liste en même temps : la seconde modification est refusée avec « Cette liste a changé, rechargez la page. »
 
+### Écrans de la page (maquette validée)
+- Le menu s'appelle « Listes » ; les textes disent « liste de lecture ».
+- Dans la tranche, « Ajouter des images » ouvre directement la médiathèque : il n'y a qu'une application. La fenêtre de choix de l'application arrive avec Vidéo.
+- La durée se change dans la fenêtre du contenu (réglages à gauche, aperçu à droite) ; l'ordre, avec les flèches ↑ ↓ de chaque ligne. Sous chaque durée, le moment où le contenu passe dans la boucle (« dès 0:20 »).
+- « Publier » publie tout de suite, sans fenêtre de confirmation, et l'annonce : « Publiée sur 2 écrans. » Quand il n'y a rien à publier, le bouton est indisponible avec « Rien à publier. »
+- Renommer et Supprimer sont dans le menu « Plus », à côté de Publier.
+- Une liste jamais publiée porte « Jamais publiée » au lieu de « Modifications à publier ».
+
 ### Supprimer
 11. Supprimer une liste demande une confirmation. Une liste diffusée par au moins un écran ne peut pas être supprimée : la fenêtre nomme les écrans.
 12. Un Éditeur ne publie une liste que si tous les écrans qui la diffusent sont dans son périmètre ; sinon le bouton Publier dit pourquoi il est indisponible.
@@ -68,6 +76,11 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - Média supprimé : impossible tant qu'une liste l'utilise (règle 9 de `medias.md`), donc une liste publiée n'a jamais d'image manquante.
 - Durée hors limites ou vide : refusée sous le champ, rien n'est enregistré.
 - Liste avec un seul contenu : diffusée en continu, sans fondu.
+
+## Écarts avec la maquette (tranche verticale)
+- Les écrans arrivent avec la brique suivante : en attendant, aucune liste n'est diffusée, « Publier » annonce « Publiée. Aucun écran ne diffuse encore cette liste. » Les règles 11 et 12 et le parcours P3 avec un écran sont testés avec de faux écrans.
+- La ligne « Les écrans diffusent encore la version publiée le… » sous Publier n'est pas affichée ; elle viendra avec les écrans.
+- Avec deux ou trois images, la mosaïque d'une carte les répartit sur toute la surface au lieu de laisser des cases vides.
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes ; l'Éditeur publie seulement une liste dont tous les écrans sont dans son périmètre (règle 12). Lecteur : voit seulement.

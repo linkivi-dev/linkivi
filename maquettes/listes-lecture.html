@@ -1,0 +1,496 @@
+<!--
+  Maquette : listes de lecture — page Listes, page d'une liste, ajout d'images, fenêtre d'un contenu, publication, suppression.
+  Statut : validée le 2026-11-30. Décisions : « liste de lecture » partout (glossaire corrigé) ; « Ajouter des images » ouvre directement la médiathèque ; durée dans la fenêtre du contenu, ordre par flèches ; Publier sans fenêtre de confirmation ; « dès 0:20 », menu « Plus » et durée par défaut selon les recommandations.
+  Spec : docs/specs/listes.md — règles 1 à 12, parcours P1 à P3 (tranche verticale : application Image seule).
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — listes de lecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+<style>
+  .field .meta { display:flex; justify-content:space-between; gap:12px; }
+  .field .counter { font-size:12px; color:var(--acier); align-self:flex-end; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .toolbar .search { flex:1; max-width:360px; }
+  .media-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+  .media-card { background:var(--blanc); border:1px solid var(--brume); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; }
+  .media-open { display:block; }
+  .media-open:focus-visible { outline:2px solid var(--signal); outline-offset:-2px; }
+  .media-thumb { display:block; aspect-ratio:16/10; background:var(--gris-clair); border-bottom:1px solid var(--brume); }
+  .media-name { padding:8px 10px 0; font-weight:500; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .media-meta { padding:2px 10px 8px; font-size:12px; color:var(--acier); }
+  .import-results { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; }
+  .import-results li { display:flex; justify-content:space-between; gap:12px; }
+  .import-results .file { overflow-wrap:anywhere; }
+  .import-results .ko { color:var(--erreur-texte); white-space:nowrap; }
+  .import-results .ok { color:var(--ok-texte); white-space:nowrap; }
+  .file-drop { border:1px dashed var(--bordure-bouton); border-radius:4px; padding:20px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; background:var(--gris-clair); }
+  .file-drop input { font:inherit; font-size:13px; }
+  .media-preview { background:#000; display:flex; align-items:center; justify-content:center; aspect-ratio:16/9; border-radius:4px; }
+  .media-preview span { display:block; width:100%; height:100%; }
+  .facts { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .facts dt { color:var(--acier); } .facts dd { margin:0; }
+  .modal-split-media { display:grid; grid-template-columns:1fr 1fr; }
+  .modal-split-media .preview { border-left:1px solid var(--brume); }
+  .modal-foot.split { justify-content:space-between; }
+  @container (max-width: 640px) {
+    .media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .modal-split-media { grid-template-columns:1fr; }
+    .modal-split-media .preview { border-left:0; border-top:1px solid var(--brume); }
+  }
+</style>
+<style>
+  .playlist-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .playlist-card { background:var(--blanc); border:1px solid var(--brume); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; color:var(--nuit); text-decoration:none; }
+  .playlist-card:focus-visible { outline:2px solid var(--signal); outline-offset:-2px; }
+  .mosaic { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; aspect-ratio:16/10; background:var(--brume); border-bottom:1px solid var(--brume); }
+  .mosaic span { display:block; background:var(--gris-clair); }
+  .mosaic.one { grid-template-columns:1fr; grid-template-rows:1fr; }
+  .mosaic.empty-mosaic { display:flex; align-items:center; justify-content:center; background:var(--gris-clair); color:var(--acier); font-size:13px; }
+  .playlist-body { padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+  .playlist-name { font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .playlist-meta { font-size:12px; color:var(--acier); }
+
+  .playlist-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .playlist-title { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .playlist-title .line { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .back { font-size:13px; color:var(--signal); text-decoration:none; }
+  .publish-box { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  .btn-publish { background:var(--orange); color:var(--blanc); border:1px solid var(--orange); }
+  .btn[disabled] { opacity:.55; cursor:not-allowed; }
+  .publish-box .muted { font-size:12px; text-align:right; max-width:260px; }
+
+  .content-list { list-style:none; margin:0; padding:0; background:var(--blanc); border:1px solid var(--brume); border-radius:4px; }
+  .content-list > li + li { border-top:1px solid var(--brume); }
+  .content-row { display:grid; grid-template-columns:28px 96px minmax(0,1fr) 90px 150px; gap:12px; align-items:center; padding:10px 16px; }
+  .content-row.list-head { font-size:12px; color:var(--acier); padding:8px 16px; }
+  .content-pos { color:var(--acier); font-size:13px; text-align:right; }
+  .content-thumb { display:block; aspect-ratio:16/10; border-radius:2px; background:var(--gris-clair); border:1px solid var(--brume); }
+  .content-open { color:var(--nuit); text-decoration:none; min-width:0; }
+  .content-open b { display:block; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .content-open small { font-size:12px; color:var(--acier); }
+  .content-time { font-variant-numeric:tabular-nums; }
+  .content-time small { display:block; font-size:12px; color:var(--acier); }
+  .icon-btn { font:inherit; font-size:13px; min-width:32px; padding:4px 8px; border:1px solid var(--bordure-bouton); border-radius:4px; background:var(--blanc); color:var(--nuit); cursor:pointer; }
+  .icon-btn[disabled] { color:var(--brume); cursor:not-allowed; }
+  .list-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+
+  .pick-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; max-height:300px; overflow:auto; }
+  .pick { display:flex; flex-direction:column; border:1px solid var(--brume); border-radius:4px; overflow:hidden; cursor:pointer; position:relative; background:var(--blanc); }
+  .pick:has(input:checked) { border-color:var(--signal); box-shadow:0 0 0 1px var(--signal); }
+  .pick input { position:absolute; top:6px; left:6px; accent-color:var(--signal); width:16px; height:16px; margin:0; }
+  .pick .media-thumb { border-bottom:1px solid var(--brume); }
+  .pick span.n { padding:4px 8px; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .duration { display:flex; gap:8px; align-items:center; }
+  .duration input { width:72px; }
+  .duration span { font-size:13px; color:var(--acier); }
+  .field.invalid .duration input { border-color:var(--erreur); }
+  @container (max-width: 640px) {
+    .playlist-grid { grid-template-columns:1fr; }
+    .content-row { grid-template-columns:72px minmax(0,1fr) auto; grid-template-areas:"thumb name time" "thumb actions actions"; gap:4px 10px; }
+    .content-row .content-pos { display:none; }
+    .content-row .content-thumb { grid-area:thumb; }
+    .content-row .content-open { grid-area:name; }
+    .content-row .content-time { grid-area:time; text-align:right; }
+    .content-row .row-actions { grid-area:actions; justify-content:flex-start; }
+    .publish-box { align-items:stretch; width:100%; }
+    .publish-box .muted { text-align:left; max-width:none; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Page Listes</b> · règles 5, 8 · une carte par liste : mosaïque des quatre premières images, contenus, boucle, écrans, état</div>
+    <header class="top"><div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select><button class="account-button" type="button">Inès Garcia ▾</button></div></header>
+    <div class="app"><nav class="side-nav" aria-label="Menu principal"><a href="#" class="later">Écrans</a><a href="#">Médias</a><a href="#" aria-current="page">Listes</a><a href="#" class="later">Programmation</a><div class="sep"></div><a href="#">Organisation</a></nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Listes</h1><button class="btn btn-primary" type="button">Nouvelle liste</button></div>
+        <ul class="playlist-grid" aria-label="Listes">
+          <li><a class="playlist-card" href="#"><span class="mosaic"><span style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><span style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span><span style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span><span style="background:linear-gradient(135deg,#5a6b80,#0b1f3a)"></span></span><span class="playlist-body"><span class="playlist-name">Bienvenue</span><span class="playlist-meta">6 contenus · boucle de 1 min 40 s · 2 écrans</span><span><span class="tag tag-warn">Modifications à publier</span></span></span></a></li>
+          <li><a class="playlist-card" href="#"><span class="mosaic"><span style="background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span><span style="background:linear-gradient(135deg,#f5f7fa,#3b82c4)"></span><span style="background:linear-gradient(135deg,#ffffff,#dde3ea)"></span><span></span></span><span class="playlist-body"><span class="playlist-name">Hall d'entrée</span><span class="playlist-meta">3 contenus · boucle de 30 s · 1 écran</span><span><span class="tag tag-ok">Publiée</span></span></span></a></li>
+          <li><a class="playlist-card" href="#"><span class="mosaic one"><span style="background:linear-gradient(135deg,#7a4f12,#cc8400)"></span></span><span class="playlist-body"><span class="playlist-name">Salle de réunion</span><span class="playlist-meta">1 contenu · boucle de 10 s · aucun écran</span><span><span class="tag tag-ok">Publiée</span></span></span></a></li>
+          <li><a class="playlist-card" href="#"><span class="mosaic empty-mosaic">Liste vide</span><span class="playlist-body"><span class="playlist-name">Nouveautés</span><span class="playlist-meta">Aucun contenu · aucun écran</span><span><span class="tag">Jamais publiée</span></span></span></a></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>2. Aucune liste</b> · état après l'inscription</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="page-head"><h1>Listes</h1><button class="btn btn-primary" type="button">Nouvelle liste</button></div>
+      <div class="empty"><b style="font-weight:500">Aucune liste pour l'instant</b><p>Une liste de lecture enchaîne vos images, chacune avec sa durée. Créez-la, puis publiez-la pour la diffuser sur vos écrans.</p><button class="btn btn-primary" type="button">Créer une liste</button></div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>3. Fenêtre « Nouvelle liste »</b> · règle 1 · même fenêtre pour « Renommer »</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-new">
+        <div class="modal-head"><h2 id="t-new">Nouvelle liste</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field"><label for="ln">Nom</label><input id="ln" value="Bienvenue" maxlength="60"><div class="meta"><span class="hint">Par exemple le lieu ou le sujet.</span><span class="counter">9 / 60</span></div></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Créer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>4. Page d'une liste, avec des modifications à publier</b> · règles 2, 4, 6, 8 · parcours P2 · Publier en orange avec le nombre d'écrans</div>
+    <div class="app"><nav class="side-nav" aria-label="Menu principal"><a href="#" class="later">Écrans</a><a href="#">Médias</a><a href="#" aria-current="page">Listes</a><a href="#" class="later">Programmation</a><div class="sep"></div><a href="#">Organisation</a></nav>
+      <main class="page-full">
+        <a class="back" href="#">← Listes</a>
+        <div class="playlist-head">
+          <div class="playlist-title">
+            <div class="line"><h1>Bienvenue</h1><span class="tag tag-warn">Modifications à publier</span></div>
+            <span class="muted">6 contenus · boucle de 1 min 40 s · diffusée sur Accueil 1 et Accueil 2</span>
+          </div>
+          <div class="publish-box">
+            <div class="row-actions"><details class="row-menu"><summary class="btn btn-secondary">Plus ▾</summary></details><button class="btn btn-publish" type="button">Publier sur 2 écrans</button></div>
+            <span class="muted">Les écrans diffusent encore la version publiée le 30 novembre à 18:12.</span>
+          </div>
+        </div>
+        <ul class="content-list" aria-label="Contenus">
+          <li class="content-row list-head"><span></span><span></span><span>Contenu</span><span>Durée</span><span></span></li>
+          <li class="content-row"><span class="content-pos">1</span><span class="content-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span><a class="content-open" href="#"><b>Hall</b><small>Image</small></a><span class="content-time">0:20<small>dès 0:00</small></span><span class="row-actions"><button class="icon-btn" type="button" disabled aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+          <li class="content-row"><span class="content-pos">2</span><span class="content-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><a class="content-open" href="#"><b>Façade</b><small>Image</small></a><span class="content-time">0:10<small>dès 0:20</small></span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+          <li class="content-row"><span class="content-pos">3</span><span class="content-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span><a class="content-open" href="#"><b>Bienvenue été</b><small>Image</small></a><span class="content-time">0:15<small>dès 0:30</small></span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+          <li class="content-row"><span class="content-pos">4</span><span class="content-thumb" style="background:linear-gradient(135deg,#5a6b80,#0b1f3a)"></span><a class="content-open" href="#"><b>Équipe 2026</b><small>Image</small></a><span class="content-time">0:20<small>dès 0:45</small></span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+          <li class="content-row"><span class="content-pos">5</span><span class="content-thumb" style="background:linear-gradient(135deg,#f5f7fa,#3b82c4)"></span><a class="content-open" href="#"><b>Horaires</b><small>Image</small></a><span class="content-time">0:25<small>dès 1:05</small></span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+          <li class="content-row"><span class="content-pos">6</span><span class="content-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><a class="content-open" href="#"><b>Façade</b><small>Image</small></a><span class="content-time">0:10<small>dès 1:30</small></span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" disabled aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+        </ul>
+        <div class="list-foot"><button class="btn btn-secondary" type="button">Ajouter des images</button><span class="muted">Boucle de 1 min 40 s</span></div>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>5. Après « Publier »</b> · règle 7 · parcours P1 · plus rien à publier</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="alert alert-success" role="status">Publiée sur 2 écrans.</div>
+      <div class="playlist-head">
+        <div class="playlist-title"><div class="line"><h1>Bienvenue</h1><span class="tag tag-ok">Publiée</span></div><span class="muted">6 contenus · boucle de 1 min 40 s</span></div>
+        <div class="publish-box"><button class="btn btn-secondary" type="button" disabled>Publier</button><span class="muted">Rien à publier.</span></div>
+      </div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>6. Liste vide</b> · règle 9 · Publier indisponible</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="playlist-head">
+        <div class="playlist-title"><div class="line"><h1>Nouveautés</h1><span class="tag">Jamais publiée</span></div></div>
+        <div class="publish-box"><button class="btn btn-secondary" type="button" disabled>Publier</button><span class="muted">Ajoutez au moins un contenu.</span></div>
+      </div>
+      <div class="empty"><b style="font-weight:500">Cette liste est vide</b><p>Ajoutez des images de la médiathèque. Chacune passe à son tour, pendant la durée choisie.</p><button class="btn btn-primary" type="button">Ajouter des images</button></div>
+    </main></div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>7. Fenêtre « Ajouter des images »</b> · règle 3 · la médiathèque, cases à cocher, ajout à la fin dans l'ordre de la médiathèque</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-add">
+        <div class="modal-head"><h2 id="t-add">Ajouter des images</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="toolbar"><div class="field search"><label for="q2" class="sr">Rechercher</label><input id="q2" type="search" placeholder="Rechercher par nom"></div><span class="muted">8 médias</span></div>
+          <ul class="pick-grid">
+            <li><label class="pick"><input type="checkbox" checked aria-label="Façade"><span class="media-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><span class="n">Façade</span></label></li>
+            <li><label class="pick"><input type="checkbox" checked aria-label="Hall"><span class="media-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span><span class="n">Hall</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Plan d'accès"><span class="media-thumb" style="background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span><span class="n">Plan d'accès</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Bienvenue été"><span class="media-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span><span class="n">Bienvenue été</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Logo Horizon"><span class="media-thumb" style="background:linear-gradient(135deg,#ffffff,#dde3ea)"></span><span class="n">Logo Horizon</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Salle de réunion"><span class="media-thumb" style="background:linear-gradient(135deg,#7a4f12,#cc8400)"></span><span class="n">Salle de réunion</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Équipe 2026"><span class="media-thumb" style="background:linear-gradient(135deg,#5a6b80,#0b1f3a)"></span><span class="n">Équipe 2026</span></label></li>
+            <li><label class="pick"><input type="checkbox" aria-label="Horaires"><span class="media-thumb" style="background:linear-gradient(135deg,#f5f7fa,#3b82c4)"></span><span class="n">Horaires</span></label></li>
+          </ul>
+          <p class="muted">Les images cochées s'ajoutent à la fin de la liste, 10 secondes chacune. Vous changez la durée ensuite. Pas encore d'image ? <a class="link" href="#">Importer dans la médiathèque</a></p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Ajouter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>8. Fenêtre d'un contenu Image</b> · règles 1, 2 · réglages à gauche, aperçu à droite · durée en minutes et secondes</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-content">
+        <div class="modal-head"><h2 id="t-content">Image · Hall</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-split-media">
+          <div class="modal-body">
+            <div class="field"><span class="muted">Durée</span><div class="duration"><label class="sr" for="dm">Minutes</label><input id="dm" type="number" min="0" max="60" value="0"><span>min</span><label class="sr" for="ds">Secondes</label><input id="ds" type="number" min="0" max="59" value="20"><span>s</span></div><span class="hint">De 1 seconde à 60 minutes.</span></div>
+            <dl class="facts"><dt>Image</dt><dd>Hall</dd><dt>Dimensions</dt><dd>1920 × 1080</dd></dl>
+            <p class="muted">Ce réglage ne vaut que pour cette liste.</p>
+          </div>
+          <div class="preview"><h3>Aperçu</h3><div class="media-preview"><span style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span></div></div>
+        </div>
+        <div class="modal-foot split"><button class="btn btn-secondary" type="button">Retirer de la liste</button><span style="display:flex;gap:8px"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Enregistrer</button></span></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>9. Durée refusée</b> · cas limite · rien n'est enregistré</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-c2">
+        <div class="modal-head"><h2 id="t-c2">Image · Hall</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field invalid"><span class="muted">Durée</span><div class="duration"><input type="number" value="0" aria-label="Minutes"><span>min</span><input type="number" value="0" aria-label="Secondes"><span>s</span></div><span class="error">La durée va de 1 seconde à 60 minutes.</span></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Enregistrer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>10. Modification en même temps</b> · règle 10</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="alert alert-error" role="alert"><div class="row-inline"><span>Cette liste a changé, rechargez la page.</span><a class="btn btn-secondary btn-small" href="#">Recharger</a></div></div>
+      <div class="playlist-head"><div class="playlist-title"><div class="line"><h1>Bienvenue</h1><span class="tag tag-warn">Modifications à publier</span></div></div></div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>11. Éditeur hors périmètre</b> · règle 12 · le bouton dit pourquoi</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="playlist-head">
+        <div class="playlist-title"><div class="line"><h1>Bienvenue</h1><span class="tag tag-warn">Modifications à publier</span></div><span class="muted">Diffusée sur Accueil 1 et Siège 3</span></div>
+        <div class="publish-box"><button class="btn btn-secondary" type="button" disabled>Publier</button><span class="muted">« Siège 3 » est hors de vos zones : un administrateur doit publier.</span></div>
+      </div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>12. Menu « Plus »</b> · Renommer, Supprimer</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="playlist-head" style="justify-content:flex-end">
+        <div class="row-actions"><div class="row-menu" style="position:relative"><button class="btn btn-secondary" type="button">Plus ▾</button><div class="menu" style="top:40px"><a href="#">Renommer</a><div class="sep"></div><a href="#" class="danger">Supprimer la liste</a></div></div><button class="btn btn-publish" type="button">Publier sur 2 écrans</button></div>
+      </div>
+      <div style="height:90px"></div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>13. Confirmer la suppression</b> · règle 11 · parcours P3</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del">
+        <div class="modal-head"><h2 id="t-del">Supprimer « Nouveautés » ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body"><p>La liste et ses contenus sont effacés. Les images restent dans la médiathèque.</p></div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Supprimer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>14. Suppression impossible</b> · règle 11 · parcours P3</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del2">
+        <div class="modal-head"><h2 id="t-del2">« Bienvenue » est diffusée</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body"><p>Choisissez d'abord une autre liste pour ces écrans : <b style="font-weight:500">Accueil 1</b>, <b style="font-weight:500">Accueil 2</b>.</p></div>
+        <div class="modal-foot"><button class="btn btn-primary" type="button">Compris</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>15. Lecteur</b> · droits · ni Publier, ni Ajouter, ni flèches ; la fenêtre d'un contenu est en lecture seule</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="playlist-head"><div class="playlist-title"><div class="line"><h1>Bienvenue</h1><span class="tag tag-ok">Publiée</span></div><span class="muted">6 contenus · boucle de 1 min 40 s</span></div></div>
+      <ul class="content-list" aria-label="Contenus">
+        <li class="content-row"><span class="content-pos">1</span><span class="content-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span><a class="content-open" href="#"><b>Hall</b><small>Image</small></a><span class="content-time">0:20</span><span></span></li>
+        <li class="content-row"><span class="content-pos">2</span><span class="content-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><a class="content-open" href="#"><b>Façade</b><small>Image</small></a><span class="content-time">0:10</span><span></span></li>
+      </ul>
+    </main></div>
+  </section>
+
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>16. Téléphone</b> · 375 px · Publier sur toute la largeur</div>
+    <header class="top"><div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><button class="account-button" type="button">Inès ▾</button></div></header>
+    <div class="app"><main class="page-full">
+      <a class="back" href="#">← Listes</a>
+      <div class="playlist-head">
+        <div class="playlist-title"><div class="line"><h1>Bienvenue</h1><span class="tag tag-warn">Modifications à publier</span></div><span class="muted">6 contenus · boucle de 1 min 40 s</span></div>
+        <div class="publish-box"><button class="btn btn-publish" type="button">Publier sur 2 écrans</button></div>
+      </div>
+      <ul class="content-list" aria-label="Contenus">
+        <li class="content-row"><span class="content-pos">1</span><span class="content-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span><a class="content-open" href="#"><b>Hall</b><small>Image</small></a><span class="content-time">0:20</span><span class="row-actions"><button class="icon-btn" type="button" disabled aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+        <li class="content-row"><span class="content-pos">2</span><span class="content-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span><a class="content-open" href="#"><b>Façade</b><small>Image</small></a><span class="content-time">0:10</span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+        <li class="content-row"><span class="content-pos">3</span><span class="content-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span><a class="content-open" href="#"><b>Bienvenue été</b><small>Image</small></a><span class="content-time">0:15</span><span class="row-actions"><button class="icon-btn" type="button" aria-label="Monter">↑</button><button class="icon-btn" type="button" aria-label="Descendre">↓</button><button class="link-button" type="button">Retirer</button></span></li>
+      </ul>
+      <button class="btn btn-secondary" type="button">Ajouter des images</button>
+    </main></div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Le mot.</b> Menu « Listes », et « liste de lecture » dans les textes, comme tu le dis. Le glossaire dit encore « liste de diffusion ». Recommandation : « liste de lecture » partout, je corrige le glossaire et la spec.</li>
+    <li><b>Ajouter sans choisir l'application.</b> Dans la tranche, Image est la seule application : « Ajouter des images » ouvre directement la médiathèque. Le choix de l'application apparaît avec Vidéo. Recommandation : oui, pas de fenêtre à un seul choix.</li>
+    <li><b>Durée dans la fenêtre du contenu.</b> La ligne montre la durée ; on la change en ouvrant le contenu (réglages à gauche, aperçu à droite), comme tous les réglages d'application plus tard. Recommandation : oui, une seule façon de régler un contenu.</li>
+    <li><b>Ordre par flèches.</b> ↑ et ↓ sur chaque ligne ; le glisser-déposer vient après la tranche (règle 14). Recommandation : oui.</li>
+    <li><b>Publier sans fenêtre.</b> Publier publie tout de suite sur tous les écrans de la liste et l'annonce : « Publiée sur 2 écrans. » Pas de fenêtre de confirmation, puisqu'il n'y a qu'une façon de publier. Recommandation : oui.</li>
+    <li><b>« Dès 0:20 ».</b> Sous chaque durée, le moment où le contenu passe dans la boucle. Recommandation : oui, utile pour une longue liste.</li>
+    <li><b>Renommer et Supprimer dans « Plus ».</b> Ils sont rangés dans un menu à côté de Publier, pour garder Publier seul en avant. Recommandation : oui.</li>
+    <li><b>Durée par défaut.</b> Une image ajoutée prend la durée par défaut de l'organisation (10 secondes ici, réglable dans Organisation). Recommandation : oui, c'est la règle 2.</li>
+  </ol>
+</section>
+</body>
+</html>

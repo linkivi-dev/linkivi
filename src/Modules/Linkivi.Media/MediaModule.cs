@@ -17,6 +17,7 @@ public sealed class MediaModule : IModule
         services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
+        services.AddScoped<Linkivi.Media.Contracts.IMediaLibrary, MediaLibrary>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) => MediaEndpoints.Map(endpoints);

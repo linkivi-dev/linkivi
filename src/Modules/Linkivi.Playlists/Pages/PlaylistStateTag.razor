@@ -1,0 +1,8 @@
+@inject IStringLocalizer<PlaylistText> T
+
+<span class="tag @(State switch { PlaylistState.Published => "tag-ok", PlaylistState.ToPublish => "tag-warn", _ => "" })">@T["State" + State]</span>
+
+@code {
+  [Parameter]
+  public PlaylistState State { get; set; }
+}

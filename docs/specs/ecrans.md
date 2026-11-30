@@ -53,7 +53,7 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 10. Supprimer un écran est définitif : son jeton ne vaut plus rien, l'appareil revient à l'écran du code à son contact suivant.
 
 ### Contenu diffusé
-11. Un écran diffuse une liste de diffusion, ou rien. Sans liste, l'appareil affiche un écran neutre avec le logo de Linkivi et le nom de l'écran.
+11. Un écran diffuse une liste de lecture, ou rien. Sans liste, l'appareil affiche un écran neutre avec le logo de Linkivi et le nom de l'écran.
 12. Choisir la liste d'un écran prend effet tout de suite, sans publication supplémentaire : l'écran diffuse la version publiée de la liste.
 13. **Mise à jour** : l'appareil est en ligne mais n'a pas encore confirmé la dernière version de ce qu'il doit diffuser. Il revient à **En ligne** dès qu'il l'a confirmée.
 

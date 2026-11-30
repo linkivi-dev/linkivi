@@ -1,0 +1,79 @@
+@* Name, state and Publish (rules 7 to 9 and 12), with Renommer and Supprimer in « Plus ». *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="playlist-head">
+  <div class="playlist-title">
+    <div class="line"><h1>@View.Name</h1><PlaylistStateTag State="View.State" /></div>
+    <span class="muted">@Meta</span>
+  </div>
+  @if (CanEdit)
+  {
+    <div class="publish-box">
+      <div class="row-actions">
+        <details class="row-menu">
+          <summary class="btn btn-secondary">@T["More"]</summary>
+          <nav class="menu" aria-label="@T["More"]">
+            <a href="/playlists/@View.Id?rename=true">@T["Rename"]</a>
+            <div class="sep"></div>
+            <a class="danger" href="/playlists/@View.Id?delete=true">@T["DeletePlaylist"]</a>
+          </nav>
+        </details>
+        @* The form stays when publishing is unavailable, so that a page left open still gets the reason. *@
+        <form method="post" @formname="publish" @onsubmit="OnPublish">
+          <AntiforgeryToken />
+          <input type="hidden" name="Input.Version" value="@View.Version" />
+          @if (Refusal is null)
+          {
+            <button class="btn btn-publish" type="submit">@(View.Screens.Count == 0 ? T["Publish"] : View.Screens.Count == 1 ? T["PublishOne"] : T["PublishMany", View.Screens.Count])</button>
+          }
+          else
+          {
+            <button class="btn btn-secondary" type="submit" disabled>@T["Publish"]</button>
+          }
+        </form>
+      </div>
+      @if (Refusal is not null)
+      {
+        <span class="muted">@Refusal</span>
+      }
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public PlaylistView View { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  /// <summary>The first screen outside the editor's zones (rule 12).</summary>
+  [Parameter]
+  public string? OutOfScope { get; set; }
+
+  [Parameter]
+  public EventCallback OnPublish { get; set; }
+
+  private string? Refusal => View.Contents.Count == 0 ? T["AddFirst"].Value
+    : OutOfScope is not null ? T["OutOfScope", OutOfScope].Value
+    : View.State == PlaylistState.Published ? T["NothingToPublish"].Value
+    : null;
+
+  private string Meta
+  {
+    get
+    {
+      var parts = new List<string>
+      {
+        View.Contents.Count switch { 0 => T["ContentsNone"], 1 => T["ContentsOne"], var n => T["ContentsMany", n] },
+      };
+      if (View.Contents.Count > 0)
+      {
+        parts.Add(T["Loop", Durations.Long(View.LoopSeconds, T)]);
+      }
+
+      parts.Add(View.Screens.Count == 0 ? T["ShownNowhere"] : T["ShownOn", string.Join(", ", View.Screens.Select(s => s.Name))]);
+      return string.Join(" · ", parts);
+    }
+  }
+}

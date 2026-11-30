@@ -13,6 +13,8 @@
     <Project Path="src/Modules/Linkivi.Notifications/Linkivi.Notifications.csproj" />
     <Project Path="src/Modules/Linkivi.Organizations.Contracts/Linkivi.Organizations.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Organizations/Linkivi.Organizations.csproj" />
+    <Project Path="src/Modules/Linkivi.Playlists.Contracts/Linkivi.Playlists.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Playlists/Linkivi.Playlists.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Linkivi.Architecture.Tests/Linkivi.Architecture.Tests.csproj" />

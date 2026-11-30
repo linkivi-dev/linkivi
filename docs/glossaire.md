@@ -19,7 +19,7 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Appairage | `Pairing` | Associer un appareil à un écran avec le code affiché par le player. |
 | Média | `Media` | Fichier importé : image, vidéo, PDF, présentation… |
 | Médiathèque | `MediaLibrary` | L'ensemble des médias d'une organisation, rangés en dossiers. |
-| Liste de diffusion | `Playlist` | Suite ordonnée de contenus diffusée sur un ou plusieurs écrans. |
+| Liste de lecture | `Playlist` | Suite ordonnée de contenus diffusée sur un ou plusieurs écrans. |
 | Composition | `Composition` | Mise en page libre (découpage, éléments, données) créée dans l'éditeur. |
 | Application | `App` | Type de contenu fourni par Linkivi (météo, RSS, calendrier, Football…). |
 | Widget | `Widget` | Petite application posée par-dessus un contenu (heure, météo…). |
