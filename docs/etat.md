@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Listes de lecture | `claude/project-thread-kjko7o`, PR à ouvrir après #10 | Revue et merge |
+| Listes de lecture | PR #11 | Revue et merge |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-11-30)
