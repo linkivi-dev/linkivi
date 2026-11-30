@@ -1,6 +1,8 @@
 <!--
   Maquette : comptes — connexion, inscription, mot de passe oublié, choix de l'organisation, Mon compte, en-tête.
-  Statut : proposée (2026-11-30)
+  Statut : proposée (2026-11-30), décisions prises le 2026-11-30 :
+  1. Pages de connexion sobres, mur d'écrans plus tard. 2. Langue en haut à droite de chaque carte, jamais en bas de page.
+  3. Pas de fuseau horaire à l'inscription. 4. Adresse e-mail non modifiable dans Mon compte en V1.
   Spec : docs/specs/comptes.md (règles 1 à 18)
 -->
 <!doctype html>
@@ -49,7 +51,7 @@
   .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
   .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
   .auth-footer { font-size: 13px; color: var(--acier); }
-  .auth-lang { margin-top: auto; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
 
   .org-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--brume); border-radius: 4px; }
@@ -89,14 +91,13 @@
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <form class="auth-card">
-        <h1>Se connecter</h1>
+        <div class="auth-head"><h1>Se connecter</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <div class="field"><label>Adresse e-mail</label><input type="email" value="claire.martin@horizon-sa.ch"></div>
         <div class="field"><label>Mot de passe</label><input type="password" value="secret123"></div>
         <div class="row"><span></span><a class="link" href="#">Mot de passe oublié ?</a></div>
         <button class="btn btn-primary" type="button">Se connecter</button>
       </form>
       <div class="auth-footer">Pas encore de compte ? <a class="link" href="#">Créer un espace</a></div>
-      <div class="auth-lang"><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
     </div>
   </section>
 
@@ -106,7 +107,7 @@
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <form class="auth-card">
-        <h1>Se connecter</h1>
+        <div class="auth-head"><h1>Se connecter</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <div class="alert alert-error">Adresse ou mot de passe incorrect.</div>
         <div class="alert alert-error">Trop d'essais. Réessayez à 14 h 32, ou choisissez un nouveau mot de passe.</div>
         <div class="alert alert-error">Votre adresse n'est pas encore vérifiée. <a class="link" href="#">Renvoyer l'e-mail</a></div>
@@ -119,18 +120,16 @@
 
   <!-- 3. Inscription -->
   <section class="frame">
-    <div class="frame-label"><b>3. Créer un espace</b> · règles 2, 4 et 6</div>
+    <div class="frame-label"><b>3. Créer un espace</b> · règles 2, 4 et 6 · langue de la page, fuseau du navigateur</div>
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <form class="auth-card">
-        <h1>Créer votre espace</h1>
+        <div class="auth-head"><h1>Créer votre espace</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <p>Votre organisation et votre compte, en une fois.</p>
         <div class="field"><label>Nom de l'organisation</label><input value="Horizon SA"></div>
         <div class="field"><label>Votre nom</label><input value="Claire Martin"></div>
         <div class="field invalid"><label>Adresse e-mail</label><input type="email" value="claire.martin@horizon-sa.ch"><span class="error">Cette adresse a déjà un compte. <a class="link" href="#">Se connecter</a></span></div>
         <div class="field"><label>Mot de passe</label><input type="password"><span class="hint">8 caractères au moins.</span></div>
-        <div class="field"><label>Langue</label><select><option>Français</option><option>English</option></select></div>
-        <div class="field"><label>Fuseau horaire</label><select><option>Europe/Zurich (UTC+01:00)</option></select><span class="hint">Celui de votre navigateur. Modifiable plus tard.</span></div>
         <button class="btn btn-primary" type="button">Créer mon espace</button>
       </form>
       <div class="auth-footer">Déjà un compte ? <a class="link" href="#">Se connecter</a></div>
@@ -143,7 +142,7 @@
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <div class="auth-card">
-        <h1>Vérifiez votre boîte</h1>
+        <div class="auth-head"><h1>Vérifiez votre boîte</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <p>Nous avons envoyé un lien à <b>claire.martin@horizon-sa.ch</b>. Il est valable 24 heures.</p>
         <button class="btn btn-secondary" type="button">Renvoyer l'e-mail</button>
       </div>
@@ -162,7 +161,7 @@
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <form class="auth-card">
-        <h1>Mot de passe oublié</h1>
+        <div class="auth-head"><h1>Mot de passe oublié</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <p>Indiquez votre adresse : si elle a un compte, vous recevrez un lien valable 1 heure.</p>
         <div class="field"><label>Adresse e-mail</label><input type="email"></div>
         <button class="btn btn-primary" type="button">Recevoir un lien</button>
@@ -182,7 +181,7 @@
     <div class="auth-page">
       <span class="wordmark">linkiv<span class="dot">i</span></span>
       <div class="auth-card">
-        <h1>Choisir une organisation</h1>
+        <div class="auth-head"><h1>Choisir une organisation</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
         <ul class="org-list">
           <li><a href="#"><span>Horizon SA <span class="last">· dernière utilisée</span></span><span class="role">Propriétaire</span></a></li>
           <li><a href="#"><span>Siège Nord</span><span class="role">Éditeur</span></a></li>
@@ -240,14 +239,6 @@
 
 </div>
 
-<section class="decisions">
-  <h2>Décisions à prendre</h2>
-  <ol>
-    <li>Pages de connexion sobres (carte centrée sur fond gris clair). Le « mur d'écrans » du POC viendra plus tard, avec le site vitrine. D'accord ?</li>
-    <li>Sur les pages sans connexion, la liste des langues est en bas de page ; une fois connecté, elle est dans l'en-tête, à côté du menu du compte. D'accord ?</li>
-    <li>Le fuseau horaire est demandé à l'inscription (pré-rempli), plutôt que caché et réglé plus tard. On peut aussi le retirer du formulaire pour le raccourcir.</li>
-    <li>Adresse e-mail non modifiable dans Mon compte en V1 (il faudrait revérifier la nouvelle adresse). D'accord ?</li>
-  </ol>
-</section>
+
 </body>
 </html>

@@ -38,10 +38,10 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 ### Compte
 1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
 2. Un mot de passe compte au moins 8 caractères et au plus 128. Il est haché par ASP.NET Core Identity, jamais stocké en clair.
-3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en-tête, inscription, Mon compte), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
+3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en haut à droite des pages de connexion, dans l'en-tête une fois connecté, dans Mon compte ; jamais en bas de page), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
 
 ### Inscription
-4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue est pré-remplie avec celle de l'interface ; le fuseau horaire de l'organisation avec celui du navigateur.
+4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue du compte est celle choisie sur la page ; le fuseau horaire de l'organisation est celui du navigateur, modifiable ensuite dans les réglages de l'organisation.
 5. L'inscription crée en une fois le compte, l'organisation, sa zone « Défaut », et fait de la personne le propriétaire. Si une étape échoue, rien n'est créé.
 6. Une adresse déjà utilisée est refusée avec le message « Cette adresse a déjà un compte » et un lien vers la connexion.
 7. Tant que l'adresse n'est pas vérifiée, la personne ne peut pas se connecter. Un e-mail contient un lien de vérification valable 24 heures, qu'on peut renvoyer depuis la page de connexion.
@@ -58,7 +58,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 14. Le lien est valable 1 heure et ne sert qu'une fois. Changer de mot de passe ferme les autres sessions du compte et débloque le compte.
 
 ### Mon compte
-15. La personne modifie son nom, sa langue et son mot de passe ; l'ancien mot de passe est demandé pour en choisir un nouveau.
+15. La personne modifie son nom, sa langue et son mot de passe ; son adresse e-mail n'est pas modifiable en V1 ; l'ancien mot de passe est demandé pour en choisir un nouveau.
 16. La langue du compte s'applique dès la connexion et l'emporte sur celle du navigateur. À la première connexion, le choix fait dans le navigateur, s'il existe, devient celui du compte.
 
 ### Super-administrateur
