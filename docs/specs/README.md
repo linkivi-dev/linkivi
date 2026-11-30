@@ -8,29 +8,48 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 
 | Domaine | Fichier | Statut |
 |---|---|---|
-| Comptes, connexion, inscription, essai | `comptes.md` | à inventorier |
-| Organisations, membres, rôles, aires, zones | `organisations.md` | à inventorier |
-| Écrans, appairage, murs, état en ligne | `ecrans.md` | à inventorier |
-| Players (web, Android, Windows, Raspberry Pi) | `players.md` | à inventorier |
-| Médias, médiathèque, dossiers, partage | `medias.md` | à inventorier |
-| Listes de diffusion et publication | `listes.md` | à inventorier |
-| Programmations, calendriers, veille | `programmations.md` | à inventorier |
-| Compositions et éditeur | `compositions.md` | à inventorier |
-| Applications, widgets, bandeaux, Store | `applications.md` | à inventorier |
-| Comptes connectés, drives, sources de données | `connexions.md` | à inventorier |
-| Bornes interactives | `bornes.md` | à inventorier |
-| Alerte d'urgence | `urgence.md` | à inventorier |
-| Approbation des publications | `approbation.md` | à inventorier |
-| Notifications et alertes | `notifications.md` | à inventorier |
-| Statistiques et historique | `statistiques.md` | à inventorier |
-| API publique et webhooks | `api.md` | à inventorier |
-| Plans, facturation, paiement | `facturation.md` | à inventorier |
-| Console d'administration et revendeurs | `administration.md` | à inventorier |
-| Publicité rémunérée | `publicite.md` | à inventorier |
-| Assistant IA | `ia.md` | à inventorier |
-| App mobile | `mobile.md` | à inventorier |
-| Home Assistant | `home-assistant.md` | à inventorier |
-| Réservation de salle | `reservation-salle.md` | à inventorier |
-| Site vitrine | `site-vitrine.md` | à inventorier |
+| Comptes, connexion, inscription, essai | `comptes.md` | inventaire fait |
+| Organisations, membres, rôles, aires, zones | `organisations.md` | inventaire fait |
+| Écrans, appairage, murs, état en ligne | `ecrans.md` | inventaire fait |
+| Players (web, Android, Windows, Raspberry Pi) | `players.md` | inventaire fait |
+| Médias, médiathèque, dossiers, partage | `medias.md` | inventaire fait |
+| Listes de diffusion et publication | `listes.md` | inventaire fait |
+| Programmations, calendriers, veille | `programmations.md` | inventaire fait |
+| Compositions et éditeur | `compositions.md` | inventaire fait |
+| Applications, widgets, bandeaux, Store | `applications.md` | inventaire fait |
+| Comptes connectés, drives, sources de données | `connexions.md` | inventaire fait |
+| Bornes interactives | `bornes.md` | inventaire fait |
+| Alerte d'urgence | `urgence.md` | inventaire fait |
+| Approbation des publications | `approbation.md` | inventaire fait |
+| Notifications et alertes | `notifications.md` | inventaire fait |
+| Statistiques et historique | `statistiques.md` | inventaire fait |
+| API publique et webhooks | `api.md` | inventaire fait |
+| Plans, facturation, paiement | `facturation.md` | inventaire fait |
+| Console d'administration et revendeurs | `administration.md` | inventaire fait |
+| Publicité rémunérée | `publicite.md` | inventaire fait |
+| Assistant IA | `ia.md` | inventaire fait |
+| App mobile | `mobile.md` | inventaire fait |
+| Home Assistant | `home-assistant.md` | inventaire fait |
+| Réservation de salle | `reservation-salle.md` | inventaire fait |
+| Site vitrine | `site-vitrine.md` | inventaire fait |
 
 Statuts : à inventorier → inventaire fait → rédigée → **validée** (par l'utilisateur) → construite.
+
+## Périmètre proposé pour la V1
+
+Tiré des inventaires ci-dessus (décisions « garder » et « simplifier » hors mentions « hors V1 »). À valider avec les specs.
+
+1. Appairer un écran (code à 6 chiffres) et le voir En ligne, Mise à jour ou Hors ligne.
+2. Médiathèque : images et vidéos (H.264), un niveau de dossiers.
+3. Listes de diffusion : contenus ordonnés, durées, période de diffusion, brouillon et publication.
+4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation, agenda ICS.
+5. Mise en page : pleine page, un bandeau, un coin.
+6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne.
+7. Organisation : administrateurs et utilisateurs, aires et zones, périmètre par zone.
+8. Player web et coquille Android, hors ligne, rechargement nocturne.
+9. Revendeur → organisation → écran dans le modèle (un seul revendeur), tests d'isolation.
+10. Comptes : inscription, essai, mot de passe oublié ; abonnement par Stripe.
+11. Console : organisations, suspension, entrée journalisée, supervision, alerte hors ligne par e-mail.
+12. Historique de diffusion collecté (pour les statistiques et la publicité à venir).
+
+Premiers candidats après la V1 : écran découpé, alerte d'urgence, Canva, Microsoft et Google, PDF, compositions minimales, commandes à distance, espace revendeur.
