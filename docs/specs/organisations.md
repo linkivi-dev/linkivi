@@ -1,6 +1,6 @@
 # Organisations, membres, rôles, zones
 
-- **Statut** : rédigée, à valider
+- **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (périmètres en Expert)
 - **Maquettes** : à reprendre du POC : `membres-proprietaire-partage.html`, `aires-zones-depliees.html`

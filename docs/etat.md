@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Comptes et organisation | `claude/project-thread-kjko7o` | Spec `comptes.md` et `organisations.md` à valider, puis maquettes, puis code |
+| Comptes et organisation | `claude/project-thread-kjko7o` | Spec validée ; maquettes à faire valider, puis code |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Feuille de route

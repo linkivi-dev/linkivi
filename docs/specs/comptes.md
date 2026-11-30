@@ -1,6 +1,6 @@
 # Comptes, connexion, inscription, essai
 
-- **Statut** : rédigée (connexion et inscription), à valider
+- **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `login-mur-ecrans.html`, `acquisition-plans.html`
@@ -38,7 +38,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 ### Compte
 1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
 2. Un mot de passe compte au moins 8 caractères et au plus 128. Il est haché par ASP.NET Core Identity, jamais stocké en clair.
-3. Le compte enregistre le nom affiché de la personne et sa langue (anglais ou français).
+3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en-tête, inscription, Mon compte), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
 
 ### Inscription
 4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue est pré-remplie avec celle de l'interface ; le fuseau horaire de l'organisation avec celui du navigateur.
@@ -68,7 +68,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 ### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).
 - Sans choix enregistré, la langue est celle du navigateur si elle est proposée, sinon l'anglais.
-- Le sélecteur de l'en-tête enregistre le choix dans le navigateur pour un an, puis ramène à la page d'où l'on venait. Une adresse de retour qui sort du site, ou mal formée, ramène à l'accueil.
+- Le sélecteur de l'en-tête (une liste déroulante, voir règle 3) enregistre le choix dans le navigateur pour un an, puis ramène à la page d'où l'on venait. Une adresse de retour qui sort du site, ou mal formée, ramène à l'accueil.
 
 ## Parcours
 ### P1 — Créer son espace
