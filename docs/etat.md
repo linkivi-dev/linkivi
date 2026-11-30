@@ -26,7 +26,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 **Prochaine étape exacte** :
 1. « Membres et zones » terminé (#5, #6, #7 ; ADR 0008 acceptée).
 2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs rédigées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) proposées. Puis déploiement en staging.
-3. Ensuite : coquille Android TV, puis socle des applications (Image, Vidéo), diaporamas, applications web (page web, YouTube, RSS), petites applications. Raspberry Pi et Windows après Android TV.
+3. Ensuite (décision du 2026-11-30, applications avant Android TV) : socle des applications (Image, Vidéo), diaporamas, applications web (page web, YouTube, RSS), petites applications ; puis coquille Android TV, Raspberry Pi et Windows.
 
 ## Feuille de route
 1. **Socle du dépôt** : règles Claude, docs, CI. ✓
@@ -34,7 +34,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 3. **Squelette applicatif** : solution .NET 10, modules, PostgreSQL, tests d'architecture et d'intégration, CI. ✓
 4. **Socle applicatif** : comptes, organisations, rôles et zones, design system ✓ ; déploiement staging encore à brancher.
 5. **Tranche verticale** : médiathèque → listes → écrans et player web → hors ligne, puis staging. ← suivant
-6. Coquille Android TV, puis applications de base (Image, Vidéo, diaporamas, page web, YouTube, RSS, petites applications), programmations, compositions ; Raspberry Pi et Windows après Android TV.
+6. Applications de base (Image, Vidéo, diaporamas, page web, YouTube, RSS, petites applications), puis coquilles Android TV, Raspberry Pi et Windows, programmations, compositions.
 
 ## Terminé
 | Brique | PR | Date | Non vérifié |

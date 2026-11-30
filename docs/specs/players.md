@@ -32,7 +32,7 @@ Le logiciel qui tourne sur l'appareil : il affiche le code d'appairage, puis dif
 | Type et version du player remontés | garder |  |
 
 ## Décisions
-1. Ordre des players (décision du 2026-11-30) : **web** d'abord (tranche verticale), puis **Android TV**, **Raspberry Pi** et **Windows**. Tous réutilisent le même player web.
+1. Ordre des players (décision du 2026-11-30) : **web** d'abord (tranche verticale), puis, après les applications de base, **Android TV**, **Raspberry Pi** et **Windows**. Tous réutilisent le même player web.
 2. WebView minimale : **Android TV 9 avec une WebView Chromium à jour (version 80 ou plus)**. La cible de compilation ES2017 (ADR 0001) laisse de la marge ; un boîtier plus ancien n'est pas pris en charge en V1.
 
 ## Règles
@@ -42,7 +42,7 @@ Tranche verticale « Afficher une image sur un écran », en quatre PR, dans cet
 3. **Écrans et player web** : règles 1 à 13 de `ecrans.md`, 1 à 9 et 11 à 13 ici.
 4. **Hors ligne** : règle 10 ici.
 
-Ensuite : déploiement en staging, puis la coquille Android TV.
+Ensuite : déploiement en staging, les applications de base (`applications.md`), puis la coquille Android TV.
 
 ### Un seul player, plusieurs coquilles
 1. Il n'y a qu'un player : une page web servie par Linkivi à l'adresse `/player`. Les players Android TV, Raspberry Pi et Windows sont des coquilles qui ouvrent cette page en plein écran.
