@@ -8,6 +8,8 @@ using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
+using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
+
 namespace Linkivi.Integration.Tests.Organizations;
 
 public class OrganizationPagesTests(PostgresFixture postgres)
@@ -203,7 +205,7 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         var index = await client.GetAsync(new Uri("/organization", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Contains("href=\"/organization\"", home, StringComparison.Ordinal);
-        Assert.Equal("/organization/zones", index.Headers.Location?.AbsolutePath);
+        Assert.Equal("/organization/members", index.Headers.Location?.AbsolutePath);
     }
 
     [Fact]
@@ -240,64 +242,6 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         Assert.True(Linkivi.Organizations.Management.TimeZones.IsKnown(stored));
     }
 
-    /// <summary>Posts a form of the page as the browser does, with the page's anti-forgery token.</summary>
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, string handler, params (string Key, string Value)[] fields)
-    {
-        var token = await AccountsHost.FormTokenAsync(client, path);
-        var form = new Dictionary<string, string> { ["_handler"] = handler, ["__RequestVerificationToken"] = token };
-        foreach (var (key, value) in fields)
-        {
-            form[key] = value;
-        }
-
-        return await client.PostAsync(new Uri(path, UriKind.Relative), new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
-    }
-
-    private static async Task<string> TextAsync(HttpResponseMessage response) =>
-        WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-
-    private static async Task SelectAsync(HttpClient client, Guid organization)
-    {
-        var token = await AccountsHost.FormTokenAsync(client, "/organizations");
-        await client.PostAsync(new Uri("/organizations/select", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token,
-            ["organizationId"] = organization.ToString(),
-        }), TestContext.Current.CancellationToken);
-    }
-
-    private static async Task<Guid> OrganizationOfAsync(AccountsHost host, Guid account)
-    {
-        await using var scope = host.Request();
-        return (await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>().ListMembershipsAsync(account, TestContext.Current.CancellationToken))[0].OrganizationId;
-    }
-
-    private static async Task AddMemberAsync(AccountsHost host, Guid organization, Guid account, MemberRole role)
-    {
-        await using var scope = host.Request();
-        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(organization);
-        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
-        db.Memberships.Add(new Membership { Id = Guid.CreateVersion7(), AccountId = account, Role = role, CreatedAt = DateTimeOffset.UtcNow });
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-    }
-
-    private static async Task<OrganizationsDbContext> ContextOfAsync(AsyncServiceScope scope, AccountsHost host, Guid account)
-    {
-        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(await OrganizationOfAsync(host, account));
-        return scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
-    }
-
-    private static async Task<Guid> AddZoneAsync(AccountsHost host, Guid organization, string name)
-    {
-        await using var scope = host.Request();
-        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(organization);
-        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
-        var zone = new Zone { Id = Guid.CreateVersion7(), Name = name, NormalizedName = name.ToUpperInvariant() };
-        db.Zones.Add(zone);
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return zone.Id;
-    }
-
     /// <summary>An owner of the organization, as the session would describe them.</summary>
     private sealed class Manager(Guid organization) : ISignedInPerson
     {
@@ -308,27 +252,7 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         public MembershipSummary Organization { get; } = new(organization, "Horizon SA", MemberRole.Owner);
 
         MembershipSummary? ISignedInPerson.Organization => Organization;
-    }
 
-    private static async Task<List<string>> ZoneNamesAsync(AccountsHost host, Guid account)
-    {
-        await using var scope = host.Request();
-        var db = await ContextOfAsync(scope, host, account);
-        return await db.Zones.OrderBy(z => z.Name).Select(z => z.Name).ToListAsync(TestContext.Current.CancellationToken);
-    }
-
-    private static async Task<Guid> ZoneIdAsync(AccountsHost host, Guid account, string name)
-    {
-        await using var scope = host.Request();
-        var db = await ContextOfAsync(scope, host, account);
-        return await db.Zones.Where(z => z.Name == name).Select(z => z.Id).SingleAsync(TestContext.Current.CancellationToken);
-    }
-
-    private static async Task<(string Name, string TimeZone, int Seconds)> SettingsAsync(AccountsHost host, Guid account)
-    {
-        await using var scope = host.Request();
-        var db = await ContextOfAsync(scope, host, account);
-        var organization = await db.Organizations.SingleAsync(TestContext.Current.CancellationToken);
-        return (organization.Name, organization.TimeZone, organization.DefaultContentSeconds);
+        public MembershipSummary? Suspended => null;
     }
 }

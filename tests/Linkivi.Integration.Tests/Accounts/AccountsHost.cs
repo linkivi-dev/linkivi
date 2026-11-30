@@ -85,6 +85,13 @@ internal sealed partial class AccountsHost(string connectionString, params (stri
         return (Guid.Parse(query["account"]!), query["code"]!);
     }
 
+    /// <summary>The address of the last invitation link e-mailed to this address, ready to open.</summary>
+    public string LastInvitationTo(string email)
+    {
+        var message = Outbox.LastTo(email) ?? throw new InvalidOperationException($"No e-mail to {email}.");
+        return new Uri(InvitationLink().Match(message.TextBody).Value).PathAndQuery;
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (configured is not null)
@@ -100,4 +107,7 @@ internal sealed partial class AccountsHost(string connectionString, params (stri
 
     [GeneratedRegex(@"https://\S+")]
     private static partial Regex Link();
+
+    [GeneratedRegex(@"https?://\S+/invitation\?\S+")]
+    private static partial Regex InvitationLink();
 }

@@ -1,0 +1,175 @@
+@inject MemberService Members
+@inject InvitationService Invitations
+@inject ISignedInPerson Person
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+@if (Invite)
+{
+  <Dialog Title="@T["InviteMember"]" FormName="invite" Submit="@T["SendInvitation"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="InviteAsync" Note="@T["InvitationNote"]" Wide>
+    <div class="field @(emailError is null ? "" : "invalid")">
+      <label for="invite-email">@T["Email"]</label>
+      <input id="invite-email" name="Input.Email" type="email" value="@email" maxlength="@InvitationService.EmailMaxLength" autocomplete="off" autofocus />
+      @if (emailError is not null)
+      {
+        <span class="error">@emailError</span>
+      }
+    </div>
+    <RoleChoice Role="choice.Role" AllZones="choice.AllZones" SelectedZones="choice.ZoneIds" Zones="Zones" Error="@zoneError" />
+  </Dialog>
+}
+else if (target is not null && Edit is not null && target.IsActive)
+{
+  <Dialog Title="@T["EditTitle", target.Name]" FormName="edit-member" Submit="@T["Save"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="UpdateAsync" Note="@T["EditNote"]" Wide>
+    @if (changed)
+    {
+      <div class="alert alert-error" role="alert">@T["MemberChanged"] <a class="link" href="@($"{OrganizationTabs.Members}?edit={target.Id}")">@T["Reload"]</a></div>
+    }
+    <p class="muted">@target.Email</p>
+    <input type="hidden" name="version" value="@target.Version" />
+    <RoleChoice Role="@(posted ? choice.Role : target.Role)" AllZones="@(posted ? choice.AllZones : target.AllZones)"
+                SelectedZones="@(posted ? choice.ZoneIds : target.ZoneIds)" Zones="Zones" Error="@zoneError" />
+  </Dialog>
+}
+else if (target is not null && Deactivate is not null && target.IsActive)
+{
+  <Dialog Title="@T["DeactivateTitle", target.Name]" FormName="deactivate-member" Submit="@T["Deactivate"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="() => ChangeAsync(Members.DeactivateAsync, Done.Deactivated)">
+    <p>@T["DeactivateText", target.Name, OrganizationName]</p>
+    <p>@T["DeactivateReactivate"]</p>
+  </Dialog>
+}
+else if (target is not null && Reactivate is not null && !target.IsActive)
+{
+  <Dialog Title="@T["ReactivateTitle", target.Name]" FormName="reactivate-member" Submit="@T["Reactivate"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="() => ChangeAsync(Members.ReactivateAsync, Done.Reactivated)">
+    <p>@T["ReactivateText", target.Name, OrganizationName, T["Role" + target.Role]] <MemberScope AllZones="target.AllZones" ZoneNames="target.ZoneNames" />.</p>
+    <p>@T["ReactivateEdit"]</p>
+  </Dialog>
+}
+else if (target is not null && Remove is not null)
+{
+  <Dialog Title="@T["RemoveTitle", target.Name]" FormName="remove-member" Submit="@T["Remove"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="() => ChangeAsync(Members.RemoveAsync, Done.Removed)" Danger>
+    <p>@T["RemoveText", target.Name, OrganizationName]</p>
+    <p>@T["RemoveFinal"]</p>
+    @if (target.IsActive)
+    {
+      <p class="muted">@T["RemovePreferDeactivate"]</p>
+    }
+  </Dialog>
+}
+else if ((Edit ?? Deactivate ?? Reactivate ?? Remove) is not null)
+{
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gone-title">
+      <div class="modal-head"><h2 id="gone-title">@T["MemberGoneTitle"]</h2></div>
+      <div class="modal-body"><p>@T["MemberGone"]</p></div>
+      <div class="modal-foot"><a class="btn btn-primary" href="@OrganizationTabs.Members">@T["Close"]</a></div>
+    </div>
+  </div>
+}
+
+@code {
+  /// <summary>The messages a finished action may show, named in the address after it.</summary>
+  public static readonly HashSet<string> Messages = Enum.GetNames<Done>().ToHashSet();
+
+  public enum Done { Invited, Updated, Deactivated, Reactivated, Removed, Resent, Cancelled }
+
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<MemberRow> Members_ { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ZoneRow> Zones { get; set; } = [];
+
+  [SupplyParameterFromQuery(Name = "invite")]
+  private bool Invite { get; set; }
+
+  [SupplyParameterFromQuery(Name = "edit")]
+  private Guid? Edit { get; set; }
+
+  [SupplyParameterFromQuery(Name = "deactivate")]
+  private Guid? Deactivate { get; set; }
+
+  [SupplyParameterFromQuery(Name = "reactivate")]
+  private Guid? Reactivate { get; set; }
+
+  [SupplyParameterFromQuery(Name = "remove")]
+  private Guid? Remove { get; set; }
+
+  private MemberRow? target;
+  private (MemberRole Role, bool AllZones, List<Guid> ZoneIds) choice = (MemberRole.Editor, true, []);
+  private bool posted;
+  private bool changed;
+  private string? email;
+  private string? emailError;
+  private string? zoneError;
+
+  private string OrganizationName => Person.Organization?.OrganizationName ?? "";
+
+  protected override void OnParametersSet()
+  {
+    var id = Edit ?? Deactivate ?? Reactivate ?? Remove;
+    target = id is null ? null : Members_.FirstOrDefault(m => m.Id == id && !m.IsMe && m.Role != MemberRole.Owner);
+  }
+
+  private async Task InviteAsync()
+  {
+    Read();
+    email = Http.Request.Form["Input.Email"];
+    switch (await Invitations.InviteAsync(email, choice.Role, choice.AllZones, choice.ZoneIds))
+    {
+      case InviteOutcome.Sent:
+        Navigation.NavigateTo($"{OrganizationTabs.Members}?done={Done.Invited}");
+        break;
+      case InviteOutcome.AlreadyMember:
+        emailError = T["AlreadyMember", email!.Trim(), OrganizationName];
+        break;
+      case InviteOutcome.AlreadyInvited:
+        emailError = T["AlreadyInvited"];
+        break;
+      case InviteOutcome.NoZone:
+        zoneError = T["PickAZone"];
+        break;
+      case InviteOutcome.TooManyEmails:
+        emailError = T["TooManyEmails"];
+        break;
+      default:
+        emailError = T["EmailInvalid"];
+        break;
+    }
+  }
+
+  private async Task UpdateAsync()
+  {
+    Read();
+    _ = uint.TryParse(Http.Request.Form["version"], out var version);
+    switch (await Members.UpdateAsync(target!.Id, choice.Role, choice.AllZones, choice.ZoneIds, version))
+    {
+      case MemberOutcome.Done:
+        Navigation.NavigateTo($"{OrganizationTabs.Members}?done={Done.Updated}");
+        break;
+      case MemberOutcome.NoZone:
+        zoneError = T["PickAZone"];
+        break;
+      case MemberOutcome.NotFound:
+        target = null;
+        break;
+      default:
+        changed = true;
+        break;
+    }
+  }
+
+  private async Task ChangeAsync(Func<Guid, CancellationToken, Task<MemberOutcome>> change, Done done)
+  {
+    var outcome = await change(target!.Id, CancellationToken.None);
+    Navigation.NavigateTo(OrganizationTabs.Members + (outcome == MemberOutcome.Done ? $"?done={done}" : ""));
+  }
+
+  private void Read()
+  {
+    choice = RoleChoice.Read(Http);
+    posted = true;
+  }
+}

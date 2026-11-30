@@ -1,0 +1,182 @@
+@page "/invitation"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject IInvitations Invitations
+@inject InvitationAccounts Joining
+@inject IAccountDirectory Directory
+@inject ISignedInPerson Person
+@inject IStringLocalizer<AuthText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["InvitationPageTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  @if (invitation is null)
+  {
+    <AuthHead Title="@T["InvitationUnknownTitle"]" />
+    <p>@T["InvitationUnknownText"]</p>
+  }
+  else if (invitation.State != InvitationState.Valid)
+  {
+    <AuthHead Title="@T[$"Invitation{invitation.State}Title"]" />
+    <p>@T[$"Invitation{invitation.State}Text", invitation.OrganizationName]</p>
+    @if (invitation.State == InvitationState.Accepted)
+    {
+      <a class="btn btn-primary" href="/login">@T["SignInButton"]</a>
+    }
+  }
+  else if (Person.Account is { } signedIn && !SameAddress(signedIn.Email))
+  {
+    <AuthHead Title="@T["WrongAccountTitle"]" />
+    <p>@T["WrongAccountText", signedIn.Email, invitation.OrganizationName, invitation.Email]</p>
+    <form method="post" action="/logout">
+      <AntiforgeryToken />
+      <input type="hidden" name="returnUrl" value="@Here" />
+      <button class="btn btn-primary btn-block" type="submit">@T["SignOutAndContinue"]</button>
+    </form>
+    <a class="link" href="/">@T["StayAndIgnore"]</a>
+  }
+  else
+  {
+    <AuthHead Title="@T["JoinTitle", invitation.OrganizationName]" />
+    @if (Person.Account is not null)
+    {
+      <p>@Invited</p>
+      <form method="post" @formname="join" @onsubmit="JoinAsync" class="auth-form">
+        <AntiforgeryToken />
+        <button class="btn btn-primary" type="submit">@T["Join"]</button>
+      </form>
+    }
+    else if (hasAccount)
+    {
+      <p>@T["HaveAccountJoin", invitation.OrganizationName, T["Role_" + invitation.Role]]</p>
+      <EditForm Model="Input" FormName="sign-in-join" OnSubmit="SignInAndJoinAsync" class="auth-form">
+        @if (error is not null)
+        {
+          <div class="alert alert-error" role="alert">@error</div>
+        }
+        <div class="field">
+          <label for="email">@T["Email"]</label>
+          <input id="email" type="email" value="@invitation.Email" disabled />
+        </div>
+        <div class="field">
+          <label for="password">@T["Password"]</label>
+          <InputText id="password" type="password" autocomplete="current-password" @bind-Value="Input.Password" />
+        </div>
+        <div class="row"><span></span><a class="link" href="/forgot-password">@T["ForgotPasswordLink"]</a></div>
+        <button class="btn btn-primary" type="submit">@T["SignInAndJoin"]</button>
+      </EditForm>
+    }
+    else
+    {
+      <p>@Invited</p>
+      <EditForm Model="Input" FormName="create-join" OnSubmit="CreateAndJoinAsync" class="auth-form">
+        <div class="field">
+          <label for="email">@T["Email"]</label>
+          <input id="email" type="email" value="@invitation.Email" disabled />
+        </div>
+        <Field Id="name" Label="@T["YourName"]" Error="@nameError">
+          <InputText id="name" autocomplete="name" @bind-Value="Input.Name" />
+        </Field>
+        <Field Id="password" Label="@T["Password"]" Error="@error" Hint="@T["PasswordHint"]">
+          <InputText id="password" type="password" autocomplete="new-password" @bind-Value="Input.Password" />
+        </Field>
+        <button class="btn btn-primary" type="submit">@T["CreateAndJoin"]</button>
+      </EditForm>
+    }
+  }
+</div>
+
+@code {
+  [SupplyParameterFromQuery]
+  private Guid Id { get; set; }
+
+  [SupplyParameterFromQuery]
+  private string? Code { get; set; }
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private JoinInput? PostedInput { get; set; }
+
+  private JoinInput Input => PostedInput ??= new();
+
+  [Inject]
+  private FieldCheck Check { get; set; } = default!;
+
+  private InvitationDetails? invitation;
+  private bool hasAccount;
+  private string inviter = "";
+  private string? error;
+  private string? nameError;
+
+  private string Here => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+  private string Invited => invitation!.ZoneNames.Count == 0
+    ? T["InvitedAll", inviter, T["Role_" + invitation.Role]]
+    : T["InvitedZones", inviter, T["Role_" + invitation.Role], string.Join(", ", invitation.ZoneNames)];
+
+  protected override async Task OnInitializedAsync()
+  {
+    invitation = Id == Guid.Empty || string.IsNullOrEmpty(Code) ? null : await Invitations.FindAsync(Id, Code);
+    if (invitation is null)
+    {
+      return;
+    }
+
+    hasAccount = await Directory.FindByEmailAsync(invitation.Email) is not null;
+    inviter = (await Directory.FindAsync([invitation.InvitedBy])).GetValueOrDefault(invitation.InvitedBy)?.DisplayName ?? invitation.OrganizationName;
+  }
+
+  private bool SameAddress(string email) => string.Equals(email, invitation!.Email, StringComparison.OrdinalIgnoreCase);
+
+  private async Task JoinAsync() => Finish(await Joining.JoinAsync(invitation!, Code!));
+
+  private async Task SignInAndJoinAsync()
+  {
+    if (string.IsNullOrEmpty(Input.Password))
+    {
+      error = T["InvalidCredentials"];
+      return;
+    }
+
+    Finish(await Joining.SignInAndJoinAsync(invitation!, Code!, Input.Password));
+  }
+
+  private async Task CreateAndJoinAsync()
+  {
+    nameError = Check.Required(Input.Name, Data.Account.DisplayNameMaxLength);
+    error = Check.NewPassword(Input.Password);
+    if (nameError is null && error is null)
+    {
+      Finish(await Joining.CreateAndJoinAsync(invitation!, Code!, Input.Name!, Input.Password!, Cultures.Current));
+    }
+  }
+
+  private void Finish(JoinOutcome outcome)
+  {
+    switch (outcome)
+    {
+      case JoinOutcome.Joined:
+        Navigation.NavigateTo("/", forceLoad: true);
+        break;
+      case JoinOutcome.LockedOut:
+        error = T["LockedOutShort"];
+        break;
+      case JoinOutcome.PasswordRejected:
+        error = T["PasswordRules"];
+        break;
+      case JoinOutcome.Invalid:
+        error = T["InvalidCredentials"];
+        break;
+      default:
+        Navigation.NavigateTo(Here, forceLoad: true);
+        break;
+    }
+  }
+
+  private sealed class JoinInput
+  {
+    public string? Name { get; set; }
+
+    public string? Password { get; set; }
+  }
+}

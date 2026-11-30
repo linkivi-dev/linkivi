@@ -49,4 +49,75 @@
   <data name="Seconds" xml:space="preserve"><value>secondes</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Entre {0} et {1} secondes.</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="MembersTab" xml:space="preserve"><value>Membres</value></data>
+  <data name="InviteMember" xml:space="preserve"><value>Inviter un membre</value></data>
+  <data name="DoneInvited" xml:space="preserve"><value>Invitation envoyée.</value></data>
+  <data name="DoneUpdated" xml:space="preserve"><value>Membre modifié.</value></data>
+  <data name="DoneDeactivated" xml:space="preserve"><value>Membre désactivé.</value></data>
+  <data name="DoneReactivated" xml:space="preserve"><value>Membre réactivé.</value></data>
+  <data name="DoneRemoved" xml:space="preserve"><value>Membre retiré de l'organisation.</value></data>
+  <data name="DoneResent" xml:space="preserve"><value>Invitation renvoyée.</value></data>
+  <data name="DoneCancelled" xml:space="preserve"><value>Invitation annulée.</value></data>
+  <data name="SeesNoScreen" xml:space="preserve"><value>{0} ne voit plus aucun écran.</value></data>
+  <data name="GiveZones" xml:space="preserve"><value>Lui donner des zones</value></data>
+  <data name="You" xml:space="preserve"><value>Vous</value></data>
+  <data name="Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Deactivated" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="YourRole" xml:space="preserve"><value>Votre rôle</value></data>
+  <data name="YourRoleHint" xml:space="preserve"><value>Seuls un autre administrateur ou le propriétaire peuvent changer votre rôle.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="EditLabel" xml:space="preserve"><value>Modifier {0}</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>Réactiver</value></data>
+  <data name="ReactivateLabel" xml:space="preserve"><value>Réactiver {0}</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Autres actions pour {0}</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="RemoveFromOrganization" xml:space="preserve"><value>Retirer de l'organisation</value></data>
+  <data name="NobodyElseTitle" xml:space="preserve"><value>Personne d'autre pour l'instant</value></data>
+  <data name="NobodyElseText" xml:space="preserve"><value>Invitez des collègues : un administrateur gère tout avec vous, un éditeur prépare et publie les contenus, un lecteur suit l'état des écrans.</value></data>
+  <data name="PendingInvitations" xml:space="preserve"><value>Invitations en attente</value></data>
+  <data name="ExpiredOn" xml:space="preserve"><value>Expirée le {0}</value></data>
+  <data name="ValidUntil" xml:space="preserve"><value>Jusqu'au {0}</value></data>
+  <data name="Resend" xml:space="preserve"><value>Renvoyer</value></data>
+  <data name="ResendLabel" xml:space="preserve"><value>Renvoyer l'invitation à {0}</value></data>
+  <data name="CancelInvitationLabel" xml:space="preserve"><value>Annuler l'invitation à {0}</value></data>
+  <data name="SendInvitation" xml:space="preserve"><value>Envoyer l'invitation</value></data>
+  <data name="InvitationNote" xml:space="preserve"><value>Un e-mail valable 7 jours lui est envoyé.</value></data>
+  <data name="Email" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Saisissez une adresse e-mail valide.</value></data>
+  <data name="AlreadyMember" xml:space="preserve"><value>{0} est déjà membre de {1}.</value></data>
+  <data name="AlreadyInvited" xml:space="preserve"><value>Cette adresse est déjà invitée.</value></data>
+  <data name="PickAZone" xml:space="preserve"><value>Cochez au moins une zone.</value></data>
+  <data name="EditTitle" xml:space="preserve"><value>Modifier {0}</value></data>
+  <data name="EditNote" xml:space="preserve"><value>Le changement s'applique tout de suite, sans reconnexion.</value></data>
+  <data name="MemberChanged" xml:space="preserve"><value>Ce membre a changé, rechargez la page.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
+  <data name="DeactivateTitle" xml:space="preserve"><value>Désactiver {0} ?</value></data>
+  <data name="DeactivateText" xml:space="preserve"><value>{0} perd l'accès à {1} tout de suite. Ses médias et ses listes restent en place.</value></data>
+  <data name="DeactivateReactivate" xml:space="preserve"><value>Vous pourrez réactiver ce membre avec le même rôle et les mêmes zones.</value></data>
+  <data name="ReactivateTitle" xml:space="preserve"><value>Réactiver {0} ?</value></data>
+  <data name="ReactivateText" xml:space="preserve"><value>{0} retrouve l'accès à {1} comme avant : {2},</value></data>
+  <data name="ReactivateEdit" xml:space="preserve"><value>Pour changer son rôle ou ses zones, utilisez ensuite « Modifier ».</value></data>
+  <data name="RemoveTitle" xml:space="preserve"><value>Retirer {0} ?</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>{0} perd l'accès à {1}.</value></data>
+  <data name="RemoveFinal" xml:space="preserve"><value>C'est définitif. Pour un retour, il faudra une nouvelle invitation. Son compte Linkivi n'est pas supprimé.</value></data>
+  <data name="RemovePreferDeactivate" xml:space="preserve"><value>Pour une absence temporaire, préférez « Désactiver ».</value></data>
+  <data name="MemberGoneTitle" xml:space="preserve"><value>Membre introuvable</value></data>
+  <data name="MemberGone" xml:space="preserve"><value>Ce membre ne fait plus partie de l'organisation, ou ne peut pas être modifié ici.</value></data>
+  <data name="Role" xml:space="preserve"><value>Rôle</value></data>
+  <data name="RoleHintAdmin" xml:space="preserve"><value>Gère tout : membres, zones, réglages, écrans et contenus.</value></data>
+  <data name="RoleHintEditor" xml:space="preserve"><value>Prépare les médias et les listes, et publie sur les écrans de son périmètre.</value></data>
+  <data name="RoleHintViewer" xml:space="preserve"><value>Voit les écrans et les contenus, sans rien modifier.</value></data>
+  <data name="ScreensAccess" xml:space="preserve"><value>Écrans accessibles</value></data>
+  <data name="AllZones" xml:space="preserve"><value>Toute l'organisation</value></data>
+  <data name="AllZonesHint" xml:space="preserve"><value>Y compris les zones créées plus tard.</value></data>
+  <data name="SomeZones" xml:space="preserve"><value>Certaines zones</value></data>
+  <data name="SomeZonesHint" xml:space="preserve"><value>Seulement les écrans des zones cochées.</value></data>
+  <data name="NoZone" xml:space="preserve"><value>Aucune zone</value></data>
+  <data name="ReservedAllZones" xml:space="preserve"><value>Vous voyez toute l'organisation.</value></data>
+  <data name="ReservedZones" xml:space="preserve"><value>Vous voyez les zones {0}.</value></data>
+  <data name="ReservedNoZone" xml:space="preserve"><value>Vous ne voyez aucune zone pour l'instant.</value></data>
+  <data name="DeleteZoneMembers" xml:space="preserve"><value>Ses écrans reviennent dans la zone par défaut. Ces membres n'y auront plus accès : {0}.</value></data>
+  <data name="DeleteZoneBlind" xml:space="preserve"><value>{0} ne verra plus aucun écran. Donnez-lui d'autres zones ensuite.</value></data>
+  <data name="TooManyEmails" xml:space="preserve"><value>Cette adresse a reçu trop d'e-mails ces derniers temps. Réessayez dans un quart d'heure.</value></data>
 </root>

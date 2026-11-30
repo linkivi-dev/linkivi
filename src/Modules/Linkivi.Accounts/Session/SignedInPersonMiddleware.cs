@@ -39,12 +39,15 @@ public static class SignedInPersonMiddleware
         var person = http.RequestServices.GetRequiredService<SignedInPerson>();
         var memberships = await http.RequestServices.GetRequiredService<IOrganizationDirectory>()
             .ListMembershipsAsync(account.Id, http.RequestAborted).ConfigureAwait(false);
+        var active = memberships.Where(m => m.IsActive).ToList();
         person.Account = new AccountSummary(account.Id, account.DisplayName, account.Email!, account.Language);
-        person.Memberships = memberships;
+        person.Memberships = active;
 
         var chosen = OrganizationCookie.Read(http);
-        var organization = memberships.FirstOrDefault(m => m.OrganizationId == chosen)
-            ?? (memberships.Count == 1 ? memberships[0] : null);
+        person.Suspended = memberships.FirstOrDefault(m => m.OrganizationId == chosen && !m.IsActive)
+            ?? (active.Count == 0 ? memberships.FirstOrDefault(m => !m.IsActive) : null);
+        var organization = active.FirstOrDefault(m => m.OrganizationId == chosen)
+            ?? (active.Count == 1 && person.Suspended is null ? active[0] : null);
         if (organization is null)
         {
             return;

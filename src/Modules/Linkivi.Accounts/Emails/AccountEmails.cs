@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Globalization;
+using Linkivi.Accounts.Contracts;
 using Linkivi.Accounts.Data;
 using Linkivi.Notifications.Contracts;
 using Microsoft.Extensions.Caching.Memory;
@@ -21,6 +22,25 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
 
     public Task SendPasswordResetAsync(Account account, Uri link, CancellationToken cancellationToken) =>
         SendAsync(account, "ResetSubject", "ResetBody", link, cancellationToken);
+
+    /// <summary>Written in the inviter's current language: the invited person has no account yet.</summary>
+    /// <returns>False when the address already got its share of e-mails: nothing is sent.</returns>
+    public async Task<bool> SendInvitationAsync(InvitationMail mail, Uri link, CancellationToken cancellationToken)
+    {
+        if (!TakeAllowance(mail.To))
+        {
+            return false;
+        }
+
+        var message = new EmailMessage(
+            mail.To,
+            string.Format(CultureInfo.CurrentCulture, text["InvitationSubject"], mail.OrganizationName),
+            string.Format(
+                CultureInfo.CurrentCulture, text["InvitationBody"], mail.InviterName, mail.OrganizationName,
+                text["Role_" + mail.Role], mail.ExpiresAt.ToString("d", CultureInfo.CurrentCulture), link));
+        await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
+        return true;
+    }
 
     private async Task SendAsync(Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken)
     {

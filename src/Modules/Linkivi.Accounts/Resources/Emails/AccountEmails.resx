@@ -18,4 +18,16 @@ To choose a new password, open this link within 1 hour:
 {1}
 
 If you did not ask for it, ignore this e-mail: your password does not change.</value></data>
+  <data name="InvitationSubject" xml:space="preserve"><value>Join {0} on Linkivi</value></data>
+  <data name="InvitationBody" xml:space="preserve"><value>Hello,
+
+{0} invites you to join {1} on Linkivi as {2}.
+To accept, open this link before {3}:
+{4}
+
+If you do not know this person, ignore this e-mail.</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>administrator</value></data>
+  <data name="Role_Editor" xml:space="preserve"><value>editor</value></data>
+  <data name="Role_Viewer" xml:space="preserve"><value>viewer</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>owner</value></data>
 </root>

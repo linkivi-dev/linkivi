@@ -1,0 +1,59 @@
+@using System.Globalization
+@inject InvitationService Service
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<h2 class="block-title">@T["PendingInvitations"]</h2>
+@if (error is not null)
+{
+  <div class="alert alert-error" role="alert">@error</div>
+}
+<ul class="list" aria-label="@T["PendingInvitations"]">
+  @foreach (var invitation in Invitations)
+  {
+    <li class="invite-row">
+      <span class="person-name">@invitation.Email</span>
+      <span class="muted">
+        @T["Role" + invitation.Role] · <MemberScope AllZones="invitation.AllZones" ZoneNames="invitation.ZoneNames" /> ·
+        @T[invitation.IsExpired ? "ExpiredOn" : "ValidUntil", invitation.ExpiresAt.ToString("d", CultureInfo.CurrentCulture)]
+      </span>
+      <form class="row-actions" method="post" @formname="@($"invitation-{invitation.Id}")" @onsubmit="() => ActAsync(invitation.Id)">
+        <AntiforgeryToken />
+        <button class="btn btn-secondary btn-small" type="submit" name="act" value="resend" aria-label="@T["ResendLabel", invitation.Email]">@T["Resend"]</button>
+        <button class="btn btn-secondary btn-small" type="submit" name="act" value="cancel" aria-label="@T["CancelInvitationLabel", invitation.Email]">@T["Cancel"]</button>
+      </form>
+    </li>
+  }
+</ul>
+
+@code {
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<InvitationRow> Invitations { get; set; } = [];
+
+  private string? error;
+
+  private async Task ActAsync(Guid id)
+  {
+    if (Http.Request.Form["act"] != "resend")
+    {
+      Navigation.NavigateTo(OrganizationTabs.Members + (await Service.CancelAsync(id) ? "?done=Cancelled" : ""));
+      return;
+    }
+
+    switch (await Service.ResendAsync(id))
+    {
+      case InviteOutcome.Sent:
+        Navigation.NavigateTo(OrganizationTabs.Members + "?done=Resent");
+        break;
+      case InviteOutcome.TooManyEmails:
+        error = T["TooManyEmails"];
+        break;
+      default:
+        Navigation.NavigateTo(OrganizationTabs.Members);
+        break;
+    }
+  }
+}

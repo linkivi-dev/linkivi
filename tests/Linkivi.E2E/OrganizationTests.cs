@@ -13,6 +13,8 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
 
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Organisation" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/members$"));
+        await page.GetByRole(AriaRole.Link, new() { Name = "Zones" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/zones$"));
         await Assertions.Expect(page.GetByText("Une seule zone pour l'instant")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "zones-defaut");
