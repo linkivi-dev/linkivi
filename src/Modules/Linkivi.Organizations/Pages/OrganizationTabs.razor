@@ -6,7 +6,7 @@
   @Action
 </div>
 <nav class="tabs" aria-label="@T["Organization"]">
-  <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"] @if (ZoneCount is { } count) { <span class="count">@count</span> }</a>
+  <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } count) { @(" ")<span class="count">@count</span> }</a>
   <a href="@Settings" aria-current="@Current(Settings)">@T["SettingsTab"]</a>
 </nav>
 

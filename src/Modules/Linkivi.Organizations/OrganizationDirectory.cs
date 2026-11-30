@@ -70,6 +70,7 @@ internal sealed class OrganizationDirectory(
         }
     }
 
+    /// <summary>A zone the settings page offers, so that the organization can be saved as it is.</summary>
     private static string KnownTimeZoneOrUtc(string timeZone) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out _) ? timeZone : "UTC";
+        Management.TimeZones.IsKnown(timeZone) ? timeZone : Management.TimeZones.Utc;
 }

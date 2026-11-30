@@ -7,6 +7,9 @@ internal static class TimeZones
 {
     private static readonly Lazy<IReadOnlyList<(string Id, string Label)>> Known = new(Load);
 
+    /// <summary>Given to an organization whose browser sent no known zone.</summary>
+    public const string Utc = "UTC";
+
     public static IReadOnlyList<(string Id, string Label)> All => Known.Value;
 
     public static bool IsKnown(string? id) => id is not null && All.Any(z => z.Id == id);
@@ -14,6 +17,7 @@ internal static class TimeZones
     private static List<(string Id, string Label)> Load() =>
         TimeZoneInfo.GetSystemTimeZones()
             .Select(zone => (Id: IanaId(zone), zone.BaseUtcOffset))
+            .Append((Id: (string?)Utc, BaseUtcOffset: TimeSpan.Zero))
             .Where(zone => zone.Id is not null)
             .DistinctBy(zone => zone.Id)
             .OrderBy(zone => zone.BaseUtcOffset).ThenBy(zone => zone.Id, StringComparer.Ordinal)

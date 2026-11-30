@@ -20,7 +20,7 @@
       @foreach (var zone in zones)
       {
         <li class="zone-row">
-          <div class="zone-name">@zone.Name @if (zone.IsDefault) { <span class="tag">@T["DefaultZoneTag"]</span> }</div>
+          <div class="zone-name"><span>@zone.Name</span>@if (zone.IsDefault) { @(" ")<span class="tag">@T["DefaultZoneTag"]</span> }</div>
           <div class="row-actions">
             <a class="btn btn-secondary btn-small" href="@($"{OrganizationTabs.Zones}?rename={zone.Id}")" aria-label="@T["RenameZoneLabel", zone.Name]">@T["Rename"]</a>
             @if (!zone.IsDefault)
@@ -126,10 +126,10 @@
     error = outcome switch
     {
       ZoneOutcome.Done => null,
-      ZoneOutcome.NameMissing => T["ZoneNameMissing"],
-      ZoneOutcome.NameTooLong => T["ZoneNameTooLong", Zone.NameMaxLength],
-      ZoneOutcome.NameTaken => T["ZoneNameTaken", Input.Name?.Trim() ?? ""],
-      _ => T["ZoneGone"],
+      ZoneOutcome.NameMissing => T["ZoneNameMissing"].Value,
+      ZoneOutcome.NameTooLong => T["ZoneNameTooLong", Zone.NameMaxLength].Value,
+      ZoneOutcome.NameTaken => T["ZoneNameTaken", Input.Name?.Trim() ?? ""].Value,
+      _ => T["ZoneGone"].Value,
     };
     if (error is null)
     {

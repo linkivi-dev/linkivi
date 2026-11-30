@@ -14,7 +14,7 @@
     {
       <div class="alert alert-success" role="status">@T["SettingsSaved"]</div>
     }
-    <form class="section" method="post" @formname="settings" @onsubmit="SaveAsync">
+    <form class="section" method="post" novalidate @formname="settings" @onsubmit="SaveAsync">
       <AntiforgeryToken />
       <h2>@T["Organization"]</h2>
       <div class="fields">
@@ -87,8 +87,8 @@
   private async Task SaveAsync()
   {
     var name = Input.Name?.Trim() ?? "";
-    nameError = name.Length == 0 ? T["NameMissing"]
-      : name.Length > IOrganizationDirectory.NameMaxLength ? T["TooLong", IOrganizationDirectory.NameMaxLength]
+    nameError = name.Length == 0 ? T["NameMissing"].Value
+      : name.Length > IOrganizationDirectory.NameMaxLength ? T["TooLong", IOrganizationDirectory.NameMaxLength].Value
       : null;
     timeZoneError = TimeZones.IsKnown(Input.TimeZone) ? null : T["TimeZoneUnknown"].Value;
     var seconds = int.TryParse(Input.DefaultContentSeconds, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
