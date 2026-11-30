@@ -9,4 +9,7 @@
   <data name="AccountMenu" xml:space="preserve"><value>Compte</value></data>
   <data name="MyAccount" xml:space="preserve"><value>Mon compte</value></data>
   <data name="SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MainMenu" xml:space="preserve"><value>Menu principal</value></data>
+  <data name="Home" xml:space="preserve"><value>Accueil</value></data>
 </root>

@@ -1,0 +1,52 @@
+@inject OrganizationAccess Access
+@inject ISignedInPerson Person
+@inject OrganizationsDbContext Db
+@inject IAccountDirectory Accounts
+@inject IStringLocalizer<OrganizationText> T
+@using Microsoft.EntityFrameworkCore
+
+@if (Access.CanManage)
+{
+  @ChildContent
+}
+else if (Person.Organization is { } organization)
+{
+  <div class="page-full">
+    <h1>@T["Organization"]</h1>
+    <div class="section">
+      <h2>@T["ReservedTitle"]</h2>
+      <p class="muted">@T["ReservedRole", organization.OrganizationName, T["Role" + organization.Role]]</p>
+      @if (contacts is not null)
+      {
+        <p class="muted">@T["ReservedContacts", contacts]</p>
+      }
+      <div><a class="btn btn-secondary" href="/">@T["BackHome"]</a></div>
+    </div>
+  </div>
+}
+
+@code {
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private string? contacts;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Access.CanManage || Person.Organization is null)
+    {
+      return;
+    }
+
+    var managers = await Db.Memberships
+      .Where(m => m.Role == MemberRole.Owner || m.Role == MemberRole.Admin)
+      .OrderBy(m => m.CreatedAt)
+      .Select(m => new { m.AccountId, m.Role })
+      .ToListAsync();
+    managers = managers.OrderBy(m => m.Role).ToList();
+    var names = await Accounts.DisplayNamesAsync(managers.Select(m => m.AccountId));
+    contacts = string.Join(", ", managers
+      .Where(m => names.ContainsKey(m.AccountId))
+      .Select(m => $"{names[m.AccountId]} ({T["Role" + m.Role].Value.ToLowerInvariant()})"));
+  }
+}

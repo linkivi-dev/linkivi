@@ -22,12 +22,13 @@ internal sealed class OrganizationsDbContext(
         {
             organization.Property(o => o.Name).HasMaxLength(IOrganizationDirectory.NameMaxLength);
             organization.Property(o => o.TimeZone).HasMaxLength(64);
+            organization.HasQueryFilter(o => (Guid?)o.Id == CurrentOrganizationId);
         });
 
         modelBuilder.Entity<Zone>(zone =>
         {
-            zone.Property(z => z.Name).HasMaxLength(60);
-            zone.Property(z => z.NormalizedName).HasMaxLength(60);
+            zone.Property(z => z.Name).HasMaxLength(Zone.NameMaxLength);
+            zone.Property(z => z.NormalizedName).HasMaxLength(Zone.NameMaxLength);
             zone.HasOne<Organization>().WithMany().HasForeignKey(z => z.OrganizationId);
             zone.HasIndex(z => new { z.OrganizationId, z.NormalizedName }).IsUnique();
             zone.HasIndex(z => z.OrganizationId).IsUnique().HasFilter("is_default").HasDatabaseName("ix_zones_one_default");

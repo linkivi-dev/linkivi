@@ -1,3 +1,4 @@
+using Linkivi.Accounts.Contracts;
 using Linkivi.Accounts.Session;
 using Linkivi.Host.Components;
 using Linkivi.Host.Localization;
@@ -17,9 +18,9 @@ internal static class HostPipeline
         app.UseSignedInPerson();
         app.UseAuthorization();
         app.UseAntiforgery();
-        app.MapStaticAssets().AllowAnonymous();
+        app.MapStaticAssets().AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
         app.MapRazorComponents<App>().AddAdditionalAssemblies(ModuleCatalog.PageAssemblies);
-        app.MapHealthChecks("/health").AllowAnonymous();
+        app.MapHealthChecks("/health").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
         app.MapCultureEndpoint();
         app.MapModules();
         return app;

@@ -1,0 +1,26 @@
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<div class="page-head">
+  <h1>@T["Organization"]</h1>
+  @Action
+</div>
+<nav class="tabs" aria-label="@T["Organization"]">
+  <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } count) { @(" ")<span class="count">@count</span> }</a>
+  <a href="@Settings" aria-current="@Current(Settings)">@T["SettingsTab"]</a>
+</nav>
+
+@code {
+  public const string Zones = "/organization/zones";
+  public const string Settings = "/organization/settings";
+
+  /// <summary>The page's main button, at the right of the title.</summary>
+  [Parameter]
+  public RenderFragment? Action { get; set; }
+
+  [Parameter]
+  public int? ZoneCount { get; set; }
+
+  private string? Current(string path) =>
+    new Uri(Navigation.Uri).AbsolutePath.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}

@@ -1,0 +1,114 @@
+@page "/organization/settings"
+@using System.Globalization
+@inject OrganizationSettings Settings
+@inject OrganizationAccess Access
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["SettingsTab"] · Linkivi</PageTitle>
+
+<ManagersOnly>
+  <div class="page-full">
+    <OrganizationTabs />
+    @if (Saved)
+    {
+      <div class="alert alert-success" role="status">@T["SettingsSaved"]</div>
+    }
+    <form class="section" method="post" novalidate @formname="settings" @onsubmit="SaveAsync">
+      <AntiforgeryToken />
+      <h2>@T["Organization"]</h2>
+      <div class="fields">
+        <div class="field @(nameError is null ? "" : "invalid")">
+          <label for="org-name">@T["Name"]</label>
+          <input id="org-name" name="Input.Name" value="@Input.Name" maxlength="@IOrganizationDirectory.NameMaxLength" data-counter="org-name-counter" />
+          <div class="meta">
+            @if (nameError is not null)
+            {
+              <span class="error">@nameError</span>
+            }
+            else
+            {
+              <span class="hint">@T["NameHint"]</span>
+            }
+            <span class="counter" id="org-name-counter">@(Input.Name?.Length ?? 0) / @IOrganizationDirectory.NameMaxLength</span>
+          </div>
+        </div>
+        <Field Id="org-time-zone" Label="@T["TimeZone"]" Error="@timeZoneError" Hint="@T["TimeZoneHint"]">
+          <select id="org-time-zone" name="Input.TimeZone">
+            @if (Input.TimeZone is not null && TimeZones.All.All(z => z.Id != Input.TimeZone))
+            {
+              <option value="@Input.TimeZone" selected>@TimeZones.Label(Input.TimeZone)</option>
+            }
+            @foreach (var zone in TimeZones.All)
+            {
+              <option value="@zone.Id" selected="@(zone.Id == Input.TimeZone)">@zone.Label</option>
+            }
+          </select>
+        </Field>
+        <Field Id="org-duration" Label="@T["DefaultDuration"]" Error="@durationError" Hint="@T["DefaultDurationHint"]">
+          <div class="input-suffix">
+            <input id="org-duration" name="Input.DefaultContentSeconds" type="number" value="@Input.DefaultContentSeconds"
+                   min="@Organization.ContentSecondsMin" max="@Organization.ContentSecondsMax" step="1" />
+            <span>@T["Seconds"]</span>
+          </div>
+        </Field>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+    </form>
+  </div>
+</ManagersOnly>
+
+@code {
+  [SupplyParameterFromQuery]
+  private bool Saved { get; set; }
+
+  [SupplyParameterFromForm(FormName = "settings", Name = "Input")]
+  private SettingsInput? PostedInput { get; set; }
+
+  private SettingsInput Input => PostedInput ??= new();
+
+  private string? nameError;
+  private string? timeZoneError;
+  private string? durationError;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanManage || PostedInput is not null)
+    {
+      return;
+    }
+
+    var current = await Settings.GetAsync();
+    Input.Name = current.Name;
+    Input.TimeZone = current.TimeZone;
+    Input.DefaultContentSeconds = current.DefaultContentSeconds.ToString(CultureInfo.InvariantCulture);
+  }
+
+  private async Task SaveAsync()
+  {
+    var name = Input.Name?.Trim() ?? "";
+    nameError = name.Length == 0 ? T["NameMissing"].Value
+      : name.Length > IOrganizationDirectory.NameMaxLength ? T["TooLong", IOrganizationDirectory.NameMaxLength].Value
+      : null;
+    timeZoneError = TimeZones.IsKnown(Input.TimeZone) ? null : T["TimeZoneUnknown"].Value;
+    var seconds = int.TryParse(Input.DefaultContentSeconds, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+    durationError = seconds is >= Organization.ContentSecondsMin and <= Organization.ContentSecondsMax ? null
+      : T["DurationRange", Organization.ContentSecondsMin, Organization.ContentSecondsMax.ToString("N0", CultureInfo.CurrentCulture)].Value;
+    if (nameError is not null || timeZoneError is not null || durationError is not null)
+    {
+      return;
+    }
+
+    await Settings.SaveAsync(new SettingsValues(name, Input.TimeZone!, seconds));
+    Navigation.NavigateTo(OrganizationTabs.Settings + "?saved=true");
+  }
+
+  private sealed class SettingsInput
+  {
+    public string? Name { get; set; }
+
+    public string? TimeZone { get; set; }
+
+    public string? DefaultContentSeconds { get; set; }
+  }
+}

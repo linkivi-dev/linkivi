@@ -24,6 +24,11 @@ public static class SignedInPersonMiddleware
 
     private static async Task ResolveAsync(HttpContext http)
     {
+        if (http.GetEndpoint()?.Metadata.GetMetadata<WithoutSignedInPerson>() is not null)
+        {
+            return;
+        }
+
         var users = http.RequestServices.GetRequiredService<UserManager<Account>>();
         if (http.User.Identity?.IsAuthenticated != true
             || await users.GetUserAsync(http.User).ConfigureAwait(false) is not { } account)

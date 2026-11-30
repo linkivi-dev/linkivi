@@ -3,8 +3,10 @@
 @inject ISignedInPerson Person
 @inject NavigationManager Navigation
 
+<input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
   <div class="top-left">
+    <label for="nav-toggle" class="btn btn-secondary btn-small nav-button">@L["Menu"]</label>
     <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
     @if (Person.Memberships.Count > 1)
     {
@@ -39,6 +41,22 @@
     }
   </div>
 </header>
-<main>
-  @Body
-</main>
+<div class="app">
+  <nav class="side-nav" aria-label="@L["MainMenu"]">
+    <a href="/" aria-current="@Current("/")">@L["Home"]</a>
+    @if (Person.Organization?.Role.ManagesOrganization() == true)
+    {
+      <div class="sep"></div>
+      <a href="/organization" aria-current="@(Path.StartsWith("/organization", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Organization"]</a>
+    }
+  </nav>
+  <main>
+    @Body
+  </main>
+</div>
+
+@code {
+  private string Path => new Uri(Navigation.Uri).AbsolutePath;
+
+  private string? Current(string path) => Path == path ? "page" : null;
+}

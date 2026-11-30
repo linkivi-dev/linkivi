@@ -11,6 +11,9 @@ internal sealed class Organization
 
     public required string TimeZone { get; set; }
 
+    public const int ContentSecondsMin = 1;
+    public const int ContentSecondsMax = 3600;
+
     public int DefaultContentSeconds { get; set; } = 10;
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -18,6 +21,8 @@ internal sealed class Organization
 
 internal sealed class Zone : IOrganizationOwned
 {
+    public const int NameMaxLength = 60;
+
     public Guid Id { get; set; }
 
     public Guid OrganizationId { get; set; }

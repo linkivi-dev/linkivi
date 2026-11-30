@@ -1,0 +1,659 @@
+<!--
+  Maquette : organisation — page Membres, fenêtres Inviter et Modifier, confirmations, pages publiques d'invitation.
+  Statut : validée le 2026-11-30 (toutes les recommandations des « Décisions à prendre » retenues). Décisions : page « Organisation » à onglets Membres · Zones · Réglages · Journal, menu latéral à gauche (bouton « Menu » sur téléphone), page d’information pour Éditeur et Lecteur, pas de modification de sa propre ligne ni de « Quitter », périmètres en Expert seulement, aperçu à droite, .btn-danger pour les actions définitives, annulation d’invitation sans confirmation, réinviter remplace une invitation expirée, ordre propriétaire / actifs / désactivés, « Rejoindre » sans mot de passe, nombres repris au retrait.
+  Spec : docs/specs/organisations.md — règles 5 à 18 et 22, parcours P1 à P3, cas limites (invitation expirée / annulée /
+  déjà acceptée, autre adresse connectée, concurrence, membre désactivé), « Modèle de rôles ».
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — organisation, membres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. Page Membres, remplie -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Membres, liste remplie</b> · règles 5, 6, 12, 13, 16, 17, 22 · vue de Marc Dubois, administrateur · menu « Autres actions » ouvert sur Julien Roux</div>
+    <header class="top">
+      <div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right">
+        <select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select>
+        <button class="account-button" type="button">Marc Dubois ▾</button>
+      </div>
+    </header>
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a>
+        <a href="#" class="later">Médias</a>
+        <a href="#" class="later">Listes</a>
+        <a href="#" class="later">Programmation</a>
+        <div class="sep"></div>
+        <a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <div class="page-head">
+          <h1>Organisation</h1>
+          <button class="btn btn-primary" type="button">Inviter un membre</button>
+        </div>
+        <nav class="tabs" aria-label="Organisation">
+          <a href="#" aria-current="page">Membres <span class="count">7</span></a>
+          <a href="#">Zones</a>
+          <a href="#">Réglages</a>
+          <a href="#">Journal</a>
+        </nav>
+
+        <div class="alert alert-success" role="status">Invitation envoyée à lucas.bernard@horizon-sa.ch.</div>
+        <div class="alert alert-warn">
+          <div class="row-inline"><span><b>Paul Meier ne voit plus aucun écran :</b> sa seule zone a été supprimée.</span><button class="btn btn-secondary btn-small" type="button">Lui donner des zones</button></div>
+        </div>
+
+        <ul class="list" aria-label="Membres">
+          <li class="member-row list-head"><span>Nom</span><span>Rôle</span><span>Périmètre</span><span>État</span><span></span></li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Claire Martin</div><div class="person-mail">claire.martin@horizon-sa.ch</div></div>
+            <div class="member-role"><span class="tag tag-owner">Propriétaire</span></div>
+            <div class="member-scope">Toute l'organisation</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"></div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Marc Dubois <span class="tag">Vous</span></div><div class="person-mail">marc.dubois@horizon-sa.ch</div></div>
+            <div class="member-role">Administrateur</div>
+            <div class="member-scope">Toute l'organisation</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"><span class="muted" title="Seuls un autre administrateur ou le propriétaire peuvent changer votre rôle.">Votre rôle</span></div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Sophie Morel</div><div class="person-mail">sophie.morel@horizon-sa.ch</div></div>
+            <div class="member-role">Administrateur</div>
+            <div class="member-scope">Toute l'organisation</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Julien Roux</div><div class="person-mail">julien.roux@horizon-sa.ch</div></div>
+            <div class="member-role">Éditeur</div>
+            <div class="member-scope">Siège, Accueil</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button>
+              <details class="row-menu" open><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary>
+                <nav class="menu"><button type="button">Désactiver</button><div class="sep"></div><button type="button" class="danger">Retirer de l'organisation</button></nav>
+              </details>
+            </div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Inès Garcia</div><div class="person-mail">ines.garcia@horizon-sa.ch</div></div>
+            <div class="member-role">Lecteur</div>
+            <div class="member-scope">Accueil</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Paul Meier</div><div class="person-mail">paul.meier@horizon-sa.ch</div></div>
+            <div class="member-role">Lecteur</div>
+            <div class="member-scope"><span class="tag tag-warn">Aucune zone</span></div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+          <li class="member-row off">
+            <div class="member-id"><div class="person-name">Anaïs Rochat</div><div class="person-mail">anais.rochat@horizon-sa.ch</div></div>
+            <div class="member-role">Éditeur</div>
+            <div class="member-scope">Siège</div>
+            <div class="member-state"><span class="tag">Désactivé</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Réactiver</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+        </ul>
+
+        <h2 class="block-title">Invitations en attente</h2>
+        <ul class="list" aria-label="Invitations en attente">
+          <li class="invite-row list-head"><span>Adresse</span><span>Rôle</span><span>Périmètre</span><span>Validité</span><span></span></li>
+          <li class="invite-row">
+            <span class="person-mail" style="color: var(--nuit); font-size: 15px;">lucas.bernard@horizon-sa.ch</span>
+            <span>Éditeur</span><span>Siège</span>
+            <span>Jusqu'au 7 déc. 2026</span>
+            <span class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renvoyer</button><button class="btn btn-secondary btn-small" type="button">Annuler</button></span>
+          </li>
+          <li class="invite-row">
+            <span class="person-mail" style="color: var(--nuit); font-size: 15px;">nora.weber@horizon-sa.ch</span>
+            <span>Lecteur</span><span>Toute l'organisation</span>
+            <span><span class="tag tag-warn">Expirée le 28 nov.</span></span>
+            <span class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renvoyer</button><button class="btn btn-secondary btn-small" type="button">Annuler</button></span>
+          </li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+  <!-- 2. Page Membres, vide -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>2. Membres, seule la propriétaire</b> · état juste après l'inscription · vue de Claire Martin</div>
+    <div class="app" style="min-height: 0;">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a><a href="#" class="later">Médias</a><a href="#" class="later">Listes</a><a href="#" class="later">Programmation</a>
+        <div class="sep"></div><a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Organisation</h1><button class="btn btn-primary" type="button">Inviter un membre</button></div>
+        <nav class="tabs" aria-label="Organisation"><a href="#" aria-current="page">Membres <span class="count">1</span></a><a href="#">Zones</a><a href="#">Réglages</a><a href="#">Journal</a></nav>
+        <ul class="list" aria-label="Membres">
+          <li class="member-row list-head"><span>Nom</span><span>Rôle</span><span>Périmètre</span><span>État</span><span></span></li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Claire Martin <span class="tag">Vous</span></div><div class="person-mail">claire.martin@horizon-sa.ch</div></div>
+            <div class="member-role"><span class="tag tag-owner">Propriétaire</span></div>
+            <div class="member-scope">Toute l'organisation</div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-actions row-actions"></div>
+          </li>
+        </ul>
+        <div class="empty">
+          <b style="font-weight: 500;">Personne d'autre pour l'instant</b>
+          <p>Invitez des collègues : un administrateur gère tout avec vous, un éditeur prépare et publie les contenus, un lecteur suit l'état des écrans.</p>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- 3. Vue d'un Éditeur ou Lecteur -->
+  <section class="frame">
+    <div class="frame-label"><b>3. Éditeur ou Lecteur sur l'adresse de la page</b> · règle 10 · pas d'entrée « Organisation » dans son menu</div>
+    <div class="app" style="grid-template-columns: 1fr; min-height: 0;">
+      <main class="page-full">
+        <h1>Organisation</h1>
+        <div class="section">
+          <h2>Cette page est réservée aux administrateurs</h2>
+          <p class="muted" style="margin: 0;">Dans Horizon SA, vous êtes <b style="color: var(--nuit); font-weight: 500;">Éditeur</b> pour les zones <b style="color: var(--nuit); font-weight: 500;">Siège et Accueil</b>.</p>
+          <p class="muted" style="margin: 0;">Pour changer vos accès, adressez-vous à Claire Martin (propriétaire), Marc Dubois ou Sophie Morel (administrateurs).</p>
+          <div><a class="btn btn-secondary" href="#">Retour à l'accueil</a></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- 4. Téléphone -->
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>4. Membres sur téléphone</b> · 375 px · menu replié</div>
+    <header class="top">
+      <div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right"><button class="account-button" type="button">Marc ▾</button></div>
+    </header>
+    <div class="app">
+      <main class="page-full">
+        <div class="page-head"><h1>Organisation</h1><button class="btn btn-primary btn-small" type="button">Inviter</button></div>
+        <nav class="tabs" aria-label="Organisation"><a href="#" aria-current="page">Membres</a><a href="#">Zones</a><a href="#">Réglages</a><a href="#">Journal</a></nav>
+        <div class="alert alert-warn"><b>Paul Meier ne voit plus aucun écran.</b> <a class="link" href="#">Lui donner des zones</a></div>
+        <ul class="list" aria-label="Membres">
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Claire Martin</div><div class="person-mail">claire.martin@horizon-sa.ch</div></div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-role"><span class="tag tag-owner">Propriétaire</span></div>
+            <div class="member-scope">Toute l'organisation</div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Julien Roux</div><div class="person-mail">julien.roux@horizon-sa.ch</div></div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-role">Éditeur</div>
+            <div class="member-scope">Siège, Accueil</div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+          <li class="member-row">
+            <div class="member-id"><div class="person-name">Paul Meier</div><div class="person-mail">paul.meier@horizon-sa.ch</div></div>
+            <div class="member-state"><span class="tag tag-ok">Actif</span></div>
+            <div class="member-role">Lecteur</div>
+            <div class="member-scope"><span class="tag tag-warn">Aucune zone</span></div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Modifier</button><details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Autres actions">⋯</summary></details></div>
+          </li>
+          <li class="member-row off">
+            <div class="member-id"><div class="person-name">Anaïs Rochat</div><div class="person-mail">anais.rochat@horizon-sa.ch</div></div>
+            <div class="member-state"><span class="tag">Désactivé</span></div>
+            <div class="member-role">Éditeur</div>
+            <div class="member-scope">Siège</div>
+            <div class="member-actions row-actions"><button class="btn btn-secondary btn-small" type="button">Réactiver</button></div>
+          </li>
+        </ul>
+        <h2 class="block-title">Invitations en attente</h2>
+        <ul class="list" aria-label="Invitations en attente">
+          <li class="invite-row">
+            <span style="font-size: 15px;">lucas.bernard@horizon-sa.ch</span>
+            <span class="muted">Éditeur · Siège · jusqu'au 7 déc. 2026</span>
+            <span class="row-actions" style="justify-content: flex-start;"><button class="btn btn-secondary btn-small" type="button">Renvoyer</button><button class="btn btn-secondary btn-small" type="button">Annuler</button></span>
+          </li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+  <!-- 5. Fenêtre Inviter, Expert -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>5. Fenêtre « Inviter un membre »</b> · règles 5, 8, 9, 11 · parcours P1 · mode Expert · erreurs affichées après « Envoyer »</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-invite">
+        <div class="modal-head"><h2 id="t-invite">Inviter un membre</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-split">
+          <div class="modal-body">
+            <div class="field invalid"><label for="inv-mail">Adresse e-mail</label><input id="inv-mail" type="email" value="ines.garcia@horizon-sa.ch"><span class="error">Inès Garcia est déjà membre de Horizon SA.</span></div>
+            <fieldset class="choices">
+              <legend>Rôle</legend>
+              <label class="choice"><input type="radio" name="r1"><span><b>Administrateur</b><small>Gère tout : membres, zones, réglages, écrans et contenus.</small></span></label>
+              <label class="choice"><input type="radio" name="r1" checked><span><b>Éditeur</b><small>Prépare les médias et les listes, et publie sur les écrans de son périmètre.</small></span></label>
+              <label class="choice"><input type="radio" name="r1"><span><b>Lecteur</b><small>Voit les écrans et les contenus, sans rien modifier.</small></span></label>
+            </fieldset>
+            <fieldset class="choices">
+              <legend>Écrans accessibles</legend>
+              <label class="choice"><input type="radio" name="p1"><span><b>Toute l'organisation</b><small>Y compris les zones créées plus tard.</small></span></label>
+              <label class="choice"><input type="radio" name="p1" checked><span><b>Certaines zones</b></span></label>
+              <ul class="check-list">
+                <li><label><input type="checkbox" checked> Siège <span class="muted">5 écrans</span></label></li>
+                <li><label><input type="checkbox"> Accueil <span class="muted">3 écrans</span></label></li>
+                <li><label><input type="checkbox"> Défaut <span class="muted">2 écrans</span></label></li>
+              </ul>
+            </fieldset>
+          </div>
+          <aside class="preview" aria-label="Aperçu">
+            <h3>Ce que cette personne pourra faire</h3>
+            <ul>
+              <li>Ajouter et modifier médias et listes (toute l'organisation)</li>
+              <li>Programmer et publier sur 5 écrans (Siège)</li>
+              <li>Appairer un écran dans Siège</li>
+              <li class="no">Ni membres, ni zones, ni réglages</li>
+            </ul>
+            <p class="muted" style="margin: 0;">Un e-mail valable 7 jours lui est envoyé.</p>
+          </aside>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Envoyer l'invitation</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6. Inviter : autres erreurs -->
+  <section class="frame">
+    <div class="frame-label"><b>6. Inviter : autres erreurs</b> · règles 8 et 11</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-invite2">
+        <div class="modal-head"><h2 id="t-invite2">Inviter un membre</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field invalid"><label for="inv-mail2">Adresse e-mail</label><input id="inv-mail2" type="email" value="lucas.bernard@horizon-sa.ch"><span class="error">Cette adresse est déjà invitée. <a class="link" href="#">Renvoyer l'invitation</a></span></div>
+          <fieldset class="choices">
+            <legend>Écrans accessibles</legend>
+            <label class="choice"><input type="radio" name="p2"><span><b>Toute l'organisation</b></span></label>
+            <label class="choice"><input type="radio" name="p2" checked><span><b>Certaines zones</b></span></label>
+            <ul class="check-list">
+              <li><label><input type="checkbox"> Siège <span class="muted">5 écrans</span></label></li>
+              <li><label><input type="checkbox"> Accueil <span class="muted">3 écrans</span></label></li>
+              <li><label><input type="checkbox"> Défaut <span class="muted">2 écrans</span></label></li>
+            </ul>
+            <span class="error">Cochez au moins une zone.</span>
+          </fieldset>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Envoyer l'invitation</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 7. Inviter, Simple -->
+  <section class="frame">
+    <div class="frame-label"><b>7. Inviter en mode Simple</b> · pas de choix de périmètre : toute l'organisation</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-invite3">
+        <div class="modal-head"><h2 id="t-invite3">Inviter un membre</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field"><label for="inv-mail3">Adresse e-mail</label><input id="inv-mail3" type="email" value="lucas.bernard@horizon-sa.ch"></div>
+          <fieldset class="choices">
+            <legend>Rôle</legend>
+            <label class="choice"><input type="radio" name="r3"><span><b>Administrateur</b><small>Gère tout : membres, zones, réglages, écrans et contenus.</small></span></label>
+            <label class="choice"><input type="radio" name="r3" checked><span><b>Éditeur</b><small>Prépare les médias et les listes, et publie sur les écrans.</small></span></label>
+            <label class="choice"><input type="radio" name="r3"><span><b>Lecteur</b><small>Voit les écrans et les contenus, sans rien modifier.</small></span></label>
+          </fieldset>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Envoyer l'invitation</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 8. Modifier un membre -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>8. Fenêtre « Modifier un membre »</b> · règles 11 et 12 · parcours P2 · erreur de concurrence (cas limite)</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-edit">
+        <div class="modal-head"><h2 id="t-edit">Modifier Inès Garcia</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-split">
+          <div class="modal-body">
+            <div class="alert alert-error" role="alert"><div class="row-inline"><span>Ce membre a changé, rechargez la page.</span><button class="btn btn-secondary btn-small" type="button">Recharger</button></div></div>
+            <p class="muted">ines.garcia@horizon-sa.ch</p>
+            <fieldset class="choices">
+              <legend>Rôle</legend>
+              <label class="choice"><input type="radio" name="r4"><span><b>Administrateur</b><small>Gère tout : membres, zones, réglages, écrans et contenus.</small></span></label>
+              <label class="choice"><input type="radio" name="r4" checked><span><b>Éditeur</b><small>Prépare les médias et les listes, et publie sur les écrans de son périmètre.</small></span></label>
+              <label class="choice"><input type="radio" name="r4"><span><b>Lecteur</b><small>Voit les écrans et les contenus, sans rien modifier.</small></span></label>
+            </fieldset>
+            <fieldset class="choices">
+              <legend>Écrans accessibles</legend>
+              <label class="choice"><input type="radio" name="p4" checked><span><b>Toute l'organisation</b><small>Y compris les zones créées plus tard.</small></span></label>
+              <label class="choice"><input type="radio" name="p4"><span><b>Certaines zones</b></span></label>
+            </fieldset>
+          </div>
+          <aside class="preview" aria-label="Aperçu">
+            <h3>Avant</h3>
+            <p class="muted" style="margin: 0;">Lecteur · Accueil</p>
+            <h3>Après</h3>
+            <ul>
+              <li>Ajouter et modifier médias et listes</li>
+              <li>Programmer et publier sur les 10 écrans</li>
+              <li>Appairer un écran</li>
+              <li class="no">Ni membres, ni zones, ni réglages</li>
+            </ul>
+            <p class="muted" style="margin: 0;">Le changement s'applique tout de suite, sans reconnexion.</p>
+          </aside>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Enregistrer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 9. Désactiver -->
+  <section class="frame">
+    <div class="frame-label"><b>9. Confirmer la désactivation</b> · règle 17 · parcours P3</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-off">
+        <div class="modal-head"><h2 id="t-off">Désactiver Julien Roux ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <p>Julien Roux perd l'accès à Horizon SA tout de suite. Ses médias et ses listes restent en place.</p>
+          <p class="muted">Vous pourrez réactiver ce membre avec le même rôle et les mêmes zones.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Désactiver</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Réactiver -->
+  <section class="frame">
+    <div class="frame-label"><b>10. Confirmer la réactivation</b> · règle 17 · parcours P3</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-on">
+        <div class="modal-head"><h2 id="t-on">Réactiver Anaïs Rochat ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <p>Anaïs Rochat retrouve l'accès à Horizon SA comme avant : <b style="font-weight: 500;">Éditeur</b>, zone <b style="font-weight: 500;">Siège</b>.</p>
+          <p class="muted">Pour changer son rôle ou ses zones, utilisez ensuite « Modifier ».</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Réactiver</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Retirer -->
+  <section class="frame">
+    <div class="frame-label"><b>11. Confirmer le retrait</b> · règle 18 · bouton rouge réservé aux actions définitives</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-remove">
+        <div class="modal-head"><h2 id="t-remove">Retirer Julien Roux ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <p>Julien Roux perd l'accès à Horizon SA. Ses 12 médias et 3 listes vous seront attribués.</p>
+          <p class="muted">C'est définitif. Pour un retour, il faudra une nouvelle invitation. Son compte Linkivi n'est pas supprimé.</p>
+          <p class="muted">Pour une absence temporaire, préférez « Désactiver ».</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Retirer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Invitation : créer son compte -->
+  <section class="frame">
+    <div class="frame-label"><b>12. Invitation : créer son compte</b> · règle 7 · parcours P1 · adresse déjà vérifiée par le lien</div>
+    <div class="auth-page">
+      <span class="wordmark">linkiv<span class="dot">i</span></span>
+      <form class="auth-card">
+        <div class="auth-head"><h1>Rejoindre Horizon SA</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
+        <p>Marc Dubois vous invite comme <b>Éditeur</b> pour la zone <b>Siège</b>.</p>
+        <div class="field"><label for="j-mail">Adresse e-mail</label><input id="j-mail" type="email" value="lucas.bernard@horizon-sa.ch" disabled></div>
+        <div class="field"><label for="j-name">Votre nom</label><input id="j-name" value="Lucas Bernard"></div>
+        <div class="field"><label for="j-pass">Mot de passe</label><input id="j-pass" type="password"><span class="hint">8 caractères au moins.</span></div>
+        <button class="btn btn-primary" type="button">Créer mon compte et rejoindre</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 13. Invitation : déjà un compte -->
+  <section class="frame">
+    <div class="frame-label"><b>13. Invitation : l'adresse a déjà un compte</b> · règle 7 · en haut non connecté, en bas déjà connecté avec la bonne adresse</div>
+    <div class="auth-page">
+      <span class="wordmark">linkiv<span class="dot">i</span></span>
+      <form class="auth-card">
+        <div class="auth-head"><h1>Rejoindre Horizon SA</h1><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select></div>
+        <p>Vous avez déjà un compte Linkivi. Connectez-vous pour rejoindre Horizon SA comme <b>Lecteur</b>.</p>
+        <div class="field"><label for="k-mail">Adresse e-mail</label><input id="k-mail" type="email" value="nora.weber@horizon-sa.ch" disabled></div>
+        <div class="field"><label for="k-pass">Mot de passe</label><input id="k-pass" type="password"></div>
+        <div style="display: flex; justify-content: flex-end;"><a class="link" href="#">Mot de passe oublié ?</a></div>
+        <button class="btn btn-primary" type="button">Se connecter et rejoindre</button>
+      </form>
+      <div class="auth-card">
+        <h1>Rejoindre Horizon SA</h1>
+        <p>Marc Dubois vous invite comme <b>Lecteur</b> pour toute l'organisation.</p>
+        <button class="btn btn-primary" type="button">Rejoindre</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Invitation : autre adresse connectée -->
+  <section class="frame">
+    <div class="frame-label"><b>14. Invitation ouverte avec une autre adresse connectée</b> · cas limite</div>
+    <div class="auth-page">
+      <span class="wordmark">linkiv<span class="dot">i</span></span>
+      <div class="auth-card">
+        <div class="auth-head"><h1>Cette invitation n'est pas pour ce compte</h1></div>
+        <p>Vous êtes connecté avec <b>j.roux@exemple.ch</b>. L'invitation à Horizon SA a été envoyée à <b>julien.roux@horizon-sa.ch</b>.</p>
+        <button class="btn btn-primary" type="button">Se déconnecter et continuer</button>
+        <a class="link" href="#">Rester connecté et ignorer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Invitation plus valable -->
+  <section class="frame">
+    <div class="frame-label"><b>15. Invitation plus valable</b> · règle 6 et cas limites · trois variantes du même écran</div>
+    <div class="auth-page">
+      <span class="wordmark">linkiv<span class="dot">i</span></span>
+      <div class="auth-card">
+        <h1>Invitation expirée</h1>
+        <p>Cette invitation à Horizon SA n'est plus valable. Demandez à la personne qui vous a invité de vous en renvoyer une.</p>
+      </div>
+      <div class="auth-card">
+        <h1>Invitation annulée</h1>
+        <p>Horizon SA a annulé cette invitation. Si c'est une erreur, contactez la personne qui vous a invité.</p>
+      </div>
+      <div class="auth-card">
+        <h1>Invitation déjà utilisée</h1>
+        <p>Vous avez déjà rejoint Horizon SA avec cette invitation.</p>
+        <a class="btn btn-primary" href="#">Se connecter</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Accès suspendu -->
+  <section class="frame">
+    <div class="frame-label"><b>16. Accès suspendu</b> · règle 17 · cas limite « membre désactivé déjà connecté »</div>
+    <div class="auth-page">
+      <span class="wordmark">linkiv<span class="dot">i</span></span>
+      <div class="auth-card">
+        <h1>Votre accès à cette organisation est suspendu</h1>
+        <p>Un administrateur de Horizon SA a suspendu votre accès. Contactez-le pour le retrouver.</p>
+        <a class="btn btn-primary" href="#">Choisir une autre organisation</a>
+        <a class="link" href="#">Se déconnecter</a>
+      </div>
+      <div class="auth-footer">« Choisir une autre organisation » n'apparaît que si la personne en a plusieurs.</div>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Navigation.</b> Une seule entrée « Organisation » dans le menu, visible du propriétaire et des administrateurs, qui ouvre une page à onglets Membres · Zones · Réglages · Journal (une adresse par onglet). Alternative : quatre entrées séparées dans le menu. Recommandation : la page à onglets, qui garde le menu court et regroupe tout ce qui est réservé aux administrateurs.</li>
+    <li><b>Menu latéral.</b> L'application n'a pas encore de menu de navigation. Je propose un menu à gauche sous l'en-tête actuel (replié derrière un bouton « Menu » sur téléphone), les entrées Écrans, Médias, Listes, Programmation étant indicatives. Recommandation : oui, à valider avant de coder cette brique puisque c'est elle qui crée le menu.</li>
+    <li><b>Éditeur et Lecteur.</b> Ils n'ont pas d'entrée « Organisation ». S'ils ouvrent l'adresse, une page leur dit leur rôle, leurs zones et le nom des personnes à contacter (cadre 3). Recommandation : oui ; afficher les noms aide sans rien exposer de sensible.</li>
+    <li><b>Sa propre ligne.</b> Un administrateur n'a ni « Modifier », ni « Désactiver », ni « Retirer » sur sa propre ligne : seule la mention « Votre rôle » apparaît, avec une infobulle « Seuls un autre administrateur ou le propriétaire peuvent changer votre rôle. » La spec n'interdit pas qu'il se désactive ou se retire lui-même. Recommandation : ne pas le permettre en V1 (pas de « Quitter l'organisation »), pour éviter qu'il se bloque dehors par erreur.</li>
+    <li><b>Mode Simple.</b> La spec réserve les périmètres à l'Expert : en Simple, Inviter et Modifier ne montrent que le rôle (cadre 7), une invitation donne toute l'organisation et une modification garde le périmètre existant. La colonne Périmètre et l'alerte « ne voit plus aucun écran » restent visibles dans les deux modes. Recommandation : oui.</li>
+    <li><b>Aperçu dans Inviter et Modifier.</b> À droite, « Ce que cette personne pourra faire » se met à jour selon le rôle et les zones choisis, et rappelle que médias et listes sont partagés par toute l'organisation. Recommandation : oui, c'est l'application de la règle « réglages à gauche, aperçu à droite ».</li>
+    <li><b>Bouton rouge.</b> La charte ne prévoit pas de bouton de danger. Je propose <code>.btn-danger</code> (fond <code>#C8372D</code>, texte blanc), réservé aux actions définitives : « Retirer » un membre, « Supprimer » une zone. « Désactiver » reste un bouton principal Nuit. Recommandation : l'ajouter à la charte avec cette restriction.</li>
+    <li><b>Annuler une invitation.</b> Pas de fenêtre de confirmation : l'invitation disparaît, un message le confirme et on peut réinviter. Recommandation : oui.</li>
+    <li><b>Invitation expirée.</b> Elle reste dans « Invitations en attente », marquée « Expirée le … », avec Renvoyer et Annuler. Une nouvelle invitation à la même adresse remplace l'expirée au lieu d'être refusée par la règle 8. Recommandation : oui pour les deux.</li>
+    <li><b>Ordre de la liste.</b> Propriétaire d'abord, puis les membres actifs par nom, puis les désactivés en fin de liste, grisés. Pas de recherche ni de filtre en V1. Recommandation : oui, et une recherche quand une organisation dépasse 30 membres.</li>
+    <li><b>Invitation avec la bonne adresse déjà connectée.</b> Un simple bouton « Rejoindre », sans retaper le mot de passe (cadre 13, en bas). Recommandation : oui.</li>
+    <li><b>Retrait.</b> La fenêtre donne le nombre de médias et de listes repris par la personne qui retire (« Ses 12 médias et 3 listes vous seront attribués »). Recommandation : garder les nombres ; ne pas lister les éléments.</li>
+  </ol>
+</section>
+</body>
+</html>

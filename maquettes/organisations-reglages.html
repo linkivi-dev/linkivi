@@ -1,0 +1,415 @@
+<!--
+  Maquette : organisation — Réglages (nom, fuseau, durée par défaut), transfert de propriété, Journal.
+  Statut : validée le 2026-11-30. Décisions : Journal en onglet de la page Organisation, conservé 12 mois, sans filtre (50 lignes puis « Afficher plus ») ; durée par défaut de 1 à 3 600 s ; fuseau affiché « Europe/Zurich (UTC+01:00) » ; e-mail au nouveau propriétaire ; section Propriété en bas des Réglages, propriétaire seul ; champs limités à 480 px ; transfert sans bouton rouge.
+  Spec : docs/specs/organisations.md — règles 1, 4, 14 à 16 et 23, parcours P4.
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — organisation, réglages et journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+<style>
+  .section .fields { display: flex; flex-direction: column; gap: 14px; max-width: 480px; }
+  .section .actions { justify-content: flex-start; }
+  .section > p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; max-width: 640px; }
+  .input-suffix { display: flex; align-items: center; gap: 8px; }
+  .input-suffix input { width: 110px; }
+  .input-suffix span { font-size: 15px; color: var(--acier); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .field .meta { display: flex; justify-content: space-between; gap: 12px; }
+  .field .counter { font-size: 12px; color: var(--acier); }
+  .journal-day { font-size: 13px; font-weight: 500; color: var(--acier); margin: 8px 0 0; }
+  .journal-row { display: grid; grid-template-columns: 64px 180px 1fr; gap: 12px; align-items: baseline; padding: 10px 16px; font-size: 15px; }
+  .journal-time { font-size: 13px; color: var(--acier); }
+  .journal-author { font-weight: 500; }
+  .journal-detail { display: block; font-size: 13px; color: var(--acier); }
+  .more { display: flex; justify-content: center; }
+  @container (max-width: 640px) {
+    .journal-row { grid-template-columns: 1fr auto; grid-template-areas: "author time" "action action"; gap: 2px 12px; }
+    .journal-row .journal-time { grid-area: time; } .journal-row .journal-author { grid-area: author; } .journal-row .journal-action { grid-area: action; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. Réglages, propriétaire -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Réglages, vue de la propriétaire</b> · règles 1, 4 et 15 · page sur toute la largeur</div>
+    <header class="top">
+      <div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right">
+        <select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select>
+        <button class="account-button" type="button">Claire Martin ▾</button>
+      </div>
+    </header>
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a><a href="#" class="later">Médias</a><a href="#" class="later">Listes</a><a href="#" class="later">Programmation</a>
+        <div class="sep"></div><a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <h1>Organisation</h1>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#">Zones</a><a href="#" aria-current="page">Réglages</a><a href="#">Journal</a></nav>
+        <div class="alert alert-success" role="status">Réglages enregistrés.</div>
+        <form class="section">
+          <h2>Organisation</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="o-name">Nom</label>
+              <input id="o-name" value="Horizon SA" maxlength="100">
+              <div class="meta"><span class="hint">Visible par les membres et dans les e-mails d'invitation.</span><span class="counter">10 / 100</span></div>
+            </div>
+            <div class="field">
+              <label for="o-tz">Fuseau horaire</label>
+              <select id="o-tz"><option>Europe/Zurich (UTC+01:00)</option><option>Europe/Paris (UTC+01:00)</option><option>Europe/London (UTC+00:00)</option><option>America/Montreal (UTC−05:00)</option></select>
+              <span class="hint">Sert aux programmations et à l'heure affichée sur les écrans.</span>
+            </div>
+            <div class="field">
+              <label for="o-dur">Durée par défaut d'un contenu</label>
+              <div class="input-suffix"><input id="o-dur" type="number" value="10" min="1" max="3600"><span>secondes</span></div>
+              <span class="hint">Temps d'affichage d'une image ou d'une page quand rien d'autre n'est précisé.</span>
+            </div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="button">Enregistrer</button></div>
+        </form>
+        <section class="section">
+          <h2>Propriété</h2>
+          <p>En tant que propriétaire, vous gérez l'abonnement et pouvez supprimer l'organisation. Pour passer la main, transférez la propriété à un administrateur.</p>
+          <div class="actions"><button class="btn btn-secondary" type="button">Transférer la propriété</button></div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- 2. Réglages, administrateur, erreurs -->
+  <section class="frame">
+    <div class="frame-label"><b>2. Réglages, vue d'un administrateur</b> · règles 1 et 4 · pas de section Propriété · erreurs après « Enregistrer »</div>
+    <div class="app" style="grid-template-columns: 1fr; min-height: 0;">
+      <main class="page-full">
+        <h1>Organisation</h1>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#">Zones</a><a href="#" aria-current="page">Réglages</a><a href="#">Journal</a></nav>
+        <form class="section">
+          <h2>Organisation</h2>
+          <div class="fields">
+            <div class="field invalid">
+              <label for="a-name">Nom</label>
+              <input id="a-name" value="" maxlength="100">
+              <div class="meta"><span class="error">Donnez un nom à l'organisation.</span><span class="counter">0 / 100</span></div>
+            </div>
+            <div class="field">
+              <label for="a-tz">Fuseau horaire</label>
+              <select id="a-tz"><option>Europe/Zurich (UTC+01:00)</option></select>
+            </div>
+            <div class="field invalid">
+              <label for="a-dur">Durée par défaut d'un contenu</label>
+              <div class="input-suffix"><input id="a-dur" type="number" value="0"><span>secondes</span></div>
+              <span class="error">Entre 1 et 3 600 secondes.</span>
+            </div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" type="button">Enregistrer</button></div>
+        </form>
+      </main>
+    </div>
+  </section>
+
+  <!-- 3. Aucun administrateur actif -->
+  <section class="frame">
+    <div class="frame-label"><b>3. Propriété : aucun administrateur actif</b> · règle 15 · bouton désactivé et explication</div>
+    <div class="app" style="grid-template-columns: 1fr; min-height: 0;">
+      <main class="page-full">
+        <section class="section">
+          <h2>Propriété</h2>
+          <p>En tant que propriétaire, vous gérez l'abonnement et pouvez supprimer l'organisation.</p>
+          <div class="actions"><button class="btn btn-secondary" type="button" disabled aria-describedby="no-admin">Transférer la propriété</button></div>
+          <p id="no-admin">Pour transférer la propriété, il faut d'abord un administrateur actif. <a class="link" href="#">Inviter un administrateur</a> ou nommer un membre administrateur dans Membres.</p>
+        </section>
+        <section class="section">
+          <h2>Après un transfert</h2>
+          <p>Message affiché à l'ancienne propriétaire, sur l'onglet Membres :</p>
+          <div class="alert alert-success" role="status">Marc Dubois est maintenant propriétaire de Horizon SA. Votre rôle est maintenant Administrateur.</div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- 4. Fenêtre de transfert -->
+  <section class="frame">
+    <div class="frame-label"><b>4. Fenêtre « Transférer la propriété »</b> · règles 14 et 15 · parcours P4</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-transfer">
+        <div class="modal-head"><h2 id="t-transfer">Transférer la propriété</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field">
+            <label for="t-to">Nouveau propriétaire</label>
+            <select id="t-to"><option>Marc Dubois · marc.dubois@horizon-sa.ch</option><option>Sophie Morel · sophie.morel@horizon-sa.ch</option></select>
+            <span class="hint">Seuls les administrateurs actifs sont proposés.</span>
+          </div>
+          <div class="alert alert-warn">Marc Dubois gérera l'abonnement et pourra supprimer l'organisation. Votre rôle deviendra Administrateur : vous ne pourrez pas reprendre la propriété vous-même.</div>
+          <div class="field">
+            <label for="t-pass">Votre mot de passe</label>
+            <input id="t-pass" type="password" autocomplete="current-password">
+            <span class="hint">Pour confirmer que c'est bien vous.</span>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Transférer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 5. Transfert : erreurs -->
+  <section class="frame">
+    <div class="frame-label"><b>5. Transfert : erreurs</b> · mot de passe faux · administrateur désactivé entre-temps</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-transfer2">
+        <div class="modal-head"><h2 id="t-transfer2">Transférer la propriété</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="alert alert-error" role="alert">Sophie Morel ne peut plus recevoir la propriété : son accès a changé. Choisissez une autre personne.</div>
+          <div class="field">
+            <label for="t-to2">Nouveau propriétaire</label>
+            <select id="t-to2"><option>Marc Dubois · marc.dubois@horizon-sa.ch</option></select>
+          </div>
+          <div class="field invalid">
+            <label for="t-pass2">Votre mot de passe</label>
+            <input id="t-pass2" type="password" value="secret">
+            <span class="error">Mot de passe incorrect.</span>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Transférer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6. Journal -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>6. Journal</b> · règle 23 · propriétaire et administrateurs · du plus récent au plus ancien, 50 lignes puis « Afficher plus »</div>
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a><a href="#" class="later">Médias</a><a href="#" class="later">Listes</a><a href="#" class="later">Programmation</a>
+        <div class="sep"></div><a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <h1>Organisation</h1>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#">Zones</a><a href="#">Réglages</a><a href="#" aria-current="page">Journal</a></nav>
+        <p class="muted" style="margin: 0;">Qui a fait quoi sur les membres et les zones. Heures dans le fuseau de l'organisation (Europe/Zurich).</p>
+
+        <h2 class="journal-day">Aujourd'hui</h2>
+        <ul class="list" aria-label="Aujourd'hui">
+          <li class="journal-row"><span class="journal-time">14:32</span><span class="journal-author">Marc Dubois</span><span class="journal-action">a supprimé la zone « Atelier »<span class="journal-detail">2 écrans déplacés dans « Défaut » · retirée des zones de Paul Meier</span></span></li>
+          <li class="journal-row"><span class="journal-time">14:10</span><span class="journal-author">Marc Dubois</span><span class="journal-action">a invité lucas.bernard@horizon-sa.ch<span class="journal-detail">Éditeur · Siège</span></span></li>
+          <li class="journal-row"><span class="journal-time">11:05</span><span class="journal-author">Marc Dubois</span><span class="journal-action">a désactivé Anaïs Rochat</span></li>
+        </ul>
+
+        <h2 class="journal-day">Hier</h2>
+        <ul class="list" aria-label="Hier">
+          <li class="journal-row"><span class="journal-time">17:48</span><span class="journal-author">Julien Roux</span><span class="journal-action">a accepté l'invitation<span class="journal-detail">Éditeur · Siège</span></span></li>
+          <li class="journal-row"><span class="journal-time">16:20</span><span class="journal-author">Sophie Morel</span><span class="journal-action">a modifié Julien Roux<span class="journal-detail">Zones : Siège → Siège, Accueil</span></span></li>
+          <li class="journal-row"><span class="journal-time">09:12</span><span class="journal-author">Sophie Morel</span><span class="journal-action">a modifié Inès Garcia<span class="journal-detail">Rôle : Éditeur → Lecteur · Zones : toute l'organisation → Accueil</span></span></li>
+        </ul>
+
+        <h2 class="journal-day">28 novembre 2026</h2>
+        <ul class="list" aria-label="28 novembre 2026">
+          <li class="journal-row"><span class="journal-time">15:40</span><span class="journal-author">Claire Martin</span><span class="journal-action">a retiré Thomas Keller<span class="journal-detail">Ses 4 médias et 1 liste ont été attribués à Claire Martin</span></span></li>
+          <li class="journal-row"><span class="journal-time">10:02</span><span class="journal-author">Claire Martin</span><span class="journal-action">a renommé la zone « Bureaux » en « Siège »</span></li>
+          <li class="journal-row"><span class="journal-time">09:58</span><span class="journal-author">Claire Martin</span><span class="journal-action">a créé la zone « Accueil »</span></li>
+          <li class="journal-row"><span class="journal-time">09:30</span><span class="journal-author">Claire Martin</span><span class="journal-action">a réactivé Sophie Morel</span></li>
+        </ul>
+        <div class="more"><button class="btn btn-secondary" type="button">Afficher plus</button></div>
+      </main>
+    </div>
+  </section>
+
+  <!-- 7. Journal, téléphone -->
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>7. Journal sur téléphone</b> · 375 px</div>
+    <header class="top">
+      <div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right"><button class="account-button" type="button">Claire ▾</button></div>
+    </header>
+    <div class="app">
+      <main class="page-full">
+        <h1>Organisation</h1>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#">Zones</a><a href="#">Réglages</a><a href="#" aria-current="page">Journal</a></nav>
+        <h2 class="journal-day">Aujourd'hui</h2>
+        <ul class="list" aria-label="Aujourd'hui">
+          <li class="journal-row"><span class="journal-time">14:32</span><span class="journal-author">Marc Dubois</span><span class="journal-action">a supprimé la zone « Atelier »<span class="journal-detail">2 écrans déplacés dans « Défaut »</span></span></li>
+          <li class="journal-row"><span class="journal-time">14:10</span><span class="journal-author">Marc Dubois</span><span class="journal-action">a invité lucas.bernard@horizon-sa.ch<span class="journal-detail">Éditeur · Siège</span></span></li>
+        </ul>
+        <h2 class="journal-day">Hier</h2>
+        <ul class="list" aria-label="Hier">
+          <li class="journal-row"><span class="journal-time">17:48</span><span class="journal-author">Julien Roux</span><span class="journal-action">a accepté l'invitation<span class="journal-detail">Éditeur · Siège</span></span></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Place du journal.</b> Onglet « Journal » de la page Organisation, à côté de Membres, Zones et Réglages, visible du propriétaire et des administrateurs. Alternative : un onglet de la page Membres seulement. Recommandation : l'onglet de la page Organisation, parce que le journal couvrira aussi la publication et l'appairage (inventaire de la spec) et pas seulement les membres.</li>
+    <li><b>Durée de conservation du journal.</b> La spec ne la fixe pas. Recommandation : 12 mois, puis effacement automatique ; à écrire dans la spec.</li>
+    <li><b>Filtres du journal.</b> Aucun en V1 : liste groupée par jour, 50 lignes puis « Afficher plus ». Recommandation : oui ; un filtre par type d'action quand publication et appairage s'y ajouteront.</li>
+    <li><b>Bornes de la durée par défaut.</b> La spec dit seulement « 10 secondes à la création ». Je propose de 1 à 3 600 secondes, nombre entier. Recommandation : oui ; à écrire dans la règle 1.</li>
+    <li><b>Libellé du fuseau horaire.</b> Nom du fuseau suivi du décalage du jour, « Europe/Zurich (UTC+01:00) », dans une liste avec recherche au clavier. Alternative : villes en français (« Zurich, Berne, Paris »), plus lisible mais à traduire. Recommandation : le nom du fuseau en V1.</li>
+    <li><b>Prévenir le nouveau propriétaire.</b> La spec ne dit pas s'il reçoit un e-mail. Recommandation : oui, un e-mail court au nouveau propriétaire (dépend de la brique notifications), en plus de la ligne du journal.</li>
+    <li><b>Où se trouve « Transférer la propriété ».</b> Section « Propriété » en bas de l'onglet Réglages, visible du propriétaire seul ; un administrateur ne voit que la section « Organisation ». Recommandation : oui ; la suppression de l'organisation et l'abonnement viendront plus tard dans cette même section.</li>
+    <li><b>Largeur.</b> La page de réglages occupe toute la largeur, mais les champs sont limités à 480 px pour rester lisibles. Recommandation : oui, même règle pour toutes les pages de réglages.</li>
+    <li><b>Mise en garde dans la fenêtre de transfert.</b> Bandeau d'attention : « Votre rôle deviendra Administrateur : vous ne pourrez pas reprendre la propriété vous-même. » Le bouton reste le bouton principal Nuit, pas rouge, car l'action se défait par un nouveau transfert. Recommandation : oui.</li>
+  </ol>
+</section>
+</body>
+</html>

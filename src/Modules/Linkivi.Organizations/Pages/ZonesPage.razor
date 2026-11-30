@@ -1,0 +1,158 @@
+@page "/organization/zones"
+@inject ZoneService ZoneService
+@inject OrganizationAccess Access
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["ZonesTab"] · Linkivi</PageTitle>
+
+<ManagersOnly>
+  <div class="page-full">
+    <OrganizationTabs ZoneCount="zones.Count">
+      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")">@T["NewZone"]</a></Action>
+    </OrganizationTabs>
+    <p class="intro">@T["ZonesIntro"]</p>
+    @if (Deleted)
+    {
+      <div class="alert alert-success" role="status">@T["ZoneDeleted"]</div>
+    }
+    @if ((Rename ?? Delete) is not null && target is null)
+    {
+      <div class="alert alert-error" role="alert">@T["ZoneGone"]</div>
+    }
+    <ul class="list" aria-label="@T["ZonesTab"]">
+      @foreach (var zone in zones)
+      {
+        <li class="zone-row">
+          <div class="zone-name"><span>@zone.Name</span>@if (zone.IsDefault) { @(" ")<span class="tag">@T["DefaultZoneTag"]</span> }</div>
+          <div class="row-actions">
+            <a class="btn btn-secondary btn-small" href="@($"{OrganizationTabs.Zones}?rename={zone.Id}")" aria-label="@T["RenameZoneLabel", zone.Name]">@T["Rename"]</a>
+            @if (!zone.IsDefault)
+            {
+              <a class="btn btn-secondary btn-small" href="@($"{OrganizationTabs.Zones}?delete={zone.Id}")" aria-label="@T["DeleteZoneLabel", zone.Name]">@T["Delete"]</a>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (zones.Count == 1)
+    {
+      <div class="empty">
+        <b>@T["OneZoneTitle"]</b>
+        <p>@T["OneZoneText", zones[0].Name]</p>
+      </div>
+    }
+  </div>
+
+  @if (New)
+  {
+    <ZoneNameDialog Title="@T["NewZone"]" FormName="create-zone" Button="@T["Create"]" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" Hint="@T["ZoneNameHint"]" />
+  }
+  else if (target is not null && Rename is not null)
+  {
+    <ZoneNameDialog Title="@T["RenameZoneTitle", target.Name]" FormName="rename-zone" Button="@T["Rename"]" Name="@(Input.Name ?? target.Name)" Error="@error" OnSubmit="RenameAsync" />
+  }
+  else if (target is not null && Delete is not null && !target.IsDefault)
+  {
+    <div class="overlay">
+      <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-zone" @onsubmit="DeleteAsync">
+        <AntiforgeryToken />
+        <div class="modal-head">
+          <h2 id="delete-title">@T["DeleteZoneTitle", target.Name]</h2>
+          <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]">×</a>
+        </div>
+        <div class="modal-body">
+          <p>@T["DeleteZoneText"]</p>
+          @if (error is not null)
+          {
+            <div class="alert alert-error" role="alert">@error</div>
+          }
+        </div>
+        <div class="modal-foot">
+          <a class="btn btn-secondary" href="@OrganizationTabs.Zones">@T["Cancel"]</a>
+          <button class="btn btn-danger" type="submit">@T["Delete"]</button>
+        </div>
+      </form>
+    </div>
+  }
+</ManagersOnly>
+
+@code {
+  [SupplyParameterFromQuery(Name = "new")]
+  private bool New { get; set; }
+
+  [SupplyParameterFromQuery(Name = "rename")]
+  private Guid? Rename { get; set; }
+
+  [SupplyParameterFromQuery(Name = "delete")]
+  private Guid? Delete { get; set; }
+
+  [SupplyParameterFromQuery(Name = "deleted")]
+  private bool Deleted { get; set; }
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private ZoneNameDialog.ZoneInput? PostedInput { get; set; }
+
+  private ZoneNameDialog.ZoneInput Input => PostedInput ??= new();
+
+  private IReadOnlyList<ZoneRow> zones = [];
+  private ZoneRow? target;
+  private string? error;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanManage)
+    {
+      return;
+    }
+
+    zones = await ZoneService.ListAsync();
+    if ((Rename ?? Delete) is { } id)
+    {
+      target = zones.FirstOrDefault(z => z.Id == id);
+    }
+  }
+
+  private async Task CreateAsync() => Show(await ZoneService.CreateAsync(Input.Name));
+
+  private async Task RenameAsync()
+  {
+    if (target is not null)
+    {
+      Show(await ZoneService.RenameAsync(target.Id, Input.Name));
+    }
+  }
+
+  private async Task DeleteAsync()
+  {
+    if (target is null)
+    {
+      return;
+    }
+
+    if (await ZoneService.DeleteAsync(target.Id) == ZoneOutcome.Done)
+    {
+      Navigation.NavigateTo(OrganizationTabs.Zones + "?deleted=true");
+    }
+    else
+    {
+      error = T["ZoneGone"];
+    }
+  }
+
+  private void Show(ZoneOutcome outcome)
+  {
+    error = outcome switch
+    {
+      ZoneOutcome.Done => null,
+      ZoneOutcome.NameMissing => T["ZoneNameMissing"].Value,
+      ZoneOutcome.NameTooLong => T["ZoneNameTooLong", Zone.NameMaxLength].Value,
+      ZoneOutcome.NameTaken => T["ZoneNameTaken", Input.Name?.Trim() ?? ""].Value,
+      _ => T["ZoneGone"].Value,
+    };
+    if (error is null)
+    {
+      Navigation.NavigateTo(OrganizationTabs.Zones);
+    }
+  }
+}

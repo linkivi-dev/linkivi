@@ -8,3 +8,9 @@ public enum MemberRole
     Editor,
     Viewer,
 }
+
+public static class MemberRoles
+{
+    /// <summary>The owner and the administrators manage the organization: zones, settings, members (rule 4, 21).</summary>
+    public static bool ManagesOrganization(this MemberRole role) => role is MemberRole.Owner or MemberRole.Admin;
+}

@@ -1,6 +1,7 @@
 @inject NavigationManager Navigation
 
-<form class="lang-form" method="get" action="/culture">
+<form class="lang-form" method="post" action="/culture">
+  <AntiforgeryToken />
   <input type="hidden" name="returnUrl" value="@ReturnUrl" />
   <select class="lang-select" name="culture" aria-label="@Label" onchange="this.form.submit()">
     @foreach (var culture in Cultures.Supported)
@@ -16,5 +17,6 @@
   [Parameter, EditorRequired]
   public string Label { get; set; } = "";
 
+  /// <summary>Posted rather than put in a link, so that a code in the page address stays out of logs.</summary>
   private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
 }
