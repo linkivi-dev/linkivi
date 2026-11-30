@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Membres et zones | 1/3 (#5) et 2/3 (#6) mergées ; 3/3 en PR | Validation de l'ADR 0008 et merge de la 3/3 (transfert de propriété, journal) |
+| Membres et zones | 1/3 (#5) et 2/3 (#6) mergées ; 3/3 en PR #7 | Merge de la 3/3 (transfert de propriété, journal) |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-11-30)
@@ -13,7 +13,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 
 **Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
 
-**ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`), 0007 contrats entre comptes et organisations pour les invitations. **Proposée** : 0008 journal et transfert de propriété.
+**ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`), 0007 contrats entre comptes et organisations pour les invitations, 0008 journal et transfert de propriété.
 
 **Décisions de l'utilisateur à respecter** : une personne peut appartenir à plusieurs organisations dès la V1 ; langue toujours en liste déroulante, en haut à droite des cartes de connexion ; pas de fuseau à l'inscription (pris du navigateur) ; adresse e-mail non modifiable en V1 ; pages de connexion sobres ; passkeys après la V1 ; l'utilisateur merge lui-même les PR.
 
@@ -24,7 +24,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 - Sessions conservées après un redémarrage du serveur.
 
 **Prochaine étape exacte** :
-1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : mergée (#5). 2/3 membres, invitations, rôles et périmètres : mergée (#6). 3/3 transfert de propriété et journal (règles 14 à 16, 23) : codée, en PR, ADR 0008 à valider.
+1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : mergée (#5). 2/3 membres, invitations, rôles et périmètres : mergée (#6). 3/3 transfert de propriété et journal (règles 14 à 16, 23) : codée, en PR #7, ADR 0008 acceptée.
 2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
 
 ## Feuille de route

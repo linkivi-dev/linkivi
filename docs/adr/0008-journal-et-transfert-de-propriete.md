@@ -1,8 +1,8 @@
 # ADR 0008 — Journal de l'organisation et transfert de propriété
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : l'utilisateur (une décision n'est « acceptée » qu'avec son accord)
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 La règle 23 demande un journal des actions sur les membres et les zones, conservé 12 mois. La règle 15 demande que le propriétaire retape son mot de passe pour transférer la propriété, et que le nouveau propriétaire reçoive un e-mail. Le mot de passe et les e-mails appartiennent au module Comptes, le transfert au module Organisations (ADR 0004).
