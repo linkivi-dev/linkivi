@@ -13,6 +13,9 @@ public sealed record NewOrganization(string Name, string TimeZone, Guid OwnerAcc
 public sealed record MembershipSummary(
     Guid OrganizationId, string OrganizationName, MemberRole Role, bool IsActive = true, bool AllZones = true, IReadOnlyList<Guid>? ZoneIds = null);
 
+/// <summary>The current organization as other modules need it: its time zone (IANA name) and default content duration.</summary>
+public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds);
+
 /// <summary>What other modules may ask about organizations and their members.</summary>
 public interface IOrganizationDirectory
 {
@@ -23,4 +26,7 @@ public interface IOrganizationDirectory
 
     /// <summary>Every organization the account belongs to, by name, deactivated ones included.</summary>
     Task<IReadOnlyList<MembershipSummary>> ListMembershipsAsync(Guid accountId, CancellationToken cancellationToken = default);
+
+    /// <summary>The organization the request works in; null when none is current.</summary>
+    Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default);
 }

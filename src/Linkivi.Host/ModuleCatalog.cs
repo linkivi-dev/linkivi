@@ -1,4 +1,5 @@
 using Linkivi.Accounts;
+using Linkivi.Media;
 using Linkivi.Modularity;
 using Linkivi.Notifications;
 using Linkivi.Organizations;
@@ -14,6 +15,7 @@ internal static class ModuleCatalog
     [
         new NotificationsModule(),
         new OrganizationsModule(),
+        new MediaModule(),
         new AccountsModule(),
     ];
 

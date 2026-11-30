@@ -1,0 +1,214 @@
+@page "/media"
+@attribute [Microsoft.AspNetCore.Mvc.RequestSizeLimit(MediaService.MaxRequestBytes)]
+@attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = MediaService.MaxRequestBytes)]
+@inject MediaService Media
+@inject MediaAccess Access
+@inject IStringLocalizer<MediaText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (Access.CanEdit)
+    {
+      <a class="btn btn-primary" href="/media?import=true">@T["Import"]</a>
+    }
+  </div>
+  @if (Done is not null)
+  {
+    <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+  }
+  @if (imported is { Count: > 0 } results && results.Any(r => r.Refusal is null))
+  {
+    <ImportResults Results="results" />
+  }
+  @if (gone)
+  {
+    <div class="alert alert-error" role="alert">@T["Gone"]</div>
+  }
+  @if (page.Total > 0 || !string.IsNullOrWhiteSpace(Search))
+  {
+    <form class="toolbar" method="get" action="/media" role="search">
+      <div class="field search">
+        <label for="media-search" class="sr-only">@T["Search"]</label>
+        <input id="media-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+      </div>
+      <span class="muted">@T[page.Total == 1 ? "CountOne" : "CountMany", page.Total]</span>
+    </form>
+  }
+  @if (page.Cards.Count > 0)
+  {
+    <ul class="media-grid" aria-label="@T["Title"]">
+      @foreach (var card in page.Cards)
+      {
+        <li class="media-card">
+          <a class="media-open" href="@Link("open", card.Id)" aria-label="@T["OpenLabel", card.Name]"><img class="media-thumb" src="/media/@card.Id/thumbnail" alt="" loading="lazy" /></a>
+          <div class="media-name" title="@card.Name">@card.Name</div>
+          <div class="media-meta">@card.Width × @card.Height · @Sizes.Format(card.Size, T)</div>
+        </li>
+      }
+    </ul>
+    @if (page.More)
+    {
+      <div><a class="btn btn-secondary" href="@MoreLink">@T["ShowMore"]</a></div>
+    }
+  }
+  else if (!string.IsNullOrWhiteSpace(Search))
+  {
+    <p class="muted">@T["NoMatch", Search.Trim()]</p>
+  }
+  else
+  {
+    <div class="empty">
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="/media?import=true">@T["ImportImages"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (Import && Access.CanEdit)
+{
+  <ImportDialog Results="imported" Error="@importError" OnSubmit="ImportAsync" />
+}
+else if (target is not null && Open is not null)
+{
+  <MediaDialog Media="target" CanEdit="Access.CanEdit" Name="@(Input.Name ?? target.Name)" Error="@error" UsedBy="usedBy" OnSubmit="RenameAsync" />
+}
+else if (target is not null && Delete is not null && Access.CanEdit)
+{
+  <DeleteMediaDialog Name="@target.Name" UsedBy="usedBy" Error="@error" OnSubmit="DeleteAsync" />
+}
+
+@code {
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [SupplyParameterFromQuery(Name = "q")]
+  private string? Search { get; set; }
+
+  [SupplyParameterFromQuery(Name = "count")]
+  private int? Count { get; set; }
+
+  [SupplyParameterFromQuery(Name = "import")]
+  private bool Import { get; set; }
+
+  [SupplyParameterFromQuery(Name = "open")]
+  private Guid? Open { get; set; }
+
+  [SupplyParameterFromQuery(Name = "delete")]
+  private Guid? Delete { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private MediaDialog.MediaInput? PostedInput { get; set; }
+
+  private MediaDialog.MediaInput Input => PostedInput ??= new();
+
+  private MediaListing page = new([], 0, false);
+  private MediaDetails? target;
+  private IReadOnlyList<string> usedBy = [];
+  private IReadOnlyList<ImportedFile>? imported;
+  private string? importError;
+  private string? error;
+  private bool gone;
+
+  private int Shown => Math.Max(MediaService.PageSize, Count ?? 0);
+
+  private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Done is not ("Renamed" or "Deleted"))
+    {
+      Done = null;
+    }
+
+    if ((Open ?? Delete) is { } id)
+    {
+      target = await Media.FindAsync(id);
+      gone = target is null;
+      if (target is not null)
+      {
+        usedBy = await Media.UsedByAsync(id);
+      }
+    }
+
+    await LoadAsync();
+  }
+
+  private async Task LoadAsync() => page = await Media.ListAsync(Search, Shown);
+
+  private string Link(string action, Guid id) =>
+    $"/media?{action}={id}" + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
+
+  private async Task ImportAsync()
+  {
+    var files = Http?.Request.HasFormContentType == true ? Http.Request.Form.Files.Where(f => f.Name == "files" && f.Length > 0).ToList() : [];
+    if (files.Count == 0)
+    {
+      importError = T["ChooseFiles"];
+      return;
+    }
+
+    if (files.Count > MediaService.MaxFiles)
+    {
+      importError = T["TooManyFiles", MediaService.MaxFiles];
+      return;
+    }
+
+    imported = await Media.ImportAsync(files);
+    if (imported.Any(r => r.Refusal is null))
+    {
+      Import = false;
+      await LoadAsync();
+    }
+  }
+
+  private async Task RenameAsync()
+  {
+    if (target is null || !Access.CanEdit)
+    {
+      return;
+    }
+
+    var outcome = await Media.RenameAsync(target.Id, Input.Name, Input.Version);
+    error = outcome switch
+    {
+      MediaOutcome.Done => null,
+      MediaOutcome.NameMissing => T["NameMissing"].Value,
+      MediaOutcome.NameTooLong => T["NameTooLong", MediaItem.NameMaxLength].Value,
+      MediaOutcome.Changed => T["Changed"].Value,
+      _ => T["Gone"].Value,
+    };
+    if (error is null)
+    {
+      Navigation.NavigateTo("/media?done=Renamed");
+    }
+  }
+
+  private async Task DeleteAsync()
+  {
+    if (target is null)
+    {
+      return;
+    }
+
+    var outcome = await Media.DeleteAsync(target.Id);
+    if (outcome == MediaOutcome.Done)
+    {
+      Navigation.NavigateTo("/media?done=Deleted");
+      return;
+    }
+
+    usedBy = await Media.UsedByAsync(target.Id);
+    error = outcome == MediaOutcome.InUse ? null : T["Gone"].Value;
+  }
+}

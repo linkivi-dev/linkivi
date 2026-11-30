@@ -1,0 +1,41 @@
+@inject IStringLocalizer<MediaText> T
+
+<div class="overlay">
+  <form class="modal" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true" aria-labelledby="import-title" @formname="import-media" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="import-title">@T["ImportImages"]</h2>
+      <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body">
+      @if (Results is { Count: > 0 } results)
+      {
+        <ImportResults Results="results" />
+      }
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      <div class="file-drop">
+        <label for="media-files">@T["ChooseUpTo", MediaService.MaxFiles]</label>
+        <input id="media-files" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" />
+      </div>
+      <p class="muted">@T["ImportHint"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/media">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@T["Import"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter]
+  public IReadOnlyList<ImportedFile>? Results { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

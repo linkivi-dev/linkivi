@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
+    <ProjectReference Include="..\..\Linkivi.Ui\Linkivi.Ui.csproj" />
+    <ProjectReference Include="..\Linkivi.Accounts.Contracts\Linkivi.Accounts.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Media.Contracts\Linkivi.Media.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />
+  </ItemGroup>
+</Project>

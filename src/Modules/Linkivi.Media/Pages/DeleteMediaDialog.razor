@@ -1,0 +1,50 @@
+@inject IStringLocalizer<MediaText> T
+
+<div class="overlay">
+  @if (UsedBy.Count > 0)
+  {
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <div class="modal-head">
+        <h2 id="delete-title">@T["InUseTitle", Name]</h2>
+        <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+      </div>
+      <div class="modal-body"><p>@T["InUseText", string.Join(", ", UsedBy)]</p></div>
+      <div class="modal-foot"><a class="btn btn-primary" href="/media">@T["Understood"]</a></div>
+    </div>
+  }
+  else
+  {
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-media" @onsubmit="OnSubmit">
+      <AntiforgeryToken />
+      <div class="modal-head">
+        <h2 id="delete-title">@T["DeleteTitle", Name]</h2>
+        <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+      </div>
+      <div class="modal-body">
+        <p>@T["DeleteText"]</p>
+        @if (Error is not null)
+        {
+          <div class="alert alert-error" role="alert">@Error</div>
+        }
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="/media">@T["Cancel"]</a>
+        <button class="btn btn-danger" type="submit">@T["Delete"]</button>
+      </div>
+    </form>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter]
+  public IReadOnlyList<string> UsedBy { get; set; } = [];
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

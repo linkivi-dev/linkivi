@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Médias</value></data>
+  <data name="Import" xml:space="preserve"><value>Importer</value></data>
+  <data name="ImportImages" xml:space="preserve"><value>Importer des images</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Rechercher par nom</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 média</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} médias</value></data>
+  <data name="OpenLabel" xml:space="preserve"><value>Ouvrir {0}</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>Afficher plus</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucun média ne correspond à « {0} ».</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun média pour l'instant</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Importez vos images : elles serviront dans toutes vos listes de lecture. JPEG, PNG, GIF ou WebP, 25 Mo au plus.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Ce média n'existe plus.</value></data>
+  <data name="DoneRenamed" xml:space="preserve"><value>Média renommé.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>Média supprimé.</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Choisissez au moins une image.</value></data>
+  <data name="TooManyFiles" xml:space="preserve"><value>{0} fichiers au plus par import.</value></data>
+  <data name="ChooseUpTo" xml:space="preserve"><value>Choisissez jusqu'à {0} images.</value></data>
+  <data name="ImportHint" xml:space="preserve"><value>JPEG, PNG, GIF ou WebP, 25 Mo au plus par image. Les vidéos arrivent bientôt.</value></data>
+  <data name="Imported" xml:space="preserve"><value>Importé</value></data>
+  <data name="ImportedOne" xml:space="preserve"><value>1 image importée.</value></data>
+  <data name="ImportedMany" xml:space="preserve"><value>{0} images importées.</value></data>
+  <data name="ImportedOneRefused" xml:space="preserve"><value>1 image importée, {1} fichier(s) refusé(s).</value></data>
+  <data name="ImportedManyRefused" xml:space="preserve"><value>{0} images importées, {1} fichier(s) refusé(s).</value></data>
+  <data name="NothingImported" xml:space="preserve"><value>Aucun fichier n'a été importé.</value></data>
+  <data name="RefusalUnsupportedType" xml:space="preserve"><value>Type non pris en charge</value></data>
+  <data name="RefusalTooHeavy" xml:space="preserve"><value>Fichier trop lourd</value></data>
+  <data name="RefusalUnreadable" xml:space="preserve"><value>Image illisible</value></data>
+  <data name="RefusalTooLarge" xml:space="preserve"><value>Image trop grande</value></data>
+  <data name="RefusalStorageFailed" xml:space="preserve"><value>Import impossible pour le moment</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Understood" xml:space="preserve"><value>Compris</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Pour le retrouver dans la médiathèque.</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Donnez un nom au média.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Ce média a changé, rechargez la page.</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Typejpeg" xml:space="preserve"><value>Image JPEG</value></data>
+  <data name="Typepng" xml:space="preserve"><value>Image PNG</value></data>
+  <data name="Typegif" xml:space="preserve"><value>Image GIF</value></data>
+  <data name="Typewebp" xml:space="preserve"><value>Image WebP</value></data>
+  <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="Weight" xml:space="preserve"><value>Poids</value></data>
+  <data name="ImportedOn" xml:space="preserve"><value>Importée</value></data>
+  <data name="ImportedOnBy" xml:space="preserve"><value>{0} par {1}</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>d MMMM yyyy</value></data>
+  <data name="UsedBy" xml:space="preserve"><value>Utilisée par</value></data>
+  <data name="UsedByNone" xml:space="preserve"><value>Aucune liste</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>L'image est effacée définitivement. Aucune liste ne l'utilise.</value></data>
+  <data name="InUseTitle" xml:space="preserve"><value>« {0} » est utilisée</value></data>
+  <data name="InUseText" xml:space="preserve"><value>Retirez-la d'abord de ces listes : {0}.</value></data>
+  <data name="SizeKb" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="SizeMb" xml:space="preserve"><value>{0} Mo</value></data>
+</root>
