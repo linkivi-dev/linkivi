@@ -1,19 +1,43 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace Linkivi.Accounts.Emails;
 
-/// <summary>Absolute links put in e-mails, built from the address the person is using.</summary>
-public sealed class AccountLinks(IHttpContextAccessor http)
+/// <summary>
+/// Absolute links put in e-mails. They start with the server's public address
+/// (<c>Platform:PublicUrl</c>), never with the Host header a visitor sends, so that a forged request
+/// cannot make Linkivi e-mail a link to another site. Only local work falls back to the request.
+/// </summary>
+public sealed class AccountLinks(IConfiguration configuration, IHostEnvironment environment, IHttpContextAccessor http)
 {
+    public const string PublicUrlKey = "Platform:PublicUrl";
+
     public Uri VerifyEmail(Guid accountId, string code) => Build("/verify-email", accountId, code);
 
     public Uri ResetPassword(Guid accountId, string code) => Build("/reset-password", accountId, code);
 
     private Uri Build(string path, Guid accountId, string code)
     {
+        var query = QueryString.Create(new Dictionary<string, string?> { ["account"] = accountId.ToString(), ["code"] = code });
+        return new Uri(PublicOrigin().TrimEnd('/') + path + query);
+    }
+
+    private string PublicOrigin()
+    {
+        if (configuration[PublicUrlKey] is { Length: > 0 } configured)
+        {
+            return configured;
+        }
+
+        if (!environment.IsDevelopment())
+        {
+            throw new InvalidOperationException(
+                $"{PublicUrlKey} is missing: set Platform__PublicUrl to the server's public address (https://…).");
+        }
+
         var request = http.HttpContext?.Request
             ?? throw new InvalidOperationException("Links are built while answering a request.");
-        var query = QueryString.Create(new Dictionary<string, string?> { ["account"] = accountId.ToString(), ["code"] = code });
-        return new Uri($"{request.Scheme}://{request.Host}{request.PathBase}{path}{query}");
+        return $"{request.Scheme}://{request.Host}{request.PathBase}";
     }
 }

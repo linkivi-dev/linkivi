@@ -54,6 +54,10 @@ namespace Linkivi.Accounts.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
 
+                    b.Property<bool>("HasSignedIn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_signed_in");
+
                     b.Property<bool>("IsSuperAdmin")
                         .HasColumnType("boolean")
                         .HasColumnName("is_super_admin");

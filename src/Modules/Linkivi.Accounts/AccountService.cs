@@ -3,28 +3,28 @@ using Linkivi.Accounts.Emails;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Ui;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Accounts;
 
 public sealed record SignUpRequest(
     string OrganizationName, string DisplayName, string Email, string Password, string Language, string TimeZone);
 
-public enum SignUpOutcome { Created, EmailTaken, PasswordRejected }
+public enum SignUpOutcome { Created, EmailTaken, EmailInvalid, PasswordRejected }
 
 public enum SignInOutcome { Success, Invalid, NotVerified, LockedOut }
 
 public sealed record SignInResult(SignInOutcome Outcome, string? Language = null, TimeSpan? RetryAfter = null);
 
-/// <summary>Sign-up, e-mail verification and sign-in (spec comptes.md, rules 4 to 12).</summary>
-public sealed partial class AccountService(
+/// <summary>Sign-up, e-mail verification and sign-in (spec comptes.md, rules 4 to 12 and 16).</summary>
+public sealed class AccountService(
     UserManager<Account> users,
     SignInManager<Account> signIn,
     IOrganizationDirectory organizations,
     AccountEmails emails,
     AccountLinks links,
-    TimeProvider clock,
-    ILogger<AccountService> logger)
+    SignInGuard guard,
+    TimeProvider clock)
 {
     public async Task<SignUpOutcome> SignUpAsync(SignUpRequest request, CancellationToken cancellationToken = default)
     {
@@ -42,12 +42,22 @@ public sealed partial class AccountService(
             Email = email,
             DisplayName = request.DisplayName.Trim(),
             Language = Cultures.IsSupported(request.Language) ? request.Language : Cultures.Default,
+            HasSignedIn = true,
         };
-        var created = await users.CreateAsync(account, request.Password).ConfigureAwait(false);
+        IdentityResult created;
+        try
+        {
+            created = await users.CreateAsync(account, request.Password).ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            return SignUpOutcome.EmailTaken;
+        }
+
         if (!created.Succeeded)
         {
-            return created.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName")
-                ? SignUpOutcome.EmailTaken
+            return created.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName") ? SignUpOutcome.EmailTaken
+                : created.Errors.Any(e => e.Code is "InvalidEmail" or "InvalidUserName") ? SignUpOutcome.EmailInvalid
                 : SignUpOutcome.PasswordRejected;
         }
 
@@ -76,64 +86,101 @@ public sealed partial class AccountService(
         }
     }
 
-    /// <summary>Confirms the address and opens a session. False when the link is expired or wrong.</summary>
+    /// <summary>
+    /// Confirms the address and opens a session. The link then stops working: false when it is
+    /// expired, wrong, already used, or the account is locked.
+    /// </summary>
     public async Task<bool> ConfirmEmailAndSignInAsync(Guid accountId, string code)
     {
         var account = await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false);
-        if (account is null || !(await users.ConfirmEmailAsync(account, code).ConfigureAwait(false)).Succeeded)
+        if (account is null || account.EmailConfirmed || await users.IsLockedOutAsync(account).ConfigureAwait(false)
+            || !(await users.ConfirmEmailAsync(account, code).ConfigureAwait(false)).Succeeded)
         {
             return false;
         }
 
+        await users.UpdateSecurityStampAsync(account).ConfigureAwait(false);
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
         return true;
     }
 
-    public async Task<SignInResult> SignInAsync(string email, string password)
+    /// <summary>Signs in; <paramref name="browserLanguage"/> is the language chosen in the browser before, if any.</summary>
+    public async Task<SignInResult> SignInAsync(string email, string password, string? browserLanguage = null)
     {
-        var account = await users.FindByEmailAsync(NormalizeEmail(email)).ConfigureAwait(false);
+        var normalized = NormalizeEmail(email);
+        var account = await users.FindByEmailAsync(normalized).ConfigureAwait(false);
         if (account is null)
         {
-            return new(SignInOutcome.Invalid);
+            users.PasswordHasher.HashPassword(new Account { DisplayName = "", Language = "" }, password);
+            var locked = guard.LockedFor(normalized.ToUpperInvariant()) ?? guard.Fail(normalized.ToUpperInvariant());
+            return locked is { } retry ? new(SignInOutcome.LockedOut, RetryAfter: retry) : new(SignInOutcome.Invalid);
+        }
+
+        if (await users.IsLockedOutAsync(account).ConfigureAwait(false))
+        {
+            return await LockedOutAsync(account).ConfigureAwait(false);
+        }
+
+        if (!account.EmailConfirmed)
+        {
+            return await UnverifiedAsync(account, password).ConfigureAwait(false);
         }
 
         var result = await signIn.PasswordSignInAsync(account, password, isPersistent: true, lockoutOnFailure: true).ConfigureAwait(false);
         if (result.Succeeded)
         {
+            await AdoptFirstLanguageAsync(account, browserLanguage).ConfigureAwait(false);
             return new(SignInOutcome.Success, account.Language);
         }
 
-        if (result.IsLockedOut)
-        {
-            var end = await users.GetLockoutEndDateAsync(account).ConfigureAwait(false) ?? clock.GetUtcNow();
-            return new(SignInOutcome.LockedOut, RetryAfter: end - clock.GetUtcNow());
-        }
-
-        if (result.IsNotAllowed && await users.CheckPasswordAsync(account, password).ConfigureAwait(false))
-        {
-            return new(SignInOutcome.NotVerified);
-        }
-
-        return new(SignInOutcome.Invalid);
+        return result.IsLockedOut ? await LockedOutAsync(account).ConfigureAwait(false) : new(SignInOutcome.Invalid);
     }
 
     public Task SignOutAsync() => signIn.SignOutAsync();
 
     internal static string NormalizeEmail(string email) => email.Trim();
 
+    /// <summary>An unverified account only says so to someone who knows its password, and failures count.</summary>
+    private async Task<SignInResult> UnverifiedAsync(Account account, string password)
+    {
+        if (await users.CheckPasswordAsync(account, password).ConfigureAwait(false))
+        {
+            await users.ResetAccessFailedCountAsync(account).ConfigureAwait(false);
+            return new(SignInOutcome.NotVerified);
+        }
+
+        await users.AccessFailedAsync(account).ConfigureAwait(false);
+        return await users.IsLockedOutAsync(account).ConfigureAwait(false)
+            ? await LockedOutAsync(account).ConfigureAwait(false)
+            : new(SignInOutcome.Invalid);
+    }
+
+    private async Task<SignInResult> LockedOutAsync(Account account)
+    {
+        var end = await users.GetLockoutEndDateAsync(account).ConfigureAwait(false) ?? clock.GetUtcNow();
+        return new(SignInOutcome.LockedOut, RetryAfter: end - clock.GetUtcNow());
+    }
+
+    /// <summary>Rule 16: at the first sign-in, the language already chosen in the browser becomes the account's.</summary>
+    private async Task AdoptFirstLanguageAsync(Account account, string? browserLanguage)
+    {
+        if (account.HasSignedIn)
+        {
+            return;
+        }
+
+        account.HasSignedIn = true;
+        if (Cultures.IsSupported(browserLanguage))
+        {
+            account.Language = browserLanguage!;
+        }
+
+        await users.UpdateAsync(account).ConfigureAwait(false);
+    }
+
     private async Task SendVerificationAsync(Account account, CancellationToken cancellationToken)
     {
         var code = await users.GenerateEmailConfirmationTokenAsync(account).ConfigureAwait(false);
-        try
-        {
-            await emails.SendVerificationAsync(account, links.VerifyEmail(account.Id, code), cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            LogSendFailed(exception, account.Id);
-        }
+        await emails.SendVerificationAsync(account, links.VerifyEmail(account.Id, code), cancellationToken).ConfigureAwait(false);
     }
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "The verification e-mail of account {AccountId} could not be sent.")]
-    private partial void LogSendFailed(Exception exception, Guid accountId);
 }

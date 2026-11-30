@@ -55,18 +55,27 @@ public abstract class ModuleDbContext<TSelf>(DbContextOptions<TSelf> options, IC
         }
     }
 
+    /// <summary>
+    /// New rows get the current organization. Within an organization, no row of another one can be
+    /// added or changed. Without one (sign-up, server work), the code names the organization itself.
+    /// </summary>
     private void StampOrganization()
     {
-        foreach (var entry in ChangeTracker.Entries<IOrganizationOwned>().Where(e => e.State == EntityState.Added))
+        var current = CurrentOrganizationId;
+        foreach (var entry in ChangeTracker.Entries<IOrganizationOwned>().Where(e => e.State is EntityState.Added or EntityState.Modified))
         {
-            if (entry.Entity.OrganizationId != Guid.Empty)
+            if (entry.State == EntityState.Added && entry.Entity.OrganizationId == Guid.Empty)
             {
-                continue;
+                entry.Entity.OrganizationId = current
+                    ?? throw new InvalidOperationException(
+                        $"{entry.Entity.GetType().Name} needs an organization, and no organization is current.");
             }
 
-            entry.Entity.OrganizationId = CurrentOrganizationId
-                ?? throw new InvalidOperationException(
-                    $"{entry.Entity.GetType().Name} needs an organization, and no organization is current.");
+            if (current is { } organization && entry.Entity.OrganizationId != organization)
+            {
+                throw new InvalidOperationException(
+                    $"{entry.Entity.GetType().Name} belongs to another organization than the current one.");
+            }
         }
     }
 }

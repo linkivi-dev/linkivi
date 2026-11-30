@@ -19,7 +19,7 @@ internal sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSe
         mime.Body = new TextPart("plain") { Text = message.TextBody };
 
         using var client = new SmtpClient();
-        await client.ConnectAsync(settings.Smtp.Host, settings.Smtp.Port, SecureSocketOptions.Auto, cancellationToken).ConfigureAwait(false);
+        await client.ConnectAsync(settings.Smtp.Host, settings.Smtp.Port, settings.Smtp.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls, cancellationToken).ConfigureAwait(false);
         if (!string.IsNullOrEmpty(settings.Smtp.UserName))
         {
             await client.AuthenticateAsync(settings.Smtp.UserName, settings.Smtp.Password, cancellationToken).ConfigureAwait(false);

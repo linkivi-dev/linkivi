@@ -57,7 +57,7 @@
 
   private async Task SignInAsync()
   {
-    var result = await Accounts.SignInAsync(Input.Email ?? "", Input.Password ?? "");
+    var result = await Accounts.SignInAsync(Input.Email ?? "", Input.Password ?? "", Cultures.FromCookie(Http));
     switch (result.Outcome)
     {
       case SignInOutcome.Success:

@@ -14,4 +14,7 @@ public sealed class Account : IdentityUser<Guid>
     public bool IsSuperAdmin { get; set; }
 
     public Guid? LastOrganizationId { get; set; }
+
+    /// <summary>False until the first sign-in, when the browser's language may become the account's.</summary>
+    public bool HasSignedIn { get; set; }
 }

@@ -33,7 +33,9 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
     {
         await postgres.StartAsync();
         host = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(b => b.UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString()));
+            .WithWebHostBuilder(b => b
+                .UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString())
+                .UseSetting("Platform:PostsPerMinute", "1000"));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();

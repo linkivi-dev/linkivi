@@ -26,12 +26,17 @@ internal static class AccountEndpoints
             return Results.LocalRedirect("/");
         }).AllowAnonymous();
 
-        endpoints.MapPost("/logout", async (AccountService service, HttpContext http) =>
+        endpoints.MapPost("/logout", async (AccountService service, IAntiforgery antiforgery, HttpContext http) =>
         {
+            if (!await antiforgery.IsRequestValidAsync(http).ConfigureAwait(false))
+            {
+                return Results.BadRequest();
+            }
+
             await service.SignOutAsync().ConfigureAwait(false);
             OrganizationCookie.Delete(http);
             return Results.LocalRedirect("/login");
-        }).RequireAuthorization(AccessPolicies.SignedIn).WithMetadata(new RequireAntiforgeryTokenAttribute());
+        }).RequireAuthorization(AccessPolicies.SignedIn).DisableAntiforgery();
 
         endpoints.MapPost("/organizations/select", async (
             [FromForm] Guid organizationId, [FromForm] string? returnUrl,
@@ -39,7 +44,7 @@ internal static class AccountEndpoints
         {
             if (person.Account is null || person.Memberships.All(m => m.OrganizationId != organizationId))
             {
-                return Results.Forbid();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             OrganizationCookie.Write(http, organizationId);

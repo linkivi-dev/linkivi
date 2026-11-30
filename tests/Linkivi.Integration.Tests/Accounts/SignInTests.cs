@@ -41,6 +41,40 @@ public class SignInTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task An_unknown_address_is_locked_like_a_known_one()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var scope = host.Request();
+        var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            Assert.Equal(SignInOutcome.Invalid, (await accounts.SignInAsync("nobody@horizon-sa.test", "wrong-password")).Outcome);
+        }
+
+        var fifth = await accounts.SignInAsync(" NOBODY@horizon-sa.test", "wrong-password");
+        Assert.Equal(SignInOutcome.LockedOut, fifth.Outcome);
+        Assert.InRange(fifth.RetryAfter!.Value, TimeSpan.FromMinutes(14), TimeSpan.FromMinutes(15));
+    }
+
+    [Fact]
+    public async Task Guessing_the_password_of_an_unverified_account_also_locks_it()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var scope = host.Request();
+        var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
+        await accounts.SignUpAsync(SignUpTests.Claire(Email), TestContext.Current.CancellationToken);
+
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            Assert.Equal(SignInOutcome.Invalid, (await accounts.SignInAsync(Email, "wrong-password")).Outcome);
+        }
+
+        Assert.Equal(SignInOutcome.LockedOut, (await accounts.SignInAsync(Email, "wrong-password")).Outcome);
+        Assert.Equal(SignInOutcome.LockedOut, (await accounts.SignInAsync(Email, "horizon-2026")).Outcome);
+    }
+
+    [Fact]
     public async Task A_reset_link_works_once_unlocks_the_account_and_replaces_the_password()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
@@ -89,7 +123,7 @@ public class SignInTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_server_variables_create_the_super_administrator()
+    public async Task The_server_variables_create_the_super_administrator_who_keeps_the_first_browser_language()
     {
         await using var host = new AccountsHost(
             await postgres.CreateDatabaseAsync(),
@@ -97,9 +131,13 @@ public class SignInTests(PostgresFixture postgres)
             ("Platform:SuperAdmin:Password", "plateforme-2026"));
         await using var scope = host.Request();
 
-        var result = await scope.ServiceProvider.GetRequiredService<AccountService>().SignInAsync("admin@linkivi.test", "plateforme-2026");
+        var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
 
-        Assert.Equal(SignInOutcome.Success, result.Outcome);
+        var first = await accounts.SignInAsync("admin@linkivi.test", "plateforme-2026", browserLanguage: "fr");
+        var second = await accounts.SignInAsync("admin@linkivi.test", "plateforme-2026", browserLanguage: "en");
+
+        Assert.Equal((SignInOutcome.Success, "fr"), (first.Outcome, first.Language));
+        Assert.Equal("fr", second.Language);
     }
 
     private static async Task VerifyAccountAsync(AccountsHost host, AsyncServiceScope scope)

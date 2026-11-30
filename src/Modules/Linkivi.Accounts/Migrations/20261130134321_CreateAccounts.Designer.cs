@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Linkivi.Accounts.Migrations
 {
     [DbContext(typeof(AccountsDbContext))]
-    [Migration("20261130132622_CreateAccounts")]
+    [Migration("20261130134321_CreateAccounts")]
     partial class CreateAccounts
     {
         /// <inheritdoc />
@@ -56,6 +56,10 @@ namespace Linkivi.Accounts.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
+
+                    b.Property<bool>("HasSignedIn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_signed_in");
 
                     b.Property<bool>("IsSuperAdmin")
                         .HasColumnType("boolean")

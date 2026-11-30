@@ -27,6 +27,28 @@ public class SignUpTests(PostgresFixture postgres)
         Assert.Contains("https://linkivi.test/verify-email?account=", email.TextBody, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task E_mailed_links_use_the_configured_public_address_not_the_request_host()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync(), ("Platform:PublicUrl", "https://app.linkivi.test/"));
+        await using var scope = host.Request();
+
+        await scope.ServiceProvider.GetRequiredService<AccountService>().SignUpAsync(Claire(), TestContext.Current.CancellationToken);
+
+        Assert.Contains("https://app.linkivi.test/verify-email?account=", host.Outbox.LastTo("claire.martin@horizon-sa.test")!.TextBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_address_with_an_apostrophe_or_an_accent_can_sign_up()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var scope = host.Request();
+        var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
+
+        Assert.Equal(SignUpOutcome.Created, await accounts.SignUpAsync(Claire("jo.o'neil@atlas.test"), TestContext.Current.CancellationToken));
+        Assert.Equal(SignUpOutcome.Created, await accounts.SignUpAsync(Claire("élodie@atlas.test", "Atlas"), TestContext.Current.CancellationToken));
+    }
+
     [Theory]
     [InlineData("claire.martin@horizon-sa.test")]
     [InlineData("  CLAIRE.Martin@Horizon-SA.test ")]
@@ -67,6 +89,7 @@ public class SignUpTests(PostgresFixture postgres)
         var (account, code) = host.LastLinkTo("claire.martin@horizon-sa.test");
         Assert.False(await accounts.ConfirmEmailAndSignInAsync(account, "forged"));
         Assert.True(await accounts.ConfirmEmailAndSignInAsync(account, code));
+        Assert.False(await accounts.ConfirmEmailAndSignInAsync(account, code));
 
         var signedIn = await accounts.SignInAsync("claire.martin@horizon-sa.test", "horizon-2026");
         Assert.Equal((SignInOutcome.Success, "fr"), (signedIn.Outcome, signedIn.Language));

@@ -36,6 +36,37 @@ public class OrganizationIsolationTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_module_cannot_write_a_row_of_another_organization()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var (horizon, atlas) = await TwoOrganizationsAsync(host);
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(horizon);
+        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+
+        db.Zones.Add(new Zone { OrganizationId = atlas, Name = "Accueil", NormalizedName = "ACCUEIL" });
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(TestContext.Current.CancellationToken));
+        Assert.Contains("another organization", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_new_row_gets_the_current_organization()
+    {
+        var connectionString = await postgres.CreateDatabaseAsync();
+        await using var host = new AccountsHost(connectionString);
+        var (horizon, _) = await TwoOrganizationsAsync(host);
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(horizon);
+        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+
+        db.Zones.Add(new Zone { Name = "Accueil", NormalizedName = "ACCUEIL" });
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(horizon, await ScalarAsync(connectionString, "SELECT organization_id FROM organizations.zones WHERE name = 'Accueil'"));
+    }
+
+    [Fact]
     public async Task A_person_sees_every_organization_they_belong_to()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());

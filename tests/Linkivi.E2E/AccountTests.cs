@@ -84,11 +84,18 @@ public class AccountTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("My account");
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Saved.");
 
+        var signedInElsewhere = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignInAsync(signedInElsewhere, email, AccountJourneys.Password);
+        await Assertions.Expect(signedInElsewhere.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Welcome to Linkivi");
+
         await page.Locator("#current-password").FillAsync(AccountJourneys.Password);
         await page.Locator("#new-password").FillAsync("nouveau-2026");
         await page.GetByRole(AriaRole.Button, new() { Name = "Change password" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Password changed.")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "mon-compte");
+
+        await signedInElsewhere.GotoAsync("/account");
+        await Assertions.Expect(signedInElsewhere).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/login"));
 
         var otherBrowser = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignInAsync(otherBrowser, email, "nouveau-2026");

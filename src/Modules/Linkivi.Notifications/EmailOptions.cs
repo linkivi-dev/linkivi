@@ -6,7 +6,7 @@ public sealed class EmailOptions
     public const string Section = "Email";
 
     /// <summary>« Smtp » on a server, « Fake » for tests, demo and local work.</summary>
-    public string Provider { get; set; } = "Fake";
+    public string Provider { get; set; } = "";
 
     public string From { get; set; } = "Linkivi <no-reply@localhost>";
 

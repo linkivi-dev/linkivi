@@ -29,6 +29,7 @@ internal static class HostServices
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
         builder.Services.AddCascadingAuthenticationState();
+        builder.AddHostProtection();
         builder.Services.AddModules(builder.Configuration, ModuleCatalog.All);
         return builder;
     }

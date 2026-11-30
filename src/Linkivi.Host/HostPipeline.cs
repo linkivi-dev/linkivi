@@ -10,6 +10,8 @@ internal static class HostPipeline
 {
     public static WebApplication UseLinkiviPipeline(this WebApplication app)
     {
+        app.UseForwardedHeaders();
+        app.UseRateLimiter();
         app.UseRequestLocalization(Cultures.RequestLocalizationOptions());
         app.UseAuthentication();
         app.UseSignedInPerson();

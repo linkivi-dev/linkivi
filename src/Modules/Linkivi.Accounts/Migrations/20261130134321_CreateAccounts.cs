@@ -25,6 +25,7 @@ namespace Linkivi.Accounts.Migrations
                     language = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
                     is_super_admin = table.Column<bool>(type: "boolean", nullable: false),
                     last_organization_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    has_signed_in = table.Column<bool>(type: "boolean", nullable: false),
                     user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),

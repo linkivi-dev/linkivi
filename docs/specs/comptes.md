@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : à reprendre du POC : `login-mur-ecrans.html`, `acquisition-plans.html`
+- **Maquettes** : `maquettes/comptes-connexion.html` (validée le 2026-11-30)
 
 ## But
 Permettre à une personne de créer seule l'espace de son organisation, de s'y connecter en sécurité et d'essayer Linkivi sans parler à personne.

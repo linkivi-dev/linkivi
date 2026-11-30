@@ -31,6 +31,8 @@ public sealed class AccountsModule : IModule
         services.AddScoped<ISignedInPerson>(provider => provider.GetRequiredService<SignedInPerson>());
         services.AddScoped<AccountPreferences>();
         services.AddScoped<IAccountPreferences>(provider => provider.GetRequiredService<AccountPreferences>());
+        services.AddMemoryCache();
+        services.AddSingleton<SignInGuard>();
         services.AddScoped<AccountService>();
         services.AddScoped<PasswordService>();
         services.AddScoped<AccountEmails>();

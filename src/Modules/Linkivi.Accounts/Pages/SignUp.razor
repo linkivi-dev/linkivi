@@ -70,6 +70,9 @@
       case SignUpOutcome.EmailTaken:
         emailTaken = true;
         break;
+      case SignUpOutcome.EmailInvalid:
+        errors["email"] = T["InvalidEmail"];
+        break;
       default:
         errors["password"] = T["PasswordRules"];
         break;
