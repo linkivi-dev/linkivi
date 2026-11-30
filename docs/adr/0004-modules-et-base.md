@@ -1,8 +1,8 @@
 # ADR 0004 — Modules, base de données et tests
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : à valider par l'utilisateur
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 Le squelette applicatif fixe comment un module se branche sur l'hôte, comment il range ses tables et comment on prouve qu'il respecte ses frontières. Ces choix s'appliqueront à toutes les briques suivantes.
