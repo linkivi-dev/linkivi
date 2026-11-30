@@ -9,7 +9,7 @@ Ce dépôt est la **version prod**, reconstruite brique par brique. Le POC (`C:\
 ## Où trouver quoi
 | Besoin | Fichier |
 |---|---|
-| Vocabulaire (écran, aire, zone, liste…) | `docs/glossaire.md` |
+| Vocabulaire (écran, zone, liste…) | `docs/glossaire.md` |
 | Ce qu'une brique doit faire | `docs/specs/<domaine>.md` |
 | Pourquoi c'est construit ainsi | `docs/adr/` (une décision = un fichier) |
 | Où en est le projet | `docs/etat.md` |
