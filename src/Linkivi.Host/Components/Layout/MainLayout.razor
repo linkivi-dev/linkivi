@@ -44,6 +44,10 @@
 <div class="app">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
     <a href="/" aria-current="@Current("/")">@L["Home"]</a>
+    @if (Person.Organization is not null)
+    {
+      <a href="/media" aria-current="@(Path.StartsWith("/media", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Media"]</a>
+    }
     @if (Person.Organization?.Role.ManagesOrganization() == true)
     {
       <div class="sep"></div>

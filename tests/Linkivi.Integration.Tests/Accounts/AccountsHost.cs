@@ -20,7 +20,18 @@ internal sealed partial class AccountsHost(string connectionString, params (stri
         {
             b.UseSetting(key, value);
         }
+
+        if (Services is { } services)
+        {
+            b.ConfigureServices(services);
+        }
     });
+
+    /// <summary>Services to add or replace before the host starts (fake providers of a test).</summary>
+    public Action<IServiceCollection>? Services { get; init; }
+
+    /// <summary>Where this host keeps the media files.</summary>
+    public string MediaRoot => factory.MediaRoot;
 
     public FakeEmailOutbox Outbox => Factory.Services.GetRequiredService<FakeEmailOutbox>();
 

@@ -9,3 +9,4 @@ Ce que les tests automatiques et les faux fournisseurs ne peuvent pas prouver : 
 | ☐ | Comptes et organisation | Rester connecté après un redémarrage du serveur (clés de session en base) | Serveur de staging | |
 | ☐ | Membres et zones | Recevoir un e-mail d'invitation, ouvrir le lien sur un autre appareil, créer le compte et arriver dans l'organisation ; vérifier qu'il n'arrive pas en indésirables | Serveur SMTP réel et deux vraies adresses | |
 | ☐ | Membres et zones | Transférer la propriété et recevoir l'e-mail « Vous êtes maintenant propriétaire » sur la vraie adresse du nouveau propriétaire | Serveur SMTP réel | |
+| ☐ | Médiathèque | Importer de vraies photos de téléphone (portrait, paysage, HEIC refusé), les voir droites dans la médiathèque ; vérifier que le dossier des médias est hors du dossier de l'application et compris dans la sauvegarde | Serveur de staging, variable `Media__Root` (par exemple `/srv/linkivi/media`) | |

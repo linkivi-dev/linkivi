@@ -20,6 +20,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:19").Build();
     private WebApplicationFactory<Program>? host;
     private IPlaywright? playwright;
+    private readonly string mediaRoot = Path.Combine(Path.GetTempPath(), "linkivi-e2e", Guid.NewGuid().ToString("N"));
 
     public Uri BaseAddress { get; private set; } = null!;
 
@@ -35,7 +36,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         host = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(b => b
                 .UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString())
-                .UseSetting("Platform:PostsPerMinute", "1000"));
+                .UseSetting("Platform:PostsPerMinute", "1000")
+                .UseSetting("Media:Root", mediaRoot));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
@@ -63,6 +65,10 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         }
 
         await postgres.DisposeAsync();
+        if (Directory.Exists(mediaRoot))
+        {
+            Directory.Delete(mediaRoot, recursive: true);
+        }
     }
 
     public async Task<IPage> NewPageAsync(string locale)

@@ -72,6 +72,10 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - Disque du serveur plein : l'import est refusé avec « Import impossible pour le moment », les médias existants ne bougent pas, une erreur est journalisée côté serveur.
 - Deux personnes renomment le même média en même temps : la seconde voit « Ce média a changé, rechargez la page ».
 
+## Écarts avec la maquette (V1)
+- La règle 9 (« Utilisée par ») est prête mais ne trouve encore aucune liste : le module Listes l'alimentera dans la PR suivante.
+- Le parcours P3 est couvert par un test d'intégration avec une fausse liste ; son test E2E viendra avec les listes.
+
 ## Droits
 Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement. Le partage fin par élément vient après la V1.
 

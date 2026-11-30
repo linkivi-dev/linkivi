@@ -34,3 +34,6 @@ appsettings.Staging.json
 # Système
 Thumbs.db
 .DS_Store
+
+# Fichiers des médias en local (Media:Root)
+src/Linkivi.Host/data/

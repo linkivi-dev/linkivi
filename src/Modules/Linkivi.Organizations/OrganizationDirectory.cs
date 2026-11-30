@@ -56,6 +56,12 @@ internal sealed class OrganizationDirectory(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default) =>
+        await db.Organizations
+            .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds))
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
     private string DefaultZoneName(string language)
     {
         var previous = CultureInfo.CurrentUICulture;

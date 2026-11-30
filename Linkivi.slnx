@@ -7,6 +7,8 @@
   <Folder Name="/src/Modules/">
     <Project Path="src/Modules/Linkivi.Accounts.Contracts/Linkivi.Accounts.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Accounts/Linkivi.Accounts.csproj" />
+    <Project Path="src/Modules/Linkivi.Media.Contracts/Linkivi.Media.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Media/Linkivi.Media.csproj" />
     <Project Path="src/Modules/Linkivi.Notifications.Contracts/Linkivi.Notifications.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Notifications/Linkivi.Notifications.csproj" />
     <Project Path="src/Modules/Linkivi.Organizations.Contracts/Linkivi.Organizations.Contracts.csproj" />
