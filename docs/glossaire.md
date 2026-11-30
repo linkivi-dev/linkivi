@@ -11,9 +11,8 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Administrateur | `Admin` | Rôle : tout sauf l'abonnement et la suppression de l'organisation. |
 | Éditeur | `Editor` | Rôle : crée et publie des contenus sur les écrans de son périmètre. |
 | Lecteur | `Viewer` | Rôle : voit les écrans et contenus de son périmètre, sans rien modifier. |
-| Périmètre | `Scope` | Aires auxquelles un Éditeur ou un Lecteur a accès : des aires choisies ou toute l'organisation. |
-| Aire (de gestion) | `Area` | Regroupement d'écrans (un site, un bâtiment…). Sert de périmètre aux Éditeurs et Lecteurs. |
-| Zone | `Zone` | Sous-ensemble d'une aire. Chaque aire a une zone **Défaut**. |
+| Périmètre | `Scope` | Zones auxquelles un Éditeur ou un Lecteur a accès : des zones choisies ou toute l'organisation. |
+| Zone | `Zone` | Regroupement d'écrans (un site, un bâtiment, un étage…). Tout écran est dans une zone ; chaque organisation a une zone **Défaut**. Sert de périmètre aux Éditeurs et Lecteurs. |
 | Écran | `Screen` | Un affichage géré par Linkivi, relié à un appareil. |
 | Mur d'écrans | `ScreenWall` | Plusieurs écrans qui affichent ensemble un même contenu. |
 | Appareil / player | `Device` / `Player` | Le logiciel qui tourne sur le boîtier (web, Android, Windows, Raspberry Pi). |

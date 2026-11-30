@@ -9,7 +9,7 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 | Domaine | Fichier | Statut |
 |---|---|---|
 | Comptes, connexion, inscription, essai | `comptes.md` | inventaire fait |
-| Organisations, membres, rôles, aires, zones | `organisations.md` | inventaire fait |
+| Organisations, membres, rôles, zones | `organisations.md` | inventaire fait |
 | Écrans, appairage, murs, état en ligne | `ecrans.md` | inventaire fait |
 | Players (web, Android, Windows, Raspberry Pi) | `players.md` | inventaire fait |
 | Médias, médiathèque, dossiers, partage | `medias.md` | inventaire fait |
@@ -45,7 +45,7 @@ Tiré des inventaires ci-dessus (décisions « garder » et « simplifier » hor
 4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation.
 5. Mise en page : pleine page, un bandeau, un coin.
 6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne (pas de veille ni de luminosité).
-7. Organisation : administrateurs et utilisateurs, aires et zones, périmètre par zone.
+7. Organisation : rôles Propriétaire, Administrateur, Éditeur, Lecteur ; zones ; périmètre par zone.
 8. Player web et coquille Android TV, hors ligne, rechargement nocturne.
 9. Organisations isolées les unes des autres, tests d'isolation ; pas de marque blanche.
 10. Comptes : inscription, essai, mot de passe oublié ; plans Essential et Pro, abonnement par Stripe.

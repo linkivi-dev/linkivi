@@ -14,7 +14,7 @@ Afficher en quelques secondes un message prioritaire sur les écrans, au-dessus 
 | Plein écran rouge, titre et message, sans son, sans expiration | garder |  |
 | Déclenchée et levée par un administrateur | garder |  |
 | Priorité au-dessus de tout autre contenu | garder |  |
-| Tous les écrans ou une sélection | simplifier | V1 de l'alerte : tous les écrans de l'organisation ou d'une aire. |
+| Tous les écrans ou une sélection | simplifier | V1 de l'alerte : tous les écrans de l'organisation ou d'une zone. |
 | Modèles de message | abandonner | Hors première version de l'alerte. |
 | Déclenchement par appui maintenu | garder | Évite les déclenchements par erreur. |
 | Rappel au bout de 12 h (notification et e-mail) | simplifier | Un e-mail de rappel. |

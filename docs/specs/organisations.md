@@ -1,8 +1,8 @@
-# Organisations, membres, rôles, aires, zones
+# Organisations, membres, rôles, zones
 
 - **Statut** : inventaire fait (à valider)
 - **Plan minimum** : Essential
-- **Mode** : Simple et Expert (aires et périmètres en Expert)
+- **Mode** : Simple et Expert (périmètres en Expert)
 - **Maquettes** : à reprendre du POC : `membres-proprietaire-partage.html`, `aires-zones-depliees.html`
 
 ## But
@@ -17,12 +17,12 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | Deux rôles : Administrateur (tout) et Utilisateur | simplifier | La gestion des rôles est à revoir (décision du 2026-11-30) : voir « Modèle de rôles ». |
 | Au moins un administrateur actif | simplifier | Remplacé par : exactement un propriétaire, transférable. |
 | Utilisateur : par page, « gère les siens » ou « voit tout en lecture seule » | abandonner | Remplacé par des rôles fixes (voir « Modèle de rôles »). |
-| Périmètre d'un utilisateur : zones entières ou écrans un à un | simplifier | Périmètre par aire (voir « Modèle de rôles »). |
-| Rôle par aire (ancien modèle) | abandonner | Définitif : voir « Modèle de rôles ». |
+| Périmètre d'un utilisateur : zones entières ou écrans un à un | simplifier | Périmètre par zone (voir « Modèle de rôles »). |
+| Rôle par aire ou par zone (ancien modèle) | abandonner | Définitif : voir « Modèle de rôles ». |
 | Niveaux de droits sur mesure (pages, intégrations, périmètre) | abandonner | Définitif : retiré par le POC lui-même. |
-| Aires de gestion (regroupement de zones) | garder | Avec une zone « Défaut » par aire. |
-| Zones ; tout écran est dans une zone | garder |  |
-| Partage d'éléments entre aires | abandonner | Hors V1. |
+| Aires de gestion (regroupement de zones) | abandonner | Hors V1 (décision du 2026-11-30). Les zones suffisent. |
+| Zones ; tout écran est dans une zone, avec une zone « Défaut » par organisation | garder |  |
+| Partage d'éléments entre aires | abandonner | Suit les aires. |
 | Sélecteur d'aire global dans l'interface | abandonner | Définitif : retiré par le POC. |
 | Retrait d'un membre : ses éléments passent à l'administrateur qui le retire | garder |  |
 | « Copier les accès de… » à la création d'un membre | abandonner | Hors V1. |
@@ -31,21 +31,18 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | Historique des actions (qui a fait quoi) | simplifier | Journal d'audit minimal : publication, appairage, membres. |
 
 ## Modèle de rôles (validé le 2026-11-30)
-Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **périmètre** : toute l'organisation ou une liste d'aires.
+Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **périmètre** : toute l'organisation ou une liste de zones.
 
 | Rôle | Périmètre | Ce qu'il fait |
 |---|---|---|
 | Propriétaire | toute l'organisation | Tout, plus l'abonnement, la suppression de l'organisation et le transfert de propriété. Exactement un par organisation. |
-| Administrateur | toute l'organisation | Tout sauf l'abonnement et la suppression : membres, réglages, aires et zones, écrans, contenus, publication. |
-| Éditeur | aires choisies, ou toute l'organisation | Crée et modifie médias, listes et programmations ; appaire et publie sur les écrans de ses aires. Ni membres ni réglages. |
-| Lecteur | aires choisies, ou toute l'organisation | Voit l'état des écrans et les contenus, sans rien modifier. |
+| Administrateur | toute l'organisation | Tout sauf l'abonnement et la suppression : membres, réglages, zones, écrans, contenus, publication. |
+| Éditeur | zones choisies, ou toute l'organisation | Crée et modifie médias, listes et programmations ; appaire et publie sur les écrans de ses zones. Ni membres ni réglages. |
+| Lecteur | zones choisies, ou toute l'organisation | Voit l'état des écrans et les contenus, sans rien modifier. |
 
 - Médias et listes sont à toute l'organisation en V1 (pas de partage) : le périmètre ne filtre que les écrans, donc la publication et les programmations.
-- Un rôle par aire est écarté : chaque membre aurait une matrice de droits à régler, ce qui est difficile à comprendre et à tester.
-- Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur) et périmètre par zone.
-
-## Questions ouvertes
-1. Aires et zones dès la V1, ou zones seules d'abord ?
+- Un rôle par zone est écarté : chaque membre aurait une matrice de droits à régler, ce qui est difficile à comprendre et à tester.
+- Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur), et des aires au-dessus des zones si un client gère beaucoup de sites.
 
 ## Règles
 À rédiger une fois l'inventaire validé.
@@ -64,6 +61,7 @@ Exposé : organisation courante, membre courant, son rôle et son périmètre (z
 
 ## Hors périmètre
 - Niveaux de droits sur mesure
+- Aires de gestion
 - Partage entre aires
 - Actions en lot
 

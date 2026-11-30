@@ -25,7 +25,7 @@ Ce que l'utilisateur fait, étape par étape. Chaque parcours devient un test E2
 - …
 
 ## Droits
-Qui peut voir / modifier, selon le rôle et l'aire.
+Qui peut voir / modifier, selon le rôle et le périmètre (zones).
 
 ## Dépendances
 Modules dont celui-ci a besoin, et ce qu'il expose aux autres.
