@@ -14,11 +14,11 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | Organisation : nom, fuseau horaire, durée par défaut d'un contenu | garder |  |
 | Toute donnée appartient à une organisation ; filtre global et tests d'isolation | garder | Exigence n° 1. Le niveau revendeur viendra au-dessus, après la V1. |
 | Invitation d'un membre par e-mail, renvoi, désactivation | garder |  |
-| Deux rôles : Administrateur (tout) et Utilisateur | garder | Forme finale du POC après trois modèles successifs. |
+| Deux rôles : Administrateur (tout) et Utilisateur | simplifier | La gestion des rôles est à revoir (décision du 2026-11-30) : voir « Modèle de rôles proposé ». |
 | Au moins un administrateur actif | garder |  |
-| Utilisateur : par page, « gère les siens » ou « voit tout en lecture seule » | simplifier | V1 : un utilisateur gère tout sauf les réglages et les membres ; la nuance par page revient si un client la demande. |
-| Périmètre d'un utilisateur : zones entières ou écrans un à un | garder | Indispensable dès plusieurs sites. |
-| Rôle par aire (ancien modèle) | abandonner | Définitif : remplacé par les deux rôles + périmètre. Le glossaire est à corriger (voir questions). |
+| Utilisateur : par page, « gère les siens » ou « voit tout en lecture seule » | abandonner | Remplacé par des rôles fixes (voir « Modèle de rôles proposé »). |
+| Périmètre d'un utilisateur : zones entières ou écrans un à un | simplifier | Périmètre par aire (voir « Modèle de rôles proposé »). |
+| Rôle par aire (ancien modèle) | abandonner | Définitif : voir « Modèle de rôles proposé ». |
 | Niveaux de droits sur mesure (pages, intégrations, périmètre) | abandonner | Définitif : retiré par le POC lui-même. |
 | Aires de gestion (regroupement de zones) | garder | Avec une zone « Défaut » par aire. |
 | Zones ; tout écran est dans une zone | garder |  |
@@ -30,10 +30,23 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | Mode Simple / Expert enregistré sur le compte | simplifier | Règle constante : le Simple montre toutes les applications et cache les réglages avancés. Une seule page par écran, l'Expert ne fait qu'ajouter des sections ; pas de pages doublées. |
 | Historique des actions (qui a fait quoi) | simplifier | Journal d'audit minimal : publication, appairage, membres. |
 
+## Modèle de rôles proposé (à valider)
+Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **périmètre** : toute l'organisation ou une liste d'aires.
+
+| Rôle | Périmètre | Ce qu'il fait |
+|---|---|---|
+| Propriétaire | toute l'organisation | Tout, plus l'abonnement, la suppression de l'organisation et le transfert de propriété. Exactement un par organisation. |
+| Administrateur | toute l'organisation | Tout sauf l'abonnement et la suppression : membres, réglages, aires et zones, écrans, contenus, publication. |
+| Éditeur | aires choisies, ou toute l'organisation | Crée et modifie médias, listes et programmations ; appaire et publie sur les écrans de ses aires. Ni membres ni réglages. |
+| Lecteur | aires choisies, ou toute l'organisation | Voit l'état des écrans et les contenus, sans rien modifier. |
+
+- Médias et listes sont à toute l'organisation en V1 (pas de partage) : le périmètre ne filtre que les écrans, donc la publication et les programmations.
+- Un rôle par aire est écarté : chaque membre aurait une matrice de droits à régler, ce qui est difficile à comprendre et à tester.
+- Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur) et périmètre par zone.
+
 ## Questions ouvertes
-1. Le glossaire dit « un rôle par aire » alors que le POC a fini sur deux rôles + un périmètre. Je propose de corriger le glossaire dans cette PR : d'accord ?
-2. Le glossaire définit aussi « Propriétaire » (tous les droits). Est-ce un troisième rôle, ou l'administrateur qui a créé l'espace ?
-3. Aires et zones dès la V1, ou zones seules d'abord ?
+1. Le modèle de rôles ci-dessus te convient-il ? Le glossaire sera corrigé une fois le modèle validé.
+2. Aires et zones dès la V1, ou zones seules d'abord ?
 
 ## Règles
 À rédiger une fois l'inventaire validé.

@@ -11,7 +11,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 ## Inventaire du POC
 | Fonction du POC | Décision | Remarque |
 |---|---|---|
-| Plans Free, Essential, Pro, Enterprise ; fonctions réservées visibles mais verrouillées | simplifier | Deux plans seulement : **Essential** et **Pro** (décision du 2026-11-30). Un seul mécanisme « fonction réservée au plan Pro ». |
+| Plans Free, Essential, Pro, Enterprise ; fonctions réservées visibles mais verrouillées | simplifier | Deux plans seulement : **Essential** et **Pro** (décision du 2026-11-30). En V1, toutes les fonctions sont dans les deux plans ; le mécanisme « fonction réservée au plan Pro » existe mais ne verrouille rien. |
 | Prix par écran et par mois, remise annuelle | garder | Montants réglés par la plateforme. |
 | Moteur maison : date anniversaire, prorata, renouvellements, paiements enregistrés à la main | abandonner | Définitif : confié à Stripe Billing (Checkout, portail client, quantité = nombre d'écrans). |
 | Paiement simulé | simplifier | Devient le faux fournisseur Stripe des tests et du staging. |
@@ -23,7 +23,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 | Licence pour une instance sur site, vérification en ligne | abandonner | Définitif pour l'instant : pas d'instance sur site. |
 
 ## Questions ouvertes
-1. Contenu exact des plans Essential et Pro, et prix : à fixer avant la V1.
+1. Contenu de chaque plan : à définir après la V1. Aucun prix à fixer pour l'instant (décision du 2026-11-30).
 2. Devise : CHF seulement ?
 
 ## Règles

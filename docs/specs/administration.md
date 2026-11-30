@@ -16,7 +16,7 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les organ
 | Domaines propres (CNAME, certificat émis à la demande) | abandonner | Hors V1 (décision du 2026-11-30). |
 | Marque par revendeur (nom, couleur, logo, adresse d'envoi, « Propulsé par ») | abandonner | Hors V1 (décision du 2026-11-30). Marque Linkivi seule. |
 | Liste des organisations, suspendre / réactiver | garder |  |
-| Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30). Voir questions : utile au support même sans revendeur. |
+| Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30), y compris pour le support de l'équipe Linkivi. |
 | Supervision des écrans de toute la plateforme | garder |  |
 | Tableau de bord, carte du monde des écrans, géolocalisation IP | abandonner | Définitif pour l'instant. |
 | Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Variables d'environnement en V1. |
@@ -25,9 +25,6 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les organ
 | Opportunités (offre Entreprise, pilotes) | abandonner | Définitif : relève d'un CRM. |
 | Contrôle de session à chaque requête (compte et organisation suspendus) | garder | Y compris pour les connexions temps réel déjà ouvertes. |
 | Compte super-administrateur de la plateforme, créé au premier démarrage | garder | Un seul compte, créé depuis la configuration du serveur ; aucun compte du POC repris. |
-
-## Questions ouvertes
-1. « Entrer dans une organisation » suit la marque blanche hors de la V1. Sans elle, le support se fait par le client seul. La garder quand même pour l'équipe Linkivi ?
 
 ## Règles
 À rédiger une fois l'inventaire validé.
