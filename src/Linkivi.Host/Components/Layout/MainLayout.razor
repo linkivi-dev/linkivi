@@ -47,6 +47,7 @@
     @if (Person.Organization is not null)
     {
       <a href="/media" aria-current="@(Path.StartsWith("/media", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Media"]</a>
+      <a href="/playlists" aria-current="@(Path.StartsWith("/playlists", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Playlists"]</a>
     }
     @if (Person.Organization?.Role.ManagesOrganization() == true)
     {

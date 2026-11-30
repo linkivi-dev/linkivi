@@ -1,0 +1,120 @@
+@page "/playlists"
+@inject PlaylistService Playlists
+@inject PlaylistAccess Access
+@inject IStringLocalizer<PlaylistText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (Access.CanEdit)
+    {
+      <a class="btn btn-primary" href="/playlists?new=true">@T["New"]</a>
+    }
+  </div>
+  @if (Done == "Deleted")
+  {
+    <div class="alert alert-success" role="status">@T["DoneDeleted"]</div>
+  }
+  @if (cards.Count > 0)
+  {
+    <ul class="playlist-grid" aria-label="@T["Title"]">
+      @foreach (var card in cards)
+      {
+        <li>
+          <a class="playlist-card" href="/playlists/@card.Id">
+            <PlaylistMosaic MediaIds="card.Mosaic" />
+            <span class="playlist-body">
+              <span class="playlist-name">@card.Name</span>
+              <span class="playlist-meta">@Meta(card)</span>
+              <span><PlaylistStateTag State="card.State" /></span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+  else
+  {
+    <div class="empty">
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="/playlists?new=true">@T["Create"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (New && Access.CanEdit)
+{
+  <NameDialog FormName="new-playlist" Title="@T["New"]" Submit="@T["CreateButton"]" Back="/playlists" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" />
+}
+
+@code {
+  [SupplyParameterFromQuery(Name = "new")]
+  private bool New { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private NameDialog.NameInput? PostedInput { get; set; }
+
+  private NameDialog.NameInput Input => PostedInput ??= new();
+
+  private IReadOnlyList<PlaylistCard> cards = [];
+  private string? error;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+
+    cards = await Playlists.ListAsync();
+  }
+
+  private string Meta(PlaylistCard card)
+  {
+    var contents = card.Contents switch
+    {
+      0 => T["ContentsNone"].Value,
+      1 => T["ContentsOne"].Value,
+      var n => T["ContentsMany", n].Value,
+    };
+    var loop = card.Contents == 0 ? null : T["Loop", Durations.Long(card.LoopSeconds, T)].Value;
+    var screens = card.Screens switch
+    {
+      0 => T["ScreensNone"].Value,
+      1 => T["ScreensOne"].Value,
+      var n => T["ScreensMany", n].Value,
+    };
+    return string.Join(" · ", new[] { contents, loop, screens }.OfType<string>());
+  }
+
+  private async Task CreateAsync()
+  {
+    if (!Access.CanEdit)
+    {
+      return;
+    }
+
+    var (outcome, id) = await Playlists.CreateAsync(Input.Name);
+    error = outcome switch
+    {
+      PlaylistOutcome.Done => null,
+      PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
+      _ => T["NameMissing"].Value,
+    };
+    if (error is null)
+    {
+      Navigation.NavigateTo($"/playlists/{id}");
+    }
+  }
+}

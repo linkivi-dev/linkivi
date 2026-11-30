@@ -13,7 +13,7 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 | Écrans, appairage, murs, état en ligne | `ecrans.md` | validée (tranche verticale) |
 | Players (web, Android, Windows, Raspberry Pi) | `players.md` | validée (tranche verticale) |
 | Médias, médiathèque, dossiers, partage | `medias.md` | validée (tranche verticale) |
-| Listes de diffusion et publication | `listes.md` | validée (tranche verticale) |
+| Listes de lecture et publication | `listes.md` | validée (tranche verticale) |
 | Programmations, calendriers, veille | `programmations.md` | inventaire fait |
 | Compositions et éditeur | `compositions.md` | inventaire fait |
 | Applications, widgets, bandeaux, Store | `applications.md` | inventaire fait |
@@ -41,7 +41,7 @@ Tiré des inventaires ci-dessus (décisions « garder » et « simplifier » hor
 
 1. Appairer un écran (code à 6 chiffres) et le voir En ligne, Mise à jour ou Hors ligne.
 2. Médiathèque : images et vidéos (H.264), à plat (sans dossiers ni partage).
-3. Listes de diffusion : contenus ordonnés, durées, période de diffusion, brouillon et publication.
+3. Listes de lecture : contenus ordonnés, durées, période de diffusion, brouillon et publication.
 4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation.
 5. Mise en page : pleine page, un bandeau, un coin.
 6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne (pas de veille ni de luminosité).

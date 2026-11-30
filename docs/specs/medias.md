@@ -73,8 +73,8 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - Deux personnes renomment le même média en même temps : la seconde voit « Ce média a changé, rechargez la page ».
 
 ## Écarts avec la maquette (V1)
-- La règle 9 (« Utilisée par ») est prête mais ne trouve encore aucune liste : le module Listes l'alimentera dans la PR suivante.
-- Le parcours P3 est couvert par un test d'intégration avec une fausse liste ; son test E2E viendra avec les listes.
+- La règle 9 (« Utilisée par ») compte la version publiée d'une liste autant que son brouillon : une image retirée du brouillon reste utilisée tant que la liste n'est pas republiée.
+- Le parcours P3 est couvert par des tests d'intégration avec de vraies listes ; il n'a pas de test E2E propre.
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement. Le partage fin par élément vient après la V1.

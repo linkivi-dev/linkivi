@@ -10,6 +10,7 @@ public class HostAccessTests(PostgresFixture postgres)
     [InlineData("/")]
     [InlineData("/account")]
     [InlineData("/organizations")]
+    [InlineData("/playlists")]
     public async Task A_back_office_page_sends_a_visitor_to_sign_in(string path)
     {
         await using var host = new HostFactory(await postgres.CreateDatabaseAsync());
@@ -54,6 +55,6 @@ public class HostAccessTests(PostgresFixture postgres)
             schemas.Add(reader.GetString(0));
         }
 
-        Assert.Equal(["accounts", "media", "organizations"], schemas);
+        Assert.Equal(["accounts", "media", "organizations", "playlists"], schemas);
     }
 }

@@ -1,0 +1,73 @@
+@* The media library with checkboxes; checked images are added at the end, in the library's order (rule 3). *@
+@using Linkivi.Media.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title">@T["AddImages"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body">
+      <form class="toolbar" method="get" action="@Back" role="search">
+        <input type="hidden" name="add" value="true" />
+        <div class="field search">
+          <label for="pick-search" class="sr-only">@T["Search"]</label>
+          <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+        </div>
+      </form>
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @if (Media.Count == 0)
+      {
+        <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? T["NoImages"] : T["NoMatch", Search.Trim()])</p>
+      }
+      <form id="add-images" method="post" @formname="add-images" @onsubmit="OnSubmit">
+        <AntiforgeryToken />
+        <input type="hidden" name="Input.Version" value="@Version" />
+        <ul class="pick-grid" aria-label="@T["Library"]">
+          @foreach (var image in Media)
+          {
+            <li>
+              <label class="pick">
+                <input type="checkbox" name="MediaIds" value="@image.Id" aria-label="@image.Name" />
+                <img class="pick-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
+                <span class="pick-name" title="@image.Name">@image.Name</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </form>
+      <p class="muted">@T["AddHint", DefaultSeconds] <a class="link" href="/media?import=true">@T["ImportInLibrary"]</a></p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-images">@T["Add"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<MediaSummary> Media { get; set; } = [];
+
+  [Parameter]
+  public string? Search { get; set; }
+
+  [Parameter]
+  public int DefaultSeconds { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

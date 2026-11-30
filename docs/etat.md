@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Membres et zones | 1/3 (#5) et 2/3 (#6) mergées ; 3/3 en PR #7 | Merge de la 3/3 (transfert de propriété, journal) |
+| Listes de lecture | `claude/project-thread-kjko7o`, PR à ouvrir après #10 | Revue et merge |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-11-30)
@@ -25,7 +25,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 
 **Prochaine étape exacte** :
 1. « Membres et zones » terminé (#5, #6, #7 ; ADR 0008 acceptée).
-2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs validées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) acceptées, maquette de la médiathèque validée (#8). Médiathèque codée (module `Linkivi.Media`, règles 1 à 10 de `medias.md`), en PR ; la règle 9 (média utilisé) attend le module Listes, qui implémentera `IMediaUsage`. Puis déploiement en staging.
+2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs validées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) acceptées, maquette de la médiathèque validée (#8). Médiathèque fusionnée (#9, corrections de relecture en #10). Listes de lecture codées (module `Linkivi.Playlists`, règles 1 à 12 de `listes.md`, maquette `listes-lecture.html` validée) : brouillon et version publiée, ajout d'images, durées, ordre par flèches, publication, suppression ; `IMediaUsage` implémentée, `IPlaylistUsage` attend le module Écrans. Puis écrans et player web, hors ligne, déploiement en staging.
 3. Ensuite (décision du 2026-11-30, applications avant Android TV) : socle des applications (Image, Vidéo), diaporamas, applications web (page web, YouTube, RSS), petites applications ; puis coquille Android TV, Raspberry Pi et Windows.
 
 ## Feuille de route
@@ -39,5 +39,6 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## Terminé
 | Brique | PR | Date | Non vérifié |
 |---|---|---|---|
+| Médiathèque (images) | #9, #10 | 2026-11-30 | Import de vraies photos de téléphone (EXIF) sur le serveur |
 | Squelette applicatif, ADR 0002 et 0004 | #2 | 2026-11-30 | `verifier.ps1` sous Windows PowerShell 5.1 ; migrations au démarrage avec un vrai module (catalogue encore vide) |
 | Inventaire du POC, ADR 0001 et 0003 | #1 | 2026-11-30 | — |

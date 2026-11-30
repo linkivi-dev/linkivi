@@ -38,7 +38,7 @@ Le logiciel qui tourne sur l'appareil : il affiche le code d'appairage, puis dif
 ## Règles
 Tranche verticale « Afficher une image sur un écran », en quatre PR, dans cet ordre (décision du 2026-11-30) :
 1. **Médiathèque** : règles de `medias.md`.
-2. **Listes de diffusion** : règles de `listes.md`.
+2. **Listes de lecture** : règles de `listes.md`.
 3. **Écrans et player web** : règles 1 à 13 de `ecrans.md`, 1 à 9 et 11 à 13 ici.
 4. **Hors ligne** : règle 10 ici.
 

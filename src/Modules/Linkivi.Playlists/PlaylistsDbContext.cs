@@ -1,0 +1,43 @@
+using Linkivi.Modularity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Linkivi.Playlists;
+
+internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> options, ICurrentOrganization currentOrganization)
+    : ModuleDbContext<PlaylistsDbContext>(options, currentOrganization), IModuleSchema
+{
+    public static string Schema => "playlists";
+
+    public DbSet<Playlist> Playlists => Set<Playlist>();
+
+    public DbSet<PlaylistItem> Items => Set<PlaylistItem>();
+
+    public DbSet<PlaylistMediaLink> MediaLinks => Set<PlaylistMediaLink>();
+
+    protected override void ConfigureModel(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Playlist>(playlist =>
+        {
+            playlist.ToTable("playlists");
+            playlist.Property(p => p.Name).HasMaxLength(Playlist.NameMaxLength);
+            playlist.Property(p => p.PublishedContent).HasColumnType("jsonb");
+            playlist.Property(p => p.Version).IsRowVersion();
+            playlist.HasIndex(p => new { p.OrganizationId, p.Name });
+        });
+        modelBuilder.Entity<PlaylistItem>(item =>
+        {
+            item.ToTable("items");
+            item.Property(i => i.Application).HasMaxLength(32);
+            item.Property(i => i.Settings).HasColumnType("jsonb");
+            item.HasOne<Playlist>().WithMany().HasForeignKey(i => i.PlaylistId).OnDelete(DeleteBehavior.Cascade);
+            item.HasIndex(i => new { i.PlaylistId, i.Position });
+        });
+        modelBuilder.Entity<PlaylistMediaLink>(link =>
+        {
+            link.ToTable("media_links");
+            link.HasKey(l => new { l.PlaylistId, l.MediaId });
+            link.HasOne<Playlist>().WithMany().HasForeignKey(l => l.PlaylistId).OnDelete(DeleteBehavior.Cascade);
+            link.HasIndex(l => new { l.OrganizationId, l.MediaId });
+        });
+    }
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Playlists</value></data>
+  <data name="New" xml:space="preserve"><value>New playlist</value></data>
+  <data name="Create" xml:space="preserve"><value>Create a playlist</value></data>
+  <data name="CreateButton" xml:space="preserve"><value>Create</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>The playlist was deleted.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No playlist yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>A playlist plays your images one after the other, each for its own duration. Create it, then publish it to show it on your screens.</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>No content</value></data>
+  <data name="ContentsOne" xml:space="preserve"><value>1 content</value></data>
+  <data name="ContentsMany" xml:space="preserve"><value>{0} contents</value></data>
+  <data name="Loop" xml:space="preserve"><value>loop of {0}</value></data>
+  <data name="ScreensNone" xml:space="preserve"><value>no screen</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>1 screen</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} screens</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
+  <data name="EmptyMosaic" xml:space="preserve"><value>Empty playlist</value></data>
+  <data name="StatePublished" xml:space="preserve"><value>Published</value></data>
+  <data name="StateToPublish" xml:space="preserve"><value>Changes to publish</value></data>
+  <data name="StateNeverPublished" xml:space="preserve"><value>Never published</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameHint" xml:space="preserve"><value>For example the place or the topic.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="More" xml:space="preserve"><value>More ▾</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>Rename the playlist</value></data>
+  <data name="DeletePlaylist" xml:space="preserve"><value>Delete the playlist</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="PublishOne" xml:space="preserve"><value>Publish to 1 screen</value></data>
+  <data name="PublishMany" xml:space="preserve"><value>Publish to {0} screens</value></data>
+  <data name="AddFirst" xml:space="preserve"><value>Add at least one content.</value></data>
+  <data name="OutOfScope" xml:space="preserve"><value>« {0} » is outside your zones: an administrator must publish.</value></data>
+  <data name="OutOfScopeRefused" xml:space="preserve"><value>A screen of this playlist is outside your zones: an administrator must publish.</value></data>
+  <data name="NothingToPublish" xml:space="preserve"><value>Nothing to publish.</value></data>
+  <data name="ShownNowhere" xml:space="preserve"><value>shown on no screen</value></data>
+  <data name="ShownOn" xml:space="preserve"><value>shown on {0}</value></data>
+  <data name="Contents" xml:space="preserve"><value>Contents</value></data>
+  <data name="AppImage" xml:space="preserve"><value>Image</value></data>
+  <data name="StartsAt" xml:space="preserve"><value>from {0}</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move {0} up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move {0} down</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="AddImages" xml:space="preserve"><value>Add images</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search by name</value></data>
+  <data name="NoImages" xml:space="preserve"><value>The media library has no image yet.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No image matches « {0} ».</value></data>
+  <data name="Library" xml:space="preserve"><value>Media library</value></data>
+  <data name="AddHint" xml:space="preserve"><value>Checked images are added at the end of the playlist, {0} seconds each. You change the duration afterwards. No image yet?</value></data>
+  <data name="ImportInLibrary" xml:space="preserve"><value>Import into the media library</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="NothingChosen" xml:space="preserve"><value>Check at least one image.</value></data>
+  <data name="ContentTitle" xml:space="preserve"><value>Image · {0}</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="MinutesLabel" xml:space="preserve"><value>Minutes</value></data>
+  <data name="MinutesUnit" xml:space="preserve"><value>min</value></data>
+  <data name="SecondsLabel" xml:space="preserve"><value>Seconds</value></data>
+  <data name="SecondsUnit" xml:space="preserve"><value>s</value></data>
+  <data name="DurationHint" xml:space="preserve"><value>From 1 second to 60 minutes.</value></data>
+  <data name="DurationInvalid" xml:space="preserve"><value>The duration goes from 1 second to 60 minutes.</value></data>
+  <data name="Image" xml:space="preserve"><value>Image</value></data>
+  <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="OnlyThisPlaylist" xml:space="preserve"><value>This setting applies to this playlist only.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="RemoveFromPlaylist" xml:space="preserve"><value>Remove from the playlist</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="InUseTitle" xml:space="preserve"><value>« {0} » is on screens</value></data>
+  <data name="InUseText" xml:space="preserve"><value>First choose another playlist for these screens: {0}.</value></data>
+  <data name="InUseRefused" xml:space="preserve"><value>Screens show this playlist: it cannot be deleted.</value></data>
+  <data name="Understood" xml:space="preserve"><value>Got it</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>The playlist and its contents are erased. The images stay in the media library.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DonePublishedNowhere" xml:space="preserve"><value>Published. No screen shows this playlist yet.</value></data>
+  <data name="DonePublishedOne" xml:space="preserve"><value>Published to 1 screen.</value></data>
+  <data name="DonePublishedMany" xml:space="preserve"><value>Published to {0} screens.</value></data>
+  <data name="Changed" xml:space="preserve"><value>This playlist has changed, reload the page.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="GoneTitle" xml:space="preserve"><value>This playlist no longer exists</value></data>
+  <data name="GoneText" xml:space="preserve"><value>It may have been deleted by someone else.</value></data>
+  <data name="EmptyPlaylistTitle" xml:space="preserve"><value>This playlist is empty</value></data>
+  <data name="EmptyPlaylistText" xml:space="preserve"><value>Add images from the media library. Each plays in turn, for the duration you choose.</value></data>
+  <data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="HoursMinutes" xml:space="preserve"><value>{0} h {1:00} min</value></data>
+</root>

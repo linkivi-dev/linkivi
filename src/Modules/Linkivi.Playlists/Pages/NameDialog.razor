@@ -1,0 +1,71 @@
+@* « Nouvelle liste » and « Renommer » : one name, 60 characters at most (rule 1). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="name-title" @formname="@FormName" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    @if (Version is { } version)
+    {
+      <input type="hidden" name="Input.Version" value="@version" />
+    }
+    <div class="modal-head">
+      <h2 id="name-title">@Title</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body">
+      <div class="field @(Error is null ? "" : "invalid")">
+        <label for="playlist-name">@T["Name"]</label>
+        <input id="playlist-name" name="Input.Name" value="@Name" maxlength="@Playlist.NameMaxLength" autofocus data-counter="playlist-name-counter" />
+        <div class="meta">
+          @if (Error is not null)
+          {
+            <span class="error">@Error</span>
+          }
+          else
+          {
+            <span class="hint">@T["NameHint"]</span>
+          }
+          <span class="counter" id="playlist-name-counter">@(Name?.Length ?? 0) / @Playlist.NameMaxLength</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@Submit</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string FormName { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Submit { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public uint? Version { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>What the dialog posts.</summary>
+  public sealed class NameInput
+  {
+    public string? Name { get; set; }
+
+    public uint Version { get; set; }
+  }
+}

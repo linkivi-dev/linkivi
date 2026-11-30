@@ -81,7 +81,7 @@ public class MediaTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "medias-telephone");
     }
 
-    private static byte[] Image(int width, int height, SKColor color, SKEncodedImageFormat format)
+    internal static byte[] Image(int width, int height, SKColor color, SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(width, height);
         using (var canvas = new SKCanvas(bitmap))

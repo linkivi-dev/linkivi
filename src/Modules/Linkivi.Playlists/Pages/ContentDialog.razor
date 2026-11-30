@@ -1,0 +1,111 @@
+@* The window of an Image content: duration on the left, preview on the right (rules 1 and 2). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  @if (CanEdit)
+  {
+    <form class="modal modal-wide" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      @Body
+      <div class="modal-foot split">
+        <button class="btn btn-secondary" type="submit" name="act" value="remove">@T["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@T["Save"]</button>
+        </span>
+      </div>
+    </form>
+  }
+  else
+  {
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="content-title">
+      @Body
+      <div class="modal-foot"><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public int Minutes { get; set; }
+
+  [Parameter]
+  public int Seconds { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private RenderFragment Body => __builder =>
+  {
+    <div class="modal-head">
+      <h2 id="content-title">@T["ContentTitle", Content.Name]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <div class="field @(Error is null ? "" : "invalid")">
+          <span class="field-label" id="duration-label">@T["Duration"]</span>
+          @if (CanEdit)
+          {
+            <div class="duration" role="group" aria-labelledby="duration-label">
+              <input id="duration-minutes" type="number" name="Input.Minutes" value="@Minutes" min="0" max="60" aria-label="@T["MinutesLabel"]" />
+              <span>@T["MinutesUnit"]</span>
+              <input id="duration-seconds" type="number" name="Input.Seconds" value="@Seconds" min="0" max="59" aria-label="@T["SecondsLabel"]" />
+              <span>@T["SecondsUnit"]</span>
+            </div>
+          }
+          else
+          {
+            <span>@Durations.Clock(Content.DurationSeconds)</span>
+          }
+          @if (Error is not null)
+          {
+            <span class="error">@Error</span>
+          }
+          else if (CanEdit)
+          {
+            <span class="hint">@T["DurationHint"]</span>
+          }
+        </div>
+        <dl class="facts">
+          <dt>@T["Image"]</dt><dd>@Content.Name</dd>
+          <dt>@T["Dimensions"]</dt><dd>@Content.Width × @Content.Height</dd>
+        </dl>
+        <p class="muted">@T["OnlyThisPlaylist"]</p>
+      </div>
+      <div class="preview">
+        <h3>@T["Preview"]</h3>
+        @if (Content.MediaId is { } media)
+        {
+          <div class="media-preview"><img src="/media/@media" alt="@Content.Name" /></div>
+        }
+      </div>
+    </div>
+  };
+
+  /// <summary>What the window posts.</summary>
+  public sealed class ContentInput
+  {
+    public int? Minutes { get; set; }
+
+    public int? Seconds { get; set; }
+
+    public uint Version { get; set; }
+  }
+}
