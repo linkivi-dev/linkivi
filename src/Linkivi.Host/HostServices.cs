@@ -1,0 +1,27 @@
+using Linkivi.Host.Health;
+using Linkivi.Modularity;
+
+namespace Linkivi.Host;
+
+internal static class HostServices
+{
+    public const string ConnectionStringName = "Linkivi";
+
+    public static WebApplicationBuilder AddLinkiviServices(this WebApplicationBuilder builder)
+    {
+        var connectionString = builder.Configuration.GetConnectionString(ConnectionStringName);
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                $"ConnectionStrings:{ConnectionStringName} is missing. Set it with 'dotnet user-secrets' locally " +
+                $"or with the ConnectionStrings__{ConnectionStringName} environment variable on a server.");
+        }
+
+        builder.Services.AddNpgsqlDataSource(connectionString);
+        builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres");
+        builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+        builder.Services.AddRazorComponents();
+        builder.Services.AddModules(builder.Configuration, ModuleCatalog.All);
+        return builder;
+    }
+}

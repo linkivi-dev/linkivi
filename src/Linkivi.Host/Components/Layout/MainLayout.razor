@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<MainLayout> L
+@inject NavigationManager Navigation
+
+<header class="top">
+  <span class="wordmark">linkivi</span>
+  <nav class="languages" aria-label="@L["LanguageChoice"]">
+    @foreach (var culture in Cultures.Supported)
+    {
+      <a href="@LanguageLink(culture)"
+         lang="@culture"
+         aria-current="@(IsCurrent(culture) ? "true" : null)"
+         data-culture="@culture">@L[$"Language_{culture}"]</a>
+    }
+  </nav>
+</header>
+<main>
+  @Body
+</main>
+
+@code {
+  private string LanguageLink(string culture) =>
+    $"/culture/{culture}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+
+  private static bool IsCurrent(string culture) =>
+    string.Equals(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, culture, StringComparison.OrdinalIgnoreCase);
+}

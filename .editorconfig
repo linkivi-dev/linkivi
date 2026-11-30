@@ -23,3 +23,7 @@ csharp_style_namespace_declarations = file_scoped:warning
 dotnet_style_qualification_for_field = false:warning
 csharp_style_var_for_built_in_types = true:suggestion
 dotnet_diagnostic.IDE0005.severity = warning
+
+# Migrations EF Core : code généré, jamais retouché à la main.
+[**/Migrations/*.cs]
+generated_code = true

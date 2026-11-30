@@ -5,16 +5,18 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Socle du dépôt | `main` | Solution .NET à créer une fois le SDK .NET 10 installé ; ADR 0002 à valider (ADR 0001 acceptée) |
-| Inventaire du POC | `claude/project-thread-kjko7o` | 24 domaines en « inventaire fait » ; questions ouvertes à trancher, puis règles et parcours à rédiger domaine par domaine |
+| Squelette applicatif | `claude/project-thread-kjko7o` | Revue et fusion ; ADR 0002 et 0004 à valider |
+| Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Feuille de route
-1. **Socle du dépôt** : règles Claude, docs, CI. ← en cours
-2. **Inventaire du POC** : une spec par domaine, statut « inventaire fait ». ← en cours
-3. **Socle applicatif** : solution, base, authentification, organisations et membres, design system, déploiement staging.
-4. **Tranche verticale** : appairer un écran et lui faire afficher une image, du back-office au player web, en staging.
-5. Médias → listes → programmations → compositions → applications, une brique à la fois.
+1. **Socle du dépôt** : règles Claude, docs, CI. ✓
+2. **Inventaire du POC** : une spec par domaine, statut « inventaire fait ». ✓
+3. **Squelette applicatif** : solution .NET 10, modules, PostgreSQL, tests d'architecture et d'intégration, CI. ← en cours
+4. **Socle applicatif** : comptes, organisations, rôles et zones, design system, déploiement staging.
+5. **Tranche verticale** : appairer un écran et lui faire afficher une image, du back-office au player web, en staging.
+6. Médias → listes → programmations → compositions → applications, une brique à la fois.
 
 ## Terminé
 | Brique | PR | Date | Non vérifié |
 |---|---|---|---|
+| Inventaire du POC, ADR 0001 et 0003 | #1 | 2026-11-30 | — |
