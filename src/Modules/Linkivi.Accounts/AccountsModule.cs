@@ -33,6 +33,7 @@ public sealed class AccountsModule : IModule
         services.AddScoped<IAccountPreferences>(provider => provider.GetRequiredService<AccountPreferences>());
         services.AddMemoryCache();
         services.AddSingleton<SignInGuard>();
+        services.AddScoped<IAccountDirectory, AccountDirectory>();
         services.AddScoped<AccountService>();
         services.AddScoped<PasswordService>();
         services.AddScoped<AccountEmails>();

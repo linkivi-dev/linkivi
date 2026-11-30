@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Organization" xml:space="preserve"><value>Organisation</value></data>
+  <data name="ZonesTab" xml:space="preserve"><value>Zones</value></data>
+  <data name="SettingsTab" xml:space="preserve"><value>Réglages</value></data>
+  <data name="NewZone" xml:space="preserve"><value>Nouvelle zone</value></data>
+  <data name="ZonesIntro" xml:space="preserve"><value>Les zones rangent vos écrans par lieu. Elles servent aussi à limiter les écrans qu'un éditeur ou un lecteur peut voir.</value></data>
+  <data name="ZoneDeleted" xml:space="preserve"><value>Zone « {0} » supprimée.</value></data>
+  <data name="DefaultZoneTag" xml:space="preserve"><value>Zone par défaut</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="RenameZoneLabel" xml:space="preserve"><value>Renommer « {0} »</value></data>
+  <data name="DeleteZoneLabel" xml:space="preserve"><value>Supprimer « {0} »</value></data>
+  <data name="OneZoneTitle" xml:space="preserve"><value>Une seule zone pour l'instant</value></data>
+  <data name="OneZoneText" xml:space="preserve"><value>Tous vos écrans sont dans « {0} ». Créez une zone par lieu (Siège, Accueil…) pour les ranger et pour limiter ce que voit chaque membre.</value></data>
+  <data name="Create" xml:space="preserve"><value>Créer</value></data>
+  <data name="ZoneNameHint" xml:space="preserve"><value>Par exemple un bâtiment, un étage, une salle.</value></data>
+  <data name="RenameZoneTitle" xml:space="preserve"><value>Renommer « {0} »</value></data>
+  <data name="DeleteZoneTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteZoneText" xml:space="preserve"><value>Elle ne contient aucun écran et aucun membre n'y est limité.</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ZoneNameMissing" xml:space="preserve"><value>Donnez un nom à la zone.</value></data>
+  <data name="ZoneNameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="ZoneNameTaken" xml:space="preserve"><value>Une zone s'appelle déjà « {0} ».</value></data>
+  <data name="ZoneGone" xml:space="preserve"><value>Cette zone n'existe plus. Rechargez la page.</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="ReservedTitle" xml:space="preserve"><value>Cette page est réservée aux administrateurs</value></data>
+  <data name="ReservedRole" xml:space="preserve"><value>Dans {0}, vous êtes {1}.</value></data>
+  <data name="ReservedContacts" xml:space="preserve"><value>Pour changer vos accès, adressez-vous à {0}.</value></data>
+  <data name="BackHome" xml:space="preserve"><value>Retour à l'accueil</value></data>
+  <data name="RoleOwner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="RoleEditor" xml:space="preserve"><value>Éditeur</value></data>
+  <data name="RoleViewer" xml:space="preserve"><value>Lecteur</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Réglages enregistrés.</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Visible par les membres et dans les e-mails d'invitation.</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Donnez un nom à l'organisation.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Fuseau horaire</value></data>
+  <data name="TimeZoneHint" xml:space="preserve"><value>Sert aux programmations et à l'heure affichée sur les écrans.</value></data>
+  <data name="TimeZoneUnknown" xml:space="preserve"><value>Choisissez un fuseau de la liste.</value></data>
+  <data name="DefaultDuration" xml:space="preserve"><value>Durée par défaut d'un contenu</value></data>
+  <data name="DefaultDurationHint" xml:space="preserve"><value>Temps d'affichage d'une image ou d'une page quand rien d'autre n'est précisé.</value></data>
+  <data name="Seconds" xml:space="preserve"><value>secondes</value></data>
+  <data name="DurationRange" xml:space="preserve"><value>Entre {0} et {1} secondes.</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+</root>

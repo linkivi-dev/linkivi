@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Comptes et organisation | PR #3 | Code, tests et relecture faits ; à merger par l'utilisateur une fois la CI verte |
+| Membres et zones, PR 1/3 (menu, zones, réglages) | branche `claude/project-thread-kjko7o` (base : PR #4 brouillon) | Code commencé, **non compilé ni testé** ; voir « Point de reprise 1/3 » ci-dessous |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-11-30)
@@ -26,6 +26,12 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 **Prochaine étape exacte** :
 1. PR « Membres et zones » : règles 4 à 23 de `organisations.md` (invitations, rôles Propriétaire/Administrateur/Éditeur/Lecteur, portée par zones, zones, transfert de propriété, réglages de l'organisation). Commencer par les maquettes (skill `linkivi-maquette`), code seulement après « oui ». Y traiter aussi les points mineurs laissés par la relecture de #3 (listés dans la PR #3).
 2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
+
+## Point de reprise 1/3 (2026-11-30, 15 h 30)
+Commit « travail en cours » sur `claude/project-thread-kjko7o`, partie de la branche de la PR #4 (maquettes et spec validées).
+- **Écrit** : `MemberRoles.ManagesOrganization` ; `IAccountDirectory` (noms d'affichage) et `AccountDirectory` ; marqueur `WithoutSignedInPerson` (fichiers statiques et /health ne lisent plus la session) ; filtre global sur la table des organisations ; module Organizations passé en Razor SDK ; `Management/` (OrganizationAccess, ZoneService, OrganizationSettings, TimeZones) ; pages `/organization` (redirige vers zones), `/organization/zones` (fenêtres par `?new`, `?rename=`, `?delete=`), `/organization/settings` ; `ManagersOnly` (page « réservée aux administrateurs » pour Éditeur et Lecteur) ; textes EN et FR `Resources/Pages/OrganizationText`.
+- **Reste à faire, dans l'ordre** : compiler et corriger ; menu à gauche dans `MainLayout` (entrée « Organisation » pour propriétaire et administrateurs ; bouton « Menu » sur téléphone) ; CSS des maquettes (`.app`, `.side-nav`, `.tabs`, `.list`, `.zone-row`, `.tag`, `.overlay`, `.modal`, `.btn-danger`, `.meta`, `.counter`, `.input-suffix`, `.empty`) ; petit script de compteur de caractères (`data-counter`) ; vérifier que « UTC » (fuseau par défaut de l'inscription) est dans `TimeZones.All` ; sélecteur de langue en POST (le jeton de réinitialisation ne doit plus passer dans l'URL de /culture) et tests de langue à adapter ; ADR 0006 courte pour `Linkivi.Ui` (proposée) ; tests d'intégration (règles 19 à 21, réglages, isolation de la table des organisations, page réservée, POST refusé à un Éditeur) ; E2E P5 et réglages avec captures ; relecture ; PR qui remplace la #4.
+- Point de relecture laissé tel quel, à justifier dans la PR : `AccessDeniedPath` vers le choix d'organisation reste juste, le seul refus restant étant « aucune organisation choisie ».
 
 ## Feuille de route
 1. **Socle du dépôt** : règles Claude, docs, CI. ✓

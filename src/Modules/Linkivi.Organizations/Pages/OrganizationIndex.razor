@@ -1,0 +1,6 @@
+@page "/organization"
+@inject NavigationManager Navigation
+
+@code {
+  protected override void OnInitialized() => Navigation.NavigateTo(OrganizationTabs.Zones);
+}

@@ -1,0 +1,61 @@
+@inject IStringLocalizer<OrganizationText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="zone-dialog-title" @formname="@FormName" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="zone-dialog-title">@Title</h2>
+      <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body">
+      <div class="field @(Error is null ? "" : "invalid")">
+        <label for="zone-name">@T["Name"]</label>
+        <input id="zone-name" name="Input.Name" value="@Name" maxlength="@Zone.NameMaxLength" autofocus data-counter="zone-name-counter" />
+        <div class="meta">
+          @if (Error is not null)
+          {
+            <span class="error">@Error</span>
+          }
+          else
+          {
+            <span class="hint">@Hint</span>
+          }
+          <span class="counter" id="zone-name-counter">@(Name?.Length ?? 0) / @Zone.NameMaxLength</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@OrganizationTabs.Zones">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@Button</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string FormName { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Button { get; set; } = "";
+
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public string? Hint { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>What the dialog posts, read by the page that shows it.</summary>
+  public sealed class ZoneInput
+  {
+    public string? Name { get; set; }
+  }
+}
