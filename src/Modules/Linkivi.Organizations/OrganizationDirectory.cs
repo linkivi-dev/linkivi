@@ -50,7 +50,7 @@ internal sealed class OrganizationDirectory(
     public async Task<IReadOnlyList<MembershipSummary>> ListMembershipsAsync(Guid accountId, CancellationToken cancellationToken = default) =>
         await db.Memberships.IgnoreQueryFilters()
             .Where(m => m.AccountId == accountId)
-            .Join(db.Organizations, m => m.OrganizationId, o => o.Id, (m, o) => new { o.Id, o.Name, m.Role })
+            .Join(db.Organizations.IgnoreQueryFilters(), m => m.OrganizationId, o => o.Id, (m, o) => new { o.Id, o.Name, m.Role })
             .OrderBy(m => m.Name)
             .Select(m => new MembershipSummary(m.Id, m.Name, m.Role))
             .ToListAsync(cancellationToken)

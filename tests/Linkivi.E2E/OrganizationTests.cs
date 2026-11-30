@@ -42,7 +42,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer « Hall »" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "zones-supprimer");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Zone « Hall » supprimée.");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Zone supprimée.");
         await Assertions.Expect(zones.Locator(".zone-name")).ToHaveTextAsync(["Défaut Zone par défaut", "Siège"]);
     }
 

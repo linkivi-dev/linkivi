@@ -9,7 +9,7 @@
   <data name="SettingsTab" xml:space="preserve"><value>Settings</value></data>
   <data name="NewZone" xml:space="preserve"><value>New zone</value></data>
   <data name="ZonesIntro" xml:space="preserve"><value>Zones sort your screens by place. They also limit which screens an editor or a viewer can see.</value></data>
-  <data name="ZoneDeleted" xml:space="preserve"><value>Zone “{0}” deleted.</value></data>
+  <data name="ZoneDeleted" xml:space="preserve"><value>Zone deleted.</value></data>
   <data name="DefaultZoneTag" xml:space="preserve"><value>Default zone</value></data>
   <data name="Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>

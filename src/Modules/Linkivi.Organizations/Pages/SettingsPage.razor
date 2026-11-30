@@ -35,9 +35,9 @@
         </div>
         <Field Id="org-time-zone" Label="@T["TimeZone"]" Error="@timeZoneError" Hint="@T["TimeZoneHint"]">
           <select id="org-time-zone" name="Input.TimeZone">
-            @if (!TimeZones.IsKnown(Input.TimeZone) && Input.TimeZone is not null)
+            @if (Input.TimeZone is not null && TimeZones.All.All(z => z.Id != Input.TimeZone))
             {
-              <option value="@Input.TimeZone" selected>@Input.TimeZone</option>
+              <option value="@Input.TimeZone" selected>@TimeZones.Label(Input.TimeZone)</option>
             }
             @foreach (var zone in TimeZones.All)
             {

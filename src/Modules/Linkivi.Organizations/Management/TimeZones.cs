@@ -12,7 +12,17 @@ internal static class TimeZones
 
     public static IReadOnlyList<(string Id, string Label)> All => Known.Value;
 
-    public static bool IsKnown(string? id) => id is not null && All.Any(z => z.Id == id);
+    /// <summary>
+    /// An IANA name this server knows. Windows only lists one IANA name per Windows zone
+    /// (« Europe/Berlin » for Zurich), so other IANA names are accepted too.
+    /// </summary>
+    public static bool IsKnown(string? id) =>
+        id is not null && (All.Any(z => z.Id == id) || (id.Contains('/', StringComparison.Ordinal) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _)));
+
+    /// <summary>« Europe/Zurich (UTC+01:00) », for a zone that the list may not hold.</summary>
+    public static string Label(string id) =>
+        All.FirstOrDefault(z => z.Id == id).Label
+        ?? (TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) ? $"{id} (UTC{Offset(zone.BaseUtcOffset)})" : id);
 
     private static List<(string Id, string Label)> Load() =>
         TimeZoneInfo.GetSystemTimeZones()

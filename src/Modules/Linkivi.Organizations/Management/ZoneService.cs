@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Linkivi.Organizations.Management;
 
@@ -114,7 +115,7 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return ZoneOutcome.Done;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             db.ChangeTracker.Clear();
             return ZoneOutcome.NameTaken;

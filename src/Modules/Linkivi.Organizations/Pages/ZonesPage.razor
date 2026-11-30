@@ -12,9 +12,13 @@
       <Action><a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")">@T["NewZone"]</a></Action>
     </OrganizationTabs>
     <p class="intro">@T["ZonesIntro"]</p>
-    @if (Deleted is not null)
+    @if (Deleted)
     {
-      <div class="alert alert-success" role="status">@T["ZoneDeleted", Deleted]</div>
+      <div class="alert alert-success" role="status">@T["ZoneDeleted"]</div>
+    }
+    @if ((Rename ?? Delete) is not null && target is null)
+    {
+      <div class="alert alert-error" role="alert">@T["ZoneGone"]</div>
     }
     <ul class="list" aria-label="@T["ZonesTab"]">
       @foreach (var zone in zones)
@@ -57,7 +61,13 @@
           <h2 id="delete-title">@T["DeleteZoneTitle", target.Name]</h2>
           <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]">×</a>
         </div>
-        <div class="modal-body"><p>@T["DeleteZoneText"]</p></div>
+        <div class="modal-body">
+          <p>@T["DeleteZoneText"]</p>
+          @if (error is not null)
+          {
+            <div class="alert alert-error" role="alert">@error</div>
+          }
+        </div>
         <div class="modal-foot">
           <a class="btn btn-secondary" href="@OrganizationTabs.Zones">@T["Cancel"]</a>
           <button class="btn btn-danger" type="submit">@T["Delete"]</button>
@@ -78,7 +88,7 @@
   private Guid? Delete { get; set; }
 
   [SupplyParameterFromQuery(Name = "deleted")]
-  private string? Deleted { get; set; }
+  private bool Deleted { get; set; }
 
   [SupplyParameterFromForm(Name = "Input")]
   private ZoneNameDialog.ZoneInput? PostedInput { get; set; }
@@ -103,25 +113,34 @@
     }
   }
 
-  private async Task CreateAsync() => Show(await ZoneService.CreateAsync(Input.Name), OrganizationTabs.Zones);
+  private async Task CreateAsync() => Show(await ZoneService.CreateAsync(Input.Name));
 
   private async Task RenameAsync()
   {
     if (target is not null)
     {
-      Show(await ZoneService.RenameAsync(target.Id, Input.Name), OrganizationTabs.Zones);
+      Show(await ZoneService.RenameAsync(target.Id, Input.Name));
     }
   }
 
   private async Task DeleteAsync()
   {
-    if (target is not null && await ZoneService.DeleteAsync(target.Id) == ZoneOutcome.Done)
+    if (target is null)
     {
-      Navigation.NavigateTo($"{OrganizationTabs.Zones}?deleted={Uri.EscapeDataString(target.Name)}");
+      return;
+    }
+
+    if (await ZoneService.DeleteAsync(target.Id) == ZoneOutcome.Done)
+    {
+      Navigation.NavigateTo(OrganizationTabs.Zones + "?deleted=true");
+    }
+    else
+    {
+      error = T["ZoneGone"];
     }
   }
 
-  private void Show(ZoneOutcome outcome, string next)
+  private void Show(ZoneOutcome outcome)
   {
     error = outcome switch
     {
@@ -133,7 +152,7 @@
     };
     if (error is null)
     {
-      Navigation.NavigateTo(next);
+      Navigation.NavigateTo(OrganizationTabs.Zones);
     }
   }
 }

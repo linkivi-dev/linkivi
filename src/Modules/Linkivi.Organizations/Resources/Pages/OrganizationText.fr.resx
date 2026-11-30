@@ -9,7 +9,7 @@
   <data name="SettingsTab" xml:space="preserve"><value>Réglages</value></data>
   <data name="NewZone" xml:space="preserve"><value>Nouvelle zone</value></data>
   <data name="ZonesIntro" xml:space="preserve"><value>Les zones rangent vos écrans par lieu. Elles servent aussi à limiter les écrans qu'un éditeur ou un lecteur peut voir.</value></data>
-  <data name="ZoneDeleted" xml:space="preserve"><value>Zone « {0} » supprimée.</value></data>
+  <data name="ZoneDeleted" xml:space="preserve"><value>Zone supprimée.</value></data>
   <data name="DefaultZoneTag" xml:space="preserve"><value>Zone par défaut</value></data>
   <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>

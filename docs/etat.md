@@ -24,7 +24,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 - Sessions conservées après un redémarrage du serveur.
 
 **Prochaine étape exacte** :
-1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : en cours de relecture. Puis 2/3 membres, invitations, rôles et périmètres (règles 5 à 13, 17, 18, 22) ; puis 3/3 transfert de propriété et journal (14 à 16, 23).
+1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : en cours de relecture. Puis 2/3 membres, invitations, rôles et périmètres (règles 5 à 13, 17, 18, 22), qui ajoute aussi les zones du membre sur la page « réservée aux administrateurs » et l'avertissement des membres concernés dans la confirmation de suppression d'une zone ; puis 3/3 transfert de propriété et journal (14 à 16, 23).
 2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
 
 ## Feuille de route

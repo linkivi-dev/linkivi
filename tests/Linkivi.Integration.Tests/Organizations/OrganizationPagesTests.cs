@@ -1,8 +1,10 @@
 using System.Net;
+using Linkivi.Accounts.Contracts;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Modularity;
 using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -103,6 +105,93 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         Assert.Equal(["Défaut"], await ZoneNamesAsync(host, claire));
     }
 
+    [Theory]
+    [InlineData(MemberRole.Editor, "create")]
+    [InlineData(MemberRole.Editor, "rename")]
+    [InlineData(MemberRole.Editor, "delete")]
+    [InlineData(MemberRole.Editor, "settings")]
+    [InlineData(MemberRole.Viewer, "create")]
+    [InlineData(MemberRole.Viewer, "rename")]
+    [InlineData(MemberRole.Viewer, "delete")]
+    [InlineData(MemberRole.Viewer, "settings")]
+    public async Task Only_the_owner_and_administrators_can_post_the_organization_forms(MemberRole role, string form)
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var claire = await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var paul = await host.VerifiedAccountAsync("paul@atlas.test", "Atlas");
+        var horizon = await OrganizationOfAsync(host, claire);
+        await AddMemberAsync(host, horizon, paul, role);
+        var accueil = await AddZoneAsync(host, horizon, "Accueil");
+        var client = await host.SignedInClientAsync("paul@atlas.test");
+        await SelectAsync(client, horizon);
+        var token = await AccountsHost.FormTokenAsync(client, "/");
+
+        var (path, handler, fields) = form switch
+        {
+            "create" => ("/organization/zones?new=true", "create-zone", new Dictionary<string, string> { ["Input.Name"] = "Siège" }),
+            "rename" => ($"/organization/zones?rename={accueil}", "rename-zone", new Dictionary<string, string> { ["Input.Name"] = "Hall" }),
+            "delete" => ($"/organization/zones?delete={accueil}", "delete-zone", []),
+            _ => ("/organization/settings", "settings", new Dictionary<string, string>
+            {
+                ["Input.Name"] = "Pris",
+                ["Input.TimeZone"] = "Europe/Paris",
+                ["Input.DefaultContentSeconds"] = "30",
+            }),
+        };
+        fields["_handler"] = handler;
+        fields["__RequestVerificationToken"] = token;
+        var response = await client.PostAsync(new Uri(path, UriKind.Relative), new FormUrlEncodedContent(fields), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["Accueil", "Défaut"], await ZoneNamesAsync(host, claire));
+        Assert.Equal("Horizon SA", (await SettingsAsync(host, claire)).Name);
+    }
+
+    [Fact]
+    public async Task An_owner_cannot_rename_or_delete_a_zone_of_another_organization()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var paul = await host.VerifiedAccountAsync("paul@atlas.test", "Atlas");
+        var atlasZone = await AddZoneAsync(host, await OrganizationOfAsync(host, paul), "Entrepôt");
+        var client = await host.SignedInClientAsync(Owner);
+        var token = await AccountsHost.FormTokenAsync(client, "/");
+
+        var page = await client.GetStringAsync(new Uri($"/organization/zones?rename={atlasZone}", UriKind.Relative), TestContext.Current.CancellationToken);
+        var rename = await client.PostAsync(new Uri($"/organization/zones?rename={atlasZone}", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["_handler"] = "rename-zone",
+            ["__RequestVerificationToken"] = token,
+            ["Input.Name"] = "Pris",
+        }), TestContext.Current.CancellationToken);
+        var delete = await client.PostAsync(new Uri($"/organization/zones?delete={atlasZone}", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["_handler"] = "delete-zone",
+            ["__RequestVerificationToken"] = token,
+        }), TestContext.Current.CancellationToken);
+
+        Assert.Contains("Cette zone n", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.BadRequest, rename.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, delete.StatusCode);
+        Assert.Equal(["Défaut", "Entrepôt"], await ZoneNamesAsync(host, paul));
+    }
+
+    [Fact]
+    public async Task The_zone_service_never_deletes_the_default_zone()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var claire = await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var horizon = await OrganizationOfAsync(host, claire);
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(horizon);
+        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+        var zones = new ZoneService(db, new OrganizationAccess(new Manager(horizon)));
+        var defaultZone = (await zones.ListAsync(TestContext.Current.CancellationToken)).Single();
+
+        Assert.Equal(ZoneOutcome.DefaultZone, await zones.DeleteAsync(defaultZone.Id, TestContext.Current.CancellationToken));
+        Assert.Equal(ZoneOutcome.NotFound, await zones.DeleteAsync(Guid.NewGuid(), TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public async Task The_menu_shows_organization_to_the_owner()
     {
@@ -196,6 +285,29 @@ public class OrganizationPagesTests(PostgresFixture postgres)
     {
         scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(await OrganizationOfAsync(host, account));
         return scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+    }
+
+    private static async Task<Guid> AddZoneAsync(AccountsHost host, Guid organization, string name)
+    {
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(organization);
+        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+        var zone = new Zone { Id = Guid.CreateVersion7(), Name = name, NormalizedName = name.ToUpperInvariant() };
+        db.Zones.Add(zone);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return zone.Id;
+    }
+
+    /// <summary>An owner of the organization, as the session would describe them.</summary>
+    private sealed class Manager(Guid organization) : ISignedInPerson
+    {
+        public AccountSummary? Account => null;
+
+        public IReadOnlyList<MembershipSummary> Memberships => [Organization];
+
+        public MembershipSummary Organization { get; } = new(organization, "Horizon SA", MemberRole.Owner);
+
+        MembershipSummary? ISignedInPerson.Organization => Organization;
     }
 
     private static async Task<List<string>> ZoneNamesAsync(AccountsHost host, Guid account)
