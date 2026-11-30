@@ -38,6 +38,8 @@ public sealed class AccountsModule : IModule
         services.AddScoped<PasswordService>();
         services.AddScoped<AccountEmails>();
         services.AddScoped<AccountLinks>();
+        services.AddScoped<IInvitationMailer, InvitationMailer>();
+        services.AddScoped<InvitationAccounts>();
         services.AddScoped<Pages.FieldCheck>();
         services.AddHostedService<SuperAdminSeeder>();
     }

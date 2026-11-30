@@ -17,9 +17,11 @@ public sealed class AccountLinks(IConfiguration configuration, IHostEnvironment 
 
     public Uri ResetPassword(Guid accountId, string code) => Build("/reset-password", accountId, code);
 
-    private Uri Build(string path, Guid accountId, string code)
+    public Uri Invitation(Guid invitationId, string code) => Build("/invitation", invitationId, code, "id");
+
+    private Uri Build(string path, Guid id, string code, string idName = "account")
     {
-        var query = QueryString.Create(new Dictionary<string, string?> { ["account"] = accountId.ToString(), ["code"] = code });
+        var query = QueryString.Create(new Dictionary<string, string?> { [idName] = id.ToString(), ["code"] = code });
         return new Uri(PublicOrigin().TrimEnd('/') + path + query);
     }
 

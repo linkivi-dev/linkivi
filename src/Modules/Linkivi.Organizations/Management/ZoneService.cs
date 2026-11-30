@@ -84,9 +84,32 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
             return ZoneOutcome.DefaultZone;
         }
 
+        foreach (var membership in await db.Memberships.Where(m => m.ZoneIds.Contains(id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            membership.ZoneIds = membership.ZoneIds.Where(z => z != id).ToList();
+        }
+
+        foreach (var invitation in await db.Invitations.Where(i => i.ZoneIds.Contains(id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            invitation.ZoneIds = invitation.ZoneIds.Where(z => z != id).ToList();
+        }
+
         db.Zones.Remove(zone);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ZoneOutcome.Done;
+    }
+
+    /// <summary>
+    /// The members limited to this zone, and whether it is their only one: deleting it takes it out
+    /// of their zones, and those left with none see no screen (rules 21 and 22).
+    /// </summary>
+    public async Task<IReadOnlyList<(Guid AccountId, bool LastZone)>> MembersLimitedToAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        return (await db.Memberships.Where(m => !m.AllZones && m.ZoneIds.Contains(id))
+                .Select(m => new { m.AccountId, m.ZoneIds }).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Select(m => (m.AccountId, m.ZoneIds.Count == 1))
+            .ToList();
     }
 
     private async Task<ZoneOutcome> CheckNameAsync(string? name, Guid? except, CancellationToken cancellationToken)

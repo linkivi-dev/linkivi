@@ -1,0 +1,134 @@
+using Linkivi.Accounts.Contracts;
+using Linkivi.Organizations.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Linkivi.Organizations.Management;
+
+internal enum MemberOutcome
+{
+    Done,
+    NotFound,
+    NotAllowed,
+    Changed,
+    NoZone,
+}
+
+/// <summary>A member as the Members page lists them.</summary>
+internal sealed record MemberRow(
+    Guid Id, Guid AccountId, string Name, string Email, MemberRole Role, bool IsActive,
+    bool AllZones, IReadOnlyList<Guid> ZoneIds, IReadOnlyList<string> ZoneNames, uint Version, bool IsMe)
+{
+    /// <summary>An Editor or a Viewer limited to zones that no longer exist sees no screen (rule 22).</summary>
+    public bool SeesNoScreen => !AllZones && ZoneNames.Count == 0;
+}
+
+/// <summary>Members of the current organization: role, zones, deactivation and removal (rules 10 to 18).</summary>
+internal sealed class MemberService(OrganizationsDbContext db, OrganizationAccess access, IAccountDirectory accounts, ISignedInPerson person)
+{
+    /// <summary>The owner first, then active members by name, then deactivated ones.</summary>
+    public async Task<IReadOnlyList<MemberRow>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        var memberships = await db.Memberships.ToListAsync(cancellationToken).ConfigureAwait(false);
+        var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
+        var people = await accounts.FindAsync(memberships.Select(m => m.AccountId), cancellationToken).ConfigureAwait(false);
+        return memberships
+            .Where(m => people.ContainsKey(m.AccountId))
+            .Select(m => new MemberRow(
+                m.Id, m.AccountId, people[m.AccountId].DisplayName, people[m.AccountId].Email, m.Role, m.IsActive,
+                m.AllZones, m.ZoneIds, ZoneNames(m.ZoneIds, zones), m.Version, m.AccountId == person.Account?.Id))
+            .OrderBy(m => m.Role != MemberRole.Owner).ThenBy(m => !m.IsActive).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>Role and zones of anyone but the owner and oneself (rules 12 and 13).</summary>
+    public async Task<MemberOutcome> UpdateAsync(
+        Guid id, MemberRole role, bool allZones, IReadOnlyCollection<Guid> zoneIds, uint version, CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        if (role == MemberRole.Owner)
+        {
+            return MemberOutcome.NotAllowed;
+        }
+
+        if (await EditableAsync(id, cancellationToken).ConfigureAwait(false) is not { } membership)
+        {
+            return await MissingAsync(id, cancellationToken).ConfigureAwait(false);
+        }
+
+        var scope = await ScopeAsync(role, allZones, zoneIds, cancellationToken).ConfigureAwait(false);
+        if (scope is null)
+        {
+            return MemberOutcome.NoZone;
+        }
+
+        db.Entry(membership).Property(m => m.Version).OriginalValue = version;
+        membership.Role = role;
+        membership.AllZones = scope.Value.AllZones;
+        membership.ZoneIds = scope.Value.ZoneIds;
+        return await SaveAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public Task<MemberOutcome> DeactivateAsync(Guid id, CancellationToken cancellationToken = default) =>
+        ChangeAsync(id, m => m.IsActive = false, cancellationToken);
+
+    public Task<MemberOutcome> ReactivateAsync(Guid id, CancellationToken cancellationToken = default) =>
+        ChangeAsync(id, m => m.IsActive = true, cancellationToken);
+
+    /// <summary>For good: a new invitation is needed to come back (rule 18).</summary>
+    public Task<MemberOutcome> RemoveAsync(Guid id, CancellationToken cancellationToken = default) =>
+        ChangeAsync(id, m => db.Memberships.Remove(m), cancellationToken);
+
+    /// <summary>
+    /// The scope a role gets: the whole organization for an administrator, else the chosen zones of
+    /// this organization, at least one. Null when an Editor or a Viewer has no zone.
+    /// </summary>
+    internal async Task<(bool AllZones, List<Guid> ZoneIds)?> ScopeAsync(
+        MemberRole role, bool allZones, IReadOnlyCollection<Guid> zoneIds, CancellationToken cancellationToken)
+    {
+        if (role.ManagesOrganization() || allZones)
+        {
+            return (true, []);
+        }
+
+        var known = await db.Zones.Where(z => zoneIds.Contains(z.Id)).Select(z => z.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return known.Count == 0 ? null : (false, known);
+    }
+
+    internal static List<string> ZoneNames(IEnumerable<Guid> ids, IReadOnlyDictionary<Guid, string> zones) =>
+        ids.Where(zones.ContainsKey).Select(id => zones[id]).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    private async Task<MemberOutcome> ChangeAsync(Guid id, Action<Membership> change, CancellationToken cancellationToken)
+    {
+        access.Demand();
+        if (await EditableAsync(id, cancellationToken).ConfigureAwait(false) is not { } membership)
+        {
+            return await MissingAsync(id, cancellationToken).ConfigureAwait(false);
+        }
+
+        change(membership);
+        return await SaveAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Neither the owner (rule 16) nor oneself (rule 13) can be changed from the Members page.</summary>
+    private async Task<Membership?> EditableAsync(Guid id, CancellationToken cancellationToken) =>
+        await db.Memberships.SingleOrDefaultAsync(
+            m => m.Id == id && m.Role != MemberRole.Owner && m.AccountId != person.Account!.Id, cancellationToken).ConfigureAwait(false);
+
+    private async Task<MemberOutcome> MissingAsync(Guid id, CancellationToken cancellationToken) =>
+        await db.Memberships.AnyAsync(m => m.Id == id, cancellationToken).ConfigureAwait(false) ? MemberOutcome.NotAllowed : MemberOutcome.NotFound;
+
+    private async Task<MemberOutcome> SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return MemberOutcome.Done;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+            return MemberOutcome.Changed;
+        }
+    }
+}

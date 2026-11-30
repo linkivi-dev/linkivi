@@ -35,7 +35,8 @@ internal static class AccountEndpoints
 
             await service.SignOutAsync().ConfigureAwait(false);
             OrganizationCookie.Delete(http);
-            return Results.LocalRedirect("/login");
+            var returnUrl = http.Request.HasFormContentType ? http.Request.Form["returnUrl"].ToString() : null;
+            return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl! : "/login");
         }).RequireAuthorization(AccessPolicies.SignedIn).DisableAntiforgery();
 
         endpoints.MapPost("/organizations/select", async (

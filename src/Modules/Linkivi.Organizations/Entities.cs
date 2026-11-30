@@ -45,5 +45,54 @@ internal sealed class Membership : IOrganizationOwned
 
     public MemberRole Role { get; set; }
 
+    /// <summary>False once deactivated: no access until reactivated (rule 17).</summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>The whole organization, zones created later included (rule 11).</summary>
+    public bool AllZones { get; set; } = true;
+
+    /// <summary>The zones of an Editor or a Viewer limited to some of them.</summary>
+    public List<Guid> ZoneIds { get; set; } = [];
+
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>PostgreSQL row version: a second change based on an old read is refused.</summary>
+    public uint Version { get; set; }
+}
+
+internal enum InvitationStatus
+{
+    Pending,
+    Cancelled,
+    Accepted,
+}
+
+/// <summary>An e-mail invitation to join the organization (rules 5 to 9).</summary>
+internal sealed class Invitation : IOrganizationOwned
+{
+    public const int ValidDays = 7;
+
+    public Guid Id { get; set; }
+
+    public Guid OrganizationId { get; set; }
+
+    /// <summary>Lower-case, trimmed address.</summary>
+    public required string Email { get; set; }
+
+    public MemberRole Role { get; set; }
+
+    public bool AllZones { get; set; } = true;
+
+    public List<Guid> ZoneIds { get; set; } = [];
+
+    /// <summary>SHA-256 of the code sent by e-mail; the code itself is never stored.</summary>
+    public required string CodeHash { get; set; }
+
+    public InvitationStatus Status { get; set; }
+
+    public Guid InvitedBy { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
 }

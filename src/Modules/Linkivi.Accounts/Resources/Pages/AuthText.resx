@@ -62,4 +62,28 @@
   <data name="WrongPassword" xml:space="preserve"><value>The current password is wrong.</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>Password changed.</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="InvitationPageTitle" xml:space="preserve"><value>Invitation</value></data>
+  <data name="InvitationUnknownTitle" xml:space="preserve"><value>Link not valid</value></data>
+  <data name="InvitationUnknownText" xml:space="preserve"><value>This invitation link is incomplete or does not exist. Open it from the e-mail you received.</value></data>
+  <data name="InvitationExpiredTitle" xml:space="preserve"><value>Invitation expired</value></data>
+  <data name="InvitationExpiredText" xml:space="preserve"><value>This invitation to {0} is no longer valid. Ask the person who invited you to send a new one.</value></data>
+  <data name="InvitationCancelledTitle" xml:space="preserve"><value>Invitation cancelled</value></data>
+  <data name="InvitationCancelledText" xml:space="preserve"><value>{0} cancelled this invitation. If this is a mistake, contact the person who invited you.</value></data>
+  <data name="InvitationAcceptedTitle" xml:space="preserve"><value>Invitation already used</value></data>
+  <data name="InvitationAcceptedText" xml:space="preserve"><value>You already joined {0} with this invitation.</value></data>
+  <data name="WrongAccountTitle" xml:space="preserve"><value>This invitation is not for this account</value></data>
+  <data name="WrongAccountText" xml:space="preserve"><value>You are signed in as {0}. The invitation to {1} was sent to {2}.</value></data>
+  <data name="SignOutAndContinue" xml:space="preserve"><value>Sign out and continue</value></data>
+  <data name="StayAndIgnore" xml:space="preserve"><value>Stay signed in and ignore</value></data>
+  <data name="JoinTitle" xml:space="preserve"><value>Join {0}</value></data>
+  <data name="InvitedAll" xml:space="preserve"><value>{0} invites you as {1} for the whole organization.</value></data>
+  <data name="InvitedZones" xml:space="preserve"><value>{0} invites you as {1} for: {2}.</value></data>
+  <data name="HaveAccountJoin" xml:space="preserve"><value>You already have a Linkivi account. Sign in to join {0} as {1}.</value></data>
+  <data name="Join" xml:space="preserve"><value>Join</value></data>
+  <data name="SignInAndJoin" xml:space="preserve"><value>Sign in and join</value></data>
+  <data name="CreateAndJoin" xml:space="preserve"><value>Create my account and join</value></data>
+  <data name="LockedOutShort" xml:space="preserve"><value>Too many attempts. Try again later, or choose a new password.</value></data>
+  <data name="SuspendedTitle" xml:space="preserve"><value>Your access to this organization is suspended</value></data>
+  <data name="SuspendedText" xml:space="preserve"><value>An administrator of {0} suspended your access. Contact them to get it back.</value></data>
+  <data name="ChooseAnother" xml:space="preserve"><value>Choose another organization</value></data>
 </root>

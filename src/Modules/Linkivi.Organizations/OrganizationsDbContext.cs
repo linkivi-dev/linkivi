@@ -16,6 +16,8 @@ internal sealed class OrganizationsDbContext(
 
     public DbSet<Membership> Memberships => Set<Membership>();
 
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Organization>(organization =>
@@ -41,6 +43,20 @@ internal sealed class OrganizationsDbContext(
             membership.HasIndex(m => new { m.OrganizationId, m.AccountId }).IsUnique();
             membership.HasIndex(m => m.AccountId);
             membership.HasIndex(m => m.OrganizationId).IsUnique().HasFilter("role = 'Owner'").HasDatabaseName("ix_memberships_one_owner");
+            membership.Property(m => m.IsActive).HasDefaultValue(true);
+            membership.Property(m => m.AllZones).HasDefaultValue(true);
+            membership.Property(m => m.Version).IsRowVersion();
+        });
+
+        modelBuilder.Entity<Invitation>(invitation =>
+        {
+            invitation.Property(i => i.Email).HasMaxLength(256);
+            invitation.Property(i => i.Role).HasConversion<string>().HasMaxLength(16);
+            invitation.Property(i => i.Status).HasConversion<string>().HasMaxLength(16);
+            invitation.Property(i => i.CodeHash).HasMaxLength(64);
+            invitation.HasOne<Organization>().WithMany().HasForeignKey(i => i.OrganizationId);
+            invitation.HasIndex(i => new { i.OrganizationId, i.Email }).IsUnique()
+                .HasFilter("status = 'Pending'").HasDatabaseName("ix_invitations_one_pending");
         });
     }
 }

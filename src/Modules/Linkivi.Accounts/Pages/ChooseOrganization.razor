@@ -8,12 +8,24 @@
 <PageTitle>@T["ChooseOrganizationTitle"] · Linkivi</PageTitle>
 
 <div class="auth-card">
-  <AuthHead Title="@T["ChooseOrganizationTitle"]" />
-  @if (Person.Memberships.Count == 0)
+  @if (Person.Suspended is { } suspended)
+  {
+    <AuthHead Title="@T["SuspendedTitle"]" />
+    <p>@T["SuspendedText", suspended.OrganizationName]</p>
+    @if (Person.Memberships.Count > 0)
+    {
+      <p>@T["ChooseAnother"]</p>
+    }
+  }
+  else
+  {
+    <AuthHead Title="@T["ChooseOrganizationTitle"]" />
+  }
+  @if (Person.Memberships.Count == 0 && Person.Suspended is null)
   {
     <p>@T["NoOrganization"]</p>
   }
-  else
+  else if (Person.Memberships.Count > 0)
   {
     <ul class="org-list">
       @foreach (var membership in ordered)

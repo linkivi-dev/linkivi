@@ -6,11 +6,20 @@ namespace Linkivi.Accounts;
 
 internal sealed class AccountDirectory(AccountsDbContext db) : IAccountDirectory
 {
-    public async Task<IReadOnlyDictionary<Guid, string>> DisplayNamesAsync(IEnumerable<Guid> accountIds, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<Guid, AccountSummary>> FindAsync(IEnumerable<Guid> accountIds, CancellationToken cancellationToken = default)
     {
         var ids = accountIds.Distinct().ToList();
         return await db.Users.Where(a => ids.Contains(a.Id))
-            .ToDictionaryAsync(a => a.Id, a => a.DisplayName, cancellationToken)
+            .ToDictionaryAsync(a => a.Id, a => new AccountSummary(a.Id, a.DisplayName, a.Email!, a.Language), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<AccountSummary?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
+    {
+        var normalized = email.Trim().ToUpperInvariant();
+        return await db.Users.Where(a => a.NormalizedEmail == normalized)
+            .Select(a => new AccountSummary(a.Id, a.DisplayName, a.Email!, a.Language))
+            .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
     }
 }

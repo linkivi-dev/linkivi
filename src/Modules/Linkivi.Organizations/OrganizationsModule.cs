@@ -18,6 +18,9 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<OrganizationAccess>();
         services.AddScoped<ZoneService>();
         services.AddScoped<OrganizationSettings>();
+        services.AddScoped<MemberService>();
+        services.AddScoped<InvitationService>();
+        services.AddScoped<IInvitations, Invitations>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

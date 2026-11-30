@@ -44,9 +44,9 @@ else if (Person.Organization is { } organization)
       .Select(m => new { m.AccountId, m.Role })
       .ToListAsync();
     managers = managers.OrderBy(m => m.Role).ToList();
-    var names = await Accounts.DisplayNamesAsync(managers.Select(m => m.AccountId));
+    var names = await Accounts.FindAsync(managers.Select(m => m.AccountId));
     contacts = string.Join(", ", managers
       .Where(m => names.ContainsKey(m.AccountId))
-      .Select(m => $"{names[m.AccountId]} ({T["Role" + m.Role].Value.ToLowerInvariant()})"));
+      .Select(m => $"{names[m.AccountId].DisplayName} ({T["Role" + m.Role].Value.ToLowerInvariant()})"));
   }
 }
