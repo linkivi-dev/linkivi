@@ -17,7 +17,7 @@ public class ModuleBoundaryTests
     [Fact]
     public void A_module_may_use_the_kernel_and_contracts() =>
         Assert.Empty(ModuleBoundaryRules.Violations(Map(
-            ("Linkivi.Screens", ["Linkivi.Modularity", "Linkivi.Screens.Contracts", "Linkivi.Media.Contracts"]))));
+            ("Linkivi.Screens", ["Linkivi.Modularity", "Linkivi.Ui", "Linkivi.Screens.Contracts", "Linkivi.Media.Contracts"]))));
 
     [Fact]
     public void A_module_must_not_use_another_module() =>
@@ -39,6 +39,10 @@ public class ModuleBoundaryTests
     [Fact]
     public void The_kernel_sees_no_linkivi_assembly() =>
         Assert.Single(ModuleBoundaryRules.Violations(Map(("Linkivi.Modularity", ["Linkivi.Screens.Contracts"]))));
+
+    [Fact]
+    public void The_interface_components_see_no_linkivi_assembly() =>
+        Assert.Single(ModuleBoundaryRules.Violations(Map(("Linkivi.Ui", ["Linkivi.Accounts.Contracts"]))));
 
     [Fact]
     public void Framework_references_are_ignored() =>

@@ -1,4 +1,7 @@
+using Linkivi.Accounts;
 using Linkivi.Modularity;
+using Linkivi.Notifications;
+using Linkivi.Organizations;
 
 namespace Linkivi.Host;
 
@@ -7,5 +10,14 @@ namespace Linkivi.Host;
 /// </summary>
 internal static class ModuleCatalog
 {
-    public static IReadOnlyList<IModule> All { get; } = [];
+    public static IReadOnlyList<IModule> All { get; } =
+    [
+        new NotificationsModule(),
+        new OrganizationsModule(),
+        new AccountsModule(),
+    ];
+
+    /// <summary>Assemblies whose pages the router serves, besides the host's own.</summary>
+    public static System.Reflection.Assembly[] PageAssemblies { get; } =
+        All.Select(m => m.GetType().Assembly).Distinct().ToArray();
 }

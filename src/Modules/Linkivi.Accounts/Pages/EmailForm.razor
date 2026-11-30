@@ -1,0 +1,61 @@
+@inject IStringLocalizer<AuthText> T
+
+@* A card that asks for an address and answers « sent », whether the address has an account or not. *@
+<div class="auth-card">
+  <AuthHead Title="@Title" />
+  <p>@Text</p>
+  <EditForm Model="Input" FormName="@FormName" OnSubmit="SendAsync" class="auth-form">
+    <Field Id="email" Label="@T["Email"]" Error="@error">
+      <InputText id="email" type="email" autocomplete="username" @bind-Value="Input.Email" />
+    </Field>
+    <button class="btn btn-primary" type="submit">@Button</button>
+    @if (sent)
+    {
+      <div class="alert alert-success" role="status">@T["EmailSent"]</div>
+    }
+  </EditForm>
+</div>
+<div class="auth-footer"><a class="link" href="/login">@T["BackToSignIn"]</a></div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Button { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string FormName { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public Func<string, Task> Send { get; set; } = default!;
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private EmailInput? PostedInput { get; set; }
+
+  private EmailInput Input => PostedInput ??= new();
+
+  [Inject]
+  private FieldCheck Check { get; set; } = default!;
+
+  private string? error;
+  private bool sent;
+
+  private async Task SendAsync()
+  {
+    error = Check.Email(Input.Email);
+    if (error is null)
+    {
+      await Send(Input.Email!);
+      sent = true;
+    }
+  }
+
+  private sealed class EmailInput
+  {
+    public string? Email { get; set; }
+  }
+}

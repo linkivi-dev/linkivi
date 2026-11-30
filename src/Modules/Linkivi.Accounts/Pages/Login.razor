@@ -1,0 +1,92 @@
+@page "/login"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject AccountService Accounts
+@inject IStringLocalizer<AuthText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["SignInTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  <AuthHead Title="@T["SignInTitle"]" />
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  @if (notVerified)
+  {
+    <EditForm Model="Input" FormName="resend" OnSubmit="ResendAsync" class="alert alert-error">
+      <input type="hidden" name="Input.Email" value="@Input.Email" />
+      @T["NotVerified"] <button class="link-button" type="submit">@T["ResendEmail"]</button>
+    </EditForm>
+  }
+  @if (resent)
+  {
+    <div class="alert alert-success" role="status">@T["EmailSent"]</div>
+  }
+  <EditForm Model="Input" FormName="login" OnSubmit="SignInAsync" class="auth-form">
+    <div class="field">
+      <label for="email">@T["Email"]</label>
+      <InputText id="email" type="email" autocomplete="username" @bind-Value="Input.Email" />
+    </div>
+    <div class="field">
+      <label for="password">@T["Password"]</label>
+      <InputText id="password" type="password" autocomplete="current-password" @bind-Value="Input.Password" />
+    </div>
+    <div class="row"><span></span><a class="link" href="/forgot-password">@T["ForgotPasswordLink"]</a></div>
+    <button class="btn btn-primary" type="submit">@T["SignInButton"]</button>
+  </EditForm>
+</div>
+<div class="auth-footer">@T["NoAccount"] <a class="link" href="/signup">@T["CreateSpace"]</a></div>
+
+@code {
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private Credentials? PostedInput { get; set; }
+
+  private Credentials Input => PostedInput ??= new();
+
+  [SupplyParameterFromQuery]
+  private string? ReturnUrl { get; set; }
+
+  private string? error;
+  private bool notVerified;
+  private bool resent;
+
+  private async Task SignInAsync()
+  {
+    var result = await Accounts.SignInAsync(Input.Email ?? "", Input.Password ?? "", Cultures.FromCookie(Http));
+    switch (result.Outcome)
+    {
+      case SignInOutcome.Success:
+        Cultures.WriteCookie(Http, result.Language!);
+        Navigation.NavigateTo(RedirectHttpResult.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
+        break;
+      case SignInOutcome.LockedOut:
+        var minutes = Math.Max(1, (int)Math.Ceiling(result.RetryAfter!.Value.TotalMinutes));
+        error = string.Format(CultureInfo.CurrentCulture, T["LockedOut"], minutes);
+        break;
+      case SignInOutcome.NotVerified:
+        notVerified = true;
+        break;
+      default:
+        error = T["InvalidCredentials"];
+        break;
+    }
+  }
+
+  private async Task ResendAsync()
+  {
+    await Accounts.ResendVerificationAsync(Input.Email ?? "");
+    resent = true;
+  }
+
+  private sealed class Credentials
+  {
+    public string? Email { get; set; }
+
+    public string? Password { get; set; }
+  }
+}

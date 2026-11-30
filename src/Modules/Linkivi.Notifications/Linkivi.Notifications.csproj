@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
+    <ProjectReference Include="..\Linkivi.Notifications.Contracts\Linkivi.Notifications.Contracts.csproj" />
+  </ItemGroup>
+</Project>

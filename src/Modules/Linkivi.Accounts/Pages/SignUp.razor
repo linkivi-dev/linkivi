@@ -1,0 +1,94 @@
+@page "/signup"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@using Linkivi.Organizations.Contracts
+@inject AccountService Accounts
+@inject IStringLocalizer<AuthText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["SignUpTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  <AuthHead Title="@T["SignUpTitle"]" />
+  <p>@T["SignUpLead"]</p>
+  <EditForm Model="Input" FormName="signup" OnSubmit="SignUpAsync" class="auth-form">
+    <InputText id="timezone" type="hidden" @bind-Value="Input.TimeZone" />
+    <Field Id="organization" Label="@T["OrganizationName"]" Error="@errors.GetValueOrDefault("organization")">
+      <InputText id="organization" autocomplete="organization" @bind-Value="Input.OrganizationName" />
+    </Field>
+    <Field Id="name" Label="@T["YourName"]" Error="@errors.GetValueOrDefault("name")">
+      <InputText id="name" autocomplete="name" @bind-Value="Input.DisplayName" />
+    </Field>
+    <Field Id="email" Label="@T["Email"]" Error="@errors.GetValueOrDefault("email")">
+      <InputText id="email" type="email" autocomplete="username" @bind-Value="Input.Email" />
+      @if (emailTaken)
+      {
+        <span class="error">@T["EmailTaken"] <a class="link" href="/login">@T["SignInTitle"]</a></span>
+      }
+    </Field>
+    <Field Id="password" Label="@T["Password"]" Error="@errors.GetValueOrDefault("password")" Hint="@T["PasswordHint"]">
+      <InputText id="password" type="password" autocomplete="new-password" @bind-Value="Input.Password" />
+    </Field>
+    <button class="btn btn-primary" type="submit">@T["SignUpButton"]</button>
+  </EditForm>
+</div>
+<div class="auth-footer">@T["HaveAccount"] <a class="link" href="/login">@T["SignInTitle"]</a></div>
+<script suppress-error="BL9992">
+  document.getElementById("timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+</script>
+
+@code {
+  [SupplyParameterFromForm(Name = "Input")]
+  private SignUpInput? PostedInput { get; set; }
+
+  private SignUpInput Input => PostedInput ??= new();
+
+  [Inject]
+  private FieldCheck Check { get; set; } = default!;
+
+  private readonly Dictionary<string, string?> errors = [];
+  private bool emailTaken;
+
+  private async Task SignUpAsync()
+  {
+    errors["organization"] = Check.Required(Input.OrganizationName, IOrganizationDirectory.NameMaxLength);
+    errors["name"] = Check.Required(Input.DisplayName, Data.Account.DisplayNameMaxLength);
+    errors["email"] = Check.Email(Input.Email);
+    errors["password"] = Check.NewPassword(Input.Password);
+    if (errors.Values.Any(e => e is not null))
+    {
+      return;
+    }
+
+    var outcome = await Accounts.SignUpAsync(new SignUpRequest(
+      Input.OrganizationName!, Input.DisplayName!, Input.Email!, Input.Password!, Cultures.Current, Input.TimeZone ?? "UTC"));
+    switch (outcome)
+    {
+      case SignUpOutcome.Created:
+        Navigation.NavigateTo("/signup/check-inbox?email=" + Uri.EscapeDataString(Input.Email!.Trim()));
+        break;
+      case SignUpOutcome.EmailTaken:
+        emailTaken = true;
+        break;
+      case SignUpOutcome.EmailInvalid:
+        errors["email"] = T["InvalidEmail"];
+        break;
+      default:
+        errors["password"] = T["PasswordRules"];
+        break;
+    }
+  }
+
+  private sealed class SignUpInput
+  {
+    public string? OrganizationName { get; set; }
+
+    public string? DisplayName { get; set; }
+
+    public string? Email { get; set; }
+
+    public string? Password { get; set; }
+
+    public string? TimeZone { get; set; }
+  }
+}

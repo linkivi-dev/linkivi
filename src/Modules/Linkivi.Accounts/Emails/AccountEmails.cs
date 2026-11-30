@@ -1,0 +1,57 @@
+using System.Runtime.CompilerServices;
+using System.Globalization;
+using Linkivi.Accounts.Data;
+using Linkivi.Notifications.Contracts;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
+
+namespace Linkivi.Accounts.Emails;
+
+/// <summary>
+/// The e-mails of the account journeys, written in the account's language. An address gets at
+/// most <see cref="MaxPerAddress"/> of them per quarter of an hour, so that nobody can flood a
+/// mailbox from the sign-in pages.
+/// </summary>
+public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSender sender, IMemoryCache cache)
+{
+    public const int MaxPerAddress = 3;
+
+    public Task SendVerificationAsync(Account account, Uri link, CancellationToken cancellationToken) =>
+        SendAsync(account, "VerifySubject", "VerifyBody", link, cancellationToken);
+
+    public Task SendPasswordResetAsync(Account account, Uri link, CancellationToken cancellationToken) =>
+        SendAsync(account, "ResetSubject", "ResetBody", link, cancellationToken);
+
+    private async Task SendAsync(Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken)
+    {
+        if (!TakeAllowance(account.Email!))
+        {
+            return;
+        }
+
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(account.Language);
+        try
+        {
+            var message = new EmailMessage(
+                account.Email!,
+                text[subjectKey],
+                string.Format(CultureInfo.CurrentCulture, text[bodyKey], account.DisplayName, link));
+            await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    private bool TakeAllowance(string address)
+    {
+        var sent = cache.GetOrCreate("account-mails:" + address.ToUpperInvariant(), entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15);
+            return new StrongBox<int>();
+        })!;
+        return Interlocked.Increment(ref sent.Value) <= MaxPerAddress;
+    }
+}

@@ -1,5 +1,6 @@
+using Linkivi.Accounts.Contracts;
+using Linkivi.Ui;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Localization;
 
 namespace Linkivi.Host.Localization;
 
@@ -8,26 +9,27 @@ internal static class CultureEndpoint
     public const string Path = "/culture";
 
     /// <summary>
-    /// <c>GET /culture/{culture}?returnUrl=/somewhere</c> stores the chosen language and goes back
-    /// to the page. Only local return addresses are followed.
+    /// <c>GET /culture?culture=fr&amp;returnUrl=/somewhere</c>, sent by the language list: stores the
+    /// choice in the browser and, for a signed-in person, on their account, then goes back to the page.
+    /// Only local return addresses are followed.
     /// </summary>
     public static IEndpointRouteBuilder MapCultureEndpoint(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Path + "/{culture}", (string culture, string? returnUrl, HttpContext http) =>
+        endpoints.MapGet(Path, async (string? culture, string? returnUrl, HttpContext http, ISignedInPerson person, IAccountPreferences preferences) =>
         {
             if (!Cultures.IsSupported(culture))
             {
                 return Results.NotFound();
             }
 
-            http.Response.Cookies.Append(
-                CookieRequestCultureProvider.DefaultCookieName,
-                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture.ToLowerInvariant())),
-                new CookieOptions { MaxAge = TimeSpan.FromDays(365), IsEssential = true, HttpOnly = true, Secure = http.Request.IsHttps, SameSite = SameSiteMode.Lax });
+            Cultures.WriteCookie(http, culture!);
+            if (person.Account is { } account)
+            {
+                await preferences.SetLanguageAsync(account.Id, culture!.ToLowerInvariant(), http.RequestAborted).ConfigureAwait(false);
+            }
 
-            var target = RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl : "/";
-            return Results.LocalRedirect(target);
-        });
+            return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl! : "/");
+        }).AllowAnonymous();
         return endpoints;
     }
 }

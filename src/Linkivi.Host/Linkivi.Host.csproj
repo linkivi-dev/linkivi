@@ -4,5 +4,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
+    <ProjectReference Include="..\Linkivi.Ui\Linkivi.Ui.csproj" />
+    <ProjectReference Include="..\Modules\Linkivi.Accounts\Linkivi.Accounts.csproj" />
+    <ProjectReference Include="..\Modules\Linkivi.Notifications\Linkivi.Notifications.csproj" />
+    <ProjectReference Include="..\Modules\Linkivi.Organizations\Linkivi.Organizations.csproj" />
   </ItemGroup>
 </Project>

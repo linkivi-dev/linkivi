@@ -1,6 +1,6 @@
 # Organisations, membres, rôles, zones
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (périmètres en Expert)
 - **Maquettes** : à reprendre du POC : `membres-proprietaire-partage.html`, `aires-zones-depliees.html`
@@ -45,19 +45,73 @@ Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **péri
 - Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur), et des aires au-dessus des zones si un client gère beaucoup de sites.
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4 à 22 (la page des réglages de l'organisation vient avec les autres pages d'administration). Le journal d'audit (23) commence avec les membres.
+
+### Organisation
+1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d'un contenu (10 secondes à la création).
+2. Toute donnée d'un module porte l'identifiant de son organisation. Un filtre global ne laisse lire que celles de l'organisation courante ; chaque module a un test qui le prouve avec deux organisations.
+3. Une organisation est créée par l'inscription (spec `comptes.md`), avec sa zone « Défaut » et son propriétaire.
+4. Le propriétaire et les administrateurs modifient le nom, le fuseau et la durée par défaut.
+
+### Membres et invitations
+5. Le propriétaire et les administrateurs invitent une personne par son adresse e-mail, avec un rôle (Administrateur, Éditeur ou Lecteur) et, pour un Éditeur ou un Lecteur, un périmètre.
+6. L'invitation est valable 7 jours. Elle peut être renvoyée (nouveau délai de 7 jours) ou annulée tant qu'elle n'est pas acceptée.
+7. En ouvrant le lien, une personne sans compte crée son compte (nom, mot de passe ; l'adresse est déjà vérifiée par le lien). Une personne qui a déjà un compte se connecte et rejoint l'organisation.
+8. Inviter une adresse déjà membre de l'organisation, ou déjà invitée, est refusé avec un message qui le dit.
+9. Le rôle Propriétaire ne se donne jamais par invitation, seulement par transfert.
+
+### Rôles et périmètres
+10. Un membre a un seul rôle. Les droits de chaque rôle sont ceux du tableau « Modèle de rôles ».
+11. Le périmètre d'un Éditeur ou d'un Lecteur est soit « toute l'organisation », soit une liste d'au moins une zone. Celui d'un Propriétaire ou d'un Administrateur est toujours toute l'organisation.
+12. Le propriétaire et les administrateurs changent le rôle et le périmètre de tout membre, sauf du propriétaire. Le changement s'applique à la requête suivante du membre, sans reconnexion.
+13. Un administrateur ne peut pas modifier son propre rôle (évite de se retirer ses droits par erreur).
+
+### Propriétaire
+14. Une organisation a exactement un propriétaire.
+15. Le propriétaire transfère la propriété à un administrateur actif, après avoir retapé son mot de passe. Il devient administrateur.
+16. Le propriétaire ne peut être ni désactivé ni retiré ; il doit d'abord transférer la propriété.
+
+### Désactivation et retrait
+17. Désactiver un membre lui retire l'accès à l'organisation tout de suite ; il peut être réactivé avec le même rôle et le même périmètre.
+18. Retirer un membre est définitif : il perd l'accès, et les éléments qu'il a créés passent à la personne qui l'a retiré. Son compte, lui, existe toujours.
+
+### Zones
+19. Une zone a un nom, unique dans l'organisation sans tenir compte des majuscules (60 caractères au plus).
+20. La zone « Défaut » existe toujours : on peut la renommer, pas la supprimer.
+21. Le propriétaire et les administrateurs créent, renomment et suppriment les zones. Supprimer une zone déplace ses écrans dans la zone « Défaut » et la retire des périmètres.
+22. Un Éditeur ou un Lecteur dont le périmètre devient vide ne voit plus aucun écran ; la page Membres le signale pour qu'un administrateur lui en redonne.
+
+### Journal
+23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Inviter un éditeur limité à une zone
+Administrateur : Membres → Inviter → adresse, rôle Éditeur, zone « Siège » → l'invité ouvre le lien, crée son compte → il arrive dans l'organisation et ne voit que la zone « Siège ».
+
+### P2 — Changer le rôle d'un membre
+Administrateur : Membres → passer un Lecteur en Éditeur sur toute l'organisation → le membre voit le changement sans se reconnecter.
+
+### P3 — Désactiver puis réactiver un membre
+Administrateur : désactiver un membre → il perd l'accès à sa requête suivante → le réactiver → il retrouve le même rôle.
+
+### P4 — Transférer la propriété
+Propriétaire : Organisation → Transférer la propriété → choisir un administrateur, retaper son mot de passe → il devient administrateur, l'autre propriétaire.
+
+### P5 — Gérer les zones
+Administrateur : Zones → créer « Accueil » → la renommer → la supprimer → ses écrans reviennent dans « Défaut ».
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Invitation expirée, annulée ou déjà acceptée : page qui le dit ; l'invité demande un nouveau lien à l'organisation.
+- Invitation ouverte en étant connecté avec une autre adresse : on propose de se déconnecter pour continuer avec l'adresse invitée.
+- Deux administrateurs qui modifient le même membre en même temps : la seconde modification est refusée avec « Ce membre a changé, rechargez la page ».
+- Dernier administrateur qui se désactiverait : impossible, le propriétaire existe toujours (règle 16).
+- Membre désactivé déjà connecté : sa requête suivante le renvoie vers une page « Votre accès à cette organisation est suspendu ».
 
 ## Droits
 Voir « Modèle de rôles ».
 
 ## Dépendances
-Exposé : organisation courante, membre courant, son rôle et son périmètre (zones, écrans). Utilisé par tous les modules.
+Exposé : organisation courante, membre courant, son rôle et son périmètre (zones), la liste des zones. Utilisé par tous les modules. Dépend de : `comptes` (identité), `notifications` (e-mails d'invitation).
 
 ## Hors périmètre
 - Niveaux de droits sur mesure
@@ -66,4 +120,4 @@ Exposé : organisation courante, membre courant, son rôle et son périmètre (z
 - Actions en lot
 
 ## Vérifications réelles
-Rien.
+- Réception réelle des e-mails d'invitation.

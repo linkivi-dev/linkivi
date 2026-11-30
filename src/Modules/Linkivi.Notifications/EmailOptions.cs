@@ -1,0 +1,25 @@
+namespace Linkivi.Notifications;
+
+/// <summary>Server configuration of e-mail sending (section <c>Email</c>). Secrets come from the environment.</summary>
+public sealed class EmailOptions
+{
+    public const string Section = "Email";
+
+    /// <summary>« Smtp » on a server, « Fake » for tests, demo and local work.</summary>
+    public string Provider { get; set; } = "";
+
+    public string From { get; set; } = "Linkivi <no-reply@localhost>";
+
+    public SmtpOptions Smtp { get; set; } = new();
+}
+
+public sealed class SmtpOptions
+{
+    public string Host { get; set; } = "";
+
+    public int Port { get; set; } = 587;
+
+    public string UserName { get; set; } = "";
+
+    public string Password { get; set; } = "";
+}

@@ -2,13 +2,15 @@ namespace Linkivi.Architecture.Tests;
 
 /// <summary>
 /// Which Linkivi assembly may reference which. A business module (<c>Linkivi.X</c>) may use the
-/// modularity kernel, its own contracts and other modules' contracts, never another module nor
-/// the host. Contracts only see other contracts. The kernel sees no Linkivi assembly.
+/// modularity kernel, the shared interface components, its own contracts and other modules'
+/// contracts, never another module nor the host. Contracts only see other contracts. The kernel
+/// and the interface components see no Linkivi assembly.
 /// </summary>
 public static class ModuleBoundaryRules
 {
     public const string Host = "Linkivi.Host";
     public const string Kernel = "Linkivi.Modularity";
+    public const string Ui = "Linkivi.Ui";
     private const string ContractsSuffix = ".Contracts";
 
     public static IReadOnlyList<string> Violations(IReadOnlyDictionary<string, IReadOnlyCollection<string>> references)
@@ -32,9 +34,9 @@ public static class ModuleBoundaryRules
     private static bool IsAllowed(string assembly, string target) => assembly switch
     {
         Host => true,
-        Kernel => false,
+        Kernel or Ui => false,
         _ when IsContracts(assembly) => IsContracts(target),
-        _ => target == Kernel || IsContracts(target),
+        _ => target is Kernel or Ui || IsContracts(target),
     };
 
     private static bool IsLinkivi(string name) =>

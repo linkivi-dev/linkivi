@@ -1,0 +1,20 @@
+@inject NavigationManager Navigation
+
+<form class="lang-form" method="get" action="/culture">
+  <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+  <select class="lang-select" name="culture" aria-label="@Label" onchange="this.form.submit()">
+    @foreach (var culture in Cultures.Supported)
+    {
+      <option value="@culture" lang="@culture" selected="@(culture == Cultures.Current)">@Cultures.NativeName(culture)</option>
+    }
+  </select>
+  <noscript><button class="btn btn-secondary btn-small" type="submit">OK</button></noscript>
+</form>
+
+@code {
+  /// <summary>Accessible name of the list, in the current language.</summary>
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = "";
+
+  private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+}

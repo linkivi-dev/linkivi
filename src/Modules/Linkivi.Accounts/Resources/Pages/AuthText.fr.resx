@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="Email" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="SignInTitle" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="SignInButton" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="ForgotPasswordLink" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>Pas encore de compte ?</value></data>
+  <data name="CreateSpace" xml:space="preserve"><value>Créer un espace</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Adresse ou mot de passe incorrect.</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Trop d'essais. Réessayez dans {0} minutes, ou choisissez un nouveau mot de passe.</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>Votre adresse n'est pas encore vérifiée.</value></data>
+  <data name="ResendEmail" xml:space="preserve"><value>Renvoyer l'e-mail</value></data>
+  <data name="EmailSent" xml:space="preserve"><value>C'est envoyé. Pensez à regarder dans les indésirables.</value></data>
+  <data name="SignUpTitle" xml:space="preserve"><value>Créer votre espace</value></data>
+  <data name="SignUpLead" xml:space="preserve"><value>Votre organisation et votre compte, en une fois.</value></data>
+  <data name="OrganizationName" xml:space="preserve"><value>Nom de l'organisation</value></data>
+  <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>8 caractères au moins.</value></data>
+  <data name="PasswordRules" xml:space="preserve"><value>Entre 8 et 128 caractères.</value></data>
+  <data name="SignUpButton" xml:space="preserve"><value>Créer mon espace</value></data>
+  <data name="HaveAccount" xml:space="preserve"><value>Déjà un compte ?</value></data>
+  <data name="EmailTaken" xml:space="preserve"><value>Cette adresse a déjà un compte.</value></data>
+  <data name="Required" xml:space="preserve"><value>Obligatoire.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Indiquez une adresse e-mail valide.</value></data>
+  <data name="CheckInboxTitle" xml:space="preserve"><value>Vérifiez votre boîte</value></data>
+  <data name="CheckInboxText" xml:space="preserve"><value>Nous avons envoyé un lien à {0}. Il est valable 24 heures.</value></data>
+  <data name="ExpiredTitle" xml:space="preserve"><value>Lien expiré</value></data>
+  <data name="ExpiredText" xml:space="preserve"><value>Ce lien n'est plus valable. Demandez-en un nouveau.</value></data>
+  <data name="NewLinkButton" xml:space="preserve"><value>Recevoir un nouveau lien</value></data>
+  <data name="ForgotTitle" xml:space="preserve"><value>Mot de passe oublié</value></data>
+  <data name="ForgotText" xml:space="preserve"><value>Indiquez votre adresse : si elle a un compte, vous recevrez un lien valable 1 heure.</value></data>
+  <data name="GetLinkButton" xml:space="preserve"><value>Recevoir un lien</value></data>
+  <data name="NewPasswordTitle" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nouveau mot de passe</value></data>
+  <data name="SaveAndSignIn" xml:space="preserve"><value>Enregistrer et se connecter</value></data>
+  <data name="ResetExpiredText" xml:space="preserve"><value>Ce lien n'est plus valable ou a déjà servi.</value></data>
+  <data name="AskNewLink" xml:space="preserve"><value>Demander un nouveau lien</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Retour à la connexion</value></data>
+  <data name="ChooseOrganizationTitle" xml:space="preserve"><value>Choisir une organisation</value></data>
+  <data name="LastUsed" xml:space="preserve"><value>dernière utilisée</value></data>
+  <data name="NoOrganization" xml:space="preserve"><value>Vous n'appartenez encore à aucune organisation.</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="Role_Editor" xml:space="preserve"><value>Éditeur</value></data>
+  <data name="Role_Viewer" xml:space="preserve"><value>Lecteur</value></data>
+  <data name="MyAccountTitle" xml:space="preserve"><value>Mon compte</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Saved" xml:space="preserve"><value>Enregistré.</value></data>
+  <data name="PasswordSection" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Mot de passe actuel</value></data>
+  <data name="NewPasswordHint" xml:space="preserve"><value>8 caractères au moins. Vos autres sessions seront fermées.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Changer le mot de passe</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>Le mot de passe actuel est incorrect.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Mot de passe changé.</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
+</root>

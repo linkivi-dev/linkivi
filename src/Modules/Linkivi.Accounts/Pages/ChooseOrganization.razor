@@ -1,0 +1,57 @@
+@page "/organizations"
+@layout AuthLayout
+@attribute [Authorize(Policy = AccessPolicies.SignedIn)]
+@inject ISignedInPerson Person
+@inject AccountPreferences Preferences
+@inject IStringLocalizer<AuthText> T
+
+<PageTitle>@T["ChooseOrganizationTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  <AuthHead Title="@T["ChooseOrganizationTitle"]" />
+  @if (Person.Memberships.Count == 0)
+  {
+    <p>@T["NoOrganization"]</p>
+  }
+  else
+  {
+    <ul class="org-list">
+      @foreach (var membership in ordered)
+      {
+        <li>
+          <form method="post" action="/organizations/select">
+            <AntiforgeryToken />
+            <input type="hidden" name="organizationId" value="@membership.OrganizationId" />
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            <button type="submit">
+              <span>@membership.OrganizationName
+                @if (membership.OrganizationId == last)
+                {
+                  <span class="last">· @T["LastUsed"]</span>
+                }
+              </span>
+              <span class="role">@T[$"Role_{membership.Role}"]</span>
+            </button>
+          </form>
+        </li>
+      }
+    </ul>
+  }
+</div>
+<div class="auth-footer">
+  <form method="post" action="/logout"><AntiforgeryToken /><button class="link-button" type="submit">@T["SignOut"]</button></form>
+</div>
+
+@code {
+  [SupplyParameterFromQuery]
+  private string? ReturnUrl { get; set; }
+
+  private Guid? last;
+  private IEnumerable<Linkivi.Organizations.Contracts.MembershipSummary> ordered = [];
+
+  protected override async Task OnInitializedAsync()
+  {
+    last = Person.Account is null ? null : await Preferences.LastOrganizationAsync(Person.Account.Id);
+    ordered = Person.Memberships.OrderByDescending(m => m.OrganizationId == last);
+  }
+}

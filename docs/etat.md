@@ -5,7 +5,27 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
+| Comptes et organisation | PR #3 | Code, tests et relecture faits ; à merger par l'utilisateur une fois la CI verte |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
+
+## Reprise du travail (point au 2026-11-30)
+À lire en premier par une nouvelle session : ce paragraphe dit où on en est sans l'historique des conversations.
+
+**Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
+
+**ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails.
+
+**Décisions de l'utilisateur à respecter** : une personne peut appartenir à plusieurs organisations dès la V1 ; langue toujours en liste déroulante, en haut à droite des cartes de connexion ; pas de fuseau à l'inscription (pris du navigateur) ; adresse e-mail non modifiable en V1 ; pages de connexion sobres ; passkeys après la V1 ; l'utilisateur merge lui-même les PR.
+
+**Vérifications réelles ouvertes** (détail dans `verifications-reelles.md`) :
+- E-mails par SMTP Infomaniak ou Brevo ; en attendant, expéditeur sur le domaine personnel `lok-izy.fr`. Identifiants SMTP en variables d'environnement du serveur uniquement.
+- Super-administrateur créé au démarrage sur le serveur (`Platform__SuperAdmin__*`).
+- Staging sur SRVWEB01 : PostgreSQL 19 installé, bases `linkivi_staging` et `linkivi_prod` créées ; déploiement automatique non encore branché. Variables à poser : `ConnectionStrings__Linkivi`, `Platform__PublicUrl`, `Email__Provider=Smtp`, `Email__Smtp__*`, `Platform__SuperAdmin__*`.
+- Sessions conservées après un redémarrage du serveur.
+
+**Prochaine étape exacte** :
+1. PR « Membres et zones » : règles 4 à 23 de `organisations.md` (invitations, rôles Propriétaire/Administrateur/Éditeur/Lecteur, portée par zones, zones, transfert de propriété, réglages de l'organisation). Commencer par les maquettes (skill `linkivi-maquette`), code seulement après « oui ». Y traiter aussi les points mineurs laissés par la relecture de #3 (listés dans la PR #3).
+2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
 
 ## Feuille de route
 1. **Socle du dépôt** : règles Claude, docs, CI. ✓

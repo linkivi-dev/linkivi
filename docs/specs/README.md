@@ -8,8 +8,8 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 
 | Domaine | Fichier | Statut |
 |---|---|---|
-| Comptes, connexion, inscription, essai | `comptes.md` | inventaire fait |
-| Organisations, membres, rôles, zones | `organisations.md` | inventaire fait |
+| Comptes, connexion, inscription, essai | `comptes.md` | validée |
+| Organisations, membres, rôles, zones | `organisations.md` | validée |
 | Écrans, appairage, murs, état en ligne | `ecrans.md` | inventaire fait |
 | Players (web, Android, Windows, Raspberry Pi) | `players.md` | inventaire fait |
 | Médias, médiathèque, dossiers, partage | `medias.md` | inventaire fait |

@@ -1,0 +1,10 @@
+namespace Linkivi.Notifications.Contracts;
+
+/// <summary>An e-mail to one person, already written in their language.</summary>
+public sealed record EmailMessage(string To, string Subject, string TextBody);
+
+/// <summary>Sends e-mails through the provider set in the server configuration.</summary>
+public interface IEmailSender
+{
+    Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default);
+}

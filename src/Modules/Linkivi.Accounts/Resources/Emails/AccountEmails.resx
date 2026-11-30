@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="VerifySubject" xml:space="preserve"><value>Confirm your e-mail address for Linkivi</value></data>
+  <data name="VerifyBody" xml:space="preserve"><value>Hello {0},
+
+To finish creating your Linkivi space, open this link within 24 hours:
+{1}
+
+If you did not ask for it, ignore this e-mail.</value></data>
+  <data name="ResetSubject" xml:space="preserve"><value>Choose a new Linkivi password</value></data>
+  <data name="ResetBody" xml:space="preserve"><value>Hello {0},
+
+To choose a new password, open this link within 1 hour:
+{1}
+
+If you did not ask for it, ignore this e-mail: your password does not change.</value></data>
+</root>

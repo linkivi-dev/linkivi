@@ -41,25 +41,25 @@ public class ModuleDatabasesTests
     }
 
     private sealed class AlphaContext(DbContextOptions<AlphaContext> options)
-        : ModuleDbContext<AlphaContext>(options), IModuleSchema
+        : ModuleDbContext<AlphaContext>(options, new CurrentOrganization()), IModuleSchema
     {
         public static string Schema => "alpha";
     }
 
     private sealed class AlphaTwinContext(DbContextOptions<AlphaTwinContext> options)
-        : ModuleDbContext<AlphaTwinContext>(options), IModuleSchema
+        : ModuleDbContext<AlphaTwinContext>(options, new CurrentOrganization()), IModuleSchema
     {
         public static string Schema => "alpha";
     }
 
     private sealed class PublicContext(DbContextOptions<PublicContext> options)
-        : ModuleDbContext<PublicContext>(options), IModuleSchema
+        : ModuleDbContext<PublicContext>(options, new CurrentOrganization()), IModuleSchema
     {
         public static string Schema => "public";
     }
 
     private sealed class StrayContext(DbContextOptions<StrayContext> options)
-        : ModuleDbContext<StrayContext>(options), IModuleSchema
+        : ModuleDbContext<StrayContext>(options, new CurrentOrganization()), IModuleSchema
     {
         public static string Schema => "stray";
 

@@ -1,7 +1,11 @@
 @page "/"
 @inject IStringLocalizer<Home> L
+@inject ISignedInPerson Person
 
 <PageTitle>@L["Title"]</PageTitle>
 
-<h1>@L["Heading"]</h1>
-<p class="lead">@L["UnderConstruction"]</p>
+<div class="page">
+  <h1>@L["Heading"]</h1>
+  <p class="lead">@Person.Organization?.OrganizationName</p>
+  <p class="lead">@L["UnderConstruction"]</p>
+</div>

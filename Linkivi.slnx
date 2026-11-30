@@ -2,6 +2,15 @@
   <Folder Name="/src/">
     <Project Path="src/Linkivi.Host/Linkivi.Host.csproj" />
     <Project Path="src/Linkivi.Modularity/Linkivi.Modularity.csproj" />
+    <Project Path="src/Linkivi.Ui/Linkivi.Ui.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Linkivi.Accounts.Contracts/Linkivi.Accounts.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Accounts/Linkivi.Accounts.csproj" />
+    <Project Path="src/Modules/Linkivi.Notifications.Contracts/Linkivi.Notifications.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Notifications/Linkivi.Notifications.csproj" />
+    <Project Path="src/Modules/Linkivi.Organizations.Contracts/Linkivi.Organizations.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Organizations/Linkivi.Organizations.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Linkivi.Architecture.Tests/Linkivi.Architecture.Tests.csproj" />

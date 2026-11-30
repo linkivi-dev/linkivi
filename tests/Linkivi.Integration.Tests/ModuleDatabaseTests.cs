@@ -52,6 +52,7 @@ public class ModuleDatabaseTests(PostgresFixture postgres)
     {
         var services = new ServiceCollection();
         services.AddNpgsqlDataSource(connectionString);
+        services.AddScoped<ICurrentOrganization, CurrentOrganization>();
         services.AddModuleDbContext<SampleDbContext>();
         return services.BuildServiceProvider();
     }
