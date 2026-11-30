@@ -1,0 +1,51 @@
+@inject IStringLocalizer<OrganizationText> T
+
+<div class="overlay">
+  <form class="modal @(Wide ? "modal-wide" : "")" method="post" role="dialog" aria-modal="true" aria-labelledby="dialog-title" @formname="@FormName" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="dialog-title">@Title</h2>
+      <a class="modal-close" href="@CloseUrl" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body">@ChildContent</div>
+    <div class="modal-foot">
+      @if (Note is not null)
+      {
+        <span class="muted modal-note">@Note</span>
+      }
+      <a class="btn btn-secondary" href="@CloseUrl">@T["Cancel"]</a>
+      <button class="btn @(Danger ? "btn-danger" : "btn-primary")" type="submit">@Submit</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string FormName { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Submit { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string CloseUrl { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  /// <summary>A short line at the left of the buttons.</summary>
+  [Parameter]
+  public string? Note { get; set; }
+
+  /// <summary>Red button, for what cannot be undone.</summary>
+  [Parameter]
+  public bool Danger { get; set; }
+
+  [Parameter]
+  public bool Wide { get; set; }
+}

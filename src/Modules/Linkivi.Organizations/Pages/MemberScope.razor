@@ -1,0 +1,22 @@
+@inject IStringLocalizer<OrganizationText> T
+
+@if (AllZones)
+{
+  @T["AllZones"]
+}
+else if (ZoneNames.Count == 0)
+{
+  <span class="tag tag-warn">@T["NoZone"]</span>
+}
+else
+{
+  @string.Join(", ", ZoneNames)
+}
+
+@code {
+  [Parameter]
+  public bool AllZones { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<string> ZoneNames { get; set; } = [];
+}

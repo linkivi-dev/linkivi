@@ -1,0 +1,40 @@
+@using System.Globalization
+@inject InvitationService Service
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<h2 class="block-title">@T["PendingInvitations"]</h2>
+<ul class="list" aria-label="@T["PendingInvitations"]">
+  @foreach (var invitation in Invitations)
+  {
+    <li class="invite-row">
+      <span class="person-name">@invitation.Email</span>
+      <span class="muted">
+        @T["Role" + invitation.Role] · <MemberScope AllZones="invitation.AllZones" ZoneNames="invitation.ZoneNames" /> ·
+        @T[invitation.IsExpired ? "ExpiredOn" : "ValidUntil", invitation.ExpiresAt.ToString("d", CultureInfo.CurrentCulture)]
+      </span>
+      <form class="row-actions" method="post" @formname="@($"invitation-{invitation.Id}")" @onsubmit="() => ActAsync(invitation.Id)">
+        <AntiforgeryToken />
+        <button class="btn btn-secondary btn-small" type="submit" name="act" value="resend" aria-label="@T["ResendLabel", invitation.Email]">@T["Resend"]</button>
+        <button class="btn btn-secondary btn-small" type="submit" name="act" value="cancel" aria-label="@T["CancelInvitationLabel", invitation.Email]">@T["Cancel"]</button>
+      </form>
+    </li>
+  }
+</ul>
+
+@code {
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<InvitationRow> Invitations { get; set; } = [];
+
+  private async Task ActAsync(Guid id)
+  {
+    var resend = Http.Request.Form["act"] == "resend";
+    var done = resend
+      ? await Service.ResendAsync(id) == InviteOutcome.Sent
+      : await Service.CancelAsync(id);
+    Navigation.NavigateTo(OrganizationTabs.Members + (done ? $"?done={(resend ? "Resent" : "Cancelled")}" : ""));
+  }
+}

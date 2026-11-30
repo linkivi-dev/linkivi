@@ -1,5 +1,6 @@
 @page "/organization/zones"
 @inject ZoneService ZoneService
+@inject IAccountDirectory Accounts
 @inject OrganizationAccess Access
 @inject IStringLocalizer<OrganizationText> T
 @inject NavigationManager Navigation
@@ -62,7 +63,18 @@
           <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]">×</a>
         </div>
         <div class="modal-body">
-          <p>@T["DeleteZoneText"]</p>
+          @if (limited.Count == 0)
+          {
+            <p>@T["DeleteZoneText"]</p>
+          }
+          else
+          {
+            <p>@T["DeleteZoneMembers", string.Join(", ", limited.Select(m => m.Name))]</p>
+            @if (limited.Where(m => m.LastZone).Select(m => m.Name).ToList() is { Count: > 0 } blind)
+            {
+              <div class="alert alert-warn">@T["DeleteZoneBlind", string.Join(", ", blind)]</div>
+            }
+          }
           @if (error is not null)
           {
             <div class="alert alert-error" role="alert">@error</div>
@@ -98,6 +110,7 @@
   private IReadOnlyList<ZoneRow> zones = [];
   private ZoneRow? target;
   private string? error;
+  private List<(string Name, bool LastZone)> limited = [];
 
   protected override async Task OnInitializedAsync()
   {
@@ -110,6 +123,16 @@
     if ((Rename ?? Delete) is { } id)
     {
       target = zones.FirstOrDefault(z => z.Id == id);
+    }
+
+    if (target is not null && Delete is not null)
+    {
+      var members = await ZoneService.MembersLimitedToAsync(target.Id);
+      var names = await Accounts.FindAsync(members.Select(m => m.AccountId));
+      limited = members.Where(m => names.ContainsKey(m.AccountId))
+        .Select(m => (names[m.AccountId].DisplayName, m.LastZone))
+        .OrderBy(m => m.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
     }
   }
 

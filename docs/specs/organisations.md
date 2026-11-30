@@ -73,7 +73,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 
 ### Désactivation et retrait
 17. Désactiver un membre lui retire l'accès à l'organisation tout de suite ; il peut être réactivé avec le même rôle et le même périmètre.
-18. Retirer un membre est définitif : il perd l'accès, et les éléments qu'il a créés passent à la personne qui l'a retiré. Son compte, lui, existe toujours.
+18. Retirer un membre est définitif : il perd l'accès, et les éléments qu'il a créés passent à la personne qui l'a retiré. Son compte, lui, existe toujours. Tant que les briques Médias et Listes n'existent pas, il n'y a rien à transférer : la fenêtre de retrait ne donne pas encore de nombres.
 
 ### Zones
 19. Une zone a un nom, unique dans l'organisation sans tenir compte des majuscules (60 caractères au plus).
@@ -106,6 +106,11 @@ Administrateur : Zones → créer « Accueil » → la renommer → la supprimer
 - Deux administrateurs qui modifient le même membre en même temps : la seconde modification est refusée avec « Ce membre a changé, rechargez la page ».
 - Dernier administrateur qui se désactiverait : impossible, le propriétaire existe toujours (règle 16).
 - Membre désactivé déjà connecté : sa requête suivante le renvoie vers une page « Votre accès à cette organisation est suspendu ».
+
+## Écarts avec la maquette (V1)
+- L'aperçu « Ce que cette personne pourra faire » des fenêtres Inviter et Modifier n'est pas affiché : les pages sont rendues côté serveur, sans script, et l'aperçu ne pourrait pas suivre les choix en direct. Il reviendra avec les écrans, quand il aura des nombres à montrer.
+- Les nombres d'écrans par zone ne sont pas affichés : il n'y a pas encore d'écrans.
+- Après une action, le message de confirmation est générique (« Invitation envoyée. ») et ne reprend pas l'adresse ni le nom.
 
 ## Droits
 Voir « Modèle de rôles ». Le propriétaire et les administrateurs ont l’entrée « Organisation » du menu (onglets Membres, Zones, Réglages, Journal ; Propriété en bas des Réglages pour le propriétaire seul). Un Éditeur ou un Lecteur qui ouvre ces adresses voit une page qui lui dit son rôle, ses zones et le nom des administrateurs à contacter.

@@ -15,7 +15,7 @@ internal enum InviteOutcome
     NotFound,
 }
 
-internal sealed record InvitationRow(
+public sealed record InvitationRow(
     Guid Id, string Email, MemberRole Role, bool AllZones, IReadOnlyList<Guid> ZoneIds, IReadOnlyList<string> ZoneNames,
     DateTimeOffset ExpiresAt, bool IsExpired);
 

@@ -1,0 +1,62 @@
+@inject IStringLocalizer<OrganizationText> T
+
+<fieldset class="choice">
+  <legend>@T["Role"]</legend>
+  @foreach (var role in Roles)
+  {
+    <label class="choice-option">
+      <input type="radio" name="Input.Role" value="@role" checked="@(role == Role)" />
+      <span><b>@T["Role" + role]</b><span class="hint">@T["RoleHint" + role]</span></span>
+    </label>
+  }
+</fieldset>
+<fieldset class="choice">
+  <legend>@T["ScreensAccess"]</legend>
+  <label class="choice-option">
+    <input type="radio" name="Input.Scope" value="all" checked="@AllZones" />
+    <span><b>@T["AllZones"]</b><span class="hint">@T["AllZonesHint"]</span></span>
+  </label>
+  <label class="choice-option">
+    <input type="radio" name="Input.Scope" value="some" checked="@(!AllZones)" />
+    <span><b>@T["SomeZones"]</b><span class="hint">@T["SomeZonesHint"]</span></span>
+  </label>
+  <div class="zone-checks">
+    @foreach (var zone in Zones)
+    {
+      <label><input type="checkbox" name="zone" value="@zone.Id" checked="@SelectedZones.Contains(zone.Id)" /> @zone.Name</label>
+    }
+  </div>
+  @if (Error is not null)
+  {
+    <span class="error">@Error</span>
+  }
+</fieldset>
+
+@code {
+  /// <summary>Roles that can be given from the Members page: never the owner (rule 9).</summary>
+  public static readonly MemberRole[] Roles = [MemberRole.Admin, MemberRole.Editor, MemberRole.Viewer];
+
+  [Parameter]
+  public MemberRole Role { get; set; } = MemberRole.Editor;
+
+  [Parameter]
+  public bool AllZones { get; set; } = true;
+
+  [Parameter]
+  public IReadOnlyCollection<Guid> SelectedZones { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ZoneRow> Zones { get; set; } = [];
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  /// <summary>What the role and scope fields posted, read from the raw form (the zone boxes repeat one name).</summary>
+  public static (MemberRole Role, bool AllZones, List<Guid> ZoneIds) Read(HttpContext http)
+  {
+    var form = http.Request.Form;
+    var role = Enum.TryParse<MemberRole>(form["Input.Role"], out var parsed) && Roles.Contains(parsed) ? parsed : MemberRole.Viewer;
+    var zones = form["zone"].Select(z => Guid.TryParse(z, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).ToList();
+    return (role, form["Input.Scope"] != "some", zones);
+  }
+}

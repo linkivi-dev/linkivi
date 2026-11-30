@@ -15,7 +15,7 @@ else if (Person.Organization is { } organization)
     <h1>@T["Organization"]</h1>
     <div class="section">
       <h2>@T["ReservedTitle"]</h2>
-      <p class="muted">@T["ReservedRole", organization.OrganizationName, T["Role" + organization.Role]]</p>
+      <p class="muted">@T["ReservedRole", organization.OrganizationName, T["Role" + organization.Role]] @scope</p>
       @if (contacts is not null)
       {
         <p class="muted">@T["ReservedContacts", contacts]</p>
@@ -30,16 +30,28 @@ else if (Person.Organization is { } organization)
   public RenderFragment? ChildContent { get; set; }
 
   private string? contacts;
+  private string? scope;
 
   protected override async Task OnInitializedAsync()
   {
-    if (Access.CanManage || Person.Organization is null)
+    if (Access.CanManage || Person.Organization is not { } organization)
     {
       return;
     }
 
+    if (organization.AllZones)
+    {
+      scope = T["ReservedAllZones"];
+    }
+    else
+    {
+      var ids = organization.ZoneIds ?? [];
+      var zoneNames = await Db.Zones.Where(z => ids.Contains(z.Id)).OrderBy(z => z.Name).Select(z => z.Name).ToListAsync();
+      scope = zoneNames.Count == 0 ? T["ReservedNoZone"] : T["ReservedZones", string.Join(", ", zoneNames)];
+    }
+
     var managers = await Db.Memberships
-      .Where(m => m.Role == MemberRole.Owner || m.Role == MemberRole.Admin)
+      .Where(m => m.IsActive && (m.Role == MemberRole.Owner || m.Role == MemberRole.Admin))
       .OrderBy(m => m.CreatedAt)
       .Select(m => new { m.AccountId, m.Role })
       .ToListAsync();

@@ -14,7 +14,7 @@ internal enum MemberOutcome
 }
 
 /// <summary>A member as the Members page lists them.</summary>
-internal sealed record MemberRow(
+public sealed record MemberRow(
     Guid Id, Guid AccountId, string Name, string Email, MemberRole Role, bool IsActive,
     bool AllZones, IReadOnlyList<Guid> ZoneIds, IReadOnlyList<string> ZoneNames, uint Version, bool IsMe)
 {

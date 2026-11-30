@@ -7,3 +7,4 @@ Ce que les tests automatiques et les faux fournisseurs ne peuvent pas prouver : 
 | ☐ | Comptes et organisation | Recevoir l'e-mail de vérification et celui du mot de passe oublié, ouvrir les liens, vérifier qu'ils n'arrivent pas en indésirables | Serveur SMTP Infomaniak ou Brevo, expéditeur en `lok-izy.fr` (`Email__Provider=Smtp`, `Email__From`, `Email__Smtp__*`) | |
 | ☐ | Comptes et organisation | Créer le super-administrateur au premier démarrage du serveur et se connecter avec | Variables `Platform__SuperAdmin__Email` et `Platform__SuperAdmin__Password` sur SRVWEB01 | |
 | ☐ | Comptes et organisation | Rester connecté après un redémarrage du serveur (clés de session en base) | Serveur de staging | |
+| ☐ | Membres et zones | Recevoir un e-mail d'invitation, ouvrir le lien sur un autre appareil, créer le compte et arriver dans l'organisation ; vérifier qu'il n'arrive pas en indésirables | Serveur SMTP réel et deux vraies adresses | |

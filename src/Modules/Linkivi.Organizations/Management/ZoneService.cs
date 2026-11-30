@@ -13,7 +13,7 @@ internal enum ZoneOutcome
     DefaultZone,
 }
 
-internal sealed record ZoneRow(Guid Id, string Name, bool IsDefault);
+public sealed record ZoneRow(Guid Id, string Name, bool IsDefault);
 
 /// <summary>Zones of the current organization (spec organisations.md, rules 19 to 21).</summary>
 internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess access)

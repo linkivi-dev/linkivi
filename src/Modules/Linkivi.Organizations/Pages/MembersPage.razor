@@ -1,0 +1,106 @@
+@page "/organization/members"
+@inject MemberService Members
+@inject InvitationService InvitationService
+@inject ZoneService ZoneService
+@inject OrganizationAccess Access
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["MembersTab"] · Linkivi</PageTitle>
+
+<ManagersOnly>
+  <div class="page-full">
+    <OrganizationTabs MemberCount="members.Count">
+      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Members + "?invite=true")">@T["InviteMember"]</a></Action>
+    </OrganizationTabs>
+    @if (Done is not null)
+    {
+      <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+    }
+    @foreach (var blind in members.Where(m => m.SeesNoScreen && m.IsActive))
+    {
+      <div class="alert alert-warn"><b>@T["SeesNoScreen", blind.Name]</b> <a class="link" href="@Url("edit", blind.Id)">@T["GiveZones"]</a></div>
+    }
+    <ul class="list" aria-label="@T["MembersTab"]">
+      @foreach (var member in members)
+      {
+        <li class="member-row @(member.IsActive ? "" : "off")">
+          <div class="member-id">
+            <div class="person-name">@member.Name@if (member.IsMe) { @(" ")<span class="tag">@T["You"]</span> }</div>
+            <div class="person-mail">@member.Email</div>
+          </div>
+          <div class="member-role">@T["Role" + member.Role]</div>
+          <div class="member-scope"><MemberScope AllZones="member.AllZones" ZoneNames="member.ZoneNames" /></div>
+          <div class="member-state"><span class="tag @(member.IsActive ? "tag-ok" : "")">@T[member.IsActive ? "Active" : "Deactivated"]</span></div>
+          <div class="row-actions">
+            @if (member.IsMe && member.Role != MemberRole.Owner)
+            {
+              <span class="muted" title="@T["YourRoleHint"]">@T["YourRole"]</span>
+            }
+            else if (member.Role != MemberRole.Owner)
+            {
+              @if (member.IsActive)
+              {
+                <a class="btn btn-secondary btn-small" href="@Url("edit", member.Id)" aria-label="@T["EditLabel", member.Name]">@T["Edit"]</a>
+              }
+              else
+              {
+                <a class="btn btn-secondary btn-small" href="@Url("reactivate", member.Id)" aria-label="@T["ReactivateLabel", member.Name]">@T["Reactivate"]</a>
+              }
+              <details class="row-menu">
+                <summary class="btn btn-secondary btn-small" aria-label="@T["MoreActions", member.Name]">⋯</summary>
+                <nav class="menu">
+                  @if (member.IsActive)
+                  {
+                    <a href="@Url("deactivate", member.Id)">@T["Deactivate"]</a>
+                  }
+                  <a href="@Url("remove", member.Id)">@T["RemoveFromOrganization"]</a>
+                </nav>
+              </details>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (members.Count == 1 && invitations.Count == 0)
+    {
+      <div class="empty">
+        <b>@T["NobodyElseTitle"]</b>
+        <p>@T["NobodyElseText"]</p>
+      </div>
+    }
+    @if (invitations.Count > 0)
+    {
+      <PendingInvitations Invitations="invitations" />
+    }
+  </div>
+
+  <MemberDialogs Members_="members" Zones="zones" />
+</ManagersOnly>
+
+@code {
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  private IReadOnlyList<MemberRow> members = [];
+  private IReadOnlyList<InvitationRow> invitations = [];
+  private IReadOnlyList<ZoneRow> zones = [];
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanManage)
+    {
+      return;
+    }
+
+    members = await Members.ListAsync();
+    invitations = await InvitationService.ListPendingAsync();
+    zones = await ZoneService.ListAsync();
+    if (Done is not null && !MemberDialogs.Messages.Contains(Done))
+    {
+      Done = null;
+    }
+  }
+
+  private static string Url(string dialog, Guid id) => $"{OrganizationTabs.Members}?{dialog}={id}";
+}
