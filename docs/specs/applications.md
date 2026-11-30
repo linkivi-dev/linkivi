@@ -37,6 +37,10 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 | Menu de restaurant, horaires, départs | abandonner | Définitif sous cette forme (déjà retirés du POC) ; vocabulaire générique. |
 | Messages plein écran prioritaires (urgence, caméra, minuteur, musique) | simplifier | Seule l'alerte d'urgence passe devant tout, voir `urgence.md`. |
 
+## Décisions
+1. Une application est insérée dans une liste de lecture comme contenu, avec ses réglages ; c'est elle qui contient les médias (une image, des vidéos, un diaporama…). Liste → contenus (applications) → médias (décision du 2026-11-30).
+2. Ordre : la tranche verticale livre l'application Image seule, sans le socle ; puis le socle des applications avec Image et Vidéo, les diaporamas, les applications web (page web, YouTube, RSS), les petites applications (date et heure, météo, texte, QR code, compte à rebours, citation), puis bandeau et coin.
+
 ## Questions ouvertes
 1. Liste des applications de la V1 : celle ci-dessus (« garder ») te convient-elle ?
 
