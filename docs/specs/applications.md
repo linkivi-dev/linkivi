@@ -50,7 +50,7 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : installe et configure. Utilisateur : utilise les applications disponibles dans ses listes.
+Administrateur et utilisateur : créent et configurent des contenus d'applications (règle commune de `organisations.md`). Seul l'administrateur gère les comptes connectés, qui relèvent des réglages.
 
 ## Dépendances
 Dépend de : `medias`, `connexions` (pour les applications à compte). Expose : types de contenus à `listes` et `compositions`, rendus au player.

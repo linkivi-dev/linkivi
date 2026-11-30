@@ -42,7 +42,7 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : toute la médiathèque. Utilisateur : selon son périmètre (V1 : tout en lecture, ses imports en écriture).
+Administrateur et utilisateur : gèrent toute la médiathèque de l'organisation en V1 (règle commune de `organisations.md`). Le partage fin par élément vient après la V1.
 
 ## Dépendances
 Dépend de : `organisations`. Expose : médias prêts (adresse, type, dimensions, durée) à `listes`, `applications`, `compositions`.
