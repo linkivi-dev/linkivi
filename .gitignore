@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+publish/
+out/
+
+# Node / player
+node_modules/
+dist/
+
+# Playwright
+playwright-report/
+test-results/
+**/captures/
+
+# Secrets et configuration locale (jamais dans le dépôt)
+.env
+.env.*
+appsettings.*.local.json
+appsettings.Production.json
+appsettings.Staging.json
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Claude : réglages personnels
+.claude/settings.local.json
+
+# Système
+Thumbs.db
+.DS_Store

@@ -1,0 +1,33 @@
+# Glossaire
+
+Un terme = un sens, partout : interface, code, specs, tests. Si un terme change, on le change ici d'abord.
+
+| Terme (interface) | Code | Définition |
+|---|---|---|
+| Organisation | `Organization` | Un client de Linkivi. Toutes les données lui appartiennent. |
+| Revendeur | `Reseller` | Partenaire qui vend Linkivi et gère plusieurs organisations. |
+| Membre | `Member` | Personne qui a accès à une organisation, avec un rôle. |
+| Propriétaire | `Owner` | Membre qui a tous les droits sur l'organisation. |
+| Aire (de gestion) | `Area` | Regroupement d'écrans confié à des membres (un site, un bâtiment…). Un rôle par aire. |
+| Zone | `Zone` | Sous-ensemble d'une aire. Chaque aire a une zone **Défaut**. |
+| Écran | `Screen` | Un affichage géré par Linkivi, relié à un appareil. |
+| Mur d'écrans | `ScreenWall` | Plusieurs écrans qui affichent ensemble un même contenu. |
+| Appareil / player | `Device` / `Player` | Le logiciel qui tourne sur le boîtier (web, Android, Windows, Raspberry Pi). |
+| Appairage | `Pairing` | Associer un appareil à un écran avec le code affiché par le player. |
+| Média | `Media` | Fichier importé : image, vidéo, PDF, présentation… |
+| Médiathèque | `MediaLibrary` | L'ensemble des médias d'une organisation, rangés en dossiers. |
+| Liste de diffusion | `Playlist` | Suite ordonnée de contenus diffusée sur un ou plusieurs écrans. |
+| Composition | `Composition` | Mise en page libre (découpage, éléments, données) créée dans l'éditeur. |
+| Application | `App` | Type de contenu fourni par Linkivi (météo, RSS, calendrier, Football…). |
+| Widget | `Widget` | Petite application posée par-dessus un contenu (heure, météo…). |
+| Bandeau | `Band` | Bande pleine largeur sur un écran, qui contient des widgets. |
+| Store | `Store` | Catalogue des applications qu'on peut ajouter. |
+| Compte connecté | `ConnectedAccount` | Accès à un service externe (Microsoft, Google, Dropbox…), un par fournisseur. |
+| Source de données | `DataSource` | Données externes (fichier, base, API) utilisées dans les compositions. |
+| Programmation | `Schedule` | Règle qui dit quoi diffuser, où et quand (créneaux, veille, luminosité). |
+| Borne interactive | `Kiosk` | Écran tactile avec des listes interactives. |
+| Alerte d'urgence | `Emergency` | Message prioritaire envoyé à des écrans, au-dessus de tout. |
+| Approbation | `Approval` | Validation d'une publication avant diffusion (plan Pro). |
+| Plan | `Plan` | Offre commerciale : Free, Essential, Pro, Enterprise. |
+| Mode Simple / Expert | `UiMode` | Deux niveaux d'interface. Le Simple montre toutes les applications mais cache les réglages avancés. |
+| Relais | `Relay` | Petit service installé chez le client pour joindre ce qui n'est pas sur Internet (Home Assistant, bases locales). |
