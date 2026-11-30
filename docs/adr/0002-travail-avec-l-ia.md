@@ -1,8 +1,8 @@
 # ADR 0002 — Organisation du travail avec l'IA
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : à valider par l'utilisateur
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 Linkivi est développé entièrement par Claude. Dans le POC, beaucoup de fonctions ont été codées sans jamais être vues à l'écran ni testées en réel, l'état du projet vivait dans la mémoire de Claude et un journal de 5 800 lignes faisait office de documentation.

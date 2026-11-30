@@ -17,13 +17,13 @@ Ce dépôt est la **version prod**, reconstruite brique par brique. Le POC (`C:\
 | Ce qui demande un vrai appareil / vrai compte | `docs/verifications-reelles.md` |
 | Maquettes validées | `maquettes/` |
 
-## Pile (ADR 0001, à valider)
+## Pile (ADR 0001)
 .NET 10 LTS, ASP.NET Core + Blazor, PostgreSQL + EF Core, monolithe découpé en modules (`src/Modules/Linkivi.<Domaine>`), xUnit, Testcontainers, Playwright. Players : contrat OpenAPI versionné.
 
 ## Commandes
-Tant que la solution n'existe pas, ces commandes ne s'appliquent pas encore.
+Docker doit tourner : les tests d'intégration et E2E démarrent un PostgreSQL 19 éphémère (Testcontainers).
 - Compiler : `dotnet build Linkivi.slnx`
-- Tests rapides : `dotnet test Linkivi.slnx --filter "Category!=E2E"`
+- Tests rapides : `dotnet test --solution Linkivi.slnx --filter-not-trait "Category=E2E" --ignore-exit-code 8` (Microsoft Testing Platform, xUnit v3 ; le code 8 = projet E2E sans test retenu)
 - Tout vérifier (comme la CI) : `powershell -NoProfile -File scripts/verifier.ps1`
 - Lancer en local : `preview_start` avec la configuration `linkivi` de `.claude/launch.json` (jamais par Bash).
 

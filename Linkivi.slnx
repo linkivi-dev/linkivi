@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Linkivi.Host/Linkivi.Host.csproj" />
+    <Project Path="src/Linkivi.Modularity/Linkivi.Modularity.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Linkivi.Architecture.Tests/Linkivi.Architecture.Tests.csproj" />
+    <Project Path="tests/Linkivi.E2E/Linkivi.E2E.csproj" />
+    <Project Path="tests/Linkivi.Integration.Tests/Linkivi.Integration.Tests.csproj" />
+    <Project Path="tests/Linkivi.Modularity.Tests/Linkivi.Modularity.Tests.csproj" />
+  </Folder>
+</Solution>

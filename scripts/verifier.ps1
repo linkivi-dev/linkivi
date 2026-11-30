@@ -1,6 +1,7 @@
 ﻿# Vérification de Linkivi, identique à la CI.
-#   powershell -NoProfile -File scripts/verifier.ps1          tout, E2E compris (Docker doit tourner)
+#   powershell -NoProfile -File scripts/verifier.ps1          tout, E2E compris
 #   powershell -NoProfile -File scripts/verifier.ps1 -Rapide  format, compilation, tests hors E2E
+# Docker doit tourner dans les deux cas : les tests démarrent un PostgreSQL 19 éphémère.
 # Compatible Windows PowerShell 5.1 (poste) et PowerShell 7 (CI).
 param([switch]$Rapide)
 
@@ -25,9 +26,9 @@ function Invoke-Etape([string]$nom, [scriptblock]$commande) {
 
 Invoke-Etape 'Format' { dotnet format $solution.FullName --verify-no-changes --verbosity quiet }
 Invoke-Etape 'Compilation' { dotnet build $solution.FullName -c Release -warnaserror --nologo -v q }
-Invoke-Etape 'Tests (hors E2E)' { dotnet test $solution.FullName -c Release --no-build --nologo --filter 'Category!=E2E' }
+Invoke-Etape 'Tests (hors E2E)' { dotnet test --solution $solution.FullName -c Release --no-build --filter-not-trait 'Category=E2E' --ignore-exit-code 8 }
 if (-not $Rapide) {
-    Invoke-Etape 'Tests E2E' { dotnet test $solution.FullName -c Release --no-build --nologo --filter 'Category=E2E' }
+    Invoke-Etape 'Tests E2E' { dotnet test --project tests/Linkivi.E2E -c Release --no-build }
 }
 
 Write-Host 'Tout est vert.' -ForegroundColor Green
