@@ -30,11 +30,10 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 | Formulaire « offre Entreprise » sans compte | abandonner | Hors V1 ; un lien de contact sur le site vitrine suffit. |
 
 ## Questions ouvertes
-1. Une même adresse e-mail peut-elle être membre de plusieurs organisations ? Proposition : oui dès la V1. Après connexion, la personne choisit son organisation si elle en a plusieurs ; sinon elle y entre directement. Changer ce point plus tard obligerait à revoir toutes les données des comptes.
-2. Connexion par clé d'accès (passkey) : proposition, après la V1.
+1. Connexion par clé d'accès (passkey) : proposition, après la V1.
 
 ## Règles
-Livrées par la brique « Comptes et organisation » : 1 à 17. L'essai, les e-mails de parcours et la connexion Microsoft ou Google viennent avec leurs propres briques.
+Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-mails de parcours et la connexion Microsoft ou Google viennent avec leurs propres briques.
 
 ### Compte
 1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
@@ -52,18 +51,19 @@ Livrées par la brique « Comptes et organisation » : 1 à 17. L'essai, les e-m
 9. Après 5 échecs de suite, le compte est bloqué 15 minutes. La personne voit quand réessayer.
 10. Une session dure 14 jours et se prolonge à chaque visite. « Se déconnecter » la ferme.
 11. Les pages du back-office demandent une session ; sans session, on arrive sur la connexion, puis sur la page demandée.
+12. Un compte peut être membre de plusieurs organisations (décision du 2026-11-30). Après connexion, la personne entre directement dans son organisation si elle n'en a qu'une ; sinon elle choisit, et peut changer d'organisation depuis l'en-tête. La dernière organisation utilisée est proposée en premier.
 
 ### Mot de passe oublié
-12. On demande un lien avec son adresse. La réponse est la même que l'adresse existe ou non.
-13. Le lien est valable 1 heure et ne sert qu'une fois. Changer de mot de passe ferme les autres sessions du compte et débloque le compte.
+13. On demande un lien avec son adresse. La réponse est la même que l'adresse existe ou non.
+14. Le lien est valable 1 heure et ne sert qu'une fois. Changer de mot de passe ferme les autres sessions du compte et débloque le compte.
 
 ### Mon compte
-14. La personne modifie son nom, sa langue et son mot de passe ; l'ancien mot de passe est demandé pour en choisir un nouveau.
-15. La langue du compte s'applique dès la connexion et l'emporte sur celle du navigateur. À la première connexion, le choix fait dans le navigateur, s'il existe, devient celui du compte.
+15. La personne modifie son nom, sa langue et son mot de passe ; l'ancien mot de passe est demandé pour en choisir un nouveau.
+16. La langue du compte s'applique dès la connexion et l'emporte sur celle du navigateur. À la première connexion, le choix fait dans le navigateur, s'il existe, devient celui du compte.
 
 ### Super-administrateur
-16. Au démarrage, si les variables du serveur donnent une adresse et un mot de passe de super-administrateur et qu'aucun compte n'a cette adresse, le compte est créé. Il n'appartient à aucune organisation.
-17. Le super-administrateur se connecte comme tout le monde ; la console qu'il utilise vient avec la brique administration.
+17. Au démarrage, si les variables du serveur donnent une adresse et un mot de passe de super-administrateur et qu'aucun compte n'a cette adresse, le compte est créé. Il n'appartient à aucune organisation.
+18. Le super-administrateur se connecte comme tout le monde ; la console qu'il utilise vient avec la brique administration.
 
 ### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).
@@ -88,7 +88,7 @@ Mon compte → passer en français → l'interface change et le reste à la conn
 - Adresse saisie avec majuscules ou espaces autour : normalisée avant toute comparaison.
 - Inscription deux fois de suite avec la même adresse non vérifiée : refusée par la règle 6 ; la page de connexion propose de renvoyer la vérification.
 - Envoi d'e-mail en échec : l'inscription est enregistrée, la personne peut redemander le lien ; l'échec est journalisé.
-- Compte bloqué qui demande un mot de passe oublié : le lien marche (règle 13).
+- Compte bloqué qui demande un mot de passe oublié : le lien marche (règle 14).
 
 ## Droits
 Toute personne peut créer un espace. Seul le titulaire du compte modifie son mot de passe.
