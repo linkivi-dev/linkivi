@@ -120,4 +120,45 @@
   <data name="DeleteZoneMembers" xml:space="preserve"><value>Ses écrans reviennent dans la zone par défaut. Ces membres n'y auront plus accès : {0}.</value></data>
   <data name="DeleteZoneBlind" xml:space="preserve"><value>{0} ne verra plus aucun écran. Donnez-lui d'autres zones ensuite.</value></data>
   <data name="TooManyEmails" xml:space="preserve"><value>Cette adresse a reçu trop d'e-mails ces derniers temps. Réessayez dans un quart d'heure.</value></data>
+  <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
+  <data name="JournalIntro" xml:space="preserve"><value>Qui a fait quoi sur les membres et les zones. Heures dans le fuseau de l'organisation ({0}).</value></data>
+  <data name="JournalEmptyTitle" xml:space="preserve"><value>Rien pour l'instant</value></data>
+  <data name="JournalEmptyText" xml:space="preserve"><value>Les invitations, les changements de membres et de zones et les transferts de propriété s'afficheront ici.</value></data>
+  <data name="Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Hier</value></data>
+  <data name="ShowMore" xml:space="preserve"><value>Afficher plus</value></data>
+  <data name="DeletedAccount" xml:space="preserve"><value>Compte supprimé</value></data>
+  <data name="Journal_Invited" xml:space="preserve"><value>a invité {0}</value></data>
+  <data name="Journal_InvitationAccepted" xml:space="preserve"><value>a accepté l'invitation</value></data>
+  <data name="Journal_MemberChanged" xml:space="preserve"><value>a modifié {0}</value></data>
+  <data name="Journal_MemberDeactivated" xml:space="preserve"><value>a désactivé {0}</value></data>
+  <data name="Journal_MemberReactivated" xml:space="preserve"><value>a réactivé {0}</value></data>
+  <data name="Journal_MemberRemoved" xml:space="preserve"><value>a retiré {0}</value></data>
+  <data name="Journal_OwnershipTransferred" xml:space="preserve"><value>a transféré la propriété à {0}</value></data>
+  <data name="Journal_ZoneCreated" xml:space="preserve"><value>a créé la zone « {0} »</value></data>
+  <data name="Journal_ZoneRenamed" xml:space="preserve"><value>a renommé la zone « {0} » en « {1} »</value></data>
+  <data name="Journal_ZoneDeleted" xml:space="preserve"><value>a supprimé la zone « {0} »</value></data>
+  <data name="JournalRoleChange" xml:space="preserve"><value>Rôle : {0} → {1}</value></data>
+  <data name="JournalScopeChange" xml:space="preserve"><value>Zones : {0} → {1}</value></data>
+  <data name="JournalAllZones" xml:space="preserve"><value>toute l'organisation</value></data>
+  <data name="JournalZoneLostBy" xml:space="preserve"><value>retirée des zones de {0}</value></data>
+  <data name="Ownership" xml:space="preserve"><value>Propriété</value></data>
+  <data name="OwnershipText" xml:space="preserve"><value>En tant que propriétaire, vous gérez l'abonnement et pouvez supprimer l'organisation.</value></data>
+  <data name="OwnershipPass" xml:space="preserve"><value>Pour passer la main, transférez la propriété à un administrateur.</value></data>
+  <data name="TransferOwnership" xml:space="preserve"><value>Transférer la propriété</value></data>
+  <data name="NoAdminYet" xml:space="preserve"><value>Pour transférer la propriété, il faut d'abord un administrateur actif.</value></data>
+  <data name="InviteAnAdmin" xml:space="preserve"><value>Inviter un administrateur</value></data>
+  <data name="OrNameAnAdmin" xml:space="preserve"><value>ou nommer un membre administrateur dans Membres.</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Transférer</value></data>
+  <data name="NewOwner" xml:space="preserve"><value>Nouveau propriétaire</value></data>
+  <data name="OnlyActiveAdmins" xml:space="preserve"><value>Seuls les administrateurs actifs sont proposés.</value></data>
+  <data name="TransferWarning" xml:space="preserve"><value>Le nouveau propriétaire gérera l'abonnement et pourra supprimer l'organisation. Votre rôle deviendra Administrateur : vous ne pourrez pas reprendre la propriété vous-même.</value></data>
+  <data name="YourPassword" xml:space="preserve"><value>Votre mot de passe</value></data>
+  <data name="YourPasswordHint" xml:space="preserve"><value>Pour confirmer que c'est bien vous.</value></data>
+  <data name="PickNewOwner" xml:space="preserve"><value>Choisissez le nouveau propriétaire.</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>Mot de passe incorrect.</value></data>
+  <data name="PasswordLocked" xml:space="preserve"><value>Trop d'essais incorrects. Réessayez dans quelques minutes.</value></data>
+  <data name="TargetChanged" xml:space="preserve"><value>{0} ne peut plus recevoir la propriété : son accès a changé. Choisissez une autre personne.</value></data>
+  <data name="DoneTransferred" xml:space="preserve"><value>{0} est maintenant propriétaire de {1}. Votre rôle est maintenant Administrateur.</value></data>
+  <data name="TargetGone" xml:space="preserve"><value>Cette personne ne peut plus recevoir la propriété : son accès a changé. Choisissez une autre personne.</value></data>
 </root>

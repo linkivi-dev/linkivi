@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -24,7 +25,7 @@ public sealed record InvitationRow(
 /// <summary>Inviting people into the current organization (rules 5, 6, 8 and 9).</summary>
 internal sealed class InvitationService(
     OrganizationsDbContext db, OrganizationAccess access, MemberService members, IAccountDirectory accounts,
-    IInvitationMailer mailer, ISignedInPerson person, TimeProvider clock)
+    IInvitationMailer mailer, ISignedInPerson person, TimeProvider clock, JournalWriter journal)
 {
     public const int EmailMaxLength = 256;
 
@@ -78,6 +79,13 @@ internal sealed class InvitationService(
         invitation.ZoneIds = scope.ZoneIds;
         invitation.InvitedBy = person.Account!.Id;
         invitation.CreatedAt = now;
+        var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
+        journal.Add(JournalAction.Invited, details: new JournalDetails
+        {
+            Email = address,
+            Role = role,
+            Scope = JournalWriter.Scope(scope.AllZones, scope.ZoneIds, zones),
+        });
         return await SendAsync(invitation, cancellationToken).ConfigureAwait(false);
     }
 

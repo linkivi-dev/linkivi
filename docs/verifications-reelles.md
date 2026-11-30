@@ -8,3 +8,4 @@ Ce que les tests automatiques et les faux fournisseurs ne peuvent pas prouver : 
 | ☐ | Comptes et organisation | Créer le super-administrateur au premier démarrage du serveur et se connecter avec | Variables `Platform__SuperAdmin__Email` et `Platform__SuperAdmin__Password` sur SRVWEB01 | |
 | ☐ | Comptes et organisation | Rester connecté après un redémarrage du serveur (clés de session en base) | Serveur de staging | |
 | ☐ | Membres et zones | Recevoir un e-mail d'invitation, ouvrir le lien sur un autre appareil, créer le compte et arriver dans l'organisation ; vérifier qu'il n'arrive pas en indésirables | Serveur SMTP réel et deux vraies adresses | |
+| ☐ | Membres et zones | Transférer la propriété et recevoir l'e-mail « Vous êtes maintenant propriétaire » sur la vraie adresse du nouveau propriétaire | Serveur SMTP réel | |

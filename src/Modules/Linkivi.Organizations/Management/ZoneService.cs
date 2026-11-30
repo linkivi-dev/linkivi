@@ -1,3 +1,4 @@
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -16,7 +17,7 @@ internal enum ZoneOutcome
 public sealed record ZoneRow(Guid Id, string Name, bool IsDefault);
 
 /// <summary>Zones of the current organization (spec organisations.md, rules 19 to 21).</summary>
-internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess access)
+internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess access, JournalWriter journal)
 {
     /// <summary>The default zone first, then the others by name.</summary>
     public async Task<IReadOnlyList<ZoneRow>> ListAsync(CancellationToken cancellationToken = default)
@@ -47,6 +48,7 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
 
         var trimmed = name!.Trim();
         db.Zones.Add(new Zone { Id = Guid.CreateVersion7(), Name = trimmed, NormalizedName = Normalize(trimmed) });
+        journal.Add(JournalAction.ZoneCreated, details: new JournalDetails { Name = trimmed });
         return await SaveAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -64,8 +66,13 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
             return check;
         }
 
+        var former = zone.Name;
         zone.Name = name!.Trim();
         zone.NormalizedName = Normalize(zone.Name);
+        if (former != zone.Name)
+        {
+            journal.Add(JournalAction.ZoneRenamed, details: new JournalDetails { Name = former, NewName = zone.Name });
+        }
         return await SaveAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -84,7 +91,8 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
             return ZoneOutcome.DefaultZone;
         }
 
-        foreach (var membership in await db.Memberships.Where(m => m.ZoneIds.Contains(id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        var limited = await db.Memberships.Where(m => m.ZoneIds.Contains(id)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var membership in limited)
         {
             membership.ZoneIds = membership.ZoneIds.Where(z => z != id).ToList();
         }
@@ -95,6 +103,11 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
         }
 
         db.Zones.Remove(zone);
+        journal.Add(JournalAction.ZoneDeleted, details: new JournalDetails
+        {
+            Name = zone.Name,
+            Accounts = limited.Where(m => !m.AllZones).Select(m => m.AccountId).ToList(),
+        });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ZoneOutcome.Done;
     }

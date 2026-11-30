@@ -3,6 +3,7 @@
 @inject InvitationService InvitationService
 @inject ZoneService ZoneService
 @inject OrganizationAccess Access
+@inject ISignedInPerson Person
 @inject IStringLocalizer<OrganizationText> T
 @inject NavigationManager Navigation
 
@@ -15,7 +16,7 @@
     </OrganizationTabs>
     @if (Done is not null)
     {
-      <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+      <div class="alert alert-success" role="status">@DoneMessage</div>
     }
     @foreach (var blind in members.Where(m => m.SeesNoScreen && m.IsActive))
     {
@@ -101,6 +102,10 @@
       Done = null;
     }
   }
+
+  private string DoneMessage => Done == nameof(MemberDialogs.Done.Transferred)
+    ? T["DoneTransferred", members.FirstOrDefault(m => m.Role == MemberRole.Owner)?.Name ?? "", Person.Organization?.OrganizationName ?? ""]
+    : T["Done" + Done];
 
   private static string Url(string dialog, Guid id) => $"{OrganizationTabs.Members}?{dialog}={id}";
 }

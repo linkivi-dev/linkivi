@@ -104,4 +104,52 @@ public class MemberTests(RunningLinkivi linkivi)
         Assert.True(width <= 375, $"The page is {width} px wide.");
         await RunningLinkivi.CaptureAsync(page, "membres-telephone");
     }
+
+    [Fact]
+    public async Task P4_the_owner_transfers_the_ownership_and_the_journal_shows_it()
+    {
+        var owner = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, owner, AccountJourneys.NewEmail());
+        await owner.GotoAsync("/organization/settings");
+        await Assertions.Expect(owner.GetByText("Pour transférer la propriété, il faut d'abord un administrateur actif.")).ToBeVisibleAsync();
+
+        var email = $"marc.{Guid.NewGuid():N}@horizon-sa.test";
+        await owner.GotoAsync("/organization/members?invite=true");
+        var dialog = owner.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Adresse e-mail").FillAsync(email);
+        await dialog.GetByLabel("Administrateur").CheckAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Envoyer l'invitation" }).ClickAsync();
+        var marc = await linkivi.NewPageAsync("fr-CH");
+        await marc.GotoAsync(linkivi.LastLinkTo(email));
+        await marc.GetByLabel("Votre nom").FillAsync("Marc Dubois");
+        await marc.GetByLabel("Mot de passe").FillAsync(AccountJourneys.Password);
+        await marc.GetByRole(AriaRole.Button, new() { Name = "Créer mon compte et rejoindre" }).ClickAsync();
+        await marc.WaitForURLAsync(new Regex("/$"));
+
+        await owner.GotoAsync("/organization/settings");
+        await RunningLinkivi.CaptureAsync(owner, "reglages-propriete");
+        await owner.GetByRole(AriaRole.Link, new() { Name = "Transférer la propriété" }).ClickAsync();
+        await dialog.GetByLabel("Marc Dubois").CheckAsync();
+        await dialog.GetByLabel("Votre mot de passe").FillAsync("mauvais-mot-de-passe");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Transférer" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByText("Mot de passe incorrect.")).ToBeVisibleAsync();
+        await dialog.GetByLabel("Votre mot de passe").FillAsync(AccountJourneys.Password);
+        await RunningLinkivi.CaptureAsync(owner, "reglages-transferer");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Transférer" }).ClickAsync();
+
+        await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Marc Dubois est maintenant propriétaire de Horizon SA. Votre rôle est maintenant Administrateur.");
+        await Assertions.Expect(owner.Locator(".member-row", new() { HasText = "Marc Dubois" }).Locator(".member-role")).ToHaveTextAsync("Propriétaire");
+        await Assertions.Expect(owner.Locator(".member-row", new() { HasText = "Claire Martin" }).Locator(".member-role")).ToHaveTextAsync("Administrateur");
+
+        await owner.GetByRole(AriaRole.Link, new() { Name = "Journal" }).ClickAsync();
+        var today = owner.GetByRole(AriaRole.List, new() { Name = "Aujourd'hui" });
+        await Assertions.Expect(today.Locator(".journal-row").First).ToContainTextAsync("a transféré la propriété à Marc Dubois");
+        await Assertions.Expect(today).ToContainTextAsync("a accepté l'invitation");
+        await Assertions.Expect(today).ToContainTextAsync($"a invité {email}");
+        await RunningLinkivi.CaptureAsync(owner, "journal");
+        await owner.SetViewportSizeAsync(375, 760);
+        var width = await owner.EvaluateAsync<int>("document.documentElement.scrollWidth");
+        Assert.True(width <= 375, $"The page is {width} px wide.");
+        await RunningLinkivi.CaptureAsync(owner, "journal-telephone");
+    }
 }

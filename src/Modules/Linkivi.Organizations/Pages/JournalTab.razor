@@ -1,0 +1,102 @@
+@page "/organization/journal"
+@using System.Globalization
+@inject JournalReader Reader
+@inject OrganizationAccess Access
+@inject IStringLocalizer<OrganizationText> T
+
+<PageTitle>@T["JournalTab"] · Linkivi</PageTitle>
+
+<ManagersOnly>
+  <div class="page-full">
+    <OrganizationTabs />
+    @if (view is not null)
+    {
+      <p class="intro">@T["JournalIntro", view.TimeZone]</p>
+      @if (view.Lines.Count == 0)
+      {
+        <div class="empty"><b>@T["JournalEmptyTitle"]</b><p>@T["JournalEmptyText"]</p></div>
+      }
+      @foreach (var day in view.Lines.GroupBy(l => l.LocalAt.Date))
+      {
+        <h2 class="journal-day">@DayLabel(day.Key)</h2>
+        <ul class="list" aria-label="@DayLabel(day.Key)">
+          @foreach (var line in day)
+          {
+            <li class="journal-row">
+              <span class="journal-time">@line.LocalAt.ToString("t", CultureInfo.CurrentCulture)</span>
+              <span class="journal-author">@Name(line.ActorId)</span>
+              <span class="journal-action">@What(line)@if (Detail(line) is { } detail) {<span class="journal-detail">@detail</span>}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (view.HasMore)
+      {
+        <div><a class="btn btn-secondary" href="@($"{OrganizationTabs.Journal}?count={Count + JournalReader.PageSize}")">@T["ShowMore"]</a></div>
+      }
+    }
+  </div>
+</ManagersOnly>
+
+@code {
+  [SupplyParameterFromQuery(Name = "count")]
+  private int Count { get; set; }
+
+  private JournalView? view;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Access.CanManage)
+    {
+      Count = Math.Clamp(Count, JournalReader.PageSize, JournalReader.MaxLines);
+      view = await Reader.ReadAsync(Count);
+    }
+  }
+
+  private string DayLabel(DateTime day) =>
+    day == view!.LocalNow.Date ? T["Today"]
+    : day == view.LocalNow.Date.AddDays(-1) ? T["Yesterday"]
+    : day.ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+
+  private string Name(Guid? id) =>
+    id is { } known && view!.People.TryGetValue(known, out var person) ? person.DisplayName : T["DeletedAccount"];
+
+  private string What(JournalLine line) => line.Action switch
+  {
+    JournalAction.Invited => T["Journal_Invited", line.Details.Email ?? ""],
+    JournalAction.ZoneCreated or JournalAction.ZoneDeleted => T["Journal_" + line.Action, line.Details.Name ?? ""],
+    JournalAction.ZoneRenamed => T["Journal_ZoneRenamed", line.Details.Name ?? "", line.Details.NewName ?? ""],
+    JournalAction.InvitationAccepted => T["Journal_InvitationAccepted"],
+    _ => T["Journal_" + line.Action, Name(line.TargetId)],
+  };
+
+  private string? Detail(JournalLine line)
+  {
+    var details = line.Details;
+    switch (line.Action)
+    {
+      case JournalAction.Invited or JournalAction.InvitationAccepted when details.Role is { } role && details.Scope is { } scope:
+        return $"{T["Role" + role]} · {Scope(scope)}";
+      case JournalAction.MemberChanged:
+        var parts = new List<string>();
+        if (details.RoleBefore is { } before && details.Role is { } after && before != after)
+        {
+          parts.Add(T["JournalRoleChange", T["Role" + before], T["Role" + after]]);
+        }
+
+        if (details.ScopeBefore is { } from && details.Scope is { } to && !JournalScope.Same(from, to))
+        {
+          parts.Add(T["JournalScopeChange", Scope(from), Scope(to)]);
+        }
+
+        return parts.Count == 0 ? null : string.Join(" · ", parts);
+      case JournalAction.ZoneDeleted when details.Accounts is { Count: > 0 } accounts:
+        return T["JournalZoneLostBy", string.Join(", ", accounts.Select(a => Name(a)))];
+      default:
+        return null;
+    }
+  }
+
+  private string Scope(JournalScope scope) =>
+    scope.AllZones ? T["JournalAllZones"] : scope.Zones.Count == 0 ? T["NoZone"] : string.Join(", ", scope.Zones);
+}

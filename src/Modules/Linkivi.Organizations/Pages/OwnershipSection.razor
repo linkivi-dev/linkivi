@@ -1,0 +1,97 @@
+@inject OwnershipService Ownership
+@inject IStringLocalizer<OrganizationText> T
+@inject NavigationManager Navigation
+
+@if (Ownership.IsOwner)
+{
+  <section class="section">
+    <h2>@T["Ownership"]</h2>
+    @if (candidates.Count > 0)
+    {
+      <p class="intro">@T["OwnershipText"] @T["OwnershipPass"]</p>
+      <div class="actions"><a class="btn btn-secondary" href="@($"{OrganizationTabs.Settings}?transfer=true")">@T["TransferOwnership"]</a></div>
+    }
+    else
+    {
+      <p class="intro">@T["OwnershipText"]</p>
+      <div class="actions"><button class="btn btn-secondary" type="button" disabled aria-describedby="no-admin">@T["TransferOwnership"]</button></div>
+      <p class="intro" id="no-admin">@T["NoAdminYet"] <a class="link" href="@($"{OrganizationTabs.Members}?invite=true")">@T["InviteAnAdmin"]</a> @T["OrNameAnAdmin"]</p>
+    }
+  </section>
+
+  @if (Transfer && candidates.Count > 0)
+  {
+    <Dialog Title="@T["TransferOwnership"]" FormName="transfer" Submit="@T["Transfer"]" CloseUrl="@OrganizationTabs.Settings" OnSubmit="TransferAsync">
+      @if (targetError is not null)
+      {
+        <div class="alert alert-error" role="alert">@targetError</div>
+      }
+      <fieldset class="choice">
+        <legend>@T["NewOwner"]</legend>
+        @foreach (var candidate in candidates)
+        {
+          <label class="choice-option">
+            <input type="radio" name="owner" value="@candidate.MembershipId" checked="@(candidate.MembershipId == chosen)" />
+            <span><b>@candidate.Name</b><span class="hint">@candidate.Email</span></span>
+          </label>
+        }
+        <span class="hint">@T["OnlyActiveAdmins"]</span>
+      </fieldset>
+      <div class="alert alert-warn">@T["TransferWarning"]</div>
+      <Field Id="transfer-password" Label="@T["YourPassword"]" Error="@passwordError" Hint="@T["YourPasswordHint"]">
+        <input id="transfer-password" name="password" type="password" autocomplete="current-password" />
+      </Field>
+    </Dialog>
+  }
+}
+
+@code {
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [SupplyParameterFromQuery(Name = "transfer")]
+  private bool Transfer { get; set; }
+
+  private IReadOnlyList<OwnerCandidate> candidates = [];
+  private Guid? chosen;
+  private string? targetError;
+  private string? passwordError;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Ownership.IsOwner)
+    {
+      candidates = await Ownership.CandidatesAsync();
+      chosen = candidates.Count == 1 ? candidates[0].MembershipId : null;
+    }
+  }
+
+  private async Task TransferAsync()
+  {
+    var form = Http.Request.Form;
+    chosen = Guid.TryParse(form["owner"], out var id) ? id : null;
+    var name = candidates.FirstOrDefault(c => c.MembershipId == chosen)?.Name;
+    if (chosen is null || name is null)
+    {
+      targetError = chosen is null ? T["PickNewOwner"] : T["TargetGone"];
+      return;
+    }
+
+    switch (await Ownership.TransferAsync(chosen.Value, form["password"]))
+    {
+      case TransferOutcome.Done:
+        Navigation.NavigateTo($"{OrganizationTabs.Members}?done=Transferred");
+        break;
+      case TransferOutcome.WrongPassword:
+        passwordError = T["WrongPassword"];
+        break;
+      case TransferOutcome.LockedOut:
+        passwordError = T["PasswordLocked"];
+        break;
+      default:
+        targetError = T["TargetChanged", name];
+        candidates = await Ownership.CandidatesAsync();
+        break;
+    }
+  }
+}

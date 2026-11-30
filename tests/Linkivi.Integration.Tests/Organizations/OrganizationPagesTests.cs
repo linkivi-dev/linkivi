@@ -4,6 +4,7 @@ using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Modularity;
 using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -187,7 +188,8 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         await using var scope = host.Request();
         scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(horizon);
         var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
-        var zones = new ZoneService(db, new OrganizationAccess(new Manager(horizon)));
+        var manager = new Manager(horizon);
+        var zones = new ZoneService(db, new OrganizationAccess(manager), new JournalWriter(db, manager, TimeProvider.System));
         var defaultZone = (await zones.ListAsync(TestContext.Current.CancellationToken)).Single();
 
         Assert.Equal(ZoneOutcome.DefaultZone, await zones.DeleteAsync(defaultZone.Id, TestContext.Current.CancellationToken));

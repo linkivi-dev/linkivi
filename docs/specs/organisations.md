@@ -82,7 +82,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 22. Un Éditeur ou un Lecteur dont le périmètre devient vide ne voit plus aucun écran ; la page Membres le signale pour qu'un administrateur lui en redonne.
 
 ### Journal
-23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent. Le journal est conservé 12 mois, puis effacé automatiquement ; il s’affiche groupé par jour, 50 lignes à la fois, sans filtre en V1.
+23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent. Le journal est conservé 12 mois, puis effacé automatiquement ; il s’affiche groupé par jour, 50 lignes à la fois, sans filtre en V1. Les heures sont celles du fuseau de l'organisation. Renvoyer ou annuler une invitation n'est pas journalisé.
 
 ## Parcours
 ### P1 — Inviter un éditeur limité à une zone
@@ -106,6 +106,8 @@ Administrateur : Zones → créer « Accueil » → la renommer → la supprimer
 - Deux administrateurs qui modifient le même membre en même temps : la seconde modification est refusée avec « Ce membre a changé, rechargez la page ».
 - Dernier administrateur qui se désactiverait : impossible, le propriétaire existe toujours (règle 16).
 - Membre désactivé déjà connecté : sa requête suivante le renvoie vers une page « Votre accès à cette organisation est suspendu ».
+- Transfert vers un administrateur désactivé ou rétrogradé entre-temps : refusé avec « Cette personne ne peut plus recevoir la propriété : son accès a changé ».
+- Mot de passe faux au transfert : « Mot de passe incorrect. » ; les erreurs comptent pour le verrouillage du compte.
 
 ## Écarts avec la maquette (V1)
 - L'aperçu « Ce que cette personne pourra faire » des fenêtres Inviter et Modifier n'est pas affiché : les pages sont rendues côté serveur, sans script, et l'aperçu ne pourrait pas suivre les choix en direct. Il reviendra avec les écrans, quand il aura des nombres à montrer.
