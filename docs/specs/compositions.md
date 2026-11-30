@@ -39,7 +39,7 @@ Créer une affiche ou une page d'information dans Linkivi, sans outil externe, �
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : toutes. Utilisateur : selon son périmètre.
+Propriétaire, Administrateur, Éditeur : créent et modifient. Lecteur : voit seulement.
 
 ## Dépendances
 Dépend de : `medias`, `applications` (widgets). Expose : un type de contenu `composition` à `listes`.

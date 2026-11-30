@@ -34,7 +34,7 @@ Dire quelle liste passe à quelle heure, et quand l'écran s'éteint, sans y pen
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : tous les calendriers. Utilisateur : calendriers des écrans de son périmètre.
+Propriétaire et Administrateur : tous les calendriers. Éditeur : calendriers des écrans de ses aires. Lecteur : voit seulement.
 
 ## Dépendances
 Dépend de : `listes`, `ecrans`. Expose : créneaux compilés au contrat des players.

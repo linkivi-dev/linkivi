@@ -57,7 +57,7 @@ Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **péri
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : tout. Utilisateur : ce que son périmètre couvre, sans réglages ni membres.
+Voir « Modèle de rôles ».
 
 ## Dépendances
 Exposé : organisation courante, membre courant, son rôle et son périmètre (zones, écrans). Utilisé par tous les modules.

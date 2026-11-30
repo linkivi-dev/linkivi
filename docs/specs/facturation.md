@@ -36,7 +36,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateurs : voient et gèrent le plan. Utilisateurs : connectent un écran sans voir le montant.
+Propriétaire : voit et gère l'abonnement. Administrateur et Éditeur : connectent un écran sans voir le montant.
 
 ## Dépendances
 Dépend de : `organisations`, `ecrans` (comptage). Expose : plan courant à tous les modules.

@@ -45,7 +45,7 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : tous les écrans. Utilisateur : écrans de son périmètre ; un utilisateur qui connecte un écran le gère.
+Propriétaire et Administrateur : tous les écrans. Éditeur : appaire et gère les écrans de ses aires. Lecteur : voit les écrans de ses aires.
 
 ## Dépendances
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.

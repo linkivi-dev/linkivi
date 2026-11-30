@@ -38,7 +38,7 @@ Composer ce qui passe sur les écrans, le vérifier, puis le publier expliciteme
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Administrateur : toutes les listes. Utilisateur : listes de son périmètre ; il publie seulement sur ses écrans.
+Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes ; l'Éditeur publie seulement sur les écrans de ses aires. Lecteur : voit seulement.
 
 ## Dépendances
 Dépend de : `medias`, `applications`, `ecrans`. Expose : la liste publiée d'un écran au contrat des players.
