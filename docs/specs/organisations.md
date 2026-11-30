@@ -2,7 +2,7 @@
 
 - **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
-- **Mode** : Simple et Expert (périmètres en Expert)
+- **Mode** : pas encore de mode Simple / Expert (décision du 2026-11-30) ; quand il existera, les périmètres seront réservés à l’Expert
 - **Maquettes** : `maquettes/organisations-membres.html`, `maquettes/organisations-zones.html`, `maquettes/organisations-reglages.html` (validées le 2026-11-30)
 
 ## But
@@ -45,7 +45,7 @@ Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **péri
 - Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur), et des aires au-dessus des zones si un client gère beaucoup de sites.
 
 ## Règles
-Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4 à 23, réglages de l’organisation et journal compris.
+Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en trois PR : (1) menu, page Organisation, zones et réglages : 1, 4, 19 à 21 ; (2) membres, invitations, rôles et périmètres : 5 à 13, 17, 18, 22 ; (3) transfert de propriété et journal : 14 à 16, 23.
 
 ### Organisation
 1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d’un contenu : un nombre entier de secondes de 1 à 3 600, 10 à la création.
@@ -62,7 +62,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4
 
 ### Rôles et périmètres
 10. Un membre a un seul rôle. Les droits de chaque rôle sont ceux du tableau « Modèle de rôles ».
-11. Le périmètre d'un Éditeur ou d'un Lecteur est soit « toute l'organisation », soit une liste d'au moins une zone. Celui d'un Propriétaire ou d'un Administrateur est toujours toute l'organisation. En mode Simple, on ne choisit pas le périmètre : une invitation donne toute l’organisation et une modification garde le périmètre existant.
+11. Le périmètre d'un Éditeur ou d'un Lecteur est soit « toute l'organisation », soit une liste d'au moins une zone. Celui d'un Propriétaire ou d'un Administrateur est toujours toute l'organisation. Tant que le mode Simple / Expert n’existe pas (décision du 2026-11-30), le choix du périmètre est proposé à tous les administrateurs.
 12. Le propriétaire et les administrateurs changent le rôle et le périmètre de tout membre, sauf du propriétaire. Le changement s'applique à la requête suivante du membre, sans reconnexion.
 13. Un administrateur ne peut ni modifier son propre rôle ou périmètre, ni se désactiver, ni se retirer (évite de se bloquer dehors par erreur). Il n’y a pas de « Quitter l’organisation » en V1.
 
