@@ -10,10 +10,10 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 |---|---|---|
 | Comptes, connexion, inscription, essai | `comptes.md` | validée |
 | Organisations, membres, rôles, zones | `organisations.md` | validée |
-| Écrans, appairage, murs, état en ligne | `ecrans.md` | inventaire fait |
-| Players (web, Android, Windows, Raspberry Pi) | `players.md` | inventaire fait |
-| Médias, médiathèque, dossiers, partage | `medias.md` | inventaire fait |
-| Listes de diffusion et publication | `listes.md` | inventaire fait |
+| Écrans, appairage, murs, état en ligne | `ecrans.md` | validée (tranche verticale) |
+| Players (web, Android, Windows, Raspberry Pi) | `players.md` | validée (tranche verticale) |
+| Médias, médiathèque, dossiers, partage | `medias.md` | validée (tranche verticale) |
+| Listes de diffusion et publication | `listes.md` | validée (tranche verticale) |
 | Programmations, calendriers, veille | `programmations.md` | inventaire fait |
 | Compositions et éditeur | `compositions.md` | inventaire fait |
 | Applications, widgets, bandeaux, Store | `applications.md` | inventaire fait |

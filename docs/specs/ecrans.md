@@ -1,6 +1,6 @@
 # Écrans, appairage, murs, état en ligne
 
-- **Statut** : rédigée (tranche verticale), à valider
+- **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `ecran-carte-allegee.html`, `ajout-ecran-fausses-listes.html`

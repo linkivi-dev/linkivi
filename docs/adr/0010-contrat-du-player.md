@@ -1,8 +1,8 @@
 # ADR 0010 — Contrat du player : appairage, jeton, mise à jour en direct
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : l'utilisateur (une décision n'est « acceptée » qu'avec son accord)
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 L'ADR 0001 a fixé un player web unique en TypeScript compilé vers ES2017, et un contrat OpenAPI versionné (`/api/player/v1`). Les coquilles Android TV, Raspberry Pi et Windows ouvriront ce même player. Il reste à choisir comment l'appareil s'appaire, comment il prouve qui il est, comment il apprend qu'il doit se mettre à jour, et comment le contrat reste juste des deux côtés.

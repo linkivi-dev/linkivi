@@ -1,6 +1,6 @@
 # Players (web, Android, Windows, Raspberry Pi)
 
-- **Statut** : rédigée (tranche verticale, player web), à valider
+- **Statut** : validée le 2026-11-30 (tranche verticale, player web)
 - **Plan minimum** : Essential
 - **Mode** : sans écran dans le back-office (sauf menu de l'écran)
 - **Maquettes** : à reprendre du POC : `player-menu-ecran.html`

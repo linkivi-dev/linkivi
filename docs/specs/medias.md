@@ -1,9 +1,9 @@
 # Médias, médiathèque, dossiers, partage
 
-- **Statut** : rédigée (images), à valider
+- **Statut** : validée le 2026-11-30 (images)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : à reprendre du POC : `mediatheque-*.html`
+- **Maquettes** : `maquettes/medias-mediatheque.html` (validée le 2026-11-30)
 
 ## But
 Importer ses images et vidéos une fois, les retrouver facilement et les utiliser dans toutes ses listes.
@@ -43,7 +43,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
 
 ### Médiathèque
-6. La médiathèque montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids. On cherche par nom. Le filtre par type arrive avec les vidéos.
+6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom. Le filtre par type arrive avec les vidéos. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
 7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
 
 ### Supprimer

@@ -1,8 +1,8 @@
 # ADR 0009 — Médiathèque : fichiers, images et dépendances entre modules
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : l'utilisateur (une décision n'est « acceptée » qu'avec son accord)
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 La tranche verticale ajoute trois modules : Médias, Listes, puis Écrans. L'ADR 0001 a fixé les médias sur le disque du serveur, derrière une interface de stockage. Il reste à choisir comment lire les images (orientation, dimensions, vignette), comment servir les fichiers sans les rendre publics, et comment un module apprend qu'un autre utilise ses données (on ne supprime pas un média utilisé par une liste, ni une liste diffusée par un écran) sans lire ses tables (ADR 0004).
@@ -15,7 +15,7 @@ La tranche verticale ajoute trois modules : Médias, Listes, puis Écrans. L'ADR
 - **Servir les fichiers** : jamais par un dossier statique.
   - Le back-office lit `/media/{id}` et `/media/{id}/thumbnail` avec la session et le filtre d'organisation.
   - Le player lit les images par son jeton (ADR 0010), et seulement celles de la liste qu'il diffuse.
-  - Réponses `Cache-Control: private, max-age=31536000, immutable`, possibles parce que le fichier d'un média ne change jamais.
+  - Réponses `Cache-Control: private, no-cache` avec un `ETag` : le navigateur garde le fichier mais redemande à chaque affichage, et le serveur revérifie la session ou le jeton avant de répondre « inchangé » (304). Un membre retiré ou un écran supprimé ne lit donc plus rien, même depuis son cache. Le cache hors ligne du player (4e PR) est géré par le player lui-même et vidé quand son jeton est refusé.
 - **Dépendances entre modules, toujours dans un seul sens** :
   - Listes dépend de `Media.Contracts` : pour lire les médias.
   - Écrans dépend de `Playlists.Contracts` : pour lire la version publiée d'une liste.

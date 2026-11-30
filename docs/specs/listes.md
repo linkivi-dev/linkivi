@@ -1,6 +1,6 @@
 # Listes de diffusion et publication
 
-- **Statut** : rédigée (tranche verticale), à valider
+- **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `liste-lecture-onglets.html`, `liste-diffusion-carte-apercu.html`
