@@ -1,7 +1,7 @@
 # Organisations, membres, rôles, aires, zones
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : Simple et Expert (aires et périmètres en Expert)
 - **Maquettes** : à reprendre du POC : `membres-proprietaire-partage.html`, `aires-zones-depliees.html`
 
@@ -12,7 +12,7 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | Fonction du POC | Décision | Remarque |
 |---|---|---|
 | Organisation : nom, fuseau horaire, durée par défaut d'un contenu | garder |  |
-| Toute donnée appartient à une organisation ; filtre global et tests d'isolation | garder | Exigence n° 1 ; voir aussi `administration.md` pour le niveau revendeur. |
+| Toute donnée appartient à une organisation ; filtre global et tests d'isolation | garder | Exigence n° 1. Le niveau revendeur viendra au-dessus, après la V1. |
 | Invitation d'un membre par e-mail, renvoi, désactivation | garder |  |
 | Deux rôles : Administrateur (tout) et Utilisateur | garder | Forme finale du POC après trois modèles successifs. |
 | Au moins un administrateur actif | garder |  |
@@ -28,7 +28,7 @@ Une organisation regroupe les écrans, contenus et membres d'un client. Les admi
 | « Copier les accès de… » à la création d'un membre | abandonner | Hors V1. |
 | Vues « Lieux » et « Personnes », actions en lot sur la page Organisation | abandonner | Hors V1, utile au-delà de 50 écrans. |
 | Mode Simple / Expert enregistré sur le compte | simplifier | Règle constante : le Simple montre toutes les applications et cache les réglages avancés. Une seule page par écran, l'Expert ne fait qu'ajouter des sections ; pas de pages doublées. |
-| Historique des actions (qui a fait quoi) | simplifier | Journal d'audit minimal : publication, appairage, membres, entrée d'un revendeur. |
+| Historique des actions (qui a fait quoi) | simplifier | Journal d'audit minimal : publication, appairage, membres. |
 
 ## Questions ouvertes
 1. Le glossaire dit « un rôle par aire » alors que le POC a fini sur deux rôles + un périmètre. Je propose de corriger le glossaire dans cette PR : d'accord ?

@@ -1,7 +1,7 @@
 # Plans, facturation, paiement
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `acquisition-plans.html`
 
@@ -11,7 +11,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 ## Inventaire du POC
 | Fonction du POC | Décision | Remarque |
 |---|---|---|
-| Plans Free, Essential, Pro, Enterprise ; fonctions réservées visibles mais verrouillées | simplifier | Un seul mécanisme « fonction réservée au plan X » ; le contenu exact des plans reste à fixer. |
+| Plans Free, Essential, Pro, Enterprise ; fonctions réservées visibles mais verrouillées | simplifier | Deux plans seulement : **Essential** et **Pro** (décision du 2026-11-30). Un seul mécanisme « fonction réservée au plan Pro ». |
 | Prix par écran et par mois, remise annuelle | garder | Montants réglés par la plateforme. |
 | Moteur maison : date anniversaire, prorata, renouvellements, paiements enregistrés à la main | abandonner | Définitif : confié à Stripe Billing (Checkout, portail client, quantité = nombre d'écrans). |
 | Paiement simulé | simplifier | Devient le faux fournisseur Stripe des tests et du staging. |
@@ -19,11 +19,11 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 | Pendant l'essai, rien n'est prélevé | garder |  |
 | Passage à un plan inférieur à l'échéance, résiliation | garder | Par le portail Stripe. |
 | Blocage pour défaut de paiement | garder |  |
-| Commission et versement des revendeurs | abandonner | Hors V1, avec le premier revendeur. |
+| Commission et versement des revendeurs | abandonner | Hors V1 (décision du 2026-11-30). Suit la marque blanche. |
 | Licence pour une instance sur site, vérification en ligne | abandonner | Définitif pour l'instant : pas d'instance sur site. |
 
 ## Questions ouvertes
-1. Contenu des plans Free / Essential / Pro / Enterprise et prix : à fixer avant la V1.
+1. Contenu exact des plans Essential et Pro, et prix : à fixer avant la V1.
 2. Devise : CHF seulement ?
 
 ## Règles

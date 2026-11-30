@@ -40,16 +40,16 @@ Statuts : à inventorier → inventaire fait → rédigée → **validée** (par
 Tiré des inventaires ci-dessus (décisions « garder » et « simplifier » hors mentions « hors V1 »). À valider avec les specs.
 
 1. Appairer un écran (code à 6 chiffres) et le voir En ligne, Mise à jour ou Hors ligne.
-2. Médiathèque : images et vidéos (H.264), un niveau de dossiers.
+2. Médiathèque : images et vidéos (H.264), à plat (sans dossiers ni partage).
 3. Listes de diffusion : contenus ordonnés, durées, période de diffusion, brouillon et publication.
-4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation, agenda ICS.
+4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation.
 5. Mise en page : pleine page, un bandeau, un coin.
-6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne.
+6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne (pas de veille ni de luminosité).
 7. Organisation : administrateurs et utilisateurs, aires et zones, périmètre par zone.
-8. Player web et coquille Android, hors ligne, rechargement nocturne.
-9. Revendeur → organisation → écran dans le modèle (un seul revendeur), tests d'isolation.
-10. Comptes : inscription, essai, mot de passe oublié ; abonnement par Stripe.
-11. Console : organisations, suspension, entrée journalisée, supervision, alerte hors ligne par e-mail.
+8. Player web et coquille Android TV, hors ligne, rechargement nocturne.
+9. Organisations isolées les unes des autres, tests d'isolation ; pas de marque blanche.
+10. Comptes : inscription, essai, mot de passe oublié ; plans Essential et Pro, abonnement par Stripe.
+11. Console : super-administrateur, organisations, suspension, supervision, alerte hors ligne par e-mail.
 12. Historique de diffusion collecté (pour les statistiques et la publicité à venir).
 
-Premiers candidats après la V1 : écran découpé, alerte d'urgence, Canva, Microsoft et Google, PDF, compositions minimales, commandes à distance, espace revendeur.
+Premiers candidats après la V1 : marque blanche, dossiers et partage, agenda ICS, écran découpé, alerte d'urgence, Canva, Microsoft et Google, PDF, compositions minimales, commandes à distance, espace revendeur.

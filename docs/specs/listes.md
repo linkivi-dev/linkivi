@@ -1,7 +1,7 @@
 # Listes de diffusion et publication
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `liste-lecture-onglets.html`, `liste-diffusion-carte-apercu.html`
 
@@ -20,7 +20,7 @@ Composer ce qui passe sur les écrans, le vérifier, puis le publier expliciteme
 | Transitions entre contenus (catalogue) | simplifier | Un fondu ; pas de catalogue en V1. |
 | Page d'une liste en trois onglets : fil, aperçu, publication | garder |  |
 | Aperçu (simulateur) avec le même rendu que le player | garder | Réutilise le player web ; sert aussi aux tests E2E. |
-| Dossiers de listes | abandonner | Hors V1. |
+| Dossiers de listes | abandonner | Hors V1 (décision du 2026-11-30). |
 | « Ajouter au fil » : seulement les applications installées, import d'un média depuis le fil | garder |  |
 | Copie d'un contenu d'application, durée par défaut | garder |  |
 | Liste au format portrait (carrousel portrait, aperçu au format) | garder |  |

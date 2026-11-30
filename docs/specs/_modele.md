@@ -1,7 +1,7 @@
 # <Domaine>
 
 - **Statut** : rédigée | validée le AAAA-MM-JJ
-- **Plan minimum** : Free | Essential | Pro | Enterprise
+- **Plan minimum** : Essential | Pro
 - **Mode** : Simple et Expert | Expert seulement
 - **Maquettes** : `maquettes/<fichier>.html`
 

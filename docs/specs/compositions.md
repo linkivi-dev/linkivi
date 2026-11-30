@@ -24,6 +24,7 @@ Créer une affiche ou une page d'information dans Linkivi, sans outil externe, �
 | Compositions par zone d'un écran découpé | abandonner | Hors V1, suit l'écran découpé. |
 | Création et modification par l'IA | abandonner | Hors V1, voir `ia.md`. |
 | Carte d'une composition « Sur N écrans » | garder |  |
+| Dossiers de compositions | abandonner | Hors V1 (décision du 2026-11-30). |
 
 ## Questions ouvertes
 1. Les compositions sont-elles dans la V1 (version minimale) ou juste après ?

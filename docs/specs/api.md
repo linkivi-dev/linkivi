@@ -16,7 +16,7 @@ Permettre aux clients de piloter Linkivi depuis leurs propres outils : supervise
 | Erreurs `problem+json` avec identifiant de requête, idempotence | garder | À appliquer dès la V1 à l'API interne et à celle des players. |
 | Webhooks signés, secret renouvelable, journal des envois | abandonner | Hors V1. |
 | Modules : supervision des écrans, événements de publication, envoi de données, commandes | abandonner | Hors V1. |
-| Documentation OpenAPI générée et page publique aux couleurs du revendeur | simplifier | L'OpenAPI existe dès la V1 (players) ; la page publique vient avec l'API. |
+| Documentation OpenAPI générée et page publique | simplifier | L'OpenAPI existe dès la V1 (players) ; la page publique vient avec l'API. |
 
 ## Règles
 À rédiger une fois l'inventaire validé.

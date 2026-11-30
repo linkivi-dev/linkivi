@@ -30,10 +30,14 @@ Le POC (Blazor Server, .NET 8, données en fichiers) a validé le produit mais n
 1. Hébergement : auto-hébergé sur le serveur maison au départ, faute de compétence DevOps dédiée pour l'instant.
 2. Stockage des médias : disque du serveur.
 3. Player web : TypeScript compilé, pour que le contrat OpenAPI vérifie le player à la compilation et que l'IA détecte ses erreurs avant l'exécution.
+4. Back-office : laissé au choix technique ; Blazor est maintenu. Une seule pile (C#) pour le serveur et l'interface, des composants typés et testables, et aucune API publique à exposer juste pour le back-office. Un front séparé n'apporterait rien tant qu'il n'y a pas d'app mobile à part.
+5. Stockage des médias : le disque du serveur d'abord, un stockage S3 ensuite ; l'interface de stockage rend ce passage local au module des médias.
 
 ## Conséquences
 - Installer le SDK .NET 10 sur le poste.
 - Le serveur maison est un point unique de panne : sauvegardes de la base et du dossier des médias à prévoir dès le staging.
+- PostgreSQL est à installer sur le serveur maison.
+- Le POC continue de tourner sur le même serveur : Linkivi a son propre service, son port, son dossier de données et sa base, sans rien partager avec le POC.
 - La WebView minimale supportée doit comprendre ES2017 (Chromium 58 ou plus).
 - Ajouter Node.js à la CI pour compiler le player.
 - Chaque brique commence par son module, son contrat et ses tests d'isolation.

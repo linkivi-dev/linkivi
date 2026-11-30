@@ -1,7 +1,7 @@
 # Players (web, Android, Windows, Raspberry Pi)
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : sans écran dans le back-office (sauf menu de l'écran)
 - **Maquettes** : à reprendre du POC : `player-menu-ecran.html`
 
@@ -24,16 +24,16 @@ Le logiciel qui tourne sur l'appareil : il affiche le code d'appairage, puis dif
 | Heure aberrante détectée, quota de cache et purge, compatibilité avec un ancien player | garder | Précautions de la spec jamais faites dans le POC. |
 | Écran de démarrage avec logo, « Pas de connexion Internet » avant l'appairage | garder |  |
 | Menu de l'écran à 3 niveaux protégé par code (réseau, lecture, diagnostic, appareil) | simplifier | V1 : carte d'état (nom, connexion, version) et « Ré-appairer » protégé par code. |
-| Coquille Android (WebView plein écran, démarrage auto, immersif, relance après plantage) | garder | Deuxième player après le web. |
+| Coquille Android (WebView plein écran, démarrage auto, immersif, relance après plantage) | garder | Deuxième player après le web ; **Android TV** est le matériel visé en premier (décision du 2026-11-30). |
 | Android : capture, veille réelle, batterie, caméra locale | abandonner | Hors V1. |
 | Player Windows (instances multiples, installeur, verrouillage borne) | abandonner | Hors V1 ; revient avec les bornes. |
 | Player Raspberry Pi (Chromium kiosque, Wi-Fi, rotation, outil de déploiement) | abandonner | Hors V1 ; beaucoup de correctifs Wi-Fi et rotation dans le POC. |
 | Historique de diffusion noté par le player, envoyé par lots | garder | Données collectées dès la V1, voir `statistiques.md`. |
 | Type et version du player remontés | garder |  |
 
-## Questions ouvertes
-1. Quel matériel viser en premier : Android TV / Google TV, Fire TV ou Raspberry Pi ? Je propose Android TV / Google TV.
-2. Quelle WebView minimale supporter ? La cible ES2017 (ADR 0001) suppose Chromium 58 ou plus (Android 8 avec une WebView à jour).
+## Décisions
+1. Matériel visé en premier : **Android TV** ; le player web dans un navigateur sert aux tests.
+2. WebView minimale : **Android TV 9 avec une WebView Chromium à jour (version 80 ou plus)**. La cible de compilation ES2017 (ADR 0001) laisse de la marge ; un boîtier plus ancien n'est pas pris en charge en V1.
 
 ## Règles
 À rédiger une fois l'inventaire validé.

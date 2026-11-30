@@ -19,13 +19,10 @@ Dire quelle liste passe à quelle heure, et quand l'écran s'éteint, sans y pen
 | Créneaux envoyés à l'avance au player, appliqués hors ligne | garder | Exigence de la spec d'origine. |
 | Vue semaine, clic dans la grille pour créer | garder |  |
 | Planning par aire, zone ou écran (ancien modèle) | abandonner | Définitif : remplacé par les calendriers. |
-| Mise en veille et luminosité par heure, réglages séparés | simplifier | Seule l'extinction passe par le calendrier ; la luminosité revient plus tard. |
+| Mise en veille et luminosité par heure, réglages séparés | abandonner | Hors V1 (décision du 2026-11-30). L'extinction reste possible par le calendrier. |
 | Réveil malgré un calendrier, reprise de la veille, réinitialisation à distance | abandonner | Hors V1 ; dépend du matériel. |
 | Pastille « calendrier actif » sur la carte écran | garder |  |
 | Supprimer une liste retire ses diffusions ; avertir si c'était la liste par défaut | garder |  |
-
-## Questions ouvertes
-1. Programmations en Essential ou dès Free ?
 
 ## Règles
 À rédiger une fois l'inventaire validé.

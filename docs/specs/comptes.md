@@ -1,7 +1,7 @@
 # Comptes, connexion, inscription, essai
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `login-mur-ecrans.html`, `acquisition-plans.html`
 
@@ -14,14 +14,14 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 | Connexion par e-mail et mot de passe (8 caractères minimum) | garder | Sur ASP.NET Core Identity, pas de hachage maison. |
 | Mot de passe oublié | garder | Absent du POC ; indispensable en libre-service. |
 | Limitation des tentatives de connexion | garder | Absente du POC. |
-| Création d'un espace en libre-service (organisation, nom, e-mail, mot de passe) | garder | Seulement pour les revendeurs qui l'autorisent (Linkivi par défaut). |
+| Création d'un espace en libre-service (organisation, nom, e-mail, mot de passe) | garder |  |
 | Vérification de l'adresse e-mail avant l'accès | garder |  |
 | Essai gratuit avec un plan d'essai réglable | garder | Durée et plan d'essai réglés par la plateforme. |
 | Codes d'essai (lien avec code, durée d'essai propre au code) | abandonner | Hors V1 ; utile pour les salons, revient avec le marketing. |
 | « Se connecter avec Microsoft » et « avec Google » | simplifier | Un seul lot après l'e-mail ; jamais vérifié avec de vrais comptes dans le POC. |
 | Connexion LinkedIn et GitHub | abandonner | Définitif : aucun intérêt pour les clients. |
 | Changement de mot de passe, page Mon compte | garder |  |
-| Création du premier compte plateforme avec mot de passe affiché une fois dans la console | simplifier | Compte initial créé par la configuration du déploiement (variables d'environnement). |
+| Création du premier compte plateforme avec mot de passe affiché une fois dans la console | simplifier | Un compte super-administrateur créé par la configuration du serveur ; aucun compte du POC repris. |
 | Page de connexion « mur d'écrans vivant » | simplifier | Garder l'idée visuelle, en image fixe animée légère. |
 | Assistant de démarrage « écran en service en moins de 2 minutes » (chronomètre, confettis) | simplifier | La promesse devient un critère mesuré du parcours : importer → connecter l'écran → publier. Un assistant court, pas trois versions. |
 | Premiers pas guidés par l'IA (adresse du site ou phrase → écran prêt) | abandonner | Hors V1, voir `ia.md`. |
@@ -42,7 +42,7 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 À rédiger une fois l'inventaire validé.
 
 ## Droits
-Toute personne peut créer un espace si le revendeur l'autorise. Seul le titulaire du compte modifie son mot de passe.
+Toute personne peut créer un espace. Seul le titulaire du compte modifie son mot de passe.
 
 ## Dépendances
 Exposé : identité de la personne connectée et son organisation. Dépend de : `organisations` (création de l'organisation), `facturation` (plan d'essai), `notifications` (e-mails).

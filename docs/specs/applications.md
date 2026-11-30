@@ -1,7 +1,7 @@
 # Applications, widgets, bandeaux, Store
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : Simple et Expert (options avancées en Expert)
 - **Maquettes** : à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
 
@@ -23,7 +23,7 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 | Flux RSS (bandeau ou pleine page, sans DTD, HTML retiré) | garder |  |
 | QR code, compte à rebours, citation | garder |  |
 | Comptage des scans de QR code | abandonner | Hors V1 ; jamais essayé derrière le vrai domaine. |
-| Agenda par lien ICS | garder |  |
+| Agenda par lien ICS | abandonner | Hors V1 (décision du 2026-11-30). |
 | Agenda Google / Microsoft 365 | abandonner | Hors V1, voir `connexions.md`. |
 | Positions : pleine page, bandeau haut ou bas, angles ; rien ne se superpose | simplifier | Pleine page + un bandeau + un coin. |
 | Bandeaux : une bande pleine largeur, un contenu ; widgets d'écran gérés par écran | garder |  |

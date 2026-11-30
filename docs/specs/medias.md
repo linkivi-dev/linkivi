@@ -1,8 +1,8 @@
 # Médias, médiathèque, dossiers, partage
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
-- **Mode** : Simple et Expert (dossiers en Expert)
+- **Plan minimum** : Essential
+- **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `mediatheque-*.html`
 
 ## But
@@ -17,8 +17,8 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 | Import par adresse web, téléchargé par le serveur (2 Go max, jamais le réseau interne) | garder | Derrière la protection des appels sortants. |
 | Fichiers rangés par organisation et par membre | garder | Sur le disque du serveur (ADR 0001), derrière une interface de stockage pour pouvoir changer plus tard. |
 | Filtre par type et recherche | garder |  |
-| Dossiers, sous-dossiers, déplacer, glisser-déposer | simplifier | Un seul niveau de dossiers en V1. |
-| Propriétaire de chaque élément ; partage à des personnes ou à toute l'organisation, « peut utiliser / peut modifier » | simplifier | V1 : tout est à l'organisation et visible par les membres selon leur périmètre. |
+| Dossiers, sous-dossiers, déplacer, glisser-déposer | abandonner | Hors V1 (décision du 2026-11-30). Médiathèque à plat, recherche et filtre par type. |
+| Propriétaire de chaque élément ; partage à des personnes ou à toute l'organisation, « peut utiliser / peut modifier », lien vivant | abandonner | Hors V1 (décision du 2026-11-30). Tout est à l'organisation. |
 | Racine de la médiathèque réservée aux administrateurs | abandonner | Hors V1, suit le partage fin. |
 | Le média importé « rebondit » là où il est rangé | abandonner | Définitif : effet de confort. |
 | Pack d'exemples et images de démonstration | simplifier | Quelques images libres de droits, neutres, pour les premiers pas. |
@@ -49,6 +49,7 @@ Dépend de : `organisations`. Expose : médias prêts (adresse, type, dimensions
 
 ## Hors périmètre
 - Documents (PDF, présentations)
+- Dossiers
 - Partage fin
 - Analyse IA
 

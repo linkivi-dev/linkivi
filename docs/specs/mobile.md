@@ -1,7 +1,7 @@
 # App mobile
 
 - **Statut** : inventaire fait (à valider)
-- **Plan minimum** : Free
+- **Plan minimum** : Essential
 - **Mode** : pas de mode Simple / Expert dans l'app
 - **Maquettes** : à reprendre du POC : `app-mobile-fondation.html`, `app-mobile-carte-ecran.html`
 
