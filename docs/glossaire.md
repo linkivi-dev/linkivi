@@ -6,9 +6,13 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 |---|---|---|
 | Organisation | `Organization` | Un client de Linkivi. Toutes les données lui appartiennent. |
 | Revendeur | `Reseller` | Partenaire qui vend Linkivi et gère plusieurs organisations. |
-| Membre | `Member` | Personne qui a accès à une organisation, avec un rôle. |
-| Propriétaire | `Owner` | Membre qui a tous les droits sur l'organisation. |
-| Aire (de gestion) | `Area` | Regroupement d'écrans confié à des membres (un site, un bâtiment…). Un rôle par aire. |
+| Membre | `Member` | Personne qui a accès à une organisation, avec un seul rôle : Propriétaire, Administrateur, Éditeur ou Lecteur. |
+| Propriétaire | `Owner` | Rôle du membre qui a tous les droits, y compris l'abonnement et la suppression de l'organisation. Exactement un par organisation, transférable. |
+| Administrateur | `Admin` | Rôle : tout sauf l'abonnement et la suppression de l'organisation. |
+| Éditeur | `Editor` | Rôle : crée et publie des contenus sur les écrans de son périmètre. |
+| Lecteur | `Viewer` | Rôle : voit les écrans et contenus de son périmètre, sans rien modifier. |
+| Périmètre | `Scope` | Aires auxquelles un Éditeur ou un Lecteur a accès : des aires choisies ou toute l'organisation. |
+| Aire (de gestion) | `Area` | Regroupement d'écrans (un site, un bâtiment…). Sert de périmètre aux Éditeurs et Lecteurs. |
 | Zone | `Zone` | Sous-ensemble d'une aire. Chaque aire a une zone **Défaut**. |
 | Écran | `Screen` | Un affichage géré par Linkivi, relié à un appareil. |
 | Mur d'écrans | `ScreenWall` | Plusieurs écrans qui affichent ensemble un même contenu. |
