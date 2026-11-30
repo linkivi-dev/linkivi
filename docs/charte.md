@@ -42,6 +42,7 @@
 - Bordures 1 px Brume, aucune ombre, aucun dégradé.
 - Bouton principal : fond Nuit, texte Blanc — un seul par vue.
 - Bouton secondaire : fond Blanc, bordure `#C5CED9`, texte Nuit.
+- Bouton de danger : fond `#C8372D`, texte Blanc. Réservé aux actions définitives (retirer un membre, supprimer une zone), dans leur fenêtre de confirmation. Désactiver ou transférer reste un bouton principal.
 - Focus : anneau 2 px Signal.
 
 ## Icônes d'applications (exception colorée)

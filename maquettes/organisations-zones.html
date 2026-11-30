@@ -1,0 +1,375 @@
+<!--
+  Maquette : organisation — page Zones, fenêtres Nouvelle zone et Renommer, confirmation de suppression.
+  Statut : validée le 2026-11-30. Décisions : onglet Zones de la page Organisation, visible en Simple et en Expert ; pastille « Zone par défaut » ; fenêtre pour créer et renommer ; défaut en premier puis ordre alphabétique ; membres concernés nommés seulement à la suppression ; nombre d’écrans en texte ; message après suppression sans annulation.
+  Spec : docs/specs/organisations.md — règles 19 à 22, parcours P5.
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — organisation, zones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+<style>
+  .zone-row { display: grid; grid-template-columns: minmax(200px, 2fr) 1fr 220px; gap: 12px; align-items: center; padding: 12px 16px; }
+  .zone-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .zone-name { font-weight: 500; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .zone-screens { font-size: 13px; color: var(--acier); }
+  .field .counter { font-size: 12px; color: var(--acier); align-self: flex-end; }
+  .field .meta { display: flex; justify-content: space-between; gap: 12px; }
+  .intro { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; max-width: 640px; }
+  @container (max-width: 640px) {
+    .zone-row { grid-template-columns: 1fr auto; }
+    .zone-row .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. Zones, remplie -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Zones</b> · règles 19 à 21 · parcours P5 · « Défaut » est marquée, sans bouton Supprimer</div>
+    <header class="top">
+      <div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right">
+        <select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select>
+        <button class="account-button" type="button">Marc Dubois ▾</button>
+      </div>
+    </header>
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a><a href="#" class="later">Médias</a><a href="#" class="later">Listes</a><a href="#" class="later">Programmation</a>
+        <div class="sep"></div><a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Organisation</h1><button class="btn btn-primary" type="button">Nouvelle zone</button></div>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#" aria-current="page">Zones <span class="count">3</span></a><a href="#">Réglages</a><a href="#">Journal</a></nav>
+        <p class="intro">Les zones rangent vos écrans par lieu. Elles servent aussi à limiter les écrans qu'un éditeur ou un lecteur peut voir.</p>
+        <div class="alert alert-success" role="status">Zone « Atelier » supprimée. Ses 2 écrans sont maintenant dans « Défaut ».</div>
+        <ul class="list" aria-label="Zones">
+          <li class="zone-row list-head"><span>Zone</span><span>Écrans</span><span></span></li>
+          <li class="zone-row">
+            <div class="zone-name">Défaut <span class="tag">Zone par défaut</span></div>
+            <div class="zone-screens">4 écrans</div>
+            <div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button></div>
+          </li>
+          <li class="zone-row">
+            <div class="zone-name">Accueil</div>
+            <div class="zone-screens">3 écrans</div>
+            <div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button><button class="btn btn-secondary btn-small" type="button">Supprimer</button></div>
+          </li>
+          <li class="zone-row">
+            <div class="zone-name">Siège</div>
+            <div class="zone-screens">5 écrans</div>
+            <div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button><button class="btn btn-secondary btn-small" type="button">Supprimer</button></div>
+          </li>
+        </ul>
+        <p class="muted" style="margin: 0;">Un nouvel écran arrive dans la zone par défaut. Il se déplace depuis la page Écrans.</p>
+      </main>
+    </div>
+  </section>
+
+  <!-- 2. Zones, seulement Défaut -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>2. Zones, seulement « Défaut »</b> · état juste après l'inscription (règle 3)</div>
+    <div class="app" style="min-height: 0;">
+      <nav class="side-nav" aria-label="Menu principal">
+        <a href="#" class="later">Écrans</a><a href="#" class="later">Médias</a><a href="#" class="later">Listes</a><a href="#" class="later">Programmation</a>
+        <div class="sep"></div><a href="#" aria-current="page">Organisation</a>
+      </nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Organisation</h1><button class="btn btn-primary" type="button">Nouvelle zone</button></div>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#" aria-current="page">Zones <span class="count">1</span></a><a href="#">Réglages</a><a href="#">Journal</a></nav>
+        <ul class="list" aria-label="Zones">
+          <li class="zone-row list-head"><span>Zone</span><span>Écrans</span><span></span></li>
+          <li class="zone-row">
+            <div class="zone-name">Défaut <span class="tag">Zone par défaut</span></div>
+            <div class="zone-screens">Aucun écran</div>
+            <div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button></div>
+          </li>
+        </ul>
+        <div class="empty">
+          <b style="font-weight: 500;">Une seule zone pour l'instant</b>
+          <p>Tous vos écrans sont dans « Défaut ». Créez une zone par lieu (Siège, Accueil…) pour les ranger et pour limiter ce que voit chaque membre.</p>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- 3. Nouvelle zone -->
+  <section class="frame">
+    <div class="frame-label"><b>3. Fenêtre « Nouvelle zone »</b> · règle 19 · parcours P5</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-new">
+        <div class="modal-head"><h2 id="t-new">Nouvelle zone</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field">
+            <label for="z-new">Nom</label>
+            <input id="z-new" value="Accueil" maxlength="60">
+            <div class="meta"><span class="hint">Par exemple un bâtiment, un étage, une salle.</span><span class="counter">7 / 60</span></div>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Créer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 4. Renommer, erreur -->
+  <section class="frame">
+    <div class="frame-label"><b>4. Fenêtre « Renommer la zone »</b> · règle 19 · nom déjà pris, sans tenir compte des majuscules</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-rename">
+        <div class="modal-head"><h2 id="t-rename">Renommer « Accueil »</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field invalid">
+            <label for="z-rename">Nom</label>
+            <input id="z-rename" value="siège" maxlength="60">
+            <div class="meta"><span class="error">Une zone s'appelle déjà « Siège ».</span><span class="counter">5 / 60</span></div>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Renommer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 5. Erreurs de longueur et de nom vide -->
+  <section class="frame">
+    <div class="frame-label"><b>5. Nom vide ou trop long</b> · règle 19 · le champ empêche de dépasser 60, le serveur vérifie aussi</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-new2">
+        <div class="modal-head"><h2 id="t-new2">Nouvelle zone</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field invalid">
+            <label for="z-empty">Nom</label>
+            <input id="z-empty" value="" maxlength="60">
+            <div class="meta"><span class="error">Donnez un nom à la zone.</span><span class="counter">0 / 60</span></div>
+          </div>
+          <div class="field invalid">
+            <label for="z-long">Nom</label>
+            <input id="z-long" value="Bâtiment administratif principal, deuxième étage, aile est">
+            <div class="meta"><span class="error">60 caractères au plus.</span><span class="counter">61 / 60</span></div>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Créer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6. Supprimer -->
+  <section class="frame">
+    <div class="frame-label"><b>6. Confirmer la suppression</b> · règles 21 et 22 · parcours P5</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del">
+        <div class="modal-head"><h2 id="t-del">Supprimer « Accueil » ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <p>Ses 3 écrans iront dans « Défaut ». Ils continuent d'afficher leurs contenus.</p>
+          <p>Elle sera retirée des zones de 2 membres : Inès Garcia et Paul Meier.</p>
+          <div class="alert alert-warn">Paul Meier n'avait que cette zone : il ne verra plus aucun écran.</div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Supprimer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Supprimer une zone sans écran ni membre -->
+  <section class="frame">
+    <div class="frame-label"><b>7. Supprimer une zone vide</b> · règle 21 · même fenêtre, texte réduit</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del2">
+        <div class="modal-head"><h2 id="t-del2">Supprimer « Atelier » ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <p>Elle ne contient aucun écran et aucun membre n'y est limité.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Supprimer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Téléphone -->
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>8. Zones sur téléphone</b> · 375 px</div>
+    <header class="top">
+      <div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div>
+      <div class="top-right"><button class="account-button" type="button">Marc ▾</button></div>
+    </header>
+    <div class="app">
+      <main class="page-full">
+        <div class="page-head"><h1>Organisation</h1><button class="btn btn-primary btn-small" type="button">Nouvelle zone</button></div>
+        <nav class="tabs" aria-label="Organisation"><a href="#">Membres</a><a href="#" aria-current="page">Zones</a><a href="#">Réglages</a><a href="#">Journal</a></nav>
+        <ul class="list" aria-label="Zones">
+          <li class="zone-row"><div class="zone-name">Défaut <span class="tag">Zone par défaut</span></div><div class="zone-screens">4 écrans</div><div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button></div></li>
+          <li class="zone-row"><div class="zone-name">Accueil</div><div class="zone-screens">3 écrans</div><div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button><button class="btn btn-secondary btn-small" type="button">Supprimer</button></div></li>
+          <li class="zone-row"><div class="zone-name">Siège</div><div class="zone-screens">5 écrans</div><div class="row-actions"><button class="btn btn-secondary btn-small" type="button">Renommer</button><button class="btn btn-secondary btn-small" type="button">Supprimer</button></div></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Place des zones.</b> Onglet « Zones » de la page Organisation, réservé au propriétaire et aux administrateurs (règle 21). Recommandation : oui ; la page Écrans proposera plus tard un lien « Gérer les zones » vers cet onglet.</li>
+    <li><b>Mode Simple.</b> L'onglet Zones est visible dans les deux modes : les zones rangent les écrans même sans périmètres. Recommandation : oui.</li>
+    <li><b>Marque de la zone par défaut.</b> Une pastille « Zone par défaut » à côté du nom, qui suit la zone si elle est renommée (par exemple « Hall »), et pas de bouton « Supprimer » sur cette ligne. Recommandation : oui.</li>
+    <li><b>Création et renommage dans une fenêtre.</b> Même petite fenêtre pour les deux, avec compteur « 7 / 60 ». Alternative : modification directement dans la ligne. Recommandation : la fenêtre, plus simple à rendre accessible et identique sur téléphone.</li>
+    <li><b>Ordre de la liste.</b> Zone par défaut en premier, puis les autres par ordre alphabétique. Recommandation : oui.</li>
+    <li><b>Membres concernés.</b> La liste ne montre pas combien de membres sont limités à chaque zone ; seule la confirmation de suppression les nomme, et prévient quand l'un d'eux n'aura plus aucun écran. Recommandation : oui en V1, la colonne « Membres » viendra si le besoin apparaît.</li>
+    <li><b>Nombre d'écrans.</b> Texte simple en V1. Quand la page Écrans existera, il deviendra un lien vers la liste filtrée sur la zone. Recommandation : oui.</li>
+    <li><b>Message après suppression.</b> « Zone « Atelier » supprimée. Ses 2 écrans sont maintenant dans « Défaut ». » s'affiche en haut de la liste. Pas d'annulation possible. Recommandation : oui.</li>
+  </ol>
+</section>
+</body>
+</html>

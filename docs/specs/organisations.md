@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-11-30
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (périmètres en Expert)
-- **Maquettes** : à reprendre du POC : `membres-proprietaire-partage.html`, `aires-zones-depliees.html`
+- **Maquettes** : `maquettes/organisations-membres.html`, `maquettes/organisations-zones.html`, `maquettes/organisations-reglages.html` (validées le 2026-11-30)
 
 ## But
 Une organisation regroupe les écrans, contenus et membres d'un client. Les administrateurs invitent des membres et décident ce que chacun voit et gère.
@@ -45,10 +45,10 @@ Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **péri
 - Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur), et des aires au-dessus des zones si un client gère beaucoup de sites.
 
 ## Règles
-Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4 à 22 (la page des réglages de l'organisation vient avec les autres pages d'administration). Le journal d'audit (23) commence avec les membres.
+Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4 à 23, réglages de l’organisation et journal compris.
 
 ### Organisation
-1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d'un contenu (10 secondes à la création).
+1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d’un contenu : un nombre entier de secondes de 1 à 3 600, 10 à la création.
 2. Toute donnée d'un module porte l'identifiant de son organisation. Un filtre global ne laisse lire que celles de l'organisation courante ; chaque module a un test qui le prouve avec deux organisations.
 3. Une organisation est créée par l'inscription (spec `comptes.md`), avec sa zone « Défaut » et son propriétaire.
 4. Le propriétaire et les administrateurs modifient le nom, le fuseau et la durée par défaut.
@@ -57,18 +57,18 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4
 5. Le propriétaire et les administrateurs invitent une personne par son adresse e-mail, avec un rôle (Administrateur, Éditeur ou Lecteur) et, pour un Éditeur ou un Lecteur, un périmètre.
 6. L'invitation est valable 7 jours. Elle peut être renvoyée (nouveau délai de 7 jours) ou annulée tant qu'elle n'est pas acceptée.
 7. En ouvrant le lien, une personne sans compte crée son compte (nom, mot de passe ; l'adresse est déjà vérifiée par le lien). Une personne qui a déjà un compte se connecte et rejoint l'organisation.
-8. Inviter une adresse déjà membre de l'organisation, ou déjà invitée, est refusé avec un message qui le dit.
+8. Inviter une adresse déjà membre de l’organisation, ou qui a une invitation en cours de validité, est refusé avec un message qui le dit. Une invitation expirée reste listée (« Expirée le … ») et une nouvelle invitation à la même adresse la remplace.
 9. Le rôle Propriétaire ne se donne jamais par invitation, seulement par transfert.
 
 ### Rôles et périmètres
 10. Un membre a un seul rôle. Les droits de chaque rôle sont ceux du tableau « Modèle de rôles ».
-11. Le périmètre d'un Éditeur ou d'un Lecteur est soit « toute l'organisation », soit une liste d'au moins une zone. Celui d'un Propriétaire ou d'un Administrateur est toujours toute l'organisation.
+11. Le périmètre d'un Éditeur ou d'un Lecteur est soit « toute l'organisation », soit une liste d'au moins une zone. Celui d'un Propriétaire ou d'un Administrateur est toujours toute l'organisation. En mode Simple, on ne choisit pas le périmètre : une invitation donne toute l’organisation et une modification garde le périmètre existant.
 12. Le propriétaire et les administrateurs changent le rôle et le périmètre de tout membre, sauf du propriétaire. Le changement s'applique à la requête suivante du membre, sans reconnexion.
-13. Un administrateur ne peut pas modifier son propre rôle (évite de se retirer ses droits par erreur).
+13. Un administrateur ne peut ni modifier son propre rôle ou périmètre, ni se désactiver, ni se retirer (évite de se bloquer dehors par erreur). Il n’y a pas de « Quitter l’organisation » en V1.
 
 ### Propriétaire
 14. Une organisation a exactement un propriétaire.
-15. Le propriétaire transfère la propriété à un administrateur actif, après avoir retapé son mot de passe. Il devient administrateur.
+15. Le propriétaire transfère la propriété à un administrateur actif, après avoir retapé son mot de passe. Il devient administrateur ; le nouveau propriétaire reçoit un e-mail qui le lui annonce.
 16. Le propriétaire ne peut être ni désactivé ni retiré ; il doit d'abord transférer la propriété.
 
 ### Désactivation et retrait
@@ -82,7 +82,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4
 22. Un Éditeur ou un Lecteur dont le périmètre devient vide ne voit plus aucun écran ; la page Membres le signale pour qu'un administrateur lui en redonne.
 
 ### Journal
-23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent.
+23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent. Le journal est conservé 12 mois, puis effacé automatiquement ; il s’affiche groupé par jour, 50 lignes à la fois, sans filtre en V1.
 
 ## Parcours
 ### P1 — Inviter un éditeur limité à une zone
@@ -108,7 +108,7 @@ Administrateur : Zones → créer « Accueil » → la renommer → la supprimer
 - Membre désactivé déjà connecté : sa requête suivante le renvoie vers une page « Votre accès à cette organisation est suspendu ».
 
 ## Droits
-Voir « Modèle de rôles ».
+Voir « Modèle de rôles ». Le propriétaire et les administrateurs ont l’entrée « Organisation » du menu (onglets Membres, Zones, Réglages, Journal ; Propriété en bas des Réglages pour le propriétaire seul). Un Éditeur ou un Lecteur qui ouvre ces adresses voit une page qui lui dit son rôle, ses zones et le nom des administrateurs à contacter.
 
 ## Dépendances
 Exposé : organisation courante, membre courant, son rôle et son périmètre (zones), la liste des zones. Utilisé par tous les modules. Dépend de : `comptes` (identité), `notifications` (e-mails d'invitation).
