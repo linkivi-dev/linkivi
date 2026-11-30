@@ -1,5 +1,6 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Organizations.Management;
@@ -23,7 +24,8 @@ public sealed record MemberRow(
 }
 
 /// <summary>Members of the current organization: role, zones, deactivation and removal (rules 10 to 18).</summary>
-internal sealed class MemberService(OrganizationsDbContext db, OrganizationAccess access, IAccountDirectory accounts, ISignedInPerson person)
+internal sealed class MemberService(
+    OrganizationsDbContext db, OrganizationAccess access, IAccountDirectory accounts, ISignedInPerson person, JournalWriter journal)
 {
     /// <summary>The owner first, then active members by name, then deactivated ones.</summary>
     public async Task<IReadOnlyList<MemberRow>> ListAsync(CancellationToken cancellationToken = default)
@@ -62,22 +64,40 @@ internal sealed class MemberService(OrganizationsDbContext db, OrganizationAcces
             return MemberOutcome.NoZone;
         }
 
+        var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
+        var before = new JournalDetails
+        {
+            Role = membership.Role,
+            Scope = JournalWriter.Scope(membership.AllZones, membership.ZoneIds, zones),
+        };
         db.Entry(membership).Property(m => m.Version).OriginalValue = version;
         membership.Role = role;
         membership.AllZones = scope.Value.AllZones;
         membership.ZoneIds = scope.Value.ZoneIds;
+        var after = JournalWriter.Scope(membership.AllZones, membership.ZoneIds, zones);
+        if (before.Role != role || !JournalScope.Same(before.Scope!, after))
+        {
+            journal.Add(JournalAction.MemberChanged, membership.AccountId, new JournalDetails
+            {
+                RoleBefore = before.Role,
+                Role = role,
+                ScopeBefore = before.Scope,
+                Scope = after,
+            });
+        }
+
         return await SaveAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public Task<MemberOutcome> DeactivateAsync(Guid id, CancellationToken cancellationToken = default) =>
-        ChangeAsync(id, m => m.IsActive = false, cancellationToken);
+        ChangeAsync(id, JournalAction.MemberDeactivated, m => m.IsActive = false, cancellationToken);
 
     public Task<MemberOutcome> ReactivateAsync(Guid id, CancellationToken cancellationToken = default) =>
-        ChangeAsync(id, m => m.IsActive = true, cancellationToken);
+        ChangeAsync(id, JournalAction.MemberReactivated, m => m.IsActive = true, cancellationToken);
 
     /// <summary>For good: a new invitation is needed to come back (rule 18).</summary>
     public Task<MemberOutcome> RemoveAsync(Guid id, CancellationToken cancellationToken = default) =>
-        ChangeAsync(id, m => db.Memberships.Remove(m), cancellationToken);
+        ChangeAsync(id, JournalAction.MemberRemoved, m => db.Memberships.Remove(m), cancellationToken);
 
     /// <summary>
     /// The scope a role gets: the whole organization for an administrator, else the chosen zones of
@@ -98,7 +118,7 @@ internal sealed class MemberService(OrganizationsDbContext db, OrganizationAcces
     internal static List<string> ZoneNames(IEnumerable<Guid> ids, IReadOnlyDictionary<Guid, string> zones) =>
         ids.Where(zones.ContainsKey).Select(id => zones[id]).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
 
-    private async Task<MemberOutcome> ChangeAsync(Guid id, Action<Membership> change, CancellationToken cancellationToken)
+    private async Task<MemberOutcome> ChangeAsync(Guid id, JournalAction action, Action<Membership> change, CancellationToken cancellationToken)
     {
         access.Demand();
         if (await EditableAsync(id, cancellationToken).ConfigureAwait(false) is not { } membership)
@@ -106,7 +126,15 @@ internal sealed class MemberService(OrganizationsDbContext db, OrganizationAcces
             return await MissingAsync(id, cancellationToken).ConfigureAwait(false);
         }
 
+        var unchanged = action == JournalAction.MemberDeactivated && !membership.IsActive
+            || action == JournalAction.MemberReactivated && membership.IsActive;
+        if (unchanged)
+        {
+            return MemberOutcome.Done;
+        }
+
         change(membership);
+        journal.Add(action, membership.AccountId);
         return await SaveAsync(cancellationToken).ConfigureAwait(false);
     }
 

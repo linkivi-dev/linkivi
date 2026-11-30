@@ -4,6 +4,7 @@ using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Modularity;
 using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -101,7 +102,8 @@ public class MemberGuardTests(PostgresFixture postgres)
         var person = new Person(new AccountSummary(account, "Marc Dubois", "marc@atlas.test", "fr"), new MembershipSummary(organization, "Horizon SA", role));
         return new MemberService(
             scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>(), new OrganizationAccess(person),
-            scope.ServiceProvider.GetRequiredService<IAccountDirectory>(), person);
+            scope.ServiceProvider.GetRequiredService<IAccountDirectory>(), person,
+            new JournalWriter(scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>(), person, TimeProvider.System));
     }
 
     private sealed class Person(AccountSummary account, MembershipSummary organization) : ISignedInPerson

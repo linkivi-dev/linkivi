@@ -1,5 +1,6 @@
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -46,6 +47,16 @@ internal sealed class Invitations(IServiceScopeFactory scopes, TimeProvider cloc
 
         scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(invitation.OrganizationId);
         invitation.Status = InvitationStatus.Accepted;
+        var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
+        db.JournalEntries.Add(new JournalEntry
+        {
+            Id = Guid.CreateVersion7(),
+            At = clock.GetUtcNow(),
+            ActorId = accountId,
+            Action = JournalAction.InvitationAccepted,
+            TargetId = accountId,
+            Details = new JournalDetails { Role = invitation.Role, Scope = JournalWriter.Scope(invitation.AllZones, invitation.ZoneIds, zones) },
+        });
         if (!await db.Memberships.AnyAsync(m => m.AccountId == accountId, cancellationToken).ConfigureAwait(false))
         {
             db.Memberships.Add(new Membership

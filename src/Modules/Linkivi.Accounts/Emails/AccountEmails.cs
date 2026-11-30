@@ -42,9 +42,15 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
         return true;
     }
 
-    private async Task SendAsync(Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken)
+    /// <summary>Not counted in the allowance: only an owner who typed their password can cause it.</summary>
+    public Task SendOwnershipAsync(Account account, OwnershipMail mail, Uri link, CancellationToken cancellationToken) =>
+        SendAsync(account, "OwnershipSubject", "OwnershipBody", link, cancellationToken, limited: false, mail.OrganizationName, mail.FormerOwnerName);
+
+    /// <summary>The body's placeholders are the person's name, the link, then <paramref name="more"/>.</summary>
+    private async Task SendAsync(
+        Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken, bool limited = true, params string[] more)
     {
-        if (!TakeAllowance(account.Email!))
+        if (limited && !TakeAllowance(account.Email!))
         {
             return;
         }
@@ -55,8 +61,8 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
         {
             var message = new EmailMessage(
                 account.Email!,
-                text[subjectKey],
-                string.Format(CultureInfo.CurrentCulture, text[bodyKey], account.DisplayName, link));
+                string.Format(CultureInfo.CurrentCulture, text[subjectKey], more),
+                string.Format(CultureInfo.CurrentCulture, text[bodyKey], [account.DisplayName, link, .. more]));
             await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
         }
         finally

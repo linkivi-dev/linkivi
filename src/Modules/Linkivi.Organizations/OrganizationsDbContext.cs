@@ -1,5 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Organizations;
@@ -10,6 +13,13 @@ internal sealed class OrganizationsDbContext(
 {
     public static string Schema => "organizations";
 
+    /// <summary>Journal details as JSON, roles by name so that the stored lines survive a reordering.</summary>
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
     public DbSet<Organization> Organizations => Set<Organization>();
 
     public DbSet<Zone> Zones => Set<Zone>();
@@ -17,6 +27,8 @@ internal sealed class OrganizationsDbContext(
     public DbSet<Membership> Memberships => Set<Membership>();
 
     public DbSet<Invitation> Invitations => Set<Invitation>();
+
+    public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
@@ -58,6 +70,17 @@ internal sealed class OrganizationsDbContext(
             invitation.HasOne<Organization>().WithMany().HasForeignKey(i => i.OrganizationId);
             invitation.HasIndex(i => new { i.OrganizationId, i.Email }).IsUnique()
                 .HasFilter("status = 'Pending'").HasDatabaseName("ix_invitations_one_pending");
+        });
+
+        modelBuilder.Entity<JournalEntry>(entry =>
+        {
+            entry.Property(e => e.Action).HasConversion<string>().HasMaxLength(32);
+            entry.Property(e => e.Details).HasColumnType("jsonb").HasConversion(
+                details => JsonSerializer.Serialize(details, JsonOptions),
+                json => JsonSerializer.Deserialize<JournalDetails>(json, JsonOptions) ?? new JournalDetails());
+            entry.HasOne<Organization>().WithMany().HasForeignKey(e => e.OrganizationId);
+            entry.HasIndex(e => new { e.OrganizationId, e.At });
+            entry.HasIndex(e => e.At);
         });
     }
 }

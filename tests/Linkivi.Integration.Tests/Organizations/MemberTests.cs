@@ -2,6 +2,7 @@ using System.Net;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 
@@ -34,6 +35,7 @@ public class MemberTests(PostgresFixture postgres)
         Assert.Equal(MemberRole.Editor, stored.Role);
         Assert.False(stored.AllZones);
         Assert.Equal([accueil, siege], stored.ZoneIds.Order());
+        Assert.Equal(1, await InAsync(host, horizon, db => db.JournalEntries.CountAsync(e => e.Action == JournalAction.MemberChanged, TestContext.Current.CancellationToken)));
     }
 
     [Fact]

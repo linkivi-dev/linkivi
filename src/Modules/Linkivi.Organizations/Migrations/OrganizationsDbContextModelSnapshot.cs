@@ -97,6 +97,52 @@ namespace Linkivi.Organizations.Migrations
                     b.ToTable("invitations", "organizations");
                 });
 
+            modelBuilder.Entity("Linkivi.Organizations.Journal.JournalEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_journal_entries");
+
+                    b.HasIndex("At")
+                        .HasDatabaseName("ix_journal_entries_at");
+
+                    b.HasIndex("OrganizationId", "At")
+                        .HasDatabaseName("ix_journal_entries_organization_id_at");
+
+                    b.ToTable("journal_entries", "organizations");
+                });
+
             modelBuilder.Entity("Linkivi.Organizations.Membership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -246,6 +292,16 @@ namespace Linkivi.Organizations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_invitations_organizations_organization_id");
+                });
+
+            modelBuilder.Entity("Linkivi.Organizations.Journal.JournalEntry", b =>
+                {
+                    b.HasOne("Linkivi.Organizations.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_journal_entries_organizations_organization_id");
                 });
 
             modelBuilder.Entity("Linkivi.Organizations.Membership", b =>

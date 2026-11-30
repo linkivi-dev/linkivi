@@ -1,5 +1,6 @@
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Linkivi.Organizations.Management;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,10 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<MemberService>();
         services.AddScoped<InvitationService>();
         services.AddScoped<IInvitations, Invitations>();
+        services.AddScoped<JournalWriter>();
+        services.AddScoped<JournalReader>();
+        services.AddScoped<OwnershipService>();
+        services.AddHostedService<JournalCleanup>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

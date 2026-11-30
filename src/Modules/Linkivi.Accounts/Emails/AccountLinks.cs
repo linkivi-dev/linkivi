@@ -19,6 +19,9 @@ public sealed class AccountLinks(IConfiguration configuration, IHostEnvironment 
 
     public Uri Invitation(Guid invitationId, string code) => Build("/invitation", invitationId, code, "id");
 
+    /// <summary>A page of the application, for an e-mail that only points to it.</summary>
+    public Uri Page(string path) => new(PublicOrigin().TrimEnd('/') + path);
+
     private Uri Build(string path, Guid id, string code, string idName = "account")
     {
         var query = QueryString.Create(new Dictionary<string, string?> { [idName] = id.ToString(), ["code"] = code });

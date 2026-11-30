@@ -159,6 +159,12 @@ a.wordmark { color: var(--nuit); text-decoration: none; }
 .row-menu summary { list-style: none; }
 .row-menu summary::-webkit-details-marker { display: none; }
 .row-menu .menu a:hover { background: var(--gris-clair); }
+.journal-day { font-size: 13px; font-weight: 500; color: var(--acier); margin: 8px 0 0; }
+.journal-row { display: grid; grid-template-columns: 64px 180px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 16px; }
+.journal-time { font-size: 13px; color: var(--acier); }
+.journal-author { font-weight: 500; }
+.journal-action { min-width: 0; overflow-wrap: anywhere; }
+.journal-detail { display: block; font-size: 13px; color: var(--acier); }
 .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .empty b { font-weight: 500; }
 .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
@@ -182,6 +188,7 @@ a.wordmark { color: var(--nuit); text-decoration: none; }
 .choice-option b { display: block; font-weight: 500; }
 .choice-option .hint { display: block; font-size: 13px; color: var(--acier); line-height: 1.4; }
 .choice .error { font-size: 12px; color: var(--erreur-texte); }
+.choice > .hint { font-size: 12px; color: var(--acier); }
 .zone-checks { display: flex; flex-direction: column; gap: 6px; margin-left: 28px; }
 .zone-checks label { display: flex; gap: 8px; align-items: center; }
 .zone-checks input { accent-color: var(--signal); }
@@ -220,6 +227,10 @@ a.wordmark { color: var(--nuit); text-decoration: none; }
   .member-row .row-menu .menu { left: 0; right: auto; }
   .invite-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .invite-row .row-actions { justify-content: flex-start; }
+  .journal-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "author time" "action action"; gap: 2px 12px; }
+  .journal-time { grid-area: time; }
+  .journal-author { grid-area: author; }
+  .journal-action { grid-area: action; }
 }
 @media (max-width: 480px) {
   .top { padding: 12px 16px; }

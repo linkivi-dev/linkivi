@@ -9,12 +9,14 @@
   <a href="@Members" aria-current="@Current(Members)">@T["MembersTab"]@if (MemberCount is { } members) { @(" ")<span class="count">@members</span> }</a>
   <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } count) { @(" ")<span class="count">@count</span> }</a>
   <a href="@Settings" aria-current="@Current(Settings)">@T["SettingsTab"]</a>
+  <a href="@Journal" aria-current="@Current(Journal)">@T["JournalTab"]</a>
 </nav>
 
 @code {
   public const string Members = "/organization/members";
   public const string Zones = "/organization/zones";
   public const string Settings = "/organization/settings";
+  public const string Journal = "/organization/journal";
 
   /// <summary>The page's main button, at the right of the title.</summary>
   [Parameter]

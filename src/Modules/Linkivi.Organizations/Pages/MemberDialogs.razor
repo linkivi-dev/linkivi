@@ -71,7 +71,7 @@ else if ((Edit ?? Deactivate ?? Reactivate ?? Remove) is not null)
   /// <summary>The messages a finished action may show, named in the address after it.</summary>
   public static readonly HashSet<string> Messages = Enum.GetNames<Done>().ToHashSet();
 
-  public enum Done { Invited, Updated, Deactivated, Reactivated, Removed, Resent, Cancelled }
+  public enum Done { Invited, Updated, Deactivated, Reactivated, Removed, Resent, Cancelled, Transferred }
 
   [CascadingParameter]
   private HttpContext Http { get; set; } = default!;
