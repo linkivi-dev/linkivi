@@ -119,4 +119,5 @@
   <data name="ReservedNoZone" xml:space="preserve"><value>Vous ne voyez aucune zone pour l'instant.</value></data>
   <data name="DeleteZoneMembers" xml:space="preserve"><value>Ses écrans reviennent dans la zone par défaut. Ces membres n'y auront plus accès : {0}.</value></data>
   <data name="DeleteZoneBlind" xml:space="preserve"><value>{0} ne verra plus aucun écran. Donnez-lui d'autres zones ensuite.</value></data>
+  <data name="TooManyEmails" xml:space="preserve"><value>Cette adresse a reçu trop d'e-mails ces derniers temps. Réessayez dans un quart d'heure.</value></data>
 </root>

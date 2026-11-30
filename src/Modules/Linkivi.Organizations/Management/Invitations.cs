@@ -29,6 +29,11 @@ internal sealed class Invitations(IServiceScopeFactory scopes, TimeProvider cloc
             invitation.AllZones ? [] : MemberService.ZoneNames(invitation.ZoneIds, zones), invitation.InvitedBy, State(invitation));
     }
 
+    /// <summary>
+    /// Once only: a second click, or a cancellation or a resend at the same moment, makes the
+    /// other attempt fail (row version, and one membership per account). The caller has checked
+    /// that the account has the invited address.
+    /// </summary>
     public async Task<bool> AcceptAsync(Guid id, string code, Guid accountId, CancellationToken cancellationToken = default)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -54,8 +59,15 @@ internal sealed class Invitations(IServiceScopeFactory scopes, TimeProvider cloc
             });
         }
 
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            return false;
+        }
     }
 
     private static async Task<Invitation?> FindInvitationAsync(OrganizationsDbContext db, Guid id, string code, CancellationToken cancellationToken)

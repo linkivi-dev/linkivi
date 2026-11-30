@@ -75,6 +75,12 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("status");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.PrimitiveCollection<List<Guid>>("ZoneIds")
                         .IsRequired()
                         .HasColumnType("uuid[]")

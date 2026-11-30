@@ -44,7 +44,8 @@ public static class SignedInPersonMiddleware
         person.Memberships = active;
 
         var chosen = OrganizationCookie.Read(http);
-        person.Suspended = memberships.FirstOrDefault(m => m.OrganizationId == chosen && !m.IsActive);
+        person.Suspended = memberships.FirstOrDefault(m => m.OrganizationId == chosen && !m.IsActive)
+            ?? (active.Count == 0 ? memberships.FirstOrDefault(m => !m.IsActive) : null);
         var organization = active.FirstOrDefault(m => m.OrganizationId == chosen)
             ?? (active.Count == 1 && person.Suspended is null ? active[0] : null);
         if (organization is null)

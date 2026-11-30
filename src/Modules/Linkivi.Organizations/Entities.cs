@@ -90,6 +90,9 @@ internal sealed class Invitation : IOrganizationOwned
 
     public InvitationStatus Status { get; set; }
 
+    /// <summary>PostgreSQL row version: an invitation is accepted, cancelled or resent only once at a time.</summary>
+    public uint Version { get; set; }
+
     public Guid InvitedBy { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

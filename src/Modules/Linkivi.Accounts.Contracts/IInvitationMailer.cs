@@ -9,5 +9,6 @@ public sealed record InvitationMail(
 /// <summary>Sends invitation e-mails with a link to the account pages, where the invitation is accepted.</summary>
 public interface IInvitationMailer
 {
-    Task SendAsync(InvitationMail mail, CancellationToken cancellationToken = default);
+    /// <returns>False when the address already received too many e-mails lately: nothing was sent.</returns>
+    Task<bool> SendAsync(InvitationMail mail, CancellationToken cancellationToken = default);
 }

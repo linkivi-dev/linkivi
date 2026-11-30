@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Linkivi.Organizations.Migrations
 {
     [DbContext(typeof(OrganizationsDbContext))]
-    [Migration("20261130203238_AddMembersAndInvitations")]
+    [Migration("20261130205659_AddMembersAndInvitations")]
     partial class AddMembersAndInvitations
     {
         /// <inheritdoc />
@@ -77,6 +77,12 @@ namespace Linkivi.Organizations.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("status");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.PrimitiveCollection<List<Guid>>("ZoneIds")
                         .IsRequired()

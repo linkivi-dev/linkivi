@@ -61,6 +61,8 @@ public class MemberTests(RunningLinkivi linkivi)
         await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre modifié.");
         await Assertions.Expect(lucas.Locator(".member-role")).ToHaveTextAsync("Lecteur");
         await Assertions.Expect(lucas.Locator(".member-scope")).ToHaveTextAsync("Toute l'organisation");
+        await invited.GotoAsync("/organization");
+        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'organisation.")).ToBeVisibleAsync();
 
         await lucas.GetByLabel("Autres actions pour Lucas Bernard").ClickAsync();
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Désactiver" }).ClickAsync();
@@ -76,6 +78,8 @@ public class MemberTests(RunningLinkivi linkivi)
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Réactiver Lucas Bernard" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Réactiver" }).ClickAsync();
         await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre réactivé.");
+        await invited.GotoAsync("/organization");
+        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'organisation.")).ToBeVisibleAsync();
 
         await lucas.GetByLabel("Autres actions pour Lucas Bernard").ClickAsync();
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Retirer de l'organisation" }).ClickAsync();

@@ -1,7 +1,12 @@
 using System.Net;
+using Linkivi.Accounts;
+using Linkivi.Accounts.Data;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations.Contracts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 
 namespace Linkivi.Integration.Tests.Organizations;
@@ -167,6 +172,82 @@ public class InvitationTests(PostgresFixture postgres)
 
         Assert.Contains("Link not valid", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Horizon SA", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Someone_who_never_confirmed_their_address_joins_with_their_password_and_the_link_confirms_it()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        await using (var scope = host.Request())
+        {
+            await scope.ServiceProvider.GetRequiredService<AccountService>()
+                .SignUpAsync(SignUpTests.Claire(Lucas, "Atlas"), TestContext.Current.CancellationToken);
+        }
+
+        var owner = await host.SignedInClientAsync(Owner);
+        await InviteAsync(owner, Lucas, "Editor");
+        var link = host.LastInvitationTo(Lucas);
+        var browser = host.CreateClient();
+
+        var refused = await PostAsync(browser, link, "sign-in-join", ("Input.Password", "wrong-password"));
+        var stillUnverified = await ConfirmedAsync(host, Lucas);
+        var joined = await PostAsync(browser, link, "sign-in-join", ("Input.Password", "horizon-2026"));
+
+        Assert.Equal(HttpStatusCode.OK, refused.StatusCode);
+        Assert.False(stillUnverified);
+        Assert.Equal(HttpStatusCode.Redirect, joined.StatusCode);
+        Assert.True(await ConfirmedAsync(host, Lucas));
+        await host.SignedInClientAsync(Lucas);
+    }
+
+    [Fact]
+    public async Task When_an_address_got_too_many_e_mails_the_last_link_keeps_working_and_the_page_says_so()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var claire = await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var horizon = await OrganizationOfAsync(host, claire);
+        var owner = await host.SignedInClientAsync(Owner);
+        await InviteAsync(owner, Lucas, "Editor");
+        var id = await InAsync(host, horizon, db => db.Invitations.Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
+        await PostAsync(owner, "/organization/members", $"invitation-{id}", ("act", "resend"));
+        await PostAsync(owner, "/organization/members", $"invitation-{id}", ("act", "resend"));
+        var last = host.LastInvitationTo(Lucas);
+
+        var refused = await TextAsync(await PostAsync(owner, "/organization/members", $"invitation-{id}", ("act", "resend")));
+
+        Assert.Contains("Cette adresse a reçu trop d'e-mails ces derniers temps.", refused, StringComparison.Ordinal);
+        Assert.Equal(3, host.Outbox.Sent.Count(m => m.To == Lucas));
+        Assert.Contains("Join Horizon SA", await PageAsync(host.CreateClient(), last), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_invitation_is_accepted_once_even_if_sent_twice()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var paul = await host.VerifiedAccountAsync("paul@atlas.test", "Atlas");
+        var owner = await host.SignedInClientAsync(Owner);
+        await InviteAsync(owner, "paul@atlas.test", "Viewer");
+        var query = QueryHelpers.ParseQuery(new Uri("https://linkivi.test" + host.LastInvitationTo("paul@atlas.test")).Query);
+        var id = Guid.Parse(query["id"]!);
+        string code = query["code"]!;
+        await using var scope = host.Request();
+        var invitations = scope.ServiceProvider.GetRequiredService<IInvitations>();
+
+        var first = await invitations.AcceptAsync(id, code, paul, TestContext.Current.CancellationToken);
+        var second = await invitations.AcceptAsync(id, code, paul, TestContext.Current.CancellationToken);
+
+        Assert.True(first);
+        Assert.False(second);
+        Assert.Equal(2, (await MembershipsAsync(host, paul)).Count);
+    }
+
+    private static async Task<bool> ConfirmedAsync(AccountsHost host, string email)
+    {
+        await using var scope = host.Request();
+        var account = await scope.ServiceProvider.GetRequiredService<UserManager<Account>>().FindByEmailAsync(email);
+        return account!.EmailConfirmed;
     }
 
     private static Task<HttpResponseMessage> InviteAsync(HttpClient client, string email, string role, params Guid[] zones)

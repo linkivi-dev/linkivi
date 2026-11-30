@@ -131,6 +131,9 @@ else if ((Edit ?? Deactivate ?? Reactivate ?? Remove) is not null)
       case InviteOutcome.NoZone:
         zoneError = T["PickAZone"];
         break;
+      case InviteOutcome.TooManyEmails:
+        emailError = T["TooManyEmails"];
+        break;
       default:
         emailError = T["EmailInvalid"];
         break;
@@ -148,6 +151,9 @@ else if ((Edit ?? Deactivate ?? Reactivate ?? Remove) is not null)
         break;
       case MemberOutcome.NoZone:
         zoneError = T["PickAZone"];
+        break;
+      case MemberOutcome.NotFound:
+        target = null;
         break;
       default:
         changed = true;

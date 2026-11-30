@@ -62,6 +62,7 @@ public sealed class InvitationAccounts(
         {
             unverified.EmailConfirmed = true;
             await users.UpdateAsync(unverified).ConfigureAwait(false);
+            await users.UpdateSecurityStampAsync(unverified).ConfigureAwait(false);
             await signIn.SignInAsync(unverified, isPersistent: true).ConfigureAwait(false);
             result = new SignInResult(SignInOutcome.Success, unverified.Language);
         }

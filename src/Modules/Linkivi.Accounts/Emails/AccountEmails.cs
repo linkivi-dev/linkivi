@@ -24,11 +24,12 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
         SendAsync(account, "ResetSubject", "ResetBody", link, cancellationToken);
 
     /// <summary>Written in the inviter's current language: the invited person has no account yet.</summary>
-    public async Task SendInvitationAsync(InvitationMail mail, Uri link, CancellationToken cancellationToken)
+    /// <returns>False when the address already got its share of e-mails: nothing is sent.</returns>
+    public async Task<bool> SendInvitationAsync(InvitationMail mail, Uri link, CancellationToken cancellationToken)
     {
         if (!TakeAllowance(mail.To))
         {
-            return;
+            return false;
         }
 
         var message = new EmailMessage(
@@ -38,6 +39,7 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
                 CultureInfo.CurrentCulture, text["InvitationBody"], mail.InviterName, mail.OrganizationName,
                 text["Role_" + mail.Role], mail.ExpiresAt.ToString("d", CultureInfo.CurrentCulture), link));
         await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private async Task SendAsync(Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken)

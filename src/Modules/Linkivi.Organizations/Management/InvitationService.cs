@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Linkivi.Organizations.Management;
 
@@ -13,6 +14,7 @@ internal enum InviteOutcome
     AlreadyInvited,
     NoZone,
     NotFound,
+    TooManyEmails,
 }
 
 public sealed record InvitationRow(
@@ -76,8 +78,7 @@ internal sealed class InvitationService(
         invitation.ZoneIds = scope.ZoneIds;
         invitation.InvitedBy = person.Account!.Id;
         invitation.CreatedAt = now;
-        await SendAsync(invitation, cancellationToken).ConfigureAwait(false);
-        return InviteOutcome.Sent;
+        return await SendAsync(invitation, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>A new link and seven new days (rule 6).</summary>
@@ -90,8 +91,7 @@ internal sealed class InvitationService(
         }
 
         invitation.InvitedBy = person.Account!.Id;
-        await SendAsync(invitation, cancellationToken).ConfigureAwait(false);
-        return InviteOutcome.Sent;
+        return await SendAsync(invitation, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<bool> CancelAsync(Guid id, CancellationToken cancellationToken = default)
@@ -103,8 +103,16 @@ internal sealed class InvitationService(
         }
 
         invitation.Status = InvitationStatus.Cancelled;
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return true;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+            return false;
+        }
     }
 
     internal static string? Normalize(string? email)
@@ -118,14 +126,38 @@ internal sealed class InvitationService(
     private Task<Invitation?> PendingAsync(Guid id, CancellationToken cancellationToken) =>
         db.Invitations.SingleOrDefaultAsync(i => i.Id == id && i.Status == InvitationStatus.Pending, cancellationToken);
 
-    private async Task SendAsync(Invitation invitation, CancellationToken cancellationToken)
+    /// <summary>
+    /// A new code and seven new days, kept only once the e-mail is on its way: when the address
+    /// already got too many e-mails, the link it received last keeps working.
+    /// </summary>
+    private async Task<InviteOutcome> SendAsync(Invitation invitation, CancellationToken cancellationToken)
     {
         var code = InvitationCodes.New();
         invitation.CodeHash = InvitationCodes.Hash(code);
         invitation.ExpiresAt = clock.GetUtcNow().AddDays(Invitation.ValidDays);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await mailer.SendAsync(new InvitationMail(
+        var sent = await mailer.SendAsync(new InvitationMail(
             invitation.Email, person.Organization!.OrganizationName, person.Account!.DisplayName, invitation.Role,
             invitation.Id, code, invitation.ExpiresAt), cancellationToken).ConfigureAwait(false);
+        if (!sent)
+        {
+            db.ChangeTracker.Clear();
+            return InviteOutcome.TooManyEmails;
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return InviteOutcome.Sent;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+            return InviteOutcome.NotFound;
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            db.ChangeTracker.Clear();
+            return InviteOutcome.AlreadyInvited;
+        }
     }
 }

@@ -51,6 +51,7 @@ internal sealed class OrganizationsDbContext(
         modelBuilder.Entity<Invitation>(invitation =>
         {
             invitation.Property(i => i.Email).HasMaxLength(256);
+            invitation.Property(i => i.Version).IsRowVersion();
             invitation.Property(i => i.Role).HasConversion<string>().HasMaxLength(16);
             invitation.Property(i => i.Status).HasConversion<string>().HasMaxLength(16);
             invitation.Property(i => i.CodeHash).HasMaxLength(64);

@@ -4,6 +4,10 @@
 @inject NavigationManager Navigation
 
 <h2 class="block-title">@T["PendingInvitations"]</h2>
+@if (error is not null)
+{
+  <div class="alert alert-error" role="alert">@error</div>
+}
 <ul class="list" aria-label="@T["PendingInvitations"]">
   @foreach (var invitation in Invitations)
   {
@@ -29,12 +33,27 @@
   [Parameter, EditorRequired]
   public IReadOnlyList<InvitationRow> Invitations { get; set; } = [];
 
+  private string? error;
+
   private async Task ActAsync(Guid id)
   {
-    var resend = Http.Request.Form["act"] == "resend";
-    var done = resend
-      ? await Service.ResendAsync(id) == InviteOutcome.Sent
-      : await Service.CancelAsync(id);
-    Navigation.NavigateTo(OrganizationTabs.Members + (done ? $"?done={(resend ? "Resent" : "Cancelled")}" : ""));
+    if (Http.Request.Form["act"] != "resend")
+    {
+      Navigation.NavigateTo(OrganizationTabs.Members + (await Service.CancelAsync(id) ? "?done=Cancelled" : ""));
+      return;
+    }
+
+    switch (await Service.ResendAsync(id))
+    {
+      case InviteOutcome.Sent:
+        Navigation.NavigateTo(OrganizationTabs.Members + "?done=Resent");
+        break;
+      case InviteOutcome.TooManyEmails:
+        error = T["TooManyEmails"];
+        break;
+      default:
+        Navigation.NavigateTo(OrganizationTabs.Members);
+        break;
+    }
   }
 }
