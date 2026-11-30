@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Squelette applicatif | `claude/project-thread-kjko7o` | Revue et fusion ; ADR 0002 et 0004 à valider |
+| Squelette applicatif | `claude/project-thread-kjko7o` | Revue et fusion ; ADR 0002 et 0004 à valider. Les migrations au démarrage de l'hôte ne seront prouvées qu'avec le premier module métier (catalogue vide). |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Feuille de route

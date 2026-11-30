@@ -18,7 +18,7 @@ internal static class HostServices
         }
 
         builder.Services.AddNpgsqlDataSource(connectionString);
-        builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres");
+        builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: [], timeout: TimeSpan.FromSeconds(5));
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
         builder.Services.AddModules(builder.Configuration, ModuleCatalog.All);

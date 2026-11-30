@@ -33,7 +33,13 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 1. Connexion par empreinte ou clé d'accès (passkey) : à prévoir dès la V1 ou plus tard ?
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+À rédiger une fois l'inventaire validé, sauf le choix de la langue ci-dessous.
+
+### Choix de la langue (livré avec le squelette)
+- L'interface existe en anglais et en français (ADR 0003).
+- Sans choix enregistré, la langue est celle du navigateur si elle est proposée, sinon l'anglais.
+- Le sélecteur de l'en-tête enregistre le choix dans le navigateur pour un an, puis ramène à la page d'où l'on venait. Une adresse de retour qui sort du site, ou mal formée, ramène à l'accueil.
+- C'est provisoire : à la brique comptes, le choix est enregistré sur le compte de la personne et l'emporte sur celui du navigateur ; le choix déjà fait dans le navigateur est repris à la première connexion.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

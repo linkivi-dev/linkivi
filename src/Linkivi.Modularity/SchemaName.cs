@@ -28,6 +28,6 @@ public static partial class SchemaName
         }
     }
 
-    [GeneratedRegex("^[a-z][a-z0-9_]*$")]
+    [GeneratedRegex("^[a-z][a-z0-9_]*\\z")]
     private static partial Regex Pattern();
 }

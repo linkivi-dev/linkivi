@@ -55,6 +55,8 @@ public class LanguageTests(PostgresFixture postgres)
     [InlineData("https://example.com/")]
     [InlineData("//example.com/")]
     [InlineData("/\\example.com/")]
+    [InlineData("/\t/example.com")]
+    [InlineData("/a\r\nX:1")]
     public async Task The_return_address_never_leaves_the_site(string returnUrl)
     {
         await using var host = new HostFactory(await postgres.CreateDatabaseAsync());

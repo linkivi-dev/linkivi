@@ -30,6 +30,16 @@ public class ModuleDatabasesTests
     public void Refuses_an_invalid_schema() =>
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddModuleDbContext<PublicContext>());
 
+    [Fact]
+    public void Refuses_a_table_outside_the_module_schema()
+    {
+        var options = new DbContextOptionsBuilder<StrayContext>().UseNpgsql("Host=localhost").Options;
+        using var context = new StrayContext(options);
+
+        var error = Assert.Throws<InvalidOperationException>(() => context.Model);
+        Assert.Contains("public.stray_notes", error.Message, StringComparison.Ordinal);
+    }
+
     private sealed class AlphaContext(DbContextOptions<AlphaContext> options)
         : ModuleDbContext<AlphaContext>(options), IModuleSchema
     {
@@ -46,5 +56,19 @@ public class ModuleDatabasesTests
         : ModuleDbContext<PublicContext>(options), IModuleSchema
     {
         public static string Schema => "public";
+    }
+
+    private sealed class StrayContext(DbContextOptions<StrayContext> options)
+        : ModuleDbContext<StrayContext>(options), IModuleSchema
+    {
+        public static string Schema => "stray";
+
+        protected override void ConfigureModel(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<StrayNote>().ToTable("stray_notes", "public");
+    }
+
+    private sealed class StrayNote
+    {
+        public int Id { get; set; }
     }
 }
