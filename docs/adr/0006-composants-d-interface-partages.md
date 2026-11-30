@@ -1,8 +1,8 @@
 # ADR 0006 — Composants d'interface partagés (`Linkivi.Ui`)
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : l'utilisateur (une décision n'est « acceptée » qu'avec son accord)
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 Les pages des modules (comptes, organisation, puis écrans, médias…) ont besoin des mêmes petits morceaux d'interface : liste déroulante des langues, champ avec libellé et erreur. ADR 0004 interdit à un module de voir un autre module, et l'hôte ne peut pas être référencé par les modules.
