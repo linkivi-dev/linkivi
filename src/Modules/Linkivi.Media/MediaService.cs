@@ -206,13 +206,18 @@ internal sealed partial class MediaService(
             await storage.WriteAsync(thumbnailKey, new MemoryStream(image.Thumbnail), cancellationToken).ConfigureAwait(false);
             return null;
         }
-        catch (IOException error)
+        catch (Exception error) when (error is IOException or OperationCanceledException)
         {
-            LogStorageFailed(logger, error, item.Id);
             storage.Delete(fileKey);
             storage.Delete(thumbnailKey);
             db.Items.Remove(item);
             await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
+            if (error is OperationCanceledException)
+            {
+                throw;
+            }
+
+            LogStorageFailed(logger, error, item.Id);
             return ImportRefusal.StorageFailed;
         }
     }

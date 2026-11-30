@@ -126,6 +126,12 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   protected override async Task OnInitializedAsync()
   {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+
     if (Done is not ("Renamed" or "Deleted"))
     {
       Done = null;
