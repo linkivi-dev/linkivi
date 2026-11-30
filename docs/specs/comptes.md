@@ -1,6 +1,6 @@
 # Comptes, connexion, inscription, essai
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : rédigée (connexion et inscription), à valider
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `login-mur-ecrans.html`, `acquisition-plans.html`
@@ -30,30 +30,74 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 | Formulaire « offre Entreprise » sans compte | abandonner | Hors V1 ; un lien de contact sur le site vitrine suffit. |
 
 ## Questions ouvertes
-1. Connexion par empreinte ou clé d'accès (passkey) : à prévoir dès la V1 ou plus tard ?
+1. Une même adresse e-mail peut-elle être membre de plusieurs organisations ? Proposition : oui dès la V1. Après connexion, la personne choisit son organisation si elle en a plusieurs ; sinon elle y entre directement. Changer ce point plus tard obligerait à revoir toutes les données des comptes.
+2. Connexion par clé d'accès (passkey) : proposition, après la V1.
 
 ## Règles
-À rédiger une fois l'inventaire validé, sauf le choix de la langue ci-dessous.
+Livrées par la brique « Comptes et organisation » : 1 à 17. L'essai, les e-mails de parcours et la connexion Microsoft ou Google viennent avec leurs propres briques.
 
-### Choix de la langue (livré avec le squelette)
+### Compte
+1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
+2. Un mot de passe compte au moins 8 caractères et au plus 128. Il est haché par ASP.NET Core Identity, jamais stocké en clair.
+3. Le compte enregistre le nom affiché de la personne et sa langue (anglais ou français).
+
+### Inscription
+4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue est pré-remplie avec celle de l'interface ; le fuseau horaire de l'organisation avec celui du navigateur.
+5. L'inscription crée en une fois le compte, l'organisation, sa zone « Défaut », et fait de la personne le propriétaire. Si une étape échoue, rien n'est créé.
+6. Une adresse déjà utilisée est refusée avec le message « Cette adresse a déjà un compte » et un lien vers la connexion.
+7. Tant que l'adresse n'est pas vérifiée, la personne ne peut pas se connecter. Un e-mail contient un lien de vérification valable 24 heures, qu'on peut renvoyer depuis la page de connexion.
+
+### Connexion
+8. On se connecte avec l'adresse e-mail et le mot de passe. En cas d'erreur, le message est le même que l'adresse existe ou non.
+9. Après 5 échecs de suite, le compte est bloqué 15 minutes. La personne voit quand réessayer.
+10. Une session dure 14 jours et se prolonge à chaque visite. « Se déconnecter » la ferme.
+11. Les pages du back-office demandent une session ; sans session, on arrive sur la connexion, puis sur la page demandée.
+
+### Mot de passe oublié
+12. On demande un lien avec son adresse. La réponse est la même que l'adresse existe ou non.
+13. Le lien est valable 1 heure et ne sert qu'une fois. Changer de mot de passe ferme les autres sessions du compte et débloque le compte.
+
+### Mon compte
+14. La personne modifie son nom, sa langue et son mot de passe ; l'ancien mot de passe est demandé pour en choisir un nouveau.
+15. La langue du compte s'applique dès la connexion et l'emporte sur celle du navigateur. À la première connexion, le choix fait dans le navigateur, s'il existe, devient celui du compte.
+
+### Super-administrateur
+16. Au démarrage, si les variables du serveur donnent une adresse et un mot de passe de super-administrateur et qu'aucun compte n'a cette adresse, le compte est créé. Il n'appartient à aucune organisation.
+17. Le super-administrateur se connecte comme tout le monde ; la console qu'il utilise vient avec la brique administration.
+
+### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).
 - Sans choix enregistré, la langue est celle du navigateur si elle est proposée, sinon l'anglais.
 - Le sélecteur de l'en-tête enregistre le choix dans le navigateur pour un an, puis ramène à la page d'où l'on venait. Une adresse de retour qui sort du site, ou mal formée, ramène à l'accueil.
-- C'est provisoire : à la brique comptes, le choix est enregistré sur le compte de la personne et l'emporte sur celui du navigateur ; le choix déjà fait dans le navigateur est repris à la première connexion.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Créer son espace
+Ouvrir l'inscription → remplir « Horizon SA », son nom, son adresse, un mot de passe → message « Vérifiez votre boîte » → ouvrir le lien reçu → arriver connecté sur l'accueil de l'organisation, en propriétaire.
+
+### P2 — Se connecter et se déconnecter
+Se connecter → accueil de l'organisation → se déconnecter → retour à la connexion ; une page du back-office redemande la connexion.
+
+### P3 — Mot de passe oublié
+Depuis la connexion, demander un lien → ouvrir le lien reçu → choisir un nouveau mot de passe → se connecter avec ; l'ancien ne marche plus, le lien non plus.
+
+### P4 — Changer sa langue et son mot de passe
+Mon compte → passer en français → l'interface change et le reste à la connexion suivante → changer de mot de passe avec l'ancien.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Lien de vérification ou de réinitialisation expiré ou déjà utilisé : page qui le dit et propose d'en recevoir un nouveau.
+- Adresse saisie avec majuscules ou espaces autour : normalisée avant toute comparaison.
+- Inscription deux fois de suite avec la même adresse non vérifiée : refusée par la règle 6 ; la page de connexion propose de renvoyer la vérification.
+- Envoi d'e-mail en échec : l'inscription est enregistrée, la personne peut redemander le lien ; l'échec est journalisé.
+- Compte bloqué qui demande un mot de passe oublié : le lien marche (règle 13).
 
 ## Droits
 Toute personne peut créer un espace. Seul le titulaire du compte modifie son mot de passe.
 
 ## Dépendances
-Exposé : identité de la personne connectée et son organisation. Dépend de : `organisations` (création de l'organisation), `facturation` (plan d'essai), `notifications` (e-mails).
+Exposé : identité de la personne connectée, sa langue. Dépend de : `organisations` (création de l'organisation et du propriétaire à l'inscription), `notifications` (envoi des e-mails, avec un faux fournisseur dans les tests), plus tard `facturation` (plan d'essai).
 
 ## Hors périmètre
+- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, connexion Microsoft et Google, console du super-administrateur, page de connexion « mur d'écrans »
 - Connexion LinkedIn, GitHub
 - Codes d'essai
 - Offre Entreprise
