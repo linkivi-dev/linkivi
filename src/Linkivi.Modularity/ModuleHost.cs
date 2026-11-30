@@ -10,6 +10,8 @@ public static class ModuleHost
         this IServiceCollection services, IConfiguration configuration, IEnumerable<IModule> modules)
     {
         ArgumentNullException.ThrowIfNull(modules);
+        services.AddScoped<CurrentOrganization>();
+        services.AddScoped<ICurrentOrganization>(provider => provider.GetRequiredService<CurrentOrganization>());
         foreach (var module in modules)
         {
             module.AddServices(services, configuration);

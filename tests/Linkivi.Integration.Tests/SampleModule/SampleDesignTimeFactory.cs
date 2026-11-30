@@ -11,5 +11,6 @@ public sealed class SampleDesignTimeFactory : IDesignTimeDbContextFactory<Sample
         new(new DbContextOptionsBuilder<SampleDbContext>()
             .UseNpgsql("Host=design-time", n => n.MigrationsHistoryTable(SchemaName.MigrationsHistoryTable, SampleDbContext.Schema))
             .UseSnakeCaseNamingConvention()
-            .Options);
+            .Options,
+            new CurrentOrganization());
 }

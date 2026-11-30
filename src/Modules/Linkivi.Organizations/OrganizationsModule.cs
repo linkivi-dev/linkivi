@@ -1,0 +1,22 @@
+using Linkivi.Modularity;
+using Linkivi.Organizations.Contracts;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Linkivi.Organizations;
+
+public sealed class OrganizationsModule : IModule
+{
+    public void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddModuleDbContext<OrganizationsDbContext>();
+        services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+    }
+}

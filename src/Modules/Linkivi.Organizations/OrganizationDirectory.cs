@@ -1,0 +1,75 @@
+using System.Globalization;
+using Linkivi.Organizations.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+
+namespace Linkivi.Organizations;
+
+internal sealed class OrganizationDirectory(
+    OrganizationsDbContext db, IStringLocalizer<OrganizationDirectory> localizer, TimeProvider clock) : IOrganizationDirectory
+{
+    public async Task<Guid> CreateWithOwnerAsync(NewOrganization organization, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(organization);
+        var name = organization.Name.Trim();
+        if (name.Length is 0 or > IOrganizationDirectory.NameMaxLength)
+        {
+            throw new ArgumentException("The organization name is empty or too long.", nameof(organization));
+        }
+
+        var now = clock.GetUtcNow();
+        var created = new Organization
+        {
+            Id = Guid.CreateVersion7(),
+            Name = name,
+            TimeZone = KnownTimeZoneOrUtc(organization.TimeZone),
+            CreatedAt = now,
+        };
+        var defaultZone = DefaultZoneName(organization.Language);
+        db.Organizations.Add(created);
+        db.Zones.Add(new Zone
+        {
+            Id = Guid.CreateVersion7(),
+            OrganizationId = created.Id,
+            Name = defaultZone,
+            NormalizedName = defaultZone.ToUpperInvariant(),
+            IsDefault = true,
+        });
+        db.Memberships.Add(new Membership
+        {
+            Id = Guid.CreateVersion7(),
+            OrganizationId = created.Id,
+            AccountId = organization.OwnerAccountId,
+            Role = MemberRole.Owner,
+            CreatedAt = now,
+        });
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return created.Id;
+    }
+
+    public async Task<IReadOnlyList<MembershipSummary>> ListMembershipsAsync(Guid accountId, CancellationToken cancellationToken = default) =>
+        await db.Memberships.IgnoreQueryFilters()
+            .Where(m => m.AccountId == accountId)
+            .Join(db.Organizations, m => m.OrganizationId, o => o.Id, (m, o) => new { o.Id, o.Name, m.Role })
+            .OrderBy(m => m.Name)
+            .Select(m => new MembershipSummary(m.Id, m.Name, m.Role))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    private string DefaultZoneName(string language)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        try
+        {
+            return localizer["DefaultZoneName"];
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    private static string KnownTimeZoneOrUtc(string timeZone) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out _) ? timeZone : "UTC";
+}

@@ -1,0 +1,11 @@
+@inject IStringLocalizer<AuthText> T
+
+<div class="auth-head">
+  <h1>@Title</h1>
+  <LanguageSelect Label="@T["Language"]" />
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+}

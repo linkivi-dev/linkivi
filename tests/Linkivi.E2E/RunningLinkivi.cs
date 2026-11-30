@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.RegularExpressions;
+using Linkivi.Notifications;
 using Microsoft.Playwright;
 using Testcontainers.PostgreSql;
 
@@ -13,7 +15,7 @@ namespace Linkivi.E2E;
 /// <summary>
 /// Linkivi served over real HTTP on a free port, with a throw-away PostgreSQL 19, and a headless Chromium.
 /// </summary>
-public sealed class RunningLinkivi : IAsyncLifetime
+public sealed partial class RunningLinkivi : IAsyncLifetime
 {
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:19").Build();
     private WebApplicationFactory<Program>? host;
@@ -22,6 +24,8 @@ public sealed class RunningLinkivi : IAsyncLifetime
     public Uri BaseAddress { get; private set; } = null!;
 
     public IBrowser Browser { get; private set; } = null!;
+
+    public IServiceProvider Services => host!.Services;
 
     public static string CapturesFolder { get; } = Path.Combine(AppContext.BaseDirectory, "captures");
 
@@ -64,4 +68,18 @@ public sealed class RunningLinkivi : IAsyncLifetime
         var context = await Browser.NewContextAsync(new() { Locale = locale, BaseURL = BaseAddress.ToString() });
         return await context.NewPageAsync();
     }
+
+    /// <summary>The link of the last e-mail sent to this address, kept by the fake e-mail provider.</summary>
+    public string LastLinkTo(string email)
+    {
+        var message = Services.GetRequiredService<FakeEmailOutbox>().LastTo(email)
+            ?? throw new InvalidOperationException($"No e-mail to {email}.");
+        return Link().Match(message.TextBody).Value;
+    }
+
+    public static Task CaptureAsync(IPage page, string name) =>
+        page.ScreenshotAsync(new() { Path = Path.Combine(CapturesFolder, name + ".png"), FullPage = true });
+
+    [GeneratedRegex(@"https?://\S+")]
+    private static partial Regex Link();
 }

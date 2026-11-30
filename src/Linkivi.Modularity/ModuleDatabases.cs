@@ -11,7 +11,7 @@ public static class ModuleDatabases
     /// with its tables and its migrations history in the module's schema.
     /// </summary>
     public static IServiceCollection AddModuleDbContext<TContext>(this IServiceCollection services)
-        where TContext : ModuleDbContext<TContext>, IModuleSchema
+        where TContext : DbContext, IModuleSchema
     {
         SchemaName.EnsureValid(TContext.Schema);
         if (services.Any(d => d.ImplementationInstance is ModuleDatabase other && other.Schema == TContext.Schema))
@@ -38,6 +38,7 @@ public static class ModuleDatabases
         foreach (var database in scope.ServiceProvider.GetServices<ModuleDatabase>())
         {
             var context = (DbContext)scope.ServiceProvider.GetRequiredService(database.ContextType);
+            ModuleModel.EnsureOwnSchema(context.Model, database.Schema);
             await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         }
     }

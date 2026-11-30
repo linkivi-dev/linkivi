@@ -1,0 +1,10 @@
+@page "/verify-email/expired"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject AccountService Accounts
+@inject IStringLocalizer<AuthText> T
+
+<PageTitle>@T["ExpiredTitle"] · Linkivi</PageTitle>
+
+<EmailForm Title="@T["ExpiredTitle"]" Text="@T["ExpiredText"]" Button="@T["NewLinkButton"]" FormName="verify-again"
+           Send="email => Accounts.ResendVerificationAsync(email)" />

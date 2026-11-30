@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Email" xml:space="preserve"><value>E-mail address</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SignInTitle" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignInButton" xml:space="preserve"><value>Sign in</value></data>
+  <data name="ForgotPasswordLink" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="NoAccount" xml:space="preserve"><value>No account yet?</value></data>
+  <data name="CreateSpace" xml:space="preserve"><value>Create a space</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Wrong e-mail address or password.</value></data>
+  <data name="LockedOut" xml:space="preserve"><value>Too many attempts. Try again in {0} minutes, or choose a new password.</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>Your address is not verified yet.</value></data>
+  <data name="ResendEmail" xml:space="preserve"><value>Send the e-mail again</value></data>
+  <data name="EmailSent" xml:space="preserve"><value>Sent. Check your spam folder too.</value></data>
+  <data name="SignUpTitle" xml:space="preserve"><value>Create your space</value></data>
+  <data name="SignUpLead" xml:space="preserve"><value>Your organization and your account, in one go.</value></data>
+  <data name="OrganizationName" xml:space="preserve"><value>Organization name</value></data>
+  <data name="YourName" xml:space="preserve"><value>Your name</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>At least 8 characters.</value></data>
+  <data name="PasswordRules" xml:space="preserve"><value>Between 8 and 128 characters.</value></data>
+  <data name="SignUpButton" xml:space="preserve"><value>Create my space</value></data>
+  <data name="HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="EmailTaken" xml:space="preserve"><value>This address already has an account.</value></data>
+  <data name="Required" xml:space="preserve"><value>Required.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Enter a valid e-mail address.</value></data>
+  <data name="CheckInboxTitle" xml:space="preserve"><value>Check your inbox</value></data>
+  <data name="CheckInboxText" xml:space="preserve"><value>We sent a link to {0}. It is valid for 24 hours.</value></data>
+  <data name="ExpiredTitle" xml:space="preserve"><value>Link expired</value></data>
+  <data name="ExpiredText" xml:space="preserve"><value>This link is no longer valid. Ask for a new one.</value></data>
+  <data name="NewLinkButton" xml:space="preserve"><value>Get a new link</value></data>
+  <data name="ForgotTitle" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="ForgotText" xml:space="preserve"><value>Enter your address: if it has an account, you will get a link valid for 1 hour.</value></data>
+  <data name="GetLinkButton" xml:space="preserve"><value>Get a link</value></data>
+  <data name="NewPasswordTitle" xml:space="preserve"><value>New password</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="SaveAndSignIn" xml:space="preserve"><value>Save and sign in</value></data>
+  <data name="ResetExpiredText" xml:space="preserve"><value>This link is no longer valid or was already used.</value></data>
+  <data name="AskNewLink" xml:space="preserve"><value>Ask for a new link</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
+  <data name="ChooseOrganizationTitle" xml:space="preserve"><value>Choose an organization</value></data>
+  <data name="LastUsed" xml:space="preserve"><value>last used</value></data>
+  <data name="NoOrganization" xml:space="preserve"><value>You do not belong to any organization yet.</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_Editor" xml:space="preserve"><value>Editor</value></data>
+  <data name="Role_Viewer" xml:space="preserve"><value>Viewer</value></data>
+  <data name="MyAccountTitle" xml:space="preserve"><value>My account</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="PasswordSection" xml:space="preserve"><value>Password</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="NewPasswordHint" xml:space="preserve"><value>At least 8 characters. Your other sessions will be closed.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Password changed.</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+</root>

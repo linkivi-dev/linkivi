@@ -1,0 +1,33 @@
+@page "/signup/check-inbox"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject AccountService Accounts
+@inject IStringLocalizer<AuthText> T
+
+<PageTitle>@T["CheckInboxTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  <AuthHead Title="@T["CheckInboxTitle"]" />
+  <p>@string.Format(CultureInfo.CurrentCulture, T["CheckInboxText"], Email)</p>
+  <EditForm Model="this" FormName="resend" OnSubmit="ResendAsync">
+    <button class="btn btn-secondary btn-block" type="submit">@T["ResendEmail"]</button>
+  </EditForm>
+  @if (resent)
+  {
+    <div class="alert alert-success" role="status">@T["EmailSent"]</div>
+  }
+</div>
+<div class="auth-footer"><a class="link" href="/login">@T["BackToSignIn"]</a></div>
+
+@code {
+  [SupplyParameterFromQuery]
+  private string? Email { get; set; }
+
+  private bool resent;
+
+  private async Task ResendAsync()
+  {
+    await Accounts.ResendVerificationAsync(Email ?? "");
+    resent = true;
+  }
+}

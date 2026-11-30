@@ -45,7 +45,7 @@ Un membre a **un seul rôle** dans l'organisation et, selon ce rôle, un **péri
 - Plus tard, sans changer ce modèle : « soumis à approbation » (case sur l'Éditeur), et des aires au-dessus des zones si un client gère beaucoup de sites.
 
 ## Règles
-Brique « Comptes et organisation » : 1 à 4. Brique « Membres et zones » : 5 à 22. Le journal d'audit (23) commence avec les membres.
+Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones » : 4 à 22 (la page des réglages de l'organisation vient avec les autres pages d'administration). Le journal d'audit (23) commence avec les membres.
 
 ### Organisation
 1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d'un contenu (10 secondes à la création).

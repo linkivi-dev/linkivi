@@ -18,9 +18,17 @@ internal static class HostServices
         }
 
         builder.Services.AddNpgsqlDataSource(connectionString);
+
+        // First hosted service: later ones (session keys, super-administrator) read migrated tables.
+        if (builder.Configuration.GetValue("Database:MigrateOnStartup", defaultValue: true))
+        {
+            builder.Services.AddHostedService<ModuleMigrationService>();
+        }
+
         builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: [], timeout: TimeSpan.FromSeconds(5));
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
+        builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddModules(builder.Configuration, ModuleCatalog.All);
         return builder;
     }

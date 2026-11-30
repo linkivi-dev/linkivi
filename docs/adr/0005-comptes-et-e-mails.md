@@ -1,8 +1,8 @@
 # ADR 0005 — Comptes, sessions et envoi d'e-mails
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : à valider par l'utilisateur
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 La brique « Comptes et organisation » (specs `comptes.md` et `organisations.md`, validées le 2026-11-30) demande : mots de passe hachés, blocage après échecs, liens de vérification et de réinitialisation à usage unique, sessions de 14 jours, un compte membre de plusieurs organisations, et l'envoi d'e-mails. L'inscription touche deux modules (comptes et organisations) et doit être tout ou rien.
