@@ -1,6 +1,6 @@
 # Écrans, appairage, murs, état en ligne
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `ecran-carte-allegee.html`, `ajout-ecran-fausses-listes.html`
@@ -33,19 +33,54 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 | Écrans de test sur un PC (plusieurs écrans sur un poste) | abandonner | Hors V1 ; le player web dans un onglet suffit. |
 
 ## Questions ouvertes
-1. Faut-il un nombre d'écrans maximum pendant l'essai ?
+1. Faut-il un nombre d'écrans maximum pendant l'essai ? (à trancher avec `facturation.md`, pas dans la tranche)
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Tranche verticale « Afficher une image sur un écran » (découpage dans `players.md`) : les règles 1 à 13 sont dans la PR « Écrans et player web », après la médiathèque et les listes. Les règles 14 et 15 viennent après la tranche.
+
+### Appairage
+1. Un appareil non appairé affiche un code de 6 chiffres. Le code est valable 30 minutes ; le player en demande un nouveau tout seul quand il expire. Deux codes valables ne sont jamais identiques.
+2. Dans le back-office, « Connecter un écran » demande le code, un nom (obligatoire, 60 caractères au plus, « Mon écran » proposé) et une zone. L'écran est créé dans l'organisation de la personne qui saisit le code : le code ne désigne aucune organisation avant d'être saisi.
+3. Un code faux, expiré ou déjà utilisé est refusé avec le même message : « Ce code n'est pas valable. Vérifiez-le sur l'écran. » Après 10 codes refusés en 10 minutes, la personne doit attendre 10 minutes.
+4. Dès que le code est accepté, l'appareil reçoit son jeton d'écran en quelques secondes et quitte l'écran du code. Le jeton n'est remis qu'une fois ; le serveur n'en garde qu'une empreinte.
+5. L'appareil s'identifie ensuite par son jeton seul. Il ne voit que les données de son écran.
+
+### Écrans
+6. Un écran a un nom, une zone, une date d'appairage et une date de dernier contact. Le nom n'a pas besoin d'être unique.
+7. État d'un écran : **En ligne** si l'appareil a donné signe de vie depuis moins de 90 secondes, **Hors ligne** sinon. Le player donne signe de vie toutes les 30 secondes.
+8. La page Écrans liste les écrans que la personne voit, groupés par zone, avec l'état et le dernier contact. L'état se met à jour quand on recharge la page.
+9. On renomme un écran et on le change de zone.
+10. Supprimer un écran est définitif : son jeton ne vaut plus rien, l'appareil revient à l'écran du code à son contact suivant.
+
+### Contenu diffusé
+11. Un écran diffuse une liste de diffusion, ou rien. Sans liste, l'appareil affiche un écran neutre avec le logo de Linkivi et le nom de l'écran.
+12. Choisir la liste d'un écran prend effet tout de suite, sans publication supplémentaire : l'écran diffuse la version publiée de la liste.
+13. **Mise à jour** : l'appareil est en ligne mais n'a pas encore confirmé la dernière version de ce qu'il doit diffuser. Il revient à **En ligne** dès qu'il l'a confirmée.
+
+### Après la tranche
+14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
+15. Format de l'écran (orientation, résolution) et résolution réelle remontée par l'appareil.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Connecter un écran dans un navigateur
+Administrateur : ouvrir `/player` dans un autre onglet → le code s'affiche → Écrans → Connecter un écran → code, nom « Accueil 1 », zone « Accueil » → l'onglet du player quitte le code et affiche l'écran neutre → la page Écrans montre « Accueil 1 » En ligne.
+
+### P2 — Supprimer un écran
+Administrateur : Écrans → menu de « Accueil 1 » → Supprimer → confirmer → l'onglet du player revient au code.
+
+### P3 — Faire diffuser une liste
+Éditeur : Écrans → « Accueil 1 » → Liste diffusée : « Bienvenue » → l'écran passe en Mise à jour, puis En ligne, et diffuse les images de la liste.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Code saisi deux fois en même temps par deux personnes : un seul écran est créé ; l'autre personne voit « Ce code n'est pas valable ».
+- Onglet du player fermé avant la fin de l'appairage : l'écran existe dans le back-office, Hors ligne ; il faudra un nouveau code (règle 14, après la tranche) ou le supprimer.
+- Appareil dont l'écran a été supprimé pendant qu'il était hors ligne : à son retour, il affiche un nouveau code.
+- Éditeur limité à des zones : il ne peut connecter un écran que dans une de ses zones ; il ne voit pas les autres écrans.
+- Zone supprimée : ses écrans passent dans « Défaut » (règle 21 de `organisations.md`).
+- Le serveur ne répond pas pendant l'affichage du code : le player affiche « Pas de connexion Internet » sous le code et réessaie.
 
 ## Droits
-Propriétaire et Administrateur : tous les écrans. Éditeur : appaire et gère les écrans de ses zones. Lecteur : voit les écrans de ses zones.
+Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme, déplace entre ses zones, supprime les écrans de ses zones et choisit leur liste. Lecteur : voit les écrans de ses zones, sans rien modifier.
 
 ## Dépendances
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.

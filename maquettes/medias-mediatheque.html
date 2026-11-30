@@ -1,0 +1,347 @@
+<!--
+  Maquette : médias — Médiathèque (images), fenêtres Importer et Média, suppression.
+  Statut : validée le 2026-11-30. Décisions : menu « Médias » ; import par le sélecteur de fichiers, sans glisser-déposer ni progression ; vignettes 16:10 en grille ; une fenêtre par média (réglages à gauche, aperçu à droite) ; un média supprimé à la fois ; 60 vignettes puis « Afficher plus ».
+  Spec : docs/specs/medias.md — règles 1 à 10, parcours P1 à P3.
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — médiathèque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+<style>
+  .field .meta { display:flex; justify-content:space-between; gap:12px; }
+  .field .counter { font-size:12px; color:var(--acier); align-self:flex-end; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .toolbar .search { flex:1; max-width:360px; }
+  .media-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+  .media-card { background:var(--blanc); border:1px solid var(--brume); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; }
+  .media-open { display:block; }
+  .media-open:focus-visible { outline:2px solid var(--signal); outline-offset:-2px; }
+  .media-thumb { display:block; aspect-ratio:16/10; background:var(--gris-clair); border-bottom:1px solid var(--brume); }
+  .media-name { padding:8px 10px 0; font-weight:500; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .media-meta { padding:2px 10px 8px; font-size:12px; color:var(--acier); }
+  .import-results { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; }
+  .import-results li { display:flex; justify-content:space-between; gap:12px; }
+  .import-results .file { overflow-wrap:anywhere; }
+  .import-results .ko { color:var(--erreur-texte); white-space:nowrap; }
+  .import-results .ok { color:var(--ok-texte); white-space:nowrap; }
+  .file-drop { border:1px dashed var(--bordure-bouton); border-radius:4px; padding:20px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; background:var(--gris-clair); }
+  .file-drop input { font:inherit; font-size:13px; }
+  .media-preview { background:#000; display:flex; align-items:center; justify-content:center; aspect-ratio:16/9; border-radius:4px; }
+  .media-preview span { display:block; width:100%; height:100%; }
+  .facts { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .facts dt { color:var(--acier); } .facts dd { margin:0; }
+  .modal-split-media { display:grid; grid-template-columns:1fr 1fr; }
+  .modal-split-media .preview { border-left:1px solid var(--brume); }
+  .modal-foot.split { justify-content:space-between; }
+  @container (max-width: 640px) {
+    .media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .modal-split-media { grid-template-columns:1fr; }
+    .modal-split-media .preview { border-left:0; border-top:1px solid var(--brume); }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Médiathèque, après un import</b> · règles 2, 6 · parcours P1 · les plus récents d'abord</div>
+    <header class="top"><div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select><button class="account-button" type="button">Inès Garcia ▾</button></div></header>
+    <div class="app"><nav class="side-nav" aria-label="Menu principal"><a href="#" class="later">Écrans</a><a href="#" aria-current="page">Médias</a><a href="#">Listes</a><a href="#" class="later">Programmation</a><div class="sep"></div><a href="#">Organisation</a></nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Médias</h1><button class="btn btn-primary" type="button">Importer</button></div>
+        <div class="alert alert-warn" role="status">
+          <b style="font-weight:500">2 images importées, 1 fichier refusé.</b>
+          <ul class="import-results" style="margin-top:8px">
+            <li><span class="file">IMG_2041.jpg</span><span class="ok">Importé</span></li>
+            <li><span class="file">IMG_2042.jpg</span><span class="ok">Importé</span></li>
+            <li><span class="file">Rapport annuel.pdf</span><span class="ko">Type non pris en charge</span></li>
+          </ul>
+        </div>
+        <div class="toolbar"><div class="field search"><label for="q" class="sr">Rechercher</label><input id="q" type="search" placeholder="Rechercher par nom"></div><span class="muted">8 médias</span></div>
+        <ul class="media-grid" aria-label="Médias"><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Façade"><span class="media-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span></a><div class="media-name">Façade</div><div class="media-meta">1920 × 1080 · 412 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Hall"><span class="media-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span></a><div class="media-name">Hall</div><div class="media-meta">1920 × 1080 · 356 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Plan d'accès"><span class="media-thumb" style="background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span></a><div class="media-name">Plan d'accès</div><div class="media-meta">1080 × 1920 · 288 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Bienvenue été"><span class="media-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span></a><div class="media-name">Bienvenue été</div><div class="media-meta">3840 × 2160 · 2,4 Mo</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Logo Horizon"><span class="media-thumb" style="background:linear-gradient(135deg,#ffffff,#dde3ea)"></span></a><div class="media-name">Logo Horizon</div><div class="media-meta">800 × 800 · 48 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Salle de réunion"><span class="media-thumb" style="background:linear-gradient(135deg,#7a4f12,#cc8400)"></span></a><div class="media-name">Salle de réunion</div><div class="media-meta">1600 × 1200 · 530 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Équipe 2026"><span class="media-thumb" style="background:linear-gradient(135deg,#5a6b80,#0b1f3a)"></span></a><div class="media-name">Équipe 2026</div><div class="media-meta">2048 × 1365 · 1,1 Mo</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Horaires"><span class="media-thumb" style="background:linear-gradient(135deg,#f5f7fa,#3b82c4)"></span></a><div class="media-name">Horaires</div><div class="media-meta">1920 × 1080 · 190 Ko</div></li></ul>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>2. Médiathèque vide</b> · état après l'inscription</div>
+    <div class="app" style="min-height:0"><nav class="side-nav" aria-label="Menu principal"><a href="#" class="later">Écrans</a><a href="#" aria-current="page">Médias</a><a href="#">Listes</a><a href="#" class="later">Programmation</a><div class="sep"></div><a href="#">Organisation</a></nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Médias</h1><button class="btn btn-primary" type="button">Importer</button></div>
+        <div class="empty">
+          <b style="font-weight:500">Aucun média pour l'instant</b>
+          <p>Importez vos images : elles serviront dans toutes vos listes de lecture. JPEG, PNG, GIF ou WebP, 25 Mo au plus.</p>
+          <button class="btn btn-primary" type="button">Importer des images</button>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>3. Fenêtre « Importer »</b> · règles 1 à 3 · sélecteur de fichiers du navigateur, plusieurs à la fois</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-imp">
+        <div class="modal-head"><h2 id="t-imp">Importer des images</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="file-drop">
+            <label for="f">Choisissez jusqu'à 20 images.</label>
+            <input id="f" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp">
+          </div>
+          <p class="muted">JPEG, PNG, GIF ou WebP, 25 Mo au plus par image. Les vidéos arrivent bientôt.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Importer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>4. Import refusé en entier</b> · règle 2 · la fenêtre reste ouverte</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-imp2">
+        <div class="modal-head"><h2 id="t-imp2">Importer des images</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="alert alert-error">Aucun fichier n'a été importé.
+            <ul class="import-results" style="margin-top:8px">
+              <li><span class="file">logo.svg</span><span class="ko">Type non pris en charge</span></li>
+              <li><span class="file">Panorama.png</span><span class="ko">Fichier trop lourd</span></li>
+              <li><span class="file">photo-coupee.jpg</span><span class="ko">Image illisible</span></li>
+            </ul>
+          </div>
+          <div class="file-drop"><label for="f2">Choisissez jusqu'à 20 images.</label><input id="f2" type="file" multiple></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Fermer</button><button class="btn btn-primary" type="button">Importer</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>5. Fenêtre d'un média</b> · règle 5 · réglages à gauche, aperçu à droite · parcours P2</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-media">
+        <div class="modal-head"><h2 id="t-media">IMG_2041</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-split-media">
+          <div class="modal-body">
+            <div class="field"><label for="n">Nom</label><input id="n" value="Façade" maxlength="100"><div class="meta"><span class="hint">Pour le retrouver dans la médiathèque.</span><span class="counter">6 / 100</span></div></div>
+            <dl class="facts"><dt>Type</dt><dd>Image JPEG</dd><dt>Dimensions</dt><dd>1920 × 1080</dd><dt>Poids</dt><dd>412 Ko</dd><dt>Importée</dt><dd>30 novembre 2026 par Inès Garcia</dd><dt>Utilisée par</dt><dd>Aucune liste</dd></dl>
+          </div>
+          <div class="preview"><h3>Aperçu</h3><div class="media-preview"><span style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span></div></div>
+        </div>
+        <div class="modal-foot split"><button class="btn btn-secondary" type="button">Supprimer</button><span style="display:flex;gap:8px"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Enregistrer</button></span></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>6. Confirmer la suppression</b> · règle 8</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del">
+        <div class="modal-head"><h2 id="t-del">Supprimer « Façade » ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body"><p>L'image est effacée définitivement. Aucune liste ne l'utilise.</p></div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Supprimer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>7. Suppression impossible</b> · règle 9 · parcours P3</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del2">
+        <div class="modal-head"><h2 id="t-del2">« Façade » est utilisée</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body"><p>Retirez-la d'abord de ces listes : <b style="font-weight:500">Bienvenue</b>, <b style="font-weight:500">Hall d'entrée</b>.</p></div>
+        <div class="modal-foot"><button class="btn btn-primary" type="button">Compris</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>8. Lecteur</b> · droits · ni Importer ni Supprimer, la fenêtre d'un média est en lecture seule</div>
+    <div class="app" style="min-height:0">
+      <main class="page-full">
+        <div class="page-head"><h1>Médias</h1></div>
+        <div class="toolbar"><div class="field search"><label for="q" class="sr">Rechercher</label><input id="q" type="search" placeholder="Rechercher par nom"></div><span class="muted">8 médias</span></div>
+        <ul class="media-grid" aria-label="Médias"><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Façade"><span class="media-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span></a><div class="media-name">Façade</div><div class="media-meta">1920 × 1080 · 412 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Hall"><span class="media-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span></a><div class="media-name">Hall</div><div class="media-meta">1920 × 1080 · 356 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Plan d'accès"><span class="media-thumb" style="background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span></a><div class="media-name">Plan d'accès</div><div class="media-meta">1080 × 1920 · 288 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Bienvenue été"><span class="media-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span></a><div class="media-name">Bienvenue été</div><div class="media-meta">3840 × 2160 · 2,4 Mo</div></li></ul>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>9. Téléphone</b> · 375 px · deux vignettes par ligne</div>
+    <header class="top"><div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><button class="account-button" type="button">Inès ▾</button></div></header>
+    <div class="app">
+      <main class="page-full">
+        <div class="page-head"><h1>Médias</h1><button class="btn btn-primary btn-small" type="button">Importer</button></div>
+        <div class="toolbar"><div class="field search"><label for="q" class="sr">Rechercher</label><input id="q" type="search" placeholder="Rechercher par nom"></div><span class="muted">8 médias</span></div>
+        <ul class="media-grid" aria-label="Médias"><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Façade"><span class="media-thumb" style="background:linear-gradient(135deg,#3b82c4,#0b1f3a)"></span></a><div class="media-name">Façade</div><div class="media-meta">1920 × 1080 · 412 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Hall"><span class="media-thumb" style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span></a><div class="media-name">Hall</div><div class="media-meta">1920 × 1080 · 356 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Plan d'accès"><span class="media-thumb" style="background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span></a><div class="media-name">Plan d'accès</div><div class="media-meta">1080 × 1920 · 288 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Bienvenue été"><span class="media-thumb" style="background:linear-gradient(120deg,#155a38,#3b82c4)"></span></a><div class="media-name">Bienvenue été</div><div class="media-meta">3840 × 2160 · 2,4 Mo</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Logo Horizon"><span class="media-thumb" style="background:linear-gradient(135deg,#ffffff,#dde3ea)"></span></a><div class="media-name">Logo Horizon</div><div class="media-meta">800 × 800 · 48 Ko</div></li><li class="media-card"><a class="media-open" href="#" aria-label="Ouvrir Salle de réunion"><span class="media-thumb" style="background:linear-gradient(135deg,#7a4f12,#cc8400)"></span></a><div class="media-name">Salle de réunion</div><div class="media-meta">1600 × 1200 · 530 Ko</div></li></ul>
+      </main>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Nom du menu.</b> « Médias » dans le menu, titre de page « Médias ». Alternative : « Médiathèque ». Recommandation : « Médias », plus court, comme « Listes ».</li>
+    <li><b>Import sans glisser-déposer.</b> Les pages du back-office n'ont pas de script : on importe avec le sélecteur de fichiers du navigateur, sans barre de progression par fichier. Le résultat s'affiche pour chaque fichier après l'envoi. Le glisser-déposer et la progression reviendront avec un petit script dédié. Recommandation : oui pour la tranche.</li>
+    <li><b>Vignettes en grille.</b> Vignettes 16:10, image entière recadrée au centre, nom et « dimensions · poids » dessous. Recommandation : oui ; une vue en liste viendra si la médiathèque devient grande.</li>
+    <li><b>Une fenêtre par média.</b> Cliquer une vignette ouvre la fenêtre : nom à gauche, infos (dont « Utilisée par »), aperçu à droite, Supprimer en bas à gauche. Recommandation : oui, c'est la règle « réglages à gauche, aperçu à droite ».</li>
+    <li><b>Pas de sélection multiple.</b> On supprime un média à la fois dans la tranche. Recommandation : oui, la sélection multiple viendra avec les dossiers.</li>
+    <li><b>Pagination.</b> 60 vignettes, puis « Afficher plus ». Recommandation : oui, comme le journal.</li>
+  </ol>
+</section>
+</body>
+</html>

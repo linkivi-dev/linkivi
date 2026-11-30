@@ -1,6 +1,6 @@
 # Listes de diffusion et publication
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : à reprendre du POC : `liste-lecture-onglets.html`, `liste-diffusion-carte-apercu.html`
@@ -29,16 +29,48 @@ Composer ce qui passe sur les écrans, le vérifier, puis le publier expliciteme
 | Approbation avant publication | abandonner | Hors V1, voir `approbation.md`. |
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 à 12, avec l'application Image comme seule application. Les règles 13 à 15 viennent après la tranche.
+
+### Liste et contenus
+1. Une liste a un nom (obligatoire, 60 caractères au plus) et une suite ordonnée de contenus. Un contenu est une application insérée dans la liste avec ses réglages ; ce sont les applications qui contiennent les médias (décision du 2026-11-30). Un contenu appartient à sa liste : le modifier ne change pas les autres listes. Dans la tranche, la seule application est **Image** : une image de la médiathèque.
+2. Chaque contenu a une durée, saisie en minutes et secondes, de 1 seconde à 60 minutes. Un contenu ajouté prend la durée par défaut de l'organisation.
+3. « Ajouter » propose les applications ; dans la tranche, Image ouvre la médiathèque dans une fenêtre et chaque image cochée devient un contenu Image ajouté à la fin de la liste, dans l'ordre de la médiathèque. Une même image peut être ajoutée plusieurs fois.
+4. On monte, descend et retire un contenu. La page montre la durée totale de la boucle.
+5. La page Listes montre chaque liste avec sa mosaïque (quatre premières images), son nombre de contenus, la durée de sa boucle et le nombre d'écrans qui la diffusent.
+
+### Brouillon et publication
+6. Toute modification d'une liste (nom compris) touche son brouillon. Les écrans ne lisent jamais le brouillon : ils diffusent la dernière version publiée.
+7. « Publier » fige le brouillon en une nouvelle version publiée et l'envoie à tous les écrans qui diffusent la liste. Il n'y a pas d'autre façon de publier.
+8. Tant que le brouillon diffère de la version publiée, la liste affiche « Modifications à publier » et le bouton Publier est mis en avant, avec le nombre d'écrans concernés.
+9. Une liste vide ne peut pas être publiée : « Ajoutez au moins un contenu. » Une liste jamais publiée ne peut pas être choisie pour un écran.
+10. Deux personnes qui modifient la même liste en même temps : la seconde modification est refusée avec « Cette liste a changé, rechargez la page. »
+
+### Supprimer
+11. Supprimer une liste demande une confirmation. Une liste diffusée par au moins un écran ne peut pas être supprimée : la fenêtre nomme les écrans.
+12. Un Éditeur ne publie une liste que si tous les écrans qui la diffusent sont dans son périmètre ; sinon le bouton Publier dit pourquoi il est indisponible.
+
+### Après la tranche
+13. Les autres applications (Vidéo, diaporamas, page web, YouTube, RSS…), avec leur fenêtre standard ; voir `applications.md`.
+14. Période de diffusion d'un contenu (du… au…) et glisser-déposer pour l'ordre.
+15. Onglet Aperçu, qui réutilise le player web.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Créer et publier une liste
+Éditeur : Listes → Nouvelle liste « Bienvenue » → Ajouter → cocher « Façade » et « Hall » → durée de « Hall » à 0 min 20 s → Publier → la liste n'affiche plus « Modifications à publier ».
+
+### P2 — Modifier une liste publiée
+Éditeur : « Bienvenue » → monter « Hall » en premier → « Modifications à publier » apparaît, les écrans diffusent encore l'ancien ordre → Publier → les écrans reçoivent le nouvel ordre.
+
+### P3 — Supprimer une liste
+Éditeur : supprimer une liste qu'aucun écran ne diffuse → elle disparaît. Supprimer « Bienvenue », diffusée par « Accueil 1 » → la fenêtre nomme « Accueil 1 » et ne propose pas de supprimer.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Média supprimé : impossible tant qu'une liste l'utilise (règle 9 de `medias.md`), donc une liste publiée n'a jamais d'image manquante.
+- Durée hors limites ou vide : refusée sous le champ, rien n'est enregistré.
+- Liste avec un seul contenu : diffusée en continu, sans fondu.
 
 ## Droits
-Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes ; l'Éditeur publie seulement sur les écrans de ses zones. Lecteur : voit seulement.
+Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes ; l'Éditeur publie seulement une liste dont tous les écrans sont dans son périmètre (règle 12). Lecteur : voit seulement.
 
 ## Dépendances
 Dépend de : `medias`, `applications`, `ecrans`. Expose : la liste publiée d'un écran au contrat des players.

@@ -1,9 +1,9 @@
 # Médias, médiathèque, dossiers, partage
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-11-30 (images)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : à reprendre du POC : `mediatheque-*.html`
+- **Maquettes** : `maquettes/medias-mediatheque.html` (validée le 2026-11-30)
 
 ## But
 Importer ses images et vidéos une fois, les retrouver facilement et les utiliser dans toutes ses listes.
@@ -30,16 +30,47 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 | Origine d'un média synchronisé (Drive, Canva) et dossier « nom_médias » | abandonner | Hors V1, voir `connexions.md`. |
 
 ## Questions ouvertes
-1. Quota de stockage par plan : à fixer avant la V1 ?
+1. Quota de stockage par plan : à fixer avant la V1 (pas dans la tranche).
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 à 10, images seulement. Les vidéos (règle 11) et l'import par adresse web (règle 12) viennent après la tranche.
+
+### Import
+1. On importe des images JPEG, PNG, GIF et WebP depuis son ordinateur, jusqu'à 20 fichiers à la fois, 25 Mo au plus par fichier.
+2. Le type est reconnu au contenu du fichier, pas à son extension. Un fichier refusé n'empêche pas les autres : la page dit, pour chacun, « importé » ou la raison du refus (« type non pris en charge », « fichier trop lourd », « image illisible »).
+3. Les SVG sont refusés en V1 : ils peuvent contenir du code.
+4. À l'import, l'orientation de la photo est corrigée (EXIF), les dimensions sont relevées et une vignette est créée.
+5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
+
+### Médiathèque
+6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom. Le filtre par type arrive avec les vidéos. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
+7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
+
+### Supprimer
+8. Supprimer un média demande une confirmation et efface le fichier.
+9. Un média utilisé dans une liste (brouillon ou version publiée) ne peut pas être supprimé : la fenêtre nomme les listes qui l'utilisent.
+10. La médiathèque compte dans le quota de stockage de l'organisation : sans quota dans la tranche (question ouverte 1).
+
+### Après la tranche
+11. Vidéos de presque tous formats, converties en MP4 H.264, 1080p au plus, avec vignette et durée.
+12. Import par adresse web, téléchargé par le serveur (2 Go au plus, jamais vers le réseau interne).
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Importer des images
+Éditeur : Médiathèque → Importer → choisir deux photos et un PDF → les deux photos apparaissent en tête de la médiathèque ; le PDF est refusé avec sa raison.
+
+### P2 — Renommer puis supprimer un média
+Éditeur : Médiathèque → « IMG_2041 » → Renommer « Façade » → Supprimer → confirmer → le média disparaît.
+
+### P3 — Média utilisé par une liste
+Éditeur : supprimer « Façade », utilisée par la liste « Bienvenue » → la fenêtre dit « Utilisé par : Bienvenue » et ne propose pas de supprimer.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Fichier coupé pendant l'envoi ou image corrompue : refusée, « image illisible ».
+- Image très grande (plus de 8 000 px de côté) : refusée, « image trop grande ».
+- GIF animé : importé ; l'animation est jouée par le player.
+- Disque du serveur plein : l'import est refusé avec « Import impossible pour le moment », les médias existants ne bougent pas, une erreur est journalisée côté serveur.
+- Deux personnes renomment le même média en même temps : la seconde voit « Ce média a changé, rechargez la page ».
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement. Le partage fin par élément vient après la V1.

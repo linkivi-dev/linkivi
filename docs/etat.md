@@ -24,16 +24,17 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 - Sessions conservées après un redémarrage du serveur.
 
 **Prochaine étape exacte** :
-1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : mergée (#5). 2/3 membres, invitations, rôles et périmètres : mergée (#6). 3/3 transfert de propriété et journal (règles 14 à 16, 23) : codée, en PR #7, ADR 0008 acceptée.
-2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
+1. « Membres et zones » terminé (#5, #6, #7 ; ADR 0008 acceptée).
+2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs validées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) acceptées, maquette de la médiathèque validée. Puis déploiement en staging.
+3. Ensuite (décision du 2026-11-30, applications avant Android TV) : socle des applications (Image, Vidéo), diaporamas, applications web (page web, YouTube, RSS), petites applications ; puis coquille Android TV, Raspberry Pi et Windows.
 
 ## Feuille de route
 1. **Socle du dépôt** : règles Claude, docs, CI. ✓
 2. **Inventaire du POC** : une spec par domaine, statut « inventaire fait ». ✓
 3. **Squelette applicatif** : solution .NET 10, modules, PostgreSQL, tests d'architecture et d'intégration, CI. ✓
-4. **Socle applicatif** : comptes, organisations, rôles et zones, design system, déploiement staging. ← suivant
-5. **Tranche verticale** : appairer un écran et lui faire afficher une image, du back-office au player web, en staging.
-6. Médias → listes → programmations → compositions → applications, une brique à la fois.
+4. **Socle applicatif** : comptes, organisations, rôles et zones, design system ✓ ; déploiement staging encore à brancher.
+5. **Tranche verticale** : médiathèque → listes → écrans et player web → hors ligne, puis staging. ← suivant
+6. Applications de base (Image, Vidéo, diaporamas, page web, YouTube, RSS, petites applications), puis coquilles Android TV, Raspberry Pi et Windows, programmations, compositions.
 
 ## Terminé
 | Brique | PR | Date | Non vérifié |

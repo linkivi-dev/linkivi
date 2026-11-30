@@ -1,6 +1,6 @@
 # Players (web, Android, Windows, Raspberry Pi)
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-11-30 (tranche verticale, player web)
 - **Plan minimum** : Essential
 - **Mode** : sans écran dans le back-office (sauf menu de l'écran)
 - **Maquettes** : à reprendre du POC : `player-menu-ecran.html`
@@ -26,23 +26,56 @@ Le logiciel qui tourne sur l'appareil : il affiche le code d'appairage, puis dif
 | Menu de l'écran à 3 niveaux protégé par code (réseau, lecture, diagnostic, appareil) | simplifier | V1 : carte d'état (nom, connexion, version) et « Ré-appairer » protégé par code. |
 | Coquille Android (WebView plein écran, démarrage auto, immersif, relance après plantage) | garder | Deuxième player après le web ; **Android TV** est le matériel visé en premier (décision du 2026-11-30). |
 | Android : capture, veille réelle, batterie, caméra locale | abandonner | Hors V1. |
-| Player Windows (instances multiples, installeur, verrouillage borne) | abandonner | Hors V1 ; revient avec les bornes. |
-| Player Raspberry Pi (Chromium kiosque, Wi-Fi, rotation, outil de déploiement) | abandonner | Hors V1 ; beaucoup de correctifs Wi-Fi et rotation dans le POC. |
+| Player Windows (instances multiples, installeur, verrouillage borne) | simplifier | Après Android TV et Raspberry Pi (décision du 2026-11-30) : une coquille autour du player web. |
+| Player Raspberry Pi (Chromium kiosque, Wi-Fi, rotation, outil de déploiement) | simplifier | Après Android TV (décision du 2026-11-30) : Chromium en kiosque sur le player web. |
 | Historique de diffusion noté par le player, envoyé par lots | garder | Données collectées dès la V1, voir `statistiques.md`. |
 | Type et version du player remontés | garder |  |
 
 ## Décisions
-1. Matériel visé en premier : **Android TV** ; le player web dans un navigateur sert aux tests.
+1. Ordre des players (décision du 2026-11-30) : **web** d'abord (tranche verticale), puis, après les applications de base, **Android TV**, **Raspberry Pi** et **Windows**. Tous réutilisent le même player web.
 2. WebView minimale : **Android TV 9 avec une WebView Chromium à jour (version 80 ou plus)**. La cible de compilation ES2017 (ADR 0001) laisse de la marge ; un boîtier plus ancien n'est pas pris en charge en V1.
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Tranche verticale « Afficher une image sur un écran », en quatre PR, dans cet ordre (décision du 2026-11-30) :
+1. **Médiathèque** : règles de `medias.md`.
+2. **Listes de diffusion** : règles de `listes.md`.
+3. **Écrans et player web** : règles 1 à 13 de `ecrans.md`, 1 à 9 et 11 à 13 ici.
+4. **Hors ligne** : règle 10 ici.
+
+Ensuite : déploiement en staging, les applications de base (`applications.md`), puis la coquille Android TV.
+
+### Un seul player, plusieurs coquilles
+1. Il n'y a qu'un player : une page web servie par Linkivi à l'adresse `/player`. Les players Android TV, Raspberry Pi et Windows sont des coquilles qui ouvrent cette page en plein écran.
+2. Le player fonctionne seul dans un navigateur, sans coquille. Une coquille peut lui donner son type et sa version ; elle n'ajoute jamais de règle d'affichage.
+3. Le player et le serveur se parlent par un contrat versionné (OpenAPI). Un player d'une version précédente du contrat continue de fonctionner.
+4. Le player est compilé pour les navigateurs de 2020 (ES2017) : il fonctionne dans une WebView Chromium 80.
+
+### Code et jeton
+5. Au premier lancement, le player affiche en grand le code d'appairage, l'adresse du back-office et une consigne courte : « Saisissez ce code dans Linkivi, Écrans, Connecter un écran. »
+6. Une fois appairé, le player garde son jeton sur l'appareil. Si le serveur refuse le jeton (écran supprimé), il l'oublie et affiche un nouveau code.
+
+### Diffusion
+7. Le player diffuse les images de la liste dans l'ordre, chacune pendant sa durée, en boucle. Une image remplit l'écran sans être déformée ni coupée ; le reste est noir.
+8. On ne voit jamais d'écran noir entre deux images : l'image suivante est chargée avant d'être montrée, et passe par un fondu.
+9. Quand ce que l'écran doit diffuser change, le serveur prévient le player en direct ; le player vérifie aussi toutes les 60 secondes, au cas où l'avis se perdrait. Il confirme au serveur la version qu'il diffuse.
+10. Sans réseau, le player continue avec la dernière version reçue et ses images en cache, y compris après un redémarrage de l'appareil. Après 60 secondes sans réponse du serveur, une petite pastille « Hors ligne » apparaît en bas à droite ; elle disparaît au retour du réseau.
+
+### Signe de vie
+11. Le player donne signe de vie toutes les 30 secondes, avec son type (web, Android TV…) et sa version.
+12. Une image qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
+13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Lancer le player dans un navigateur
+Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer en plein écran (F11) → le code s'affiche → le saisir dans le back-office (P1 de `ecrans.md`).
+
+### P2 — Diffuser sans réseau
+Écran qui diffuse une liste → couper le réseau → la diffusion continue, la pastille « Hors ligne » apparaît → recharger la page → la diffusion reprend depuis le cache → rétablir le réseau → la pastille disparaît.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Deux onglets du player sur le même navigateur : ils partagent le même jeton et affichent le même écran.
+- Heure de l'appareil fausse : sans effet dans la tranche (aucune règle ne dépend encore de l'heure de l'appareil).
+- Mémoire de cache pleine : le player garde les images de la version qu'il diffuse et efface les autres.
 
 ## Droits
 Aucun droit côté player : il ne voit que les données de son écran, par son jeton.
@@ -51,7 +84,7 @@ Aucun droit côté player : il ne voit que les données de son écran, par son j
 Dépend du contrat exposé par `ecrans`, `listes`, `applications`, `programmations`.
 
 ## Hors périmètre
-- Players Windows et Raspberry Pi
+- Players Android TV, Raspberry Pi et Windows dans la tranche (ils suivent)
 - Commandes à distance et capture
 
 ## Vérifications réelles
