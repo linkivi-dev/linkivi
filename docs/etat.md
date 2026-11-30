@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Membres et zones | 1/3 mergée (#5) ; 2/3 en PR #6 | Validation de l'ADR 0007 et merge de la 2/3, puis 3/3 (transfert de propriété, journal) |
+| Membres et zones | 1/3 mergée (#5) ; 2/3 en PR #6 | Merge de la 2/3, puis 3/3 (transfert de propriété, journal) |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-11-30)
@@ -13,7 +13,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 
 **Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
 
-**ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`). **Proposée** : 0007 contrats entre comptes et organisations pour les invitations.
+**ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`), 0007 contrats entre comptes et organisations pour les invitations.
 
 **Décisions de l'utilisateur à respecter** : une personne peut appartenir à plusieurs organisations dès la V1 ; langue toujours en liste déroulante, en haut à droite des cartes de connexion ; pas de fuseau à l'inscription (pris du navigateur) ; adresse e-mail non modifiable en V1 ; pages de connexion sobres ; passkeys après la V1 ; l'utilisateur merge lui-même les PR.
 
@@ -24,7 +24,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 - Sessions conservées après un redémarrage du serveur.
 
 **Prochaine étape exacte** :
-1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : mergée (#5). 2/3 membres, invitations, rôles et périmètres (règles 5 à 13, 17, 18, 22) : codée, en PR #6, ADR 0007 à valider. Puis 3/3 transfert de propriété et journal (14 à 16, 23), seulement quand l'utilisateur le demande.
+1. « Membres et zones » en trois PR (découpage dans `organisations.md`, maquettes validées). 1/3 menu, zones et réglages : mergée (#5). 2/3 membres, invitations, rôles et périmètres (règles 5 à 13, 17, 18, 22) : codée, en PR #6, ADR 0007 acceptée. Puis 3/3 transfert de propriété et journal (14 à 16, 23), seulement quand l'utilisateur le demande.
 2. Puis la tranche verticale : appairer un écran Android TV et lui faire afficher une image, du back-office au player, en staging.
 
 ## Feuille de route

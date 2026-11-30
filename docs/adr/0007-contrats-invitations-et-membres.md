@@ -1,8 +1,8 @@
 # ADR 0007 — Contrats entre comptes et organisations pour les invitations
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-30
-- **Décidé par** : l'utilisateur (une décision n'est « acceptée » qu'avec son accord)
+- **Décidé par** : Ludovic Prieur, le 2026-11-30
 
 ## Contexte
 Une invitation touche deux modules. Le module Organisations décide qui est invité, avec quel rôle et quelles zones, et crée le membre. Le module Comptes possède les adresses e-mail, les mots de passe, la connexion et l'envoi des e-mails. ADR 0004 interdit à un module de lire les tables ou les classes internes d'un autre : il faut des contrats publics dans les deux sens.
