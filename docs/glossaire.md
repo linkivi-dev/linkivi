@@ -6,10 +6,13 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 |---|---|---|
 | Organisation | `Organization` | Un client de Linkivi. Toutes les données lui appartiennent. |
 | Revendeur | `Reseller` | Partenaire qui vend Linkivi et gère plusieurs organisations. |
-| Membre | `Member` | Personne qui a accès à une organisation, avec un rôle. |
-| Propriétaire | `Owner` | Membre qui a tous les droits sur l'organisation. |
-| Aire (de gestion) | `Area` | Regroupement d'écrans confié à des membres (un site, un bâtiment…). Un rôle par aire. |
-| Zone | `Zone` | Sous-ensemble d'une aire. Chaque aire a une zone **Défaut**. |
+| Membre | `Member` | Personne qui a accès à une organisation, avec un seul rôle : Propriétaire, Administrateur, Éditeur ou Lecteur. |
+| Propriétaire | `Owner` | Rôle du membre qui a tous les droits, y compris l'abonnement et la suppression de l'organisation. Exactement un par organisation, transférable. |
+| Administrateur | `Admin` | Rôle : tout sauf l'abonnement et la suppression de l'organisation. |
+| Éditeur | `Editor` | Rôle : crée et publie des contenus sur les écrans de son périmètre. |
+| Lecteur | `Viewer` | Rôle : voit les écrans et contenus de son périmètre, sans rien modifier. |
+| Périmètre | `Scope` | Zones auxquelles un Éditeur ou un Lecteur a accès : des zones choisies ou toute l'organisation. |
+| Zone | `Zone` | Regroupement d'écrans (un site, un bâtiment, un étage…). Tout écran est dans une zone ; chaque organisation a une zone **Défaut**. Sert de périmètre aux Éditeurs et Lecteurs. |
 | Écran | `Screen` | Un affichage géré par Linkivi, relié à un appareil. |
 | Mur d'écrans | `ScreenWall` | Plusieurs écrans qui affichent ensemble un même contenu. |
 | Appareil / player | `Device` / `Player` | Le logiciel qui tourne sur le boîtier (web, Android, Windows, Raspberry Pi). |
@@ -28,6 +31,6 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Borne interactive | `Kiosk` | Écran tactile avec des listes interactives. |
 | Alerte d'urgence | `Emergency` | Message prioritaire envoyé à des écrans, au-dessus de tout. |
 | Approbation | `Approval` | Validation d'une publication avant diffusion (plan Pro). |
-| Plan | `Plan` | Offre commerciale : Free, Essential, Pro, Enterprise. |
+| Plan | `Plan` | Offre commerciale : Essential ou Pro. |
 | Mode Simple / Expert | `UiMode` | Deux niveaux d'interface. Le Simple montre toutes les applications mais cache les réglages avancés. |
 | Relais | `Relay` | Petit service installé chez le client pour joindre ce qui n'est pas sur Internet (Home Assistant, bases locales). |

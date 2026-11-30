@@ -9,7 +9,7 @@ Ce dépôt est la **version prod**, reconstruite brique par brique. Le POC (`C:\
 ## Où trouver quoi
 | Besoin | Fichier |
 |---|---|
-| Vocabulaire (écran, aire, zone, liste…) | `docs/glossaire.md` |
+| Vocabulaire (écran, zone, liste…) | `docs/glossaire.md` |
 | Ce qu'une brique doit faire | `docs/specs/<domaine>.md` |
 | Pourquoi c'est construit ainsi | `docs/adr/` (une décision = un fichier) |
 | Où en est le projet | `docs/etat.md` |
@@ -50,7 +50,7 @@ Tant que la solution n'existe pas, ces commandes ne s'appliquent pas encore.
 - **Aucun secret dans le dépôt** : user-secrets en local, variables d'environnement sur le serveur.
 - **Intégrations externes** (Microsoft, Google, Home Assistant, Stripe, météo…) : toujours derrière une interface, avec un **faux fournisseur** utilisé par les tests et les données de démo.
 - Pas de code mort, pas de fonction « pour plus tard ». Pas de commentaire qui raconte l'historique : l'historique est dans git.
-- Noms de code en anglais ; textes visibles, docs et commits en français.
+- Code et noms techniques en anglais. Interface en anglais et en français, au choix de la personne : tout texte visible passe par les fichiers de ressources, jamais en dur (ADR 0003). Docs, specs et commits en français.
 
 ## Produit : règles constantes de l'utilisateur
 - **Vocabulaire générique**, jamais sectoriel (pas de restaurant, école…). Exemples neutres : « Horizon SA », « Accueil », « Siège ».
