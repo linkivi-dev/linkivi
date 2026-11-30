@@ -30,7 +30,7 @@
           }
         </ul>
       }
-      @if (view.HasMore)
+      @if (view.HasMore && Count < JournalReader.MaxLines)
       {
         <div><a class="btn btn-secondary" href="@($"{OrganizationTabs.Journal}?count={Count + JournalReader.PageSize}")">@T["ShowMore"]</a></div>
       }
@@ -56,7 +56,7 @@
   private string DayLabel(DateTime day) =>
     day == view!.LocalNow.Date ? T["Today"]
     : day == view.LocalNow.Date.AddDays(-1) ? T["Yesterday"]
-    : day.ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+    : day.ToString(T["DayFormat"], CultureInfo.CurrentCulture);
 
   private string Name(Guid? id) =>
     id is { } known && view!.People.TryGetValue(known, out var person) ? person.DisplayName : T["DeletedAccount"];

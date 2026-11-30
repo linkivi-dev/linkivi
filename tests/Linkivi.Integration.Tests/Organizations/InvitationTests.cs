@@ -3,6 +3,7 @@ using Linkivi.Accounts;
 using Linkivi.Accounts.Data;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Journal;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -218,6 +219,9 @@ public class InvitationTests(PostgresFixture postgres)
 
         Assert.Contains("Cette adresse a reçu trop d'e-mails ces derniers temps.", refused, StringComparison.Ordinal);
         Assert.Equal(3, host.Outbox.Sent.Count(m => m.To == Lucas));
+        Assert.Equal(
+            [JournalAction.Invited],
+            await InAsync(host, horizon, db => db.JournalEntries.Select(e => e.Action).ToListAsync(TestContext.Current.CancellationToken)));
         Assert.Contains("Join Horizon SA", await PageAsync(host.CreateClient(), last), StringComparison.Ordinal);
     }
 

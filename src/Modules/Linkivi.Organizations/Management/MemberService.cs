@@ -126,6 +126,13 @@ internal sealed class MemberService(
             return await MissingAsync(id, cancellationToken).ConfigureAwait(false);
         }
 
+        var unchanged = action == JournalAction.MemberDeactivated && !membership.IsActive
+            || action == JournalAction.MemberReactivated && membership.IsActive;
+        if (unchanged)
+        {
+            return MemberOutcome.Done;
+        }
+
         change(membership);
         journal.Add(action, membership.AccountId);
         return await SaveAsync(cancellationToken).ConfigureAwait(false);

@@ -42,13 +42,15 @@ public sealed class AccountEmails(IStringLocalizer<AccountEmails> text, IEmailSe
         return true;
     }
 
+    /// <summary>Not counted in the allowance: only an owner who typed their password can cause it.</summary>
     public Task SendOwnershipAsync(Account account, OwnershipMail mail, Uri link, CancellationToken cancellationToken) =>
-        SendAsync(account, "OwnershipSubject", "OwnershipBody", link, cancellationToken, mail.OrganizationName, mail.FormerOwnerName);
+        SendAsync(account, "OwnershipSubject", "OwnershipBody", link, cancellationToken, limited: false, mail.OrganizationName, mail.FormerOwnerName);
 
     /// <summary>The body's placeholders are the person's name, the link, then <paramref name="more"/>.</summary>
-    private async Task SendAsync(Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken, params string[] more)
+    private async Task SendAsync(
+        Account account, string subjectKey, string bodyKey, Uri link, CancellationToken cancellationToken, bool limited = true, params string[] more)
     {
-        if (!TakeAllowance(account.Email!))
+        if (limited && !TakeAllowance(account.Email!))
         {
             return;
         }

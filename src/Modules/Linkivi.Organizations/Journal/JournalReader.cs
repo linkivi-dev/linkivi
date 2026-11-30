@@ -34,7 +34,7 @@ internal sealed class JournalReader(OrganizationsDbContext db, OrganizationAcces
         return new JournalView(
             shown.Select(e => new JournalLine(TimeZoneInfo.ConvertTime(e.At, zone).DateTime, e.ActorId, e.Action, e.TargetId, e.Details)).ToList(),
             entries.Count > count,
-            timeZone,
+            zone == TimeZoneInfo.Utc ? TimeZones.Utc : timeZone,
             TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime,
             people);
     }

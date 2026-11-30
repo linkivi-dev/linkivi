@@ -88,6 +88,9 @@
       case TransferOutcome.LockedOut:
         passwordError = T["PasswordLocked"];
         break;
+      case TransferOutcome.NotOwner:
+        Navigation.NavigateTo(OrganizationTabs.Members);
+        break;
       default:
         targetError = T["TargetChanged", name];
         candidates = await Ownership.CandidatesAsync();

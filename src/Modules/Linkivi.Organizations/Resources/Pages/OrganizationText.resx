@@ -161,4 +161,5 @@
   <data name="TargetChanged" xml:space="preserve"><value>{0} can no longer receive the ownership: their access has changed. Choose another person.</value></data>
   <data name="DoneTransferred" xml:space="preserve"><value>{0} is now the owner of {1}. Your role is now Administrator.</value></data>
   <data name="TargetGone" xml:space="preserve"><value>This person can no longer receive the ownership: their access has changed. Choose another person.</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>MMMM d, yyyy</value></data>
 </root>

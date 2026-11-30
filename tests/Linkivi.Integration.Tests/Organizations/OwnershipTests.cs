@@ -1,8 +1,13 @@
 using System.Net;
+using Linkivi.Accounts.Contracts;
 using Linkivi.Integration.Tests.Accounts;
+using Linkivi.Modularity;
+using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Journal;
+using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 
 namespace Linkivi.Integration.Tests.Organizations;
@@ -124,6 +129,73 @@ public class OwnershipTests(PostgresFixture postgres)
         await Assert.ThrowsAsync<Npgsql.PostgresException>(() => InAsync(host, horizon, db => db.Memberships.Where(m => m.Id == membership)
             .ExecuteUpdateAsync(u => u.SetProperty(m => m.Role, MemberRole.Owner), TestContext.Current.CancellationToken)));
         Assert.Equal(MemberRole.Admin, (await RolesAsync(host, horizon))[marc]);
+    }
+
+    [Fact]
+    public async Task Wrong_passwords_lock_the_transfer_like_the_sign_in()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var (horizon, claire, _, membership) = await TeamAsync(host);
+        var owner = await host.SignedInClientAsync(Owner);
+        const string path = "/organization/settings?transfer=true";
+
+        var answers = new List<string>();
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            answers.Add(await TextAsync(await PostAsync(owner, path, "transfer", ("owner", membership.ToString()), ("password", "wrong-password"))));
+        }
+
+        var right = await TextAsync(await PostAsync(owner, path, "transfer", ("owner", membership.ToString()), ("password", "horizon-2026")));
+
+        Assert.All(answers[..4], answer => Assert.Contains("Mot de passe incorrect.", answer, StringComparison.Ordinal));
+        Assert.Contains("Trop d'essais incorrects.", answers[4], StringComparison.Ordinal);
+        Assert.Contains("Trop d'essais incorrects.", right, StringComparison.Ordinal);
+        Assert.Equal(MemberRole.Owner, (await RolesAsync(host, horizon))[claire]);
+    }
+
+    [Fact]
+    public async Task A_target_changed_during_the_transfer_leaves_everything_as_it_was()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var (horizon, claire, marc, membership) = await TeamAsync(host);
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(horizon);
+        var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+        var person = new Owned(new AccountSummary(claire, "Claire Martin", Owner, "fr"), new MembershipSummary(horizon, "Horizon SA", MemberRole.Owner));
+        var demoting = new DemotingPassword(() => InAsync(host, horizon, other => other.Memberships.Where(m => m.Id == membership)
+            .ExecuteUpdateAsync(u => u.SetProperty(m => m.Role, MemberRole.Editor), TestContext.Current.CancellationToken)));
+        var service = new OwnershipService(
+            db, person, scope.ServiceProvider.GetRequiredService<IAccountDirectory>(), demoting,
+            scope.ServiceProvider.GetRequiredService<IOwnershipMailer>(), new JournalWriter(db, person, TimeProvider.System));
+
+        var outcome = await service.TransferAsync(membership, "horizon-2026", TestContext.Current.CancellationToken);
+
+        Assert.Equal(TransferOutcome.TargetChanged, outcome);
+        var roles = await RolesAsync(host, horizon);
+        Assert.Equal((MemberRole.Owner, MemberRole.Editor), (roles[claire], roles[marc]));
+        Assert.Equal(0, await InAsync(host, horizon, other => other.JournalEntries.CountAsync(TestContext.Current.CancellationToken)));
+        Assert.DoesNotContain(host.Outbox.Sent, m => m.To == Marc && m.Subject.Contains("propriétaire", StringComparison.Ordinal));
+    }
+
+    /// <summary>Accepts the password, but another administrator changes the target at that very moment.</summary>
+    private sealed class DemotingPassword(Func<Task<int>> change) : IPasswordConfirmation
+    {
+        public async Task<PasswordCheck> CheckAsync(Guid accountId, string? password, CancellationToken cancellationToken = default)
+        {
+            await change();
+            return PasswordCheck.Correct;
+        }
+    }
+
+    private sealed class Owned(AccountSummary account, MembershipSummary organization) : ISignedInPerson
+    {
+        public AccountSummary? Account => account;
+
+        public IReadOnlyList<MembershipSummary> Memberships => [organization];
+
+        public MembershipSummary? Organization => organization;
+
+        public MembershipSummary? Suspended => null;
     }
 
     /// <summary>Claire owns Horizon SA; Marc, from Atlas, is one of its administrators.</summary>
