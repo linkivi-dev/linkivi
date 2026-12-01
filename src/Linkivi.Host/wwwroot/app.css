@@ -111,7 +111,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 /* Champs : même hauteur, même rayon, même contour. */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label, .field-label { font-size: 13px; color: var(--text-2); }
-.field input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.stepper-value), .field select, .field textarea, .input {
+.field :where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.stepper-value)), .field select, .field textarea, .input {
   height: var(--h); width: 100%; font: inherit; font-size: 14px; color: var(--text);
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px;
 }
