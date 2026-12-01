@@ -57,6 +57,9 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 11. Supprimer une liste demande une confirmation. Une liste diffusée par au moins un écran ne peut pas être supprimée : la fenêtre nomme les écrans.
 12. Un Éditeur ne publie une liste que si tous les écrans qui la diffusent sont dans son périmètre ; sinon le bouton Publier dit pourquoi il est indisponible.
 
+### Format des écrans
+16. La fenêtre d'un contenu montre son aperçu au format des écrans qui diffusent la liste : paysage quand aucun écran ne la diffuse ou qu'ils sont tous paysage, portrait quand ils sont tous portrait, et un choix Paysage / Portrait quand la liste passe sur les deux. Une image au mauvais format y est montrée comme sur l'écran, sur une copie floue d'elle-même (règle 17 de `players.md`). Pas d'alerte sur les contenus mal adaptés : l'aperçu suffit.
+
 ### Après la tranche
 13. Les autres applications (Vidéo, diaporamas, page web, YouTube, RSS…), avec leur fenêtre standard ; voir `applications.md`.
 14. Période de diffusion d'un contenu (du… au…).

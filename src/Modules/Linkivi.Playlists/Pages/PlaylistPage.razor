@@ -69,7 +69,7 @@
 }
 else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
 {
-  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Duration="@(Form("Input.Duration") ?? DurationText.Format(content.DurationSeconds))" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
+  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Duration="@(Form("Input.Duration") ?? DurationText.Format(content.DurationSeconds))" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
 }
 else if (view is not null && Access.CanEdit && Rename)
 {

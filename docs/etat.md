@@ -7,6 +7,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 |---|---|---|
 | Refonte visuelle « Corporate 2 » | PR #14, #15 et #16 (rouge) fusionnées | Décisions 5 et 6 de `identite-visuelle.html` (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple) pas encore codées |
 | Listes : colonne d'applications, glisser-déposer, fenêtre d'ajout | PR #17 | Codé et testé ; sur téléphone la colonne est sous la liste (écart noté dans `listes.md`) |
+| Écrans en cartes et format portrait | branche `claude/project-thread-7tjh6o` ; ADR 0013 proposée | Codé et testé (maquette `ecrans-cartes-format.html` validée le 2026-12-01, sans ce qui était marqué Expert) ; à essayer sur une vraie télévision posée de côté |
 | Vidéos dans la médiathèque | PR #18 ; ADR 0012 acceptée | Codé et testé (vraie conversion ffmpeg en test) ; à vérifier sur le serveur (ffmpeg, envois de 2 Go par le proxy) et sur un vrai écran |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 

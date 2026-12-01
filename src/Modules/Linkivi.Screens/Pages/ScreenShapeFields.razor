@@ -1,0 +1,37 @@
+@* Landscape or portrait, and the turn of a portrait picture (rules 15 and 16). The turn and the preview follow the choice before saving, without script. *@
+@inject IStringLocalizer<ScreenText> T
+
+<fieldset class="format-choice">
+  <legend>@T["Format"]</legend>
+  <div class="format-options">
+    @foreach (var (orientation, key, shape) in new[] { (ScreenOrientation.Landscape, "Landscape", "land"), (ScreenOrientation.Portrait, "Portrait", "port") })
+    {
+      <label class="format-option">
+        <input type="radio" name="Input.Orientation" value="@orientation" checked="@(Shape.Orientation == orientation)" disabled="@Disabled" data-orientation="@key.ToLowerInvariant()" />
+        <span class="shape" aria-hidden="true"><i class="@shape"></i></span>
+        <span><b>@T[key]</b><small>@T[key + "Hint"]</small></span>
+      </label>
+    }
+  </div>
+</fieldset>
+<fieldset class="turn-choice">
+  <legend>@T["Turn"]</legend>
+  <span class="chips">
+    @foreach (var (rotation, key, icon) in new[] { (ScreenRotation.Clockwise, "TurnRight", "rotate-cw"), (ScreenRotation.CounterClockwise, "TurnLeft", "rotate-ccw") })
+    {
+      <label class="chip">
+        <input class="sr-only" type="radio" name="Input.Rotation" value="@rotation" checked="@(Shape.Rotation == rotation)" disabled="@Disabled" />
+        <Icon Name="@icon" Class="i-sm" />@T[key]
+      </label>
+    }
+  </span>
+  <span class="hint">@T["TurnHint"]</span>
+</fieldset>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenShape Shape { get; set; } = ScreenShape.Landscape;
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

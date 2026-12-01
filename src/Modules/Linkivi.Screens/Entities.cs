@@ -21,6 +21,14 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>The playlist it shows; null for the neutral screen (rule 11).</summary>
     public Guid? PlaylistId { get; set; }
 
+    /// <summary>Landscape or portrait (rule 15).</summary>
+    public ScreenOrientation Orientation { get; set; }
+
+    /// <summary>Which way a portrait picture is turned on a television laid on its side (rule 16).</summary>
+    public ScreenRotation Rotation { get; set; }
+
+    public ScreenShape Shape => new(Orientation, Rotation);
+
     public required string TokenHash { get; set; }
 
     public DateTimeOffset PairedAt { get; set; }

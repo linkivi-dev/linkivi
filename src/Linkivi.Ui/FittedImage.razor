@@ -1,0 +1,10 @@
+@* An image shown whole in its frame, over a blurred copy of itself where it leaves room (players.md, rule 17). *@
+<span class="fit-blur"><img class="backdrop" src="@Src" alt="" aria-hidden="true" loading="lazy" /><img class="fit" src="@Src" alt="@Alt" loading="lazy" /></span>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Src { get; set; } = "";
+
+  [Parameter]
+  public string Alt { get; set; } = "";
+}

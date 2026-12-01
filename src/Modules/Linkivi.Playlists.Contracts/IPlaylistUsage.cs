@@ -1,7 +1,7 @@
 namespace Linkivi.Playlists.Contracts;
 
-/// <summary>A screen that shows a playlist, with the zone it stands in.</summary>
-public sealed record PlaylistScreen(Guid Id, string Name, Guid ZoneId);
+/// <summary>A screen that shows a playlist, with the zone it stands in and whether it stands in portrait.</summary>
+public sealed record PlaylistScreen(Guid Id, string Name, Guid ZoneId, bool IsPortrait);
 
 /// <summary>
 /// Implemented by the module that shows playlists (the screens, ADR 0009): publishing reaches these

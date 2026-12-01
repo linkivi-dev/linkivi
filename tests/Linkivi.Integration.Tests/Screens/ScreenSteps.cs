@@ -43,9 +43,10 @@ internal static class ScreenSteps
         return (Guid.Parse(location[(location.IndexOf("screen=", StringComparison.Ordinal) + 7)..], CultureInfo.InvariantCulture), code.Secret);
     }
 
-    public static Task<HttpResponseMessage> SaveAsync(HttpClient client, Guid screen, string version, string name, Guid zone, Guid? playlist) =>
+    public static Task<HttpResponseMessage> SaveAsync(
+        HttpClient client, Guid screen, string version, string name, Guid zone, Guid? playlist, params (string Key, string Value)[] format) =>
         PostAsync(client, $"/screens?open={screen}", "screen-settings",
-            ("Input.Version", version), ("Input.Name", name), ("Input.ZoneId", zone.ToString()), ("Input.PlaylistId", playlist?.ToString() ?? ""));
+            [("Input.Version", version), ("Input.Name", name), ("Input.ZoneId", zone.ToString()), ("Input.PlaylistId", playlist?.ToString() ?? ""), .. format]);
 
     public static Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid screen) =>
         PostAsync(client, $"/screens?delete={screen}", "delete-screen");

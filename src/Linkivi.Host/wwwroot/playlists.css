@@ -107,3 +107,11 @@
   .modal-picker { max-width: 100%; }
   .picker-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
+
+/* Aperçu d'un contenu au format des écrans de la liste (maquettes/ecrans-cartes-format.html, cadre 5). */
+.preview-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--h-sm); }
+.preview-formats { border: 0; padding: 0; margin: 0; }
+.preview-formats .chip { cursor: pointer; }
+.preview-formats .chip:has(input:checked) { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.preview-formats .chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.preview:has([name="preview-format"][value="portrait"]:checked) .preview-stage { width: min(100%, max(200px, (100vh - 300px) * 9 / 16)); aspect-ratio: 9 / 16; }

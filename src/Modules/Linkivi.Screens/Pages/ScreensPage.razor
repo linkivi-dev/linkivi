@@ -25,12 +25,25 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/screens">@T["Reload"]</a></div></div>
   }
-  @if (listing.Groups.Count > 0)
+  @if (listing.Groups.Count > 0 || Search is { Length: > 0 })
   {
-    <span class="muted">@Summary()</span>
+    <div class="toolbar">
+      <form method="get" action="/screens" role="search">
+        <div class="field search">
+          <label for="screen-search" class="sr-only">@T["Search"]</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="screen-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+        </div>
+      </form>
+      <span class="muted">@Summary()</span>
+    </div>
     @foreach (var group in listing.Groups)
     {
-      <ScreenRows Group="group" CanEdit="Access.CanEdit" Now="now" Zone="zone" />
+      <ScreenCards Group="group" Now="now" Zone="zone" />
+    }
+    @if (listing.Groups.Count == 0)
+    {
+      <p class="muted">@T["NoMatch", Search!]</p>
     }
   }
   else
@@ -55,7 +68,7 @@
 else if (selected is not null && OpenId is not null)
 {
   <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
-                NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync" />
+                Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync" />
 }
 else if (selected is not null && DeleteId is not null && Access.CanEdit)
 {
@@ -74,6 +87,9 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   [SupplyParameterFromQuery(Name = "delete")]
   private Guid? DeleteId { get; set; }
+
+  [SupplyParameterFromQuery(Name = "q")]
+  private string? Search { get; set; }
 
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
@@ -97,6 +113,14 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private Guid? PostedPlaylist => Guid.TryParse(Form("Input.PlaylistId"), out var id) ? id : null;
 
+  private ScreenShape? PostedShape =>
+    Named<ScreenOrientation>("Input.Orientation") is { } orientation
+      ? new(orientation, Named<ScreenRotation>("Input.Rotation") ?? selected?.Shape.Rotation ?? ScreenRotation.Clockwise)
+      : null;
+
+  private T? Named<T>(string key) where T : struct, Enum =>
+    Enum.TryParse<T>(Form(key), out var value) && Enum.IsDefined(value) && !int.TryParse(Form(key), out _) ? value : null;
+
   private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
 
   protected override async Task OnInitializedAsync()
@@ -110,7 +134,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     now = Clock.GetUtcNow();
     zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
     choices = await Screens.ChoicesAsync();
-    listing = await Screens.ListAsync();
+    listing = await Screens.ListAsync(Search);
     if ((OpenId ?? DeleteId) is { } id)
     {
       selected = await Screens.FindAsync(id);
@@ -175,7 +199,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
       return;
     }
 
-    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist);
+    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist, PostedShape ?? selected.Shape);
     if (outcome == ScreenOutcome.Done)
     {
       Navigation.NavigateTo("/screens?done=Saved");

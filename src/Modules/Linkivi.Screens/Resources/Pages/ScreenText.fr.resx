@@ -12,11 +12,7 @@
   <data name="OnlineCount" xml:space="preserve"><value>{0} en ligne</value></data>
   <data name="UpdatingCount" xml:space="preserve"><value>{0} en mise à jour</value></data>
   <data name="OfflineCount" xml:space="preserve"><value>{0} hors ligne</value></data>
-  <data name="HeadScreen" xml:space="preserve"><value>Écran</value></data>
-  <data name="HeadState" xml:space="preserve"><value>État</value></data>
   <data name="HeadContact" xml:space="preserve"><value>Dernier contact</value></data>
-  <data name="HeadPlaylist" xml:space="preserve"><value>Liste diffusée</value></data>
-  <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="NoPlaylist" xml:space="preserve"><value>Aucune liste</value></data>
   <data name="StateOnline" xml:space="preserve"><value>En ligne</value></data>
   <data name="StateUpdating" xml:space="preserve"><value>Mise à jour</value></data>
@@ -66,4 +62,17 @@
   <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
   <data name="PreviewOf" xml:space="preserve"><value>Première image de « {0} » (version publiée).</value></data>
   <data name="PreviewNeutral" xml:space="preserve"><value>Aucune liste : l'écran affiche son nom sur un fond sombre.</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Rechercher un écran</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucun écran ne correspond à « {0} ».</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Format" xml:space="preserve"><value>Format de l'écran</value></data>
+  <data name="LandscapeHint" xml:space="preserve"><value>Plus large que haut</value></data>
+  <data name="PortraitHint" xml:space="preserve"><value>Plus haut que large</value></data>
+  <data name="Turn" xml:space="preserve"><value>Sens de l'image</value></data>
+  <data name="TurnRight" xml:space="preserve"><value>Tourner à droite</value></data>
+  <data name="TurnLeft" xml:space="preserve"><value>Tourner à gauche</value></data>
+  <data name="TurnHint" xml:space="preserve"><value>Si l'image est à l'envers sur l'écran, choisissez l'autre sens.</value></data>
+  <data name="PreviewPortrait" xml:space="preserve"><value>Première image de « {0} » en portrait (version publiée).</value></data>
 </root>

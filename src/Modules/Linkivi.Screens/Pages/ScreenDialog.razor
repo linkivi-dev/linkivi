@@ -1,4 +1,4 @@
-@* The window of a screen (rules 9, 11, 12, decision 4): settings on the left, preview on the right. Read only for a viewer. *@
+@* The window of a screen (rules 9, 11, 12, 15, 16, decision 4): settings on the left, preview at the screen's format on the right. Read only for a viewer. *@
 @inject IStringLocalizer<ScreenText> T
 
 <div class="overlay">
@@ -45,6 +45,10 @@
   [Parameter]
   public Guid? PlaylistId { get; set; }
 
+  /// <summary>The format posted, shown again when the window is refused.</summary>
+  [Parameter]
+  public ScreenShape? Shape { get; set; }
+
   [Parameter]
   public string? NameError { get; set; }
 
@@ -87,6 +91,7 @@
           </div>
         </div>
         <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@T["PlaylistHintScreen"]" Disabled="!editable" />
+        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         <dl class="facts">
           <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
           <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
@@ -98,12 +103,13 @@
         <h3>@T["Preview"]</h3>
         @if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
         {
-          <div class="preview-stage"><img src="/media/@media" alt="" /></div>
-          <span class="muted">@T["PreviewOf", playlist]</span>
+          <div class="preview-stage screen-stage"><FittedImage Src="@($"/media/{media}")" /></div>
+          <span class="muted only-landscape">@T["PreviewOf", playlist]</span>
+          <span class="muted only-portrait">@T["PreviewPortrait", playlist]</span>
         }
         else
         {
-          <div class="preview-stage screen-preview-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@Screen.Name</span></div>
+          <div class="preview-stage screen-stage screen-preview-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@Screen.Name</span></div>
           <span class="muted">@T["PreviewNeutral"]</span>
         }
       </div>

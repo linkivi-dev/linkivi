@@ -243,7 +243,9 @@
         "required": [
           "name",
           "revision",
-          "images"
+          "images",
+          "orientation",
+          "rotation"
         ],
         "type": "object",
         "properties": {
@@ -258,9 +260,16 @@
             "items": {
               "$ref": "#/components/schemas/PlayerImage"
             }
+          },
+          "orientation": {
+            "type": "string"
+          },
+          "rotation": {
+            "type": "integer",
+            "format": "int32"
           }
         },
-        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order."
+        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape."
       },
       "Stream": {
         "type": "string",

@@ -6,8 +6,18 @@ public sealed record PairingCode(string Code, DateTimeOffset ExpiresAt, string S
 /// <summary>Whether someone typed the code: the secret is then the screen's token.</summary>
 public sealed record PairingStatus(bool Paired);
 
-/// <summary>What the screen shows: its name (neutral screen), its revision and its images and videos, in order.</summary>
-public sealed record PlayerState(string Name, string Revision, IReadOnlyList<PlayerImage> Images);
+/// <summary>
+/// What the screen shows: its name (neutral screen), its revision and its images and videos, in order.
+/// <paramref name="Orientation"/> is « landscape » or « portrait »; <paramref name="Rotation"/> is how many
+/// degrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one
+/// (players.md, rule 15). A player that does not know them shows everything in landscape.
+/// </summary>
+public sealed record PlayerState(string Name, string Revision, IReadOnlyList<PlayerImage> Images, string Orientation, int Rotation)
+{
+    public const string Landscape = "landscape";
+
+    public const string Portrait = "portrait";
+}
 
 /// <summary>
 /// An image, or a video when <paramref name="Video"/> is true, to show for <paramref name="DurationSeconds"/>;

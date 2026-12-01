@@ -45,11 +45,27 @@ public class ScreenTests(RunningLinkivi linkivi)
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-diffusion");
         await ReloadUntilAsync(page, "En ligne");
-        await Assertions.Expect(page.Locator(".screen-row").Last).ToContainTextAsync("Bienvenue");
+        await Assertions.Expect(page.Locator(".screen-card").Last).ToContainTextAsync("Bienvenue");
         await RunningLinkivi.CaptureAsync(page, "ecrans");
         await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
-        await Assertions.Expect(dialog.Locator(".preview-stage img")).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await Assertions.Expect(dialog.Locator(".preview-stage img.fit")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre");
+
+        await dialog.GetByText("Portrait", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".preview-stage")).ToHaveCSSAsync("aspect-ratio", "9 / 16");
+        await dialog.GetByText("Tourner à gauche").ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre-portrait");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré.");
+        await Assertions.Expect(player.Locator(".stage")).ToHaveClassAsync(new Regex(@"\bturn-270\b"));
+        await Assertions.Expect(player.Locator(".stage")).ToHaveCSSAsync("width", "720px");
+        await Assertions.Expect(player.Locator(".backdrop.visible")).ToHaveCountAsync(1);
+        await player.WaitForTimeoutAsync(1000);
+        await RunningLinkivi.CaptureAsync(player, "player-portrait");
+        await ReloadUntilAsync(page, "En ligne");
+        await Assertions.Expect(page.Locator(".screen-card.is-portrait .screen-format")).ToHaveTextAsync("Portrait");
+        await RunningLinkivi.CaptureAsync(page, "ecrans-cartes");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
 
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Supprimer" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Supprimer « Accueil 1 » ?");
@@ -60,7 +76,7 @@ public class ScreenTests(RunningLinkivi linkivi)
     }
 
     [Fact]
-    public async Task On_a_phone_a_screen_takes_two_lines_without_scrolling_sideways()
+    public async Task On_a_phone_the_cards_stand_in_one_column_without_scrolling_sideways()
     {
         var page = await linkivi.NewPageAsync("fr-CH");
         await page.SetViewportSizeAsync(375, 760);
@@ -79,7 +95,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté.");
         await ReloadUntilAsync(page, "En ligne");
 
-        await Assertions.Expect(page.Locator(".screen-contact")).ToContainTextAsync("Dernier contact il y a");
+        await Assertions.Expect(page.Locator(".screen-contact")).ToContainTextAsync("il y a");
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "ecrans-telephone");
     }
@@ -99,7 +115,7 @@ public class ScreenTests(RunningLinkivi linkivi)
     /// <summary>The Screens page shows the state when it is loaded (rule 8): load it again until the device has confirmed.</summary>
     internal static async Task ReloadUntilAsync(IPage page, string state)
     {
-        var tag = page.Locator(".screen-row:not(.list-head) .tag");
+        var tag = page.Locator(".screen-card .tag");
         for (var attempt = 0; attempt < 20; attempt++)
         {
             await page.GotoAsync("/screens");

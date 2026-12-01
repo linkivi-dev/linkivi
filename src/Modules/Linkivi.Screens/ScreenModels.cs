@@ -11,6 +11,31 @@ public enum ScreenState
     Offline,
 }
 
+/// <summary>The shape of the screen once installed (rule 15).</summary>
+public enum ScreenOrientation
+{
+    Landscape,
+    Portrait,
+}
+
+/// <summary>Which way the player turns a portrait picture when its device sends a landscape one (rule 16).</summary>
+public enum ScreenRotation
+{
+    Clockwise,
+    CounterClockwise,
+}
+
+/// <summary>The format of a screen: its orientation, and the turn of a portrait one.</summary>
+public sealed record ScreenShape(ScreenOrientation Orientation, ScreenRotation Rotation)
+{
+    public static readonly ScreenShape Landscape = new(ScreenOrientation.Landscape, ScreenRotation.Clockwise);
+
+    public bool IsPortrait => Orientation == ScreenOrientation.Portrait;
+
+    /// <summary>Degrees, clockwise, the player turns its picture: 0 for a landscape screen, 90 or 270 for a portrait one.</summary>
+    public int Degrees => !IsPortrait ? 0 : Rotation == ScreenRotation.Clockwise ? 90 : 270;
+}
+
 internal enum ScreenOutcome
 {
     Done,
@@ -27,8 +52,8 @@ internal enum ScreenOutcome
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>
 public sealed record DeviceView(DateTimeOffset? LastSeenAt, string? PlayerType, string? PlayerVersion);
 
-/// <summary>A screen on the Screens page (rule 8).</summary>
-public sealed record ScreenRow(Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName);
+/// <summary>A screen on the Screens page (rule 8, decision 3): <paramref name="PreviewMediaId"/> is the first image or video of its playlist.</summary>
+public sealed record ScreenRow(Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId);
 
 public sealed record ZoneGroup(ZoneSummary Zone, IReadOnlyList<ScreenRow> Screens);
 
@@ -43,7 +68,7 @@ public sealed record ScreenListing(IReadOnlyList<ZoneGroup> Groups)
 /// <summary>A screen in its window (decision 4).</summary>
 public sealed record ScreenDetails(
     Guid Id, string Name, Guid ZoneId, Guid? PlaylistId, string? PlaylistName, ScreenState State, DeviceView Device,
-    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, uint Version);
+    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, uint Version);
 
 /// <summary>What a screen may be given: the zones the person sees, the published playlists (decision 2).</summary>
 public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PublishedPlaylistSummary> Playlists);

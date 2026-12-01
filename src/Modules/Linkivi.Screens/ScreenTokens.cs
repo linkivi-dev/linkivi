@@ -26,11 +26,13 @@ internal static class ScreenTokens
 }
 
 /// <summary>
-/// What a screen must show, as one short value: its name (neutral screen), its playlist and the
-/// playlist's published revision. It changes whenever the device has something new to show (rule 13).
+/// What a screen must show, as one short value: its name (neutral screen), its playlist, the
+/// playlist's published revision and the turn of a portrait screen. It changes whenever the device has something new to show (rule 13).
 /// </summary>
 internal static class ScreenRevision
 {
-    public static string Of(string name, Guid? playlistId, int? publishedRevision) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{name}\n{playlistId:N}\n{publishedRevision}")))[..16];
+    /// <summary>A landscape screen keeps the revision it had before screens had a format.</summary>
+    public static string Of(string name, Guid? playlistId, int? publishedRevision, ScreenShape shape) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}")))[..16];
 }

@@ -27,6 +27,7 @@ export class Playback {
   play(state: PlayerState): void {
     const generation = ++this.generation;
     window.clearTimeout(this.timer);
+    this.stage.turn(state.rotation);
     const previous = this.sources;
     this.sources = new Map();
     const failed = new Set<number>();
