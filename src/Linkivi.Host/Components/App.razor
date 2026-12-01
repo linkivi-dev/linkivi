@@ -1,12 +1,18 @@
 <!DOCTYPE html>
-<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme="@Theme">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="@(Theme == Themes.System ? "light dark" : Theme)" />
   <base href="/" />
+  <link rel="preload" href="@Assets["fonts/ibm-plex-sans-latin-400-normal.woff2"]" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="@Assets["fonts.css"]" />
   <link rel="stylesheet" href="@Assets["app.css"]" />
+  <link rel="stylesheet" href="@Assets["shell.css"]" />
+  <link rel="stylesheet" href="@Assets["media.css"]" />
   <link rel="stylesheet" href="@Assets["playlists.css"]" />
   <link rel="stylesheet" href="@Assets["screens.css"]" />
+  <link rel="stylesheet" href="@Assets["organization.css"]" />
   <script src="@Assets["app.js"]" defer></script>
   <HeadOutlet />
 </head>
@@ -14,3 +20,15 @@
   <Routes />
 </body>
 </html>
+
+@code {
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [Inject]
+  private ISignedInPerson Person { get; set; } = null!;
+
+  /// <summary>The account's choice once signed in, otherwise the browser's cookie, otherwise the device's.</summary>
+  private string Theme => Person.Account?.Theme is { } chosen && Themes.IsSupported(chosen) ? chosen
+    : (Http is null ? null : Themes.FromCookie(Http)) ?? Themes.System;
+}

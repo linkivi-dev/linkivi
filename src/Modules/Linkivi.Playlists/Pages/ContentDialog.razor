@@ -39,11 +39,9 @@
   [Parameter]
   public uint Version { get; set; }
 
+  /// <summary>As shown in the field: « 0:20 », or what the person typed when it was refused.</summary>
   [Parameter]
-  public int Minutes { get; set; }
-
-  [Parameter]
-  public int Seconds { get; set; }
+  public string Duration { get; set; } = "";
 
   [Parameter]
   public string? Error { get; set; }
@@ -55,23 +53,20 @@
   {
     <div class="modal-head">
       <h2 id="content-title">@T["ContentTitle", Content.Name]</h2>
-      <a class="modal-close" href="@Back" aria-label="@T["Close"]">×</a>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-split-media">
       <div class="modal-body">
         <div class="field @(Error is null ? "" : "invalid")">
-          <span class="field-label" id="duration-label">@T["Duration"]</span>
           @if (CanEdit)
           {
-            <div class="duration" role="group" aria-labelledby="duration-label">
-              <input id="duration-minutes" type="number" name="Input.Minutes" value="@Minutes" min="0" max="60" aria-label="@T["MinutesLabel"]" />
-              <span>@T["MinutesUnit"]</span>
-              <input id="duration-seconds" type="number" name="Input.Seconds" value="@Seconds" min="0" max="59" aria-label="@T["SecondsLabel"]" />
-              <span>@T["SecondsUnit"]</span>
-            </div>
+            <label class="field-label" for="duration">@T["Duration"]</label>
+            <Stepper Id="duration" Name="Input.Duration" Value="@Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5"
+                     MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" DescribedBy="duration-hint" />
           }
           else
           {
+            <span class="field-label">@T["Duration"]</span>
             <span>@Durations.Clock(Content.DurationSeconds)</span>
           }
           @if (Error is not null)
@@ -80,7 +75,7 @@
           }
           else if (CanEdit)
           {
-            <span class="hint">@T["DurationHint"]</span>
+            <span class="hint" id="duration-hint">@T["DurationHint"]</span>
           }
         </div>
         <dl class="facts">
@@ -102,9 +97,7 @@
   /// <summary>What the window posts.</summary>
   public sealed class ContentInput
   {
-    public int? Minutes { get; set; }
-
-    public int? Seconds { get; set; }
+    public string? Duration { get; set; }
 
     public uint Version { get; set; }
   }

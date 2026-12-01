@@ -14,7 +14,7 @@
     <h1>@T["Title"]</h1>
     @if (CanConnect)
     {
-      <a class="btn btn-primary" href="/screens?connect=true">@T["Connect"]</a>
+      <a class="btn btn-primary" href="/screens?connect=true"><Icon Name="plus" Class="i-sm" />@T["Connect"]</a>
     }
   </div>
   @if (DoneText() is { } done)
@@ -36,11 +36,12 @@
   else
   {
     <div class="empty">
+      <span class="empty-icon"><Icon Name="monitor" /></span>
       <b>@T["EmptyTitle"]</b>
       <p>@T["EmptyText", Navigation.BaseUri.TrimEnd('/')]</p>
       @if (CanConnect)
       {
-        <a class="btn btn-primary" href="/screens?connect=true">@T["Connect"]</a>
+        <a class="btn btn-primary" href="/screens?connect=true"><Icon Name="plus" Class="i-sm" />@T["Connect"]</a>
       }
     </div>
   }

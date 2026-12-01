@@ -46,7 +46,6 @@
   <data name="TimeZoneUnknown" xml:space="preserve"><value>Choose a time zone from the list.</value></data>
   <data name="DefaultDuration" xml:space="preserve"><value>Default duration of a content</value></data>
   <data name="DefaultDurationHint" xml:space="preserve"><value>How long an image or a page shows when nothing else is set.</value></data>
-  <data name="Seconds" xml:space="preserve"><value>seconds</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Between {0} and {1} seconds.</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="MembersTab" xml:space="preserve"><value>Members</value></data>
@@ -162,4 +161,13 @@
   <data name="DoneTransferred" xml:space="preserve"><value>{0} is now the owner of {1}. Your role is now Administrator.</value></data>
   <data name="TargetGone" xml:space="preserve"><value>This person can no longer receive the ownership: their access has changed. Choose another person.</value></data>
   <data name="DayFormat" xml:space="preserve"><value>MMMM d, yyyy</value></data>
+  <data name="SecondsUnit" xml:space="preserve">
+    <value>s</value>
+  </data>
+  <data name="SecondLess" xml:space="preserve">
+    <value>1 second less</value>
+  </data>
+  <data name="SecondMore" xml:space="preserve">
+    <value>1 second more</value>
+  </data>
 </root>

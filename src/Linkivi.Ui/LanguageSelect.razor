@@ -3,7 +3,7 @@
 <form class="lang-form" method="post" action="/culture">
   <AntiforgeryToken />
   <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-  <select class="lang-select" name="culture" aria-label="@Label" onchange="this.form.submit()">
+  <select class="lang-select compact" name="culture" aria-label="@Label" onchange="this.form.submit()">
     @foreach (var culture in Cultures.Supported)
     {
       <option value="@culture" lang="@culture" selected="@(culture == Cultures.Current)">@Cultures.NativeName(culture)</option>

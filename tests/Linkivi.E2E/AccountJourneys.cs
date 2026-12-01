@@ -40,7 +40,14 @@ internal static class AccountJourneys
     public static async Task SignOutAsync(IPage page)
     {
         await page.Locator(".account-button").ClickAsync();
-        await page.Locator(".menu button[type=submit]").ClickAsync();
+        await page.Locator(".sign-out").ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/login$"));
+    }
+
+    /// <summary>Picks a choice in a drop-down list drawn by Linkivi, as a person does: open it, click the choice.</summary>
+    public static async Task ChooseAsync(ILocator scope, string label, string choice)
+    {
+        await scope.GetByRole(AriaRole.Combobox, new() { Name = label }).And(scope.Locator(".select-button")).ClickAsync();
+        await scope.GetByRole(AriaRole.Option, new() { Name = choice, Exact = true }).ClickAsync();
     }
 }

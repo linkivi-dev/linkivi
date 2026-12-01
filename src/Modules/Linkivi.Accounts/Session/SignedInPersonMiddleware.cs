@@ -40,7 +40,7 @@ public static class SignedInPersonMiddleware
         var memberships = await http.RequestServices.GetRequiredService<IOrganizationDirectory>()
             .ListMembershipsAsync(account.Id, http.RequestAborted).ConfigureAwait(false);
         var active = memberships.Where(m => m.IsActive).ToList();
-        person.Account = new AccountSummary(account.Id, account.DisplayName, account.Email!, account.Language);
+        person.Account = new AccountSummary(account.Id, account.DisplayName, account.Email!, account.Language, account.Theme);
         person.Memberships = active;
 
         var chosen = OrganizationCookie.Read(http);

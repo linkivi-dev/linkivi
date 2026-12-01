@@ -100,8 +100,9 @@ public class MemberTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Envoyer l'invitation" }).ClickAsync();
 
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Invitation envoyée.");
+        var wide = await page.EvaluateAsync<string>("document.documentElement.scrollWidth + ' ' + document.fonts.status + ' ' + Array.from(document.querySelectorAll('*')).filter(e => e.getBoundingClientRect().right > 376 || e.scrollWidth > e.clientWidth + 1).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right) + '/' + e.scrollWidth).slice(0, 15).join(' | ')");
         var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");
-        Assert.True(width <= 375, $"The page is {width} px wide.");
+        Assert.True(width <= 375, $"The page is {width} px wide. {wide}");
         await RunningLinkivi.CaptureAsync(page, "membres-telephone");
     }
 
@@ -148,8 +149,9 @@ public class MemberTests(RunningLinkivi linkivi)
         await Assertions.Expect(today).ToContainTextAsync($"a invité {email}");
         await RunningLinkivi.CaptureAsync(owner, "journal");
         await owner.SetViewportSizeAsync(375, 760);
+        var wide = await owner.EvaluateAsync<string>("document.documentElement.scrollWidth + ' ' + document.fonts.status + ' ' + Array.from(document.querySelectorAll('*')).filter(e => e.getBoundingClientRect().right > 376 || e.scrollWidth > e.clientWidth + 1).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right) + '/' + e.scrollWidth).slice(0, 15).join(' | ')");
         var width = await owner.EvaluateAsync<int>("document.documentElement.scrollWidth");
-        Assert.True(width <= 375, $"The page is {width} px wide.");
+        Assert.True(width <= 375, $"The page is {width} px wide. {wide}");
         await RunningLinkivi.CaptureAsync(owner, "journal-telephone");
     }
 }

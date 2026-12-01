@@ -13,7 +13,7 @@
     <h1>@T["Title"]</h1>
     @if (Access.CanEdit)
     {
-      <a class="btn btn-primary" href="/media?import=true">@T["Import"]</a>
+      <a class="btn btn-primary" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["Import"]</a>
     }
   </div>
   @if (Done is not null)
@@ -33,6 +33,7 @@
     <form class="toolbar" method="get" action="/media" role="search">
       <div class="field search">
         <label for="media-search" class="sr-only">@T["Search"]</label>
+        <Icon Name="search" Class="i-sm" />
         <input id="media-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
       </div>
       <span class="muted">@T[page.Total == 1 ? "CountOne" : "CountMany", page.Total]</span>
@@ -62,11 +63,12 @@
   else
   {
     <div class="empty">
+      <span class="empty-icon"><Icon Name="image" /></span>
       <b>@T["EmptyTitle"]</b>
       <p>@T["EmptyText"]</p>
       @if (Access.CanEdit)
       {
-        <a class="btn btn-primary" href="/media?import=true">@T["ImportImages"]</a>
+        <a class="btn btn-primary" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["ImportImages"]</a>
       }
     </div>
   }

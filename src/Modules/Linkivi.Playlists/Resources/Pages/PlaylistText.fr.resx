@@ -28,7 +28,7 @@
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
   <data name="NameHint" xml:space="preserve"><value>Par exemple le lieu ou le sujet.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
-  <data name="More" xml:space="preserve"><value>Plus ▾</value></data>
+  <data name="More" xml:space="preserve"><value>Plus</value></data>
   <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
   <data name="RenameTitle" xml:space="preserve"><value>Renommer la liste</value></data>
   <data name="DeletePlaylist" xml:space="preserve"><value>Supprimer la liste</value></data>
@@ -60,11 +60,7 @@
   <data name="NothingChosen" xml:space="preserve"><value>Cochez au moins une image.</value></data>
   <data name="ContentTitle" xml:space="preserve"><value>Image · {0}</value></data>
   <data name="Duration" xml:space="preserve"><value>Durée</value></data>
-  <data name="MinutesLabel" xml:space="preserve"><value>Minutes</value></data>
-  <data name="MinutesUnit" xml:space="preserve"><value>min</value></data>
-  <data name="SecondsLabel" xml:space="preserve"><value>Secondes</value></data>
-  <data name="SecondsUnit" xml:space="preserve"><value>s</value></data>
-  <data name="DurationHint" xml:space="preserve"><value>De 1 seconde à 60 minutes.</value></data>
+  <data name="DurationHint" xml:space="preserve"><value>De 0:01 à 60:00. Tapez 1:30 ou 90.</value></data>
   <data name="DurationInvalid" xml:space="preserve"><value>La durée va de 1 seconde à 60 minutes.</value></data>
   <data name="Image" xml:space="preserve"><value>Image</value></data>
   <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
@@ -92,4 +88,10 @@
   <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="MinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
   <data name="HoursMinutes" xml:space="preserve"><value>{0} h {1:00} min</value></data>
+  <data name="DurationLess" xml:space="preserve">
+    <value>5 secondes de moins</value>
+  </data>
+  <data name="DurationMore" xml:space="preserve">
+    <value>5 secondes de plus</value>
+  </data>
 </root>

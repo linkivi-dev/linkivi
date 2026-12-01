@@ -12,7 +12,7 @@
 <PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
 
 <div class="page-full">
-  <a class="back" href="/playlists">← @T["Title"]</a>
+  <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
   @if (Done == "Published" && view is not null)
   {
     <div class="alert alert-success" role="status">@(view.Screens.Count switch { 0 => T["DonePublishedNowhere"], 1 => T["DonePublishedOne"], var n => T["DonePublishedMany", n] })</div>
@@ -37,7 +37,7 @@
       <div class="list-foot">
         @if (Access.CanEdit)
         {
-          <a class="btn btn-secondary" href="@Back?add=true">@T["AddImages"]</a>
+          <a class="btn btn-secondary" href="@Back?add=true"><Icon Name="image" Class="i-sm" />@T["AddImages"]</a>
         }
         <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
       </div>
@@ -45,11 +45,12 @@
     else
     {
       <div class="empty">
+        <span class="empty-icon"><Icon Name="image" /></span>
         <b>@T["EmptyPlaylistTitle"]</b>
         <p>@T["EmptyPlaylistText"]</p>
         @if (Access.CanEdit)
         {
-          <a class="btn btn-primary" href="@Back?add=true">@T["AddImages"]</a>
+          <a class="btn btn-primary" href="@Back?add=true"><Icon Name="image" Class="i-sm" />@T["AddImages"]</a>
         }
       </div>
     }
@@ -62,7 +63,7 @@
 }
 else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
 {
-  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Minutes="@(PostedMinutes ?? content.DurationSeconds / 60)" Seconds="@(PostedSeconds ?? content.DurationSeconds % 60)" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
+  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Duration="@(Form("Input.Duration") ?? DurationText.Format(content.DurationSeconds))" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
 }
 else if (view is not null && Access.CanEdit && Rename)
 {
@@ -109,9 +110,7 @@ else if (view is not null && Access.CanEdit && Delete)
 
   private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
 
-  private int? PostedMinutes => int.TryParse(Form("Input.Minutes"), out var minutes) ? minutes : null;
-
-  private int? PostedSeconds => int.TryParse(Form("Input.Seconds"), out var seconds) ? seconds : null;
+  private int? PostedDuration => DurationText.TryParse(Form("Input.Duration"), out var seconds) ? seconds : null;
 
   protected override async Task OnInitializedAsync()
   {
@@ -154,7 +153,7 @@ else if (view is not null && Access.CanEdit && Delete)
   {
     var outcome = Form("act") == "remove"
       ? await Editor.RemoveAsync(Id, contentId, PostedVersion)
-      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedMinutes, PostedSeconds);
+      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedDuration / 60, PostedDuration % 60);
     await AfterAsync(outcome, "");
   }
 

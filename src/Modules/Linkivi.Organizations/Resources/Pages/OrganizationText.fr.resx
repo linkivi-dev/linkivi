@@ -46,7 +46,6 @@
   <data name="TimeZoneUnknown" xml:space="preserve"><value>Choisissez un fuseau de la liste.</value></data>
   <data name="DefaultDuration" xml:space="preserve"><value>Durée par défaut d'un contenu</value></data>
   <data name="DefaultDurationHint" xml:space="preserve"><value>Temps d'affichage d'une image ou d'une page quand rien d'autre n'est précisé.</value></data>
-  <data name="Seconds" xml:space="preserve"><value>secondes</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Entre {0} et {1} secondes.</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="MembersTab" xml:space="preserve"><value>Membres</value></data>
@@ -162,4 +161,13 @@
   <data name="DoneTransferred" xml:space="preserve"><value>{0} est maintenant propriétaire de {1}. Votre rôle est maintenant Administrateur.</value></data>
   <data name="TargetGone" xml:space="preserve"><value>Cette personne ne peut plus recevoir la propriété : son accès a changé. Choisissez une autre personne.</value></data>
   <data name="DayFormat" xml:space="preserve"><value>d MMMM yyyy</value></data>
+  <data name="SecondsUnit" xml:space="preserve">
+    <value>s</value>
+  </data>
+  <data name="SecondLess" xml:space="preserve">
+    <value>1 seconde de moins</value>
+  </data>
+  <data name="SecondMore" xml:space="preserve">
+    <value>1 seconde de plus</value>
+  </data>
 </root>

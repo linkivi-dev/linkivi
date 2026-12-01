@@ -15,4 +15,31 @@
   <data name="Media" xml:space="preserve"><value>Médias</value></data>
   <data name="Playlists" xml:space="preserve"><value>Listes</value></data>
   <data name="Screens" xml:space="preserve"><value>Écrans</value></data>
+  <data name="Content" xml:space="preserve">
+    <value>Contenu</value>
+  </data>
+  <data name="Broadcast" xml:space="preserve">
+    <value>Diffusion</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Apparence</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Comme mon appareil</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
+  <data name="SwitchOrganization" xml:space="preserve">
+    <value>Changer d'organisation</value>
+  </data>
+  <data name="OrganizationsCount" xml:space="preserve">
+    <value>{0} organisations</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>Raccourcis</value>
+  </data>
 </root>

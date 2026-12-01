@@ -10,7 +10,7 @@
 <ManagersOnly>
   <div class="page-full">
     <OrganizationTabs ZoneCount="zones.Count">
-      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")">@T["NewZone"]</a></Action>
+      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")"><Icon Name="plus" Class="i-sm" />@T["NewZone"]</a></Action>
     </OrganizationTabs>
     <p class="intro">@T["ZonesIntro"]</p>
     @if (Deleted)
@@ -39,6 +39,7 @@
     @if (zones.Count == 1)
     {
       <div class="empty">
+        <span class="empty-icon"><Icon Name="pin" /></span>
         <b>@T["OneZoneTitle"]</b>
         <p>@T["OneZoneText", zones[0].Name]</p>
       </div>
@@ -60,7 +61,7 @@
         <AntiforgeryToken />
         <div class="modal-head">
           <h2 id="delete-title">@T["DeleteZoneTitle", target.Name]</h2>
-          <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]">×</a>
+          <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]"><Icon Name="x" /></a>
         </div>
         <div class="modal-body">
           @if (limited.Count == 0)

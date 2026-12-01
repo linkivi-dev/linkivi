@@ -22,6 +22,7 @@ internal static class HostPipeline
         app.MapRazorComponents<App>().AddAdditionalAssemblies(ModuleCatalog.PageAssemblies);
         app.MapHealthChecks("/health").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
         app.MapCultureEndpoint();
+        app.MapThemeEndpoint();
         app.MapModules();
         return app;
     }

@@ -1,69 +1,85 @@
-# Linkivi — Charte graphique (option B · Corporate)
+# Linkivi — Charte graphique « Corporate 2 »
 
-> Validée le 6 octobre 2026. Ton : rigoureux, institutionnel, sobre.
+> Corporate validée le 6 octobre 2026 ; refonte « Corporate 2 » validée le 1er décembre 2026 (maquette `maquettes/identite-visuelle.html`). Ton : rigoureux, institutionnel, sobre. Objectif de l'utilisateur : épuré, aéré, moins de clics, actions groupées, tout harmonieux.
+
+## Principes
+1. **Épuré** : une seule couleur forte par vue, le bouton principal. Le reste en Nuit, Acier et blanc. Icônes au trait, aucune décoration.
+2. **Aéré** : grille de 8 px ; 32 px autour des pages, 24 px entre les blocs, 16 px dans les cartes.
+3. **Moins de clics** : on modifie sur place, on enregistre seul ce qui se rattrape.
+4. **Groupé** : les actions d'un objet sont réunies (barre d'outils, menu « Plus », barre de sélection).
+5. **Aucun contrôle du navigateur** : listes déroulantes, champs numériques, cases, import de fichiers, barres de défilement sont dessinés par Linkivi, identiques sur Windows, Mac, Android, en clair et en sombre.
 
 ## Logo
-- Wordmark minuscule `linkivi`, IBM Plex Sans 500, interlettrage -0,03 em.
-- Les points des deux « i » sont **carrés** dans le wordmark du back-office ; le point du **dernier « i » est orange** (`#CC8400` sur fond clair, `#F2A81D` sur fond sombre). Logos de référence : dossier `Branding/Logo/` du POC (points ronds).
+- Wordmark minuscule `linkivi`, IBM Plex Sans 500, interlettrage -0,03 em ; le point du dernier « i » est orange (`#CC8400` sur fond clair, `#F2A81D` sur fond sombre).
 - Icône d'app : « li » blancs sur carré Nuit, point rond orange `#F2A81D` sur le i.
-- Fond clair : wordmark Nuit, point orange `#CC8400`. Fond sombre : wordmark Blanc, point orange `#F2A81D`.
+- **Signature** : le petit carré orange marque l'élément actif du menu latéral et l'onglet en cours de la barre du téléphone. C'est le seul usage de l'orange hors du logo.
 
-## Couleurs
+## Couleurs (jetons de `src/Linkivi.Host/wwwroot/app.css`)
 
-| Rôle | Nom | Hex | Usage |
+| Jeton | Clair | Sombre | Usage |
 |---|---|---|---|
-| Encre | Nuit | `#0B1F3A` | Texte principal, bouton principal, fond du player |
-| Secondaire | Acier | `#5A6B80` | Texte secondaire, libellés |
-| Bordure | Brume | `#DDE3EA` | Bordures, séparateurs |
-| Fond | Gris clair | `#F5F7FA` | Fond de page du back-office |
-| Surface | Blanc | `#FFFFFF` | Cartes, tableaux, champs |
-| Accent | Signal | `#3B82C4` | Sélection, focus, liens (le point du logo est orange, plus bleu) — jamais en aplat large |
+| `--text` | `#0B1F3A` Nuit | `#E8EEF5` | Texte principal |
+| `--text-2` | `#5A6B80` Acier | `#9AAABD` | Texte secondaire, libellés |
+| `--text-3` | `#8795A7` | `#6F8199` | Légendes, titres de groupe |
+| `--border` | `#E3E8EE` Brume | `#1F3657` | Séparateurs, cartes |
+| `--border-strong` | `#C5CED9` | `#2D4A70` | Contour des champs et boutons secondaires |
+| `--bg` | `#F5F7FA` | `#081628` | Fond de page |
+| `--surface` | `#FFFFFF` | `#0F2340` | Cartes, menus, fenêtres |
+| `--surface-2` | `#F0F3F7` | `#13294A` | Élément actif, aperçus, pastilles neutres |
+| `--primary` | `#0B1F3A` | `#E8EEF5` | Bouton principal (texte `--primary-text`) |
+| `--accent` | `#2F6FAD` Signal | `#6AA8E0` | Liens |
+| `--focus` | `#3B82C4` | `#6AA8E0` | Anneau de focus, sélection |
+| `--brand` | `#CC8400` | `#F2A81D` | Point du logo, signature |
 
-### États des écrans
+États (pastille avec point) : en ligne `--ok` (`#1E8E5A`, fond `#E1F0E8`, texte `#155A38`) ; mise à jour / à publier `--warn` (`#B7791F`, `#FBF0DC`, `#7A4F12`) ; synchronisation `--info` (`#E3EEF8`, `#1F5A8F`) ; hors ligne / erreur `--danger` (`#C8372D`, `#FBE4E2`, `#8A231C`). Chaque état a son équivalent sombre.
 
-| État | Point | Fond pastille | Texte pastille |
-|---|---|---|---|
-| En ligne | `#1E8E5A` | `#E1F0E8` | `#155A38` |
-| Mise à jour | `#B7791F` | `#FBF0DC` | `#7A4F12` |
-| Hors ligne | `#C8372D` | `#FBE4E2` | `#8A231C` |
-
-### Player (fond Nuit)
-- Bordures des cases du code : `#23395A` ; case active : Signal.
-- Texte secondaire : `#9AAABD`.
+## Thème
+Clair, Sombre ou « Comme mon appareil » (par défaut), au choix de chaque personne dans le menu du compte, gardé sur le compte (spec `comptes.md`, règle 3 bis). Tous les composants n'utilisent que les jetons : rien n'est écrit en couleur fixe, sauf le player et les aperçus d'écran (fond noir).
 
 ## Typographie
-- **IBM Plex Sans** (400 / 500) pour toute l'interface. Jamais de 600/700.
-- **JetBrains Mono** 500 pour le code d'appairage et les données chiffrées.
-- Échelle : titre 28 · sous-titre 20 · corps 15 · libellé 13 · légende 12 (px).
-- Casse de phrase partout (« Ajouter un écran », pas « Ajouter Un Écran »).
+- **IBM Plex Sans** 400 et 500, **JetBrains Mono** 500 pour les codes et les durées. Polices servies par Linkivi (`wwwroot/fonts`, licence SIL OFL).
+- Échelle : titre de page 26 (22 sur téléphone) · titre de bloc 16 à 18 · corps 15 / 14 · libellé 13 · légende 12.
+- Casse de phrase partout.
+
+## Icônes
+Trait de 1,75 px, coins arrondis, 18 px (16 px dans les lignes compactes), sprite `wwwroot/icons.svg`, composant `<Icon Name="…" />`. Une icône accompagne un texte ; seule, elle a un nom accessible.
 
 ## Composants
-- Rayon : **4 px** (boutons, pastilles, cartes) ; 3 px pour les cases du code.
-- Bordures 1 px Brume, aucune ombre, aucun dégradé.
-- Bouton principal : fond Nuit, texte Blanc — un seul par vue.
-- Bouton secondaire : fond Blanc, bordure `#C5CED9`, texte Nuit.
-- Bouton de danger : fond `#C8372D`, texte Blanc. Réservé aux actions définitives (retirer un membre, supprimer une zone), dans leur fenêtre de confirmation. Désactiver ou transférer reste un bouton principal.
-- Focus : anneau 2 px Signal.
+- **Rayons** : 6 px champs et boutons, 10 px cartes, menus et fenêtres, 4 px petites pastilles carrées.
+- **Hauteurs** : 36 px (normal), 28 px (compact, dans les lignes).
+- **Ombres** : seulement sur ce qui flotte (menus, listes ouvertes, fenêtres). Les cartes n'en ont pas.
+- **Boutons** : principal (fond `--primary`, un seul par vue), secondaire (fond surface, contour), discret (sans fond), danger (fond `--danger`, réservé aux actions définitives dans leur fenêtre de confirmation).
+- **Champ numérique** `<Stepper>` : − valeur + dans une seule boîte, unité dans la boîte ; flèches du clavier et molette ; maintenir un bouton fait défiler. Une durée s'écrit « 1:30 » ou « 90 ».
+- **Liste déroulante** : bouton Linkivi et liste dessinée (clavier, recherche par lettres) ; filtre en tête au-delà de 10 choix. La liste du navigateur reste cachée dans la page et garde la valeur envoyée.
+- **Cases et boutons radio** dessinés ; un choix riche est une carte cliquable (`choice-option`).
+- **Import de fichiers** : zone où l'on dépose, bouton « Choisir… », noms des fichiers choisis.
+- **Menus** : menu « Plus » et menu du compte sous forme de liste flottante avec icônes ; fermés par un clic ailleurs ou Échap.
+- **Fenêtres** : modales centrées, réglages à gauche, aperçu à droite, action principale en bas à droite.
+- **États vides** : icône dans un carré, une phrase, une seule action.
+
+## Coquille
+- **Ordinateur** : menu latéral (logo, organisation, Accueil, groupes « Contenu » et « Diffusion », puis Organisation et le menu du compte en bas). Plus d'en-tête.
+- **Téléphone** : barre du haut (logo, menu ☰) et barre d'onglets en bas (Accueil, Médias, Listes, Écrans) ; le reste dans le menu.
 
 ## Icônes d'applications (exception colorée)
-Ajouté le 7 octobre 2026, à la demande : chaque app a une **pastille ronde de couleur** avec un pictogramme blanc (traits 2 px). C'est la seule exception à la règle « pas d'aplat de couleur » : elle aide à reconnaître les apps d'un coup d'œil.
+Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc (traits 2 px), seule exception à « pas d'aplat de couleur ».
 
 | App | Couleur | Pictogramme |
 |---|---|---|
 | Texte / annonce | `#4F6BED` | Aa |
 | Flux RSS | `#F2541B` | ondes RSS |
-| Calendrier partagé | `#2FA66A` | calendrier |
-| Sources de calendriers (Microsoft 365, Google, CalDAV, ICS, Exchange) | `#2FA66A` | carrés, G, serveur, lien, enveloppe |
-| Dossier Drive · sources Google Drive, OneDrive | `#0F6CBD` | dossier · G, nuage |
+| Calendrier partagé et sources de calendriers | `#2FA66A` | calendrier |
+| Dossier Drive · sources Google Drive, OneDrive | `#0F6CBD` | dossier |
 | Horloge | `#0B1F3A` (Nuit) | horloge |
 | Météo | `#3D63F2` | soleil |
-| Football | `#2F8F5B` (vert terrain) | ballon |
+| Football | `#2F8F5B` | ballon |
 | Page web | `#3A9399` | globe |
 | Image · Diaporama images | `#F0A92E` | image · pile d'images |
 | Composition | `#4F6BED` | grille |
-| Vidéo · Diaporama vidéos | `#7B5CC4` | lecture · lecture encadrée |
+| Vidéo · Diaporama vidéos | `#7B5CC4` | lecture |
 | YouTube | `#E3261D` | lecture |
 | Canva | `#00A3B4` | palette |
 | Autre / inconnue | `#5A6B80` (Acier) | emoji du manifeste |
 
-Logos de référence : `Branding/Logo/` du POC, à recopier dans `src` quand le design system sera créé.
+## Player (fond Nuit)
+Code d'appairage en grand ; cases à rayon fin ; point du logo `#F2A81D` ; texte secondaire `#9AAABD`.

@@ -1,3 +1,5 @@
+// Comportements de l'interface (charte « Corporate 2 »). Les pages marchent sans script ; il ajoute le confort.
+
 // Character counters: an input with data-counter="id" updates the element with that id ("7 / 60").
 document.addEventListener("input", (event) => {
   const input = event.target;
@@ -6,3 +8,251 @@ document.addEventListener("input", (event) => {
     counter.textContent = `${input.value.length} / ${input.maxLength}`;
   }
 });
+
+// Menus (details): one open at a time, closed by a click outside or Escape.
+document.addEventListener("click", (event) => {
+  document.querySelectorAll("details.dropdown[open], details.row-menu[open]").forEach((menu) => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  document.querySelectorAll("details.dropdown[open], details.row-menu[open]").forEach((menu) => {
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+});
+
+// Numeric field − value + (Linkivi.Ui/Stepper.razor). « duration » shows m:ss and accepts « 1:30 » or « 90 ».
+const durationOf = (text) => {
+  const parts = String(text).trim().split(":");
+  if (parts.length > 2 || parts.some((p) => !/^\d{1,5}$/.test(p))) return null;
+  const numbers = parts.map(Number);
+  if (numbers.length === 2 && numbers[1] > 59) return null;
+  return numbers.length === 1 ? numbers[0] : numbers[0] * 60 + numbers[1];
+};
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+function setUpStepper(stepper) {
+  const input = stepper.querySelector("input");
+  const [minus, plus] = stepper.querySelectorAll("button");
+  const duration = stepper.dataset.kind === "duration";
+  const min = Number(stepper.dataset.min), max = Number(stepper.dataset.max), step = Number(stepper.dataset.step) || 1;
+  const read = () => (duration ? durationOf(input.value) : /^\d+$/.test(input.value.trim()) ? Number(input.value) : null);
+  const refresh = () => {
+    const value = read();
+    minus.disabled = input.disabled || (value !== null && value <= min);
+    plus.disabled = input.disabled || (value !== null && value >= max);
+  };
+  const bump = (direction) => {
+    const value = read() ?? min;
+    const next = direction > 0 ? Math.floor(value / step) * step + step : Math.ceil(value / step) * step - step;
+    const clamped = Math.min(max, Math.max(min, next));
+    input.value = duration ? clock(clamped) : String(clamped);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    refresh();
+  };
+  [minus, plus].forEach((button) => {
+    button.hidden = false;
+    let wait, repeat;
+    const stop = () => { clearTimeout(wait); clearInterval(repeat); };
+    button.addEventListener("pointerdown", (event) => {
+      if (button.disabled || event.button !== 0) return;
+      event.preventDefault();
+      input.focus();
+      bump(Number(button.dataset.dir));
+      wait = setTimeout(() => { repeat = setInterval(() => bump(Number(button.dataset.dir)), 80); }, 400);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((name) => button.addEventListener(name, stop));
+    button.addEventListener("click", (event) => { if (event.detail === 0) bump(Number(button.dataset.dir)); });
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      bump(event.key === "ArrowUp" ? 1 : -1);
+    }
+  });
+  input.addEventListener("wheel", (event) => {
+    if (document.activeElement !== input) return;
+    event.preventDefault();
+    bump(event.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+  input.addEventListener("input", refresh);
+  input.addEventListener("change", () => {
+    const value = read();
+    if (duration && value !== null) input.value = clock(value);
+    refresh();
+  });
+  refresh();
+}
+
+// Drop-down list drawn by Linkivi: the browser's own list stays in the page, hidden, and keeps the value posted.
+// A long list (more than 10 choices) gets a filter field on top.
+let selectCount = 0;
+function setUpSelect(select) {
+  const id = `select-${++selectCount}`;
+  const wrapper = document.createElement("div");
+  wrapper.className = "select";
+  select.parentNode.insertBefore(wrapper, select);
+  wrapper.appendChild(select);
+  select.classList.add("select-native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "select-button" + (select.classList.contains("compact") ? " compact" : "");
+  button.setAttribute("role", "combobox");
+  button.setAttribute("aria-haspopup", "listbox");
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", `${id}-list`);
+  const fieldLabel = select.id ? document.querySelector(`label[for="${select.id}"]`) : null;
+  const name = (select.getAttribute("aria-label") || fieldLabel?.textContent || "").trim();
+  if (fieldLabel) {
+    fieldLabel.id ||= `${id}-label`;
+    button.setAttribute("aria-labelledby", fieldLabel.id);
+    fieldLabel.addEventListener("click", (event) => { event.preventDefault(); button.focus(); });
+  } else if (name) {
+    button.setAttribute("aria-label", name);
+  }
+  if (select.getAttribute("aria-describedby")) button.setAttribute("aria-describedby", select.getAttribute("aria-describedby"));
+  const shown = document.createElement("span");
+  button.appendChild(shown);
+  wrapper.insertBefore(button, select);
+
+  const pop = document.createElement("div");
+  pop.className = "select-list";
+  pop.hidden = true;
+  const filter = select.options.length > 10 ? document.createElement("input") : null;
+  if (filter) {
+    filter.type = "search";
+    filter.className = "select-filter";
+    filter.autocomplete = "off";
+    filter.setAttribute("aria-label", name);
+    filter.setAttribute("aria-controls", `${id}-list`);
+    pop.appendChild(filter);
+  }
+  const list = document.createElement("ul");
+  list.id = `${id}-list`;
+  list.setAttribute("role", "listbox");
+  if (name) list.setAttribute("aria-label", name);
+  pop.appendChild(list);
+  wrapper.appendChild(pop);
+
+  let active = -1;
+  const keyTarget = () => filter ?? button;
+  const visible = () => Array.from(list.children).filter((item) => !item.hidden);
+  const sync = () => {
+    const chosen = select.options[select.selectedIndex];
+    shown.textContent = chosen ? chosen.textContent : "";
+    button.disabled = select.disabled;
+  };
+  const render = () => {
+    list.replaceChildren(...Array.from(select.options).map((option, index) => {
+      const item = document.createElement("li");
+      item.id = `${id}-${index}`;
+      item.dataset.index = String(index);
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(option.selected));
+      if (option.lang) item.lang = option.lang;
+      item.textContent = option.textContent;
+      item.addEventListener("pointerdown", (event) => event.preventDefault());
+      item.addEventListener("click", () => choose(index));
+      return item;
+    }));
+  };
+  const highlight = (position) => {
+    const items = visible();
+    list.querySelectorAll(".active").forEach((item) => item.classList.remove("active"));
+    if (!items.length) { active = -1; keyTarget().removeAttribute("aria-activedescendant"); return; }
+    active = Math.max(0, Math.min(items.length - 1, position));
+    items[active].classList.add("active");
+    keyTarget().setAttribute("aria-activedescendant", items[active].id);
+    items[active].scrollIntoView({ block: "nearest" });
+  };
+  const open = () => {
+    if (select.disabled) return;
+    render();
+    pop.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    if (filter) { filter.value = ""; filter.focus(); }
+    highlight(visible().findIndex((item) => item.dataset.index === String(select.selectedIndex)));
+  };
+  const close = (focusButton) => {
+    pop.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    keyTarget().removeAttribute("aria-activedescendant");
+    if (focusButton) button.focus();
+  };
+  const choose = (index) => {
+    if (index >= 0 && index !== select.selectedIndex) {
+      select.selectedIndex = index;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    sync();
+    close(true);
+  };
+  const chooseActive = () => { const item = visible()[active]; if (item) choose(Number(item.dataset.index)); };
+
+  let typed = "", typedAt = 0;
+  const onKey = (event) => {
+    const isOpen = !pop.hidden;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!isOpen) open(); else highlight(active + (event.key === "ArrowDown" ? 1 : -1));
+    } else if ((event.key === "Home" || event.key === "End") && isOpen && !filter) {
+      event.preventDefault();
+      highlight(event.key === "Home" ? 0 : visible().length - 1);
+    } else if (event.key === "Enter" || (event.key === " " && !filter)) {
+      if (isOpen) { event.preventDefault(); chooseActive(); }
+    } else if (event.key === "Escape") {
+      if (isOpen) { event.preventDefault(); event.stopPropagation(); close(true); }
+    } else if (event.key === "Tab") {
+      if (isOpen) close(false);
+    } else if (!filter && event.key.length === 1) {
+      const now = Date.now();
+      typed = now - typedAt > 700 ? event.key.toLowerCase() : typed + event.key.toLowerCase();
+      typedAt = now;
+      if (!isOpen) open();
+      const found = visible().findIndex((item) => item.textContent.trim().toLowerCase().startsWith(typed));
+      if (found >= 0) highlight(found);
+    }
+  };
+  button.addEventListener("click", () => (pop.hidden ? open() : close(true)));
+  button.addEventListener("keydown", onKey);
+  if (filter) {
+    filter.addEventListener("keydown", onKey);
+    filter.addEventListener("input", () => {
+      const words = filter.value.trim().toLowerCase();
+      Array.from(list.children).forEach((item) => { item.hidden = words !== "" && !item.textContent.toLowerCase().includes(words); });
+      highlight(0);
+    });
+  }
+  document.addEventListener("click", (event) => { if (!wrapper.contains(event.target)) close(false); });
+  select.addEventListener("change", sync);
+  sync();
+}
+
+// File picker: a Linkivi button, the names of the chosen files, and dropping files on the zone.
+function setUpFileDrop(zone) {
+  const input = zone.querySelector("input[type=file]");
+  const names = zone.querySelector(".file-names");
+  const show = () => {
+    if (names) names.textContent = Array.from(input.files).map((f) => f.name).join(", ");
+  };
+  input.addEventListener("change", show);
+  ["dragenter", "dragover"].forEach((name) => zone.addEventListener(name, (event) => { event.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((name) => zone.addEventListener(name, () => zone.classList.remove("over")));
+  zone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    if (event.dataTransfer?.files.length) {
+      input.files = event.dataTransfer.files;
+      show();
+    }
+  });
+}
+
+document.querySelectorAll(".stepper").forEach(setUpStepper);
+document.querySelectorAll("select").forEach(setUpSelect);
+document.querySelectorAll(".file-drop").forEach(setUpFileDrop);

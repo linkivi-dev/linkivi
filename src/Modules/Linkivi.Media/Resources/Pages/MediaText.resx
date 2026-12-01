@@ -63,4 +63,10 @@
   <data name="InUseText" xml:space="preserve"><value>First remove it from these playlists: {0}.</value></data>
   <data name="SizeKb" xml:space="preserve"><value>{0} KB</value></data>
   <data name="SizeMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="DropHere" xml:space="preserve">
+    <value>Drop your images here</value>
+  </data>
+  <data name="PickImages" xml:space="preserve">
+    <value>Choose images</value>
+  </data>
 </root>
