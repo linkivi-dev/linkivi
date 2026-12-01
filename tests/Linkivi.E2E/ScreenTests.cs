@@ -85,7 +85,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "ecrans-telephone");
     }
 
-    private static async Task PublishAsync(IPage page, string name)
+    internal static async Task PublishAsync(IPage page, string name)
     {
         await page.GotoAsync("/playlists?new=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync(name);
@@ -98,7 +98,7 @@ public class ScreenTests(RunningLinkivi linkivi)
     }
 
     /// <summary>The Screens page shows the state when it is loaded (rule 8): load it again until the device has confirmed.</summary>
-    private static async Task ReloadUntilAsync(IPage page, string state)
+    internal static async Task ReloadUntilAsync(IPage page, string state)
     {
         var tag = page.Locator(".screen-row:not(.list-head) .tag");
         for (var attempt = 0; attempt < 20; attempt++)

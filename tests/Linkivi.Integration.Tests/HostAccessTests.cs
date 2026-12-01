@@ -29,6 +29,7 @@ public class HostAccessTests(PostgresFixture postgres)
     [InlineData("/forgot-password")]
     [InlineData("/health")]
     [InlineData("/player")]
+    [InlineData("/player-sw.js")]
     [InlineData("/openapi/player-v1.json")]
     public async Task Sign_in_pages_and_health_are_open_to_visitors(string path)
     {

@@ -24,5 +24,7 @@ public sealed class PlayerOptions
 
     public int StatePollSeconds { get; set; } = 60;
 
+    public int OfflineAfterSeconds { get; set; } = 60;
+
     public int KeepAliveSeconds { get; set; } = 25;
 }

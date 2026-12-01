@@ -50,10 +50,8 @@ export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<v
   }));
 }
 
-/** The image as a blob address, ready to decode. */
-export async function image(token: string, url: string): Promise<string> {
-  const response = await checked(await fetch(url, { headers: bearer(token) }));
-  return URL.createObjectURL(await response.blob());
+export async function image(token: string, url: string): Promise<Blob> {
+  return (await checked(await fetch(url, { headers: bearer(token) }))).blob();
 }
 
 /** Opens the event stream; resolves when it ends. */

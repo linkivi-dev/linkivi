@@ -67,7 +67,8 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 
 ## Écarts (tranche verticale, PR « Écrans et player web »)
 - Le player suit la langue du navigateur, avant comme après l'appairage : l'organisation n'a pas encore de langue (règle 13). Après l'appairage, il n'affiche aucun texte.
-- La règle 10 (hors ligne, pastille, cache) vient dans la PR suivante.
+- Règle 10 : le hors ligne demande une adresse en https (ou `localhost`), comme tout service worker. Sur une adresse http du réseau local, le player fonctionne mais repart seulement avec le réseau.
+- Règle 10 : le délai de la pastille est réglable par le serveur (`Player:OfflineAfterSeconds`, 60 par défaut), pas encore par le client.
 
 ## Parcours
 ### P1 — Lancer le player dans un navigateur
@@ -79,7 +80,9 @@ Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer
 ## Cas limites et erreurs
 - Deux onglets du player sur le même navigateur : ils partagent le même jeton et affichent le même écran.
 - Heure de l'appareil fausse : sans effet dans la tranche (aucune règle ne dépend encore de l'heure de l'appareil).
-- Mémoire de cache pleine : le player garde les images de la version qu'il diffuse et efface les autres.
+- Mémoire de cache pleine : le player garde les images de la version qu'il diffuse et efface les autres. Une image qui ne tient plus dans le cache est téléchargée à chaque démarrage.
+- Écran supprimé puis appareil ré-appairé : la version et les images gardées de l'ancien écran sont effacées.
+- Une image change rarement : une image déjà en cache n'est pas téléchargée de nouveau (le fichier d'un média ne change pas après l'import ; une future fonction « remplacer le fichier » devra changer l'adresse de l'image).
 
 ## Droits
 Aucun droit côté player : il ne voit que les données de son écran, par son jeton.
