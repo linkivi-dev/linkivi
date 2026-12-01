@@ -50,7 +50,9 @@ export class Playback {
         const item = state.images[index];
         const source = await this.source(item.url);
         await (item.video ? this.stage.showVideo(source) : this.stage.showImage(source));
+        this.loaded();
       } catch (error) {
+        this.loaded();
         if (generation !== this.generation) {
           return;
         }
@@ -95,7 +97,7 @@ export class Playback {
     return source;
   }
 
-  /** A download that lasts more than a moment shows the loading note with its share. */
+  /** A download that lasts more than a moment shows the loading note with its share, then « Loading… » until the file is shown. */
   private async download(url: string): Promise<Blob> {
     let share = 0;
     let visible = false;
@@ -111,7 +113,12 @@ export class Playback {
       });
     } finally {
       window.clearTimeout(timer);
-      if (visible) this.stage.status(null);
+      if (visible) this.stage.status(this.texts.Loading);
     }
+  }
+
+  /** The file is shown (or skipped): the loading note goes. */
+  private loaded(): void {
+    if (this.stage.statusText === this.texts.Loading) this.stage.status(null);
   }
 }
