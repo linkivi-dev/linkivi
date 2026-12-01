@@ -14,7 +14,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await PlaylistTests.ImportAsync(page, ("Façade.jpg", SKColors.SteelBlue));
-        await PublishAsync(page, "Bienvenue");
+        await CreatePlaylistAsync(page, "Bienvenue");
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(1280, 720);
         await player.GotoAsync("/player");
@@ -35,12 +35,20 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(player.Locator(".neutral-screen.visible")).ToContainTextAsync("Accueil 1");
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-neutre");
-        await ReloadUntilAsync(page, "En ligne");
+        await Assertions.Expect(page.Locator(".toasts .alert")).ToHaveCountAsync(0, new() { Timeout = 10_000 });
+        await Assertions.Expect(page.Locator(".screen-card .tag").Last).ToHaveTextAsync("En ligne", new() { Timeout = 20_000 });
+        await Assertions.Expect(page.Locator("[data-live-summary]")).ToContainTextAsync("1 en ligne");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Bienvenue");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré.");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré. Cliquez sur « Publier » pour l'envoyer à l'écran.");
+        await Assertions.Expect(page.Locator(".toasts .alert")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".screen-pending")).ToHaveTextAsync("À publier");
+        await Assertions.Expect(page.Locator(".side-nav .nav-mark")).ToBeVisibleAsync();
+        await Assertions.Expect(player.Locator(".layer.visible")).ToHaveCountAsync(0);
+        await RunningLinkivi.CaptureAsync(page, "ecrans-a-publier");
+        await PublishScreensAsync(page, "Publié sur 1 écran.");
         await Assertions.Expect(player.Locator(".layer.visible")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-diffusion");
@@ -56,7 +64,8 @@ public class ScreenTests(RunningLinkivi linkivi)
         await dialog.GetByText("Tourner à gauche").ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre-portrait");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré.");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré. Cliquez sur « Publier » pour l'envoyer à l'écran.");
+        await PublishScreensAsync(page, "Publié sur 1 écran.");
         await Assertions.Expect(player.Locator(".stage")).ToHaveClassAsync(new Regex(@"\bturn-270\b"));
         await Assertions.Expect(player.Locator(".stage")).ToHaveCSSAsync("width", "720px");
         await Assertions.Expect(player.Locator(".backdrop.visible")).ToHaveCountAsync(1);
@@ -100,7 +109,8 @@ public class ScreenTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "ecrans-telephone");
     }
 
-    internal static async Task PublishAsync(IPage page, string name)
+    /// <summary>A new playlist with the first image of the library: no publish step, it can be chosen at once.</summary>
+    internal static async Task CreatePlaylistAsync(IPage page, string name)
     {
         await page.GotoAsync("/playlists?new=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync(name);
@@ -108,8 +118,19 @@ public class ScreenTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
         await page.GetByRole(AriaRole.Dialog).Locator(".tile").First.ClickAsync();
         await page.Locator("[data-picker-add]").ClickAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
+        await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
+    }
+
+    /// <summary>The orange « Publier » of the Screens page, left of « Connecter un écran ».</summary>
+    internal static async Task PublishScreensAsync(IPage page, string done)
+    {
+        var publish = page.Locator(".page-head .btn-publish");
+        var connect = page.Locator(".page-head").GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" });
+        Assert.True((await publish.BoundingBoxAsync())!.X < (await connect.BoundingBoxAsync())!.X);
+        await publish.ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync(done);
+        await Assertions.Expect(page.Locator(".btn-publish")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".side-nav .nav-mark")).ToHaveCountAsync(0);
     }
 
     /// <summary>The Screens page shows the state when it is loaded (rule 8): load it again until the device has confirmed.</summary>

@@ -1,11 +1,11 @@
-@* The screens of one zone as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact. *@
+@* The screens of one zone as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17). State and contact are refreshed by screens.js. *@
 @inject IStringLocalizer<ScreenText> T
 
 <h2 class="zone-title">@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
 <ul class="screen-grid" aria-label="@Group.Zone.Name">
   @foreach (var screen in Group.Screens)
   {
-    <li>
+    <li data-screen="@screen.Id">
       <a class="screen-card @(screen.Shape.IsPortrait ? "is-portrait" : "") @(screen.State == ScreenState.Offline ? "is-off" : "")"
          href="/screens?open=@screen.Id" aria-label="@screen.Name" aria-describedby="screen-@screen.Id">
         <span class="screen-thumb">
@@ -18,9 +18,13 @@
             <span class="screen-shot neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@screen.Name</span></span>
           }
           <span class="screen-format"><Icon Name="@(screen.Shape.IsPortrait ? "portrait" : "landscape")" />@T[screen.Shape.IsPortrait ? "Portrait" : "Landscape"]</span>
+          @if (screen.IsPending)
+          {
+            <span class="screen-pending">@T["Pending"]</span>
+          }
         </span>
         <span class="screen-card-body" id="screen-@screen.Id">
-          <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)">@ScreenFormat.Label(screen.State, T)</span></span>
+          <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)" data-live-state>@ScreenFormat.Label(screen.State, T)</span></span>
           <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.PlaylistName is { } playlist)
             {
               <span>@playlist</span>
@@ -29,7 +33,7 @@
             {
               <span class="none">@T["NoPlaylist"]</span>
             }</span>
-          <span class="screen-card-line screen-contact"><Icon Name="clock" /><span>@Contact(screen)</span></span>
+          <span class="screen-card-line screen-contact"><Icon Name="clock" /><span data-live-contact>@ScreenFormat.Line(screen.Device, Now, Zone, T)</span></span>
         </span>
       </a>
     </li>
@@ -45,9 +49,4 @@
 
   [Parameter]
   public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
-
-  /// <summary>« il y a 12 s · Player web 1.0 », or « Jamais connecté ».</summary>
-  private string Contact(ScreenRow screen) =>
-    screen.Device.LastSeenAt is null ? ScreenFormat.Device(screen.Device, T)
-    : $"{ScreenFormat.Contact(screen.Device.LastSeenAt, Now, Zone, T)} · {ScreenFormat.Device(screen.Device, T)}";
 }

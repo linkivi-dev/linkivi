@@ -10,7 +10,7 @@
   <data name="CreateButton" xml:space="preserve"><value>Créer</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>La liste a été supprimée.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Aucune liste pour l'instant</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Une liste de lecture enchaîne vos images, chacune avec sa durée. Créez-la, puis publiez-la pour la diffuser sur vos écrans.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Une liste de lecture enchaîne vos images et vos vidéos, chacune avec sa durée. Créez-la, puis choisissez-la pour un écran.</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>Aucun contenu</value></data>
   <data name="ContentsOne" xml:space="preserve"><value>1 contenu</value></data>
   <data name="ContentsMany" xml:space="preserve"><value>{0} contenus</value></data>
@@ -21,9 +21,6 @@
   <data name="NameMissing" xml:space="preserve"><value>Indiquez un nom.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
   <data name="EmptyMosaic" xml:space="preserve"><value>Liste vide</value></data>
-  <data name="StatePublished" xml:space="preserve"><value>Publiée</value></data>
-  <data name="StateToPublish" xml:space="preserve"><value>Modifications à publier</value></data>
-  <data name="StateNeverPublished" xml:space="preserve"><value>Jamais publiée</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
   <data name="NameHint" xml:space="preserve"><value>Par exemple le lieu ou le sujet.</value></data>
@@ -32,13 +29,6 @@
   <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
   <data name="RenameTitle" xml:space="preserve"><value>Renommer la liste</value></data>
   <data name="DeletePlaylist" xml:space="preserve"><value>Supprimer la liste</value></data>
-  <data name="Publish" xml:space="preserve"><value>Publier</value></data>
-  <data name="PublishOne" xml:space="preserve"><value>Publier sur 1 écran</value></data>
-  <data name="PublishMany" xml:space="preserve"><value>Publier sur {0} écrans</value></data>
-  <data name="AddFirst" xml:space="preserve"><value>Ajoutez au moins un contenu.</value></data>
-  <data name="OutOfScope" xml:space="preserve"><value>« {0} » est hors de vos zones : un administrateur doit publier.</value></data>
-  <data name="OutOfScopeRefused" xml:space="preserve"><value>Un écran de cette liste est hors de vos zones : un administrateur doit publier.</value></data>
-  <data name="NothingToPublish" xml:space="preserve"><value>Rien à publier.</value></data>
   <data name="ShownNowhere" xml:space="preserve"><value>diffusée sur aucun écran</value></data>
   <data name="ShownOn" xml:space="preserve"><value>diffusée sur {0}</value></data>
   <data name="Contents" xml:space="preserve"><value>Contenus</value></data>
@@ -71,9 +61,6 @@
   <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
   <data name="DeleteText" xml:space="preserve"><value>La liste et ses contenus sont effacés. Les images restent dans la médiathèque.</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
-  <data name="DonePublishedNowhere" xml:space="preserve"><value>Publiée. Aucun écran ne diffuse encore cette liste.</value></data>
-  <data name="DonePublishedOne" xml:space="preserve"><value>Publiée sur 1 écran.</value></data>
-  <data name="DonePublishedMany" xml:space="preserve"><value>Publiée sur {0} écrans.</value></data>
   <data name="Changed" xml:space="preserve"><value>Cette liste a changé, rechargez la page.</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
   <data name="GoneTitle" xml:space="preserve"><value>Cette liste n'existe plus</value></data>

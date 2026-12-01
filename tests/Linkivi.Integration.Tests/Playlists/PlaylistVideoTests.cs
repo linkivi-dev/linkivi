@@ -33,7 +33,6 @@ public class PlaylistVideoTests(PostgresFixture postgres)
         var tooLong = await TextAsync(await DurationAsync(owner, id, content.Id, await VersionAsync(host, horizon, id), "0:44"));
         var shortened = await DurationAsync(owner, id, content.Id, await VersionAsync(host, horizon, id), "0:30");
         var row = await PageAsync(owner, $"/playlists/{id}");
-        await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
         var (_, token) = await PairAsync(host, owner, "Accueil 1", zone, id);
         var state = await StateAsync(Device(host, token));
 

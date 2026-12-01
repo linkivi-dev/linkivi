@@ -1,14 +1,15 @@
+using Linkivi.Accounts.Contracts;
 using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
-internal sealed class PublishedPlaylists(PlaylistsDbContext db) : IPublishedPlaylists
+/// <summary>The playlists as the screens read and publish them (spec listes.md, rules 6 and 7; ecrans.md, rule 17).</summary>
+internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges changes, ISignedInPerson person, TimeProvider clock) : IPublishedPlaylists, IPlaylistPublisher
 {
-    public async Task<IReadOnlyList<PublishedPlaylistSummary>> ListAsync(CancellationToken cancellationToken = default) =>
-        await db.Playlists.Where(p => p.PublishedRevision != null)
-            .OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
-            .Select(p => new PublishedPlaylistSummary(p.Id, p.Name, p.PublishedRevision!.Value))
+    public async Task<IReadOnlyList<PlaylistSummary>> ListAsync(CancellationToken cancellationToken = default) =>
+        await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
+            .Select(p => new PlaylistSummary(p.Id, p.Name, p.PublishedRevision, p.PublishedRevision != p.DraftRevision))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<PublishedPlaylist?> FindAsync(Guid id, CancellationToken cancellationToken = default)
@@ -22,5 +23,31 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db) : IPublishedPlay
             : new PublishedPlaylist(id, playlist.Name, playlist.Revision, Applications.Deserialize(playlist.PublishedContent)
                 .Select(i => new PublishedContent(i.Application, i.DurationSeconds, Applications.MediaOf(i.Application, i.Settings)))
                 .ToList());
+    }
+
+    /// <summary>The draft of each playlist that changed becomes its published version; the others stay as they are.</summary>
+    public async Task PublishAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken = default)
+    {
+        var playlists = await db.Playlists.Where(p => playlistIds.Contains(p.Id) && p.PublishedRevision != p.DraftRevision)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (playlists.Count == 0)
+        {
+            return;
+        }
+
+        var ids = playlists.Select(p => p.Id).ToList();
+        var items = (await db.Items.Where(i => ids.Contains(i.PlaylistId)).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .ToLookup(i => i.PlaylistId);
+        var now = clock.GetUtcNow();
+        foreach (var playlist in playlists)
+        {
+            playlist.PublishedContent = Applications.Serialize(items[playlist.Id].Select(i => new PublishedItem(i.Application, i.DurationSeconds, i.Settings)).ToList());
+            playlist.PublishedRevision = playlist.DraftRevision;
+            playlist.PublishedAt = now;
+            playlist.PublishedBy = person.Account?.Id;
+            await changes.KeepMediaLinksAsync(playlist, items[playlist.Id].ToList(), cancellationToken).ConfigureAwait(false);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 }

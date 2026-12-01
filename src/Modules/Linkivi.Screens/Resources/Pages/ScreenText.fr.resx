@@ -39,8 +39,8 @@
   <data name="Zone" xml:space="preserve"><value>Zone</value></data>
   <data name="ZoneRefused" xml:space="preserve"><value>Choisissez une de vos zones.</value></data>
   <data name="Playlist" xml:space="preserve"><value>Liste diffusée</value></data>
-  <data name="PlaylistHint" xml:space="preserve"><value>Seules les listes publiées sont proposées. Vous pourrez en choisir une plus tard.</value></data>
-  <data name="PlaylistHintScreen" xml:space="preserve"><value>Il diffuse la version publiée, tout de suite.</value></data>
+  <data name="PlaylistHint" xml:space="preserve"><value>Toutes vos listes sont proposées. Vous pourrez en choisir une plus tard.</value></data>
+  <data name="PlaylistHintScreen" xml:space="preserve"><value>L'écran la diffuse après « Publier ».</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>Cette liste ne peut plus être choisie. Choisissez-en une autre.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
@@ -75,4 +75,11 @@
   <data name="TurnLeft" xml:space="preserve"><value>Tourner à gauche</value></data>
   <data name="TurnHint" xml:space="preserve"><value>Si l'image est à l'envers sur l'écran, choisissez l'autre sens.</value></data>
   <data name="PreviewPortrait" xml:space="preserve"><value>Première image de « {0} » en portrait (version publiée).</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publier</value></data>
+  <data name="Pending" xml:space="preserve"><value>À publier</value></data>
+  <data name="DonePublishedOne" xml:space="preserve"><value>Publié sur 1 écran.</value></data>
+  <data name="DonePublishedMany" xml:space="preserve"><value>Publié sur {0} écrans.</value></data>
+  <data name="NothingToPublish" xml:space="preserve"><value>Rien à publier.</value></data>
+  <data name="OutOfScope" xml:space="preserve"><value>« {0} » diffuse aussi une liste à publier, et il est hors de vos zones : un administrateur doit publier.</value></data>
+  <data name="DoneSavedPending" xml:space="preserve"><value>L'écran a été enregistré. Cliquez sur « Publier » pour l'envoyer à l'écran.</value></data>
 </root>

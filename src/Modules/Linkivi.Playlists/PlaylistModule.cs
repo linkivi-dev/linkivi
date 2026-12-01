@@ -19,7 +19,9 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistService>();
         services.AddScoped<PlaylistEditor>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
-        services.AddScoped<IPublishedPlaylists, PublishedPlaylists>();
+        services.AddScoped<PublishedPlaylists>();
+        services.AddScoped<IPublishedPlaylists>(provider => provider.GetRequiredService<PublishedPlaylists>());
+        services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

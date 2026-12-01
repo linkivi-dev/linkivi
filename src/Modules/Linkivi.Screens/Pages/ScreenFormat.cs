@@ -24,6 +24,25 @@ internal static class ScreenFormat
             : t["OnDate", TimeZoneInfo.ConvertTime(seen, zone).ToString("d", CultureInfo.CurrentCulture)];
     }
 
+    /// <summary>« il y a 12 s · Player web 1.0 », or « Jamais connecté » (decision 3).</summary>
+    public static string Line(DeviceView device, DateTimeOffset now, TimeZoneInfo zone, IStringLocalizer<ScreenText> t) =>
+        device.LastSeenAt is null ? Device(device, t) : $"{Contact(device.LastSeenAt, now, zone, t)} · {Device(device, t)}";
+
+    /// <summary>« 3 écrans · 2 en ligne · 1 hors ligne ».</summary>
+    public static string Summary(IReadOnlyCollection<ScreenState> states, IStringLocalizer<ScreenText> t)
+    {
+        var parts = new List<string> { states.Count == 1 ? t["ScreensOne"] : t["ScreensMany", states.Count] };
+        foreach (var (state, key) in new[] { (ScreenState.Online, "OnlineCount"), (ScreenState.Updating, "UpdatingCount"), (ScreenState.Offline, "OfflineCount") })
+        {
+            if (states.Count(s => s == state) is > 0 and var count)
+            {
+                parts.Add(t[key, count]);
+            }
+        }
+
+        return string.Join(" · ", parts);
+    }
+
     public static TimeZoneInfo Zone(string? timeZone) =>
         timeZone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var zone) ? zone : TimeZoneInfo.Utc;
 

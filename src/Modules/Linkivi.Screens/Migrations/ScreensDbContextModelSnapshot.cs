@@ -99,6 +99,28 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("playlist_id");
 
+                    b.Property<string>("PublishedName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("published_name");
+
+                    b.Property<string>("PublishedOrientation")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("published_orientation");
+
+                    b.Property<Guid?>("PublishedPlaylistId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_playlist_id");
+
+                    b.Property<string>("PublishedRotation")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("published_rotation");
+
                     b.Property<string>("Rotation")
                         .IsRequired()
                         .HasMaxLength(16)

@@ -10,7 +10,7 @@
   <data name="CreateButton" xml:space="preserve"><value>Create</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>The playlist was deleted.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No playlist yet</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>A playlist plays your images one after the other, each for its own duration. Create it, then publish it to show it on your screens.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>A playlist plays your images and videos one after the other, each for its duration. Create it, then choose it for a screen.</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>No content</value></data>
   <data name="ContentsOne" xml:space="preserve"><value>1 content</value></data>
   <data name="ContentsMany" xml:space="preserve"><value>{0} contents</value></data>
@@ -21,9 +21,6 @@
   <data name="NameMissing" xml:space="preserve"><value>Enter a name.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
   <data name="EmptyMosaic" xml:space="preserve"><value>Empty playlist</value></data>
-  <data name="StatePublished" xml:space="preserve"><value>Published</value></data>
-  <data name="StateToPublish" xml:space="preserve"><value>Changes to publish</value></data>
-  <data name="StateNeverPublished" xml:space="preserve"><value>Never published</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="NameHint" xml:space="preserve"><value>For example the place or the topic.</value></data>
@@ -32,13 +29,6 @@
   <data name="Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="RenameTitle" xml:space="preserve"><value>Rename the playlist</value></data>
   <data name="DeletePlaylist" xml:space="preserve"><value>Delete the playlist</value></data>
-  <data name="Publish" xml:space="preserve"><value>Publish</value></data>
-  <data name="PublishOne" xml:space="preserve"><value>Publish to 1 screen</value></data>
-  <data name="PublishMany" xml:space="preserve"><value>Publish to {0} screens</value></data>
-  <data name="AddFirst" xml:space="preserve"><value>Add at least one content.</value></data>
-  <data name="OutOfScope" xml:space="preserve"><value>« {0} » is outside your zones: an administrator must publish.</value></data>
-  <data name="OutOfScopeRefused" xml:space="preserve"><value>A screen of this playlist is outside your zones: an administrator must publish.</value></data>
-  <data name="NothingToPublish" xml:space="preserve"><value>Nothing to publish.</value></data>
   <data name="ShownNowhere" xml:space="preserve"><value>shown on no screen</value></data>
   <data name="ShownOn" xml:space="preserve"><value>shown on {0}</value></data>
   <data name="Contents" xml:space="preserve"><value>Contents</value></data>
@@ -71,9 +61,6 @@
   <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
   <data name="DeleteText" xml:space="preserve"><value>The playlist and its contents are erased. The images stay in the media library.</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="DonePublishedNowhere" xml:space="preserve"><value>Published. No screen shows this playlist yet.</value></data>
-  <data name="DonePublishedOne" xml:space="preserve"><value>Published to 1 screen.</value></data>
-  <data name="DonePublishedMany" xml:space="preserve"><value>Published to {0} screens.</value></data>
   <data name="Changed" xml:space="preserve"><value>This playlist has changed, reload the page.</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="GoneTitle" xml:space="preserve"><value>This playlist no longer exists</value></data>

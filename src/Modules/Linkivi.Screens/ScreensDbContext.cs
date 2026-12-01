@@ -24,6 +24,10 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.Property(s => s.Orientation).HasConversion<string>().HasMaxLength(16);
             screen.Property(s => s.Rotation).HasConversion<string>().HasMaxLength(16);
             screen.Ignore(s => s.Shape);
+            screen.Property(s => s.PublishedName).HasMaxLength(Screen.NameMaxLength);
+            screen.Property(s => s.PublishedOrientation).HasConversion<string>().HasMaxLength(16);
+            screen.Property(s => s.PublishedRotation).HasConversion<string>().HasMaxLength(16);
+            screen.Ignore(s => s.PublishedShape);
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });

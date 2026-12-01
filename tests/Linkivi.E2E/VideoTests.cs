@@ -59,8 +59,6 @@ public class VideoTests(RunningLinkivi linkivi)
         var row = page.Locator(".content-row");
         await Assertions.Expect(row).ToContainTextAsync("Vidéo");
         await Assertions.Expect(row).ToContainTextAsync("0:13");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
 
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(1280, 720);

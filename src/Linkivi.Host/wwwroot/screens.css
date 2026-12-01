@@ -14,6 +14,7 @@
 .screen-shot.neutral .name { color: #9fb0c3; font-size: 11px; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .screen-format { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(11, 31, 58, 0.78); color: #fff; font-size: 11px; }
 .screen-format .i { width: 13px; height: 13px; }
+.screen-pending { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; background: #b45309; color: #fff; font-size: 11px; font-weight: 500; }
 .screen-card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px 14px; }
 .screen-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
 .screen-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

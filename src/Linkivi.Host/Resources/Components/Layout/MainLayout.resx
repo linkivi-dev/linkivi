@@ -42,4 +42,6 @@
   <data name="Shortcuts" xml:space="preserve">
     <value>Shortcuts</value>
   </data>
+  <data name="ToPublish" xml:space="preserve"><value>To publish</value></data>
+  <data name="CloseMessage" xml:space="preserve"><value>Close the message</value></data>
 </root>

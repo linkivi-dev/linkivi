@@ -35,7 +35,10 @@ public class ScreenRightsTests(PostgresFixture postgres)
         var outside = await TextAsync(await ConnectAsync(editor, (await RequestCodeAsync(host)).Code, "Accueil 2", siege));
         var moved = await TextAsync(await SaveAsync(editor, hall, await ScreenVersionAsync(host, horizon, hall), "Hall", siege, null));
         var connected = await ConnectAsync(editor, (await RequestCodeAsync(host)).Code, "Accueil 2", accueil, playlist);
-        var publish = await TextAsync(await PublishAsync(editor, playlist, await VersionAsync(host, horizon, playlist)));
+        var revision = (await PlaylistAsync(host, horizon, playlist)).PublishedRevision;
+        await AddAsync(owner, playlist, await VersionAsync(host, horizon, playlist), await ImagesAsync(host, owner, horizon, "Hall"));
+        var pending = await PageAsync(editor, "/screens");
+        var publish = await TextAsync(await PublishScreensAsync(editor));
 
         Assert.Contains("Hall", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Salle de réunion", page, StringComparison.Ordinal);
@@ -43,7 +46,9 @@ public class ScreenRightsTests(PostgresFixture postgres)
         Assert.Contains("Choisissez une de vos zones.", outside, StringComparison.Ordinal);
         Assert.Contains("Choisissez une de vos zones.", moved, StringComparison.Ordinal);
         Assert.StartsWith("/screens?done=Connected", connected.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
-        Assert.Contains("Un écran de cette liste est hors de vos zones : un administrateur doit publier.", publish, StringComparison.Ordinal);
+        Assert.Contains("publish-screens", pending, StringComparison.Ordinal);
+        Assert.Contains("« Salle de réunion » diffuse aussi une liste à publier, et il est hors de vos zones : un administrateur doit publier.", publish, StringComparison.Ordinal);
+        Assert.Equal(revision, (await PlaylistAsync(host, horizon, playlist)).PublishedRevision);
         var zones = await InScreensAsync(host, horizon, db => db.Screens.OrderBy(s => s.Name).Select(s => s.ZoneId).ToListAsync(TestContext.Current.CancellationToken));
         Assert.Equal([accueil, accueil, siege], zones);
     }
@@ -65,11 +70,13 @@ public class ScreenRightsTests(PostgresFixture postgres)
         var connect = await ConnectAsync(viewer, (await RequestCodeAsync(host)).Code, "Accueil 2", zone);
         var save = await SaveAsync(viewer, screen, await ScreenVersionAsync(host, horizon, screen), "Renommé", zone, null);
         var delete = await DeleteAsync(viewer, screen);
+        var publish = await PublishScreensAsync(viewer);
 
         Assert.Contains("Accueil 1", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Connecter un écran", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Enregistrer", window, StringComparison.Ordinal);
-        Assert.All(new[] { connect, save, delete }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+        Assert.DoesNotContain("publish-screens", page, StringComparison.Ordinal);
+        Assert.All(new[] { connect, save, delete, publish }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         Assert.Equal(["Accueil 1"], await InScreensAsync(host, horizon, db => db.Screens.Select(s => s.Name).ToListAsync(TestContext.Current.CancellationToken)));
     }
 

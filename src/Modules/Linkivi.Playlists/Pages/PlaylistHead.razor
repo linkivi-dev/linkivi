@@ -1,15 +1,14 @@
-@* Name, state and Publish (rules 7 to 9 and 12), with Renommer and Supprimer in « Plus ». *@
+@* Name and what the playlist holds, with Renommer and Supprimer in « Plus ». Publishing is on the Screens page (ecrans.md, rule 17). *@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="playlist-head">
   <div class="playlist-title">
-    <div class="line"><h1>@View.Name</h1><PlaylistStateTag State="View.State" /></div>
+    <h1>@View.Name</h1>
     <span class="muted">@Meta</span>
   </div>
   @if (CanEdit)
   {
-    <div class="publish-box">
-      <div class="row-actions">
+    <div class="row-actions">
         <details class="row-menu">
           <summary class="btn btn-secondary"><Icon Name="more" Class="i-sm" />@T["More"]</summary>
           <nav class="menu" aria-label="@T["More"]">
@@ -18,24 +17,6 @@
             <a class="danger" href="/playlists/@View.Id?delete=true"><Icon Name="trash" Class="i-sm" />@T["DeletePlaylist"]</a>
           </nav>
         </details>
-        @* The form stays when publishing is unavailable, so that a page left open still gets the reason. *@
-        <form method="post" @formname="publish" @onsubmit="OnPublish">
-          <AntiforgeryToken />
-          <input type="hidden" name="Input.Version" value="@View.Version" />
-          @if (Refusal is null)
-          {
-            <button class="btn btn-primary" type="submit"><Icon Name="send" Class="i-sm" />@(View.Screens.Count == 0 ? T["Publish"] : View.Screens.Count == 1 ? T["PublishOne"] : T["PublishMany", View.Screens.Count])</button>
-          }
-          else
-          {
-            <button class="btn btn-primary" type="submit" disabled><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
-          }
-        </form>
-      </div>
-      @if (Refusal is not null)
-      {
-        <span class="muted">@Refusal</span>
-      }
     </div>
   }
 </div>
@@ -46,18 +27,6 @@
 
   [Parameter]
   public bool CanEdit { get; set; }
-
-  /// <summary>The first screen outside the editor's zones (rule 12).</summary>
-  [Parameter]
-  public string? OutOfScope { get; set; }
-
-  [Parameter]
-  public EventCallback OnPublish { get; set; }
-
-  private string? Refusal => View.Contents.Count == 0 ? T["AddFirst"].Value
-    : OutOfScope is not null ? T["OutOfScope", OutOfScope].Value
-    : View.State == PlaylistState.Published ? T["NothingToPublish"].Value
-    : null;
 
   private string Meta
   {

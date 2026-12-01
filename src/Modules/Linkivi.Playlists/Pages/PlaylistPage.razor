@@ -13,12 +13,9 @@
 
 <PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
 
+<div class="@(view is not null && Access.CanEdit ? "page-with-panel" : "page-plain")">
 <div class="page-full">
   <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
-  @if (Done == "Published" && view is not null)
-  {
-    <div class="alert alert-success" role="status">@(view.Screens.Count switch { 0 => T["DonePublishedNowhere"], 1 => T["DonePublishedOne"], var n => T["DonePublishedMany", n] })</div>
-  }
   @if (error is not null)
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span>@if (changed)
@@ -32,35 +29,34 @@
   }
   else
   {
-    <PlaylistHead View="view" CanEdit="Access.CanEdit" OutOfScope="@Access.OutOfScope(view.Screens)?.Name" OnPublish="PublishAsync" />
-    <div class="@(Access.CanEdit ? "playlist-layout" : "playlist-content")">
-      <div class="playlist-content">
-        @if (view.Contents.Count > 0)
-        {
-          <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
-          <div class="list-foot">
-            <span></span>
-            <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
-          </div>
-        }
-        else
-        {
-          <div class="empty list-drop" data-drop-list="@(Access.CanEdit ? "true" : null)">
-            <span class="empty-icon"><Icon Name="apps" /></span>
-            <b>@T["EmptyPlaylistTitle"]</b>
-            @if (Access.CanEdit)
-            {
-              <p>@T["EmptyPlaylistText"]</p>
-            }
-          </div>
-        }
-      </div>
-      @if (Access.CanEdit)
+    <PlaylistHead View="view" CanEdit="Access.CanEdit" />
+    <div class="playlist-content">
+      @if (view.Contents.Count > 0)
       {
-        <AppPanel Back="@Back" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
+        <div class="list-foot">
+          <span></span>
+          <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
+        </div>
+      }
+      else
+      {
+        <div class="empty list-drop" data-drop-list="@(Access.CanEdit ? "true" : null)">
+          <span class="empty-icon"><Icon Name="apps" /></span>
+          <b>@T["EmptyPlaylistTitle"]</b>
+          @if (Access.CanEdit)
+          {
+            <p>@T["EmptyPlaylistText"]</p>
+          }
+        </div>
       }
     </div>
   }
+</div>
+@if (view is not null && Access.CanEdit)
+{
+  <AppPanel Back="@Back" />
+}
 </div>
 
 @if (view is not null && Access.CanEdit && Add)
@@ -105,9 +101,6 @@ else if (view is not null && Access.CanEdit && Delete)
 
   [SupplyParameterFromQuery(Name = "delete")]
   private bool Delete { get; set; }
-
-  [SupplyParameterFromQuery(Name = "done")]
-  private string? Done { get; set; }
 
   private PlaylistView? view;
   private IReadOnlyList<MediaSummary> library = [];
@@ -154,8 +147,6 @@ else if (view is not null && Access.CanEdit && Delete)
   }
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
-
-  private async Task PublishAsync() => await AfterAsync(await Playlists.PublishAsync(Id, PostedVersion), "?done=Published");
 
   private async Task ActAsync(Guid contentId)
   {
@@ -241,9 +232,6 @@ else if (view is not null && Access.CanEdit && Delete)
       PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
       PlaylistOutcome.DurationInvalid => T["DurationInvalid"].Value,
       PlaylistOutcome.NothingChosen => T["NothingChosen"].Value,
-      PlaylistOutcome.Empty => T["AddFirst"].Value,
-      PlaylistOutcome.NothingToPublish => T["NothingToPublish"].Value,
-      PlaylistOutcome.OutOfScope => T["OutOfScopeRefused"].Value,
       PlaylistOutcome.InUse => T["InUseRefused"].Value,
       PlaylistOutcome.NotFound when view is null => T["GoneText"].Value,
       _ => T["Changed"].Value,

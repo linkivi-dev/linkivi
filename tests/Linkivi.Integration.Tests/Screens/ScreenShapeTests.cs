@@ -13,7 +13,7 @@ public class ScreenShapeTests(PostgresFixture postgres)
     private const string Owner = "claire@horizon-sa.test";
 
     [Fact]
-    public async Task A_portrait_screen_reaches_its_device_at_once_turned_the_chosen_way()
+    public async Task A_portrait_screen_reaches_its_device_turned_the_chosen_way_once_published()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -29,16 +29,20 @@ public class ScreenShapeTests(PostgresFixture postgres)
 
         var saved = await SaveAsync(owner, screen, await ScreenVersionAsync(host, horizon, screen), "Hall", zone, playlist,
             ("Input.Orientation", "Portrait"), ("Input.Rotation", "CounterClockwise"));
+        var waiting = await StateAsync(device);
+        await PublishScreensAsync(owner);
         var announced = await EventAsync(reader);
         var portrait = await StateAsync(device);
         var cards = await PageAsync(owner, "/screens");
         var window = await PageAsync(owner, $"/screens?open={screen}");
         await SaveAsync(owner, screen, await ScreenVersionAsync(host, horizon, screen), "Hall", zone, playlist, ("Input.Orientation", "Landscape"));
+        await PublishScreensAsync(owner);
         var back = await StateAsync(device);
         var reopened = await PageAsync(owner, $"/screens?open={screen}");
 
         Assert.Equal((PlayerState.Landscape, 0), (landscape.Orientation, landscape.Rotation));
-        Assert.Equal("/screens?done=Saved", saved.Headers.Location?.PathAndQuery);
+        Assert.Equal("/screens?done=SavedPending", saved.Headers.Location?.PathAndQuery);
+        Assert.Equal(landscape.Revision, waiting.Revision);
         Assert.Equal((PlayerState.Portrait, 270), (portrait.Orientation, portrait.Rotation));
         Assert.Equal(portrait.Revision, announced);
         Assert.NotEqual(landscape.Revision, portrait.Revision);
@@ -100,6 +104,7 @@ public class ScreenShapeTests(PostgresFixture postgres)
         var nowhere = await PageAsync(owner, window);
         var (hall, _) = await PairAsync(host, owner, "Hall", zone, playlist);
         await SaveAsync(owner, hall, await ScreenVersionAsync(host, horizon, hall), "Hall", zone, playlist, ("Input.Orientation", "Portrait"));
+        await PublishScreensAsync(owner);
         var portrait = await PageAsync(owner, window);
         await PairAsync(host, owner, "Accueil", zone, playlist);
         var both = await PageAsync(owner, window);

@@ -10,6 +10,7 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
 {
     public delegate Task<PlaylistOutcome> Change(Playlist playlist, List<PlaylistItem> items);
 
+    /// <summary>A change that does not touch what screens show (the name) leaves <paramref name="touchesDraft"/> false: nothing waits for publication.</summary>
     public async Task<PlaylistOutcome> ApplyAsync(Guid id, uint version, Change change, bool touchesDraft = true, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
@@ -54,7 +55,8 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
         }
     }
 
-    private async Task KeepMediaLinksAsync(Playlist playlist, List<PlaylistItem> items, CancellationToken cancellationToken)
+    /// <summary>The media of the draft and of the published version, read by <see cref="PlaylistMediaUsage"/>; saved with the next change.</summary>
+    public async Task KeepMediaLinksAsync(Playlist playlist, List<PlaylistItem> items, CancellationToken cancellationToken)
     {
         var used = items.Select(i => Applications.MediaOf(i.Application, i.Settings))
             .Concat(Applications.Deserialize(playlist.PublishedContent).Select(p => Applications.MediaOf(p.Application, p.Settings)))
