@@ -1,8 +1,8 @@
 # ADR 0012 — Vidéos : conversion par ffmpeg en arrière-plan, lecture par le player
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-12-01
-- **Décidé par** : à valider par l'utilisateur (la maquette `listes-applications-videos.html`, validée le 2026-12-01, fixe déjà les limites et « ffmpeg derrière une interface »)
+- **Décidé par** : l'utilisateur, le 2026-12-01
 
 ## Contexte
 La médiathèque accepte les vidéos (spec `medias.md`, règle 11). Les écrans (navigateur, Android, Windows, Raspberry Pi) ne lisent tous qu'un format : MP4 H.264, son AAC. Les fichiers envoyés arrivent dans tous les formats, jusqu'à 2 Go et 2 heures. Une conversion prend de quelques secondes à plusieurs minutes et ne peut pas se faire pendant la requête d'import.
