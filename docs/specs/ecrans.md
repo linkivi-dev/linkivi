@@ -35,7 +35,7 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 ## Décisions
 Prises le 2026-12-01 avec la maquette :
 1. Une seule fenêtre « Connecter un écran » : code, nom, zone et liste diffusée. La liste est facultative (« Aucune liste »).
-2. Seules les listes publiées sont proposées, à la connexion comme dans la fenêtre de l'écran.
+2. Toutes les listes sont proposées, à la connexion comme dans la fenêtre de l'écran, même vides ou jamais envoyées à un écran (demande du 2026-12-01 : une liste n'a plus de publication propre).
 3. La page Écrans montre une carte par écran, groupée par zone (maquette `maquettes/ecrans-cartes-format.html`, validée le 2026-12-01, remplace la liste) : grande vignette de la première image ou vidéo de la liste diffusée, au format de l'écran, avec la pastille Paysage ou Portrait ; puis le nom, l'état, la liste diffusée, le dernier contact et l'appareil. Toutes les vignettes ont la même hauteur : un écran portrait est dessiné debout dans un cadre sombre. Hors ligne, la vignette passe en gris ; sans liste, elle montre l'écran neutre. Un clic sur la carte ouvre la fenêtre de l'écran. Pas de bascule vers une liste : la recherche par nom et les zones suffisent.
 4. La fenêtre d'un écran regroupe nom, zone, liste diffusée, format et Supprimer, avec l'état, le dernier contact, l'appareil, la date de connexion et l'aperçu de la première image publiée, au format choisi.
 5. « Mise à jour » est en bleu, « Hors ligne » en rouge. « Jamais connecté » s'affiche sous le nom tant que l'appareil n'a donné aucun signe de vie.
@@ -58,18 +58,23 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 ### Écrans
 6. Un écran a un nom, une zone, une date d'appairage et une date de dernier contact. Le nom n'a pas besoin d'être unique.
 7. État d'un écran : **En ligne** si l'appareil a donné signe de vie depuis moins de 90 secondes, **Hors ligne** sinon. Le player donne signe de vie toutes les 30 secondes.
-8. La page Écrans montre les écrans que la personne voit, en cartes groupées par zone, avec l'état et le dernier contact (décision 3). Une recherche garde les écrans dont le nom contient les mots saisis. L'état se met à jour quand on recharge la page.
+8. La page Écrans montre les écrans que la personne voit, en cartes groupées par zone, avec l'état et le dernier contact (décision 3). Une recherche garde les écrans dont le nom contient les mots saisis. L'état, le dernier contact et le résumé (« 2 écrans · 1 en ligne ») se mettent à jour tout seuls toutes les 10 secondes tant que la page est ouverte, et dès qu'on y revient (demande du 2026-12-01). Sans script, ils se mettent à jour en rechargeant la page.
 9. On renomme un écran, on le change de zone, on choisit sa liste et son format dans la fenêtre de l'écran.
 10. Supprimer un écran est définitif : son jeton ne vaut plus rien, l'appareil revient à l'écran du code à son contact suivant.
 
 ### Contenu diffusé
 11. Un écran diffuse une liste de lecture, ou rien. Sans liste, l'appareil affiche un écran neutre avec le logo de Linkivi et le nom de l'écran.
-12. Choisir la liste d'un écran prend effet tout de suite, sans publication supplémentaire : l'écran diffuse la version publiée de la liste.
+12. Choisir la liste d'un écran l'enregistre, mais l'écran ne la diffuse qu'après « Publier » (règle 17). À la connexion d'un écran, en revanche, la liste choisie est diffusée tout de suite : c'est sa première mise en service.
 13. **Mise à jour** : l'appareil est en ligne mais n'a pas encore confirmé la dernière version de ce qu'il doit diffuser. Il revient à **En ligne** dès qu'il l'a confirmée.
 
 ### Format de l'écran
 15. Un écran est **Paysage** (par défaut) ou **Portrait**. Le choix se fait dans la fenêtre de l'écran ; l'aperçu de droite prend le format choisi tout de suite, avant même d'enregistrer. Un écran jamais connecté peut être mis en portrait d'avance.
-16. Pour un écran portrait, on choisit le sens de l'image : **Tourner à droite** (par défaut) ou **Tourner à gauche**, celui qui remet l'image à l'endroit sur une télévision posée de côté. Le sens n'apparaît que pour Portrait ; il est gardé si l'écran repasse en paysage. Changer le format ou le sens prend effet tout de suite, comme le choix de la liste (règle 12 ; rendu : règles 15 à 17 de `players.md`).
+16. Pour un écran portrait, on choisit le sens de l'image : **Tourner à droite** (par défaut) ou **Tourner à gauche**, celui qui remet l'image à l'endroit sur une télévision posée de côté. Le sens n'apparaît que pour Portrait ; il est gardé si l'écran repasse en paysage. Changer le format ou le sens attend « Publier », comme le choix de la liste (règles 12 et 17 ; rendu : règles 15 à 17 de `players.md`).
+
+### Publication (demande du 2026-12-01, ADR 0014)
+17. Toute modification d'un écran (nom, liste diffusée, format, sens) et toute modification d'une liste qu'un écran diffuse attend « Publier ». Un écran dans ce cas porte la pastille orange **À publier**. Le bouton orange **Publier** de la page Écrans, à gauche de « Connecter un écran », envoie d'un coup tous les écrans en attente de la personne : leurs réglages et la dernière version des listes qu'ils diffusent. Il n'y a pas d'autre façon de publier. Changer un écran de zone ne demande pas de publication : l'appareil ne voit pas sa zone.
+18. Tant que quelque chose attend, le menu Écrans porte une icône orange « À publier » (un point sur la barre du bas, sur téléphone) et le bouton Publier est visible. Ni l'un ni l'autre n'apparaît pour un Lecteur.
+19. Un Éditeur ne publie que si aucune liste à envoyer n'est aussi diffusée par un écran hors de ses zones ; sinon Publier est refusé et nomme cet écran : un administrateur doit publier.
 
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
@@ -82,7 +87,10 @@ Administrateur : ouvrir `/player` dans un autre onglet → le code s'affiche →
 Administrateur : Écrans → menu de « Accueil 1 » → Supprimer → confirmer → l'onglet du player revient au code.
 
 ### P3 — Faire diffuser une liste
-Éditeur : Écrans → « Accueil 1 » → Liste diffusée : « Bienvenue » → l'écran passe en Mise à jour, puis En ligne, et diffuse les images de la liste.
+Éditeur : Écrans → « Accueil 1 » → Liste diffusée : « Bienvenue » → Enregistrer → la carte porte « À publier », le menu Écrans son icône orange → Publier → l'écran passe en Mise à jour, puis En ligne, et diffuse les images de la liste.
+
+### P4 — Publier une liste modifiée
+Éditeur : Listes → « Bienvenue » → ajouter une image → Écrans : le bouton Publier et l'icône du menu apparaissent, « Accueil 1 » porte « À publier » → Publier → « Publié sur 1 écran. » et l'écran reçoit la nouvelle liste.
 
 ## Cas limites et erreurs
 - Code saisi deux fois en même temps par deux personnes : un seul écran est créé ; l'autre personne voit « Ce code n'est pas valable ».
@@ -93,7 +101,7 @@ Administrateur : Écrans → menu de « Accueil 1 » → Supprimer → confirmer
 - Le serveur ne répond pas pendant l'affichage du code : le player affiche « Pas de connexion Internet » sous le code et réessaie.
 
 ## Droits
-Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme, déplace entre ses zones, supprime les écrans de ses zones et choisit leur liste. Lecteur : voit les écrans de ses zones, sans rien modifier.
+Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme, déplace entre ses zones, supprime les écrans de ses zones, choisit leur liste et publie (règle 19). Lecteur : voit les écrans de ses zones, sans rien modifier.
 
 ## Dépendances
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.
@@ -109,6 +117,7 @@ Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'a
 ## Écarts avec la maquette et les specs (tranche verticale)
 - Pas de langue d'organisation : le player suit la langue du navigateur, avant comme après l'appairage (règle 13 de `players.md`). Après l'appairage, il n'affiche de toute façon aucun texte (écran neutre ou images).
 - Zone supprimée : l'écran s'affiche dans « Défaut » dès la suppression ; sa zone enregistrée est corrigée à sa prochaine modification.
+- Les messages de confirmation (« L'écran a été enregistré. ») s'affichent en haut de la page et partent seuls après 5 secondes (8 pour une erreur) ; un message qui contient un lien ou un bouton reste jusqu'à ce qu'on le ferme. Pas de maquette pour ces retouches du 2026-12-01 : la charte les décrit.
 
 ## Vérifications réelles
 - Écran portrait sur une vraie télévision posée de côté : sens de l'image, lisibilité de la pastille et de la note de chargement

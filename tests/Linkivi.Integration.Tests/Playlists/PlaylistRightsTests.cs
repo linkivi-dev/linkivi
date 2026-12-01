@@ -33,22 +33,19 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         var page = await PageAsync(viewer, $"/playlists/{id}");
         var dialog = await PageAsync(viewer, $"/playlists/{id}?content={content}");
         var create = await PostAsync(viewer, "/playlists?new=true", "new-playlist", ("Input.Name", "Hall"));
-        var publish = await PublishAsync(viewer, id, version);
         var remove = await ActAsync(viewer, id, content, version, "remove");
         var duration = await DurationAsync(viewer, id, content, version, "0:30");
 
         Assert.Contains("Façade", page, StringComparison.Ordinal);
-        Assert.DoesNotContain(">Publier<", page, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"apps\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"grip\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Input.Duration\"", dialog, StringComparison.Ordinal);
-        Assert.All(new[] { create, publish, remove, duration }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
+        Assert.All(new[] { create, remove, duration }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         Assert.Single(await ItemsAsync(host, horizon, id));
-        Assert.Null((await PlaylistAsync(host, horizon, id)).PublishedRevision);
     }
 
     [Fact]
-    public async Task An_editor_publishes_only_when_every_screen_is_in_their_zones()
+    public async Task A_playlist_names_the_screens_that_show_it_even_outside_the_editor_zones()
     {
         var screens = new FakeScreens();
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync()) { Services = s => s.AddSingleton<IPlaylistUsage>(screens) };
@@ -57,25 +54,18 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         var siege = await AddZoneAsync(host, horizon, "Siège");
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Atlas"), MemberRole.Editor, accueil);
         var owner = await host.SignedInClientAsync(Owner);
-        var images = await ImagesAsync(host, owner, horizon, "Façade");
         var id = await CreateAsync(owner, "Bienvenue");
-        await AddAsync(owner, id, await VersionAsync(host, horizon, id), images);
         screens.Show(id, "Accueil 1", accueil);
         screens.Show(id, "Siège 3", siege);
         var editor = await host.SignedInClientAsync(Paul);
         await SelectAsync(editor, horizon);
 
         var page = await PageAsync(editor, $"/playlists/{id}");
-        var refused = await TextAsync(await PublishAsync(editor, id, await VersionAsync(host, horizon, id)));
         var ownerPage = await PageAsync(owner, $"/playlists/{id}");
-        await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
-        var done = await PageAsync(owner, $"/playlists/{id}?done=Published");
 
-        Assert.Contains("« Siège 3 » est hors de vos zones : un administrateur doit publier.", page, StringComparison.Ordinal);
-        Assert.Contains("Un écran de cette liste est hors de vos zones : un administrateur doit publier.", refused, StringComparison.Ordinal);
-        Assert.Contains("Publier sur 2 écrans", ownerPage, StringComparison.Ordinal);
+        Assert.Contains("id=\"apps\"", page, StringComparison.Ordinal);
         Assert.Contains("diffusée sur Accueil 1, Siège 3", ownerPage, StringComparison.Ordinal);
-        Assert.Contains("Publiée sur 2 écrans.", done, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Publier<", ownerPage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -117,13 +107,13 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         var images = await ImagesAsync(host, owner, horizon, "Façade", "Hall");
         var id = await CreateAsync(owner, "Bienvenue");
         await AddAsync(owner, id, await VersionAsync(host, horizon, id), images);
-        await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
+        await PublishAsync(host, horizon, id);
         var facade = (await ItemsAsync(host, horizon, id))[0].Id;
         await ActAsync(owner, id, facade, await VersionAsync(host, horizon, id), "remove");
 
         var inUse = await PageAsync(owner, $"/media?delete={images[0]}");
         var details = await PageAsync(owner, $"/media?open={images[0]}");
-        await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
+        await PublishAsync(host, horizon, id);
         var free = await PageAsync(owner, $"/media?delete={images[0]}");
 
         Assert.Contains("Retirez-la d'abord de ces listes : Bienvenue.", inUse, StringComparison.Ordinal);

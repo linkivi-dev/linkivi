@@ -39,8 +39,8 @@
   <data name="Zone" xml:space="preserve"><value>Zone</value></data>
   <data name="ZoneRefused" xml:space="preserve"><value>Choose one of your zones.</value></data>
   <data name="Playlist" xml:space="preserve"><value>Playlist shown</value></data>
-  <data name="PlaylistHint" xml:space="preserve"><value>Only published playlists are offered. You can choose one later.</value></data>
-  <data name="PlaylistHintScreen" xml:space="preserve"><value>It shows the published version, at once.</value></data>
+  <data name="PlaylistHint" xml:space="preserve"><value>All your playlists are offered. You can choose one later.</value></data>
+  <data name="PlaylistHintScreen" xml:space="preserve"><value>The screen shows it after « Publish ».</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>This playlist can no longer be chosen. Choose another one.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
@@ -75,4 +75,11 @@
   <data name="TurnLeft" xml:space="preserve"><value>Turn left</value></data>
   <data name="TurnHint" xml:space="preserve"><value>If the picture is upside down on the screen, choose the other direction.</value></data>
   <data name="PreviewPortrait" xml:space="preserve"><value>First image of « {0} » in portrait (published version).</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Pending" xml:space="preserve"><value>To publish</value></data>
+  <data name="DonePublishedOne" xml:space="preserve"><value>Published to 1 screen.</value></data>
+  <data name="DonePublishedMany" xml:space="preserve"><value>Published to {0} screens.</value></data>
+  <data name="NothingToPublish" xml:space="preserve"><value>Nothing to publish.</value></data>
+  <data name="OutOfScope" xml:space="preserve"><value>« {0} » also shows a playlist to publish and is outside your zones: an administrator must publish.</value></data>
+  <data name="DoneSavedPending" xml:space="preserve"><value>The screen was saved. Click « Publish » to send it to the screen.</value></data>
 </root>

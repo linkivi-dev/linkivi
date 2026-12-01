@@ -25,6 +25,7 @@ internal sealed class ScreenService(
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var hasPending = screens.Any(s => access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s));
         if (search?.Trim() is { Length: > 0 } words)
         {
             screens = screens.Where(s => s.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList();
@@ -45,12 +46,12 @@ internal sealed class ScreenService(
                     var contact = contacts.GetValueOrDefault(s.Id);
                     return new ScreenRow(
                         s.Id, s.Name, snapshot.StateOf(s, contact), DeviceOf(contact), snapshot.PlaylistOf(s.PlaylistId)?.Name,
-                        s.Shape, s.PlaylistId is { } id ? previews[id] : null);
+                        s.Shape, s.PlaylistId is { } id ? previews[id] : null, snapshot.IsPending(s));
                 })
                 .ToList()))
             .Where(g => g.Screens.Count > 0)
             .ToList();
-        return new ScreenListing(groups);
+        return new ScreenListing(groups) { HasPending = hasPending };
     }
 
     public async Task<ScreenDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)
@@ -69,12 +70,12 @@ internal sealed class ScreenService(
         return new ScreenDetails(
             screen.Id, screen.Name, snapshot.ZoneOf(screen), screen.PlaylistId, snapshot.PlaylistOf(screen.PlaylistId)?.Name,
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
-            preview, screen.Shape, screen.Version);
+            preview, screen.Shape, snapshot.IsPending(screen), screen.Version);
     }
 
     /// <summary>
-    /// Name, zone, playlist and format at once (rules 9, 12, 15 and 16): the device is told at once when
-    /// what it shows changes. The turn of a landscape screen is kept for when it becomes portrait again.
+    /// Name, zone, playlist and format at once (rules 9, 15 and 16). The zone counts at once; the rest
+    /// reaches the device with « Publier » (rule 17). The turn of a landscape screen is kept for when it becomes portrait again.
     /// </summary>
     public async Task<ScreenOutcome> UpdateAsync(
         Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, CancellationToken cancellationToken = default)
@@ -107,7 +108,6 @@ internal sealed class ScreenService(
             return ScreenOutcome.PlaylistRefused;
         }
 
-        var before = snapshot.RevisionOf(screen);
         (screen.Name, screen.ZoneId, screen.PlaylistId, screen.Orientation) = (trimmed, zoneId, playlistId, shape.Orientation);
         if (shape.IsPortrait)
         {
@@ -122,11 +122,6 @@ internal sealed class ScreenService(
         {
             db.ChangeTracker.Clear();
             return ScreenOutcome.Changed;
-        }
-
-        if (snapshot.RevisionOf(screen) is var after && after != before)
-        {
-            signals.Notify(screen.Id, after);
         }
 
         return ScreenOutcome.Done;

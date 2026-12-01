@@ -14,9 +14,9 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
             .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
             .Select(c => new PlayerImage($"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video))
             .ToList() ?? [];
-        var shape = screen.Shape;
+        var shape = screen.PublishedShape;
         return new PlayerState(
-            screen.Name, ScreenRevision.Of(screen.Name, screen.PlaylistId, playlist?.Revision, shape), images,
+            screen.PublishedName, ScreenRevision.Of(screen.PublishedName, screen.PublishedPlaylistId, playlist?.Revision, shape), images,
             shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
     }
 
@@ -47,7 +47,7 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
     }
 
     private async Task<PublishedPlaylist?> PlaylistAsync(Screen screen, CancellationToken cancellationToken) =>
-        screen.PlaylistId is { } id ? await playlists.FindAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        screen.PublishedPlaylistId is { } id ? await playlists.FindAsync(id, cancellationToken).ConfigureAwait(false) : null;
 
     private static string? Cut(string? text) =>
         string.IsNullOrWhiteSpace(text) ? null : text.Trim()[..Math.Min(text.Trim().Length, ScreenContact.TextMaxLength)];

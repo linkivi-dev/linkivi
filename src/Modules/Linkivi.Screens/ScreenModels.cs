@@ -47,19 +47,25 @@ internal enum ScreenOutcome
     TooManyCodes,
     ZoneRefused,
     PlaylistRefused,
+    NothingToPublish,
+    OutOfScope,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>
 public sealed record DeviceView(DateTimeOffset? LastSeenAt, string? PlayerType, string? PlayerVersion);
 
 /// <summary>A screen on the Screens page (rule 8, decision 3): <paramref name="PreviewMediaId"/> is the first image or video of its playlist.</summary>
-public sealed record ScreenRow(Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId);
+public sealed record ScreenRow(
+    Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId, bool IsPending);
 
 public sealed record ZoneGroup(ZoneSummary Zone, IReadOnlyList<ScreenRow> Screens);
 
 /// <summary>The screens the person sees, by zone, the default zone first.</summary>
 public sealed record ScreenListing(IReadOnlyList<ZoneGroup> Groups)
 {
+    /// <summary>Whether « Publier » has something to do for the person (rule 17), searched screens aside.</summary>
+    public bool HasPending { get; init; }
+
     public IEnumerable<ScreenRow> All => Groups.SelectMany(g => g.Screens);
 
     public int Count(ScreenState state) => All.Count(s => s.State == state);
@@ -68,7 +74,10 @@ public sealed record ScreenListing(IReadOnlyList<ZoneGroup> Groups)
 /// <summary>A screen in its window (decision 4).</summary>
 public sealed record ScreenDetails(
     Guid Id, string Name, Guid ZoneId, Guid? PlaylistId, string? PlaylistName, ScreenState State, DeviceView Device,
-    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, uint Version);
+    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, bool IsPending, uint Version);
 
-/// <summary>What a screen may be given: the zones the person sees, the published playlists (decision 2).</summary>
-public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PublishedPlaylistSummary> Playlists);
+/// <summary>A screen as the Screens page refreshes it while open (rule 8): state, last contact, device.</summary>
+public sealed record ScreenLive(Guid Id, ScreenState State, DeviceView Device);
+
+/// <summary>What a screen may be given: the zones the person sees, every playlist (decision 2).</summary>
+public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists);

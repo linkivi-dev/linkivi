@@ -70,8 +70,13 @@ internal static class PlaylistSteps
     public static Task<HttpResponseMessage> DurationAsync(HttpClient client, Guid playlist, Guid content, string version, string duration) =>
         PostAsync(client, $"/playlists/{playlist}?content={content}", "content-settings", ("Input.Version", version), ("Input.Duration", duration), ("act", "save"));
 
-    public static Task<HttpResponseMessage> PublishAsync(HttpClient client, Guid playlist, string version) =>
-        PostAsync(client, $"/playlists/{playlist}", "publish", ("Input.Version", version));
+    /// <summary>What « Publier » of the Screens page does to a playlist: its draft becomes what screens show.</summary>
+    public static async Task PublishAsync(AccountsHost host, Guid organization, Guid playlist)
+    {
+        await using var scope = host.Request();
+        scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(organization);
+        await scope.ServiceProvider.GetRequiredService<IPlaylistPublisher>().PublishAsync([playlist], TestContext.Current.CancellationToken);
+    }
 
     public static async Task<Playlist> PlaylistAsync(AccountsHost host, Guid organization, Guid id) =>
         await InPlaylistsAsync(host, organization, db => db.Playlists.SingleAsync(p => p.Id == id, TestContext.Current.CancellationToken));

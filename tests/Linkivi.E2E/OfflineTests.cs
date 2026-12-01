@@ -14,7 +14,7 @@ public class OfflineTests(RunningLinkivi linkivi)
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await PlaylistTests.ImportAsync(page, ("Siège.jpg", SKColors.SeaGreen));
-        await ScreenTests.PublishAsync(page, "Siège");
+        await ScreenTests.CreatePlaylistAsync(page, "Siège");
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(1280, 720);
         await player.GotoAsync("/player");
@@ -30,6 +30,7 @@ public class OfflineTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Hall", Exact = true }).ClickAsync();
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Siège");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await ScreenTests.PublishScreensAsync(page, "Publié sur 1 écran.");
         var image = player.Locator(".layer.visible");
         await Assertions.Expect(image).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await player.WaitForFunctionAsync("navigator.serviceWorker.controller !== null");

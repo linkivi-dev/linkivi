@@ -14,12 +14,8 @@
 
 .playlist-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .playlist-title { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.playlist-title .line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .playlist-title h1 { overflow-wrap: anywhere; }
-.publish-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.publish-box form { margin: 0; }
-.publish-box .muted { font-size: 12px; text-align: right; max-width: 280px; }
-.publish-box .row-menu .menu { top: 40px; }
+.playlist-head .row-menu .menu { top: 40px; }
 .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 .content-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
@@ -35,7 +31,7 @@
 .list-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* Page of a playlist: the applications column and drag-and-drop (maquettes/listes-applications-videos.html). */
-.playlist-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.page-with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; min-height: 100vh; }
 .playlist-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 90px 120px; }
 .content-open small.content-type { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -50,7 +46,8 @@
 .content-list.parting > .content-row.landing { transition: transform 120ms ease; }
 .list-drop { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
 .list-drop.over { border-color: var(--focus); background: var(--selected); }
-.app-panel { position: sticky; top: 24px; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.app-panel { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); }
+.app-panel .app-list { flex: 1; }
 .app-panel-head { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border); }
 .app-panel-head h2 { font-size: 15px; font-weight: 500; margin: 0; display: flex; justify-content: space-between; align-items: baseline; }
 .app-panel-head h2 small { font-size: 12px; font-weight: 400; color: var(--text-3); }
@@ -87,8 +84,8 @@
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
 
 @media (max-width: 960px) {
-  .playlist-layout { grid-template-columns: minmax(0, 1fr); }
-  .app-panel { position: static; }
+  .page-with-panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .app-panel { position: static; height: auto; border-left: 0; border-top: 1px solid var(--border); }
 }
 @media (max-width: 720px) {
   .playlist-grid { grid-template-columns: minmax(0, 1fr); }
@@ -98,10 +95,7 @@
   .content-row .content-open { grid-area: name; }
   .content-row .content-time { grid-area: time; text-align: right; }
   .content-row .row-actions { grid-area: actions; justify-content: flex-start; }
-  .publish-box { align-items: stretch; width: 100%; }
-  .publish-box .row-actions { justify-content: flex-start; }
-  .publish-box .muted { text-align: left; max-width: none; }
-  .publish-box .row-menu .menu { left: 0; right: auto; }
+  .playlist-head .row-menu .menu { left: 0; right: auto; }
   .content-row.draggable { grid-template-columns: 24px 72px minmax(0, 1fr) auto; grid-template-areas: "grip thumb name time" "grip thumb actions actions"; }
   .content-row.draggable .grip { grid-area: grip; }
   .modal-picker { max-width: 100%; }

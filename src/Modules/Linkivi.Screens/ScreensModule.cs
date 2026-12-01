@@ -25,9 +25,10 @@ public sealed class ScreensModule : IModule
         services.AddScoped<ScreenDirectory>();
         services.AddScoped<ScreenService>();
         services.AddScoped<ScreenConnection>();
+        services.AddScoped<ScreenPublishing>();
+        services.AddScoped<IScreenPublication>(provider => provider.GetRequiredService<ScreenPublishing>());
         services.AddScoped<ScreenPlaylists>();
         services.AddScoped<IPlaylistUsage>(provider => provider.GetRequiredService<ScreenPlaylists>());
-        services.AddScoped<IPlaylistPublication>(provider => provider.GetRequiredService<ScreenPlaylists>());
         services.AddScoped<PlayerSession>();
         services.AddScoped<PairingService>();
         services.AddScoped<PlayerService>();
@@ -49,6 +50,7 @@ public sealed class ScreensModule : IModule
     {
         PlayerEndpoints.Map(endpoints);
         PlayerPage.Map(endpoints);
+        Pages.ScreenLiveEndpoint.Map(endpoints);
         endpoints.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
     }
 }

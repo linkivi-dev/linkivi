@@ -12,6 +12,9 @@
   color: var(--text-2); text-decoration: none; font-size: 14px;
 }
 .nav-item:hover { background: var(--hover); color: var(--text); }
+.nav-mark { margin-left: auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #b45309; color: #fff; }
+.nav-mark .i { width: 12px; height: 12px; }
+.tabbar a.has-mark::after { content: ""; position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #b45309; }
 .nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
 .nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
 .nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }

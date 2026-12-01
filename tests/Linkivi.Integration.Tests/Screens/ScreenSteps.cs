@@ -48,6 +48,10 @@ internal static class ScreenSteps
         PostAsync(client, $"/screens?open={screen}", "screen-settings",
             [("Input.Version", version), ("Input.Name", name), ("Input.ZoneId", zone.ToString()), ("Input.PlaylistId", playlist?.ToString() ?? ""), .. format]);
 
+    /// <summary>The orange « Publier » of the Screens page.</summary>
+    public static Task<HttpResponseMessage> PublishScreensAsync(HttpClient client) =>
+        PostAsync(client, "/screens", "publish-screens");
+
     public static Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid screen) =>
         PostAsync(client, $"/screens?delete={screen}", "delete-screen");
 
@@ -74,7 +78,7 @@ internal static class ScreenSteps
         var media = await ImagesAsync(host, client, organization, images);
         var playlist = await CreateAsync(client, name);
         await AddAsync(client, playlist, await VersionAsync(host, organization, playlist), media);
-        await PublishAsync(client, playlist, await VersionAsync(host, organization, playlist));
+        await PublishAsync(host, organization, playlist);
         return (playlist, media);
     }
 }

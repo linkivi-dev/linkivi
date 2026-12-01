@@ -13,7 +13,7 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
     private const string Owner = "claire@horizon-sa.test";
 
     [Fact]
-    public async Task A_chosen_playlist_is_shown_at_once_and_the_screen_is_updating_until_the_device_confirms_it()
+    public async Task A_chosen_playlist_waits_for_Publier_then_the_screen_is_updating_until_the_device_confirms_it()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -26,6 +26,10 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
         var online = await PageAsync(owner, "/screens");
 
         var saved = await SaveAsync(owner, screen, await ScreenVersionAsync(host, horizon, screen), "Accueil 1", zone, playlist);
+        var pending = await PageAsync(owner, "/screens?done=SavedPending");
+        var before = await StateAsync(device);
+        var published = await PublishScreensAsync(owner);
+        var done = await PageAsync(owner, "/screens?done=Published&count=1");
         var updating = await PageAsync(owner, "/screens");
         var state = await StateAsync(device);
         await HeartbeatAsync(device, state.Revision);
@@ -34,7 +38,13 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
 
         Assert.Contains("En ligne", online, StringComparison.Ordinal);
         Assert.Contains("Navigateur web · player 1.0", online, StringComparison.Ordinal);
-        Assert.Equal("/screens?done=Saved", saved.Headers.Location?.PathAndQuery);
+        Assert.Equal("/screens?done=SavedPending", saved.Headers.Location?.PathAndQuery);
+        Assert.Contains("class=\"screen-pending\"", pending, StringComparison.Ordinal);
+        Assert.Contains("name=\"_handler\" value=\"publish-screens\"", pending, StringComparison.Ordinal);
+        Assert.Empty(before.Images);
+        Assert.Equal("/screens?done=Published&count=1", published.Headers.Location?.PathAndQuery);
+        Assert.Contains("Publié sur 1 écran.", done, StringComparison.Ordinal);
+        Assert.DoesNotContain("publish-screens", done, StringComparison.Ordinal);
         Assert.Contains("Mise à jour", updating, StringComparison.Ordinal);
         Assert.Equal([$"/api/player/v1/media/{images[0]}", $"/api/player/v1/media/{images[1]}"], state.Images.Select(i => i.Url));
         Assert.All(state.Images, i => Assert.Equal(10, i.DurationSeconds));
@@ -67,7 +77,7 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Publishing_and_deleting_reach_the_listening_device_at_once()
+    public async Task Publier_and_deleting_reach_the_listening_device_at_once()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -82,13 +92,15 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
 
         await ActAsync(owner, playlist, (await ItemsAsync(host, horizon, playlist))[0].Id, await VersionAsync(host, horizon, playlist), "remove");
         await AddAsync(owner, playlist, await VersionAsync(host, horizon, playlist), images[0], images[0]);
-        await PublishAsync(owner, playlist, await VersionAsync(host, horizon, playlist));
+        var pendingPage = await PageAsync(owner, "/screens");
+        await PublishScreensAsync(owner);
         var published = await EventAsync(reader);
         var expected = (await StateAsync(device)).Revision;
         await DeleteAsync(owner, screen);
         var end = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("text/event-stream", stream.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("class=\"screen-pending\"", pendingPage, StringComparison.Ordinal);
         Assert.NotEqual(first, published);
         Assert.Equal(expected, published);
         Assert.DoesNotContain("event:", end, StringComparison.Ordinal);

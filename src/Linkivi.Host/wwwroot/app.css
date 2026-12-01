@@ -93,6 +93,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .btn-secondary:hover { background: var(--hover); }
 .btn-ghost { background: transparent; color: var(--text); }
 .btn-ghost:hover { background: var(--hover); }
+.btn-publish { background: #b45309; color: #fff; }
+.btn-publish:hover { background: #92400e; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: color-mix(in srgb, var(--danger) 88%, #000); }
 .btn-danger-outline { background: var(--surface); color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
@@ -246,3 +248,14 @@ input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 2
 .chip[aria-current="page"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 .progress { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .progress > span { display: block; height: 100%; width: 0; background: var(--focus); border-radius: 3px; transition: width 0.3s; }
+
+/* Messages en pop-up (charte « Messages ») : app.js place ici les messages d'une page ; ils partent seuls. */
+.toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(560px, calc(100vw - 32px)); pointer-events: none; }
+.toasts .alert { pointer-events: auto; width: 100%; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-float); animation: toast-in 0.2s ease-out; }
+.toasts .alert > :first-child { flex: 1; min-width: 0; }
+.toasts .alert.leaving { opacity: 0; transform: translateY(-8px); transition: opacity 0.3s, transform 0.3s; }
+.toast-close { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; border-radius: var(--r-sm); background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.toast-close:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.toast-close::before { content: "\00d7"; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .toasts .alert { animation: none; } .toasts .alert.leaving { transition: none; } }

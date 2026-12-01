@@ -59,9 +59,9 @@ public class ScreenRulesTests
     public void A_screen_is_online_for_90_seconds_after_a_sign_of_life_and_updating_until_it_confirms_the_revision()
     {
         var zone = new ZoneSummary(Guid.NewGuid(), "Défaut", IsDefault: true);
-        var playlist = new PublishedPlaylistSummary(Guid.NewGuid(), "Bienvenue", 4);
+        var playlist = new PlaylistSummary(Guid.NewGuid(), "Bienvenue", 4, ToPublish: false);
         var snapshot = new ScreenDirectory.Snapshot([zone], [playlist], Now);
-        var screen = new Screen { Name = "Accueil 1", TokenHash = "", ZoneId = Guid.NewGuid(), PlaylistId = playlist.Id };
+        var screen = Published(new Screen { Name = "Accueil 1", PublishedName = "", TokenHash = "", ZoneId = Guid.NewGuid(), PlaylistId = playlist.Id });
         var revision = snapshot.RevisionOf(screen);
 
         Assert.Equal(ScreenState.Offline, snapshot.StateOf(screen, null));
@@ -94,6 +94,42 @@ public class ScreenRulesTests
         Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes($"Hall\n{playlist:N}\n2")))[..16], landscape);
         Assert.Equal(3, new[] { landscape, right, left }.Distinct().Count());
+    }
+
+    [Fact]
+    public void Publier_has_something_to_do_when_the_name_playlist_or_format_changed_or_when_the_playlist_changed()
+    {
+        var shown = new PlaylistSummary(Guid.NewGuid(), "Bienvenue", 2, ToPublish: false);
+        var changed = new PlaylistSummary(Guid.NewGuid(), "Planning", 1, ToPublish: true);
+        var snapshot = new ScreenDirectory.Snapshot([], [shown, changed], Now);
+        Screen Showing(Guid playlist) => Published(new Screen { Name = "Hall", PublishedName = "", TokenHash = "", PlaylistId = playlist });
+
+        var published = Showing(shown.Id);
+        var renamed = Showing(shown.Id);
+        renamed.Name = "Hall 2";
+        var moved = Showing(shown.Id);
+        moved.ZoneId = Guid.NewGuid();
+        var turned = Showing(shown.Id);
+        turned.Orientation = ScreenOrientation.Portrait;
+        var turnedWhileLandscape = Showing(shown.Id);
+        turnedWhileLandscape.Rotation = ScreenRotation.CounterClockwise;
+        var other = Showing(shown.Id);
+        other.PlaylistId = null;
+
+        Assert.False(snapshot.IsPending(published));
+        Assert.True(snapshot.IsPending(renamed));
+        Assert.False(snapshot.IsPending(moved));
+        Assert.True(snapshot.IsPending(turned));
+        Assert.False(snapshot.IsPending(turnedWhileLandscape));
+        Assert.True(snapshot.IsPending(other));
+        Assert.True(snapshot.IsPending(Showing(changed.Id)));
+        Assert.Equal(snapshot.RevisionOf(published), snapshot.RevisionOf(renamed));
+    }
+
+    private static Screen Published(Screen screen)
+    {
+        screen.Publish();
+        return screen;
     }
 
     private static ScreenContact Contact(DateTimeOffset seen, string revision) => new() { LastSeenAt = seen, ConfirmedRevision = revision };

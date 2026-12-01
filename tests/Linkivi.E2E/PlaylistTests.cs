@@ -22,9 +22,11 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Bienvenue");
         await Assertions.Expect(page.GetByText("Cette liste est vide")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("Ajoutez au moins un contenu.")).ToBeVisibleAsync();
 
         var apps = page.Locator("#apps");
+        var panel = (await apps.BoundingBoxAsync())!;
+        var viewport = page.ViewportSize!;
+        Assert.Equal((0, viewport.Height, viewport.Width), ((int)panel.Y, (int)panel.Height, (int)(panel.X + panel.Width)));
         await apps.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
         await dialog.Locator(".tile", new() { HasText = "Hall" }).ClickAsync();
         await dialog.Locator(".tile", new() { HasText = "Façade" }).ClickAsync();
@@ -45,12 +47,8 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("0:20");
         await Assertions.Expect(page.GetByText("2 contenus · boucle de 30 s")).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Jamais publiée");
-
-        await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Publiée. Aucun écran ne diffuse encore cette liste.");
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToBeDisabledAsync();
+        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToHaveCountAsync(0);
 
         var grip = await page.GetByRole(AriaRole.Button, new() { Name = "Déplacer Façade" }).BoundingBoxAsync();
         var first = await rows.First.BoundingBoxAsync();
@@ -61,7 +59,6 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "listes-glisser");
         await page.Mouse.UpAsync();
         await Assertions.Expect(rows.First).ToContainTextAsync("Façade");
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Modifications à publier");
 
         var app = await apps.Locator(".app-item", new() { HasText = "Image" }).BoundingBoxAsync();
         var second = await rows.Nth(1).BoundingBoxAsync();
@@ -81,8 +78,6 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(rows).ToHaveCountAsync(3);
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("Parvis");
         await RunningLinkivi.CaptureAsync(page, "listes-liste");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
 
         await page.Locator("a.back").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle liste" }).ClickAsync();
@@ -96,7 +91,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "listes");
 
         await cards.Nth(1).ClickAsync();
-        await page.Locator(".publish-box summary").ClickAsync();
+        await page.Locator(".playlist-head .row-menu summary").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer la liste" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Supprimer « Nouveautés » ?");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer" }).ClickAsync();

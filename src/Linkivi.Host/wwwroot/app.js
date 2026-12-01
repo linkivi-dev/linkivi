@@ -260,4 +260,38 @@
   document.querySelectorAll(".stepper").forEach(setUpStepper);
   document.querySelectorAll("select").forEach(setUpSelect);
   document.querySelectorAll(".file-drop").forEach(setUpFileDrop);
+
+  // Messages of a page (« L'écran a été enregistré. ») pop up at the top and leave by themselves: 5 s, 8 s for an
+  // error, paused while hovered or focused. A message with a button stays until it is closed. Without script they stay in the page.
+  const toasts = document.querySelector(".toasts[data-close-label]");
+  function popUp(alert) {
+    if (!alert.firstElementChild || alert.childNodes.length > 1) {
+      const text = document.createElement("span");
+      text.append(...alert.childNodes);
+      alert.append(text);
+    }
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", toasts.dataset.closeLabel);
+    alert.append(close);
+    toasts.append(alert);
+    const leave = () => {
+      alert.classList.add("leaving");
+      window.setTimeout(() => alert.remove(), 300);
+    };
+    close.addEventListener("click", leave);
+    if (alert.querySelector("a, button:not(.toast-close)")) return;
+    let left = alert.classList.contains("alert-error") ? 8000 : 5000;
+    let timer = 0;
+    let started = 0;
+    const run = () => { started = Date.now(); timer = window.setTimeout(leave, left); };
+    const pause = () => { window.clearTimeout(timer); left -= Date.now() - started; };
+    alert.addEventListener("mouseenter", pause);
+    alert.addEventListener("mouseleave", run);
+    alert.addEventListener("focusin", pause);
+    alert.addEventListener("focusout", run);
+    run();
+  }
+  if (toasts) document.querySelectorAll(".page-full > .alert, .page > .alert").forEach(popUp);
 }

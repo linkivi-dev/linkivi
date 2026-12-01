@@ -4,7 +4,8 @@ namespace Linkivi.Screens;
 
 /// <summary>
 /// A screen of the organization: the device behind it proves who it is with its token, of which
-/// only the SHA-256 hash is kept (spec ecrans.md, rules 4 to 7; ADR 0010).
+/// only the SHA-256 hash is kept (spec ecrans.md, rules 4 to 7; ADR 0010). Name, playlist and format
+/// are what the window sets; the « Published » ones are what the device shows, copied by « Publier » (rule 17).
 /// </summary>
 internal sealed class Screen : IOrganizationOwned
 {
@@ -28,6 +29,20 @@ internal sealed class Screen : IOrganizationOwned
     public ScreenRotation Rotation { get; set; }
 
     public ScreenShape Shape => new(Orientation, Rotation);
+
+    public required string PublishedName { get; set; }
+
+    public Guid? PublishedPlaylistId { get; set; }
+
+    public ScreenOrientation PublishedOrientation { get; set; }
+
+    public ScreenRotation PublishedRotation { get; set; }
+
+    public ScreenShape PublishedShape => new(PublishedOrientation, PublishedRotation);
+
+    /// <summary>What the window set becomes what the device shows.</summary>
+    public void Publish() =>
+        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation) = (Name, PlaylistId, Orientation, Rotation);
 
     public required string TokenHash { get; set; }
 

@@ -2,6 +2,7 @@
 @inject IStringLocalizer<MainLayout> L
 @inject ISignedInPerson Person
 @inject NavigationManager Navigation
+@inject Linkivi.Screens.IScreenPublication Publication
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
@@ -19,7 +20,10 @@
       <a class="nav-item" href="/media" aria-current="@Under("/media")"><Icon Name="image" />@L["Media"]</a>
       <a class="nav-item" href="/playlists" aria-current="@Under("/playlists")"><Icon Name="list" />@L["Playlists"]</a>
       <div class="nav-group">@L["Broadcast"]</div>
-      <a class="nav-item" href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]</a>
+      <a class="nav-item" href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]@if (pending)
+        {
+          <span class="nav-mark" title="@L["ToPublish"]"><Icon Name="send" Class="i-sm" /><span class="sr-only">@L["ToPublish"]</span></span>
+        }</a>
     }
     <div class="nav-bottom">
       @if (Person.Organization?.Role.ManagesOrganization() == true)
@@ -48,8 +52,12 @@
     </div>
   </nav>
   <main>
-    @Body
+    @if (ready)
+    {
+      @Body
+    }
   </main>
+  <div class="toasts" data-close-label="@L["CloseMessage"]"></div>
 </div>
 @if (Person.Organization is not null)
 {
@@ -57,11 +65,23 @@
     <a href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
     <a href="/media" aria-current="@Under("/media")"><Icon Name="image" />@L["Media"]</a>
     <a href="/playlists" aria-current="@Under("/playlists")"><Icon Name="list" />@L["Playlists"]</a>
-    <a href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]</a>
+    <a href="/screens" aria-current="@Under("/screens")" class="@(pending ? "has-mark" : null)"><Icon Name="monitor" />@L["Screens"]</a>
   </nav>
 }
 
 @code {
+  /// <summary>Something waits for « Publier » on the Screens page (ecrans.md, rule 18).</summary>
+  private bool pending;
+
+  /// <summary>The page waits for the mark: both read the same database contexts, one at a time.</summary>
+  private bool ready;
+
+  protected override async Task OnInitializedAsync()
+  {
+    pending = Person.Organization is not null && await Publication.HasPendingAsync();
+    ready = true;
+  }
+
   private string Path => new Uri(Navigation.Uri).AbsolutePath;
 
   private string? Current(string path) => Path == path ? "page" : null;

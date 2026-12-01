@@ -1,6 +1,7 @@
 @page "/screens"
 @inject ScreenService Screens
 @inject ScreenConnection Connection
+@inject ScreenPublishing Publishing
 @inject ScreenAccess Access
 @inject IOrganizationDirectory Organizations
 @inject TimeProvider Clock
@@ -12,10 +13,19 @@
 <div class="page-full">
   <div class="page-head">
     <h1>@T["Title"]</h1>
-    @if (CanConnect)
-    {
-      <a class="btn btn-primary" href="/screens?connect=true"><Icon Name="plus" Class="i-sm" />@T["Connect"]</a>
-    }
+    <div class="row-actions">
+      @if (Access.CanEdit && listing.HasPending)
+      {
+        <form method="post" @formname="publish-screens" @onsubmit="PublishAsync">
+          <AntiforgeryToken />
+          <button class="btn btn-publish" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
+        </form>
+      }
+      @if (CanConnect)
+      {
+        <a class="btn btn-primary" href="/screens?connect=true"><Icon Name="plus" Class="i-sm" />@T["Connect"]</a>
+      }
+    </div>
   </div>
   @if (DoneText() is { } done)
   {
@@ -35,7 +45,7 @@
           <input id="screen-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
         </div>
       </form>
-      <span class="muted">@Summary()</span>
+      <span class="muted" data-live-summary>@Summary()</span>
     </div>
     @foreach (var group in listing.Groups)
     {
@@ -94,6 +104,9 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
 
+  [SupplyParameterFromQuery(Name = "count")]
+  private int? Count { get; set; }
+
   [SupplyParameterFromQuery(Name = "screen")]
   private Guid? DoneScreen { get; set; }
 
@@ -144,20 +157,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 
-  private string Summary()
-  {
-    var total = listing.All.Count();
-    var parts = new List<string> { total == 1 ? T["ScreensOne"] : T["ScreensMany", total] };
-    foreach (var (state, key) in new[] { (ScreenState.Online, "OnlineCount"), (ScreenState.Updating, "UpdatingCount"), (ScreenState.Offline, "OfflineCount") })
-    {
-      if (listing.Count(state) is > 0 and var count)
-      {
-        parts.Add(T[key, count]);
-      }
-    }
-
-    return string.Join(" · ", parts);
-  }
+  private string Summary() => ScreenFormat.Summary(listing.All.Select(s => s.State).ToList(), T);
 
   private string? DoneText()
   {
@@ -165,8 +165,12 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     {
       case "Saved":
         return T["DoneSaved"];
+      case "SavedPending":
+        return T["DoneSavedPending"];
       case "Deleted":
         return T["DoneDeleted"];
+      case "Published":
+        return Count == 1 ? T["DonePublishedOne"] : T["DonePublishedMany", Count ?? 0];
       case "Connected" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } screen:
         return screen.PlaylistName is { } playlist ? T["DoneConnectedPlaying", screen.Name, playlist] : T["DoneConnected", screen.Name];
       default:
@@ -202,11 +206,29 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist, PostedShape ?? selected.Shape);
     if (outcome == ScreenOutcome.Done)
     {
-      Navigation.NavigateTo("/screens?done=Saved");
+      Navigation.NavigateTo((await Screens.FindAsync(selected.Id))?.IsPending == true ? "/screens?done=SavedPending" : "/screens?done=Saved");
       return;
     }
 
     Explain(outcome);
+  }
+
+  private async Task PublishAsync()
+  {
+    var (outcome, published, outside) = await Publishing.PublishAsync();
+    if (outcome == ScreenOutcome.Done)
+    {
+      Navigation.NavigateTo($"/screens?done=Published&count={published}");
+      return;
+    }
+
+    error = outcome switch
+    {
+      ScreenOutcome.OutOfScope => T["OutOfScope", outside ?? ""],
+      ScreenOutcome.NothingToPublish => T["NothingToPublish"],
+      _ => T["Changed"],
+    };
+    listing = await Screens.ListAsync(Search);
   }
 
   private async Task DeleteAsync()

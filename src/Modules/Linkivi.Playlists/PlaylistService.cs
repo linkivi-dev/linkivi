@@ -4,10 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
-/// <summary>The playlists of the current organization: list, create, rename, publish, delete (spec listes.md).</summary>
+/// <summary>The playlists of the current organization: list, create, rename, delete (spec listes.md); they are published from the Screens page.</summary>
 internal sealed class PlaylistService(
-    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages,
-    IEnumerable<IPlaylistPublication> publications, TimeProvider clock)
+    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages, TimeProvider clock)
 {
     /// <summary>All the playlists, by name (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
@@ -21,7 +20,7 @@ internal sealed class PlaylistService(
             var contents = items[playlist.Id].ToList();
             var mosaic = contents.Select(i => Applications.MediaOf(i.Application, i.Settings)).OfType<Guid>().Take(4).ToList();
             var screens = await ScreensAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
-            cards.Add(new PlaylistCard(playlist.Id, playlist.Name, contents.Count, contents.Sum(i => i.DurationSeconds), screens.Count, StateOf(playlist), mosaic));
+            cards.Add(new PlaylistCard(playlist.Id, playlist.Name, contents.Count, contents.Sum(i => i.DurationSeconds), screens.Count, mosaic));
         }
 
         return cards;
@@ -49,7 +48,7 @@ internal sealed class PlaylistService(
         }
 
         var screens = await ScreensAsync(id, cancellationToken).ConfigureAwait(false);
-        return new PlaylistView(playlist.Id, playlist.Name, playlist.Version, StateOf(playlist), playlist.PublishedAt, contents, screens);
+        return new PlaylistView(playlist.Id, playlist.Name, playlist.Version, contents, screens);
     }
 
     public async Task<(PlaylistOutcome Outcome, Guid Id)> CreateAsync(string? name, CancellationToken cancellationToken = default)
@@ -77,46 +76,7 @@ internal sealed class PlaylistService(
         {
             playlist.Name = trimmed;
             return Task.FromResult(PlaylistOutcome.Done);
-        }, cancellationToken: cancellationToken);
-    }
-
-    /// <summary>Freezes the draft for every screen of the playlist (rules 7 to 9 and 12).</summary>
-    public async Task<PlaylistOutcome> PublishAsync(Guid id, uint version, CancellationToken cancellationToken = default)
-    {
-        access.DemandEdit();
-        var screens = await ScreensAsync(id, cancellationToken).ConfigureAwait(false);
-        if (access.OutOfScope(screens) is not null)
-        {
-            return PlaylistOutcome.OutOfScope;
-        }
-
-        var outcome = await changes.ApplyAsync(id, version, (playlist, items) =>
-        {
-            if (items.Count == 0)
-            {
-                return Task.FromResult(PlaylistOutcome.Empty);
-            }
-
-            if (playlist.PublishedRevision == playlist.DraftRevision)
-            {
-                return Task.FromResult(PlaylistOutcome.NothingToPublish);
-            }
-
-            playlist.PublishedContent = Applications.Serialize(items.Select(i => new PublishedItem(i.Application, i.DurationSeconds, i.Settings)).ToList());
-            playlist.PublishedRevision = playlist.DraftRevision;
-            playlist.PublishedAt = clock.GetUtcNow();
-            playlist.PublishedBy = access.AccountId;
-            return Task.FromResult(PlaylistOutcome.Done);
-        }, touchesDraft: false, cancellationToken).ConfigureAwait(false);
-        if (outcome == PlaylistOutcome.Done)
-        {
-            foreach (var publication in publications)
-            {
-                await publication.PublishedAsync(id, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        return outcome;
+        }, touchesDraft: false, cancellationToken);
     }
 
     /// <summary>Refused while a screen shows the playlist (rule 11).</summary>
@@ -148,13 +108,6 @@ internal sealed class PlaylistService(
 
         return screens.DistinctBy(s => s.Id).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
-
-    private static PlaylistState StateOf(Playlist playlist) => playlist.PublishedRevision switch
-    {
-        null => PlaylistState.NeverPublished,
-        var published when published == playlist.DraftRevision => PlaylistState.Published,
-        _ => PlaylistState.ToPublish,
-    };
 
     private static PlaylistOutcome? Check(string? name, out string trimmed)
     {
