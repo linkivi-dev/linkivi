@@ -1,5 +1,6 @@
 // The loop of images and videos of the published playlist (players.md, rules 7, 8 and 12); kept files first (rule 10).
-import { image, type PlayerState } from "./api.ts";
+import { download, type PlayerState } from "./api.ts";
+import type { Texts } from "./config.ts";
 import { nextIndex } from "./schedule.ts";
 import { keepImage, keptImage } from "./store.ts";
 import type { Stage } from "./views.ts";
@@ -7,15 +8,17 @@ import type { Stage } from "./views.ts";
 export class Playback {
   private readonly stage: Stage;
   private readonly token: string;
+  private readonly texts: Texts;
   private readonly onShown: (revision: string) => void;
   private readonly onError: (error: unknown) => void;
   private generation = 0;
   private timer: number | undefined;
   private sources = new Map<string, string>();
 
-  constructor(stage: Stage, token: string, onShown: (revision: string) => void, onError: (error: unknown) => void) {
+  constructor(stage: Stage, token: string, texts: Texts, onShown: (revision: string) => void, onError: (error: unknown) => void) {
     this.stage = stage;
     this.token = token;
+    this.texts = texts;
     this.onShown = onShown;
     this.onError = onError;
   }
@@ -84,11 +87,31 @@ export class Playback {
     }
     let blob = await keptImage(url);
     if (!blob) {
-      blob = await image(this.token, url);
+      blob = await this.download(url);
       void keepImage(url, blob);
     }
     const source = URL.createObjectURL(blob);
     this.sources.set(url, source);
     return source;
+  }
+
+  /** A download that lasts more than a moment shows the loading note with its share. */
+  private async download(url: string): Promise<Blob> {
+    let share = 0;
+    let visible = false;
+    const show = () => this.stage.status(this.texts.Downloading.replace("{0}", String(Math.floor(share * 100))));
+    const timer = window.setTimeout(() => {
+      visible = true;
+      show();
+    }, 400);
+    try {
+      return await download(this.token, url, (received) => {
+        share = received;
+        if (visible) show();
+      });
+    } finally {
+      window.clearTimeout(timer);
+      if (visible) this.stage.status(null);
+    }
   }
 }

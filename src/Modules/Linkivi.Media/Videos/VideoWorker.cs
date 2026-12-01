@@ -67,6 +67,17 @@ internal sealed partial class VideoWorker(
                 await SetAsync(id, i => i.SetProperty(m => m.State, MediaState.Failed), cancellationToken).ConfigureAwait(false);
             }
         }
+
+        // Files left by an import or a conversion cut short, and no longer written for an hour, are dropped.
+        var kept = waiting.Select(id => id.ToString("N")).ToHashSet();
+        var before = DateTime.UtcNow.AddHours(-1);
+        foreach (var file in Directory.EnumerateFiles(storage.WorkFolder))
+        {
+            if (!kept.Contains(Path.GetFileName(file).Split('.')[0]) && File.GetLastWriteTimeUtc(file) < before)
+            {
+                File.Delete(file);
+            }
+        }
     }
 
     private async Task ConvertAsync(Guid id, CancellationToken cancellationToken)

@@ -27,7 +27,7 @@ export class Session {
     this.config = config;
     this.onLost = onLost;
     this.stage = new Stage(root, config.texts.Offline);
-    this.playback = new Playback(this.stage, token, (revision) => this.confirm(revision), (error) => this.fail(error));
+    this.playback = new Playback(this.stage, token, config.texts, (revision) => this.confirm(revision), (error) => this.fail(error));
   }
 
   /** Plays the last state kept on the device at once, then asks the server for news. */
@@ -35,7 +35,13 @@ export class Session {
     const kept = savedState();
     if (kept) {
       this.current = kept.revision;
+      this.stage.status(this.config.texts.LocalCopy, false);
+      window.setTimeout(() => {
+        if (this.stage.statusText === this.config.texts.LocalCopy) this.stage.status(null);
+      }, 4000);
       this.playback.play(kept);
+    } else {
+      this.stage.status(this.config.texts.Loading);
     }
     void this.load();
     this.timers.push(window.setInterval(() => this.watch(), Math.min(1000, this.config.offlineAfterMs)));
@@ -60,6 +66,7 @@ export class Session {
   }
 
   private confirm(revision: string): void {
+    if (this.stage.statusText === this.config.texts.Loading) this.stage.status(null);
     this.shown = revision;
     void this.beat();
   }

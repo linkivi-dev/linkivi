@@ -133,4 +133,25 @@ public class MediaVideoTests(PostgresFixture postgres)
         Assert.Contains("Import des vidéos indisponible pour le moment", page, StringComparison.Ordinal);
         Assert.Empty(Directory.GetFiles(Path.Combine(host.MediaRoot, ".work")));
     }
+
+    [Fact]
+    public async Task At_start_the_files_left_by_cut_short_imports_are_dropped_after_an_hour()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var work = Directory.CreateDirectory(Path.Combine(host.MediaRoot, ".work")).FullName;
+        var old = Path.Combine(work, $"{Guid.NewGuid():N}.source");
+        var recent = Path.Combine(work, $"{Guid.NewGuid():N}.source");
+        await File.WriteAllTextAsync(old, "abandoned", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(recent, "still arriving", TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-2));
+
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        for (var attempt = 0; attempt < 50 && File.Exists(old); attempt++)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(File.Exists(old));
+        Assert.True(File.Exists(recent));
+    }
 }

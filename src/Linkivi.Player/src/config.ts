@@ -4,6 +4,9 @@ export interface Texts {
   CodeInstruction: string;
   NoConnection: string;
   Offline: string;
+  Loading: string;
+  Downloading: string;
+  LocalCopy: string;
 }
 
 export interface Config {

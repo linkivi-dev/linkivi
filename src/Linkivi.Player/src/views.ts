@@ -44,13 +44,15 @@ export function codeView(root: HTMLElement, texts: Texts, address: string): Code
   };
 }
 
-/** Two image and two video layers for fades without black, the neutral screen and the « Offline » badge (players.md, rule 10). */
+/** Two image and two video layers for fades without black, the neutral screen, the « Offline » badge (players.md, rule 10) and the loading note (rule 14). */
 export class Stage {
   private readonly images: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
   private readonly badge: HTMLElement;
+  private readonly note: HTMLElement;
+  private readonly noteText: HTMLElement;
   private frontImage = 0;
   private frontVideo = 0;
 
@@ -77,7 +79,12 @@ export class Stage {
     this.neutral.append(wordmark(), this.name);
     this.badge = element("span", "offline-badge", offline);
     this.badge.hidden = true;
-    stage.append(this.neutral, this.badge);
+    this.note = element("div", "status-note");
+    this.note.setAttribute("role", "status");
+    this.noteText = element("span", "text");
+    this.note.append(element("span", "spinner"), this.noteText);
+    this.note.hidden = true;
+    stage.append(this.neutral, this.badge, this.note);
     root.replaceChildren(stage);
   }
 
@@ -121,6 +128,18 @@ export class Stage {
     await back.play();
     this.frontVideo = 1 - this.frontVideo;
     this.reveal(back);
+  }
+
+  /** The note at the bottom of the screen: what is loading (with a spinner when `busy`), or nothing. */
+  status(text: string | null, busy = true): void {
+    this.note.hidden = text === null;
+    this.noteText.textContent = text ?? "";
+    this.note.classList.toggle("busy", busy);
+  }
+
+  /** The text of the note shown now, or null. */
+  get statusText(): string | null {
+    return this.note.hidden ? null : this.noteText.textContent;
   }
 
   offline(isOffline: boolean): void {
