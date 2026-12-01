@@ -102,7 +102,7 @@ main { min-width: 0; }
 .modal-preview { max-width: min(1320px, calc(100vw - 64px)); }
 .modal-preview .modal-split-media { grid-template-columns: 380px minmax(0, 1fr); }
 .modal-preview .modal-split-media .preview { padding: 24px 32px 32px; }
-.preview-stage { width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 300px); min-height: 200px; background: #000; border-radius: var(--r); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.preview-stage { width: min(100%, max(356px, (100vh - 300px) * 16 / 9)); align-self: center; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .preview-stage img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Pages de connexion. */
