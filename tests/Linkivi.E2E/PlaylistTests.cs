@@ -24,11 +24,16 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByText("Cette liste est vide")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("Ajoutez au moins un contenu.")).ToBeVisibleAsync();
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter des images" }).ClickAsync();
-        await dialog.GetByLabel("Façade").CheckAsync();
-        await dialog.GetByLabel("Hall").CheckAsync();
+        var apps = page.Locator("#apps");
+        await apps.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Hall" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Façade" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".tile", new() { HasText = "Hall" }).Locator(".order")).ToHaveTextAsync("1");
+        await Assertions.Expect(dialog.Locator(".tile", new() { HasText = "Façade" }).Locator(".order")).ToHaveTextAsync("2");
+        var addButton = page.Locator("[data-picker-add]");
+        await Assertions.Expect(addButton).ToHaveTextAsync("Ajouter 2 images");
         await RunningLinkivi.CaptureAsync(page, "listes-ajouter");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter", Exact = true }).ClickAsync();
+        await addButton.ClickAsync();
         var rows = page.Locator(".content-row");
         await Assertions.Expect(rows).ToHaveCountAsync(2);
         await Assertions.Expect(rows.First).ToContainTextAsync("Hall");
@@ -47,9 +52,18 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToBeDisabledAsync();
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Monter Façade" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Déplacer Façade" }).DragToAsync(rows.First, new() { TargetPosition = new() { X = 40, Y = 4 } });
         await Assertions.Expect(rows.First).ToContainTextAsync("Façade");
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Modifications à publier");
+
+        await apps.Locator(".app-item", new() { HasText = "Image" }).DragToAsync(rows.Nth(1), new() { TargetPosition = new() { X = 200, Y = 4 } });
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("add=image&at=2"));
+        await Assertions.Expect(dialog).ToContainTextAsync("Ajoutées en position 2");
+        await page.Locator("#picker-files").SetInputFilesAsync(new FilePayload { Name = "Parvis.jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, SKColors.Goldenrod, SKEncodedImageFormat.Jpeg) });
+        await Assertions.Expect(dialog.Locator(".tile", new() { HasText = "Parvis" }).Locator(".order")).ToHaveTextAsync("1");
+        await addButton.ClickAsync();
+        await Assertions.Expect(rows).ToHaveCountAsync(3);
+        await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("Parvis");
         await RunningLinkivi.CaptureAsync(page, "listes-liste");
         await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
@@ -61,8 +75,8 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Locator("a.back").ClickAsync();
         var cards = page.Locator(".playlist-card");
         await Assertions.Expect(cards).ToHaveCountAsync(2);
-        await Assertions.Expect(cards.First).ToContainTextAsync("2 contenus · boucle de 30 s · aucun écran");
-        await Assertions.Expect(cards.First.Locator(".mosaic img")).ToHaveCountAsync(2);
+        await Assertions.Expect(cards.First).ToContainTextAsync("3 contenus · boucle de 40 s · aucun écran");
+        await Assertions.Expect(cards.First.Locator(".mosaic img")).ToHaveCountAsync(3);
         await RunningLinkivi.CaptureAsync(page, "listes");
 
         await cards.Nth(1).ClickAsync();
@@ -84,9 +98,9 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.GotoAsync("/playlists?new=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync("Bienvenue au siège");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter des images" }).ClickAsync();
-        await page.GetByRole(AriaRole.Dialog).Locator("input[type=checkbox]").First.CheckAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Ajouter", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).Locator(".tile").First.ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
 
         await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
         var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");

@@ -172,7 +172,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       return;
     }
 
-    imported = await Media.ImportAsync(files);
+    imported = await Media.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
     if (imported.Any(r => r.Refusal is null))
     {
       Import = false;

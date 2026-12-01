@@ -6,8 +6,11 @@ namespace Linkivi.Playlists;
 /// <summary>The contents of a playlist's draft: add images, move, remove, change a duration (spec listes.md, rules 1 to 4).</summary>
 internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges changes, IMediaLibrary library, IOrganizationDirectory organizations)
 {
-    /// <summary>Each image becomes an Image content at the end, in the order given, with the organization's default duration.</summary>
-    public async Task<PlaylistOutcome> AddImagesAsync(Guid id, uint version, IReadOnlyList<Guid> mediaIds, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Each image becomes an Image content, in the order given, with the organization's default duration (rule 3):
+    /// at <paramref name="position"/> (from 0), or at the end when it is null or past the end.
+    /// </summary>
+    public async Task<PlaylistOutcome> AddImagesAsync(Guid id, uint version, IReadOnlyList<Guid> mediaIds, int? position = null, CancellationToken cancellationToken = default)
     {
         var media = await library.FindAsync(mediaIds, cancellationToken).ConfigureAwait(false);
         var chosen = mediaIds.Where(media.ContainsKey).ToList();
@@ -19,6 +22,7 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
         var seconds = (await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10;
         return await changes.ApplyAsync(id, version, (playlist, items) =>
         {
+            var at = Math.Clamp(position ?? items.Count, 0, items.Count);
             foreach (var mediaId in chosen)
             {
                 var item = new PlaylistItem
@@ -30,25 +34,24 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
                     Settings = Applications.ImageSettings(mediaId),
                 };
                 db.Items.Add(item);
-                items.Add(item);
+                items.Insert(at++, item);
             }
 
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>One step up (<paramref name="up"/>) or down; nothing moves past the ends.</summary>
-    public Task<PlaylistOutcome> MoveAsync(Guid id, Guid itemId, uint version, bool up, CancellationToken cancellationToken = default) =>
+    /// <summary>The content goes to <paramref name="position"/> (from 0, kept within the list) and the others close up (rule 4).</summary>
+    public Task<PlaylistOutcome> MoveToAsync(Guid id, Guid itemId, uint version, int position, CancellationToken cancellationToken = default) =>
         changes.ApplyAsync(id, version, (_, items) =>
         {
-            var index = items.FindIndex(i => i.Id == itemId);
-            var other = up ? index - 1 : index + 1;
-            if (index < 0 || other < 0 || other >= items.Count)
+            if (items.Find(i => i.Id == itemId) is not { } item)
             {
-                return Task.FromResult(index < 0 ? PlaylistOutcome.NotFound : PlaylistOutcome.Changed);
+                return Task.FromResult(PlaylistOutcome.NotFound);
             }
 
-            (items[index], items[other]) = (items[other], items[index]);
+            items.Remove(item);
+            items.Insert(Math.Clamp(position, 0, items.Count), item);
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken);
 

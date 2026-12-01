@@ -21,6 +21,9 @@ internal sealed class MediaLibrary(MediaDbContext db, MediaService media, MediaA
             .ToDictionaryAsync(i => i.Id, cancellationToken).ConfigureAwait(false);
     }
 
+    public Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default) =>
+        media.ImportAsync(files, cancellationToken);
+
     public async Task<MediaFile?> OpenAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var item = await db.Items.Where(i => i.Id == id)

@@ -81,6 +81,7 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - Les écrans arrivent avec la brique suivante : en attendant, aucune liste n'est diffusée, « Publier » annonce « Publiée. Aucun écran ne diffuse encore cette liste. » Les règles 11 et 12 et le parcours P3 avec un écran sont testés avec de faux écrans.
 - La ligne « Les écrans diffusent encore la version publiée le… » sous Publier n'est pas affichée ; elle viendra avec les écrans.
 - Avec deux ou trois images, la mosaïque d'une carte les répartit sur toute la surface au lieu de laisser des cases vides.
+- Sur téléphone, la colonne d'applications s'affiche sous la liste au lieu d'une feuille ouverte par un bouton « Ajouter » en bas de l'écran ; le bouton + de chaque application suffit, le glisser-déposer depuis la colonne n'est utile qu'à la souris.
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes ; l'Éditeur publie seulement une liste dont tous les écrans sont dans son périmètre (règle 12). Lecteur : voit seulement.

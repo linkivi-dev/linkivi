@@ -5,8 +5,8 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Refonte visuelle « Corporate 2 » | PR #14 et #15 fusionnées ; rouge pour ce qui enlève des données en PR | Décisions 5 et 6 de `identite-visuelle.html` (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple) pas encore codées |
-| Listes : colonne d'applications, glisser-déposer, fenêtre d'ajout | — (maquette `listes-applications-videos.html` validée le 2026-12-01, spec `listes.md` à jour) | À coder, après la PR du rouge |
+| Refonte visuelle « Corporate 2 » | PR #14, #15 et #16 (rouge) fusionnées | Décisions 5 et 6 de `identite-visuelle.html` (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple) pas encore codées |
+| Listes : colonne d'applications, glisser-déposer, fenêtre d'ajout | PR #17 | Codé et testé ; sur téléphone la colonne est sous la liste (écart noté dans `listes.md`) |
 | Vidéos dans la médiathèque | — (spec `medias.md` règle 11 à jour) | Conversion sur le serveur (ffmpeg), application Vidéo, lecture par le player : à coder |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
