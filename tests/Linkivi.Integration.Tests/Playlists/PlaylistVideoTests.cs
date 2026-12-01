@@ -1,4 +1,5 @@
 using Linkivi.Integration.Tests.Accounts;
+using Linkivi.Media;
 using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Media.MediaSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
@@ -48,5 +49,40 @@ public class PlaylistVideoTests(PostgresFixture postgres)
         Assert.Contains("0:30", row, StringComparison.Ordinal);
         var shown = Assert.Single(state.Images);
         Assert.Equal(($"/api/player/v1/media/{ids["Visite"]}", 30, true), (shown.Url, shown.DurationSeconds, shown.Video));
+    }
+
+    [Fact]
+    public async Task A_ready_video_stays_in_the_window_behind_many_newer_videos_still_converted()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        await ImportAsync(owner, ("Visite.mp4", FakeVideo("duration=42.3")));
+        var ready = await InMediaAsync(host, horizon, db => db.Items.SingleAsync(TestContext.Current.CancellationToken));
+        await ConvertedAsync(host, horizon, ready.Id);
+        await InMediaAsync(host, horizon, db =>
+        {
+            db.Items.AddRange(Enumerable.Range(1, 130).Select(n => new MediaItem
+            {
+                Id = Guid.NewGuid(),
+                OrganizationId = horizon,
+                Name = $"Nouvelle {n}",
+                Kind = MediaKind.Video,
+                State = MediaState.Converting,
+                ContentType = "video/mp4",
+                Extension = ".mp4",
+                Width = 1920,
+                Height = 1080,
+                CreatedAt = ready.CreatedAt.AddMinutes(n),
+                CreatedBy = ready.CreatedBy,
+            }));
+            return db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        var id = await CreateAsync(owner, "Bienvenue");
+
+        var window = await PageAsync(owner, $"/playlists/{id}?add=video");
+
+        Assert.Contains("Visite", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nouvelle", window, StringComparison.Ordinal);
     }
 }

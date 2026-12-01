@@ -38,10 +38,10 @@ internal sealed partial class MediaService(
     public const long MaxRequestBytes = ImportLimits.MaxRequestBytes;
 
     /// <summary>The most recent first, filtered by name; « Afficher plus » shows <paramref name="count"/> of them.</summary>
-    public async Task<MediaListing> ListAsync(string? search, int count = PageSize, MediaKind? kind = null, CancellationToken cancellationToken = default)
+    public async Task<MediaListing> ListAsync(string? search, int count = PageSize, MediaKind? kind = null, bool readyOnly = false, CancellationToken cancellationToken = default)
     {
         access.DemandView();
-        IQueryable<MediaItem> items = db.Items;
+        IQueryable<MediaItem> items = readyOnly ? db.Items.Where(i => i.State == MediaState.Ready) : db.Items;
         if (kind is { } wanted)
         {
             items = items.Where(i => i.Kind == wanted);
