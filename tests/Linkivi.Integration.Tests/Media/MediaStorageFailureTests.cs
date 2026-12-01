@@ -69,6 +69,10 @@ public class MediaStorageFailureTests(PostgresFixture postgres)
 
         public Task WriteAsync(string key, Stream content, CancellationToken cancellationToken = default) => Task.FromException(failure);
 
+        public string WorkFolder { get; } = Directory.CreateTempSubdirectory("linkivi-work").FullName;
+
+        public void MoveIn(string key, string file) => throw failure;
+
         public Stream? OpenRead(string key) => null;
 
         public void Delete(string key) => Deleted.Add(key);

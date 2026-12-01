@@ -10,7 +10,7 @@ public sealed class HostFactory(string connectionString) : WebApplicationFactory
     public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "linkivi-tests", Guid.NewGuid().ToString("N"));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("ConnectionStrings:Linkivi", connectionString).UseSetting("Media:Root", MediaRoot);
+        builder.UseSetting("ConnectionStrings:Linkivi", connectionString).UseSetting("Media:Root", MediaRoot).UseSetting("Media:Converter", "Fake");
 
     public override async ValueTask DisposeAsync()
     {

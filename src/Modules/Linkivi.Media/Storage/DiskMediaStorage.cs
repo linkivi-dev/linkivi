@@ -7,12 +7,22 @@ namespace Linkivi.Media.Storage;
 internal sealed class MediaOptions
 {
     public string Root { get; set; } = "data/media";
+
+    /// <summary>« Ffmpeg » on a server; « Fake » for the tests (ADR 0012).</summary>
+    public string Converter { get; set; } = "Ffmpeg";
+
+    public string Ffmpeg { get; set; } = "ffmpeg";
+
+    public string Ffprobe { get; set; } = "ffprobe";
 }
 
 /// <summary>The files on the server's disk, under <see cref="MediaOptions.Root"/> (relative to the application's folder when not absolute).</summary>
 internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvironment environment) : IMediaStorage
 {
     private readonly string root = Path.GetFullPath(options.Value.Root, environment.ContentRootPath);
+
+    /// <summary>Under the root, so that a converted video is moved into place, not copied.</summary>
+    public string WorkFolder => Directory.CreateDirectory(Path.Combine(root, ".work")).FullName;
 
     public async Task WriteAsync(string key, Stream content, CancellationToken cancellationToken = default)
     {
@@ -36,13 +46,28 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
         }
     }
 
+    public void MoveIn(string key, string file)
+    {
+        var path = PathOf(key);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.Move(file, path, overwrite: true);
+    }
+
     public Stream? OpenRead(string key)
     {
         var path = PathOf(key);
         return File.Exists(path) ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true) : null;
     }
 
-    public void Delete(string key) => File.Delete(PathOf(key));
+    /// <summary>Nothing to do when the file was never written (a video deleted before its conversion ended).</summary>
+    public void Delete(string key)
+    {
+        var path = PathOf(key);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+    }
 
     /// <summary>Keys are built by the module from ids; a key that would leave the root is a bug.</summary>
     private string PathOf(string key)

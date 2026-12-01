@@ -1,0 +1,59 @@
+@* A tile of the library (rules 6 and 11): a video carries a play badge and its length; while it is converted, its progress, read again by media.js. *@
+@inject IStringLocalizer<MediaText> T
+
+<li class="media-card" data-media-state="@(Card.State == MediaState.Converting ? "converting" : null)" data-id="@Card.Id">
+  <a class="media-open" href="@Href" aria-label="@T["OpenLabel", Card.Name]">
+    @if (Card.State == MediaState.Ready)
+    {
+      <span class="thumb-wrap">
+        <img class="media-thumb" src="/media/@Card.Id/thumbnail" alt="" loading="lazy" />
+        @if (Card.Kind == MediaKind.Video)
+        {
+          <span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
+          <span class="dur-badge">@Sizes.Clock(Card.Duration ?? 0)</span>
+        }
+      </span>
+    }
+    else
+    {
+      <span class="thumb-wrap media-busy @(Card.State == MediaState.Failed ? "failed" : "")">
+        <span class="busy-label">
+          @if (Card.State == MediaState.Failed)
+          {
+            <Icon Name="alert" Class="i-sm" />@T["Failed"]
+          }
+          else
+          {
+            <span data-progress-label data-template="@T["Converting", "{0}"]">@T["Converting", Card.Progress]</span>
+            <span class="progress"><span style="width: @(Card.Progress)%" data-progress-bar></span></span>
+          }
+        </span>
+      </span>
+    }
+  </a>
+  <div class="media-name" title="@Card.Name">@Card.Name</div>
+  <div class="media-meta">
+    @switch (Card.State)
+    {
+      case MediaState.Converting:
+        @T["ConvertingMeta"]
+        break;
+      case MediaState.Failed:
+        @T["FailedMeta"]
+        break;
+      default:
+        @Meta
+        break;
+    }
+  </div>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public MediaCard Card { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  private string Meta => (Card.Kind == MediaKind.Video ? Sizes.Clock(Card.Duration ?? 0) + " · " : "") + $"{Card.Width} × {Card.Height} · {Sizes.Format(Card.Size, T)}";
+}

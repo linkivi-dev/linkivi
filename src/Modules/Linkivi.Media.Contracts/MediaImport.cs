@@ -8,6 +8,7 @@ public enum ImportRefusal
     Unreadable,
     TooLarge,
     StorageFailed,
+    TooLong,
 }
 
 /// <summary>What one import takes.</summary>
@@ -15,10 +16,17 @@ public static class ImportLimits
 {
     public const int MaxFiles = 20;
 
+    /// <summary>The heaviest image.</summary>
     public const long MaxBytes = 25L * 1024 * 1024;
 
-    /// <summary>The largest form that carries an import.</summary>
-    public const long MaxRequestBytes = (MaxFiles * MaxBytes) + (1024 * 1024);
+    /// <summary>The heaviest video (decision 7 of the maquette listes-applications-videos).</summary>
+    public const long MaxVideoBytes = 2L * 1024 * 1024 * 1024;
+
+    /// <summary>The longest video: two hours.</summary>
+    public const int MaxVideoSeconds = 2 * 60 * 60;
+
+    /// <summary>The largest form that carries an import: one video at its largest and the other files as images.</summary>
+    public const long MaxRequestBytes = MaxVideoBytes + (MaxFiles * MaxBytes) + (1024 * 1024);
 }
 
 /// <summary>A file sent by the person, read once by the import.</summary>

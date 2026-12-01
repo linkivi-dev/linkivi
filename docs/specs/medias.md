@@ -33,11 +33,11 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 1. Quota de stockage par plan : à fixer avant la V1 (pas dans la tranche).
 
 ## Règles
-Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 à 10, images seulement. Les vidéos (règle 11) et l'import par adresse web (règle 12) viennent après la tranche.
+Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 à 10, images seulement. Les vidéos (règle 11) sont codées depuis le 2026-12-01 (ADR 0012) ; l'import par adresse web (règle 12) viendra plus tard.
 
 ### Import
 1. On importe des images JPEG, PNG, GIF et WebP depuis son ordinateur, jusqu'à 20 fichiers à la fois, 25 Mo au plus par fichier.
-2. Le type est reconnu au contenu du fichier, pas à son extension. Un fichier refusé n'empêche pas les autres : la page dit, pour chacun, « importé » ou la raison du refus (« type non pris en charge », « fichier trop lourd », « image illisible »).
+2. Le type est reconnu au contenu du fichier, pas à son extension. Un fichier refusé n'empêche pas les autres : la page dit, pour chacun, « importé » ou la raison du refus (« type non pris en charge », « fichier trop lourd », « fichier illisible », « vidéo de plus de 2 heures »).
 3. Les SVG sont refusés en V1 : ils peuvent contenir du code.
 4. À l'import, l'orientation de la photo est corrigée (EXIF), les dimensions sont relevées et une vignette est créée.
 5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
@@ -51,8 +51,9 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 9. Un média utilisé dans une liste (brouillon ou version publiée) ne peut pas être supprimé : la fenêtre nomme les listes qui l'utilisent.
 10. La médiathèque compte dans le quota de stockage de l'organisation : sans quota dans la tranche (question ouverte 1).
 
-### Après la tranche
+### Vidéos
 11. Vidéos (maquette `maquettes/listes-applications-videos.html`, validée le 2026-12-01) : on importe images et vidéos dans la même fenêtre. Formats MP4, MOV, WebM, AVI, MKV, M4V, reconnus au contenu ; 2 Go et 2 heures au plus par vidéo. Le serveur convertit chaque vidéo en MP4 (H.264, son AAC, 1080p et 30 images par seconde au plus, orientation corrigée), derrière une interface avec un faux convertisseur pour les tests ; une vidéo déjà dans ce format est seulement vérifiée. Seule la version convertie est gardée. La vignette est prise à la première seconde ; la durée et les dimensions sont relevées. La conversion se fait en arrière-plan : la fenêtre d'import et la vignette montrent son avancement, la vidéo n'est utilisable qu'une fois prête ; si elle échoue, la vignette le dit et propose de supprimer. Sur les écrans, les vidéos sont jouées sans son (réglage par écran plus tard).
+### Plus tard
 12. Import par adresse web, téléchargé par le serveur (2 Go au plus, jamais vers le réseau interne).
 
 ## Parcours
@@ -75,6 +76,8 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 ## Écarts avec la maquette (V1)
 - La règle 9 (« Utilisée par ») compte la version publiée d'une liste autant que son brouillon : une image retirée du brouillon reste utilisée tant que la liste n'est pas republiée.
 - Le parcours P3 est couvert par des tests d'intégration avec de vraies listes ; il n'a pas de test E2E propre.
+- Vidéos (règle 11) : la fenêtre d'import montre une seule barre « Envoi… 38 % » pour l'ensemble des fichiers, pas une ligne par fichier ; dès l'envoi fini, elle se ferme et c'est la vignette de chaque vidéo qui montre « Conversion… 64 % ». Si un fichier est refusé, la fenêtre reste ouverte avec la raison.
+- La fenêtre d'une vidéo dit « son conservé » ou « sans son » ; le poids rappelle le format et le poids du fichier d'origine, qui n'est pas gardé.
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement. Le partage fin par élément vient après la V1.

@@ -55,14 +55,14 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 6. Une fois appairé, le player garde son jeton sur l'appareil. Si le serveur refuse le jeton (écran supprimé), il l'oublie et affiche un nouveau code.
 
 ### Diffusion
-7. Le player diffuse les images de la liste dans l'ordre, chacune pendant sa durée, en boucle. Une image remplit l'écran sans être déformée ni coupée ; le reste est noir.
+7. Le player diffuse les images et les vidéos de la liste dans l'ordre, chacune pendant sa durée, en boucle. Une image ou une vidéo remplit l'écran sans être déformée ni coupée ; le reste est noir. Une vidéo est jouée sans son, depuis son début (ADR 0012) ; elle est gardée dans le cache comme les images (règle 10).
 8. On ne voit jamais d'écran noir entre deux images : l'image suivante est chargée avant d'être montrée, et passe par un fondu.
 9. Quand ce que l'écran doit diffuser change, le serveur prévient le player en direct ; le player vérifie aussi toutes les 60 secondes, au cas où l'avis se perdrait. Il confirme au serveur la version qu'il diffuse.
 10. Sans réseau, le player continue avec la dernière version reçue et ses images en cache, y compris après un redémarrage de l'appareil. Après 60 secondes sans réponse du serveur, une petite pastille « Hors ligne » apparaît en bas à droite ; elle disparaît au retour du réseau.
 
 ### Signe de vie
 11. Le player donne signe de vie toutes les 30 secondes, avec son type (web, Android TV…) et sa version.
-12. Une image qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
+12. Une image ou une vidéo qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
 13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.
 
 ## Écarts (tranche verticale, PR « Écrans et player web »)

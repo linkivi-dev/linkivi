@@ -32,16 +32,44 @@
           </div>
         }
         <dl class="facts">
-          <dt>@T["Type"]</dt><dd>@T["Type" + Media.ContentType.Replace("image/", "", StringComparison.Ordinal)]</dd>
-          <dt>@T["Dimensions"]</dt><dd>@Media.Width × @Media.Height</dd>
-          <dt>@T["Weight"]</dt><dd>@Sizes.Format(Media.Size, T)</dd>
+          @if (Media.Kind == MediaKind.Video)
+          {
+            <dt>@T["Type"]</dt><dd>@T[Media.HasSound ? "TypeVideoSound" : "TypeVideoMute"]</dd>
+            @if (Media.State == MediaState.Ready)
+            {
+              <dt>@T["Duration"]</dt><dd>@Sizes.Clock(Media.Duration ?? 0)</dd>
+              <dt>@T["Dimensions"]</dt><dd>@Media.Width × @Media.Height</dd>
+              <dt>@T["Weight"]</dt><dd>@(Media.SourceSize is { } source ? T["WeightFromSource", Sizes.Format(Media.Size, T), Media.SourceFormat ?? "", Sizes.Format(source, T)] : Sizes.Format(Media.Size, T))</dd>
+            }
+          }
+          else
+          {
+            <dt>@T["Type"]</dt><dd>@T["Type" + Media.ContentType.Replace("image/", "", StringComparison.Ordinal)]</dd>
+            <dt>@T["Dimensions"]</dt><dd>@Media.Width × @Media.Height</dd>
+            <dt>@T["Weight"]</dt><dd>@Sizes.Format(Media.Size, T)</dd>
+          }
           <dt>@T["ImportedOn"]</dt><dd>@imported</dd>
           <dt>@T["UsedBy"]</dt><dd>@(UsedBy.Count == 0 ? T["UsedByNone"] : string.Join(", ", UsedBy))</dd>
         </dl>
       </div>
       <div class="preview">
         <h3>@T["Preview"]</h3>
-        <div class="preview-stage"><img src="/media/@Media.Id" alt="@Media.Name" /></div>
+        @if (Media.Kind == MediaKind.Image)
+        {
+          <div class="preview-stage"><img src="/media/@Media.Id" alt="@Media.Name" /></div>
+        }
+        else if (Media.State == MediaState.Ready)
+        {
+          <div class="preview-stage video-stage" data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
+            <video src="/media/@Media.Id" poster="/media/@Media.Id/thumbnail" controls muted playsinline preload="metadata" aria-label="@Media.Name"></video>
+          </div>
+        }
+        else
+        {
+          <div class="preview-stage media-busy @(Media.State == MediaState.Failed ? "failed" : "")">
+            <p class="busy-label">@(Media.State == MediaState.Failed ? T["FailedPreview"] : T["ConvertingPreview", Media.Progress])</p>
+          </div>
+        }
       </div>
     </div>
     <div class="modal-foot @(CanEdit ? "split" : "")">

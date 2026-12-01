@@ -1,0 +1,110 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using SkiaSharp;
+
+namespace Linkivi.E2E;
+
+/// <summary>
+/// Videos (medias.md, rule 11; listes.md, rules 2 and 3), with the fake converter: a video is imported with
+/// its progress, added to a playlist for its whole length, and played by the web player without sound.
+/// The browser of the tests reads no H.264, so the video played here is a WebM made by ffmpeg.
+/// </summary>
+[Trait("Category", "E2E")]
+public class VideoTests(RunningLinkivi linkivi)
+{
+    [Fact]
+    public async Task A_video_is_imported_converted_added_to_a_playlist_and_played_by_a_screen()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/media?import=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Choisir des fichiers").SetInputFilesAsync(
+        [
+            new FilePayload { Name = "Visite des locaux.webm", MimeType = "video/webm", Buffer = await WebmAsync() },
+            new FilePayload { Name = "Présentation Horizon.mov", MimeType = "video/quicktime", Buffer = FakeVideo("duration=134.2 wait=6000") },
+            new FilePayload { Name = "Façade.jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, SKColors.SteelBlue, SKEncodedImageFormat.Jpeg) },
+        ]);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
+
+        var status = page.GetByRole(AriaRole.Status);
+        await Assertions.Expect(status).ToContainTextAsync("3 fichiers importés. Les vidéos sont converties");
+        await Assertions.Expect(status).ToContainTextAsync("Les vidéos sont converties pour les écrans");
+        var presentation = page.Locator(".media-card", new() { HasText = "Présentation Horizon" });
+        await Assertions.Expect(presentation).ToContainTextAsync("Pas encore utilisable · conversion en cours");
+        await Assertions.Expect(presentation.Locator("[data-progress-label]")).ToHaveTextAsync(new Regex(@"^Conversion… \d+ %$"));
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = "Visite des locaux" })).ToContainTextAsync("0:13 · 1920 × 1080");
+        await RunningLinkivi.CaptureAsync(page, "medias-videos");
+        await Assertions.Expect(presentation).ToContainTextAsync("2:15 · 1920 × 1080", new() { Timeout = 15000 });
+
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Type de média" }).GetByRole(AriaRole.Link, new() { Name = "Vidéos" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(2);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir Visite des locaux" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByText("Vidéo MP4 (H.264), son conservé")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".video-controls")).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "medias-video-fenetre");
+
+        await page.GotoAsync("/playlists?new=true");
+        await dialog.GetByLabel("Nom").FillAsync("Visites");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Vidéo" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Ajouter des vidéos");
+        await Assertions.Expect(dialog.Locator(".tile")).ToHaveCountAsync(2);
+        await dialog.Locator(".tile", new() { HasText = "Visite des locaux" }).ClickAsync();
+        await Assertions.Expect(page.Locator("[data-picker-add]")).ToHaveTextAsync("Ajouter 1 vidéo");
+        await RunningLinkivi.CaptureAsync(page, "listes-ajouter-video");
+        await page.Locator("[data-picker-add]").ClickAsync();
+        var row = page.Locator(".content-row");
+        await Assertions.Expect(row).ToContainTextAsync("Vidéo");
+        await Assertions.Expect(row).ToContainTextAsync("0:13");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(1280, 720);
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Visites");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+
+        var shown = player.Locator("video.layer.visible");
+        await Assertions.Expect(shown).ToHaveJSPropertyAsync("muted", true);
+        await Assertions.Expect(shown).ToHaveJSPropertyAsync("paused", false);
+        await player.WaitForTimeoutAsync(1000);
+        await RunningLinkivi.CaptureAsync(player, "player-video");
+    }
+
+    /// <summary>The start of an MP4 followed by what the fake converter reads.</summary>
+    private static byte[] FakeVideo(string description) =>
+        [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), 0, 0, 2, 0, .. System.Text.Encoding.ASCII.GetBytes(" fake-video " + description + " ")];
+
+    /// <summary>Two seconds of a test picture in WebM (VP9), which the fake converter keeps as it is.</summary>
+    private static async Task<byte[]> WebmAsync()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.webm");
+        var start = new ProcessStartInfo("ffmpeg") { RedirectStandardError = true };
+        foreach (var argument in (string[])["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25", "-t", "2",
+            "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", path])
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(start)!;
+        var errors = await process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        Assert.True(process.ExitCode == 0, errors);
+        try
+        {
+            return await File.ReadAllBytesAsync(path);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+}

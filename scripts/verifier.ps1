@@ -3,6 +3,7 @@
 #   powershell -NoProfile -File scripts/verifier.ps1 -Rapide  format, compilation, tests hors E2E
 # Docker doit tourner dans les deux cas : les tests démarrent un PostgreSQL 19 éphémère.
 # Node 22 doit être installé : le player web est compilé avant l'application (ADR 0010).
+# ffmpeg doit être installé (dans le PATH) : les tests convertissent de vraies vidéos (ADR 0012).
 # Compatible Windows PowerShell 5.1 (poste) et PowerShell 7 (CI).
 param([switch]$Rapide)
 
@@ -23,6 +24,11 @@ function Invoke-Etape([string]$nom, [scriptblock]$commande) {
         Write-Host "ÉCHEC : $nom" -ForegroundColor Red
         exit $LASTEXITCODE
     }
+}
+
+if ($null -eq (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+    Write-Host 'ÉCHEC : ffmpeg est introuvable. Installez-le (Windows : winget install Gyan.FFmpeg ; Debian : apt install ffmpeg).' -ForegroundColor Red
+    exit 1
 }
 
 $player = Join-Path $racine 'src/Linkivi.Player'

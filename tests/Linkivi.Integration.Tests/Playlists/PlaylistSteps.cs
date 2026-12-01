@@ -39,9 +39,9 @@ internal static class PlaylistSteps
             [("Input.Version", version), ("Order", string.Join(",", clicks)), .. clicks.OrderBy(c => c).Select(m => ("MediaIds", m.ToString()))]);
 
     /// <summary>Files imported from the add window while <paramref name="kept"/> are already chosen; the response is the window shown after it.</summary>
-    public static async Task<HttpResponseMessage> ImportInPickerAsync(HttpClient client, Guid playlist, Guid[] kept, params (string Name, byte[] Content)[] files)
+    public static async Task<HttpResponseMessage> ImportInPickerAsync(HttpClient client, string search, Guid playlist, Guid[] kept, params (string Name, byte[] Content)[] files)
     {
-        var path = $"/playlists/{playlist}?add=image";
+        var path = $"/playlists/{playlist}?add=image&q={Uri.EscapeDataString(search)}";
         var token = await AccountsHost.FormTokenAsync(client, path);
         using var form = new MultipartFormDataContent
         {

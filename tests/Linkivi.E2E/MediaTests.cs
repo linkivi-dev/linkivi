@@ -19,7 +19,7 @@ public class MediaTests(RunningLinkivi linkivi)
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Importer", Exact = true }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await dialog.GetByLabel("Choisir des images").SetInputFilesAsync(
+        await dialog.GetByLabel("Choisir des fichiers").SetInputFilesAsync(
         [
             new FilePayload { Name = "IMG_2041.jpg", MimeType = "image/jpeg", Buffer = Image(1920, 1080, SKColors.SteelBlue, SKEncodedImageFormat.Jpeg) },
             new FilePayload { Name = "Hall.png", MimeType = "image/png", Buffer = Image(1080, 1920, SKColors.DarkOrange, SKEncodedImageFormat.Png) },
@@ -29,7 +29,7 @@ public class MediaTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
 
         var status = page.GetByRole(AriaRole.Status);
-        await Assertions.Expect(status).ToContainTextAsync("2 images importées, 1 fichier(s) refusé(s).");
+        await Assertions.Expect(status).ToContainTextAsync("2 fichiers importés, 1 refusé(s).");
         await Assertions.Expect(status).ToContainTextAsync("Type non pris en charge");
         var cards = page.Locator(".media-card");
         await Assertions.Expect(cards).ToHaveCountAsync(2);
@@ -72,13 +72,12 @@ public class MediaTests(RunningLinkivi linkivi)
         await page.SetViewportSizeAsync(375, 760);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/media?import=true");
-        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des images").SetInputFilesAsync(
+        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des fichiers").SetInputFilesAsync(
             Enumerable.Range(1, 3).Select(i => new FilePayload { Name = $"Photo d'équipe numéro {i} très longue.png", MimeType = "image/png", Buffer = Image(800, 600, SKColors.SeaGreen, SKEncodedImageFormat.Png) }));
         await page.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
 
         await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(3);
-        var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");
-        Assert.True(width <= 375, $"The page is {width} px wide.");
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
         var tops = await page.Locator(".media-card").EvaluateAllAsync<double[]>("cards => cards.map(c => c.getBoundingClientRect().top)");
         Assert.Equal(tops[0], tops[1]);
         Assert.True(tops[2] > tops[0]);

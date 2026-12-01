@@ -3,10 +3,12 @@ namespace Linkivi.Playlists.Contracts;
 /// <summary>A published playlist as a screen chooses it; <paramref name="Revision"/> changes with each publication.</summary>
 public sealed record PublishedPlaylistSummary(Guid Id, string Name, int Revision);
 
-/// <summary>A published content: the application, its duration and, for an image, the media it shows.</summary>
+/// <summary>A published content: the application, its duration and, for an image or a video, the media it shows.</summary>
 public sealed record PublishedContent(string Application, int DurationSeconds, Guid? MediaId)
 {
     public const string Image = "image";
+
+    public const string Video = "video";
 }
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>

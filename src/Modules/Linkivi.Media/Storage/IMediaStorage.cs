@@ -8,6 +8,12 @@ internal interface IMediaStorage
 {
     Task WriteAsync(string key, Stream content, CancellationToken cancellationToken = default);
 
+    /// <summary>A local folder for files being worked on (videos waiting for their conversion).</summary>
+    string WorkFolder { get; }
+
+    /// <summary>Takes a finished file of <see cref="WorkFolder"/> as the file of <paramref name="key"/>.</summary>
+    void MoveIn(string key, string file);
+
     /// <summary>The file, or null when it does not exist.</summary>
     Stream? OpenRead(string key);
 

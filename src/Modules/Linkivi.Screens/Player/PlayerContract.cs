@@ -6,11 +6,14 @@ public sealed record PairingCode(string Code, DateTimeOffset ExpiresAt, string S
 /// <summary>Whether someone typed the code: the secret is then the screen's token.</summary>
 public sealed record PairingStatus(bool Paired);
 
-/// <summary>What the screen shows: its name (neutral screen), its revision and its images, in order.</summary>
+/// <summary>What the screen shows: its name (neutral screen), its revision and its images and videos, in order.</summary>
 public sealed record PlayerState(string Name, string Revision, IReadOnlyList<PlayerImage> Images);
 
-/// <summary>An image to show for <paramref name="DurationSeconds"/>; its file is at <paramref name="Url"/>, with the token.</summary>
-public sealed record PlayerImage(string Url, int DurationSeconds);
+/// <summary>
+/// An image, or a video when <paramref name="Video"/> is true, to show for <paramref name="DurationSeconds"/>;
+/// its file is at <paramref name="Url"/>, with the token. A video is an MP4 (H.264), played without sound from its start.
+/// </summary>
+public sealed record PlayerImage(string Url, int DurationSeconds, bool Video = false);
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);

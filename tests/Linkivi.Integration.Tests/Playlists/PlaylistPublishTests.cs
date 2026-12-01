@@ -101,9 +101,9 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         Assert.Contains("Ajoutez au moins un contenu.", empty, StringComparison.Ordinal);
         Assert.Contains("Cochez au moins une image.", nothing, StringComparison.Ordinal);
         Assert.Contains("Cette liste a changé, rechargez la page.", changed, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes.", zero, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes.", tooLong, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes.", unreadable, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", zero, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", tooLong, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", unreadable, StringComparison.Ordinal);
         Assert.Contains("value=\"1:75\"", unreadable, StringComparison.Ordinal);
         Assert.Contains("Rien à publier.", again, StringComparison.Ordinal);
         Assert.Equal([10], (await ItemsAsync(host, horizon, id)).Select(i => i.DurationSeconds));

@@ -50,14 +50,14 @@
   <data name="Search" xml:space="preserve"><value>Search</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search by name</value></data>
   <data name="NoImages" xml:space="preserve"><value>The media library has no image yet.</value></data>
-  <data name="NoMatch" xml:space="preserve"><value>No image matches « {0} ».</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No media matches « {0} ».</value></data>
   <data name="Library" xml:space="preserve"><value>Media library</value></data>
   <data name="Add" xml:space="preserve"><value>Add</value></data>
   <data name="NothingChosen" xml:space="preserve"><value>Check at least one image.</value></data>
   <data name="ContentTitle" xml:space="preserve"><value>Image · {0}</value></data>
   <data name="Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="DurationHint" xml:space="preserve"><value>From 0:01 to 60:00. Type 1:30 or 90.</value></data>
-  <data name="DurationInvalid" xml:space="preserve"><value>The duration goes from 1 second to 60 minutes.</value></data>
+  <data name="DurationInvalid" xml:space="preserve"><value>A duration goes from 1 second to 60 minutes; a video lasts its whole length at most.</value></data>
   <data name="Image" xml:space="preserve"><value>Image</value></data>
   <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
   <data name="OnlyThisPlaylist" xml:space="preserve"><value>This setting applies to this playlist only.</value></data>
@@ -117,4 +117,23 @@
   <data name="ImportRefused" xml:space="preserve"><value>Not imported: {0}. Check the file's format and size.</value></data>
   <data name="ImportTooMany" xml:space="preserve"><value>At most {0} files at a time.</value></data>
   <data name="ChooseFiles" xml:space="preserve"><value>Choose at least one file.</value></data>
+  <data name="AddVideos" xml:space="preserve"><value>Add videos</value></data>
+  <data name="VideosOne" xml:space="preserve"><value>1 video</value></data>
+  <data name="VideosMany" xml:space="preserve"><value>{0} videos</value></data>
+  <data name="NoVideos" xml:space="preserve"><value>No video in the library yet. Import one with « Import… ».</value></data>
+  <data name="VideosChosenNone" xml:space="preserve"><value>No video chosen.</value></data>
+  <data name="VideosChosenOne" xml:space="preserve"><value>1 video chosen.</value></data>
+  <data name="VideosChosenMany" xml:space="preserve"><value>{0} videos chosen.</value></data>
+  <data name="VideosAddedAt" xml:space="preserve"><value>Added at position {0} in the order of the numbers, each for its whole length.</value></data>
+  <data name="VideosAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist in the order of the numbers, each for its whole length.</value></data>
+  <data name="AddOneVideo" xml:space="preserve"><value>Add 1 video</value></data>
+  <data name="AddManyVideos" xml:space="preserve"><value>Add {0} videos</value></data>
+  <data name="ImportConverting" xml:space="preserve"><value>{0}: being converted for the screens, offered here once ready.</value></data>
+  <data name="AppVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="AppVideoHint" xml:space="preserve"><value>A video of the library</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="VideoLength" xml:space="preserve"><value>Length of the video</value></data>
+  <data name="VideoDurationHint" xml:space="preserve"><value>At most the whole video ({0}). Played without sound.</value></data>
+  <data name="Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
 </root>

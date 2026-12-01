@@ -19,8 +19,7 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "menu-compte");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sombre" }).ClickAsync();
         await Assertions.Expect(html).ToHaveAttributeAsync("data-theme", "dark");
-        var background = await page.EvaluateAsync<string>("getComputedStyle(document.body).backgroundColor");
-        Assert.Equal("rgb(8, 22, 40)", background);
+        await Assertions.Expect(page.Locator("body")).ToHaveCSSAsync("background-color", "rgb(8, 22, 40)");
         await page.GotoAsync("/organization/settings");
         await page.GetByRole(AriaRole.Combobox, new() { Name = "Fuseau horaire" }).And(page.Locator(".select-button")).ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "theme-sombre");

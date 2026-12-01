@@ -18,37 +18,57 @@
   </div>
   @if (Done is not null)
   {
-    <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+    <div class="alert alert-success" role="status">
+      @if (Done == "Imported")
+      {
+        <b>@T[Imported == 1 ? "ImportedOne" : "ImportedMany", Imported]</b>
+        @if (ImportedVideos)
+        {
+          <span>@(" " + T["VideosConverting"])</span>
+        }
+      }
+      else
+      {
+        @T["Done" + Done]
+      }
+    </div>
   }
   @if (imported is { Count: > 0 } results && results.Any(r => r.Refusal is null))
   {
-    <ImportResults Results="results" />
+    <ImportResults Results="results" Videos="VideosImported" />
   }
   @if (gone)
   {
     <div class="alert alert-error" role="alert">@T["Gone"]</div>
   }
-  @if (page.Total > 0 || !string.IsNullOrWhiteSpace(Search))
+  @if (page.Total > 0 || !string.IsNullOrWhiteSpace(Search) || Kind is not null)
   {
-    <form class="toolbar" method="get" action="/media" role="search">
-      <div class="field search">
-        <label for="media-search" class="sr-only">@T["Search"]</label>
-        <Icon Name="search" Class="i-sm" />
-        <input id="media-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
-      </div>
+    <div class="toolbar">
+      <form method="get" action="/media" role="search">
+        @if (Type is not null)
+        {
+          <input type="hidden" name="type" value="@Type" />
+        }
+        <div class="field search">
+          <label for="media-search" class="sr-only">@T["Search"]</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="media-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+        </div>
+      </form>
+      <nav class="chips" aria-label="@T["FilterLabel"]">
+        <a class="chip" href="@FilterLink(null)" aria-current="@(Kind is null ? "page" : null)">@T["FilterAll"]</a>
+        <a class="chip" href="@FilterLink("image")" aria-current="@(Kind == MediaKind.Image ? "page" : null)"><Icon Name="image" Class="i-sm" />@T["FilterImages"]</a>
+        <a class="chip" href="@FilterLink("video")" aria-current="@(Kind == MediaKind.Video ? "page" : null)"><Icon Name="play" Class="i-sm" />@T["FilterVideos"]</a>
+      </nav>
       <span class="muted">@T[page.Total == 1 ? "CountOne" : "CountMany", page.Total]</span>
-    </form>
+    </div>
   }
   @if (page.Cards.Count > 0)
   {
     <ul class="media-grid" aria-label="@T["Title"]">
       @foreach (var card in page.Cards)
       {
-        <li class="media-card">
-          <a class="media-open" href="@Link("open", card.Id)" aria-label="@T["OpenLabel", card.Name]"><img class="media-thumb" src="/media/@card.Id/thumbnail" alt="" loading="lazy" /></a>
-          <div class="media-name" title="@card.Name">@card.Name</div>
-          <div class="media-meta">@card.Width × @card.Height · @Sizes.Format(card.Size, T)</div>
-        </li>
+        <MediaCardView Card="card" Href="@Link("open", card.Id)" />
       }
     </ul>
     @if (page.More)
@@ -59,6 +79,10 @@
   else if (!string.IsNullOrWhiteSpace(Search))
   {
     <p class="muted">@T["NoMatch", Search.Trim()]</p>
+  }
+  else if (Kind is not null)
+  {
+    <p class="muted">@T[Kind == MediaKind.Video ? "NoVideos" : "NoImages"]</p>
   }
   else
   {
@@ -94,6 +118,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   [SupplyParameterFromQuery(Name = "q")]
   private string? Search { get; set; }
 
+  [SupplyParameterFromQuery(Name = "type")]
+  private string? Type { get; set; }
+
   [SupplyParameterFromQuery(Name = "count")]
   private int? Count { get; set; }
 
@@ -108,6 +135,13 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
+
+  /// <summary>After an import where every file was taken: how many, and whether videos are being converted.</summary>
+  [SupplyParameterFromQuery(Name = "n")]
+  private int Imported { get; set; }
+
+  [SupplyParameterFromQuery(Name = "videos")]
+  private bool ImportedVideos { get; set; }
 
   [SupplyParameterFromForm(Name = "Input")]
   private MediaDialog.MediaInput? PostedInput { get; set; }
@@ -124,7 +158,16 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   private int Shown => Math.Max(MediaService.PageSize, Count ?? 0);
 
-  private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
+  private bool VideosImported => imported is { } results && page.Cards.Any(c => c.Kind == MediaKind.Video && results.Any(r => r.Id == c.Id));
+
+  private MediaKind? Kind => Type switch { "image" => MediaKind.Image, "video" => MediaKind.Video, _ => null };
+
+  private string Filters => (Kind is null ? "" : "&type=" + Type) + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
+
+  private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + Filters;
+
+  private string FilterLink(string? type) =>
+    "/media" + (type is null ? "" : "?type=" + type) + (string.IsNullOrWhiteSpace(Search) ? "" : (type is null ? "?" : "&") + "q=" + Uri.EscapeDataString(Search.Trim()));
 
   protected override async Task OnInitializedAsync()
   {
@@ -134,7 +177,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       return;
     }
 
-    if (Done is not ("Renamed" or "Deleted"))
+    if (Done is not ("Renamed" or "Deleted" or "Imported"))
     {
       Done = null;
     }
@@ -152,10 +195,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     await LoadAsync();
   }
 
-  private async Task LoadAsync() => page = await Media.ListAsync(Search, Shown);
+  private async Task LoadAsync() => page = await Media.ListAsync(Search, Shown, Kind);
 
-  private string Link(string action, Guid id) =>
-    $"/media?{action}={id}" + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
+  private string Link(string action, Guid id) => $"/media?{action}={id}" + Filters;
 
   private async Task ImportAsync()
   {
@@ -173,6 +215,13 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     }
 
     imported = await Media.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
+    if (imported.All(r => r.Refusal is null))
+    {
+      await LoadAsync();
+      Navigation.NavigateTo($"/media?done=Imported&n={imported.Count}" + (VideosImported ? "&videos=true" : ""));
+      return;
+    }
+
     if (imported.Any(r => r.Refusal is null))
     {
       Import = false;

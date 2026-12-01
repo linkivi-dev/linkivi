@@ -1,6 +1,7 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Media.Images;
 using Linkivi.Media.Storage;
+using Linkivi.Media.Videos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -16,15 +17,18 @@ internal enum MediaOutcome
     InUse,
 }
 
-public sealed record MediaCard(Guid Id, string Name, int Width, int Height, long Size);
+public sealed record MediaCard(Guid Id, string Name, int Width, int Height, long Size, MediaKind Kind, MediaState State, int Progress, double? Duration);
 
-public sealed record MediaDetails(Guid Id, string Name, string ContentType, int Width, int Height, long Size, DateTimeOffset CreatedAt, Guid CreatedBy, uint Version);
+public sealed record MediaDetails(
+    Guid Id, string Name, string ContentType, int Width, int Height, long Size, DateTimeOffset CreatedAt, Guid CreatedBy, uint Version,
+    MediaKind Kind, MediaState State, int Progress, double? Duration, bool HasSound, string? SourceFormat, long? SourceSize);
 
 internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, bool More);
 
-/// <summary>The media library of the current organization (spec medias.md, rules 1 to 10).</summary>
+/// <summary>The media library of the current organization (spec medias.md, rules 1 to 11).</summary>
 internal sealed partial class MediaService(
-    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, TimeProvider clock, ILogger<MediaService> logger)
+    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, VideoImporter videos, VideoQueue queue,
+    TimeProvider clock, ILogger<MediaService> logger)
 {
     public const int MaxFiles = ImportLimits.MaxFiles;
     public const long MaxBytes = ImportLimits.MaxBytes;
@@ -34,10 +38,15 @@ internal sealed partial class MediaService(
     public const long MaxRequestBytes = ImportLimits.MaxRequestBytes;
 
     /// <summary>The most recent first, filtered by name; « Afficher plus » shows <paramref name="count"/> of them.</summary>
-    public async Task<MediaListing> ListAsync(string? search, int count = PageSize, CancellationToken cancellationToken = default)
+    public async Task<MediaListing> ListAsync(string? search, int count = PageSize, MediaKind? kind = null, bool readyOnly = false, CancellationToken cancellationToken = default)
     {
         access.DemandView();
-        IQueryable<MediaItem> items = db.Items;
+        IQueryable<MediaItem> items = readyOnly ? db.Items.Where(i => i.State == MediaState.Ready) : db.Items;
+        if (kind is { } wanted)
+        {
+            items = items.Where(i => i.Kind == wanted);
+        }
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var pattern = "%" + search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
@@ -47,7 +56,7 @@ internal sealed partial class MediaService(
         var total = await items.CountAsync(cancellationToken).ConfigureAwait(false);
         var cards = await items.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
             .Take(Math.Max(PageSize, count))
-            .Select(i => new MediaCard(i.Id, i.Name, i.Width, i.Height, i.Size))
+            .Select(i => new MediaCard(i.Id, i.Name, i.Width, i.Height, i.Size, i.Kind, i.State, i.Progress, i.Duration))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return new MediaListing(cards, total, total > cards.Count);
     }
@@ -56,7 +65,9 @@ internal sealed partial class MediaService(
     {
         access.DemandView();
         return await db.Items.Where(i => i.Id == id)
-            .Select(i => new MediaDetails(i.Id, i.Name, i.ContentType, i.Width, i.Height, i.Size, i.CreatedAt, i.CreatedBy, i.Version))
+            .Select(i => new MediaDetails(
+                i.Id, i.Name, i.ContentType, i.Width, i.Height, i.Size, i.CreatedAt, i.CreatedBy, i.Version,
+                i.Kind, i.State, i.Progress, i.Duration, i.HasSound, i.SourceFormat, i.SourceSize))
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -139,6 +150,7 @@ internal sealed partial class MediaService(
 
         db.Items.Remove(item);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        queue.Cancel(item.Id);
         storage.Delete(StorageKeys.File(item.OrganizationId, item.Id, item.Extension));
         storage.Delete(StorageKeys.Thumbnail(item.OrganizationId, item.Id));
         return MediaOutcome.Done;
@@ -146,6 +158,19 @@ internal sealed partial class MediaService(
 
     private async Task<ImportedFile> ImportOneAsync(UploadedFile file, CancellationToken cancellationToken)
     {
+        if (file.Length > ImportLimits.MaxVideoBytes)
+        {
+            return new ImportedFile(file.FileName, ImportRefusal.TooHeavy);
+        }
+
+        await using var source = file.OpenRead();
+        var head = new byte[VideoFormats.HeadLength];
+        var read = await source.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+        if (VideoFormats.Recognize(head.AsSpan(0, read)) is { } format)
+        {
+            return await videos.ImportAsync(file, format, head.AsMemory(0, read), source, cancellationToken).ConfigureAwait(false);
+        }
+
         if (file.Length > MaxBytes)
         {
             return new ImportedFile(file.FileName, ImportRefusal.TooHeavy);
@@ -154,7 +179,7 @@ internal sealed partial class MediaService(
         byte[] content;
         using (var buffer = new MemoryStream((int)file.Length))
         {
-            await using var source = file.OpenRead();
+            await buffer.WriteAsync(head.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             await source.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             content = buffer.ToArray();
         }

@@ -21,7 +21,7 @@ public class MediaImportTests(PostgresFixture postgres)
         var items = await InMediaAsync(host, horizon, db => db.Items.OrderBy(i => i.CreatedAt).ToListAsync(TestContext.Current.CancellationToken));
         var library = await PageAsync(owner, "/media");
 
-        Assert.Contains("2 images importées, 1 fichier(s) refusé(s).", page, StringComparison.Ordinal);
+        Assert.Contains("2 fichiers importés, 1 refusé(s).", page, StringComparison.Ordinal);
         Assert.Contains("Type non pris en charge", page, StringComparison.Ordinal);
         Assert.Equal(["IMG_2041", "Hall"], items.Select(i => i.Name));
         Assert.Equal((64, 40, "image/jpeg"), (items[0].Width, items[0].Height, items[0].ContentType));
@@ -51,9 +51,9 @@ public class MediaImportTests(PostgresFixture postgres)
         Assert.Contains("Aucun fichier n'a été importé.", page, StringComparison.Ordinal);
         Assert.Contains("Type non pris en charge", page, StringComparison.Ordinal);
         Assert.Contains("Fichier trop lourd", page, StringComparison.Ordinal);
-        Assert.Contains("Image illisible", page, StringComparison.Ordinal);
+        Assert.Contains("Fichier illisible", page, StringComparison.Ordinal);
         Assert.Contains("Image trop grande", page, StringComparison.Ordinal);
-        Assert.Contains("Importer des images", page, StringComparison.Ordinal);
+        Assert.Contains("Importer des images et des vidéos", page, StringComparison.Ordinal);
         Assert.Equal(0, await InMediaAsync(host, horizon, db => db.Items.CountAsync(TestContext.Current.CancellationToken)));
         Assert.False(Directory.Exists(host.MediaRoot) && Directory.EnumerateFiles(host.MediaRoot, "*", SearchOption.AllDirectories).Any());
     }
@@ -70,7 +70,7 @@ public class MediaImportTests(PostgresFixture postgres)
         var none = await TextAsync(await ImportAsync(owner));
 
         Assert.Contains("20 fichiers au plus par import.", many, StringComparison.Ordinal);
-        Assert.Contains("Choisissez au moins une image.", none, StringComparison.Ordinal);
+        Assert.Contains("Choisissez au moins un fichier.", none, StringComparison.Ordinal);
         Assert.Equal(0, await InMediaAsync(host, horizon, db => db.Items.CountAsync(TestContext.Current.CancellationToken)));
     }
 
@@ -86,7 +86,7 @@ public class MediaImportTests(PostgresFixture postgres)
         var response = await ImportAsync(owner, ("Plan 1.png", heavy), ("Plan 2.png", heavy), ("Plan 3.png", heavy));
 
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("3 images importées.", await TextAsync(response), StringComparison.Ordinal);
+        Assert.Contains("3 fichiers importés.", await TextAsync(response), StringComparison.Ordinal);
     }
 
     [Fact]

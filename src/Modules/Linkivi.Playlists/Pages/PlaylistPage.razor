@@ -65,7 +65,7 @@
 
 @if (view is not null && Access.CanEdit && Add)
 {
-  <MediaPicker Back="@Back" Version="view.Version" Media="library" Position="Position" Chosen="chosen" Search="@Search" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" OnImport="ImportAsync" />
+  <MediaPicker Back="@Back" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" OnImport="ImportAsync" />
 }
 else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
 {
@@ -111,11 +111,17 @@ else if (view is not null && Access.CanEdit && Delete)
 
   private PlaylistView? view;
   private IReadOnlyList<MediaSummary> library = [];
+
+  /// <summary>After an import the whole library is shown, so that the new files, chosen, can be seen and added.</summary>
+  private bool searchCleared;
   private int defaultSeconds;
   private string? error;
   private string? dialogError;
+  private string? notice;
   private bool changed;
   private List<Guid> chosen = [];
+
+  private MediaType AddType => AddApp == Applications.Video ? MediaType.Video : MediaType.Image;
 
   private bool Add
   {
@@ -142,7 +148,7 @@ else if (view is not null && Access.CanEdit && Delete)
     view = await Playlists.FindAsync(Id);
     if (view is not null && Add && Access.CanEdit)
     {
-      library = await Library.ListAsync(Search, 120);
+      library = await Library.ListAsync(Search, 120, AddType);
       defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
     }
   }
@@ -168,7 +174,7 @@ else if (view is not null && Access.CanEdit && Delete)
     var ordered = Ids(Form("Order")).Where(checkedIds.Contains).ToList();
     var ids = ordered.Concat(checkedIds.Except(ordered)).ToList();
     chosen = ids;
-    await AfterAsync(await Editor.AddImagesAsync(Id, PostedVersion, ids, Position - 1), "");
+    await AfterAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, ids, Position - 1), "");
   }
 
   /// <summary>Files imported from the add window join the library and the choice, after the images already chosen (decision 6).</summary>
@@ -183,10 +189,15 @@ else if (view is not null && Access.CanEdit && Delete)
     }
 
     var results = await Library.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
-    chosen.AddRange(results.Select(r => r.Id).OfType<Guid>());
     var refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName).ToList();
     dialogError = refused.Count > 0 ? T["ImportRefused", string.Join(", ", refused)].Value : null;
-    library = await Library.ListAsync(Search, 120);
+    searchCleared = true;
+    library = await Library.ListAsync(null, 120, AddType);
+    var shown = library.Select(m => m.Id).ToHashSet();
+    var taken = results.Where(r => r.Id is not null).ToList();
+    chosen.AddRange(taken.Select(r => r.Id!.Value).Where(shown.Contains));
+    var waiting = taken.Where(r => !shown.Contains(r.Id!.Value)).Select(r => r.FileName).ToList();
+    notice = waiting.Count > 0 ? T["ImportConverting", string.Join(", ", waiting)].Value : null;
   }
 
   private static List<Guid> Ids(string? text) =>
@@ -197,7 +208,7 @@ else if (view is not null && Access.CanEdit && Delete)
   {
     var outcome = Form("act") == "remove"
       ? await Editor.RemoveAsync(Id, contentId, PostedVersion)
-      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedDuration / 60, PostedDuration % 60);
+      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedDuration);
     await AfterAsync(outcome, "");
   }
 

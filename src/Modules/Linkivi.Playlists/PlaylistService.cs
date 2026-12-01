@@ -44,7 +44,7 @@ internal sealed class PlaylistService(
         {
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
-            contents.Add(new ContentView(item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, image?.Name ?? "", image?.Width ?? 0, image?.Height ?? 0));
+            contents.Add(new ContentView(item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, image?.Name ?? "", image?.Width ?? 0, image?.Height ?? 0, image?.Duration));
             startsAt += item.DurationSeconds;
         }
 

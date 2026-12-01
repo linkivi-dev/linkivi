@@ -40,7 +40,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:PairingPollSeconds", "1")
                 .UseSetting("Player:HeartbeatSeconds", "2")
                 .UseSetting("Player:OfflineAfterSeconds", "5")
-                .UseSetting("Media:Root", mediaRoot));
+                .UseSetting("Media:Root", mediaRoot)
+                .UseSetting("Media:Converter", "Fake"));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
@@ -90,6 +91,19 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
 
     public static Task CaptureAsync(IPage page, string name) =>
         page.ScreenshotAsync(new() { Path = Path.Combine(CapturesFolder, name + ".png"), FullPage = true });
+
+    /// <summary>
+    /// Checks that the page fits a 375 px phone without sideways scrolling, once its style sheets are applied:
+    /// a busy machine can run the check before they load, when the page is still unstyled.
+    /// </summary>
+    public static async Task AssertFitsAPhoneAsync(IPage page)
+    {
+        await page.WaitForLoadStateAsync(LoadState.Load);
+        var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");
+        var wide = width <= 375 ? "" : await page.EvaluateAsync<string>(
+            "Array.from(document.querySelectorAll('*')).filter(e => e.getBoundingClientRect().right > 376).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right)).slice(0, 15).join(' | ')");
+        Assert.True(width <= 375, $"The page is {width} px wide. {wide}");
+    }
 
     [GeneratedRegex(@"https?://\S+")]
     private static partial Regex Link();
