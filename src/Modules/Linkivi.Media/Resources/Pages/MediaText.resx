@@ -89,4 +89,5 @@
   <data name="SizeGb" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="RefusalVideosUnavailable" xml:space="preserve"><value>Videos cannot be imported for now</value></data>
 </root>

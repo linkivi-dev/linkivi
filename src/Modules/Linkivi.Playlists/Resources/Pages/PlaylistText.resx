@@ -102,7 +102,6 @@
   <data name="AddApp" xml:space="preserve"><value>Add: {0}</value></data>
   <data name="AppsHint" xml:space="preserve"><value>Drag an application into the list where you want it, or click + to add it at the end.</value></data>
   <data name="AddOnPhone" xml:space="preserve"><value>Add</value></data>
-  <data name="InsertAt" xml:space="preserve"><value>Insert at position {0}</value></data>
   <data name="ImagesOne" xml:space="preserve"><value>1 image</value></data>
   <data name="ImagesMany" xml:space="preserve"><value>{0} images</value></data>
   <data name="ImportFiles" xml:space="preserve"><value>Import…</value></data>

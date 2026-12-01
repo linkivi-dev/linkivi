@@ -9,6 +9,7 @@ public enum ImportRefusal
     TooLarge,
     StorageFailed,
     TooLong,
+    VideosUnavailable,
 }
 
 /// <summary>What one import takes.</summary>

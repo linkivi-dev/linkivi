@@ -117,4 +117,20 @@ public class MediaVideoTests(PostgresFixture postgres)
         Assert.Empty(Directory.GetFiles(Path.Combine(host.MediaRoot, ".work")));
         Assert.Empty(Directory.GetFiles(host.MediaRoot, "*", SearchOption.AllDirectories));
     }
+
+    [Fact]
+    public async Task Without_ffmpeg_on_the_server_a_video_is_refused_with_its_reason_and_leaves_nothing_behind()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync(), ("Media:Converter", "Ffmpeg"), ("Media:Ffprobe", "/linkivi/missing/ffprobe"));
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+
+        var response = await ImportAsync(owner, ("Visite.mp4", FakeVideo("duration=12")), ("Façade.png", Png(64, 40)));
+        var page = await TextAsync(response);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("1 fichier importé, 1 refusé(s).", page, StringComparison.Ordinal);
+        Assert.Contains("Import des vidéos indisponible pour le moment", page, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFiles(Path.Combine(host.MediaRoot, ".work")));
+    }
 }

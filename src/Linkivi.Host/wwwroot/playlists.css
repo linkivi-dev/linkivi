@@ -44,9 +44,10 @@
 .grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .content-row.lifted { position: relative; z-index: 2; background: var(--surface); box-shadow: var(--shadow-float); border-radius: var(--r); cursor: grabbing; }
 .content-row.taken { background: var(--selected); }
-.drop-line { position: relative; height: 0; list-style: none; border: 0 !important; }
-.drop-line::before { content: ""; position: absolute; left: 12px; right: 12px; top: -2px; height: 3px; border-radius: 2px; background: var(--focus); }
-.drop-label { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); z-index: 3; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--focus); color: #fff; white-space: nowrap; }
+.content-list.parting > .content-row { transition: transform 160ms ease; }
+.content-list.parting { transition: padding-bottom 160ms ease; }
+.content-list.parting > .content-row.lifted { transition: none; }
+.content-list.parting > .content-row.landing { transition: transform 120ms ease; }
 .list-drop { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
 .list-drop.over { border-color: var(--focus); background: var(--selected); }
 .app-panel { position: sticky; top: 24px; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }

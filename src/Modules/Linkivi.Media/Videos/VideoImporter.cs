@@ -1,5 +1,6 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Media.Storage;
+using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Media.Videos;
 
@@ -7,7 +8,7 @@ namespace Linkivi.Media.Videos;
 /// Takes an imported video (spec medias.md, rule 11): kept in the work folder, read once to refuse
 /// what is not a video or lasts more than two hours, then left to <see cref="VideoWorker"/>.
 /// </summary>
-internal sealed class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, TimeProvider clock)
+internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, TimeProvider clock, ILogger<VideoImporter> logger)
 {
     public async Task<ImportedFile> ImportAsync(UploadedFile file, string format, ReadOnlyMemory<byte> head, Stream rest, CancellationToken cancellationToken)
     {
@@ -32,7 +33,18 @@ internal sealed class VideoImporter(MediaDbContext db, MediaAccess access, IMedi
             throw;
         }
 
-        var probe = await converter.ProbeAsync(source, cancellationToken).ConfigureAwait(false);
+        VideoProbe? probe;
+        try
+        {
+            probe = await converter.ProbeAsync(source, cancellationToken).ConfigureAwait(false);
+        }
+        catch (VideoConversionException error)
+        {
+            File.Delete(source);
+            LogUnreadable(logger, error, file.FileName);
+            return new ImportedFile(file.FileName, ImportRefusal.VideosUnavailable);
+        }
+
         var refusal = probe is null ? ImportRefusal.Unreadable : probe.Duration > ImportLimits.MaxVideoSeconds ? ImportRefusal.TooLong : (ImportRefusal?)null;
         if (refusal is not null || probe is null)
         {
@@ -61,4 +73,7 @@ internal sealed class VideoImporter(MediaDbContext db, MediaAccess access, IMedi
         queue.Enqueue(id);
         return new ImportedFile(file.FileName, null, id);
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The video {File} could not be read: is ffmpeg installed and in the PATH of the server?")]
+    private static partial void LogUnreadable(ILogger logger, Exception error, string file);
 }
