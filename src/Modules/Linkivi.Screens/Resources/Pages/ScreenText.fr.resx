@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Écrans</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter un écran</value></data>
+  <data name="ConnectButton" xml:space="preserve"><value>Connecter</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>1 écran</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="OnlineCount" xml:space="preserve"><value>{0} en ligne</value></data>
+  <data name="UpdatingCount" xml:space="preserve"><value>{0} en mise à jour</value></data>
+  <data name="OfflineCount" xml:space="preserve"><value>{0} hors ligne</value></data>
+  <data name="HeadScreen" xml:space="preserve"><value>Écran</value></data>
+  <data name="HeadState" xml:space="preserve"><value>État</value></data>
+  <data name="HeadContact" xml:space="preserve"><value>Dernier contact</value></data>
+  <data name="HeadPlaylist" xml:space="preserve"><value>Liste diffusée</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="NoPlaylist" xml:space="preserve"><value>Aucune liste</value></data>
+  <data name="StateOnline" xml:space="preserve"><value>En ligne</value></data>
+  <data name="StateUpdating" xml:space="preserve"><value>Mise à jour</value></data>
+  <data name="StateOffline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="NeverConnected" xml:space="preserve"><value>Jamais connecté</value></data>
+  <data name="DeviceWeb" xml:space="preserve"><value>Navigateur web</value></data>
+  <data name="DevicePlayer" xml:space="preserve"><value>{0} · player {1}</value></data>
+  <data name="AgoSeconds" xml:space="preserve"><value>il y a {0} s</value></data>
+  <data name="AgoMinutes" xml:space="preserve"><value>il y a {0} min</value></data>
+  <data name="AgoHours" xml:space="preserve"><value>il y a {0} h</value></data>
+  <data name="OnDate" xml:space="preserve"><value>le {0}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun écran pour l'instant</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Ouvrez {0}/player sur l'écran (navigateur en plein écran, touche F11) : un code s'affiche. Saisissez-le ici.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code affiché sur l'écran</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>6 chiffres, valable 30 minutes.</value></data>
+  <data name="CodeInvalid" xml:space="preserve"><value>Ce code n'est pas valable. Vérifiez-le sur l'écran.</value></data>
+  <data name="TooManyCodes" xml:space="preserve"><value>Trop de codes refusés. Réessayez dans 10 minutes.</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Par exemple l'endroit où il se trouve.</value></data>
+  <data name="NameHintScreen" xml:space="preserve"><value>Il n'a pas besoin d'être unique.</value></data>
+  <data name="DefaultName" xml:space="preserve"><value>Mon écran</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Donnez un nom à l'écran.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="Zone" xml:space="preserve"><value>Zone</value></data>
+  <data name="ZoneRefused" xml:space="preserve"><value>Choisissez une de vos zones.</value></data>
+  <data name="Playlist" xml:space="preserve"><value>Liste diffusée</value></data>
+  <data name="PlaylistHint" xml:space="preserve"><value>Seules les listes publiées sont proposées. Vous pourrez en choisir une plus tard.</value></data>
+  <data name="PlaylistHintScreen" xml:space="preserve"><value>Il diffuse la version publiée, tout de suite.</value></data>
+  <data name="PlaylistRefused" xml:space="preserve"><value>Cette liste ne peut plus être choisie. Choisissez-en une autre.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DoneConnected" xml:space="preserve"><value>« {0} » est connecté.</value></data>
+  <data name="DoneConnectedPlaying" xml:space="preserve"><value>« {0} » est connecté. Il diffuse « {1} ».</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>L'écran a été enregistré.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>L'écran a été supprimé.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>L'appareil cesse de diffuser et affiche un nouveau code. Pour le reconnecter, il faudra saisir ce code.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Quelqu'un a modifié cet écran entre-temps. Rechargez pour voir ses changements.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
+  <data name="Gone" xml:space="preserve"><value>Cet écran n'existe plus.</value></data>
+  <data name="FactState" xml:space="preserve"><value>État</value></data>
+  <data name="FactDevice" xml:space="preserve"><value>Appareil</value></data>
+  <data name="FactPaired" xml:space="preserve"><value>Connecté le</value></data>
+  <data name="PairedOn" xml:space="preserve"><value>{0} par {1}</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="PreviewOf" xml:space="preserve"><value>Première image de « {0} » (version publiée).</value></data>
+  <data name="PreviewNeutral" xml:space="preserve"><value>Aucune liste : l'écran affiche son nom sur un fond sombre.</value></data>
+</root>

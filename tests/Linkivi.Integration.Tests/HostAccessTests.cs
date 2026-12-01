@@ -11,6 +11,7 @@ public class HostAccessTests(PostgresFixture postgres)
     [InlineData("/account")]
     [InlineData("/organizations")]
     [InlineData("/playlists")]
+    [InlineData("/screens")]
     public async Task A_back_office_page_sends_a_visitor_to_sign_in(string path)
     {
         await using var host = new HostFactory(await postgres.CreateDatabaseAsync());
@@ -27,6 +28,8 @@ public class HostAccessTests(PostgresFixture postgres)
     [InlineData("/signup")]
     [InlineData("/forgot-password")]
     [InlineData("/health")]
+    [InlineData("/player")]
+    [InlineData("/openapi/player-v1.json")]
     public async Task Sign_in_pages_and_health_are_open_to_visitors(string path)
     {
         await using var host = new HostFactory(await postgres.CreateDatabaseAsync());
@@ -55,6 +58,6 @@ public class HostAccessTests(PostgresFixture postgres)
             schemas.Add(reader.GetString(0));
         }
 
-        Assert.Equal(["accounts", "media", "organizations", "playlists"], schemas);
+        Assert.Equal(["accounts", "media", "organizations", "playlists", "screens"], schemas);
     }
 }

@@ -4,6 +4,7 @@ using Linkivi.Modularity;
 using Linkivi.Notifications;
 using Linkivi.Organizations;
 using Linkivi.Playlists;
+using Linkivi.Screens;
 
 namespace Linkivi.Host;
 
@@ -18,6 +19,7 @@ internal static class ModuleCatalog
         new OrganizationsModule(),
         new MediaModule(),
         new PlaylistModule(),
+        new ScreensModule(),
         new AccountsModule(),
     ];
 

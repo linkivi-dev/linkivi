@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Screens</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect a screen</value></data>
+  <data name="ConnectButton" xml:space="preserve"><value>Connect</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>1 screen</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} screens</value></data>
+  <data name="OnlineCount" xml:space="preserve"><value>{0} online</value></data>
+  <data name="UpdatingCount" xml:space="preserve"><value>{0} updating</value></data>
+  <data name="OfflineCount" xml:space="preserve"><value>{0} offline</value></data>
+  <data name="HeadScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="HeadState" xml:space="preserve"><value>State</value></data>
+  <data name="HeadContact" xml:space="preserve"><value>Last contact</value></data>
+  <data name="HeadPlaylist" xml:space="preserve"><value>Playlist shown</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="NoPlaylist" xml:space="preserve"><value>No playlist</value></data>
+  <data name="StateOnline" xml:space="preserve"><value>Online</value></data>
+  <data name="StateUpdating" xml:space="preserve"><value>Updating</value></data>
+  <data name="StateOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="NeverConnected" xml:space="preserve"><value>Never connected</value></data>
+  <data name="DeviceWeb" xml:space="preserve"><value>Web browser</value></data>
+  <data name="DevicePlayer" xml:space="preserve"><value>{0} · player {1}</value></data>
+  <data name="AgoSeconds" xml:space="preserve"><value>{0} s ago</value></data>
+  <data name="AgoMinutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="AgoHours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="OnDate" xml:space="preserve"><value>on {0}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No screen yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Open {0}/player on the screen (browser in full screen, F11 key): a code appears. Type it here.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code shown on the screen</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>6 digits, valid for 30 minutes.</value></data>
+  <data name="CodeInvalid" xml:space="preserve"><value>This code is not valid. Check it on the screen.</value></data>
+  <data name="TooManyCodes" xml:space="preserve"><value>Too many codes refused. Try again in 10 minutes.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameHint" xml:space="preserve"><value>For example where it stands.</value></data>
+  <data name="NameHintScreen" xml:space="preserve"><value>It does not need to be unique.</value></data>
+  <data name="DefaultName" xml:space="preserve"><value>My screen</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Give the screen a name.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
+  <data name="Zone" xml:space="preserve"><value>Zone</value></data>
+  <data name="ZoneRefused" xml:space="preserve"><value>Choose one of your zones.</value></data>
+  <data name="Playlist" xml:space="preserve"><value>Playlist shown</value></data>
+  <data name="PlaylistHint" xml:space="preserve"><value>Only published playlists are offered. You can choose one later.</value></data>
+  <data name="PlaylistHintScreen" xml:space="preserve"><value>It shows the published version, at once.</value></data>
+  <data name="PlaylistRefused" xml:space="preserve"><value>This playlist can no longer be chosen. Choose another one.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DoneConnected" xml:space="preserve"><value>« {0} » is connected.</value></data>
+  <data name="DoneConnectedPlaying" xml:space="preserve"><value>« {0} » is connected. It shows « {1} ».</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>The screen was saved.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>The screen was deleted.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>The device stops showing and displays a new code. To connect it again, that code will have to be typed.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Someone changed this screen in the meantime. Reload to see their changes.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Gone" xml:space="preserve"><value>This screen no longer exists.</value></data>
+  <data name="FactState" xml:space="preserve"><value>State</value></data>
+  <data name="FactDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="FactPaired" xml:space="preserve"><value>Connected on</value></data>
+  <data name="PairedOn" xml:space="preserve"><value>{0} by {1}</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="PreviewOf" xml:space="preserve"><value>First image of « {0} » (published version).</value></data>
+  <data name="PreviewNeutral" xml:space="preserve"><value>No playlist: the screen shows its name on a dark background.</value></data>
+</root>

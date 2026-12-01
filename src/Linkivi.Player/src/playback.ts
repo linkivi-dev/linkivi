@@ -1,0 +1,86 @@
+// The loop of images of the published playlist (players.md, rules 7, 8 and 12).
+import { image, type PlayerState } from "./api.ts";
+import { nextIndex } from "./schedule.ts";
+import type { Stage } from "./views.ts";
+
+export class Playback {
+  private readonly stage: Stage;
+  private readonly token: string;
+  private readonly onShown: (revision: string) => void;
+  private readonly onError: (error: unknown) => void;
+  private generation = 0;
+  private timer: number | undefined;
+  private sources = new Map<string, string>();
+
+  constructor(stage: Stage, token: string, onShown: (revision: string) => void, onError: (error: unknown) => void) {
+    this.stage = stage;
+    this.token = token;
+    this.onShown = onShown;
+    this.onError = onError;
+  }
+
+  /** Starts the new state; the current image stays until the first new one is ready. */
+  play(state: PlayerState): void {
+    const generation = ++this.generation;
+    window.clearTimeout(this.timer);
+    const previous = this.sources;
+    this.sources = new Map();
+    const failed = new Set<number>();
+    let first = true;
+    const shown = () => {
+      if (first) {
+        first = false;
+        previous.forEach((source) => URL.revokeObjectURL(source));
+        this.onShown(state.revision);
+      }
+    };
+    const neutral = () => {
+      this.stage.showNeutral(state.name);
+      shown();
+    };
+    const show = async (index: number): Promise<void> => {
+      if (generation !== this.generation) {
+        return;
+      }
+      try {
+        await this.stage.showImage(await this.source(state.images[index].url));
+      } catch (error) {
+        if (generation !== this.generation) {
+          return;
+        }
+        if (!(error instanceof Error) || error.name !== "EncodingError") {
+          this.onError(error);
+        }
+        failed.add(index);
+        const next = nextIndex(index, state.images.length, failed);
+        return next === null ? neutral() : show(next);
+      }
+      if (generation !== this.generation) {
+        return;
+      }
+      shown();
+      const next = nextIndex(index, state.images.length, failed) ?? index;
+      this.timer = window.setTimeout(() => void show(next), state.images[index].durationSeconds * 1000);
+    };
+    if (state.images.length === 0) {
+      neutral();
+    } else {
+      void show(0);
+    }
+  }
+
+  stop(): void {
+    this.generation++;
+    window.clearTimeout(this.timer);
+  }
+
+  private async source(url: string): Promise<string> {
+    const known = this.sources.get(url);
+    if (known !== undefined) {
+      return known;
+    }
+    const source = await image(this.token, url);
+    this.sources.set(url, source);
+    return source;
+  }
+}

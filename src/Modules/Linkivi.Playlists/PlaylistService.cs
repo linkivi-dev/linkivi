@@ -6,7 +6,8 @@ namespace Linkivi.Playlists;
 
 /// <summary>The playlists of the current organization: list, create, rename, publish, delete (spec listes.md).</summary>
 internal sealed class PlaylistService(
-    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages, TimeProvider clock)
+    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages,
+    IEnumerable<IPlaylistPublication> publications, TimeProvider clock)
 {
     /// <summary>All the playlists, by name (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
@@ -89,7 +90,7 @@ internal sealed class PlaylistService(
             return PlaylistOutcome.OutOfScope;
         }
 
-        return await changes.ApplyAsync(id, version, (playlist, items) =>
+        var outcome = await changes.ApplyAsync(id, version, (playlist, items) =>
         {
             if (items.Count == 0)
             {
@@ -107,6 +108,15 @@ internal sealed class PlaylistService(
             playlist.PublishedBy = access.AccountId;
             return Task.FromResult(PlaylistOutcome.Done);
         }, touchesDraft: false, cancellationToken).ConfigureAwait(false);
+        if (outcome == PlaylistOutcome.Done)
+        {
+            foreach (var publication in publications)
+            {
+                await publication.PublishedAsync(id, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        return outcome;
     }
 
     /// <summary>Refused while a screen shows the playlist (rule 11).</summary>

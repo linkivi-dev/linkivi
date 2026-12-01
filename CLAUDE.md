@@ -21,9 +21,11 @@ Ce dépôt est la **version prod**, reconstruite brique par brique. Le POC (`C:\
 .NET 10 LTS, ASP.NET Core + Blazor, PostgreSQL + EF Core, monolithe découpé en modules (`src/Modules/Linkivi.<Domaine>`), xUnit, Testcontainers, Playwright. Players : contrat OpenAPI versionné.
 
 ## Commandes
-Docker doit tourner : les tests d'intégration et E2E démarrent un PostgreSQL 19 éphémère (Testcontainers).
+Docker doit tourner : les tests d'intégration et E2E démarrent un PostgreSQL 19 éphémère (Testcontainers). Node 22 compile le player web (ADR 0010).
+- Player web : `npm ci --prefix src/Linkivi.Player` puis `npm run build --prefix src/Linkivi.Player` **avant** `dotnet build` (il est servi à `/player`) ; tests : `npm test --prefix src/Linkivi.Player`
 - Compiler : `dotnet build Linkivi.slnx`
 - Tests rapides : `dotnet test --solution Linkivi.slnx --filter-not-trait "Category=E2E" --ignore-exit-code 8` (Microsoft Testing Platform, xUnit v3 ; le code 8 = projet E2E sans test retenu)
+- Contrat du player changé volontairement : relancer `PlayerContractTests` avec `LINKIVI_UPDATE_CONTRACT=1`, puis `npm run build` du player
 - Tout vérifier (comme la CI) : `powershell -NoProfile -File scripts/verifier.ps1`
 - Lancer en local : `preview_start` avec la configuration `linkivi` de `.claude/launch.json` (jamais par Bash).
 

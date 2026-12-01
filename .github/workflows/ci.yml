@@ -34,10 +34,19 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/setup-node@v4
+        if: steps.solution.outputs.existe == 'oui'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Linkivi.Player/package-lock.json
+
       - name: Navigateurs Playwright
         if: steps.solution.outputs.existe == 'oui' && hashFiles('tests/Linkivi.E2E/*.csproj') != ''
         shell: pwsh
         run: |
+          npm ci --prefix src/Linkivi.Player --no-audit --no-fund
+          npm run build --prefix src/Linkivi.Player
           dotnet build tests/Linkivi.E2E -c Release --nologo -v q
           ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 

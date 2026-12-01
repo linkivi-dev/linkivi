@@ -15,6 +15,7 @@
     <Project Path="src/Modules/Linkivi.Organizations/Linkivi.Organizations.csproj" />
     <Project Path="src/Modules/Linkivi.Playlists.Contracts/Linkivi.Playlists.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Playlists/Linkivi.Playlists.csproj" />
+    <Project Path="src/Modules/Linkivi.Screens/Linkivi.Screens.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Linkivi.Architecture.Tests/Linkivi.Architecture.Tests.csproj" />

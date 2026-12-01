@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : à reprendre du POC : `ecran-carte-allegee.html`, `ajout-ecran-fausses-listes.html`
+- **Maquettes** : `maquettes/ecrans-player.html` (validée le 2026-12-01)
 
 ## But
 Relier un appareil à l'organisation en quelques secondes, savoir à tout moment si chaque écran diffuse bien la dernière version, et régler son format.
@@ -32,6 +32,16 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 | Code du menu de l'écran, un par organisation, ancien code valable 24 h | simplifier | Garder un code par organisation ; voir `players.md`. |
 | Écrans de test sur un PC (plusieurs écrans sur un poste) | abandonner | Hors V1 ; le player web dans un onglet suffit. |
 
+## Décisions
+Prises le 2026-12-01 avec la maquette :
+1. Une seule fenêtre « Connecter un écran » : code, nom, zone et liste diffusée. La liste est facultative (« Aucune liste »).
+2. Seules les listes publiées sont proposées, à la connexion comme dans la fenêtre de l'écran.
+3. La page Écrans montre une ligne par écran, groupée par zone. L'aperçu est dans la fenêtre de l'écran.
+4. La fenêtre d'un écran regroupe nom, zone, liste diffusée et Supprimer, avec l'état, le dernier contact, l'appareil, la date de connexion et l'aperçu de la première image publiée.
+5. « Mise à jour » est en bleu, « Hors ligne » en rouge. « Jamais connecté » s'affiche sous le nom tant que l'appareil n'a donné aucun signe de vie.
+6. Écran du code : fond bleu nuit, code en deux groupes de trois chiffres, adresse du back-office dessous.
+7. Écran neutre : fond sombre, logo et nom de l'écran.
+
 ## Questions ouvertes
 1. Faut-il un nombre d'écrans maximum pendant l'essai ? (à trancher avec `facturation.md`, pas dans la tranche)
 
@@ -40,16 +50,16 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 
 ### Appairage
 1. Un appareil non appairé affiche un code de 6 chiffres. Le code est valable 30 minutes ; le player en demande un nouveau tout seul quand il expire. Deux codes valables ne sont jamais identiques.
-2. Dans le back-office, « Connecter un écran » demande le code, un nom (obligatoire, 60 caractères au plus, « Mon écran » proposé) et une zone. L'écran est créé dans l'organisation de la personne qui saisit le code : le code ne désigne aucune organisation avant d'être saisi.
+2. Dans le back-office, « Connecter un écran » demande le code, un nom (obligatoire, 60 caractères au plus, « Mon écran » proposé), une zone et, si on veut, la liste diffusée. L'écran est créé dans l'organisation de la personne qui saisit le code : le code ne désigne aucune organisation avant d'être saisi.
 3. Un code faux, expiré ou déjà utilisé est refusé avec le même message : « Ce code n'est pas valable. Vérifiez-le sur l'écran. » Après 10 codes refusés en 10 minutes, la personne doit attendre 10 minutes.
-4. Dès que le code est accepté, l'appareil reçoit son jeton d'écran en quelques secondes et quitte l'écran du code. Le jeton n'est remis qu'une fois ; le serveur n'en garde qu'une empreinte.
+4. Dès que le code est accepté, l'appareil l'apprend en quelques secondes et quitte l'écran du code. Son jeton d'écran est le secret qu'il a reçu avec le code : il ne circule qu'une fois, et le serveur n'en garde qu'une empreinte.
 5. L'appareil s'identifie ensuite par son jeton seul. Il ne voit que les données de son écran.
 
 ### Écrans
 6. Un écran a un nom, une zone, une date d'appairage et une date de dernier contact. Le nom n'a pas besoin d'être unique.
 7. État d'un écran : **En ligne** si l'appareil a donné signe de vie depuis moins de 90 secondes, **Hors ligne** sinon. Le player donne signe de vie toutes les 30 secondes.
 8. La page Écrans liste les écrans que la personne voit, groupés par zone, avec l'état et le dernier contact. L'état se met à jour quand on recharge la page.
-9. On renomme un écran et on le change de zone.
+9. On renomme un écran, on le change de zone et on choisit sa liste dans la fenêtre de l'écran.
 10. Supprimer un écran est définitif : son jeton ne vaut plus rien, l'appareil revient à l'écran du code à son contact suivant.
 
 ### Contenu diffusé
@@ -90,6 +100,10 @@ Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'a
 - Murs
 - Lecture synchronisée
 - Commandes à distance
+
+## Écarts avec la maquette et les specs (tranche verticale)
+- Pas de langue d'organisation : le player suit la langue du navigateur, avant comme après l'appairage (règle 13 de `players.md`). Après l'appairage, il n'affiche de toute façon aucun texte (écran neutre ou images).
+- Zone supprimée : l'écran s'affiche dans « Défaut » dès la suppression ; sa zone enregistrée est corrigée à sa prochaine modification.
 
 ## Vérifications réelles
 - Appairage sur un vrai boîtier Android TV

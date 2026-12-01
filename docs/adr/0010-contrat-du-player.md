@@ -10,11 +10,12 @@ L'ADR 0001 a fixé un player web unique en TypeScript compilé vers ES2017, et u
 ## Décision
 - **Appairage** :
   - Le player demande un code (`POST /api/player/v1/pairing`, sans jeton, limité par adresse IP). Il reçoit le code à 6 chiffres, sa date d'expiration (30 min) et un **secret de demande** connu de lui seul.
-  - Il interroge ensuite `GET /api/player/v1/pairing` avec ce secret, toutes les 3 secondes, jusqu'à recevoir son jeton.
+  - Il interroge ensuite `GET /api/player/v1/pairing` avec ce secret, toutes les 3 secondes, jusqu'à apprendre que le code a été saisi.
+  - Précision du 2026-12-01 : ce secret devient le jeton d'écran. Le serveur garde l'empreinte de la demande comme empreinte du jeton ; le jeton ne circule donc qu'une fois, à la demande du code.
   - Le code seul ne suffit donc pas à prendre le jeton d'un autre appareil.
   - Les codes en attente vivent dans une table `screens.pairing_requests` sans organisation : ils n'appartiennent à personne tant que personne ne les a saisis. C'est une exception notée au filtre global, comme les comptes. Les demandes expirées sont effacées.
 - **Jeton d'écran** :
-  - 32 octets aléatoires, envoyés une fois, puis dans l'en-tête `Authorization: Bearer`. Le serveur ne garde que leur empreinte SHA-256.
+  - 32 octets aléatoires (le secret de la demande), envoyés une fois, puis dans l'en-tête `Authorization: Bearer`. Le serveur ne garde que leur empreinte SHA-256.
   - Retrouver l'écran par son jeton se fait sans filtre d'organisation, puis la requête entre dans l'organisation de l'écran, comme les liens d'invitation. C'est la seconde exception notée.
   - Supprimer l'écran rend le jeton inutile (401). Le player oublie alors le jeton et redemande un code.
 - **État et signe de vie** :

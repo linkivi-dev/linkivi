@@ -8,6 +8,7 @@
     <ProjectReference Include="..\Modules\Linkivi.Accounts\Linkivi.Accounts.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Media\Linkivi.Media.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Playlists\Linkivi.Playlists.csproj" />
+    <ProjectReference Include="..\Modules\Linkivi.Screens\Linkivi.Screens.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Notifications\Linkivi.Notifications.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Organizations\Linkivi.Organizations.csproj" />
   </ItemGroup>

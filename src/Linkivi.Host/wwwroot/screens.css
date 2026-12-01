@@ -1,0 +1,32 @@
+/* Page Écrans et fenêtres d'un écran (maquettes/ecrans-player.html). */
+.zone-title { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+.zone-title .muted { font-weight: 400; }
+.screen-row { display: grid; grid-template-columns: minmax(160px, 2fr) 120px 150px minmax(140px, 1.4fr) 90px; gap: 12px; align-items: center; padding: 12px 16px; }
+.screen-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+.screen-name { font-weight: 500; color: var(--nuit); text-decoration: none; }
+.screen-name:hover { text-decoration: underline; }
+.screen-device { display: block; font-size: 12px; color: var(--acier); }
+.screen-contact, .screen-playlist { font-size: 13px; }
+.screen-playlist .none { color: var(--acier); }
+.screen-row .row-actions { justify-content: flex-end; }
+.phone-only { display: none; }
+.tag-sync { background: #e3eef8; color: #1f5a8f; border-color: #e3eef8; }
+.tag-off { background: var(--erreur-fond); color: var(--erreur-texte); border-color: var(--erreur-fond); }
+.code-input { font: inherit; font-size: 24px; letter-spacing: 0.3em; padding: 8px 12px; width: 200px; border: 1px solid var(--bordure-bouton); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.field.invalid .code-input { border-color: var(--erreur); }
+.screen-preview { background: #000; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.screen-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.screen-preview-neutral { background: #111821; flex-direction: column; gap: 6px; }
+.screen-preview-neutral .wordmark { color: #fff; font-size: 22px; }
+.screen-preview-neutral .name { color: #9fb0c3; font-size: 13px; }
+
+@media (max-width: 720px) {
+  .screen-row { grid-template-columns: 1fr auto; grid-template-areas: "name state" "contact contact" "playlist playlist"; gap: 4px 12px; }
+  .screen-row > :nth-child(1) { grid-area: name; }
+  .screen-row > :nth-child(2) { grid-area: state; }
+  .screen-row > :nth-child(3) { grid-area: contact; }
+  .screen-row > :nth-child(4) { grid-area: playlist; }
+  .screen-row > :nth-child(5) { display: none; }
+  .screen-row.list-head { display: none; }
+  .phone-only { display: inline; }
+}

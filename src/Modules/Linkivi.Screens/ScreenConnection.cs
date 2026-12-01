@@ -1,0 +1,73 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Linkivi.Screens;
+
+/// <summary>
+/// « Connecter un écran » (spec ecrans.md, rules 2 to 4): the code typed takes the pending request,
+/// whose secret hash becomes the screen's token hash, all at once.
+/// </summary>
+internal sealed class ScreenConnection(ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, CodeAttempts attempts, TimeProvider clock)
+{
+    public async Task<(ScreenOutcome Outcome, Guid ScreenId)> ConnectAsync(
+        string? code, string? name, Guid zoneId, Guid? playlistId, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        if (attempts.IsBlocked(access.AccountId))
+        {
+            return (ScreenOutcome.TooManyCodes, Guid.Empty);
+        }
+
+        if (ScreenService.Check(name, out var trimmed) is { } refused)
+        {
+            return (refused, Guid.Empty);
+        }
+
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (!snapshot.Zones.Any(z => z.Id == zoneId) || !access.Sees(zoneId))
+        {
+            return (ScreenOutcome.ZoneRefused, Guid.Empty);
+        }
+
+        if (playlistId is not null && snapshot.PlaylistOf(playlistId) is null)
+        {
+            return (ScreenOutcome.PlaylistRefused, Guid.Empty);
+        }
+
+        var now = clock.GetUtcNow();
+        var typed = ScreenTokens.Normalize(code);
+        var request = typed is null ? null
+            : await db.PairingRequests.SingleOrDefaultAsync(r => r.Code == typed && r.ExpiresAt > now, cancellationToken).ConfigureAwait(false);
+        if (request is null)
+        {
+            return (Refuse(), Guid.Empty);
+        }
+
+        var screen = new Screen
+        {
+            Id = Guid.CreateVersion7(),
+            Name = trimmed,
+            ZoneId = zoneId,
+            PlaylistId = playlistId,
+            TokenHash = request.SecretHash,
+            PairedAt = now,
+            PairedBy = access.AccountId,
+        };
+        db.PairingRequests.Remove(request);
+        db.Screens.Add(screen);
+        db.Contacts.Add(new ScreenContact { ScreenId = screen.Id });
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return (ScreenOutcome.Done, screen.Id);
+        }
+        catch (Exception error) when (error is DbUpdateConcurrencyException
+            || error is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } })
+        {
+            db.ChangeTracker.Clear();
+            return (ScreenOutcome.CodeInvalid, Guid.Empty);
+        }
+    }
+
+    private ScreenOutcome Refuse() => attempts.Refuse(access.AccountId) ? ScreenOutcome.TooManyCodes : ScreenOutcome.CodeInvalid;
+}

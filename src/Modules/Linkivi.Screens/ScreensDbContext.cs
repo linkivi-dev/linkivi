@@ -1,0 +1,46 @@
+using Linkivi.Modularity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Linkivi.Screens;
+
+internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> options, ICurrentOrganization currentOrganization)
+    : ModuleDbContext<ScreensDbContext>(options, currentOrganization), IModuleSchema
+{
+    public static string Schema => "screens";
+
+    public DbSet<Screen> Screens => Set<Screen>();
+
+    public DbSet<ScreenContact> Contacts => Set<ScreenContact>();
+
+    public DbSet<PairingRequest> PairingRequests => Set<PairingRequest>();
+
+    protected override void ConfigureModel(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Screen>(screen =>
+        {
+            screen.ToTable("screens");
+            screen.Property(s => s.Name).HasMaxLength(Screen.NameMaxLength);
+            screen.Property(s => s.TokenHash).HasMaxLength(64);
+            screen.Property(s => s.Version).IsRowVersion();
+            screen.HasIndex(s => s.TokenHash).IsUnique();
+            screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });
+        });
+        modelBuilder.Entity<ScreenContact>(contact =>
+        {
+            contact.ToTable("contacts");
+            contact.HasKey(c => c.ScreenId);
+            contact.Property(c => c.PlayerType).HasMaxLength(ScreenContact.TextMaxLength);
+            contact.Property(c => c.PlayerVersion).HasMaxLength(ScreenContact.TextMaxLength);
+            contact.Property(c => c.ConfirmedRevision).HasMaxLength(ScreenContact.TextMaxLength);
+            contact.HasOne<Screen>().WithOne().HasForeignKey<ScreenContact>(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PairingRequest>(request =>
+        {
+            request.ToTable("pairing_requests");
+            request.Property(r => r.Code).HasMaxLength(6);
+            request.Property(r => r.SecretHash).HasMaxLength(64);
+            request.HasIndex(r => r.Code).IsUnique();
+            request.HasIndex(r => r.SecretHash).IsUnique();
+        });
+    }
+}

@@ -1,0 +1,272 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Linkivi player",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/player/v1/pairing": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Asks for a pairing code. Limited per address.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingCode"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Whether the code was typed, with the secret as bearer token. Not found: ask for a new code.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/player/v1/state": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "What the screen shows, with the token. Unauthorized: the screen was deleted, forget the token.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/v1/heartbeat": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Sign of life, and confirmation of the revision shown.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerHeartbeat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/player/v1/media/{id}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "An image of the playlist the screen shows, with the token.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/v1/events": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Server-sent events: \u0027revision\u0027 with the revision to show, now and at each change. Ends when the screen is deleted.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PairingCode": {
+        "required": [
+          "code",
+          "expiresAt",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "description": "A new pairing code, with the secret that becomes the screen\u0027s token once the code is typed."
+      },
+      "PairingStatus": {
+        "required": [
+          "paired"
+        ],
+        "type": "object",
+        "properties": {
+          "paired": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether someone typed the code: the secret is then the screen\u0027s token."
+      },
+      "PlayerHeartbeat": {
+        "required": [
+          "type",
+          "version",
+          "revision"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "revision": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Sign of life: the player\u0027s type (web, Android TV\u2026) and version, and the revision it shows."
+      },
+      "PlayerImage": {
+        "required": [
+          "url",
+          "durationSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "An image to show for DurationSeconds; its file is at Url, with the token."
+      },
+      "PlayerState": {
+        "required": [
+          "name",
+          "revision",
+          "images"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerImage"
+            }
+          }
+        },
+        "description": "What the screen shows: its name (neutral screen), its revision and its images, in order."
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Player"
+    }
+  ]
+}

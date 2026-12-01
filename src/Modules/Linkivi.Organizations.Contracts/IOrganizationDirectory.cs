@@ -16,6 +16,9 @@ public sealed record MembershipSummary(
 /// <summary>The current organization as other modules need it: its time zone (IANA name) and default content duration.</summary>
 public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds);
 
+/// <summary>A zone of the current organization (spec organisations.md, rules 19 to 21).</summary>
+public sealed record ZoneSummary(Guid Id, string Name, bool IsDefault);
+
 /// <summary>What other modules may ask about organizations and their members.</summary>
 public interface IOrganizationDirectory
 {
@@ -29,4 +32,7 @@ public interface IOrganizationDirectory
 
     /// <summary>The organization the request works in; null when none is current.</summary>
     Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The zones of the current organization: « Default » first, then the others by name.</summary>
+    Task<IReadOnlyList<ZoneSummary>> ZonesAsync(CancellationToken cancellationToken = default);
 }
