@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Linkivi.E2E;
@@ -40,6 +41,6 @@ internal static class AccountJourneys
     {
         await page.Locator(".account-button").ClickAsync();
         await page.Locator(".menu button[type=submit]").ClickAsync();
-        await page.WaitForURLAsync("**/login");
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/login$"));
     }
 }

@@ -42,7 +42,7 @@ public class MemberTests(RunningLinkivi linkivi)
         await invited.GetByLabel("Mot de passe").FillAsync(AccountJourneys.Password);
         await RunningLinkivi.CaptureAsync(invited, "invitation-creer-compte");
         await invited.GetByRole(AriaRole.Button, new() { Name = "Créer mon compte et rejoindre" }).ClickAsync();
-        await invited.WaitForURLAsync(new Regex("/$"));
+        await Assertions.Expect(invited).ToHaveURLAsync(new Regex("/$"));
         await invited.GotoAsync("/organization");
         await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Éditeur. Vous voyez les zones Accueil.")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(invited, "membres-page-reservee");
@@ -124,7 +124,7 @@ public class MemberTests(RunningLinkivi linkivi)
         await marc.GetByLabel("Votre nom").FillAsync("Marc Dubois");
         await marc.GetByLabel("Mot de passe").FillAsync(AccountJourneys.Password);
         await marc.GetByRole(AriaRole.Button, new() { Name = "Créer mon compte et rejoindre" }).ClickAsync();
-        await marc.WaitForURLAsync(new Regex("/$"));
+        await Assertions.Expect(marc).ToHaveURLAsync(new Regex("/$"));
 
         await owner.GotoAsync("/organization/settings");
         await RunningLinkivi.CaptureAsync(owner, "reglages-propriete");
