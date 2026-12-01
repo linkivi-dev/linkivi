@@ -52,11 +52,27 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToBeDisabledAsync();
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Déplacer Façade" }).DragToAsync(rows.First, new() { TargetPosition = new() { X = 40, Y = 4 } });
+        var grip = await page.GetByRole(AriaRole.Button, new() { Name = "Déplacer Façade" }).BoundingBoxAsync();
+        var first = await rows.First.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(grip!.X + (grip.Width / 2), grip.Y + (grip.Height / 2));
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(grip.X + (grip.Width / 2), first!.Y + 4, new() { Steps = 8 });
+        await Assertions.Expect(rows.First).ToHaveCSSAsync("transform", new Regex(@"^matrix\(1, 0, 0, 1, 0, [1-9]"));
+        await RunningLinkivi.CaptureAsync(page, "listes-glisser");
+        await page.Mouse.UpAsync();
         await Assertions.Expect(rows.First).ToContainTextAsync("Façade");
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Modifications à publier");
 
-        await apps.Locator(".app-item", new() { HasText = "Image" }).DragToAsync(rows.Nth(1), new() { TargetPosition = new() { X = 200, Y = 4 } });
+        var app = await apps.Locator(".app-item", new() { HasText = "Image" }).BoundingBoxAsync();
+        var second = await rows.Nth(1).BoundingBoxAsync();
+        await page.Mouse.MoveAsync(app!.X + 60, app.Y + (app.Height / 2));
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(second!.X + 200, second.Y + 4, new() { Steps = 8 });
+        await page.Mouse.MoveAsync(second.X + 200, second.Y + 6);
+        await Assertions.Expect(rows.Nth(1)).ToHaveCSSAsync("transform", new Regex(@"^matrix\(1, 0, 0, 1, 0, [1-9]"));
+        await Assertions.Expect(rows.First).ToHaveCSSAsync("transform", "none");
+        await page.Mouse.MoveAsync(second.X + 200, second.Y + 8);
+        await page.Mouse.UpAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("add=image&at=2"));
         await Assertions.Expect(dialog).ToContainTextAsync("Ajoutées en position 2");
         await page.Locator("#picker-files").SetInputFilesAsync(new FilePayload { Name = "Parvis.jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, SKColors.Goldenrod, SKEncodedImageFormat.Jpeg) });

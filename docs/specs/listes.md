@@ -48,7 +48,7 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 ### Écrans de la page (maquette validée)
 - Le menu s'appelle « Listes » ; les textes disent « liste de lecture ».
 - Maquette `maquettes/listes-applications-videos.html` (validée le 2026-12-01) : plus de bouton « Ajouter des images », colonne d'applications à droite ; sur téléphone, un bouton « Ajouter » ouvre la liste des applications en bas de l'écran.
-- La durée se change dans la fenêtre du contenu (réglages à gauche, aperçu à droite) ; l'ordre, par glisser-déposer. Sous chaque durée, le moment où le contenu passe dans la boucle (« dès 0:20 »).
+- La durée se change dans la fenêtre du contenu (réglages à gauche, aperçu à droite) ; l'ordre, par glisser-déposer : pendant le survol, les autres contenus s'écartent pour montrer la place, sans ligne d'emplacement (demande du 2026-12-01). Sous chaque durée, le moment où le contenu passe dans la boucle (« dès 0:20 »).
 - « Publier » publie tout de suite, sans fenêtre de confirmation, et l'annonce : « Publiée sur 2 écrans. » Quand il n'y a rien à publier, le bouton est indisponible avec « Rien à publier. »
 - Renommer et Supprimer sont dans le menu « Plus », à côté de Publier.
 - Une liste jamais publiée porte « Jamais publiée » au lieu de « Modifications à publier ».

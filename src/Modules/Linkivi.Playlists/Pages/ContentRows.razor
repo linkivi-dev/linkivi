@@ -1,7 +1,7 @@
 @* The contents of the draft, each with its duration and the moment it starts; reordered by dragging the handle, removed in red (rules 2 and 4). *@
 @inject IStringLocalizer<PlaylistText> T
 
-<ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-insert-label="@T["InsertAt", "{0}"]" data-moved-label="@T["MovedTo", "{0}", "{1}"]">
+<ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-moved-label="@T["MovedTo", "{0}", "{1}"]">
   @for (var index = 0; index < View.Contents.Count; index++)
   {
     var content = View.Contents[index];

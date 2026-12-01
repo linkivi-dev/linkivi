@@ -1,37 +1,52 @@
 "use strict";
-// Page of a playlist (spec listes.md, rules 3 and 4): drag the handle to reorder, drag an application
-// into the list, and the add window that numbers the images in the order of the clicks.
+// Page of a playlist (spec listes.md, rules 3 and 4): drag the handle to reorder (the other rows slide out
+// of the way), drag an application into the list, and the add window that numbers the images in the order of the clicks.
 // In a block: the import of media.js may write the answered page into this one, which runs the scripts again.
 {
   const list = document.querySelector("[data-drop-list]");
-
-  // A line that shows where a row or an application will land, with an optional label.
-  const dropLine = document.createElement("li");
-  dropLine.className = "drop-line";
-  dropLine.setAttribute("aria-hidden", "true");
 
   function rowsOf(container) {
     return Array.from(container.querySelectorAll(":scope > .content-row"));
   }
 
-  // The index, among the rows other than `moving`, before which a point at `y` falls.
-  function indexAt(container, y, moving) {
-    const rows = rowsOf(container).filter((row) => row !== moving);
-    const index = rows.findIndex((row) => {
+  // The rows with their places before anything moves, in page coordinates, so that a row which slides
+  // away does not change where the pointer seems to be.
+  function measure(container) {
+    const rows = rowsOf(container);
+    const boxes = rows.map((row) => {
       const box = row.getBoundingClientRect();
-      return y < box.top + box.height / 2;
+      return { row, top: box.top + window.scrollY, height: box.height };
     });
-    return index < 0 ? rows.length : index;
+    const pitch = boxes.length > 1 ? boxes[1].top - boxes[0].top : (boxes[0]?.height || 56);
+    return { boxes, pitch };
   }
 
-  function showLine(container, index, moving, label) {
-    const rows = rowsOf(container).filter((row) => row !== moving);
-    dropLine.innerHTML = label ? `<span class="drop-label">${label}</span>` : "";
-    container.insertBefore(dropLine, rows[index] || null);
+  // How many rows (other than the one at `skip`) have their middle above `y`: the place where something dropped at `y` lands.
+  function placeAt(layout, y, skip) {
+    return layout.boxes.filter((b, i) => i !== skip && b.top + b.height / 2 < y).length;
   }
 
-  function hideLine() {
-    dropLine.remove();
+  // Slides the rows from `place` on (other than `skip`) down by `pitch`, and every other one back home.
+  function part(layout, place, skip, pitch) {
+    let seen = 0;
+    layout.boxes.forEach((b, i) => {
+      if (i === skip) return;
+      b.row.style.transform = seen >= place ? `translateY(${pitch}px)` : "";
+      seen++;
+    });
+  }
+
+  function settle(container) {
+    container.classList.remove("parting");
+    container.style.paddingBottom = "";
+    rowsOf(container).forEach((row) => { row.style.transform = ""; });
+  }
+
+  // Scrolls the page while the pointer is near the top or the bottom of the window.
+  function autoScroll(clientY) {
+    const edge = 60;
+    if (clientY < edge) window.scrollBy(0, -Math.ceil((edge - clientY) / 4));
+    else if (clientY > window.innerHeight - edge) window.scrollBy(0, Math.ceil((clientY - window.innerHeight + edge) / 4));
   }
 
   // Sends the new place of a row to the server with the row's own form (act=move, position from 0).
@@ -58,21 +73,54 @@
     grip.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       grip.setPointerCapture(event.pointerId);
-      const top = event.clientY;
+      const layout = measure(list);
+      const self = layout.boxes[start];
+      const grabbedAt = event.clientY + window.scrollY;
+      let pointerY = event.clientY;
+      let place = start;
+      let frame = 0;
+      list.classList.add("parting");
       row.classList.add("lifted");
+
+      // The lifted row follows the pointer; the others slide so that its place stays open under it.
+      const follow = () => {
+        autoScroll(pointerY);
+        const shift = pointerY + window.scrollY - grabbedAt;
+        row.style.transform = `translateY(${shift}px)`;
+        place = placeAt(layout, self.top + self.height / 2 + shift, start);
+        let seen = 0;
+        layout.boxes.forEach((b, i) => {
+          if (i === start) return;
+          const offset = i > start && seen < place ? -layout.pitch : i < start && seen >= place ? layout.pitch : 0;
+          b.row.style.transform = offset ? `translateY(${offset}px)` : "";
+          seen++;
+        });
+        frame = pointerY < 60 || pointerY > window.innerHeight - 60 ? requestAnimationFrame(follow) : 0;
+      };
       const move = (e) => {
-        row.style.transform = `translateY(${e.clientY - top}px)`;
-        showLine(list, indexAt(list, e.clientY, row), row);
+        pointerY = e.clientY;
+        if (!frame) frame = requestAnimationFrame(follow);
       };
       const end = (e) => {
         grip.removeEventListener("pointermove", move);
         grip.removeEventListener("pointerup", end);
         grip.removeEventListener("pointercancel", end);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        if (e.type === "pointerup") {
+          pointerY = e.clientY;
+          follow();
+          cancelAnimationFrame(frame);
+        }
+        if (e.type === "pointerup" && place !== start) {
+          // Lands in its new place, then the page comes back from the server in the new order.
+          row.classList.add("landing");
+          row.style.transform = `translateY(${(place - start) * layout.pitch}px)`;
+          submitMove(row, place);
+          return;
+        }
         row.classList.remove("lifted");
-        row.style.transform = "";
-        hideLine();
-        const target = indexAt(list, e.clientY, row);
-        if (e.type === "pointerup" && target !== start) submitMove(row, target);
+        settle(list);
       };
       grip.addEventListener("pointermove", move);
       grip.addEventListener("pointerup", end);
@@ -124,36 +172,48 @@
     item.addEventListener("dragend", () => {
       item.classList.remove("dragging");
       draggedApp = null;
-      hideLine();
-      list?.classList.remove("over");
+      if (list) leave();
     });
   });
 
+  // The rows part where the application will land; they are measured once, when it comes over the list.
+  let appLayout = null;
+  function leave() {
+    appLayout = null;
+    settle(list);
+    list.classList.remove("over");
+  }
+
   if (list && list.dataset.dropList === "true") {
     const rowsList = list.tagName === "UL";
+    const appPlace = (event) => placeAt(appLayout, event.clientY + window.scrollY, -1);
     list.addEventListener("dragover", (event) => {
       if (!draggedApp) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
-      if (rowsList) {
-        const index = indexAt(list, event.clientY, null);
-        showLine(list, index, null, list.dataset.insertLabel.replace("{0}", String(index + 1)));
-      } else {
+      if (!rowsList) {
         list.classList.add("over");
+        return;
       }
+      if (!appLayout) {
+        appLayout = measure(list);
+        list.classList.add("parting");
+        list.style.paddingBottom = `${appLayout.pitch}px`;
+      }
+      part(appLayout, appPlace(event), -1, appLayout.pitch);
     });
+    // Leaving a row that slides away is not leaving the list: only a pointer outside the list's box is.
     list.addEventListener("dragleave", (event) => {
-      if (!list.contains(event.relatedTarget)) {
-        hideLine();
-        list.classList.remove("over");
-      }
+      const box = list.getBoundingClientRect();
+      const inside = event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom;
+      if (!inside) leave();
     });
     list.addEventListener("drop", (event) => {
       if (!draggedApp) return;
       event.preventDefault();
       const url = draggedApp.dataset.addUrl;
       const rows = rowsList ? rowsOf(list).length : 0;
-      const index = rowsList ? indexAt(list, event.clientY, null) : rows;
+      const index = rowsList && appLayout ? appPlace(event) : rows;
       window.location.href = index < rows ? `${url}&at=${index + 1}` : url;
     });
   }
