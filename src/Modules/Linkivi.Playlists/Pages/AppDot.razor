@@ -1,0 +1,13 @@
+@* The coloured round mark of an application (charte, « Icônes d'applications »). *@
+<span class="@Classes" aria-hidden="true"><Icon Name="@(App == "video" ? "play" : "image")" /></span>
+
+@code {
+  /// <summary>The application: « image » (and « video » with the videos).</summary>
+  [Parameter, EditorRequired]
+  public string App { get; set; } = "";
+
+  [Parameter]
+  public bool Small { get; set; }
+
+  private string Classes => $"app-dot app-{App}" + (Small ? " sm" : "");
+}

@@ -1,26 +1,28 @@
-@* The contents of the draft, each with its duration, the moment it starts, and ↑ ↓ Retirer (rules 2 and 4). *@
+@* The contents of the draft, each with its duration and the moment it starts; reordered by dragging the handle, removed in red (rules 2 and 4). *@
 @inject IStringLocalizer<PlaylistText> T
 
-<ul class="content-list" aria-label="@T["Contents"]">
+<ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-insert-label="@T["InsertAt", "{0}"]" data-moved-label="@T["MovedTo", "{0}", "{1}"]">
   @for (var index = 0; index < View.Contents.Count; index++)
   {
     var content = View.Contents[index];
     var position = index;
-    <li class="content-row">
+    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id">
+      @if (CanEdit)
+      {
+        <button class="grip" type="button" aria-label="@T["MoveHandle", content.Name]" aria-describedby="move-help" hidden><Icon Name="grip" Class="i-sm" /></button>
+      }
       <span class="content-pos">@(position + 1)</span>
       @if (content.MediaId is { } media)
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
       }
-      <a class="content-open" href="/playlists/@View.Id?content=@content.Id"><b>@content.Name</b><small>@T["AppImage"]</small></a>
+      <a class="content-open" href="/playlists/@View.Id?content=@content.Id"><b>@content.Name</b><small class="content-type"><AppDot App="image" Small />@T["AppImage"]</small></a>
       <span class="content-time">@Durations.Clock(content.DurationSeconds)<small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small></span>
       @if (CanEdit)
       {
         <form class="row-actions" method="post" @formname="@($"content-{content.Id}")" @onsubmit="() => OnAct.InvokeAsync(content.Id)">
           <AntiforgeryToken />
           <input type="hidden" name="Input.Version" value="@View.Version" />
-          <button class="icon-btn" type="submit" name="act" value="up" disabled="@(position == 0)" aria-label="@T["MoveUp", content.Name]"><Icon Name="chevron-up" Class="i-sm" /></button>
-          <button class="icon-btn" type="submit" name="act" value="down" disabled="@(position == View.Contents.Count - 1)" aria-label="@T["MoveDown", content.Name]"><Icon Name="down" Class="i-sm" /></button>
           <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
         </form>
       }
@@ -31,6 +33,11 @@
     </li>
   }
 </ul>
+@if (CanEdit)
+{
+  <p id="move-help" class="sr-only">@T["MoveHelp"]</p>
+  <p class="sr-only" aria-live="polite" data-move-status></p>
+}
 
 @code {
   [Parameter, EditorRequired]

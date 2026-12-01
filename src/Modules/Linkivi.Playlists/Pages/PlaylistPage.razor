@@ -1,4 +1,6 @@
 @page "/playlists/{Id:guid}"
+@attribute [Microsoft.AspNetCore.Mvc.RequestSizeLimit(ImportLimits.MaxRequestBytes)]
+@attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = ImportLimits.MaxRequestBytes)]
 @using Linkivi.Media.Contracts
 @using Linkivi.Organizations.Contracts
 @inject PlaylistService Playlists
@@ -31,35 +33,39 @@
   else
   {
     <PlaylistHead View="view" CanEdit="Access.CanEdit" OutOfScope="@Access.OutOfScope(view.Screens)?.Name" OnPublish="PublishAsync" />
-    @if (view.Contents.Count > 0)
-    {
-      <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
-      <div class="list-foot">
-        @if (Access.CanEdit)
+    <div class="@(Access.CanEdit ? "playlist-layout" : "playlist-content")">
+      <div class="playlist-content">
+        @if (view.Contents.Count > 0)
         {
-          <a class="btn btn-secondary" href="@Back?add=true"><Icon Name="image" Class="i-sm" />@T["AddImages"]</a>
+          <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
+          <div class="list-foot">
+            <span></span>
+            <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
+          </div>
         }
-        <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
-      </div>
-    }
-    else
-    {
-      <div class="empty">
-        <span class="empty-icon"><Icon Name="image" /></span>
-        <b>@T["EmptyPlaylistTitle"]</b>
-        <p>@T["EmptyPlaylistText"]</p>
-        @if (Access.CanEdit)
+        else
         {
-          <a class="btn btn-primary" href="@Back?add=true"><Icon Name="image" Class="i-sm" />@T["AddImages"]</a>
+          <div class="empty list-drop" data-drop-list="@(Access.CanEdit ? "true" : null)">
+            <span class="empty-icon"><Icon Name="apps" /></span>
+            <b>@T["EmptyPlaylistTitle"]</b>
+            @if (Access.CanEdit)
+            {
+              <p>@T["EmptyPlaylistText"]</p>
+            }
+          </div>
         }
       </div>
-    }
+      @if (Access.CanEdit)
+      {
+        <AppPanel Back="@Back" />
+      }
+    </div>
   }
 </div>
 
 @if (view is not null && Access.CanEdit && Add)
 {
-  <AddImagesDialog Back="@Back" Version="view.Version" Media="library" Search="@Search" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" />
+  <MediaPicker Back="@Back" Version="view.Version" Media="library" Position="Position" Chosen="chosen" Search="@Search" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" OnImport="ImportAsync" />
 }
 else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
 {
@@ -82,7 +88,11 @@ else if (view is not null && Access.CanEdit && Delete)
   private HttpContext? Http { get; set; }
 
   [SupplyParameterFromQuery(Name = "add")]
-  private bool Add { get; set; }
+  private string? AddApp { get; set; }
+
+  /// <summary>Where the media go, from 1, when an application was dropped into the list.</summary>
+  [SupplyParameterFromQuery(Name = "at")]
+  private int? At { get; set; }
 
   [SupplyParameterFromQuery(Name = "q")]
   private string? Search { get; set; }
@@ -105,6 +115,15 @@ else if (view is not null && Access.CanEdit && Delete)
   private string? error;
   private string? dialogError;
   private bool changed;
+  private List<Guid> chosen = [];
+
+  private bool Add
+  {
+    get => !string.IsNullOrEmpty(AddApp);
+    set => AddApp = value ? AddApp : null;
+  }
+
+  private int? Position => view is null || At is not { } at || at < 1 || at > view.Contents.Count ? null : at;
 
   private string Back => $"/playlists/{Id}";
 
@@ -136,18 +155,43 @@ else if (view is not null && Access.CanEdit && Delete)
   {
     var outcome = Form("act") switch
     {
-      "up" => await Editor.MoveAsync(Id, contentId, PostedVersion, up: true),
-      "down" => await Editor.MoveAsync(Id, contentId, PostedVersion, up: false),
+      "move" when int.TryParse(Form("position"), out var position) => await Editor.MoveToAsync(Id, contentId, PostedVersion, position),
       _ => await Editor.RemoveAsync(Id, contentId, PostedVersion),
     };
     await AfterAsync(outcome, "");
   }
 
+  /// <summary>In the order of the clicks when the script sent it, otherwise in the library's order.</summary>
   private async Task AddAsync()
   {
-    var ids = Http?.Request.Form["MediaIds"].Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).ToList() ?? [];
-    await AfterAsync(await Editor.AddImagesAsync(Id, PostedVersion, ids), "");
+    var checkedIds = Ids(Http?.Request.Form["MediaIds"].ToString());
+    var ordered = Ids(Form("Order")).Where(checkedIds.Contains).ToList();
+    var ids = ordered.Concat(checkedIds.Except(ordered)).ToList();
+    chosen = ids;
+    await AfterAsync(await Editor.AddImagesAsync(Id, PostedVersion, ids, Position - 1), "");
   }
+
+  /// <summary>Files imported from the add window join the library and the choice, after the images already chosen (decision 6).</summary>
+  private async Task ImportAsync()
+  {
+    chosen = Ids(Form("keep"));
+    var files = Http?.Request.HasFormContentType == true ? Http.Request.Form.Files.Where(f => f.Name == "files" && f.Length > 0).ToList() : [];
+    if (files.Count is 0 or > ImportLimits.MaxFiles)
+    {
+      dialogError = files.Count == 0 ? T["ChooseFiles"].Value : T["ImportTooMany", ImportLimits.MaxFiles].Value;
+      return;
+    }
+
+    var results = await Library.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
+    chosen.AddRange(results.Select(r => r.Id).OfType<Guid>());
+    var refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName).ToList();
+    dialogError = refused.Count > 0 ? T["ImportRefused", string.Join(", ", refused)].Value : null;
+    library = await Library.ListAsync(Search, 120);
+  }
+
+  private static List<Guid> Ids(string? text) =>
+    (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+      .Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).Distinct().ToList();
 
   private async Task SaveContentAsync(Guid contentId)
   {

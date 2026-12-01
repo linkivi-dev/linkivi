@@ -44,8 +44,6 @@
   <data name="Contents" xml:space="preserve"><value>Contenus</value></data>
   <data name="AppImage" xml:space="preserve"><value>Image</value></data>
   <data name="StartsAt" xml:space="preserve"><value>dès {0}</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Monter {0}</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Descendre {0}</value></data>
   <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
   <data name="RemoveLabel" xml:space="preserve"><value>Retirer {0}</value></data>
   <data name="AddImages" xml:space="preserve"><value>Ajouter des images</value></data>
@@ -54,8 +52,6 @@
   <data name="NoImages" xml:space="preserve"><value>La médiathèque n'a pas encore d'image.</value></data>
   <data name="NoMatch" xml:space="preserve"><value>Aucune image ne correspond à « {0} ».</value></data>
   <data name="Library" xml:space="preserve"><value>Médiathèque</value></data>
-  <data name="AddHint" xml:space="preserve"><value>Les images cochées s'ajoutent à la fin de la liste, {0} secondes chacune. Vous changez la durée ensuite. Pas encore d'image ?</value></data>
-  <data name="ImportInLibrary" xml:space="preserve"><value>Importer dans la médiathèque</value></data>
   <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
   <data name="NothingChosen" xml:space="preserve"><value>Cochez au moins une image.</value></data>
   <data name="ContentTitle" xml:space="preserve"><value>Image · {0}</value></data>
@@ -83,7 +79,7 @@
   <data name="GoneTitle" xml:space="preserve"><value>Cette liste n'existe plus</value></data>
   <data name="GoneText" xml:space="preserve"><value>Quelqu'un l'a peut-être supprimée.</value></data>
   <data name="EmptyPlaylistTitle" xml:space="preserve"><value>Cette liste est vide</value></data>
-  <data name="EmptyPlaylistText" xml:space="preserve"><value>Ajoutez des images de la médiathèque. Chacune passe à son tour, pendant la durée choisie.</value></data>
+  <data name="EmptyPlaylistText" xml:space="preserve"><value>Glissez une application ici, ou cliquez + à côté d'une application.</value></data>
   <data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="MinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
@@ -94,4 +90,31 @@
   <data name="DurationMore" xml:space="preserve">
     <value>5 secondes de plus</value>
   </data>
+  <data name="MoveHandle" xml:space="preserve"><value>Déplacer {0}</value></data>
+  <data name="MoveHelp" xml:space="preserve"><value>Glissez pour changer l'ordre. Au clavier : Espace, les flèches, puis Espace.</value></data>
+  <data name="MovedTo" xml:space="preserve"><value>{0} : position {1}.</value></data>
+  <data name="Applications" xml:space="preserve"><value>Applications</value></data>
+  <data name="InstalledOne" xml:space="preserve"><value>1 installée</value></data>
+  <data name="InstalledMany" xml:space="preserve"><value>{0} installées</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Rechercher une application</value></data>
+  <data name="GroupMedia" xml:space="preserve"><value>Médias</value></data>
+  <data name="AppImageHint" xml:space="preserve"><value>Une image de la médiathèque</value></data>
+  <data name="AddApp" xml:space="preserve"><value>Ajouter : {0}</value></data>
+  <data name="AppsHint" xml:space="preserve"><value>Glissez une application dans la liste à l'endroit voulu, ou cliquez + pour l'ajouter à la fin.</value></data>
+  <data name="AddOnPhone" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="InsertAt" xml:space="preserve"><value>Insérer en position {0}</value></data>
+  <data name="ImagesOne" xml:space="preserve"><value>1 image</value></data>
+  <data name="ImagesMany" xml:space="preserve"><value>{0} images</value></data>
+  <data name="ImportFiles" xml:space="preserve"><value>Importer…</value></data>
+  <data name="ChosenNone" xml:space="preserve"><value>Aucune image choisie.</value></data>
+  <data name="ChosenOne" xml:space="preserve"><value>1 image choisie.</value></data>
+  <data name="ChosenMany" xml:space="preserve"><value>{0} images choisies.</value></data>
+  <data name="AddedAtEnd" xml:space="preserve"><value>Ajoutées à la fin de la liste dans l'ordre des numéros, {0} s chacune.</value></data>
+  <data name="AddedAt" xml:space="preserve"><value>Ajoutées en position {0} dans l'ordre des numéros, {1} s chacune.</value></data>
+  <data name="AddOne" xml:space="preserve"><value>Ajouter 1 image</value></data>
+  <data name="AddMany" xml:space="preserve"><value>Ajouter {0} images</value></data>
+  <data name="ClearChoice" xml:space="preserve"><value>Tout désélectionner</value></data>
+  <data name="ImportRefused" xml:space="preserve"><value>Pas importé : {0}. Vérifiez le format et la taille du fichier.</value></data>
+  <data name="ImportTooMany" xml:space="preserve"><value>{0} fichiers au plus à la fois.</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Choisissez au moins un fichier.</value></data>
 </root>

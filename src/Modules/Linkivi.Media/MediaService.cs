@@ -1,22 +1,10 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Media.Images;
 using Linkivi.Media.Storage;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Media;
-
-public enum ImportRefusal
-{
-    UnsupportedType,
-    TooHeavy,
-    Unreadable,
-    TooLarge,
-    StorageFailed,
-}
-
-public sealed record ImportedFile(string FileName, ImportRefusal? Refusal);
 
 internal enum MediaOutcome
 {
@@ -38,12 +26,12 @@ internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, b
 internal sealed partial class MediaService(
     MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, TimeProvider clock, ILogger<MediaService> logger)
 {
-    public const int MaxFiles = 20;
-    public const long MaxBytes = 25L * 1024 * 1024;
+    public const int MaxFiles = ImportLimits.MaxFiles;
+    public const long MaxBytes = ImportLimits.MaxBytes;
     public const int PageSize = 60;
 
     /// <summary>Twenty files of 25 MB and the rest of the form: what one import may send.</summary>
-    public const long MaxRequestBytes = (MaxFiles * MaxBytes) + (1024 * 1024);
+    public const long MaxRequestBytes = ImportLimits.MaxRequestBytes;
 
     /// <summary>The most recent first, filtered by name; « Afficher plus » shows <paramref name="count"/> of them.</summary>
     public async Task<MediaListing> ListAsync(string? search, int count = PageSize, CancellationToken cancellationToken = default)
@@ -73,14 +61,14 @@ internal sealed partial class MediaService(
     }
 
     /// <summary>Each file is taken or refused on its own (rule 2); the caller checks the number of files.</summary>
-    public async Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<IFormFile> files, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(files);
         access.DemandEdit();
         var results = new List<ImportedFile>();
         foreach (var file in files)
         {
-            results.Add(new ImportedFile(file.FileName, await ImportOneAsync(file, cancellationToken).ConfigureAwait(false)));
+            results.Add(await ImportOneAsync(file, cancellationToken).ConfigureAwait(false));
         }
 
         return results;
@@ -156,29 +144,30 @@ internal sealed partial class MediaService(
         return MediaOutcome.Done;
     }
 
-    private async Task<ImportRefusal?> ImportOneAsync(IFormFile file, CancellationToken cancellationToken)
+    private async Task<ImportedFile> ImportOneAsync(UploadedFile file, CancellationToken cancellationToken)
     {
         if (file.Length > MaxBytes)
         {
-            return ImportRefusal.TooHeavy;
+            return new ImportedFile(file.FileName, ImportRefusal.TooHeavy);
         }
 
         byte[] content;
         using (var buffer = new MemoryStream((int)file.Length))
         {
-            await file.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            await using var source = file.OpenRead();
+            await source.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             content = buffer.ToArray();
         }
 
         var (image, refusal) = ImageInspector.Inspect(content);
         if (image is null)
         {
-            return refusal switch
+            return new ImportedFile(file.FileName, refusal switch
             {
                 ImageRefusal.UnsupportedType => ImportRefusal.UnsupportedType,
                 ImageRefusal.TooLarge => ImportRefusal.TooLarge,
                 _ => ImportRefusal.Unreadable,
-            };
+            });
         }
 
         var stored = image.Upright ?? content;
@@ -204,7 +193,7 @@ internal sealed partial class MediaService(
         {
             await storage.WriteAsync(fileKey, new MemoryStream(stored), cancellationToken).ConfigureAwait(false);
             await storage.WriteAsync(thumbnailKey, new MemoryStream(image.Thumbnail), cancellationToken).ConfigureAwait(false);
-            return null;
+            return new ImportedFile(file.FileName, null, item.Id);
         }
         catch (Exception error) when (error is IOException or OperationCanceledException)
         {
@@ -218,7 +207,7 @@ internal sealed partial class MediaService(
             }
 
             LogStorageFailed(logger, error, item.Id);
-            return ImportRefusal.StorageFailed;
+            return new ImportedFile(file.FileName, ImportRefusal.StorageFailed);
         }
     }
 

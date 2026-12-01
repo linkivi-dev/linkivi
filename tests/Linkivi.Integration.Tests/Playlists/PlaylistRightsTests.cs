@@ -39,7 +39,8 @@ public class PlaylistRightsTests(PostgresFixture postgres)
 
         Assert.Contains("Façade", page, StringComparison.Ordinal);
         Assert.DoesNotContain(">Publier<", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ajouter des images", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"apps\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"grip\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Input.Duration\"", dialog, StringComparison.Ordinal);
         Assert.All(new[] { create, publish, remove, duration }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         Assert.Single(await ItemsAsync(host, horizon, id));

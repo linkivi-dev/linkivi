@@ -1,0 +1,111 @@
+@* The add window of a media application (rule 3, charte « Fenêtre d'ajout »): large thumbnails numbered in the order of the clicks, import on the spot. *@
+@using Linkivi.Media.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot"><AppDot App="image" Small />@T["AddImages"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="picker-bar">
+      <form class="field search" method="get" action="@Back" role="search">
+        <input type="hidden" name="add" value="image" />
+        @if (Position is { } at)
+        {
+          <input type="hidden" name="at" value="@at" />
+        }
+        <label for="pick-search" class="sr-only">@T["Search"]</label>
+        <Icon Name="search" Class="i-sm" />
+        <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+      </form>
+      <span class="spacer"></span>
+      <span class="muted picker-count">@(Media.Count == 1 ? T["ImagesOne"] : T["ImagesMany", Media.Count])</span>
+      <form class="picker-import" method="post" enctype="multipart/form-data" @formname="picker-import" @onsubmit="OnImport">
+        <AntiforgeryToken />
+        <input type="hidden" name="keep" value="@string.Join(",", Chosen)" data-picker-keep />
+        <label class="btn btn-secondary" for="picker-files"><Icon Name="upload" Class="i-sm" />@T["ImportFiles"]</label>
+        <input id="picker-files" class="sr-only" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" data-picker-import />
+        <noscript><button class="btn btn-secondary btn-small" type="submit">@T["Add"]</button></noscript>
+      </form>
+    </div>
+    <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker>
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      <input type="hidden" name="Order" value="@string.Join(",", Chosen)" data-picker-order />
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @if (Media.Count == 0)
+      {
+        <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? T["NoImages"] : T["NoMatch", Search.Trim()])</p>
+      }
+      <ul class="picker-grid" aria-label="@T["Library"]">
+        @foreach (var image in Media)
+        {
+          var rank = Chosen.IndexOf(image.Id) + 1;
+          <li>
+            <label class="tile">
+              <input class="sr-only" type="checkbox" name="MediaIds" value="@image.Id" checked="@(rank > 0)" aria-label="@image.Name" />
+              <img class="tile-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
+              <span class="order" aria-hidden="true">@(rank > 0 ? rank : null)</span>
+              <span class="tile-name" title="@image.Name">@image.Name</span>
+              <span class="tile-meta">@image.Width × @image.Height</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </form>
+    <div class="modal-foot">
+      <span class="picker-foot-note" aria-live="polite">
+        <b data-picker-chosen data-none="@T["ChosenNone"]" data-one="@T["ChosenOne"]" data-many="@T["ChosenMany", "{0}"]">@ChosenText</b>
+        @(Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds])
+        <button class="link-button" type="button" data-picker-clear hidden>@T["ClearChoice"]</button>
+      </span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add data-label="@T["Add"]" data-one="@T["AddOne"]" data-many="@T["AddMany", "{0}"]">@T["Add"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<MediaSummary> Media { get; set; } = [];
+
+  /// <summary>Where the images go, from 1; null for the end.</summary>
+  [Parameter]
+  public int? Position { get; set; }
+
+  /// <summary>The images already chosen, in the order of the clicks (after an import, the new ones follow).</summary>
+  [Parameter]
+  public List<Guid> Chosen { get; set; } = [];
+
+  [Parameter]
+  public string? Search { get; set; }
+
+  [Parameter]
+  public int DefaultSeconds { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public EventCallback OnImport { get; set; }
+
+  private string ChosenText => Chosen.Count switch
+  {
+    0 => T["ChosenNone"],
+    1 => T["ChosenOne"],
+    var n => T["ChosenMany", n],
+  };
+}

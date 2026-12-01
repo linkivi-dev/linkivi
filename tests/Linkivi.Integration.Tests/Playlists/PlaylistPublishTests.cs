@@ -59,7 +59,7 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
         var hall = (await ItemsAsync(host, horizon, id))[1];
 
-        var moved = await ActAsync(owner, id, hall.Id, await VersionAsync(host, horizon, id), "up");
+        var moved = await MoveAsync(owner, id, hall.Id, await VersionAsync(host, horizon, id), 0);
         var draft = await PageAsync(owner, $"/playlists/{id}");
         var stillPublished = Applications.Deserialize((await PlaylistAsync(host, horizon, id)).PublishedContent);
         await PublishAsync(owner, id, await VersionAsync(host, horizon, id));

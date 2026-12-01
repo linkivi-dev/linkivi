@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Headers;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Modularity;
 using Linkivi.Playlists;
@@ -31,6 +32,36 @@ internal static class PlaylistSteps
 
     public static Task<HttpResponseMessage> AddAsync(HttpClient client, Guid playlist, string version, params Guid[] media) =>
         PostAsync(client, $"/playlists/{playlist}?add=true", "add-images", [("Input.Version", version), .. media.Select(m => ("MediaIds", m.ToString()))]);
+
+    /// <summary>The add window opened at position <paramref name="at"/> (from 1), images checked in the order of the clicks.</summary>
+    public static Task<HttpResponseMessage> AddAtAsync(HttpClient client, Guid playlist, string version, int at, params Guid[] clicks) =>
+        PostAsync(client, $"/playlists/{playlist}?add=image&at={at}", "add-images",
+            [("Input.Version", version), ("Order", string.Join(",", clicks)), .. clicks.OrderBy(c => c).Select(m => ("MediaIds", m.ToString()))]);
+
+    /// <summary>Files imported from the add window while <paramref name="kept"/> are already chosen; the response is the window shown after it.</summary>
+    public static async Task<HttpResponseMessage> ImportInPickerAsync(HttpClient client, Guid playlist, Guid[] kept, params (string Name, byte[] Content)[] files)
+    {
+        var path = $"/playlists/{playlist}?add=image";
+        var token = await AccountsHost.FormTokenAsync(client, path);
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("picker-import"), "_handler" },
+            { new StringContent(token), "__RequestVerificationToken" },
+            { new StringContent(string.Join(",", kept)), "keep" },
+        };
+        foreach (var (name, content) in files)
+        {
+            var file = new ByteArrayContent(content);
+            file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+            form.Add(file, "files", name);
+        }
+
+        return await client.PostAsync(new Uri(path, UriKind.Relative), form, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A content dragged to <paramref name="position"/> (from 0) with its handle.</summary>
+    public static Task<HttpResponseMessage> MoveAsync(HttpClient client, Guid playlist, Guid content, string version, int position) =>
+        PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", "move"), ("position", position.ToString(CultureInfo.InvariantCulture)));
 
     public static Task<HttpResponseMessage> ActAsync(HttpClient client, Guid playlist, Guid content, string version, string act) =>
         PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", act));

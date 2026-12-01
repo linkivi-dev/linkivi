@@ -90,9 +90,9 @@ public class ScreenTests(RunningLinkivi linkivi)
         await page.GotoAsync("/playlists?new=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync(name);
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter des images" }).ClickAsync();
-        await page.GetByRole(AriaRole.Dialog).Locator("input[type=checkbox]").First.CheckAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "Ajouter", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).Locator(".tile").First.ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
     }

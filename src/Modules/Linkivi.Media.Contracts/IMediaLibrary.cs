@@ -20,4 +20,7 @@ public interface IMediaLibrary
     /// caller has checked that the request may read it (a screen reads the images it shows).
     /// </summary>
     Task<MediaFile?> OpenAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Imports files into the library as the Médias page does (rules 1 to 5); at most <see cref="ImportLimits.MaxFiles"/> at a time.</summary>
+    Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default);
 }
