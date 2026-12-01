@@ -7,7 +7,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 |---|---|---|
 | Refonte visuelle « Corporate 2 » | PR #14, #15 et #16 (rouge) fusionnées | Décisions 5 et 6 de `identite-visuelle.html` (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple) pas encore codées |
 | Listes : colonne d'applications, glisser-déposer, fenêtre d'ajout | PR #17 | Codé et testé ; sur téléphone la colonne est sous la liste (écart noté dans `listes.md`) |
-| Vidéos dans la médiathèque | PR à venir (après la PR #17) ; ADR 0012 proposée | Codé et testé (vraie conversion ffmpeg en test) ; à vérifier sur le serveur (ffmpeg, envois de 2 Go par le proxy) et sur un vrai écran |
+| Vidéos dans la médiathèque | PR #18 ; ADR 0012 proposée | Codé et testé (vraie conversion ffmpeg en test) ; à vérifier sur le serveur (ffmpeg, envois de 2 Go par le proxy) et sur un vrai écran |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-12-01)
