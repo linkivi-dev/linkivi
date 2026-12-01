@@ -1,6 +1,6 @@
 # ADR 0011 — Identité visuelle « Corporate 2 » : jetons, thème, contrôles dessinés
 
-- **Statut** : proposée (à accepter avec la PR de la refonte)
+- **Statut** : acceptée (PR #14, 2026-12-01)
 - **Date** : 2026-12-01
 - **Demandé par** : Ludovic Prieur, le 2026-12-01 (« Applique cette refonte sur toutes les pages de l’application », après la maquette `maquettes/identite-visuelle.html`)
 
