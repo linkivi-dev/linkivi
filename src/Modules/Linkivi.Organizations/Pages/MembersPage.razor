@@ -55,7 +55,8 @@
                   {
                     <a href="@Url("deactivate", member.Id)">@T["Deactivate"]</a>
                   }
-                  <a href="@Url("remove", member.Id)">@T["RemoveFromOrganization"]</a>
+                  <div class="sep"></div>
+                  <a class="danger" href="@Url("remove", member.Id)"><Icon Name="trash" Class="i-sm" />@T["RemoveFromOrganization"]</a>
                 </nav>
               </details>
             }

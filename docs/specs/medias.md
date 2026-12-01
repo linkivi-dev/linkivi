@@ -43,7 +43,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
 
 ### Médiathèque
-6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom. Le filtre par type arrive avec les vidéos. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
+6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre par type : Tout, Images, Vidéos. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
 7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
 
 ### Supprimer
@@ -52,7 +52,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 10. La médiathèque compte dans le quota de stockage de l'organisation : sans quota dans la tranche (question ouverte 1).
 
 ### Après la tranche
-11. Vidéos de presque tous formats, converties en MP4 H.264, 1080p au plus, avec vignette et durée.
+11. Vidéos (maquette `maquettes/listes-applications-videos.html`, validée le 2026-12-01) : on importe images et vidéos dans la même fenêtre. Formats MP4, MOV, WebM, AVI, MKV, M4V, reconnus au contenu ; 2 Go et 2 heures au plus par vidéo. Le serveur convertit chaque vidéo en MP4 (H.264, son AAC, 1080p et 30 images par seconde au plus, orientation corrigée), derrière une interface avec un faux convertisseur pour les tests ; une vidéo déjà dans ce format est seulement vérifiée. Seule la version convertie est gardée. La vignette est prise à la première seconde ; la durée et les dimensions sont relevées. La conversion se fait en arrière-plan : la fenêtre d'import et la vignette montrent son avancement, la vidéo n'est utilisable qu'une fois prête ; si elle échoue, la vignette le dit et propose de supprimer. Sur les écrans, les vidéos sont jouées sans son (réglage par écran plus tard).
 12. Import par adresse web, téléchargé par le serveur (2 Go au plus, jamais vers le réseau interne).
 
 ## Parcours

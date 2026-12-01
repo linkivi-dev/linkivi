@@ -9,7 +9,7 @@
       <input type="hidden" name="Input.Version" value="@Screen.Version" />
       @Body(true)
       <div class="modal-foot split">
-        <a class="btn btn-secondary" href="/screens?delete=@Screen.Id">@T["Delete"]</a>
+        <a class="btn btn-danger-outline" href="/screens?delete=@Screen.Id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
         <span class="actions">
           <a class="btn btn-secondary" href="/screens">@T["Cancel"]</a>
           <button class="btn btn-primary" type="submit">@T["Save"]</button>

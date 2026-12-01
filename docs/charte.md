@@ -48,7 +48,13 @@ Trait de 1,75 px, coins arrondis, 18 px (16 px dans les lignes compactes), sprit
 - **Rayons** : 6 px champs et boutons, 10 px cartes, menus et fenêtres, 4 px petites pastilles carrées.
 - **Hauteurs** : 36 px (normal), 28 px (compact, dans les lignes).
 - **Ombres** : seulement sur ce qui flotte (menus, listes ouvertes, fenêtres). Les cartes n'en ont pas.
-- **Boutons** : principal (fond `--primary`, un seul par vue), secondaire (fond surface, contour), discret (sans fond), danger (fond `--danger`, réservé aux actions définitives dans leur fenêtre de confirmation).
+- **Boutons** : principal (fond `--primary`, un seul par vue), secondaire (fond surface, contour), discret (sans fond), danger (voir ci-dessous).
+- **Enlever des données = rouge** (validé le 2026-12-01, `maquettes/listes-applications-videos.html`). Tout bouton qui retire, supprime ou efface quelque chose porte le rouge `--danger` et l'icône corbeille :
+  - dans une ligne ou une barre d'outils : `btn btn-danger-ghost` (texte rouge, fond rouge pâle au survol) ;
+  - dans un menu : `a.danger`, séparée des autres actions par un trait ;
+  - en bas à gauche d'une fenêtre : `btn btn-danger-outline` ;
+  - dans la fenêtre de confirmation, le bouton final : `btn btn-danger` (plein, un seul par vue).
+  Ce qui ne perd rien n'est pas rouge : Annuler, Fermer, Se déconnecter, Désélectionner, Désactiver un membre (réversible).
 - **Champ numérique** `<Stepper>` : − valeur + dans une seule boîte, unité dans la boîte ; flèches du clavier et molette ; maintenir un bouton fait défiler. Une durée s'écrit « 1:30 » ou « 90 ».
 - **Liste déroulante** : bouton Linkivi et liste dessinée (clavier, recherche par lettres) ; filtre en tête au-delà de 10 choix. La liste du navigateur reste cachée dans la page et garde la valeur envoyée.
 - **Cases et boutons radio** dessinés ; un choix riche est une carte cliquable (`choice-option`).
@@ -56,6 +62,9 @@ Trait de 1,75 px, coins arrondis, 18 px (16 px dans les lignes compactes), sprit
 - **Menus** : menu « Plus » et menu du compte sous forme de liste flottante avec icônes ; fermés par un clic ailleurs ou Échap.
 - **Fenêtres** : modales centrées, réglages à gauche, aperçu à droite, action principale en bas à droite.
 - **Fenêtre d'aperçu** (modèle de toutes les fenêtres qui montrent un rendu : médias, écrans, contenus, et les prochaines applications) : classe `modal modal-preview`, presque toute la largeur de l'écran (jusqu'à 1320 px) ; colonne de réglages fixe de 380 px à gauche, `modal-split-media` ; aperçu à droite sur fond `--surface-2`, titre « Aperçu », puis la scène `preview-stage` (16:9, fond noir, rayon 6 px) qui prend toute la place restante, en hauteur jusqu'au bas de la fenêtre. Sur téléphone, l'aperçu passe sous les réglages.
+- **Fenêtre d'ajout** (modèle de toutes les applications à médias : Image, Vidéo, puis PDF, Google Slides…) : classe `modal modal-picker`, même largeur que la fenêtre d'aperçu ; barre du haut (recherche, tri, nombre, « Importer… ») ; grandes vignettes (200 px) numérotées dans l'ordre des clics, cet ordre est celui de l'ajout ; pied qui dit combien, où et quelle durée, bouton principal qui compte (« Ajouter 3 images »). Une application sans médias (page web…) ouvre directement la fenêtre d'aperçu.
+- **Glisser-déposer** : poignée `grip` à gauche de chaque ligne ; la ligne saisie se soulève (ombre), sa place reste pâle, un trait `--focus` montre où elle tombera. Au clavier : Espace sur la poignée, flèches, Espace pour poser. Sur téléphone, on maintient la poignée.
+- **Colonne d'applications** (`app-panel`, 320 px à droite de la page d'une liste) : applications installées avec leur pastille, un bouton + par application ; on peut aussi les glisser dans la liste.
 - **États vides** : icône dans un carré, une phrase, une seule action.
 
 ## Coquille

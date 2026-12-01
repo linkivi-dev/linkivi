@@ -21,7 +21,7 @@
           <input type="hidden" name="Input.Version" value="@View.Version" />
           <button class="icon-btn" type="submit" name="act" value="up" disabled="@(position == 0)" aria-label="@T["MoveUp", content.Name]"><Icon Name="chevron-up" Class="i-sm" /></button>
           <button class="icon-btn" type="submit" name="act" value="down" disabled="@(position == View.Contents.Count - 1)" aria-label="@T["MoveDown", content.Name]"><Icon Name="down" Class="i-sm" /></button>
-          <button class="btn btn-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]">@T["Remove"]</button>
+          <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
         </form>
       }
       else

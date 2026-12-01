@@ -40,6 +40,7 @@
 .menu .sep { border-top: 1px solid var(--border); margin: 6px -6px; }
 .menu .menu-label { font-size: 12px; color: var(--text-3); padding: 6px 10px 2px; }
 .menu .danger, .menu .danger .i { color: var(--danger-text); }
+.menu .danger:hover { background: var(--danger-bg); }
 .row-menu { position: relative; }
 .row-menu > summary { list-style: none; }
 .row-menu > summary::-webkit-details-marker { display: none; }

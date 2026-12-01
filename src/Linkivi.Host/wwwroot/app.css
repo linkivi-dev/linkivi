@@ -94,6 +94,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .btn-ghost { background: transparent; color: var(--text); }
 .btn-ghost:hover { background: var(--hover); }
 .btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 88%, #000); }
+.btn-danger-outline { background: var(--surface); color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.btn-danger-outline:hover { background: var(--danger-bg); }
+.btn-danger-ghost { background: transparent; color: var(--danger-text); }
+.btn-danger-ghost:hover { background: var(--danger-bg); }
 .btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
