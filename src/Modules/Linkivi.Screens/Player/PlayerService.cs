@@ -14,7 +14,10 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
             .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
             .Select(c => new PlayerImage($"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video))
             .ToList() ?? [];
-        return new PlayerState(screen.Name, ScreenRevision.Of(screen.Name, screen.PlaylistId, playlist?.Revision), images);
+        var shape = screen.Shape;
+        return new PlayerState(
+            screen.Name, ScreenRevision.Of(screen.Name, screen.PlaylistId, playlist?.Revision, shape), images,
+            shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
     }
 
     public async Task<string> RevisionAsync(Screen screen, CancellationToken cancellationToken = default) =>

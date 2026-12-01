@@ -135,4 +135,7 @@
   <data name="VideoDurationHint" xml:space="preserve"><value>At most the whole video ({0}). Played without sound.</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="PreviewFormat" xml:space="preserve"><value>Preview format</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
 </root>

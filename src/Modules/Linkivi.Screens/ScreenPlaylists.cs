@@ -18,7 +18,7 @@ internal sealed class ScreenPlaylists(ScreensDbContext db, ScreenDirectory direc
         }
 
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
-        return screens.Select(s => new PlaylistScreen(s.Id, s.Name, snapshot.ZoneOf(s))).ToList();
+        return screens.Select(s => new PlaylistScreen(s.Id, s.Name, snapshot.ZoneOf(s), s.Orientation == ScreenOrientation.Portrait)).ToList();
     }
 
     public async Task PublishedAsync(Guid playlistId, CancellationToken cancellationToken = default)

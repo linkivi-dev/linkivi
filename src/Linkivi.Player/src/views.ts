@@ -1,6 +1,7 @@
 // What the device shows: the images and videos, the code screen and the neutral screen (decisions 6 and 7 of ecrans.md).
 import type { Texts } from "./config.ts";
 import { formatCode } from "./schedule.ts";
+import { turnClass } from "./turn.ts";
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -44,18 +45,33 @@ export function codeView(root: HTMLElement, texts: Texts, address: string): Code
   };
 }
 
-/** Two image and two video layers for fades without black, the neutral screen and the « Offline » badge (players.md, rule 10). */
+/**
+ * Two image and two video layers for fades without black, each image over a blurred copy of itself (players.md, rule 17),
+ * the neutral screen, the « Offline » badge (rule 10) and the loading note (rule 14); the whole stage turns for a portrait screen (rule 16).
+ */
 export class Stage {
+  private readonly stage: HTMLElement;
   private readonly images: HTMLImageElement[];
+  private readonly backdrops: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
   private readonly badge: HTMLElement;
+  private readonly note: HTMLElement;
+  private readonly noteText: HTMLElement;
   private frontImage = 0;
   private frontVideo = 0;
 
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
+    this.stage = stage;
+    this.backdrops = [0, 1].map(() => {
+      const backdrop = document.createElement("img");
+      backdrop.className = "backdrop";
+      backdrop.alt = "";
+      stage.appendChild(backdrop);
+      return backdrop;
+    });
     this.images = [0, 1].map(() => {
       const layer = document.createElement("img");
       layer.className = "layer";
@@ -77,7 +93,12 @@ export class Stage {
     this.neutral.append(wordmark(), this.name);
     this.badge = element("span", "offline-badge", offline);
     this.badge.hidden = true;
-    stage.append(this.neutral, this.badge);
+    this.note = element("div", "status-note");
+    this.note.setAttribute("role", "status");
+    this.noteText = element("span", "text");
+    this.note.append(element("span", "spinner"), this.noteText);
+    this.note.hidden = true;
+    stage.append(this.neutral, this.badge, this.note);
     root.replaceChildren(stage);
   }
 
@@ -85,9 +106,17 @@ export class Stage {
   async showImage(source: string): Promise<void> {
     const back = this.images[1 - this.frontImage];
     back.src = source;
+    this.backdrops[1 - this.frontImage].src = source;
     await back.decode();
     this.frontImage = 1 - this.frontImage;
     this.reveal(back);
+  }
+
+  /** Turns the stage a quarter turn for a portrait screen (0, 90 or 270 degrees, clockwise); the style sheet turns it only while the window is landscape. */
+  turn(rotation: number | undefined): void {
+    this.stage.classList.remove("turn-90", "turn-270");
+    const name = turnClass(rotation);
+    if (name) this.stage.classList.add(name);
   }
 
   /** Loads the video in a hidden layer, starts it without sound from its beginning, then fades it in. */
@@ -123,6 +152,18 @@ export class Stage {
     this.reveal(back);
   }
 
+  /** The note at the bottom of the screen: what is loading (with a spinner when `busy`), or nothing. */
+  status(text: string | null, busy = true): void {
+    this.note.hidden = text === null;
+    this.noteText.textContent = text ?? "";
+    this.note.classList.toggle("busy", busy);
+  }
+
+  /** The text of the note shown now, or null. */
+  get statusText(): string | null {
+    return this.note.hidden ? null : this.noteText.textContent;
+  }
+
   offline(isOffline: boolean): void {
     this.badge.hidden = !isOffline;
   }
@@ -138,6 +179,7 @@ export class Stage {
     [...this.images, ...this.videos].forEach((other) => {
       if (other !== layer) other.classList.remove("visible");
     });
+    this.images.forEach((image, index) => this.backdrops[index].classList.toggle("visible", image === layer));
     if (layer) {
       layer.classList.add("visible");
       this.neutral.classList.remove("visible");

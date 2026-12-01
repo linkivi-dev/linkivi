@@ -16,20 +16,36 @@ internal sealed class ScreenService(
         return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists);
     }
 
-    /// <summary>The screens the person sees, grouped by zone, by name within a zone (rule 8).</summary>
-    public async Task<ScreenListing> ListAsync(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// The screens the person sees, grouped by zone, by name within a zone (rule 8); only those whose
+    /// name holds <paramref name="search"/> when it is given.
+    /// </summary>
+    public async Task<ScreenListing> ListAsync(string? search = null, CancellationToken cancellationToken = default)
     {
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (search?.Trim() is { Length: > 0 } words)
+        {
+            screens = screens.Where(s => s.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        }
+
         var contacts = await db.Contacts.AsNoTracking().ToDictionaryAsync(c => c.ScreenId, cancellationToken).ConfigureAwait(false);
+        var previews = new Dictionary<Guid, Guid?>();
+        foreach (var playlistId in screens.Select(s => s.PlaylistId).OfType<Guid>().Distinct())
+        {
+            previews[playlistId] = await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false);
+        }
+
         var groups = snapshot.Zones.Where(z => access.Sees(z.Id))
             .Select(zone => new ZoneGroup(zone, screens.Where(s => snapshot.ZoneOf(s) == zone.Id)
                 .OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(s => s.PairedAt)
                 .Select(s =>
                 {
                     var contact = contacts.GetValueOrDefault(s.Id);
-                    return new ScreenRow(s.Id, s.Name, snapshot.StateOf(s, contact), DeviceOf(contact), snapshot.PlaylistOf(s.PlaylistId)?.Name);
+                    return new ScreenRow(
+                        s.Id, s.Name, snapshot.StateOf(s, contact), DeviceOf(contact), snapshot.PlaylistOf(s.PlaylistId)?.Name,
+                        s.Shape, s.PlaylistId is { } id ? previews[id] : null);
                 })
                 .ToList()))
             .Where(g => g.Screens.Count > 0)
@@ -49,17 +65,19 @@ internal sealed class ScreenService(
 
         var contact = await db.Contacts.AsNoTracking().SingleOrDefaultAsync(c => c.ScreenId == id, cancellationToken).ConfigureAwait(false);
         var pairedBy = (await accounts.FindAsync([screen.PairedBy], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(screen.PairedBy);
-        var preview = screen.PlaylistId is { } playlistId
-            ? (await playlists.FindAsync(playlistId, cancellationToken).ConfigureAwait(false))?.Contents.Select(c => c.MediaId).OfType<Guid>().FirstOrDefault()
-            : null;
+        var preview = screen.PlaylistId is { } playlistId ? await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false) : null;
         return new ScreenDetails(
             screen.Id, screen.Name, snapshot.ZoneOf(screen), screen.PlaylistId, snapshot.PlaylistOf(screen.PlaylistId)?.Name,
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
-            preview == Guid.Empty ? null : preview, screen.Version);
+            preview, screen.Shape, screen.Version);
     }
 
-    /// <summary>Name, zone and playlist at once (rules 9 and 12): the device is told at once when what it shows changes.</summary>
-    public async Task<ScreenOutcome> UpdateAsync(Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Name, zone, playlist and format at once (rules 9, 12, 15 and 16): the device is told at once when
+    /// what it shows changes. The turn of a landscape screen is kept for when it becomes portrait again.
+    /// </summary>
+    public async Task<ScreenOutcome> UpdateAsync(
+        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -90,7 +108,12 @@ internal sealed class ScreenService(
         }
 
         var before = snapshot.RevisionOf(screen);
-        (screen.Name, screen.ZoneId, screen.PlaylistId) = (trimmed, zoneId, playlistId);
+        (screen.Name, screen.ZoneId, screen.PlaylistId, screen.Orientation) = (trimmed, zoneId, playlistId, shape.Orientation);
+        if (shape.IsPortrait)
+        {
+            screen.Rotation = shape.Rotation;
+        }
+
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -133,6 +156,10 @@ internal sealed class ScreenService(
             : trimmed.Length > Screen.NameMaxLength ? ScreenOutcome.NameTooLong
             : null;
     }
+
+    /// <summary>The first image or video of the published playlist: the picture of the screen (decision 3).</summary>
+    private async Task<Guid?> PreviewAsync(Guid playlistId, CancellationToken cancellationToken) =>
+        (await playlists.FindAsync(playlistId, cancellationToken).ConfigureAwait(false))?.Contents.Select(c => c.MediaId).OfType<Guid>().Cast<Guid?>().FirstOrDefault();
 
     private static DeviceView DeviceOf(ScreenContact? contact) => new(contact?.LastSeenAt, contact?.PlayerType, contact?.PlayerVersion);
 }

@@ -40,7 +40,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Façade" }).ClickAsync();
         await dialog.GetByLabel("Durée").FillAsync("0:20");
-        await Assertions.Expect(dialog.Locator(".preview-stage img")).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await Assertions.Expect(dialog.Locator(".preview-stage img.fit")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await RunningLinkivi.CaptureAsync(page, "listes-contenu");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("0:20");

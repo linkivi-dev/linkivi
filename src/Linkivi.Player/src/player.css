@@ -1,4 +1,4 @@
-/* Player : écran du code, écran neutre, diffusion (maquettes/ecrans-player.html, cadres 9 et 10 ; pastille de la règle 10 de players.md). */
+/* Player : écran du code, écran neutre, diffusion, scène tournée d'un écran portrait (maquettes/ecrans-player.html, cadres 9 et 10 ; pastille de la règle 10 de players.md). */
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
 #player { position: fixed; inset: 0; }
@@ -17,6 +17,13 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; co
 .stage { position: absolute; inset: 0; background: #000; }
 .stage .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.8s ease; }
 .stage .layer.visible { opacity: 1; }
+.stage .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(5vmin) brightness(0.6); transform: scale(1.1); opacity: 0; transition: opacity 0.8s ease; }
+.stage .backdrop.visible { opacity: 1; }
+@media (orientation: landscape) {
+  .stage.turn-90, .stage.turn-270 { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; overflow: hidden; }
+  .stage.turn-90 { transform: translate(-50%, -50%) rotate(90deg); }
+  .stage.turn-270 { transform: translate(-50%, -50%) rotate(-90deg); }
+}
 .neutral-screen { position: absolute; inset: 0; background: #111821; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; opacity: 0; transition: opacity 0.8s ease; }
 .neutral-screen.visible { opacity: 1; }
 .neutral-screen .wordmark { font-size: 7vh; }
@@ -24,3 +31,9 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; co
 .offline-badge { position: absolute; right: 2vh; bottom: 2vh; display: flex; align-items: center; gap: 0.8vh; padding: 0.6vh 1.4vh; border-radius: 999px; background: rgba(11, 31, 58, 0.8); color: #fff; font-size: 1.8vh; line-height: 1.4; }
 .offline-badge::before { content: ""; width: 1vh; height: 1vh; border-radius: 50%; background: #c8372d; }
 .offline-badge[hidden] { display: none; }
+.status-note { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2vh; padding: 1vh 2.2vh; border-radius: 999px; background: rgba(11, 31, 58, 0.85); color: #fff; font-size: 2vh; line-height: 1.4; white-space: nowrap; }
+.status-note[hidden] { display: none; }
+.status-note .spinner { display: none; width: 2vh; height: 2vh; border: 0.3vh solid rgba(255, 255, 255, 0.3); border-top-color: #f2a81d; border-radius: 50%; animation: status-spin 0.9s linear infinite; }
+.status-note.busy .spinner { display: block; }
+@keyframes status-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .status-note .spinner { animation-duration: 3s; } }

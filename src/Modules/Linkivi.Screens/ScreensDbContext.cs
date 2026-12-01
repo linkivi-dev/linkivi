@@ -21,6 +21,9 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.ToTable("screens");
             screen.Property(s => s.Name).HasMaxLength(Screen.NameMaxLength);
             screen.Property(s => s.TokenHash).HasMaxLength(64);
+            screen.Property(s => s.Orientation).HasConversion<string>().HasMaxLength(16);
+            screen.Property(s => s.Rotation).HasConversion<string>().HasMaxLength(16);
+            screen.Ignore(s => s.Shape);
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });

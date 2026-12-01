@@ -50,8 +50,26 @@ export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<v
   }));
 }
 
-export async function image(token: string, url: string): Promise<Blob> {
-  return (await checked(await fetch(url, { headers: bearer(token) }))).blob();
+/** Downloads an image or a video, telling the share received so far when the server gives the size. */
+export async function download(token: string, url: string, onShare: (share: number) => void): Promise<Blob> {
+  const response = await checked(await fetch(url, { headers: bearer(token) }));
+  const size = Number(response.headers.get("Content-Length"));
+  const reader = response.body?.getReader();
+  if (!reader || !(size > 0)) {
+    return response.blob();
+  }
+  const parts: BlobPart[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    parts.push(value);
+    received += value.length;
+    onShare(Math.min(1, received / size));
+  }
+  return new Blob(parts, { type: response.headers.get("Content-Type") ?? "" });
 }
 
 /** Opens the event stream; resolves when it ends. */

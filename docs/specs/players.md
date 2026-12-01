@@ -55,7 +55,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 6. Une fois appairé, le player garde son jeton sur l'appareil. Si le serveur refuse le jeton (écran supprimé), il l'oublie et affiche un nouveau code.
 
 ### Diffusion
-7. Le player diffuse les images et les vidéos de la liste dans l'ordre, chacune pendant sa durée, en boucle. Une image ou une vidéo remplit l'écran sans être déformée ni coupée ; le reste est noir. Une vidéo est jouée sans son, depuis son début (ADR 0012) ; elle est gardée dans le cache comme les images (règle 10).
+7. Le player diffuse les images et les vidéos de la liste dans l'ordre, chacune pendant sa durée, en boucle. Une image ou une vidéo remplit l'écran sans être déformée ni coupée ; autour d'une image, le reste est une copie floue d'elle-même (règle 17), autour d'une vidéo il est noir. Une vidéo est jouée sans son, depuis son début (ADR 0012) ; elle est gardée dans le cache comme les images (règle 10).
 8. On ne voit jamais d'écran noir entre deux images : l'image suivante est chargée avant d'être montrée, et passe par un fondu.
 9. Quand ce que l'écran doit diffuser change, le serveur prévient le player en direct ; le player vérifie aussi toutes les 60 secondes, au cas où l'avis se perdrait. Il confirme au serveur la version qu'il diffuse.
 10. Sans réseau, le player continue avec la dernière version reçue et ses images en cache, y compris après un redémarrage de l'appareil. Après 60 secondes sans réponse du serveur, une petite pastille « Hors ligne » apparaît en bas à droite ; elle disparaît au retour du réseau.
@@ -64,11 +64,18 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 11. Le player donne signe de vie toutes les 30 secondes, avec son type (web, Android TV…) et sa version.
 12. Une image ou une vidéo qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
 13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.
+14. Une petite note en bas au centre dit ce que fait le player quand on attend : « Chargement… » avant le premier contenu, « Téléchargement… 42 % » quand un fichier met plus d'un instant à arriver (une vidéo surtout), et « Lecture de la copie gardée sur l'appareil » pendant 4 secondes quand il repart de ce qu'il a gardé (demande du 2026-12-01).
+
+### Format de l'écran (demande du 2026-12-01, maquette `maquettes/ecrans-cartes-format.html`)
+15. Le player reçoit le format de son écran avec ce qu'il diffuse : paysage ou portrait, et pour un portrait le quart de tour à donner à l'image (à droite ou à gauche, règle 16 de `ecrans.md`). Un player qui ne connaît pas ces informations affiche tout en paysage. Un changement de format arrive comme un changement de liste (règle 9).
+16. Écran portrait sur un appareil qui envoie une image paysage (une télévision posée de côté) : le player compose sa scène en portrait et la tourne d'un quart de tour dans le sens choisi. Tout ce qu'il affiche suit : contenus, écran neutre, pastille « Hors ligne », note de chargement. Si l'appareil envoie déjà une image portrait (rotation réglée dans l'appareil), le player ne tourne rien. L'écran du code reste tel quel : avant l'appairage, Linkivi ne connaît pas le format.
+17. Une image qui n'a pas le format de l'écran est montrée en entier, sur une copie floue d'elle-même qui remplit le reste (une image paysage sur un écran portrait, une image portrait sur un écran paysage).
 
 ## Écarts (tranche verticale, PR « Écrans et player web »)
 - Le player suit la langue du navigateur, avant comme après l'appairage : l'organisation n'a pas encore de langue (règle 13). Après l'appairage, il n'affiche aucun texte.
 - Règle 10 : le hors ligne demande une adresse en https (ou `localhost`), comme tout service worker. Sur une adresse http du réseau local, le player fonctionne mais repart seulement avec le réseau.
 - Règle 10 : le délai de la pastille est réglable par le serveur (`Player:OfflineAfterSeconds`, 60 par défaut), pas encore par le client.
+- Règle 17 : une vidéo au mauvais format garde des bandes noires. Flouter une copie de la vidéo demanderait de la décoder deux fois, trop lourd pour un boîtier d'entrée de gamme.
 
 ## Parcours
 ### P1 — Lancer le player dans un navigateur
@@ -98,3 +105,5 @@ Dépend du contrat exposé par `ecrans`, `listes`, `applications`, `programmatio
 - Diffusion et redémarrage hors ligne sur un vrai boîtier
 - Démarrage automatique à l'allumage (varie selon le boîtier)
 - Lecture vidéo fluide sur un boîtier d'entrée de gamme
+- Fondu fluide d'une image sur son fond flou (règle 17) sur un Raspberry Pi et un boîtier d'entrée de gamme
+- Scène tournée (règle 16) sur une vraie télévision posée de côté, dans les deux sens

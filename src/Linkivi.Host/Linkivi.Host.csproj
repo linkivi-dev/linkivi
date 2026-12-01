@@ -12,4 +12,22 @@
     <ProjectReference Include="..\Modules\Linkivi.Notifications\Linkivi.Notifications.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Organizations\Linkivi.Organizations.csproj" />
   </ItemGroup>
+  <!--
+    The web player (src/Linkivi.Player, ADR 0010) is compiled into wwwroot by every build of the host when its
+    sources changed, so a server never serves an old player after an update. Needs Node 22.
+  -->
+  <PropertyGroup>
+    <PlayerFolder>$(MSBuildThisFileDirectory)..\Linkivi.Player\</PlayerFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <PlayerSource Include="$(PlayerFolder)src\**\*" Exclude="$(PlayerFolder)src\contract.ts" />
+    <PlayerSource Include="$(PlayerFolder)package.json;$(PlayerFolder)package-lock.json;$(PlayerFolder)tsconfig.json;$(MSBuildThisFileDirectory)..\..\contracts\player-v1.json" />
+  </ItemGroup>
+  <Target Name="BuildPlayer" BeforeTargets="BeforeBuild" Inputs="@(PlayerSource)" Outputs="wwwroot\player\player.js;wwwroot\player-sw.js">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(PlayerFolder)" Condition="!Exists('$(PlayerFolder)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(PlayerFolder)" />
+    <ItemGroup>
+      <Content Include="wwwroot\player\player.js;wwwroot\player\player.css;wwwroot\player-sw.js" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
 </Project>

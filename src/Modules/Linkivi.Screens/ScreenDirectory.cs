@@ -25,7 +25,7 @@ internal sealed class ScreenDirectory(IOrganizationDirectory organizations, IPub
 
         public PublishedPlaylistSummary? PlaylistOf(Guid? playlistId) => Playlists.FirstOrDefault(p => p.Id == playlistId);
 
-        public string RevisionOf(Screen screen) => ScreenRevision.Of(screen.Name, screen.PlaylistId, PlaylistOf(screen.PlaylistId)?.Revision);
+        public string RevisionOf(Screen screen) => ScreenRevision.Of(screen.Name, screen.PlaylistId, PlaylistOf(screen.PlaylistId)?.Revision, screen.Shape);
 
         public ScreenState StateOf(Screen screen, ScreenContact? contact) =>
             contact?.LastSeenAt is not { } seen || Now - seen >= OnlineFor ? ScreenState.Offline

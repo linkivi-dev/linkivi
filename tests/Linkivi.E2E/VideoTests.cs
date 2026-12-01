@@ -7,7 +7,8 @@ namespace Linkivi.E2E;
 
 /// <summary>
 /// Videos (medias.md, rule 11; listes.md, rules 2 and 3), with the fake converter: a video is imported with
-/// its progress, added to a playlist for its whole length, and played by the web player without sound.
+/// its progress, added to a playlist for its whole length, and played by the web player without sound,
+/// again from the copy kept on the device after a reload (players.md, rule 14).
 /// The browser of the tests reads no H.264, so the video played here is a WebM made by ffmpeg.
 /// </summary>
 [Trait("Category", "E2E")]
@@ -77,6 +78,12 @@ public class VideoTests(RunningLinkivi linkivi)
         await Assertions.Expect(shown).ToHaveJSPropertyAsync("paused", false);
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-video");
+
+        await player.ReloadAsync();
+        await Assertions.Expect(player.GetByRole(AriaRole.Status)).ToHaveTextAsync("Lecture de la copie gardée sur l'appareil");
+        await Assertions.Expect(player.Locator("video.layer.visible")).ToHaveJSPropertyAsync("paused", false);
+        await RunningLinkivi.CaptureAsync(player, "player-copie-locale");
+        await Assertions.Expect(player.GetByRole(AriaRole.Status)).ToBeHiddenAsync(new() { Timeout = 8000 });
     }
 
     /// <summary>The start of an MP4 followed by what the fake converter reads.</summary>

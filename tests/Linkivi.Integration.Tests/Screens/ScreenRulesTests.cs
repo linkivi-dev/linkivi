@@ -68,10 +68,32 @@ public class ScreenRulesTests
         Assert.Equal(ScreenState.Offline, snapshot.StateOf(screen, new ScreenContact()));
         Assert.Equal(ScreenState.Online, snapshot.StateOf(screen, Contact(Now.AddSeconds(-89), revision)));
         Assert.Equal(ScreenState.Offline, snapshot.StateOf(screen, Contact(Now.AddSeconds(-90), revision)));
-        Assert.Equal(ScreenState.Updating, snapshot.StateOf(screen, Contact(Now, ScreenRevision.Of("Accueil 1", playlist.Id, 3))));
-        Assert.NotEqual(revision, ScreenRevision.Of("Accueil 2", playlist.Id, 4));
-        Assert.NotEqual(revision, ScreenRevision.Of("Accueil 1", null, null));
+        Assert.Equal(ScreenState.Updating, snapshot.StateOf(screen, Contact(Now, ScreenRevision.Of("Accueil 1", playlist.Id, 3, ScreenShape.Landscape))));
+        Assert.NotEqual(revision, ScreenRevision.Of("Accueil 2", playlist.Id, 4, ScreenShape.Landscape));
+        Assert.NotEqual(revision, ScreenRevision.Of("Accueil 1", null, null, ScreenShape.Landscape));
         Assert.Equal(zone.Id, snapshot.ZoneOf(screen));
+    }
+
+    [Theory]
+    [InlineData(ScreenOrientation.Landscape, ScreenRotation.Clockwise, 0)]
+    [InlineData(ScreenOrientation.Landscape, ScreenRotation.CounterClockwise, 0)]
+    [InlineData(ScreenOrientation.Portrait, ScreenRotation.Clockwise, 90)]
+    [InlineData(ScreenOrientation.Portrait, ScreenRotation.CounterClockwise, 270)]
+    public void A_portrait_screen_turns_its_picture_a_quarter_turn_the_chosen_way(ScreenOrientation orientation, ScreenRotation rotation, int degrees) =>
+        Assert.Equal(degrees, new ScreenShape(orientation, rotation).Degrees);
+
+    [Fact]
+    public void The_format_changes_the_revision_but_a_landscape_screen_keeps_the_revision_it_had_before_formats()
+    {
+        var playlist = Guid.NewGuid();
+        var landscape = ScreenRevision.Of("Hall", playlist, 2, ScreenShape.Landscape);
+        var right = ScreenRevision.Of("Hall", playlist, 2, new(ScreenOrientation.Portrait, ScreenRotation.Clockwise));
+        var left = ScreenRevision.Of("Hall", playlist, 2, new(ScreenOrientation.Portrait, ScreenRotation.CounterClockwise));
+
+        Assert.Equal(landscape, ScreenRevision.Of("Hall", playlist, 2, new(ScreenOrientation.Landscape, ScreenRotation.CounterClockwise)));
+        Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes($"Hall\n{playlist:N}\n2")))[..16], landscape);
+        Assert.Equal(3, new[] { landscape, right, left }.Distinct().Count());
     }
 
     private static ScreenContact Contact(DateTimeOffset seen, string revision) => new() { LastSeenAt = seen, ConfirmedRevision = revision };

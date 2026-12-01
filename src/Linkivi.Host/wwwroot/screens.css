@@ -1,28 +1,58 @@
-/* Page Écrans et fenêtres d'un écran (maquettes/ecrans-player.html). */
+/* Page Écrans en cartes et fenêtres d'un écran (maquettes/ecrans-player.html, maquettes/ecrans-cartes-format.html). */
 .zone-title { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 500; margin: 8px 0 0; }
 .zone-title .muted { font-weight: 400; }
-.screen-row { display: grid; grid-template-columns: minmax(160px, 2fr) 130px 150px minmax(140px, 1.4fr) 90px; gap: 12px; align-items: center; padding: 14px 16px; }
-.screen-row.list-head { font-size: 12px; color: var(--text-3); padding: 10px 16px; }
-.screen-name { font-weight: 500; color: var(--text); text-decoration: none; }
-.screen-name:hover { text-decoration: underline; }
-.screen-device { display: block; font-size: 12px; color: var(--text-2); }
-.screen-contact, .screen-playlist { font-size: 13px; }
+.screen-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.screen-card { display: flex; flex-direction: column; height: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.screen-card:hover { border-color: var(--border-strong); box-shadow: 0 2px 10px rgba(11, 31, 58, 0.08); }
+.screen-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.screen-thumb { position: relative; display: flex; justify-content: center; aspect-ratio: 16 / 9; background: #111821; overflow: hidden; }
+.screen-shot { position: relative; display: block; height: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+.screen-card.is-portrait .screen-shot { aspect-ratio: 9 / 16; }
+.screen-card.is-off .screen-shot { filter: grayscale(1); opacity: 0.45; }
+.screen-shot.neutral { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.screen-shot.neutral .wordmark { color: #fff; font-size: 18px; }
+.screen-shot.neutral .name { color: #9fb0c3; font-size: 11px; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen-format { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(11, 31, 58, 0.78); color: #fff; font-size: 11px; }
+.screen-format .i { width: 13px; height: 13px; }
+.screen-card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 14px 14px; }
+.screen-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
+.screen-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen-card-line { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--text-2); }
+.screen-card-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen-card-line .i { width: 14px; height: 14px; flex: none; color: var(--text-3); }
+.screen-playlist { color: var(--text); }
 .screen-playlist .none { color: var(--text-2); }
-.screen-row .row-actions { justify-content: flex-end; }
-.phone-only { display: none; }
+
 .field .code-input { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 24px; letter-spacing: 0.3em; height: 52px; padding: 0 14px; width: 220px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); font-variant-numeric: tabular-nums; }
 .field.invalid .code-input { border-color: var(--danger); }
 .preview-stage.screen-preview-neutral { background: #111821; flex-direction: column; gap: 6px; }
 .screen-preview-neutral .wordmark { color: #fff; font-size: 22px; }
 .screen-preview-neutral .name { color: #9fb0c3; font-size: 13px; }
 
+/* Format de l'écran : l'aperçu et le sens suivent le choix avant d'enregistrer. */
+.format-choice, .turn-choice { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.format-choice legend, .turn-choice legend { font-size: 13px; color: var(--text-2); padding: 0; margin-bottom: 4px; }
+.format-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.format-option { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.format-option:hover { background: var(--hover); }
+.format-option:has(input:checked) { border-color: var(--focus); background: var(--selected); }
+.format-option:has(input:focus-visible), .turn-choice .chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.format-option:has(input:disabled), .turn-choice .chip:has(input:disabled) { cursor: default; }
+.format-option input { position: absolute; opacity: 0; pointer-events: none; }
+.format-option .shape { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
+.format-option .shape i { display: block; border: 2px solid var(--text-2); border-radius: 3px; }
+.format-option .shape .land { width: 36px; height: 21px; }
+.format-option .shape .port { width: 21px; height: 36px; }
+.format-option:has(input:checked) .shape i { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.format-option b { display: block; font-weight: 500; }
+.format-option small { display: block; font-size: 12px; color: var(--text-2); }
+.turn-choice .chip { cursor: pointer; }
+.turn-choice .chip:has(input:checked) { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.turn-choice .hint { font-size: 12px; color: var(--text-2); }
+.modal:has([data-orientation="landscape"]:checked) .turn-choice { display: none; }
+.modal:has([data-orientation="portrait"]:checked) .screen-stage { width: min(100%, max(200px, (100vh - 300px) * 9 / 16)); aspect-ratio: 9 / 16; }
+.modal:has([data-orientation="portrait"]:checked) .only-landscape, .modal:has([data-orientation="landscape"]:checked) .only-portrait { display: none; }
+
 @media (max-width: 720px) {
-  .screen-row { grid-template-columns: 1fr auto; grid-template-areas: "name state" "contact contact" "playlist playlist"; gap: 4px 12px; }
-  .screen-row > :nth-child(1) { grid-area: name; }
-  .screen-row > :nth-child(2) { grid-area: state; }
-  .screen-row > :nth-child(3) { grid-area: contact; }
-  .screen-row > :nth-child(4) { grid-area: playlist; }
-  .screen-row > :nth-child(5) { display: none; }
-  .screen-row.list-head { display: none; }
-  .phone-only { display: inline; }
+  .screen-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

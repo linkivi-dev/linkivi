@@ -81,6 +81,12 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
 
+                    b.Property<string>("Orientation")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("orientation");
+
                     b.Property<DateTimeOffset>("PairedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("paired_at");
@@ -92,6 +98,12 @@ namespace Linkivi.Screens.Migrations
                     b.Property<Guid?>("PlaylistId")
                         .HasColumnType("uuid")
                         .HasColumnName("playlist_id");
+
+                    b.Property<string>("Rotation")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rotation");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()

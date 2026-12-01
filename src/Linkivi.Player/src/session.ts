@@ -1,10 +1,10 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
-import { events, heartbeat, state, Unauthorized } from "./api.ts";
+import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import type { Config } from "./config.ts";
 import { isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents } from "./schedule.ts";
-import { purge, savedState, saveState } from "./store.ts";
+import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -27,7 +27,7 @@ export class Session {
     this.config = config;
     this.onLost = onLost;
     this.stage = new Stage(root, config.texts.Offline);
-    this.playback = new Playback(this.stage, token, (revision) => this.confirm(revision), (error) => this.fail(error));
+    this.playback = new Playback(this.stage, token, config.texts, (revision) => this.confirm(revision), (error) => this.fail(error));
   }
 
   /** Plays the last state kept on the device at once, then asks the server for news. */
@@ -35,13 +35,28 @@ export class Session {
     const kept = savedState();
     if (kept) {
       this.current = kept.revision;
+      void this.announceLocalCopy(kept);
       this.playback.play(kept);
+    } else {
+      this.stage.status(this.config.texts.Loading);
     }
     void this.load();
     this.timers.push(window.setInterval(() => this.watch(), Math.min(1000, this.config.offlineAfterMs)));
     this.timers.push(window.setInterval(() => void this.beat(), this.config.heartbeatMs));
     this.timers.push(window.setInterval(() => void this.load(), this.config.statePollMs));
     void this.listen();
+  }
+
+  /** « Playing the copy kept on this device » for 4 seconds, when the first file is really kept here. */
+  private async announceLocalCopy(kept: PlayerState): Promise<void> {
+    const text = this.config.texts.LocalCopy;
+    if (kept.images.length === 0 || !(await keptImage(kept.images[0].url))) {
+      return;
+    }
+    this.stage.status(text, false);
+    window.setTimeout(() => {
+      if (this.stage.statusText === text) this.stage.status(null);
+    }, 4000);
   }
 
   private async load(): Promise<void> {
@@ -60,6 +75,7 @@ export class Session {
   }
 
   private confirm(revision: string): void {
+    if (this.stage.statusText === this.config.texts.Loading) this.stage.status(null);
     this.shown = revision;
     void this.beat();
   }

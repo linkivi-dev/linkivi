@@ -97,8 +97,8 @@ internal sealed class FakeScreens : IPlaylistUsage
 {
     private readonly Dictionary<Guid, List<PlaylistScreen>> shown = [];
 
-    public void Show(Guid playlist, string name, Guid zone) =>
-        (shown.TryGetValue(playlist, out var screens) ? screens : shown[playlist] = []).Add(new PlaylistScreen(Guid.NewGuid(), name, zone));
+    public void Show(Guid playlist, string name, Guid zone, bool portrait = false) =>
+        (shown.TryGetValue(playlist, out var screens) ? screens : shown[playlist] = []).Add(new PlaylistScreen(Guid.NewGuid(), name, zone, portrait));
 
     public Task<IReadOnlyList<PlaylistScreen>> ScreensAsync(Guid playlistId, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<PlaylistScreen>>(shown.TryGetValue(playlistId, out var screens) ? screens : []);

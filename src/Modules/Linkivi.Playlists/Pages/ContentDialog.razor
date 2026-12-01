@@ -1,4 +1,4 @@
-@* The window of an Image or Video content: duration on the left, preview on the right (rules 1 and 2). *@
+@* The window of an Image or Video content: duration on the left, preview at the format of the playlist's screens on the right (rules 1, 2 and 16). *@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
@@ -49,6 +49,12 @@
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
+  /// <summary>The formats of the screens that show the playlist; landscape when none does.</summary>
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  private string StageClass => Formats == PreviewFormats.Portrait ? "is-portrait" : "";
+
   private bool IsVideo => Content.Application == Applications.Video;
 
   /// <summary>An image up to 60 minutes; a video up to its whole length (rule 2).</summary>
@@ -94,18 +100,31 @@
         <p class="muted">@T["OnlyThisPlaylist"]</p>
       </div>
       <div class="preview">
-        <h3>@T["Preview"]</h3>
+        <div class="preview-toolbar">
+          <h3>@T["Preview"]</h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@T["PreviewFormat"]</legend>
+              @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@icon" Class="i-sm" />@T[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
         @if (Content.MediaId is { } media)
         {
           @if (IsVideo)
           {
-            <div class="preview-stage video-stage" data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
+            <div class="preview-stage video-stage @StageClass" data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
               <video src="/media/@media" poster="/media/@media/thumbnail" controls muted playsinline preload="metadata" aria-label="@Content.Name"></video>
             </div>
           }
           else
           {
-            <div class="preview-stage"><img src="/media/@media" alt="@Content.Name" /></div>
+            <div class="preview-stage @StageClass"><FittedImage Src="@($"/media/{media}")" Alt="@Content.Name" /></div>
           }
         }
       </div>

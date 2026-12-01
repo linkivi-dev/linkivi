@@ -36,8 +36,8 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 Prises le 2026-12-01 avec la maquette :
 1. Une seule fenêtre « Connecter un écran » : code, nom, zone et liste diffusée. La liste est facultative (« Aucune liste »).
 2. Seules les listes publiées sont proposées, à la connexion comme dans la fenêtre de l'écran.
-3. La page Écrans montre une ligne par écran, groupée par zone. L'aperçu est dans la fenêtre de l'écran.
-4. La fenêtre d'un écran regroupe nom, zone, liste diffusée et Supprimer, avec l'état, le dernier contact, l'appareil, la date de connexion et l'aperçu de la première image publiée.
+3. La page Écrans montre une carte par écran, groupée par zone (maquette `maquettes/ecrans-cartes-format.html`, validée le 2026-12-01, remplace la liste) : grande vignette de la première image ou vidéo de la liste diffusée, au format de l'écran, avec la pastille Paysage ou Portrait ; puis le nom, l'état, la liste diffusée, le dernier contact et l'appareil. Toutes les vignettes ont la même hauteur : un écran portrait est dessiné debout dans un cadre sombre. Hors ligne, la vignette passe en gris ; sans liste, elle montre l'écran neutre. Un clic sur la carte ouvre la fenêtre de l'écran. Pas de bascule vers une liste : la recherche par nom et les zones suffisent.
+4. La fenêtre d'un écran regroupe nom, zone, liste diffusée, format et Supprimer, avec l'état, le dernier contact, l'appareil, la date de connexion et l'aperçu de la première image publiée, au format choisi.
 5. « Mise à jour » est en bleu, « Hors ligne » en rouge. « Jamais connecté » s'affiche sous le nom tant que l'appareil n'a donné aucun signe de vie.
 6. Écran du code : fond bleu nuit, code en deux groupes de trois chiffres, adresse du back-office dessous.
 7. Écran neutre : fond sombre, logo et nom de l'écran.
@@ -46,7 +46,7 @@ Prises le 2026-12-01 avec la maquette :
 1. Faut-il un nombre d'écrans maximum pendant l'essai ? (à trancher avec `facturation.md`, pas dans la tranche)
 
 ## Règles
-Tranche verticale « Afficher une image sur un écran » (découpage dans `players.md`) : les règles 1 à 13 sont dans la PR « Écrans et player web », après la médiathèque et les listes. Les règles 14 et 15 viennent après la tranche.
+Tranche verticale « Afficher une image sur un écran » (découpage dans `players.md`) : les règles 1 à 13 sont dans la PR « Écrans et player web », après la médiathèque et les listes. Les règles 15 et 16 (format) sont arrivées le 2026-12-01 ; la règle 14 vient plus tard.
 
 ### Appairage
 1. Un appareil non appairé affiche un code de 6 chiffres. Le code est valable 30 minutes ; le player en demande un nouveau tout seul quand il expire. Deux codes valables ne sont jamais identiques.
@@ -58,8 +58,8 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 ### Écrans
 6. Un écran a un nom, une zone, une date d'appairage et une date de dernier contact. Le nom n'a pas besoin d'être unique.
 7. État d'un écran : **En ligne** si l'appareil a donné signe de vie depuis moins de 90 secondes, **Hors ligne** sinon. Le player donne signe de vie toutes les 30 secondes.
-8. La page Écrans liste les écrans que la personne voit, groupés par zone, avec l'état et le dernier contact. L'état se met à jour quand on recharge la page.
-9. On renomme un écran, on le change de zone et on choisit sa liste dans la fenêtre de l'écran.
+8. La page Écrans montre les écrans que la personne voit, en cartes groupées par zone, avec l'état et le dernier contact (décision 3). Une recherche garde les écrans dont le nom contient les mots saisis. L'état se met à jour quand on recharge la page.
+9. On renomme un écran, on le change de zone, on choisit sa liste et son format dans la fenêtre de l'écran.
 10. Supprimer un écran est définitif : son jeton ne vaut plus rien, l'appareil revient à l'écran du code à son contact suivant.
 
 ### Contenu diffusé
@@ -67,9 +67,12 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 12. Choisir la liste d'un écran prend effet tout de suite, sans publication supplémentaire : l'écran diffuse la version publiée de la liste.
 13. **Mise à jour** : l'appareil est en ligne mais n'a pas encore confirmé la dernière version de ce qu'il doit diffuser. Il revient à **En ligne** dès qu'il l'a confirmée.
 
+### Format de l'écran
+15. Un écran est **Paysage** (par défaut) ou **Portrait**. Le choix se fait dans la fenêtre de l'écran ; l'aperçu de droite prend le format choisi tout de suite, avant même d'enregistrer. Un écran jamais connecté peut être mis en portrait d'avance.
+16. Pour un écran portrait, on choisit le sens de l'image : **Tourner à droite** (par défaut) ou **Tourner à gauche**, celui qui remet l'image à l'endroit sur une télévision posée de côté. Le sens n'apparaît que pour Portrait ; il est gardé si l'écran repasse en paysage. Changer le format ou le sens prend effet tout de suite, comme le choix de la liste (règle 12 ; rendu : règles 15 à 17 de `players.md`).
+
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
-15. Format de l'écran (orientation, résolution) et résolution réelle remontée par l'appareil.
 
 ## Parcours
 ### P1 — Connecter un écran dans un navigateur
@@ -96,6 +99,8 @@ Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.
 
 ## Hors périmètre
+- Paysage à l'envers (écran fixé tête en bas) : ajouté si un client le demande.
+- Réglage « l'appareil tourne déjà l'image » et taille de l'image envoyée par l'appareil : prévus pour un mode Expert que Linkivi n'a pas (décision du 2026-12-01). Le player s'en passe : il ne tourne rien quand l'appareil envoie déjà une image portrait.
 - Écran découpé
 - Murs
 - Lecture synchronisée
@@ -106,5 +111,6 @@ Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'a
 - Zone supprimée : l'écran s'affiche dans « Défaut » dès la suppression ; sa zone enregistrée est corrigée à sa prochaine modification.
 
 ## Vérifications réelles
+- Écran portrait sur une vraie télévision posée de côté : sens de l'image, lisibilité de la pastille et de la note de chargement
 - Appairage sur un vrai boîtier Android TV
 - Passage Hors ligne puis En ligne après une vraie coupure réseau
