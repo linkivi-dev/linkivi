@@ -55,9 +55,11 @@ Trait de 1,75 px, coins arrondis, 18 px (16 px dans les lignes compactes), sprit
 - **Import de fichiers** : zone où l'on dépose, bouton « Choisir… », noms des fichiers choisis.
 - **Menus** : menu « Plus » et menu du compte sous forme de liste flottante avec icônes ; fermés par un clic ailleurs ou Échap.
 - **Fenêtres** : modales centrées, réglages à gauche, aperçu à droite, action principale en bas à droite.
+- **Fenêtre d'aperçu** (modèle de toutes les fenêtres qui montrent un rendu : médias, écrans, contenus, et les prochaines applications) : classe `modal modal-preview`, presque toute la largeur de l'écran (jusqu'à 1320 px) ; colonne de réglages fixe de 380 px à gauche, `modal-split-media` ; aperçu à droite sur fond `--surface-2`, titre « Aperçu », puis la scène `preview-stage` (16:9, fond noir, rayon 6 px) qui prend toute la place restante, en hauteur jusqu'au bas de la fenêtre. Sur téléphone, l'aperçu passe sous les réglages.
 - **États vides** : icône dans un carré, une phrase, une seule action.
 
 ## Coquille
+- **Pages** : le contenu prend toute la largeur à droite du menu latéral (pas de largeur maximale) ; seuls les textes et les champs de formulaire gardent une largeur de lecture.
 - **Ordinateur** : menu latéral (logo, organisation, Accueil, groupes « Contenu » et « Diffusion », puis Organisation et le menu du compte en bas). Plus d'en-tête.
 - **Téléphone** : barre du haut (logo, menu ☰) et barre d'onglets en bas (Accueil, Médias, Listes, Écrans) ; le reste dans le menu.
 

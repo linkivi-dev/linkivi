@@ -4,7 +4,7 @@
 <div class="overlay">
   @if (CanEdit)
   {
-    <form class="modal modal-wide" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
+    <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
       @Body
@@ -19,7 +19,7 @@
   }
   else
   {
-    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="content-title">
+    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="content-title">
       @Body
       <div class="modal-foot"><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
     </div>
@@ -88,7 +88,7 @@
         <h3>@T["Preview"]</h3>
         @if (Content.MediaId is { } media)
         {
-          <div class="media-preview"><img src="/media/@media" alt="@Content.Name" /></div>
+          <div class="preview-stage"><img src="/media/@media" alt="@Content.Name" /></div>
         }
       </div>
     </div>

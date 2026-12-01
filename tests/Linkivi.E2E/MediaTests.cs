@@ -36,12 +36,16 @@ public class MediaTests(RunningLinkivi linkivi)
         await Assertions.Expect(cards.First).ToContainTextAsync("Hall");
         await Assertions.Expect(cards.First).ToContainTextAsync("1080 × 1920");
         await Assertions.Expect(cards.First.Locator("img")).ToHaveJSPropertyAsync("naturalWidth", 400);
+        var content = await page.Locator(".page-full").BoundingBoxAsync();
+        Assert.True(content!.Width >= 1000, $"The page uses {content.Width} px of 1040.");
         await RunningLinkivi.CaptureAsync(page, "medias");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir IMG_2041" }).ClickAsync();
         await Assertions.Expect(dialog.GetByText("Image JPEG")).ToBeVisibleAsync();
         await Assertions.Expect(dialog.GetByText("Aucune liste")).ToBeVisibleAsync();
         await dialog.GetByLabel("Nom").FillAsync("Façade");
+        var preview = await dialog.Locator(".preview-stage").BoundingBoxAsync();
+        Assert.True(preview!.Width >= 700, $"The preview is {preview.Width} px wide.");
         await RunningLinkivi.CaptureAsync(page, "medias-fenetre");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(status).ToHaveTextAsync("Média renommé.");

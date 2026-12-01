@@ -4,7 +4,7 @@
 <div class="overlay">
   @if (CanEdit)
   {
-    <form class="modal modal-wide" method="post" role="dialog" aria-modal="true" aria-labelledby="screen-title" @formname="screen-settings" @onsubmit="OnSubmit">
+    <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="screen-title" @formname="screen-settings" @onsubmit="OnSubmit">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Screen.Version" />
       @Body(true)
@@ -19,7 +19,7 @@
   }
   else
   {
-    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="screen-title">
+    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="screen-title">
       @Body(false)
       <div class="modal-foot"><a class="btn btn-primary" href="/screens">@T["Close"]</a></div>
     </div>
@@ -98,12 +98,12 @@
         <h3>@T["Preview"]</h3>
         @if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
         {
-          <div class="screen-preview"><img src="/media/@media" alt="" /></div>
+          <div class="preview-stage"><img src="/media/@media" alt="" /></div>
           <span class="muted">@T["PreviewOf", playlist]</span>
         }
         else
         {
-          <div class="screen-preview screen-preview-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@Screen.Name</span></div>
+          <div class="preview-stage screen-preview-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@Screen.Name</span></div>
           <span class="muted">@T["PreviewNeutral"]</span>
         }
       </div>

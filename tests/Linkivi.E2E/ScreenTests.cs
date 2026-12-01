@@ -48,7 +48,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".screen-row").Last).ToContainTextAsync("Bienvenue");
         await RunningLinkivi.CaptureAsync(page, "ecrans");
         await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
-        await Assertions.Expect(dialog.Locator(".screen-preview img")).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await Assertions.Expect(dialog.Locator(".preview-stage img")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre");
 
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Supprimer" }).ClickAsync();

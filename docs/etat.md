@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Refonte visuelle « Corporate 2 » | PR à venir (branche `claude/project-thread-7tjh6o`) | Revue et merge ; ADR 0011 à accepter. Ensuite, décisions 5 à 7 de la maquette (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple, glisser-déposer) : changent la spec `listes.md`, à valider |
+| Refonte visuelle « Corporate 2 » | PR #14 fusionnée ; pleine largeur et grandes fenêtres d'aperçu en PR | Revue et merge. Ensuite, décisions 5 à 7 de la maquette (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple, glisser-déposer) : changent la spec `listes.md`, à valider |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-12-01)
@@ -13,7 +13,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 
 **Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
 
-**Refonte « Corporate 2 »** (2026-12-01) : charte réécrite (`docs/charte.md`), maquette `maquettes/identite-visuelle.html` validée, ADR 0011 proposée. Menu latéral avec icônes et groupes, organisation en haut du menu, menu du compte en bas (langue, apparence, déconnexion), barre d'onglets en bas sur téléphone ; thème clair / sombre / « comme mon appareil » gardé sur le compte ; contrôles dessinés par Linkivi (listes déroulantes, champ numérique − +, cases, import) ; durée d'un contenu en un champ « 1:30 ».
+**Refonte « Corporate 2 »** (2026-12-01) : charte réécrite (`docs/charte.md`), maquette `maquettes/identite-visuelle.html` validée, ADR 0011 acceptée (PR #14). Menu latéral avec icônes et groupes, organisation en haut du menu, menu du compte en bas (langue, apparence, déconnexion), barre d'onglets en bas sur téléphone ; thème clair / sombre / « comme mon appareil » gardé sur le compte ; contrôles dessinés par Linkivi (listes déroulantes, champ numérique − +, cases, import) ; durée d'un contenu en un champ « 1:30 ». Puis pages en pleine largeur et fenêtre d'aperçu agrandie (`modal-preview`, `preview-stage`), modèle de toutes les fenêtres qui montrent un rendu.
 
 **ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`), 0007 contrats entre comptes et organisations pour les invitations, 0008 journal et transfert de propriété.
 

@@ -61,8 +61,8 @@
 
 /* Pages. */
 main { min-width: 0; }
-.page { display: flex; flex-direction: column; gap: 24px; max-width: 720px; padding: 40px 32px; }
-.page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; max-width: 1280px; }
+.page { display: flex; flex-direction: column; gap: 24px; padding: 40px 32px; }
+.page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .page-full h1, .page h1 { margin: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .intro { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; max-width: 680px; }
@@ -99,6 +99,11 @@ main { min-width: 0; }
 .modal-split-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .modal-split-media .preview { border-left: 1px solid var(--border); background: var(--surface-2); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
 .modal-split-media .preview h3 { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 0; }
+.modal-preview { max-width: min(1320px, calc(100vw - 64px)); }
+.modal-preview .modal-split-media { grid-template-columns: 380px minmax(0, 1fr); }
+.modal-preview .modal-split-media .preview { padding: 24px 32px 32px; }
+.preview-stage { width: min(100%, max(356px, (100vh - 300px) * 16 / 9)); align-self: center; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.preview-stage img { width: 100%; height: 100%; object-fit: contain; }
 
 /* Pages de connexion. */
 .auth-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 16px 24px; gap: 24px; }
@@ -141,7 +146,8 @@ main { min-width: 0; }
   .page-full { padding: 20px 16px; gap: 20px; }
   h1, .page-full h1 { font-size: 22px; }
   .section { padding: 20px 16px; }
-  .modal-split-media { grid-template-columns: minmax(0, 1fr); }
+  .modal-split-media, .modal-preview .modal-split-media { grid-template-columns: minmax(0, 1fr); }
+  .modal-preview { max-width: 100%; }
   .modal-split-media .preview { border-left: 0; border-top: 1px solid var(--border); }
   .modal-body { padding: 20px 16px; }
   .modal-head { padding-left: 16px; }

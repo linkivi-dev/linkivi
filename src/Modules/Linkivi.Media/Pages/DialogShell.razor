@@ -1,14 +1,14 @@
 @* The frame of the media dialog: a form for those who may rename, a plain box for the viewers, so that a viewer's post finds no form. *@
 @if (CanEdit)
 {
-  <form class="modal modal-wide" method="post" role="dialog" aria-modal="true" aria-labelledby="media-title" @formname="rename-media" @onsubmit="OnSubmit">
+  <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="media-title" @formname="rename-media" @onsubmit="OnSubmit">
     <AntiforgeryToken />
     @ChildContent
   </form>
 }
 else
 {
-  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="media-title">@ChildContent</div>
+  <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="media-title">@ChildContent</div>
 }
 
 @code {
