@@ -20,7 +20,7 @@
       <form class="row-actions" method="post" @formname="@($"invitation-{invitation.Id}")" @onsubmit="() => ActAsync(invitation.Id)">
         <AntiforgeryToken />
         <button class="btn btn-secondary btn-small" type="submit" name="act" value="resend" aria-label="@T["ResendLabel", invitation.Email]">@T["Resend"]</button>
-        <button class="btn btn-secondary btn-small" type="submit" name="act" value="cancel" aria-label="@T["CancelInvitationLabel", invitation.Email]">@T["Cancel"]</button>
+        <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="cancel" aria-label="@T["CancelInvitationLabel", invitation.Email]"><Icon Name="trash" Class="i-sm" />@T["Cancel"]</button>
       </form>
     </li>
   }

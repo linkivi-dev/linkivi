@@ -1,13 +1,15 @@
 // Comportements de l'interface (charte « Corporate 2 »). Les pages marchent sans script ; il ajoute le confort.
 
 // Character counters: an input with data-counter="id" updates the element with that id ("7 / 60").
-document.addEventListener("input", (event) => {
-  const input = event.target;
+// Text typed before this script ran is counted at start.
+function updateCounter(input) {
   const counter = input.dataset && input.dataset.counter && document.getElementById(input.dataset.counter);
   if (counter) {
     counter.textContent = `${input.value.length} / ${input.maxLength}`;
   }
-});
+}
+document.addEventListener("input", (event) => updateCounter(event.target));
+document.querySelectorAll("[data-counter]").forEach(updateCounter);
 
 // Menus (details): one open at a time, closed by a click outside or Escape.
 document.addEventListener("click", (event) => {

@@ -47,7 +47,7 @@
     <div class="modal-foot @(CanEdit ? "split" : "")">
       @if (CanEdit)
       {
-        <a class="btn btn-secondary" href="/media?delete=@Media.Id">@T["Delete"]</a>
+        <a class="btn btn-danger-outline" href="/media?delete=@Media.Id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
         <span class="row-actions">
           <a class="btn btn-secondary" href="/media">@T["Cancel"]</a>
           <button class="btn btn-primary" type="submit">@T["Save"]</button>

@@ -30,7 +30,7 @@
             <a class="btn btn-secondary btn-small" href="@($"{OrganizationTabs.Zones}?rename={zone.Id}")" aria-label="@T["RenameZoneLabel", zone.Name]">@T["Rename"]</a>
             @if (!zone.IsDefault)
             {
-              <a class="btn btn-secondary btn-small" href="@($"{OrganizationTabs.Zones}?delete={zone.Id}")" aria-label="@T["DeleteZoneLabel", zone.Name]">@T["Delete"]</a>
+              <a class="btn btn-danger-ghost btn-small" href="@($"{OrganizationTabs.Zones}?delete={zone.Id}")" aria-label="@T["DeleteZoneLabel", zone.Name]"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
             }
           </div>
         </li>
@@ -83,7 +83,7 @@
         </div>
         <div class="modal-foot">
           <a class="btn btn-secondary" href="@OrganizationTabs.Zones">@T["Cancel"]</a>
-          <button class="btn btn-danger" type="submit">@T["Delete"]</button>
+          <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
         </div>
       </form>
     </div>
