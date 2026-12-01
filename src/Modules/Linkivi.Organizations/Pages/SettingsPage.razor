@@ -46,11 +46,9 @@
           </select>
         </Field>
         <Field Id="org-duration" Label="@T["DefaultDuration"]" Error="@durationError" Hint="@T["DefaultDurationHint"]">
-          <div class="input-suffix">
-            <input id="org-duration" name="Input.DefaultContentSeconds" type="number" value="@Input.DefaultContentSeconds"
-                   min="@Organization.ContentSecondsMin" max="@Organization.ContentSecondsMax" step="1" />
-            <span>@T["Seconds"]</span>
-          </div>
+          <Stepper Id="org-duration" Name="Input.DefaultContentSeconds" Value="@Input.DefaultContentSeconds"
+                   Min="@Organization.ContentSecondsMin" Max="@Organization.ContentSecondsMax" Unit="@T["SecondsUnit"]"
+                   MinusLabel="@T["SecondLess"]" PlusLabel="@T["SecondMore"]" />
         </Field>
       </div>
       <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>

@@ -6,7 +6,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
       <div class="modal-head">
         <h2 id="delete-title">@T["InUseTitle", Name]</h2>
-        <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+        <a class="modal-close" href="/media" aria-label="@T["Close"]"><Icon Name="x" /></a>
       </div>
       <div class="modal-body"><p>@T["InUseText", string.Join(", ", UsedBy)]</p></div>
       <div class="modal-foot"><a class="btn btn-primary" href="/media">@T["Understood"]</a></div>
@@ -18,7 +18,7 @@
       <AntiforgeryToken />
       <div class="modal-head">
         <h2 id="delete-title">@T["DeleteTitle", Name]</h2>
-        <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+        <a class="modal-close" href="/media" aria-label="@T["Close"]"><Icon Name="x" /></a>
       </div>
       <div class="modal-body">
         <p>@T["DeleteText"]</p>

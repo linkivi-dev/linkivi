@@ -22,5 +22,6 @@
     <Project Path="tests/Linkivi.E2E/Linkivi.E2E.csproj" />
     <Project Path="tests/Linkivi.Integration.Tests/Linkivi.Integration.Tests.csproj" />
     <Project Path="tests/Linkivi.Modularity.Tests/Linkivi.Modularity.Tests.csproj" />
+    <Project Path="tests/Linkivi.Ui.Tests/Linkivi.Ui.Tests.csproj" />
   </Folder>
 </Solution>

@@ -5,7 +5,7 @@
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="import-title">@T["ImportImages"]</h2>
-      <a class="modal-close" href="/media" aria-label="@T["Close"]">×</a>
+      <a class="modal-close" href="/media" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-body">
       @if (Results is { Count: > 0 } results)
@@ -17,8 +17,12 @@
         <div class="alert alert-error" role="alert">@Error</div>
       }
       <div class="file-drop">
-        <label for="media-files">@T["ChooseUpTo", MediaService.MaxFiles]</label>
-        <input id="media-files" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" />
+        <span class="empty-icon"><Icon Name="upload" /></span>
+        <b>@T["DropHere"]</b>
+        <span class="muted" id="media-files-hint">@T["ChooseUpTo", MediaService.MaxFiles]</span>
+        <label class="btn btn-secondary" for="media-files"><Icon Name="image" Class="i-sm" />@T["PickImages"]</label>
+        <input id="media-files" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="media-files-hint" />
+        <span class="file-names" aria-live="polite"></span>
       </div>
       <p class="muted">@T["ImportHint"]</p>
     </div>

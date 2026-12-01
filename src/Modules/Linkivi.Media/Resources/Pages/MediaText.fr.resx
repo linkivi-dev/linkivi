@@ -63,4 +63,10 @@
   <data name="InUseText" xml:space="preserve"><value>Retirez-la d'abord de ces listes : {0}.</value></data>
   <data name="SizeKb" xml:space="preserve"><value>{0} Ko</value></data>
   <data name="SizeMb" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="DropHere" xml:space="preserve">
+    <value>Déposez vos images ici</value>
+  </data>
+  <data name="PickImages" xml:space="preserve">
+    <value>Choisir des images</value>
+  </data>
 </root>

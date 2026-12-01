@@ -35,12 +35,12 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         var create = await PostAsync(viewer, "/playlists?new=true", "new-playlist", ("Input.Name", "Hall"));
         var publish = await PublishAsync(viewer, id, version);
         var remove = await ActAsync(viewer, id, content, version, "remove");
-        var duration = await DurationAsync(viewer, id, content, version, "0", "30");
+        var duration = await DurationAsync(viewer, id, content, version, "0:30");
 
         Assert.Contains("Façade", page, StringComparison.Ordinal);
         Assert.DoesNotContain(">Publier<", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ajouter des images", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"Input.Minutes\"", dialog, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"Input.Duration\"", dialog, StringComparison.Ordinal);
         Assert.All(new[] { create, publish, remove, duration }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         Assert.Single(await ItemsAsync(host, horizon, id));
         Assert.Null((await PlaylistAsync(host, horizon, id)).PublishedRevision);

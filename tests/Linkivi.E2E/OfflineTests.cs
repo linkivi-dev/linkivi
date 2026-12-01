@@ -28,7 +28,7 @@ public class OfflineTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Hall » est connecté.");
         await page.GetByRole(AriaRole.Link, new() { Name = "Hall", Exact = true }).ClickAsync();
-        await dialog.GetByLabel("Liste diffusée").SelectOptionAsync(new SelectOptionValue { Label = "Siège" });
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Siège");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         var image = player.Locator(".layer.visible");
         await Assertions.Expect(image).ToHaveJSPropertyAsync("naturalWidth", 1920);

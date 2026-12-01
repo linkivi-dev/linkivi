@@ -1,0 +1,1114 @@
+<!--
+  Maquette : identité visuelle Linkivi — « Corporate 2 », refonte du design system.
+  Statut : validée le 2026-12-01 (« Applique cette refonte sur toutes les pages de l'application »), recommandations retenues pour les 10 décisions du bas.
+  Objectif de l'utilisateur : tout harmonieux (menu, boutons, champs numériques +/−…), épuré, aéré, moins de clics, actions groupées ; clair et sombre sur ordinateur aussi ; aucun contrôle du navigateur.
+  Codé dans la PR de la refonte : décisions 1 à 4, 8, 9, 10 (charte docs/charte.md, ADR 0011).
+  Pas encore codé (brique suivante, demande de changer la spec listes.md) : 5 enregistrement automatique avec « Annuler », 6 durée sur la ligne et barre de sélection, 7 glisser-déposer.
+  Les noms de classes de la maquette diffèrent parfois du code (ex. .status → .tag-ok) : le code fait foi.
+-->
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identité visuelle Linkivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== Jetons ===== */
+:root, [data-theme="light"] {
+  --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+  --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+  --border: #e3e8ee; --border-strong: #c5ced9;
+  --primary: #0b1f3a; --primary-text: #ffffff; --primary-hover: #17305a;
+  --accent: #2f6fad; --accent-soft: #e8f0f9; --focus: #3b82c4;
+  --brand: #cc8400;
+  --ok: #1e8e5a; --ok-bg: #e1f0e8; --ok-text: #155a38;
+  --warn: #b7791f; --warn-bg: #fbf0dc; --warn-text: #7a4f12;
+  --danger: #c8372d; --danger-bg: #fbe4e2; --danger-text: #8a231c;
+  --shadow-float: 0 8px 24px rgba(11,31,58,.12), 0 1px 3px rgba(11,31,58,.08);
+  --veil: rgba(11,31,58,.40);
+  --board: #e9edf2;
+}
+[data-theme="dark"] {
+  --bg: #081628; --surface: #0f2340; --surface-2: #13294a; --hover: #163052; --selected: #18365e;
+  --text: #e8eef5; --text-2: #9aaabd; --text-3: #6f8199;
+  --border: #1f3657; --border-strong: #2d4a70;
+  --primary: #e8eef5; --primary-text: #0b1f3a; --primary-hover: #ffffff;
+  --accent: #6aa8e0; --accent-soft: #18365e; --focus: #6aa8e0;
+  --brand: #f2a81d;
+  --ok: #3cb37a; --ok-bg: #12362a; --ok-text: #8fdcb3;
+  --warn: #e0a243; --warn-bg: #3a2c12; --warn-text: #f1cd8c;
+  --danger: #e5594f; --danger-bg: #3d1a1a; --danger-text: #f4aaa4;
+  --shadow-float: 0 8px 24px rgba(0,0,0,.45);
+  --veil: rgba(0,0,0,.55);
+  --board: #050f1d;
+}
+:root {
+  --r-sm: 4px; --r: 6px; --r-lg: 10px;
+  --h: 36px; --h-sm: 28px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: var(--text); background: var(--board); }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 500; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+svg.i-sm { width: 16px; height: 16px; }
+
+/* ===== Planche de présentation (pas du design system) ===== */
+.doc-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.doc-head h1 { font-size: 15px; font-weight: 500; margin: 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.doc { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 48px; }
+.chapter > h2 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+.chapter > p.lead { margin: 0 0 20px; color: var(--text-2); max-width: 760px; }
+.plate { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px; }
+.plate + .plate { margin-top: 16px; }
+.grid-2 > .plate + .plate, .grid-2 > .card + .card { margin-top: 0; }
+.field > .seg, .group .seg, .plate .seg, .p-body .seg { align-self: flex-start; }
+[data-theme="dark"] .btn-group > .btn-primary:last-child { border-left-color: rgba(11,31,58,.18); }
+.plate h3 { font-size: 13px; font-weight: 500; color: var(--text-2); margin: 0 0 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.row-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.note { font-size: 13px; color: var(--text-2); margin: 12px 0 0; }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.principle { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
+.principle b { display: block; font-weight: 500; margin-bottom: 4px; }
+.principle p { margin: 0; font-size: 13px; color: var(--text-2); }
+.principle .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 12px; margin-bottom: 10px; }
+
+/* ===== Logo ===== */
+.wordmark { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; color: var(--text); text-decoration: none; display: inline-flex; align-items: baseline; }
+.wordmark .sq { color: var(--brand); }
+.logo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.logo-tile { height: 120px; border-radius: var(--r-lg); display: grid; place-items: center; border: 1px solid var(--border); }
+.logo-tile.light { background: #fff; } .logo-tile.light .wordmark { color: #0b1f3a; font-size: 34px; } .logo-tile.light .wordmark .sq { color: #cc8400; }
+.logo-tile.dark { background: #0b1f3a; border-color: #0b1f3a; } .logo-tile.dark .wordmark { color: #fff; font-size: 34px; } .logo-tile.dark .wordmark .sq { color: #f2a81d; }
+.app-icon { width: 64px; height: 64px; border-radius: 14px; background: #0b1f3a; color: #fff; display: grid; place-items: center; font-size: 30px; font-weight: 500; letter-spacing: -0.03em; position: relative; }
+.app-icon i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #f2a81d; top: 14px; right: 19px; }
+
+/* ===== Couleurs ===== */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; font-size: 12px; background: var(--surface); }
+.sw .c { height: 56px; }
+.sw div:last-child { padding: 8px 10px; }
+.sw b { display: block; font-weight: 500; font-size: 13px; }
+.sw span { color: var(--text-2); }
+
+/* ===== Typo ===== */
+.type-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); }
+.type-row:first-of-type { border-top: 0; }
+.type-row small { color: var(--text-2); font-size: 12px; }
+
+/* ===== Boutons ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .12s, border-color .12s; }
+.btn:focus-visible, .icon-btn:focus-visible, .seg button:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-secondary:hover { background: var(--hover); }
+.btn-ghost { background: transparent; color: var(--text); }
+.btn-ghost:hover { background: var(--hover); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.icon-btn { display: inline-grid; place-items: center; width: var(--h); height: var(--h); border-radius: var(--r); border: 1px solid transparent; background: transparent; color: var(--text-2); cursor: pointer; }
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn.sm { width: var(--h-sm); height: var(--h-sm); }
+.icon-btn.bordered { border-color: var(--border-strong); background: var(--surface); }
+.btn-group { display: inline-flex; }
+.btn-group > .btn { border-radius: 0; }
+.btn-group > .btn:first-child { border-radius: var(--r) 0 0 var(--r); }
+.btn-group > .btn:last-child { border-radius: 0 var(--r) var(--r) 0; border-left: 1px solid rgba(255,255,255,.18); padding: 0 10px; }
+.btn-group > .btn-secondary + .btn-secondary { border-left-color: var(--border); margin-left: -1px; }
+.toolbar { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+.toolbar .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+/* ===== Champs ===== */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field-label { font-size: 13px; color: var(--text-2); }
+.field .hint { font-size: 12px; color: var(--text-2); }
+.field .error { font-size: 12px; color: var(--danger-text); display: flex; gap: 6px; align-items: center; }
+.input, .select { height: var(--h); width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; }
+.input:hover, .select:hover { border-color: var(--text-3); }
+.input:focus, .select:focus, .stepper:focus-within, .input-icon:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; border-color: var(--focus); }
+.input:disabled { background: var(--surface-2); color: var(--text-3); }
+.invalid .input, .invalid .stepper { border-color: var(--danger); }
+.select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235a6b80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+textarea.input { height: auto; min-height: 84px; padding: 8px 12px; resize: vertical; }
+.input-icon { display: flex; align-items: center; gap: 8px; height: var(--h); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text-3); }
+.input-icon input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--text); }
+.input-icon kbd { font-family: inherit; font-size: 11px; color: var(--text-3); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0 5px; }
+
+/* Champ numérique : − valeur + dans une seule boîte */
+.stepper { display: inline-flex; align-items: stretch; height: var(--h); border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.stepper button { width: 34px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.stepper button:hover { background: var(--hover); color: var(--text); }
+.stepper button:disabled { color: var(--text-3); opacity: .5; cursor: not-allowed; background: transparent; }
+.stepper input { width: 56px; border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); background: transparent; text-align: center; font: inherit; font-size: 14px; color: var(--text); outline: 0; font-variant-numeric: tabular-nums; }
+.stepper .unit { display: flex; align-items: center; padding: 0 10px 0 0; margin-left: -6px; font-size: 13px; color: var(--text-2); border-right: 1px solid var(--border); }
+.stepper.sm { height: var(--h-sm); } .stepper.sm button { width: 26px; } .stepper.sm input { width: 48px; font-size: 13px; }
+
+/* Choix */
+.check, .radio { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.check input, .radio input { appearance: none; margin: 0; width: 18px; height: 18px; border: 1.5px solid var(--border-strong); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.check input { border-radius: var(--r-sm); }
+.radio input { border-radius: 50%; }
+.check input:checked { background: var(--primary); border-color: var(--primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); background-size: 12px; background-repeat: no-repeat; background-position: center; }
+[data-theme="dark"] .check input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1f3a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.radio input:checked { border: 5px solid var(--primary); }
+.check input:focus-visible, .radio input:focus-visible, .switch input:focus-visible + i { outline: 2px solid var(--focus); outline-offset: 2px; }
+.switch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { width: 34px; height: 20px; border-radius: 10px; background: var(--border-strong); position: relative; transition: background .15s; flex: none; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch input:checked + i { background: var(--ok); }
+.switch input:checked + i::after { transform: translateX(14px); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--r); border: 1px solid var(--border); }
+.seg button { height: 28px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: transparent; font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(11,31,58,.10); }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+.setting-row:first-child { border-top: 0; padding-top: 0; }
+.setting-row b { font-weight: 500; font-size: 14px; display: block; }
+.setting-row small { color: var(--text-2); font-size: 13px; }
+
+/* ===== Pastilles, étiquettes, messages ===== */
+.status { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.ok { background: var(--ok-bg); color: var(--ok-text); }
+.status.warn { background: var(--warn-bg); color: var(--warn-text); }
+.status.off { background: var(--danger-bg); color: var(--danger-text); }
+.status.neutral { background: var(--surface-2); color: var(--text-2); }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: var(--r-sm); font-size: 12px; background: var(--surface-2); color: var(--text-2); }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 12px; }
+.alert { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--r); font-size: 13px; line-height: 1.45; align-items: flex-start; }
+.alert .i { margin-top: 1px; }
+.alert b { font-weight: 500; }
+.alert.info { background: var(--accent-soft); color: var(--text); } .alert.info .i { color: var(--accent); }
+.alert.warn { background: var(--warn-bg); color: var(--warn-text); }
+.alert.error { background: var(--danger-bg); color: var(--danger-text); }
+.toast { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: var(--r); background: #0b1f3a; color: #fff; font-size: 13px; box-shadow: var(--shadow-float); width: max-content; max-width: 100%; }
+[data-theme="dark"] .toast { background: #e8eef5; color: #0b1f3a; }
+.toast .i { color: #3cb37a; }
+.toast button { background: none; border: 0; color: inherit; font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; padding: 4px 6px; }
+
+/* ===== Menus flottants ===== */
+.popover { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); padding: 6px; min-width: 220px; }
+.popover .item { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font: inherit; font-size: 14px; color: var(--text); cursor: pointer; text-align: left; }
+.popover .item:hover { background: var(--hover); }
+.popover .item .i { color: var(--text-2); }
+.popover .item kbd { margin-left: auto; font-family: inherit; font-size: 12px; color: var(--text-3); }
+.popover .item.danger, .popover .item.danger .i { color: var(--danger-text); }
+.popover hr { border: 0; border-top: 1px solid var(--border); margin: 6px -6px; }
+.popover .group-label { font-size: 12px; color: var(--text-3); padding: 6px 10px 2px; }
+
+/* ===== Coquille de l'application ===== */
+.frame { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
+.frame-label { font-size: 12px; color: var(--text-2); padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.frame-label b { color: var(--text); font-weight: 500; }
+.shell { display: grid; grid-template-columns: 232px 1fr; min-height: 640px; }
+.sidenav { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px 12px; gap: 2px; }
+.sidenav .wordmark { padding: 4px 10px 16px; font-size: 22px; }
+.org-switch { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.org-switch .avatar { width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); display: grid; place-items: center; font-size: 12px; font-weight: 500; flex: none; }
+.org-switch span { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.2; }
+.org-switch small { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.org-switch .i { color: var(--text-3); }
+.nav-group { font-size: 12px; color: var(--text-3); padding: 16px 10px 6px; }
+.nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 14px; }
+.nav-item:hover { background: var(--hover); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+.nav-item[aria-current="page"] .i { color: var(--text); }
+.nav-item .count { margin-left: auto; font-weight: 400; }
+.nav-item .count.alert-c { background: var(--danger-bg); color: var(--danger-text); }
+.sidenav .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--border); }
+.me { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); font-size: 13px; }
+.me .avatar { width: 28px; height: 28px; border-radius: 50%; background: #3b82c4; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+.me .i { margin-left: auto; color: var(--text-3); }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.crumbs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.crumbs a { color: var(--text-2); text-decoration: none; }
+.crumbs .i { color: var(--text-3); }
+.crumbs b { color: var(--text); font-weight: 500; }
+.topbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.saved { font-size: 13px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+.saved .i { color: var(--ok); }
+.content { padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { font-size: 26px; font-weight: 500; margin: 0; line-height: 1.2; display: flex; align-items: center; gap: 12px; }
+.page-head p { margin: 6px 0 0; color: var(--text-2); font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.page-head .actions { display: flex; gap: 8px; align-items: center; }
+.dot-sep { color: var(--text-3); }
+
+/* Liste de contenus : réglages sur la ligne, sans fenêtre */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.items-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
+.items-head.selecting { background: var(--selected); color: var(--text); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.items-head .grow { flex: 1; }
+.item-row { display: grid; grid-template-columns: 20px 18px 72px 1fr auto auto 36px; gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
+.item-row:first-of-type { border-top: 0; }
+.item-row:hover { background: var(--hover); }
+.item-row.is-selected { background: var(--selected); }
+.grip { color: var(--text-3); cursor: grab; display: grid; place-items: center; }
+.thumb { width: 72px; height: 40px; border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.thumb.a { background: linear-gradient(135deg, #e3a14a, #c2702a); }
+.thumb.b { background: linear-gradient(135deg, #4a86bf, #2e5f91); }
+.thumb.c { background: linear-gradient(135deg, #7b5cc4, #523a94); }
+.thumb.d { background: linear-gradient(135deg, #3a9399, #276a6f); }
+.item-name b { font-weight: 500; font-size: 14px; display: block; }
+.item-name small { color: var(--text-2); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+.app-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; }
+.app-dot svg { width: 10px; height: 10px; stroke-width: 2.4; }
+.starts { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 56px; text-align: right; }
+.add-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px dashed var(--border-strong); }
+.add-row .btn { color: var(--text-2); }
+
+/* Écrans en cartes */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.screen-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.screen-card .pv { aspect-ratio: 16 / 9; border-radius: var(--r); background: #0b1f3a; position: relative; overflow: hidden; }
+.screen-card .pv .thumb { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; opacity: .9; }
+.screen-card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.screen-card b { font-weight: 500; font-size: 14px; }
+.screen-card small { color: var(--text-2); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+
+/* États vides */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 48px 24px; }
+.empty .ill { width: 56px; height: 56px; border-radius: var(--r-lg); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); }
+.empty .ill .i { width: 26px; height: 26px; }
+.empty b { font-weight: 500; font-size: 16px; }
+.empty p { margin: 0; color: var(--text-2); font-size: 14px; max-width: 340px; }
+.dropzone { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); }
+
+/* Fenêtre modale */
+.modal-stage { position: relative; background: var(--veil); padding: 40px 24px; display: grid; place-items: center; border-radius: var(--r-lg); }
+.modal { width: 100%; max-width: 760px; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-float); overflow: hidden; }
+.modal-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 18px 24px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 18px; font-weight: 500; margin: 0; flex: 1; display: flex; align-items: center; gap: 10px; }
+.modal-body { display: grid; grid-template-columns: 1fr 1fr; }
+.modal-body .settings { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.modal-body .preview { padding: 24px; background: var(--surface-2); border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+.modal-body .preview .pv { aspect-ratio: 16 / 9; border-radius: var(--r); position: relative; overflow: hidden; }
+.group { display: flex; flex-direction: column; gap: 14px; }
+.group-title { font-size: 12px; color: var(--text-3); letter-spacing: .02em; }
+.inline-fields { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+.modal-foot { display: flex; align-items: center; gap: 8px; padding: 14px 20px 14px 24px; border-top: 1px solid var(--border); }
+.modal-foot .grow { flex: 1; }
+.details { font-size: 13px; color: var(--text-2); display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+.details dd { margin: 0; color: var(--text); }
+.details dt { margin: 0; }
+
+/* Tableau */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-weight: 400; font-size: 12px; color: var(--text-3); padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.table td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.table tr:last-child td { border-bottom: 0; }
+.table tr:hover td { background: var(--hover); }
+.table .who { display: flex; gap: 10px; align-items: center; }
+.table .who .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+.table .who small { display: block; color: var(--text-2); font-size: 12px; }
+
+/* Onglets */
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); }
+.tabs a { padding: 10px 0; font-size: 14px; color: var(--text-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 8px; align-items: center; }
+.tabs a[aria-current] { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+
+/* Téléphone */
+.phones { display: flex; gap: 24px; flex-wrap: wrap; }
+.phone { width: 360px; max-width: 100%; height: 720px; border: 1px solid var(--border); border-radius: 28px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; position: relative; }
+.phone .p-top { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.phone .p-top .wordmark { font-size: 20px; }
+.phone .p-top .right { margin-left: auto; display: flex; }
+.phone .p-body { flex: 1; overflow: hidden; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+.phone .p-body h1 { font-size: 22px; font-weight: 500; margin: 0; }
+.phone .p-row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--border); }
+.phone .p-row:first-child { border-top: 0; }
+.phone .p-row .grow { flex: 1; min-width: 0; }
+.phone .p-row b { font-weight: 500; font-size: 14px; display: block; }
+.phone .p-row small { font-size: 12px; color: var(--text-2); }
+.phone .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); height: 64px; border-top: 1px solid var(--border); background: var(--surface); }
+.phone .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: var(--text-2); text-decoration: none; position: relative; }
+.phone .tabbar a[aria-current] { color: var(--text); font-weight: 500; }
+.phone .tabbar a[aria-current]::before { content: ""; position: absolute; top: 0; width: 24px; height: 3px; background: var(--brand); }
+.phone .fab { position: absolute; right: 16px; bottom: 80px; width: 52px; height: 52px; border-radius: 16px; background: var(--primary); color: var(--primary-text); display: grid; place-items: center; box-shadow: var(--shadow-float); border: 0; }
+.sheet { position: absolute; inset: auto 0 0 0; background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: var(--shadow-float); padding: 8px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.sheet .handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 4px auto 0; }
+.sheet h3 { margin: 0; font-size: 17px; font-weight: 500; }
+.phone .veil { position: absolute; inset: 0; background: var(--veil); }
+
+/* Player */
+.player { aspect-ratio: 16 / 9; background: #0b1f3a; border-radius: var(--r-lg); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; position: relative; padding: 24px; }
+.player .wordmark { color: #fff; font-size: 28px; } .player .wordmark .sq { color: #f2a81d; }
+.player p { margin: 0; color: #9aaabd; font-size: 14px; text-align: center; }
+.code { display: flex; gap: 8px; }
+.code span { width: 44px; height: 56px; display: grid; place-items: center; border: 1px solid #23395a; border-radius: var(--r); font-size: 26px; }
+.code span.on { border-color: #3b82c4; }
+.player .foot { position: absolute; bottom: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; font-size: 12px; color: #6f8199; }
+
+/* Avant / après */
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ba .col { padding: 20px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface); }
+.ba h4 { margin: 0 0 12px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.ba ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--text-2); display: flex; flex-direction: column; gap: 6px; }
+.ba .before h4 { color: var(--danger-text); } .ba .after h4 { color: var(--ok-text); }
+
+/* Décisions */
+.decisions { counter-reset: d; display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.decisions li { counter-increment: d; display: grid; grid-template-columns: 32px 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; font-size: 14px; }
+.decisions li::before { content: counter(d); width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--primary); color: var(--primary-text); display: grid; place-items: center; font-weight: 500; font-size: 13px; }
+.decisions b { font-weight: 500; }
+.decisions p { margin: 4px 0 0; color: var(--text-2); }
+
+
+/* ===== Contrôles du navigateur redessinés ===== */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+::selection { background: var(--accent-soft); color: var(--text); }
+.combo { position: relative; }
+.combo-btn { display: flex; align-items: center; gap: 8px; height: var(--h); width: 100%; padding: 0 10px 0 12px; border: 1px solid var(--focus); outline: 2px solid var(--focus); outline-offset: -1px; border-radius: var(--r); background: var(--surface); font: inherit; font-size: 14px; color: var(--text); text-align: left; }
+.combo-btn span { flex: 1; }
+.combo-btn .i { color: var(--text-2); }
+.listbox { margin-top: 6px; }
+.listbox .item[aria-selected="true"] { font-weight: 500; }
+.listbox .item[aria-selected="true"] .i:last-child { margin-left: auto; color: var(--text); }
+.listbox .item.active { background: var(--hover); }
+.cal { width: 280px; padding: 12px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 500; font-size: 14px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 13px; }
+.cal-grid .dow { color: var(--text-3); font-size: 12px; padding: 4px 0; }
+.cal-grid button { height: 34px; border: 0; border-radius: var(--r-sm); background: none; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.cal-grid button:hover { background: var(--hover); }
+.cal-grid button.out { color: var(--text-3); }
+.cal-grid button.today { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.cal-grid button.sel { background: var(--primary); color: var(--primary-text); font-weight: 500; }
+.cal-grid button.range { background: var(--selected); border-radius: 0; }
+.cal-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; margin: 0; }
+.range-input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) var(--p, 60%), var(--border-strong) var(--p, 60%)); }
+.range-input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--border-strong); }
+.range-input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary); }
+.range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary); box-shadow: 0 1px 3px rgba(11,31,58,.2); }
+.range-input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary); }
+.range-input:focus-visible { outline: none; }
+.range-input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--focus); outline-offset: 2px; }
+.progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+.upload-row { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+.upload-row .grow { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.tip-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+.tooltip { background: #0b1f3a; color: #fff; font-size: 12px; padding: 5px 8px; border-radius: var(--r-sm); white-space: nowrap; position: relative; }
+.tooltip::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+[data-theme="dark"] .tooltip { background: #e8eef5; color: #0b1f3a; }
+.colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.colors button { width: 28px; height: 28px; border-radius: var(--r-sm); border: 1px solid rgba(0,0,0,.08); cursor: pointer; }
+.colors button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 0%, var(--hover) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--r-sm); }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.theme-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.theme-pair > div { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.theme-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.theme-choice button { border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); padding: 8px; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.theme-choice button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: -1px; border-color: var(--focus); }
+.theme-choice .mini { width: 100%; height: 36px; border-radius: var(--r-sm); border: 1px solid rgba(0,0,0,.1); }
+@media (max-width: 860px) { .theme-pair { grid-template-columns: 1fr; } }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; } .sidenav { display: none; }
+  .modal-body { grid-template-columns: 1fr; } .modal-body .preview { border-left: 0; border-top: 1px solid var(--border); }
+  .item-row { grid-template-columns: 18px 56px 1fr 36px; } .item-row > .check, .item-row .starts, .item-row .stepper { display: none; }
+  .thumb { width: 56px; }
+  .items-head, .modal-foot { flex-wrap: wrap; } .topbar .input-icon { display: none; }
+  .ba { grid-template-columns: 1fr; }
+  .content, .topbar { padding-left: 16px; padding-right: 16px; }
+  .doc { padding: 24px 16px 48px; } .doc-head { padding: 12px 16px; }
+  .plate { padding: 20px 16px; }
+  .type-row { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5M12 20h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1><span class="wordmark" style="font-size:20px">linkiv<span class="sq">i</span></span> Identité visuelle · proposition « Corporate 2 » <span class="tag">Proposée le 1er décembre 2026</span></h1>
+  <div class="seg" role="group" aria-label="Thème">
+    <button type="button" aria-pressed="true" data-theme-set="light"><svg class="i i-sm"><use href="#i-sun"/></svg>Clair</button>
+    <button type="button" aria-pressed="false" data-theme-set="dark"><svg class="i i-sm"><use href="#i-moon"/></svg>Sombre</button>
+  </div>
+</header>
+
+<div class="doc">
+
+  <!-- ===== 1. Principes ===== -->
+  <section class="chapter">
+    <h2>Quatre principes</h2>
+    <p class="lead">La marque ne change pas (Nuit, point orange, IBM Plex Sans). Ce qui change, c'est la façon de construire chaque écran.</p>
+    <div class="principles">
+      <div class="principle"><span class="n">1</span><b>Épuré</b><p>Une seule couleur forte par vue : le bouton principal. Tout le reste est en Nuit, Acier et blanc. Icônes au trait, aucune décoration.</p></div>
+      <div class="principle"><span class="n">2</span><b>Aéré</b><p>Grille de 8 px. 32 px autour des pages, 24 px entre les blocs, 16 px dans les cartes. Des séparateurs fins plutôt que des cadres.</p></div>
+      <div class="principle"><span class="n">3</span><b>Moins de clics</b><p>On modifie sur place (durée, nom, ordre par glisser), on enregistre tout seul, on annule depuis le message de confirmation.</p></div>
+      <div class="principle"><span class="n">4</span><b>Groupé</b><p>Les actions d'un même objet sont réunies : une barre d'outils, un menu « ⋯ », une barre de sélection pour agir sur plusieurs éléments à la fois.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. Avant / après ===== -->
+  <section class="chapter">
+    <h2>Ce qui est corrigé</h2>
+    <p class="lead">Relevé sur les captures de l'application actuelle (listes, médias, organisation).</p>
+    <div class="ba">
+      <div class="col before"><h4><svg class="i i-sm"><use href="#i-x"/></svg>Aujourd'hui</h4>
+        <ul>
+          <li>Champs numériques du navigateur : petites flèches différentes sur chaque système.</li>
+          <li>Durée en deux champs « min » et « s » à remplir séparément.</li>
+          <li>Ordre des contenus avec deux boutons ↑ ↓ par ligne.</li>
+          <li>Il faut ouvrir une fenêtre pour changer une durée, puis cliquer Enregistrer.</li>
+          <li>Menu latéral sans icônes, « Plus ▾ » en texte, bouton Publier orange alors que la charte le veut Nuit.</li>
+          <li>Hauteurs de boutons et de champs qui varient d'un écran à l'autre.</li>
+        </ul>
+      </div>
+      <div class="col after"><h4><svg class="i i-sm"><use href="#i-check"/></svg>Proposé</h4>
+        <ul>
+          <li>Un seul composant numérique <code>Stepper</code> : − valeur +, unité dans la boîte, clavier et molette.</li>
+          <li>Durée en un champ : on tape « 1:30 » ou « 90 », les boutons ajoutent 5 s.</li>
+          <li>Glisser-déposer avec une poignée ; le clavier reste possible (Alt + ↑ ↓).</li>
+          <li>Durée modifiable directement sur la ligne, enregistrée tout de suite, « Annuler » dans le message.</li>
+          <li>Menu avec icônes, groupes et compteurs ; un seul bouton principal Nuit par vue.</li>
+          <li>Deux hauteurs seulement : 36 px (normal) et 28 px (compact, dans les lignes).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. Marque ===== -->
+  <section class="chapter">
+    <h2>Logo et signature</h2>
+    <p class="lead">Le petit carré orange du logo devient la signature de l'interface : il marque l'élément actif du menu et l'onglet en cours sur téléphone. C'est le seul usage de l'orange en dehors du logo.</p>
+    <div class="plate">
+      <div class="logo-tiles">
+        <div class="logo-tile light"><span class="wordmark">linkiv<span class="sq">i</span></span></div>
+        <div class="logo-tile dark"><span class="wordmark">linkiv<span class="sq">i</span></span></div>
+        <div class="logo-tile light" style="gap:16px;display:flex;justify-content:center"><div class="app-icon">li<i></i></div><span style="font-size:13px;color:#5a6b80">Icône d'app</span></div>
+        <div class="logo-tile" style="background:var(--surface)"><div style="display:flex;flex-direction:column;gap:2px;width:170px"><a class="nav-item" style="padding-left:14px;margin-left:12px">Médias</a><a class="nav-item" aria-current="page" style="margin-left:12px">Listes</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. Couleurs ===== -->
+  <section class="chapter">
+    <h2>Couleurs</h2>
+    <p class="lead">Mêmes couleurs que la charte. Deux ajustements : le bleu des liens est un peu plus foncé pour mieux se lire, et chaque couleur a son équivalent sombre (bascule en haut de page).</p>
+    <div class="plate">
+      <h3>Marque et interface</h3>
+      <div class="swatches">
+        <div class="sw"><div class="c" style="background:#0b1f3a"></div><div><b>Nuit</b><span>#0B1F3A · texte, bouton principal</span></div></div>
+        <div class="sw"><div class="c" style="background:#5a6b80"></div><div><b>Acier</b><span>#5A6B80 · texte secondaire</span></div></div>
+        <div class="sw"><div class="c" style="background:#c5ced9"></div><div><b>Contour</b><span>#C5CED9 · champs, boutons</span></div></div>
+        <div class="sw"><div class="c" style="background:#e3e8ee"></div><div><b>Brume</b><span>#E3E8EE · séparateurs</span></div></div>
+        <div class="sw"><div class="c" style="background:#f5f7fa"></div><div><b>Gris clair</b><span>#F5F7FA · fond de page</span></div></div>
+        <div class="sw"><div class="c" style="background:#2f6fad"></div><div><b>Signal</b><span>#2F6FAD · liens, sélection</span></div></div>
+        <div class="sw"><div class="c" style="background:#cc8400"></div><div><b>Point</b><span>#CC8400 · logo, élément actif</span></div></div>
+      </div>
+      <h3 style="margin-top:24px">États</h3>
+      <div class="row-wrap">
+        <span class="status ok">En ligne</span><span class="status warn">Mise à jour</span><span class="status off">Hors ligne</span><span class="status neutral">Jamais publiée</span>
+        <span class="tag">Image</span><span class="tag"><svg class="i i-sm"><use href="#i-clock"/></svg>0:20</span><span class="count">12</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Typo ===== -->
+  <section class="chapter">
+    <h2>Typographie</h2>
+    <p class="lead">IBM Plex Sans 400 et 500, JetBrains Mono pour les codes et les durées. L'échelle est resserrée à cinq tailles.</p>
+    <div class="plate">
+      <div class="type-row"><small>Titre de page · 26</small><span style="font-size:26px;font-weight:500;line-height:1.2">Listes de lecture</span></div>
+      <div class="type-row"><small>Titre de bloc · 18</small><span style="font-size:18px;font-weight:500">Diffusion</span></div>
+      <div class="type-row"><small>Corps · 15 / 14</small><span>Cette liste est diffusée sur 3 écrans de la zone Accueil.</span></div>
+      <div class="type-row"><small>Libellé · 13</small><span style="font-size:13px;color:var(--text-2)">Durée d'affichage</span></div>
+      <div class="type-row"><small>Légende · 12</small><span style="font-size:12px;color:var(--text-2)">Modifié il y a 2 minutes par Claire Martin</span></div>
+      <div class="type-row"><small>Code · Mono 500</small><span class="mono" style="font-size:20px;letter-spacing:.1em">K7P-4QX</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. Icônes ===== -->
+  <section class="chapter">
+    <h2>Icônes</h2>
+    <p class="lead">Trait de 1,75 px, coins arrondis, 18 px dans l'interface, 16 px dans les lignes compactes. Une icône accompagne toujours un texte, sauf dans les barres d'outils où une bulle d'aide donne le nom.</p>
+    <div class="plate"><div class="row-wrap" style="gap:20px;color:var(--text-2)">
+      <svg class="i"><use href="#i-home"/></svg><svg class="i"><use href="#i-image"/></svg><svg class="i"><use href="#i-list"/></svg><svg class="i"><use href="#i-monitor"/></svg><svg class="i"><use href="#i-apps"/></svg><svg class="i"><use href="#i-pin"/></svg><svg class="i"><use href="#i-users"/></svg><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-search"/></svg><svg class="i"><use href="#i-plus"/></svg><svg class="i"><use href="#i-upload"/></svg><svg class="i"><use href="#i-send"/></svg><svg class="i"><use href="#i-edit"/></svg><svg class="i"><use href="#i-copy"/></svg><svg class="i"><use href="#i-trash"/></svg><svg class="i"><use href="#i-eye"/></svg><svg class="i"><use href="#i-clock"/></svg><svg class="i"><use href="#i-grip"/></svg><svg class="i"><use href="#i-more"/></svg><svg class="i"><use href="#i-folder"/></svg><svg class="i"><use href="#i-wifi-off"/></svg><svg class="i"><use href="#i-help"/></svg>
+    </div></div>
+  </section>
+
+  <!-- ===== 7. Boutons ===== -->
+  <section class="chapter">
+    <h2>Boutons</h2>
+    <p class="lead">Quatre styles, deux tailles. Les actions d'un même objet se regroupent dans une barre d'outils ou un menu « ⋯ » au lieu de s'aligner en boutons séparés.</p>
+    <div class="grid-2">
+      <div class="plate">
+        <h3>Styles · 36 px</h3>
+        <div class="row-wrap">
+          <button class="btn btn-primary"><svg class="i i-sm"><use href="#i-send"/></svg>Publier</button>
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#i-plus"/></svg>Ajouter</button>
+          <button class="btn btn-ghost">Annuler</button>
+          <button class="btn btn-danger">Supprimer</button>
+        </div>
+        <h3 style="margin-top:24px">États</h3>
+        <div class="row-wrap">
+          <button class="btn btn-primary"><span class="spin"></span>Publication…</button>
+          <button class="btn btn-primary" disabled>Publier</button>
+          <button class="btn btn-secondary" disabled>Ajouter</button>
+        </div>
+        <h3 style="margin-top:24px">Compact · 28 px (dans les lignes)</h3>
+        <div class="row-wrap">
+          <button class="btn btn-secondary btn-sm"><svg class="i i-sm"><use href="#i-edit"/></svg>Renommer</button>
+          <button class="btn btn-ghost btn-sm">Retirer</button>
+          <button class="icon-btn sm" title="Plus d'actions" aria-label="Plus d'actions"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Grouper les actions</h3>
+        <div class="row-wrap" style="align-items:flex-start;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="btn-group"><button class="btn btn-primary"><svg class="i i-sm"><use href="#i-send"/></svg>Publier</button><button class="btn btn-primary" aria-label="Autres façons de publier"><svg class="i i-sm"><use href="#i-down"/></svg></button></div>
+            <div class="toolbar" role="toolbar" aria-label="Actions de la liste">
+              <button class="icon-btn sm" title="Aperçu" aria-label="Aperçu"><svg class="i i-sm"><use href="#i-eye"/></svg></button>
+              <button class="icon-btn sm" title="Dupliquer" aria-label="Dupliquer"><svg class="i i-sm"><use href="#i-copy"/></svg></button>
+              <span class="sep"></span>
+              <button class="icon-btn sm" title="Supprimer" aria-label="Supprimer"><svg class="i i-sm"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+          <div class="popover" role="menu">
+            <button class="item" role="menuitem"><svg class="i i-sm"><use href="#i-edit"/></svg>Renommer<kbd>F2</kbd></button>
+            <button class="item" role="menuitem"><svg class="i i-sm"><use href="#i-copy"/></svg>Dupliquer</button>
+            <button class="item" role="menuitem"><svg class="i i-sm"><use href="#i-monitor"/></svg>Choisir les écrans…</button>
+            <hr>
+            <button class="item danger" role="menuitem"><svg class="i i-sm"><use href="#i-trash"/></svg>Supprimer la liste</button>
+          </div>
+        </div>
+        <p class="note">Le bouton divisé publie en un clic ; la flèche propose « Publier plus tard » ou « Publier sur d'autres écrans ».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. Champs ===== -->
+  <section class="chapter">
+    <h2>Champs et réglages</h2>
+    <p class="lead">Même hauteur (36 px), même rayon, même contour pour tous les champs. Le composant numérique remplace partout les flèches du navigateur.</p>
+    <div class="grid-2">
+      <div class="plate">
+        <h3>Numérique · − valeur +</h3>
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="field"><span class="field-label" id="l-dur">Durée d'affichage</span>
+            <div class="row-wrap"><div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="20" role="group" aria-labelledby="l-dur">
+              <button type="button" data-dir="-1" aria-label="Moins 5 secondes"><svg class="i i-sm"><use href="#i-minus"/></svg></button>
+              <input class="mono" inputmode="numeric" aria-label="Durée en minutes et secondes">
+              <button type="button" data-dir="1" aria-label="Plus 5 secondes"><svg class="i i-sm"><use href="#i-plus"/></svg></button>
+            </div></div>
+            <span class="hint">Tapez 1:30 ou 90. Les boutons ajoutent ou retirent 5 s. Maintenir pour aller vite.</span>
+          </div>
+          <div class="inline-fields">
+            <div class="field"><span class="field-label" id="l-vol">Volume</span>
+              <div class="stepper" data-min="0" data-max="100" data-step="10" data-value="60" data-unit="%" role="group" aria-labelledby="l-vol">
+                <button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button>
+                <input inputmode="numeric" aria-label="Volume"><span class="unit">%</span>
+                <button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button>
+              </div>
+            </div>
+            <div class="field"><span class="field-label" id="l-rep">Répétitions</span>
+              <div class="stepper" data-min="1" data-max="10" data-step="1" data-value="1" role="group" aria-labelledby="l-rep">
+                <button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button>
+                <input inputmode="numeric" aria-label="Répétitions">
+                <button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button>
+              </div>
+            </div>
+            <div class="field invalid"><span class="field-label" id="l-err">Durée</span>
+              <div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="0" data-free="1" role="group" aria-labelledby="l-err">
+                <button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button>
+                <input class="mono" inputmode="numeric" aria-label="Durée">
+                <button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button>
+              </div>
+              <span class="error"><svg class="i i-sm"><use href="#i-alert"/></svg>Au moins 1 seconde.</span>
+            </div>
+          </div>
+          <p class="note" style="margin:0">Le bouton − se grise à la valeur minimale, + à la maximale. Flèches ↑ ↓ du clavier et molette fonctionnent quand le champ est actif.</p>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Texte, liste déroulante, recherche</h3>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="field"><label for="f1">Nom de la liste</label><input class="input" id="f1" value="Bienvenue"></div>
+          <div class="field"><label for="f2">Transition</label><select class="select" id="f2"><option>Fondu</option><option>Glissement</option><option>Aucune</option></select></div>
+          <div class="input-icon"><svg class="i i-sm"><use href="#i-search"/></svg><input placeholder="Rechercher un média, une liste, un écran" aria-label="Rechercher"><kbd>Ctrl K</kbd></div>
+          <div class="field"><label for="f3">Fuseau horaire</label><input class="input" id="f3" value="Europe/Zurich" disabled><span class="hint">Défini par l'organisation.</span></div>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Choix</h3>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="seg" role="group" aria-label="Mode"><button aria-pressed="true">Simple</button><button aria-pressed="false">Expert</button></div>
+          <div class="seg" role="group" aria-label="Orientation"><button aria-pressed="true"><svg class="i i-sm"><use href="#i-monitor"/></svg>Paysage</button><button aria-pressed="false">Portrait</button></div>
+          <div class="row-wrap" style="gap:24px"><label class="check"><input type="checkbox" checked>Accueil</label><label class="check"><input type="checkbox">Siège</label><label class="check"><input type="checkbox" checked>Entrepôt</label></div>
+          <div class="row-wrap" style="gap:24px"><label class="radio"><input type="radio" name="r" checked>Toute l'organisation</label><label class="radio"><input type="radio" name="r">Zones choisies</label></div>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Réglages groupés en lignes · interrupteur</h3>
+        <div>
+          <div class="setting-row"><div><b>Lecture aléatoire</b><small>Mélange l'ordre à chaque tour.</small></div><label class="switch"><input type="checkbox" aria-label="Lecture aléatoire"><i></i></label></div>
+          <div class="setting-row"><div><b>Son des vidéos</b><small>Coupé par défaut sur les écrans d'accueil.</small></div><label class="switch"><input type="checkbox" checked aria-label="Son des vidéos"><i></i></label></div>
+          <div class="setting-row"><div><b>Durée par défaut</b><small>Pour les nouvelles images.</small></div>
+            <div class="stepper sm" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="10" role="group" aria-label="Durée par défaut">
+              <button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button>
+            </div></div>
+        </div>
+        <p class="note">Un interrupteur agit tout de suite, sans bouton Enregistrer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Thème clair / sombre ===== -->
+  <section class="chapter">
+    <h2>Clair et sombre, sur ordinateur aussi</h2>
+    <p class="lead">Chaque personne choisit Clair, Sombre ou « Comme mon système » dans son menu de compte. Tous les composants utilisent les mêmes jetons de couleur, donc tout bascule ensemble. Le bouton en haut de cette page bascule la planche entière.</p>
+    <div class="theme-pair">
+      <div data-theme="light">
+        <span class="group-title">Clair</span>
+        <div style="display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 8px 8px 20px">
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-image"/></svg>Médias</a>
+          <a class="nav-item" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg>Listes<span class="count">8</span></a>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-monitor"/></svg>Écrans<span class="count alert-c">2</span></a>
+        </div>
+        <div class="row-wrap"><div class="btn-group"><button class="btn btn-primary"><svg class="i i-sm"><use href="#i-send"/></svg>Publier</button><button class="btn btn-primary" aria-label="Autres façons de publier"><svg class="i i-sm"><use href="#i-down"/></svg></button></div><button class="btn btn-secondary">Annuler</button><span class="status ok">En ligne</span></div>
+        <div class="row-wrap"><div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="20" role="group" aria-label="Durée"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div><label class="switch"><input type="checkbox" checked aria-label="Exemple"><i></i></label><label class="check"><input type="checkbox" checked aria-label="Exemple"></label></div>
+      </div>
+      <div data-theme="dark">
+        <span class="group-title">Sombre</span>
+        <div style="display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 8px 8px 20px">
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-image"/></svg>Médias</a>
+          <a class="nav-item" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg>Listes<span class="count">8</span></a>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-monitor"/></svg>Écrans<span class="count alert-c">2</span></a>
+        </div>
+        <div class="row-wrap"><div class="btn-group"><button class="btn btn-primary"><svg class="i i-sm"><use href="#i-send"/></svg>Publier</button><button class="btn btn-primary" aria-label="Autres façons de publier"><svg class="i i-sm"><use href="#i-down"/></svg></button></div><button class="btn btn-secondary">Annuler</button><span class="status ok">En ligne</span></div>
+        <div class="row-wrap"><div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="20" role="group" aria-label="Durée"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div><label class="switch"><input type="checkbox" checked aria-label="Exemple"><i></i></label><label class="check"><input type="checkbox" checked aria-label="Exemple"></label></div>
+      </div>
+    </div>
+    <div class="plate" style="margin-top:16px;max-width:420px">
+      <h3>Menu du compte · Apparence</h3>
+      <div class="theme-choice" role="group" aria-label="Apparence">
+        <button aria-pressed="true" data-theme-set="light"><span class="mini" style="background:#f5f7fa"></span>Clair</button>
+        <button aria-pressed="false" data-theme-set="dark"><span class="mini" style="background:#081628"></span>Sombre</button>
+        <button aria-pressed="false" data-theme-set="system"><span class="mini" style="background:linear-gradient(90deg,#f5f7fa 50%,#081628 50%)"></span>Système</button>
+      </div>
+      <p class="note">Mémorisé dans le compte : on retrouve son thème sur un autre ordinateur.</p>
+    </div>
+  </section>
+
+  <!-- ===== Contrôles du navigateur ===== -->
+  <section class="chapter">
+    <h2>Aucun contrôle « du navigateur »</h2>
+    <p class="lead">Listes déroulantes, dates, heures, curseurs, imports, bulles d'aide et barres de défilement sont tous redessinés aux couleurs Linkivi. Ils se ressemblent donc sur Windows, Mac, Android et en sombre, et restent utilisables au clavier.</p>
+    <div class="grid-2">
+      <div class="plate">
+        <h3>Liste déroulante avec recherche</h3>
+        <div class="field combo"><span class="field-label">Liste diffusée</span>
+          <button class="combo-btn" aria-haspopup="listbox" aria-expanded="true"><svg class="i i-sm"><use href="#i-list"/></svg><span>Bienvenue</span><svg class="i i-sm"><use href="#i-down"/></svg></button>
+          <div class="popover listbox" role="listbox">
+            <div class="input-icon" style="height:32px;margin-bottom:6px;border-color:var(--border)"><svg class="i i-sm"><use href="#i-search"/></svg><input placeholder="Filtrer" aria-label="Filtrer"></div>
+            <div class="group-label">Récentes</div>
+            <button class="item" role="option" aria-selected="true"><svg class="i i-sm"><use href="#i-list"/></svg>Bienvenue<svg class="i i-sm"><use href="#i-check"/></svg></button>
+            <button class="item active" role="option"><svg class="i i-sm"><use href="#i-list"/></svg>Informations internes</button>
+            <div class="group-label">Toutes</div>
+            <button class="item" role="option"><svg class="i i-sm"><use href="#i-list"/></svg>Agenda de la semaine</button>
+            <button class="item" role="option"><svg class="i i-sm"><use href="#i-list"/></svg>Sécurité</button>
+          </div>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Date et heure</h3>
+        <div class="inline-fields" style="margin-bottom:12px">
+          <div class="field"><span class="field-label">Du</span><div class="input-icon" style="width:160px;color:var(--text)"><svg class="i i-sm" style="color:var(--text-2)"><use href="#i-clock"/></svg>mar. 8 déc.</div></div>
+          <div class="field"><span class="field-label">À</span>
+            <div class="stepper" data-kind="time" data-min="0" data-max="1425" data-step="15" data-value="510" role="group" aria-label="Heure"><button type="button" data-dir="-1" aria-label="Moins 15 minutes"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Heure" style="width:64px"><button type="button" data-dir="1" aria-label="Plus 15 minutes"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div></div>
+        </div>
+        <div class="popover cal">
+          <div class="cal-head"><button class="icon-btn sm" aria-label="Mois précédent"><svg class="i i-sm" style="transform:rotate(180deg)"><use href="#i-right"/></svg></button>Décembre 2026<button class="icon-btn sm" aria-label="Mois suivant"><svg class="i i-sm"><use href="#i-right"/></svg></button></div>
+          <div class="cal-grid">
+            <span class="dow">L</span><span class="dow">M</span><span class="dow">M</span><span class="dow">J</span><span class="dow">V</span><span class="dow">S</span><span class="dow">D</span>
+            <button class="out">30</button><button class="today">1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+            <button>7</button><button class="sel">8</button><button class="range">9</button><button class="range">10</button><button class="sel">11</button><button>12</button><button>13</button>
+            <button>14</button><button>15</button><button>16</button><button>17</button><button>18</button><button>19</button><button>20</button>
+          </div>
+          <div class="cal-foot"><button class="btn btn-ghost btn-sm">Aujourd'hui</button><button class="btn btn-ghost btn-sm">Effacer</button></div>
+        </div>
+        <p class="note">L'heure utilise le même composant − + (pas de 15 min) ; on peut aussi taper « 8:30 ».</p>
+      </div>
+      <div class="plate">
+        <h3>Curseur, progression, import</h3>
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="field"><div class="row-wrap" style="justify-content:space-between"><span class="field-label">Luminosité</span><span class="mono" style="font-size:13px" id="rv">60 %</span></div><input class="range-input" type="range" min="0" max="100" value="60" aria-label="Luminosité" id="rg"></div>
+          <div class="upload-row"><span class="thumb b" style="width:48px;height:32px"></span><div class="grow"><div class="row-wrap" style="justify-content:space-between"><span>hall-entree.mp4</span><span style="color:var(--text-2)">68 %</span></div><div class="progress"><i style="width:68%"></i></div></div><button class="icon-btn sm" aria-label="Arrêter"><svg class="i i-sm"><use href="#i-x"/></svg></button></div>
+          <div class="upload-row"><span class="skeleton" style="width:48px;height:32px"></span><div class="grow"><span class="skeleton" style="height:10px;width:60%"></span><span class="skeleton" style="height:8px;width:35%"></span></div></div>
+        </div>
+      </div>
+      <div class="plate">
+        <h3>Bulle d'aide, couleur, défilement</h3>
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="row-wrap" style="gap:24px"><span class="tip-wrap"><span class="tooltip">Dupliquer</span><button class="icon-btn bordered sm" aria-label="Dupliquer"><svg class="i i-sm"><use href="#i-copy"/></svg></button></span><span class="tip-wrap"><span class="tooltip">Aperçu · Espace</span><button class="icon-btn bordered sm" aria-label="Aperçu"><svg class="i i-sm"><use href="#i-eye"/></svg></button></span></div>
+          <div class="field"><span class="field-label">Couleur du texte</span><div class="colors" role="group" aria-label="Couleur"><button style="background:#ffffff" aria-pressed="true" aria-label="Blanc"></button><button style="background:#0b1f3a" aria-pressed="false" aria-label="Nuit"></button><button style="background:#cc8400" aria-pressed="false" aria-label="Orange"></button><button style="background:#3b82c4" aria-pressed="false" aria-label="Bleu"></button><button style="background:#1e8e5a" aria-pressed="false" aria-label="Vert"></button><button style="background:var(--surface);display:grid;place-items:center;color:var(--text-2)" aria-label="Autre couleur"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div></div>
+          <div style="height:96px;overflow:auto;border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--text-2)">Barre de défilement fine, aux couleurs du thème.<br>Ligne 2<br>Ligne 3<br>Ligne 4<br>Ligne 5<br>Ligne 6<br>Ligne 7<br>Ligne 8</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9. Messages ===== -->
+  <section class="chapter">
+    <h2>Messages</h2>
+    <p class="lead">Les confirmations passent par un message en bas d'écran avec « Annuler » : on ne demande plus « Êtes-vous sûr ? » pour ce qui se rattrape. La fenêtre de confirmation reste pour ce qui est définitif.</p>
+    <div class="grid-2">
+      <div class="plate" style="display:flex;flex-direction:column;gap:12px">
+        <div class="alert info"><svg class="i i-sm"><use href="#i-info"/></svg><div><b>Brouillon.</b> Les changements arrivent sur les écrans quand vous publiez.</div></div>
+        <div class="alert warn"><svg class="i i-sm"><use href="#i-wifi-off"/></svg><div><b>2 écrans hors ligne.</b> Ils recevront la liste dès leur retour.</div></div>
+        <div class="alert error"><svg class="i i-sm"><use href="#i-alert"/></svg><div><b>Import impossible.</b> Le fichier dépasse 2 Go.</div></div>
+      </div>
+      <div class="plate" style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+        <div class="toast"><svg class="i i-sm"><use href="#i-check-circle"/></svg>Liste publiée sur 3 écrans<button>Annuler</button><button class="icon-btn sm" style="color:inherit" aria-label="Fermer"><svg class="i i-sm"><use href="#i-x"/></svg></button></div>
+        <div class="toast"><svg class="i i-sm"><use href="#i-check-circle"/></svg>2 contenus retirés<button>Annuler</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 10. Écran complet ===== -->
+  <section class="chapter">
+    <h2>Tout ensemble : page d'une liste</h2>
+    <p class="lead">Menu latéral avec icônes et groupes, organisation en haut du menu, fil d'Ariane, enregistrement automatique. La durée se règle sur la ligne ; deux contenus cochés font apparaître la barre de sélection.</p>
+    <div class="frame">
+      <div class="frame-label"><b>Ordinateur</b> · 1280 px · Mode Simple</div>
+      <div class="shell">
+        <nav class="sidenav" aria-label="Menu principal">
+          <a class="wordmark" href="#">linkiv<span class="sq">i</span></a>
+          <button class="org-switch"><span class="avatar">HS</span><span>Horizon SA<small>Administrateur</small></span><svg class="i i-sm"><use href="#i-updown"/></svg></button>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a>
+          <div class="nav-group">Contenu</div>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-image"/></svg>Médias</a>
+          <a class="nav-item" href="#" aria-current="page"><svg class="i"><use href="#i-list"/></svg>Listes<span class="count">8</span></a>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-apps"/></svg>Applications</a>
+          <div class="nav-group">Diffusion</div>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-monitor"/></svg>Écrans<span class="count alert-c">2</span></a>
+          <a class="nav-item" href="#"><svg class="i"><use href="#i-pin"/></svg>Zones</a>
+          <div class="bottom">
+            <a class="nav-item" href="#"><svg class="i"><use href="#i-sliders"/></svg>Organisation</a>
+            <a class="nav-item" href="#"><svg class="i"><use href="#i-help"/></svg>Aide</a>
+            <div class="me"><span class="avatar">CM</span>Claire Martin<svg class="i i-sm"><use href="#i-more"/></svg></div>
+          </div>
+        </nav>
+        <div class="main">
+          <div class="topbar">
+            <div class="crumbs"><a href="#">Listes</a><svg class="i i-sm"><use href="#i-right"/></svg><b>Bienvenue</b></div>
+            <div class="right">
+              <span class="saved"><svg class="i i-sm"><use href="#i-check"/></svg>Enregistré</span>
+              <div class="input-icon" style="width:240px"><svg class="i i-sm"><use href="#i-search"/></svg><input placeholder="Rechercher" aria-label="Rechercher"><kbd>Ctrl K</kbd></div>
+            </div>
+          </div>
+          <div class="content">
+            <div class="page-head">
+              <div>
+                <h1>Bienvenue <span class="status warn">Modifiée, non publiée</span></h1>
+                <p>4 contenus <span class="dot-sep">·</span> boucle de 1:10 <span class="dot-sep">·</span> diffusée sur <a href="#" style="color:var(--accent);text-decoration:none">3 écrans</a></p>
+              </div>
+              <div class="actions">
+                <div class="toolbar" role="toolbar" aria-label="Actions de la liste">
+                  <button class="icon-btn sm" title="Aperçu" aria-label="Aperçu"><svg class="i i-sm"><use href="#i-eye"/></svg></button>
+                  <button class="icon-btn sm" title="Plus d'actions" aria-label="Plus d'actions"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+                </div>
+                <div class="btn-group"><button class="btn btn-primary"><svg class="i i-sm"><use href="#i-send"/></svg>Publier</button><button class="btn btn-primary" aria-label="Autres façons de publier"><svg class="i i-sm"><use href="#i-down"/></svg></button></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="items-head selecting">
+                <label class="check"><input type="checkbox" checked aria-label="Tout sélectionner"></label>
+                <span class="grow"><b style="font-weight:500">2 sélectionnés</b></span>
+                <span style="font-size:13px;color:var(--text-2)">Durée</span>
+                <div class="stepper sm" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="15" role="group" aria-label="Durée des contenus sélectionnés"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div>
+                <button class="btn btn-ghost btn-sm"><svg class="i i-sm"><use href="#i-copy"/></svg>Dupliquer</button>
+                <button class="btn btn-ghost btn-sm"><svg class="i i-sm"><use href="#i-trash"/></svg>Retirer</button>
+                <button class="icon-btn sm" aria-label="Annuler la sélection"><svg class="i i-sm"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="item-row is-selected">
+                <label class="check"><input type="checkbox" checked aria-label="Sélectionner Façade"></label>
+                <span class="grip" title="Glisser pour déplacer"><svg class="i i-sm"><use href="#i-grip"/></svg></span>
+                <span class="thumb a"></span>
+                <div class="item-name"><b>Façade</b><small><span class="app-dot" style="background:#f0a92e"><svg class="i"><use href="#i-image"/></svg></span>Image · 1920 × 1080</small></div>
+                <span class="starts">dès 0:00</span>
+                <div class="stepper sm" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="15" role="group" aria-label="Durée de Façade"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div>
+                <button class="icon-btn sm" aria-label="Actions de Façade"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+              </div>
+              <div class="item-row is-selected">
+                <label class="check"><input type="checkbox" checked aria-label="Sélectionner Hall"></label>
+                <span class="grip"><svg class="i i-sm"><use href="#i-grip"/></svg></span>
+                <span class="thumb b"></span>
+                <div class="item-name"><b>Hall</b><small><span class="app-dot" style="background:#f0a92e"><svg class="i"><use href="#i-image"/></svg></span>Image · 1920 × 1080</small></div>
+                <span class="starts">dès 0:15</span>
+                <div class="stepper sm" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="15" role="group" aria-label="Durée de Hall"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div>
+                <button class="icon-btn sm" aria-label="Actions de Hall"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+              </div>
+              <div class="item-row">
+                <label class="check"><input type="checkbox" aria-label="Sélectionner Présentation"></label>
+                <span class="grip"><svg class="i i-sm"><use href="#i-grip"/></svg></span>
+                <span class="thumb c"></span>
+                <div class="item-name"><b>Présentation</b><small><span class="app-dot" style="background:#7b5cc4"><svg class="i"><use href="#i-play"/></svg></span>Vidéo · durée de la vidéo</small></div>
+                <span class="starts">dès 0:30</span>
+                <span class="tag" style="justify-content:center;width:110px"><svg class="i i-sm"><use href="#i-clock"/></svg>0:30</span>
+                <button class="icon-btn sm" aria-label="Actions de Présentation"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+              </div>
+              <div class="item-row">
+                <label class="check"><input type="checkbox" aria-label="Sélectionner Agenda"></label>
+                <span class="grip"><svg class="i i-sm"><use href="#i-grip"/></svg></span>
+                <span class="thumb d"></span>
+                <div class="item-name"><b>Plan d'accès</b><small><span class="app-dot" style="background:#3a9399"><svg class="i"><use href="#i-image"/></svg></span>Page web</small></div>
+                <span class="starts">dès 1:00</span>
+                <div class="stepper sm" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="10" role="group" aria-label="Durée de Plan d'accès"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div>
+                <button class="icon-btn sm" aria-label="Actions de Plan d'accès"><svg class="i i-sm"><use href="#i-more"/></svg></button>
+              </div>
+              <div class="add-row">
+                <button class="btn btn-ghost btn-sm"><svg class="i i-sm"><use href="#i-image"/></svg>Ajouter des images</button>
+                <button class="btn btn-ghost btn-sm"><svg class="i i-sm"><use href="#i-apps"/></svg>Ajouter une application</button>
+                <span style="margin-left:auto;font-size:12px;color:var(--text-3);align-self:center">ou déposez des fichiers ici</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Avant : changer la durée de deux images = 2 × (ouvrir la fenêtre, régler min et s, Enregistrer) = 8 clics au moins. Après : cocher les deux, appuyer sur + = 3 clics, enregistré tout seul.</p>
+  </section>
+
+  <!-- ===== 11. Écrans, tableau, état vide ===== -->
+  <section class="chapter">
+    <h2>Cartes, tableau, état vide</h2>
+    <p class="lead">Les écrans s'affichent en cartes avec leur aperçu ; les membres en tableau ; une page vide explique quoi faire en une phrase et propose une seule action.</p>
+    <div class="plate">
+      <div class="tabs" style="margin-bottom:20px"><a href="#" aria-current="page">Écrans <span class="count">4</span></a><a href="#">Groupes</a><a href="#">Hors ligne <span class="count" style="background:var(--danger-bg);color:var(--danger-text)">2</span></a></div>
+      <div class="screens">
+        <div class="card screen-card"><div class="pv"><span class="thumb a"></span></div><div class="top"><b>Accueil · entrée</b><span class="status ok">En ligne</span></div><small><svg class="i i-sm"><use href="#i-list"/></svg>Bienvenue</small></div>
+        <div class="card screen-card"><div class="pv"><span class="thumb b"></span></div><div class="top"><b>Accueil · salle d'attente</b><span class="status ok">En ligne</span></div><small><svg class="i i-sm"><use href="#i-list"/></svg>Bienvenue</small></div>
+        <div class="card screen-card"><div class="pv"><span class="thumb c"></span></div><div class="top"><b>Siège · cafétéria</b><span class="status warn">Mise à jour</span></div><small><svg class="i i-sm"><use href="#i-list"/></svg>Informations internes</small></div>
+        <div class="card screen-card"><div class="pv" style="display:grid;place-items:center;color:#6f8199"><svg class="i" style="width:28px;height:28px"><use href="#i-wifi-off"/></svg></div><div class="top"><b>Siège · ascenseur</b><span class="status off">Hors ligne</span></div><small>Vu il y a 3 h</small></div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card" style="overflow:hidden">
+        <table class="table">
+          <thead><tr><th>Membre</th><th>Rôle</th><th>Accès</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="who"><span class="avatar">CM</span><div>Claire Martin<small>claire.martin@horizon.example</small></div></div></td><td>Propriétaire</td><td><span class="tag">Toute l'organisation</span></td><td><button class="icon-btn sm" aria-label="Actions"><svg class="i i-sm"><use href="#i-more"/></svg></button></td></tr>
+            <tr><td><div class="who"><span class="avatar">LB</span><div>Léa Bernard<small>lea.bernard@horizon.example</small></div></div></td><td>Éditeur</td><td><span class="tag">Accueil</span> <span class="tag">Siège</span></td><td><button class="icon-btn sm" aria-label="Actions"><svg class="i i-sm"><use href="#i-more"/></svg></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card dropzone empty">
+        <div class="ill"><svg class="i"><use href="#i-upload"/></svg></div>
+        <b>Aucun média pour l'instant</b>
+        <p>Déposez vos images et vidéos ici, ou choisissez-les sur votre ordinateur.</p>
+        <button class="btn btn-primary"><svg class="i i-sm"><use href="#i-upload"/></svg>Importer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 12. Fenêtre ===== -->
+  <section class="chapter">
+    <h2>Fenêtre de réglages</h2>
+    <p class="lead">Toujours la même construction : réglages groupés à gauche, aperçu à droite, une action principale en bas. Les réglages sont rangés en petits groupes titrés.</p>
+    <div class="modal-stage">
+      <div class="modal" role="dialog" aria-labelledby="m-t">
+        <div class="modal-head"><h2 id="m-t"><span class="app-dot" style="background:#f0a92e;width:24px;height:24px"><svg class="i" style="width:14px;height:14px"><use href="#i-image"/></svg></span>Façade</h2><button class="icon-btn" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div class="modal-body">
+          <div class="settings">
+            <div class="group">
+              <span class="group-title">Affichage</span>
+              <div class="inline-fields">
+                <div class="field"><span class="field-label">Durée</span>
+                  <div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="15" role="group" aria-label="Durée"><button type="button" data-dir="-1" aria-label="Moins"><svg class="i i-sm"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus"><svg class="i i-sm"><use href="#i-plus"/></svg></button></div></div>
+                <div class="field"><span class="field-label">Cadrage</span><div class="seg" role="group"><button aria-pressed="true">Remplir</button><button aria-pressed="false">Ajuster</button></div></div>
+              </div>
+            </div>
+            <div class="group">
+              <span class="group-title">Fichier</span>
+              <dl class="details"><dt>Image</dt><dd>facade.jpg</dd><dt>Dimensions</dt><dd>1920 × 1080</dd></dl>
+            </div>
+            <p class="note" style="margin:0">Ce réglage ne vaut que pour cette liste.</p>
+          </div>
+          <div class="preview"><span class="group-title">Aperçu</span><div class="pv thumb a" style="width:100%;height:auto"></div></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-ghost"><svg class="i i-sm"><use href="#i-trash"/></svg>Retirer de la liste</button><span class="grow"></span><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Enregistrer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 13. Téléphone et player ===== -->
+  <section class="chapter">
+    <h2>Téléphone et player</h2>
+    <p class="lead">Sur téléphone, les quatre rubriques principales passent dans une barre en bas ; les actions s'ouvrent dans une feuille qui monte du bas. Le player garde le fond Nuit et le code en Mono.</p>
+    <div class="phones">
+      <div class="phone">
+        <div class="p-top"><span class="wordmark">linkiv<span class="sq">i</span></span><div class="right"><button class="icon-btn" aria-label="Rechercher"><svg class="i"><use href="#i-search"/></svg></button><button class="icon-btn" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button></div></div>
+        <div class="p-body">
+          <h1>Écrans</h1>
+          <div class="seg" role="group" style="align-self:flex-start"><button aria-pressed="true">Tous 4</button><button aria-pressed="false">Hors ligne 2</button></div>
+          <div class="card">
+            <div class="p-row"><span class="thumb a" style="width:56px;height:32px"></span><div class="grow"><b>Accueil · entrée</b><small>Bienvenue</small></div><span class="status ok">En ligne</span></div>
+            <div class="p-row"><span class="thumb b" style="width:56px;height:32px"></span><div class="grow"><b>Salle d'attente</b><small>Bienvenue</small></div><span class="status ok">En ligne</span></div>
+            <div class="p-row"><span class="thumb c" style="width:56px;height:32px"></span><div class="grow"><b>Cafétéria</b><small>Informations</small></div><span class="status warn">Mise à jour</span></div>
+            <div class="p-row"><span class="thumb" style="width:56px;height:32px;background:#0b1f3a"></span><div class="grow"><b>Ascenseur</b><small>Vu il y a 3 h</small></div><span class="status off">Hors ligne</span></div>
+          </div>
+        </div>
+        <button class="fab" aria-label="Ajouter un écran"><svg class="i"><use href="#i-plus"/></svg></button>
+        <nav class="tabbar"><a href="#"><svg class="i"><use href="#i-home"/></svg>Accueil</a><a href="#"><svg class="i"><use href="#i-image"/></svg>Médias</a><a href="#"><svg class="i"><use href="#i-list"/></svg>Listes</a><a href="#" aria-current="page"><svg class="i"><use href="#i-monitor"/></svg>Écrans</a></nav>
+      </div>
+      <div class="phone">
+        <div class="p-top"><button class="icon-btn" aria-label="Retour"><svg class="i" style="transform:rotate(180deg)"><use href="#i-right"/></svg></button><b style="font-weight:500">Bienvenue</b><div class="right"><button class="icon-btn" aria-label="Plus"><svg class="i"><use href="#i-more"/></svg></button></div></div>
+        <div class="p-body">
+          <div class="card">
+            <div class="p-row"><span class="thumb a" style="width:56px;height:32px"></span><div class="grow"><b>Façade</b><small>0:15</small></div></div>
+            <div class="p-row"><span class="thumb b" style="width:56px;height:32px"></span><div class="grow"><b>Hall</b><small>0:15</small></div></div>
+          </div>
+        </div>
+        <div class="veil"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <h3>Façade</h3>
+          <div class="setting-row" style="border:0;padding:0"><div><b>Durée</b></div>
+            <div class="stepper" data-kind="duration" data-min="1" data-max="3600" data-step="5" data-value="15" role="group" aria-label="Durée"><button type="button" data-dir="-1" aria-label="Moins" style="width:44px"><svg class="i"><use href="#i-minus"/></svg></button><input class="mono" inputmode="numeric" aria-label="Durée"><button type="button" data-dir="1" aria-label="Plus" style="width:44px"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+          <div class="popover" style="box-shadow:none;border:0;padding:0;margin:0 -10px">
+            <button class="item"><svg class="i i-sm"><use href="#i-eye"/></svg>Aperçu</button>
+            <button class="item"><svg class="i i-sm"><use href="#i-copy"/></svg>Dupliquer</button>
+            <button class="item danger"><svg class="i i-sm"><use href="#i-trash"/></svg>Retirer de la liste</button>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:16px">
+        <div class="player">
+          <span class="wordmark">linkiv<span class="sq">i</span></span>
+          <p>Saisissez ce code dans Linkivi, rubrique Écrans</p>
+          <div class="code mono"><span class="on">K</span><span>7</span><span>P</span><span>4</span><span>Q</span><span>X</span></div>
+          <div class="foot"><span>linkivi.app/ecran</span><span>Version 1.0</span></div>
+        </div>
+        <p class="note" style="margin:0">Player · écran d'appairage. Les cases du code gardent le rayon fin ; la case active est en Signal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Décisions ===== -->
+  <section class="chapter">
+    <h2>Décisions à prendre</h2>
+    <p class="lead">Ce qui s'écarte de la charte validée le 6 octobre 2026. Le reste (couleurs, police, logo, ton) ne bouge pas.</p>
+    <ol class="decisions">
+      <li><div><b>Rayon 6 px</b> pour les champs et boutons, 10 px pour les cartes et fenêtres (au lieu de 4 px partout).<p>Recommandé : plus doux et plus moderne, sans perdre le côté rigoureux.</p></div></li>
+      <li><div><b>Ombre légère sur ce qui flotte</b> (menus, fenêtres, messages), au lieu de « aucune ombre ».<p>Recommandé : distingue ce qui est au-dessus de la page. Les cartes restent sans ombre.</p></div></li>
+      <li><div><b>Signal plus foncé</b> pour les liens : #2F6FAD au lieu de #3B82C4.<p>Recommandé : se lit mieux sur blanc (contraste conforme). #3B82C4 reste pour l'anneau de focus et le player.</p></div></li>
+      <li><div><b>Le carré orange signale l'élément actif</b> (menu, onglet téléphone).<p>Recommandé : relie l'interface au logo. Le bouton Publier redevient Nuit, comme le veut la charte.</p></div></li>
+      <li><div><b>Enregistrement automatique</b> des réglages simples (durée, interrupteurs, ordre), avec « Annuler » dans le message.<p>Recommandé : supprime la plupart des boutons Enregistrer. Les fenêtres de réglages gardent Enregistrer / Annuler. La publication vers les écrans reste un geste volontaire.</p></div></li>
+      <li><div><b>Durée sur la ligne</b> de la liste, et barre de sélection pour régler ou retirer plusieurs contenus à la fois.<p>Recommandé. Change la maquette validée des listes (où la durée était dans la fenêtre du contenu).</p></div></li>
+      <li><div><b>Glisser-déposer</b> pour l'ordre, à la place des flèches ↑ ↓.<p>Recommandé. Le clavier garde Alt + ↑ ↓ ; sur téléphone, appui long puis glisser.</p></div></li>
+      <li><div><b>Thème par défaut</b> pour une nouvelle personne : « Comme mon système » ou Clair.<p>Recommandé : « Comme mon système ». Le clair et le sombre existent tous les deux sur ordinateur et téléphone (demandé le 1er décembre).</p></div></li>
+      <li><div><b>Contrôles redessinés partout</b> : on n'utilise plus la liste déroulante, le calendrier, le curseur ni les flèches du navigateur.<p>Recommandé (demandé). Conséquence : ces composants sont codés une fois dans Linkivi.Ui avec leurs tests clavier, puis réutilisés par toutes les briques.</p></div></li>
+      <li><div><b>Barre d'onglets en bas</b> sur téléphone (Accueil, Médias, Listes, Écrans), le reste dans le menu ☰.<p>Recommandé : un pouce suffit, une seule touche pour changer de rubrique.</p></div></li>
+    </ol>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.themeSet; if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      document.querySelectorAll('[data-theme-set]').forEach(function (o) { o.setAttribute('aria-pressed', String(o.dataset.themeSet === b.dataset.themeSet)); });
+    });
+  });
+  var rg = document.getElementById('rg'), rv = document.getElementById('rv');
+  rg.addEventListener('input', function () { rv.textContent = rg.value + ' %'; rg.style.setProperty('--p', rg.value + '%'); });
+  document.querySelectorAll('.colors').forEach(function (g) { g.addEventListener('click', function (e) { var b = e.target.closest('button[aria-pressed]'); if (!b) return; g.querySelectorAll('button[aria-pressed]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); }); });
+  document.querySelectorAll('.seg').forEach(function (g) {
+    if (g.querySelector('[data-theme-set]')) return;
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+
+  function fmt(kind, v) { if (kind === 'time') { var h = Math.floor(v / 60), mi = v % 60; return h + ':' + (mi < 10 ? '0' : '') + mi; } if (kind !== 'duration') return String(v); var m = Math.floor(v / 60), s = v % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  function parse(kind, t) {
+    t = String(t).trim();
+    if ((kind === 'duration' || kind === 'time') && t.indexOf(':') >= 0) { var p = t.split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); }
+    var n = parseInt(t, 10); return isNaN(n) ? null : n;
+  }
+  document.querySelectorAll('.stepper').forEach(function (st) {
+    var kind = st.dataset.kind, min = +st.dataset.min, max = +st.dataset.max, step = +st.dataset.step;
+    var input = st.querySelector('input'), minus = st.querySelector('[data-dir="-1"]'), plus = st.querySelector('[data-dir="1"]');
+    var v = +st.dataset.value, free = st.dataset.free === '1';
+    function render() { input.value = fmt(kind, v); minus.disabled = v <= min; plus.disabled = v >= max; }
+    function set(n) { v = Math.min(max, Math.max(min, n)); free = false; var f = st.closest('.invalid'); if (f) { f.classList.remove('invalid'); var er = f.querySelector('.error'); if (er) er.remove(); } render(); }
+    function bump(d) { var base = free ? 0 : v; set(d > 0 ? Math.floor(base / step) * step + step : Math.ceil(base / step) * step - step); }
+    [minus, plus].forEach(function (b) {
+      var t, r;
+      b.addEventListener('pointerdown', function () { bump(+b.dataset.dir); t = setTimeout(function () { r = setInterval(function () { bump(+b.dataset.dir); }, 80); }, 400); });
+      ['pointerup', 'pointerleave'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(t); clearInterval(r); }); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(+b.dataset.dir); } });
+    });
+    input.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') { e.preventDefault(); bump(1); } if (e.key === 'ArrowDown') { e.preventDefault(); bump(-1); } });
+    input.addEventListener('wheel', function (e) { if (document.activeElement === input) { e.preventDefault(); bump(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
+    input.addEventListener('change', function () { var n = parse(kind, input.value); if (n === null) render(); else set(n); });
+    render(); if (free) { input.value = fmt(kind, v); minus.disabled = true; }
+  });
+})();
+</script>
+</body>
+</html>

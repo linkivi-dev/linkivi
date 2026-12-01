@@ -18,4 +18,5 @@ public interface ISignedInPerson
     MembershipSummary? Organization { get; }
 }
 
-public sealed record AccountSummary(Guid Id, string DisplayName, string Email, string Language);
+/// <summary>Theme is « system », « light » or « dark » (charte « Thème »).</summary>
+public sealed record AccountSummary(Guid Id, string DisplayName, string Email, string Language, string Theme = "system");

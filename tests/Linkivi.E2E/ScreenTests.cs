@@ -38,7 +38,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         await ReloadUntilAsync(page, "En ligne");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
-        await dialog.GetByLabel("Liste diffusée").SelectOptionAsync(new SelectOptionValue { Label = "Bienvenue" });
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Bienvenue");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré.");
         await Assertions.Expect(player.Locator(".layer.visible")).ToHaveJSPropertyAsync("naturalWidth", 1920);

@@ -13,7 +13,7 @@ public class LanguageTests(RunningLinkivi linkivi)
         var heading = page.GetByRole(AriaRole.Heading, new() { Level = 1 });
         await Assertions.Expect(heading).ToHaveTextAsync("Sign in");
 
-        await page.GetByLabel("Language").SelectOptionAsync("fr");
+        await AccountJourneys.ChooseAsync(page.Locator("body"), "Language", "Français");
         await Assertions.Expect(heading).ToHaveTextAsync("Se connecter");
         await Assertions.Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "fr");
         await RunningLinkivi.CaptureAsync(page, "connexion-fr");
@@ -21,7 +21,7 @@ public class LanguageTests(RunningLinkivi linkivi)
         await page.ReloadAsync();
         await Assertions.Expect(heading).ToHaveTextAsync("Se connecter");
 
-        await page.GetByLabel("Langue").SelectOptionAsync("en");
+        await AccountJourneys.ChooseAsync(page.Locator("body"), "Langue", "English");
         await Assertions.Expect(heading).ToHaveTextAsync("Sign in");
         await RunningLinkivi.CaptureAsync(page, "connexion-en");
     }

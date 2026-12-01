@@ -19,6 +19,17 @@ public sealed class AccountPreferences(UserManager<Account> users) : IAccountPre
         await users.UpdateAsync(account).ConfigureAwait(false);
     }
 
+    public async Task SetThemeAsync(Guid accountId, string theme, CancellationToken cancellationToken = default)
+    {
+        if (!Themes.IsSupported(theme) || await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false) is not { } account)
+        {
+            return;
+        }
+
+        account.Theme = theme;
+        await users.UpdateAsync(account).ConfigureAwait(false);
+    }
+
     public async Task UpdateProfileAsync(Guid accountId, string displayName, string culture)
     {
         var account = await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false)

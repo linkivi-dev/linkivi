@@ -12,7 +12,7 @@
 <ManagersOnly>
   <div class="page-full">
     <OrganizationTabs MemberCount="members.Count">
-      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Members + "?invite=true")">@T["InviteMember"]</a></Action>
+      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Members + "?invite=true")"><Icon Name="plus" Class="i-sm" />@T["InviteMember"]</a></Action>
     </OrganizationTabs>
     @if (Done is not null)
     {
@@ -66,6 +66,7 @@
     @if (members.Count == 1 && invitations.Count == 0)
     {
       <div class="empty">
+        <span class="empty-icon"><Icon Name="users" /></span>
         <b>@T["NobodyElseTitle"]</b>
         <p>@T["NobodyElseText"]</p>
       </div>

@@ -18,7 +18,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await page.GotoAsync(linkivi.LastLinkTo(email));
 
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Bienvenue dans Linkivi");
-        await Assertions.Expect(page.GetByText("Horizon SA")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".side-nav .org-switch")).ToContainTextAsync("Horizon SA");
         await Assertions.Expect(page.Locator(".account-button")).ToHaveTextAsync("Claire Martin");
         await RunningLinkivi.CaptureAsync(page, "accueil-proprietaire");
     }
@@ -79,7 +79,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, email);
 
         await page.GotoAsync("/account");
-        await page.Locator("#language").SelectOptionAsync("en");
+        await AccountJourneys.ChooseAsync(page.Locator("body"), "Langue", "English");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("My account");
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Saved.");
@@ -117,7 +117,8 @@ public class AccountTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Groupe Atlas" }).ClickAsync();
         await Assertions.Expect(page.Locator(".page .lead").First).ToHaveTextAsync("Groupe Atlas");
 
-        await page.GetByLabel("Organisation").SelectOptionAsync(new SelectOptionValue { Label = "Horizon SA" });
+        await page.Locator(".side-nav .org-switch").ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Horizon SA", Exact = true }).ClickAsync();
         await Assertions.Expect(page.Locator(".page .lead").First).ToHaveTextAsync("Horizon SA");
         await RunningLinkivi.CaptureAsync(page, "en-tete-deux-organisations");
     }

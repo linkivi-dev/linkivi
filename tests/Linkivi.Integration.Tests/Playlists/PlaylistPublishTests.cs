@@ -23,7 +23,7 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         var id = await CreateAsync(owner, "  Bienvenue ");
         var added = await AddAsync(owner, id, await VersionAsync(host, horizon, id), facade, hall);
         var items = await ItemsAsync(host, horizon, id);
-        var timed = await DurationAsync(owner, id, items[1].Id, await VersionAsync(host, horizon, id), "0", "20");
+        var timed = await DurationAsync(owner, id, items[1].Id, await VersionAsync(host, horizon, id), "20");
         var draft = await PageAsync(owner, $"/playlists/{id}");
         var published = await PublishAsync(owner, id, await VersionAsync(host, horizon, id));
         var after = await PageAsync(owner, $"/playlists/{id}?done=Published");
@@ -90,8 +90,9 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         var changed = await TextAsync(await AddAsync(owner, id, stale, images));
         var content = (await ItemsAsync(host, horizon, id))[0].Id;
         var current = await VersionAsync(host, horizon, id);
-        var zero = await TextAsync(await DurationAsync(owner, id, content, current, "0", "0"));
-        var tooLong = await TextAsync(await DurationAsync(owner, id, content, current, "60", "1"));
+        var zero = await TextAsync(await DurationAsync(owner, id, content, current, "0:00"));
+        var tooLong = await TextAsync(await DurationAsync(owner, id, content, current, "60:01"));
+        var unreadable = await TextAsync(await DurationAsync(owner, id, content, current, "1:75"));
         await PublishAsync(owner, id, current);
         var again = await TextAsync(await PublishAsync(owner, id, await VersionAsync(host, horizon, id)));
 
@@ -102,6 +103,8 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         Assert.Contains("Cette liste a changé, rechargez la page.", changed, StringComparison.Ordinal);
         Assert.Contains("La durée va de 1 seconde à 60 minutes.", zero, StringComparison.Ordinal);
         Assert.Contains("La durée va de 1 seconde à 60 minutes.", tooLong, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes.", unreadable, StringComparison.Ordinal);
+        Assert.Contains("value=\"1:75\"", unreadable, StringComparison.Ordinal);
         Assert.Contains("Rien à publier.", again, StringComparison.Ordinal);
         Assert.Equal([10], (await ItemsAsync(host, horizon, id)).Select(i => i.DurationSeconds));
         Assert.Single(await InPlaylistsAsync(host, horizon, db => db.Playlists.ToListAsync(TestContext.Current.CancellationToken)));

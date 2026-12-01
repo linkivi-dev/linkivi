@@ -5,64 +5,66 @@
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
-  <div class="top-left">
-    <label for="nav-toggle" class="btn btn-secondary btn-small nav-button">@L["Menu"]</label>
-    <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
-    @if (Person.Memberships.Count > 1)
-    {
-      <form method="post" action="/organizations/select" class="org-form">
-        <AntiforgeryToken />
-        <input type="hidden" name="returnUrl" value="/" />
-        <select class="org-switch" name="organizationId" aria-label="@L["Organization"]" onchange="this.form.submit()">
-          @foreach (var membership in Person.Memberships)
-          {
-            <option value="@membership.OrganizationId" selected="@(membership.OrganizationId == Person.Organization?.OrganizationId)">@membership.OrganizationName</option>
-          }
-        </select>
-        <noscript><button class="btn btn-secondary btn-small" type="submit">OK</button></noscript>
-      </form>
-    }
-  </div>
-  <div class="top-right">
-    <LanguageSelect Label="@L["Language"]" />
-    @if (Person.Account is { } account)
-    {
-      <details class="account-menu">
-        <summary class="account-button">@account.DisplayName</summary>
-        <nav class="menu" aria-label="@L["AccountMenu"]">
-          <a href="/account">@L["MyAccount"]</a>
-          <div class="sep"></div>
-          <form method="post" action="/logout">
-            <AntiforgeryToken />
-            <button type="submit">@L["SignOut"]</button>
-          </form>
-        </nav>
-      </details>
-    }
-  </div>
+  <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
+  <label for="nav-toggle" class="icon-btn nav-button" title="@L["Menu"]"><Icon Name="menu" /></label>
 </header>
 <div class="app">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
-    <a href="/" aria-current="@Current("/")">@L["Home"]</a>
+    <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
+    <OrganizationSwitch />
+    <a class="nav-item" href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
     @if (Person.Organization is not null)
     {
-      <a href="/screens" aria-current="@(Path.StartsWith("/screens", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Screens"]</a>
-      <a href="/media" aria-current="@(Path.StartsWith("/media", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Media"]</a>
-      <a href="/playlists" aria-current="@(Path.StartsWith("/playlists", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Playlists"]</a>
+      <div class="nav-group">@L["Content"]</div>
+      <a class="nav-item" href="/media" aria-current="@Under("/media")"><Icon Name="image" />@L["Media"]</a>
+      <a class="nav-item" href="/playlists" aria-current="@Under("/playlists")"><Icon Name="list" />@L["Playlists"]</a>
+      <div class="nav-group">@L["Broadcast"]</div>
+      <a class="nav-item" href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]</a>
     }
-    @if (Person.Organization?.Role.ManagesOrganization() == true)
-    {
-      <div class="sep"></div>
-      <a href="/organization" aria-current="@(Path.StartsWith("/organization", StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L["Organization"]</a>
-    }
+    <div class="nav-bottom">
+      @if (Person.Organization?.Role.ManagesOrganization() == true)
+      {
+        <a class="nav-item" href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" />@L["Organization"]</a>
+      }
+      @if (Person.Account is { } account)
+      {
+        <details class="dropdown account-menu">
+          <summary class="me" aria-label="@L["AccountMenu"]"><span class="avatar" aria-hidden="true" data-initials="@Initials.Of(account.DisplayName)"></span><span class="account-button account-name">@account.DisplayName</span><Icon Name="more" Class="i-sm" /></summary>
+          <div class="menu up">
+            <a href="/account"><Icon Name="user" Class="i-sm" />@L["MyAccount"]</a>
+            <div class="sep"></div>
+            <div class="menu-label">@L["Language"]</div>
+            <div class="menu-field"><LanguageSelect Label="@L["Language"]" /></div>
+            <div class="menu-label">@L["Appearance"]</div>
+            <ThemeChoices Current="@account.Theme" SystemLabel="@L["ThemeSystem"]" LightLabel="@L["ThemeLight"]" DarkLabel="@L["ThemeDark"]" />
+            <div class="sep"></div>
+            <form method="post" action="/logout">
+              <AntiforgeryToken />
+              <button type="submit" class="sign-out"><Icon Name="log-out" Class="i-sm" />@L["SignOut"]</button>
+            </form>
+          </div>
+        </details>
+      }
+    </div>
   </nav>
   <main>
     @Body
   </main>
 </div>
+@if (Person.Organization is not null)
+{
+  <nav class="tabbar" aria-label="@L["Shortcuts"]">
+    <a href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
+    <a href="/media" aria-current="@Under("/media")"><Icon Name="image" />@L["Media"]</a>
+    <a href="/playlists" aria-current="@Under("/playlists")"><Icon Name="list" />@L["Playlists"]</a>
+    <a href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]</a>
+  </nav>
+}
 
 @code {
   private string Path => new Uri(Navigation.Uri).AbsolutePath;
 
   private string? Current(string path) => Path == path ? "page" : null;
+
+  private string? Under(string path) => Path.StartsWith(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }

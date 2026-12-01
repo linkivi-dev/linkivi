@@ -24,6 +24,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
         {
             account.Property(a => a.DisplayName).HasMaxLength(Account.DisplayNameMaxLength);
             account.Property(a => a.Language).HasMaxLength(8);
+            account.Property(a => a.Theme).HasMaxLength(8).HasDefaultValue("system");
         });
         ModuleModel.EnsureOwnSchema(builder.Model, Schema);
     }

@@ -1,0 +1,12 @@
+@* A line icon from the sprite served by the host (wwwroot/icons.svg, charte « Icônes »). Decorative: the text next to it names the action. *@
+<svg class="i @Class" aria-hidden="true" focusable="false"><use href="@(Assets["icons.svg"] + "#" + Name)" /></svg>
+
+@code {
+  /// <summary>The symbol's id in the sprite: « home », « image », « plus »…</summary>
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  /// <summary>Extra classes, such as « i-sm » for the 16 px size used in compact rows.</summary>
+  [Parameter]
+  public string? Class { get; set; }
+}

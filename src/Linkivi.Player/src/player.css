@@ -3,7 +3,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
 #player { position: fixed; inset: 0; }
 .wordmark { font-weight: 500; letter-spacing: -0.03em; }
-.wordmark .dot { color: #cc8400; }
+.wordmark .dot { color: #f2a81d; }
 
 .code-screen { position: absolute; inset: 0; background: #0b1f3a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; text-align: center; padding: 4vh 4vw; box-sizing: border-box; }
 .code-screen .wordmark { font-size: 5vh; }

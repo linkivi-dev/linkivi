@@ -11,6 +11,9 @@ public sealed class Account : IdentityUser<Guid>
 
     public required string Language { get; set; }
 
+    /// <summary>« system », « light » or « dark ».</summary>
+    public string Theme { get; set; } = "system";
+
     public bool IsSuperAdmin { get; set; }
 
     public Guid? LastOrganizationId { get; set; }

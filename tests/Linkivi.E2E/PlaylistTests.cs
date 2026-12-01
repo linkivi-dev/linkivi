@@ -34,7 +34,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(rows.First).ToContainTextAsync("Hall");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Façade" }).ClickAsync();
-        await dialog.GetByLabel("Secondes").FillAsync("20");
+        await dialog.GetByLabel("Durée").FillAsync("0:20");
         await Assertions.Expect(dialog.Locator(".media-preview img")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await RunningLinkivi.CaptureAsync(page, "listes-contenu");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
@@ -54,11 +54,11 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Publier" }).ClickAsync();
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveTextAsync("Publiée");
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "← Listes" }).ClickAsync();
+        await page.Locator("a.back").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle liste" }).ClickAsync();
         await dialog.GetByLabel("Nom").FillAsync("Nouveautés");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
-        await page.GetByRole(AriaRole.Link, new() { Name = "← Listes" }).ClickAsync();
+        await page.Locator("a.back").ClickAsync();
         var cards = page.Locator(".playlist-card");
         await Assertions.Expect(cards).ToHaveCountAsync(2);
         await Assertions.Expect(cards.First).ToContainTextAsync("2 contenus · boucle de 30 s · aucun écran");
@@ -97,7 +97,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
     internal static async Task ImportAsync(IPage page, params (string Name, SKColor Color)[] images)
     {
         await page.GotoAsync("/media?import=true");
-        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisissez jusqu'à 20 images.").SetInputFilesAsync(images.Select(i =>
+        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des images").SetInputFilesAsync(images.Select(i =>
             new FilePayload { Name = i.Name, MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, i.Color, SKEncodedImageFormat.Jpeg) }));
         await page.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/media"));

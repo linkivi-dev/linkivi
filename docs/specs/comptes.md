@@ -38,7 +38,9 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 ### Compte
 1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
 2. Un mot de passe compte au moins 8 caractères et au plus 128. Il est haché par ASP.NET Core Identity, jamais stocké en clair.
-3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en haut à droite des pages de connexion, dans l'en-tête une fois connecté, dans Mon compte ; jamais en bas de page), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
+3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en haut à droite des pages de connexion, dans le menu du compte une fois connecté, dans Mon compte ; jamais en bas de page), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
+
+3 bis. Le compte enregistre aussi l'apparence choisie : « Comme mon appareil » (par défaut), « Clair » ou « Sombre ». Elle se choisit dans le menu du compte, s'applique tout de suite à toutes les pages et suit la personne sur un autre navigateur. Avant connexion, le dernier choix fait dans ce navigateur s'applique, sinon celui de l'appareil (décision du 2026-12-01).
 
 ### Inscription
 4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue du compte est celle choisie sur la page ; le fuseau horaire de l'organisation est celui du navigateur, modifiable ensuite dans les réglages de l'organisation.
@@ -51,7 +53,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 9. Après 5 échecs de suite, le compte est bloqué 15 minutes. La personne voit quand réessayer.
 10. Une session dure 14 jours et se prolonge à chaque visite. « Se déconnecter » la ferme.
 11. Les pages du back-office demandent une session ; sans session, on arrive sur la connexion, puis sur la page demandée.
-12. Un compte peut être membre de plusieurs organisations (décision du 2026-11-30). Après connexion, la personne entre directement dans son organisation si elle n'en a qu'une ; sinon elle choisit, et peut changer d'organisation depuis l'en-tête. La dernière organisation utilisée est proposée en premier.
+12. Un compte peut être membre de plusieurs organisations (décision du 2026-11-30). Après connexion, la personne entre directement dans son organisation si elle n'en a qu'une ; sinon elle choisit, et peut changer d'organisation depuis le haut du menu latéral. La dernière organisation utilisée est proposée en premier.
 
 ### Mot de passe oublié
 13. On demande un lien avec son adresse. La réponse est la même que l'adresse existe ou non.

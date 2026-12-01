@@ -11,7 +11,7 @@
     <h1>@T["Title"]</h1>
     @if (Access.CanEdit)
     {
-      <a class="btn btn-primary" href="/playlists?new=true">@T["New"]</a>
+      <a class="btn btn-primary" href="/playlists?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
     }
   </div>
   @if (Done == "Deleted")
@@ -39,11 +39,12 @@
   else
   {
     <div class="empty">
+      <span class="empty-icon"><Icon Name="list" /></span>
       <b>@T["EmptyTitle"]</b>
       <p>@T["EmptyText"]</p>
       @if (Access.CanEdit)
       {
-        <a class="btn btn-primary" href="/playlists?new=true">@T["Create"]</a>
+        <a class="btn btn-primary" href="/playlists?new=true"><Icon Name="plus" Class="i-sm" />@T["Create"]</a>
       }
     </div>
   }

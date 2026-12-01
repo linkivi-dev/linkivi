@@ -1,0 +1,31 @@
+@* Appearance choices (charte « Thème ») : one small form per theme, so that it works without script. *@
+@inject NavigationManager Navigation
+
+@foreach (var (theme, label, icon) in Choices)
+{
+  <form method="post" action="/theme">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    <button type="submit" name="theme" value="@theme" aria-pressed="@(theme == Current ? "true" : "false")"><Icon Name="@icon" Class="i-sm" />@label</button>
+  </form>
+}
+
+@code {
+  /// <summary>« system », « light » or « dark ».</summary>
+  [Parameter, EditorRequired]
+  public string Current { get; set; } = Themes.System;
+
+  [Parameter, EditorRequired]
+  public string SystemLabel { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string LightLabel { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string DarkLabel { get; set; } = "";
+
+  private IEnumerable<(string Theme, string Label, string Icon)> Choices =>
+    [(Themes.System, SystemLabel, "monitor"), (Themes.Light, LightLabel, "sun"), (Themes.Dark, DarkLabel, "moon")];
+
+  private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+}

@@ -5,13 +5,15 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Hors ligne du player | PR à venir (branche `claude/project-thread-kjko7o`) | Revue et merge ; essai sur un vrai écran, réseau coupé |
+| Refonte visuelle « Corporate 2 » | PR à venir (branche `claude/project-thread-7tjh6o`) | Revue et merge ; ADR 0011 à accepter. Ensuite, décisions 5 à 7 de la maquette (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple, glisser-déposer) : changent la spec `listes.md`, à valider |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
 ## Reprise du travail (point au 2026-12-01)
 À lire en premier par une nouvelle session : ce paragraphe dit où on en est sans l'historique des conversations.
 
 **Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
+
+**Refonte « Corporate 2 »** (2026-12-01) : charte réécrite (`docs/charte.md`), maquette `maquettes/identite-visuelle.html` validée, ADR 0011 proposée. Menu latéral avec icônes et groupes, organisation en haut du menu, menu du compte en bas (langue, apparence, déconnexion), barre d'onglets en bas sur téléphone ; thème clair / sombre / « comme mon appareil » gardé sur le compte ; contrôles dessinés par Linkivi (listes déroulantes, champ numérique − +, cases, import) ; durée d'un contenu en un champ « 1:30 ».
 
 **ADR acceptées** : 0001 pile, 0002 travail avec l'IA, 0003 langues, 0004 modules et base, 0005 comptes et e-mails, 0006 composants d'interface partagés (`Linkivi.Ui`), 0007 contrats entre comptes et organisations pour les invitations, 0008 journal et transfert de propriété.
 
@@ -39,6 +41,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## Terminé
 | Brique | PR | Date | Non vérifié |
 |---|---|---|---|
+| Hors ligne du player | #13 | 2026-12-01 | Essai sur un vrai écran, réseau coupé |
 | Écrans et player web | #12 | 2026-12-01 | Essai sur un vrai écran |
 | Listes de lecture | #11 | 2026-11-30 | — |
 | Médiathèque (images) | #9, #10 | 2026-11-30 | Import de vraies photos de téléphone (EXIF) sur le serveur |

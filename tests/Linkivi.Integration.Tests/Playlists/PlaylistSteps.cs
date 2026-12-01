@@ -35,8 +35,9 @@ internal static class PlaylistSteps
     public static Task<HttpResponseMessage> ActAsync(HttpClient client, Guid playlist, Guid content, string version, string act) =>
         PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", act));
 
-    public static Task<HttpResponseMessage> DurationAsync(HttpClient client, Guid playlist, Guid content, string version, string minutes, string seconds) =>
-        PostAsync(client, $"/playlists/{playlist}?content={content}", "content-settings", ("Input.Version", version), ("Input.Minutes", minutes), ("Input.Seconds", seconds), ("act", "save"));
+    /// <summary>The duration as typed in the field: « 1:30 » or « 90 ».</summary>
+    public static Task<HttpResponseMessage> DurationAsync(HttpClient client, Guid playlist, Guid content, string version, string duration) =>
+        PostAsync(client, $"/playlists/{playlist}?content={content}", "content-settings", ("Input.Version", version), ("Input.Duration", duration), ("act", "save"));
 
     public static Task<HttpResponseMessage> PublishAsync(HttpClient client, Guid playlist, string version) =>
         PostAsync(client, $"/playlists/{playlist}", "publish", ("Input.Version", version));
