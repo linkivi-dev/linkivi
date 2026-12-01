@@ -39,6 +39,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Platform:PostsPerMinute", "1000")
                 .UseSetting("Player:PairingPollSeconds", "1")
                 .UseSetting("Player:HeartbeatSeconds", "2")
+                .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot));
         host.UseKestrel(0);
         host.StartServer();

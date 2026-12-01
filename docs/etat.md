@@ -5,10 +5,10 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Écrans et player web | PR à venir (branche `claude/project-thread-kjko7o`) | Revue et merge ; essai sur un vrai écran |
+| Hors ligne du player | PR à venir (branche `claude/project-thread-kjko7o`) | Revue et merge ; essai sur un vrai écran, réseau coupé |
 | Specs des domaines | — | Règles et parcours à rédiger domaine par domaine (inventaire fait) |
 
-## Reprise du travail (point au 2026-11-30)
+## Reprise du travail (point au 2026-12-01)
 À lire en premier par une nouvelle session : ce paragraphe dit où on en est sans l'historique des conversations.
 
 **Fait** : socle du dépôt (#1), squelette applicatif (#2), comptes et organisation (#3 : inscription, confirmation par e-mail, connexion, verrouillage, mot de passe oublié, Mon compte, choix de l'organisation, super-administrateur). Specs `comptes.md` et `organisations.md` validées ; maquette `maquettes/comptes-connexion.html` validée.
@@ -25,7 +25,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 
 **Prochaine étape exacte** :
 1. « Membres et zones » terminé (#5, #6, #7 ; ADR 0008 acceptée).
-2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs validées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) acceptées, maquette de la médiathèque validée (#8). Médiathèque fusionnée (#9, corrections de relecture en #10). Listes de lecture fusionnées (#11). Écrans et player web codés (module `Linkivi.Screens`, règles 1 à 13 d'`ecrans.md`, 1 à 9 et 11 à 13 de `players.md`, maquette `ecrans-player.html` validée le 2026-12-01) : appairage par code, page Écrans, fenêtre d'un écran, suppression, API du player `/api/player/v1` (contrat `contracts/player-v1.json`), player TypeScript dans `src/Linkivi.Player` servi à `/player`. Puis hors ligne (règle 10 de `players.md`), déploiement en staging.
+2. Tranche verticale, dans l'ordre voulu par l'utilisateur : médiathèque (images) → listes de lecture (contenus = applications, Image seule) → écrans et player web → hors ligne. Specs validées, ADR 0009 (médiathèque, dépendances entre modules) et 0010 (contrat du player) acceptées, maquette de la médiathèque validée (#8). Médiathèque fusionnée (#9, corrections de relecture en #10). Listes de lecture fusionnées (#11). Écrans et player web codés (module `Linkivi.Screens`, règles 1 à 13 d'`ecrans.md`, 1 à 9 et 11 à 13 de `players.md`, maquette `ecrans-player.html` validée le 2026-12-01) : appairage par code, page Écrans, fenêtre d'un écran, suppression, API du player `/api/player/v1` (contrat `contracts/player-v1.json`), player TypeScript dans `src/Linkivi.Player` servi à `/player` (#12). Hors ligne codé (règle 10 de `players.md`) : dernière version gardée dans le navigateur, images dans le cache, page rouverte sans réseau par un service worker (`/player-sw.js`), pastille « Hors ligne ». Ensuite : déploiement en staging.
 3. Ensuite (décision du 2026-11-30, applications avant Android TV) : socle des applications (Image, Vidéo), diaporamas, applications web (page web, YouTube, RSS), petites applications ; puis coquille Android TV, Raspberry Pi et Windows.
 
 ## Feuille de route
@@ -33,12 +33,13 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 2. **Inventaire du POC** : une spec par domaine, statut « inventaire fait ». ✓
 3. **Squelette applicatif** : solution .NET 10, modules, PostgreSQL, tests d'architecture et d'intégration, CI. ✓
 4. **Socle applicatif** : comptes, organisations, rôles et zones, design system ✓ ; déploiement staging encore à brancher.
-5. **Tranche verticale** : médiathèque → listes → écrans et player web → hors ligne, puis staging. ← suivant
+5. **Tranche verticale** : médiathèque → listes → écrans et player web → hors ligne, puis staging. ← en cours (hors ligne)
 6. Applications de base (Image, Vidéo, diaporamas, page web, YouTube, RSS, petites applications), puis coquilles Android TV, Raspberry Pi et Windows, programmations, compositions.
 
 ## Terminé
 | Brique | PR | Date | Non vérifié |
 |---|---|---|---|
+| Écrans et player web | #12 | 2026-12-01 | Essai sur un vrai écran |
 | Listes de lecture | #11 | 2026-11-30 | — |
 | Médiathèque (images) | #9, #10 | 2026-11-30 | Import de vraies photos de téléphone (EXIF) sur le serveur |
 | Squelette applicatif, ADR 0002 et 0004 | #2 | 2026-11-30 | `verifier.ps1` sous Windows PowerShell 5.1 ; migrations au démarrage avec un vrai module (catalogue encore vide) |

@@ -3,6 +3,7 @@
 export interface Texts {
   CodeInstruction: string;
   NoConnection: string;
+  Offline: string;
 }
 
 export interface Config {
@@ -10,6 +11,7 @@ export interface Config {
   pairingPollMs: number;
   heartbeatMs: number;
   statePollMs: number;
+  offlineAfterMs: number;
   texts: Texts;
   type: string;
   version: string;
@@ -33,6 +35,7 @@ export function readConfig(): Config {
     pairingPollMs: seconds(data["pairingPoll"], 3),
     heartbeatMs: seconds(data["heartbeat"], 30),
     statePollMs: seconds(data["statePoll"], 60),
+    offlineAfterMs: seconds(data["offlineAfter"], 60),
     texts,
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,

@@ -19,7 +19,7 @@ public sealed class PlayerText;
 /// </summary>
 internal static class PlayerPage
 {
-    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection"];
+    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection", "Offline"];
 
     public static void Map(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts) =>
@@ -45,7 +45,7 @@ internal static class PlayerPage
               <title>Linkivi</title>
               <link rel="stylesheet" href="/player/player.css" />
             </head>
-            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}">
+            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">
               <main id="player"></main>
               <script type="application/json" id="player-texts">{json}</script>
               <script src="/player/player.js"></script>

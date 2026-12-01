@@ -40,3 +40,4 @@ src/Linkivi.Host/data/
 
 # Player web compilé (npm run build dans src/Linkivi.Player)
 src/Linkivi.Host/wwwroot/player/
+src/Linkivi.Host/wwwroot/player-sw.js

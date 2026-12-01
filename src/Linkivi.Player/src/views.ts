@@ -44,14 +44,15 @@ export function codeView(root: HTMLElement, texts: Texts, address: string): Code
   };
 }
 
-/** Two image layers for fades without black, and the neutral screen. */
+/** Two image layers for fades without black, the neutral screen and the « Offline » badge (players.md, rule 10). */
 export class Stage {
   private readonly layers: HTMLImageElement[];
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
+  private readonly badge: HTMLElement;
   private front = 0;
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
     this.layers = [0, 1].map(() => {
       const layer = document.createElement("img");
@@ -63,7 +64,9 @@ export class Stage {
     this.neutral = element("div", "neutral-screen");
     this.name = element("span", "name");
     this.neutral.append(wordmark(), this.name);
-    stage.appendChild(this.neutral);
+    this.badge = element("span", "offline-badge", offline);
+    this.badge.hidden = true;
+    stage.append(this.neutral, this.badge);
     root.replaceChildren(stage);
   }
 
@@ -76,6 +79,10 @@ export class Stage {
     this.layers[this.front].classList.remove("visible");
     this.front = 1 - this.front;
     this.neutral.classList.remove("visible");
+  }
+
+  offline(isOffline: boolean): void {
+    this.badge.hidden = !isOffline;
   }
 
   showNeutral(name: string): void {

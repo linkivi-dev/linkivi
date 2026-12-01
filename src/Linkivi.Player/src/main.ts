@@ -4,6 +4,7 @@ import { pairingStatus, requestCode } from "./api.ts";
 import { readConfig } from "./config.ts";
 import { backoffSeconds } from "./schedule.ts";
 import { Session } from "./session.ts";
+import { forget } from "./store.ts";
 import { codeView } from "./views.ts";
 
 const tokenKey = "linkivi.screen-token";
@@ -26,6 +27,7 @@ function play(token: string): void {
     } catch {
       // Nothing kept: the device asks for a code anyway.
     }
+    void forget();
     void pair();
   }).run();
 }
@@ -64,6 +66,7 @@ async function pair(): Promise<void> {
         } catch {
           // Without storage the screen works until the page is reloaded.
         }
+        await forget();
         play(code.secret);
         return;
       }
@@ -71,6 +74,15 @@ async function pair(): Promise<void> {
   }
 }
 
+/** The page opens again without network (players.md, rule 10); without https the device just needs the network. */
+function keepForOffline(): void {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/player-sw.js", { scope: "/player" }).catch(() => undefined);
+  }
+  void navigator.storage?.persist?.().catch(() => false);
+}
+
+keepForOffline();
 const token = savedToken();
 if (token) {
   play(token);

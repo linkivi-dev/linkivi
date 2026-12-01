@@ -7,7 +7,7 @@
   "scripts": {
     "contract": "openapi-typescript ../../contracts/player-v1.json --output src/contract.ts",
     "check": "tsc --noEmit",
-    "build": "npm run contract && npm run check && esbuild src/main.ts --bundle --target=es2017 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/player/player.js",
+    "build": "npm run contract && npm run check && esbuild src/main.ts --bundle --target=es2017 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/player/player.js && esbuild src/sw.ts --bundle --target=es2017 --minify --outfile=../Linkivi.Host/wwwroot/player-sw.js",
     "test": "node --test \"test/*.test.ts\""
   },
   "devDependencies": {

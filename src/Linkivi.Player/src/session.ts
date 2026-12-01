@@ -1,8 +1,10 @@
-// A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 11; ADR 0010).
+// A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
 import { events, heartbeat, state, Unauthorized } from "./api.ts";
 import type { Config } from "./config.ts";
+import { isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents } from "./schedule.ts";
+import { purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -11,22 +13,32 @@ export class Session {
   private readonly token: string;
   private readonly config: Config;
   private readonly onLost: () => void;
+  private readonly stage: Stage;
   private readonly playback: Playback;
   private readonly abort = new AbortController();
   private readonly timers: number[] = [];
   private current: string | null = null;
   private shown: string | null = null;
   private stopped = false;
+  private lastAnswer = Date.now();
 
   constructor(root: HTMLElement, token: string, config: Config, onLost: () => void) {
     this.token = token;
     this.config = config;
     this.onLost = onLost;
-    this.playback = new Playback(new Stage(root), token, (revision) => this.confirm(revision), (error) => this.fail(error));
+    this.stage = new Stage(root, config.texts.Offline);
+    this.playback = new Playback(this.stage, token, (revision) => this.confirm(revision), (error) => this.fail(error));
   }
 
+  /** Plays the last state kept on the device at once, then asks the server for news. */
   run(): void {
+    const kept = savedState();
+    if (kept) {
+      this.current = kept.revision;
+      this.playback.play(kept);
+    }
     void this.load();
+    this.timers.push(window.setInterval(() => this.watch(), Math.min(1000, this.config.offlineAfterMs)));
     this.timers.push(window.setInterval(() => void this.beat(), this.config.heartbeatMs));
     this.timers.push(window.setInterval(() => void this.load(), this.config.statePollMs));
     void this.listen();
@@ -35,8 +47,11 @@ export class Session {
   private async load(): Promise<void> {
     try {
       const next = await state(this.token);
+      this.answered();
       if (!this.stopped && next.revision !== this.current) {
         this.current = next.revision;
+        saveState(next);
+        void purge(next);
         this.playback.play(next);
       }
     } catch (error) {
@@ -52,6 +67,7 @@ export class Session {
   private async beat(): Promise<void> {
     try {
       await heartbeat(this.token, { type: this.config.type, version: this.config.version, revision: this.shown });
+      this.answered();
     } catch (error) {
       this.fail(error);
     }
@@ -66,6 +82,7 @@ export class Session {
           const read = readEvents(rest + chunk);
           rest = read.rest;
           attempt = 0;
+          this.answered();
           if (read.revisions.some((revision) => revision !== this.current)) {
             void this.load();
           }
@@ -77,6 +94,16 @@ export class Session {
         await sleep(backoffSeconds(attempt++) * 1000);
       }
     }
+  }
+
+  private answered(): void {
+    this.lastAnswer = Date.now();
+    this.watch();
+  }
+
+  /** The « Offline » badge after a while without any answer from the server (rule 10). */
+  private watch(): void {
+    this.stage.offline(isOffline(this.lastAnswer, Date.now(), this.config.offlineAfterMs));
   }
 
   private fail(error: unknown): void {

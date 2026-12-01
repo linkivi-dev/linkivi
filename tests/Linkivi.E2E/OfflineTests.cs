@@ -1,0 +1,53 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using SkiaSharp;
+
+namespace Linkivi.E2E;
+
+/// <summary>Parcours P2 of players.md: the player keeps playing without network, even after a restart.</summary>
+[Trait("Category", "E2E")]
+public class OfflineTests(RunningLinkivi linkivi)
+{
+    [Fact]
+    public async Task P2_a_player_without_network_keeps_playing_shows_the_badge_and_starts_again_from_its_cache()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await PlaylistTests.ImportAsync(page, ("Siège.jpg", SKColors.SeaGreen));
+        await ScreenTests.PublishAsync(page, "Siège");
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(1280, 720);
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+
+        await page.GotoAsync("/screens?connect=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Hall");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Hall » est connecté.");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Hall", Exact = true }).ClickAsync();
+        await dialog.GetByLabel("Liste diffusée").SelectOptionAsync(new SelectOptionValue { Label = "Siège" });
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        var image = player.Locator(".layer.visible");
+        await Assertions.Expect(image).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await player.WaitForFunctionAsync("navigator.serviceWorker.controller !== null");
+
+        var badge = player.Locator(".offline-badge");
+        await Assertions.Expect(badge).ToBeHiddenAsync();
+        await player.Context.SetOfflineAsync(true);
+        await Assertions.Expect(badge).ToBeVisibleAsync(new() { Timeout = 15_000 });
+        await Assertions.Expect(badge).ToHaveTextAsync("Hors ligne");
+        await Assertions.Expect(image).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await RunningLinkivi.CaptureAsync(player, "player-hors-ligne");
+
+        await player.ReloadAsync();
+        await Assertions.Expect(image).ToHaveJSPropertyAsync("naturalWidth", 1920);
+        await Assertions.Expect(badge).ToBeVisibleAsync(new() { Timeout = 15_000 });
+
+        await player.Context.SetOfflineAsync(false);
+        await Assertions.Expect(badge).ToBeHiddenAsync(new() { Timeout = 15_000 });
+        await ScreenTests.ReloadUntilAsync(page, "En ligne");
+    }
+}
