@@ -29,7 +29,7 @@ public class VideoTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
 
         var status = page.GetByRole(AriaRole.Status);
-        await Assertions.Expect(status).ToContainTextAsync("3 fichiers importés.");
+        await Assertions.Expect(status).ToContainTextAsync("3 fichiers importés. Les vidéos sont converties");
         await Assertions.Expect(status).ToContainTextAsync("Les vidéos sont converties pour les écrans");
         var presentation = page.Locator(".media-card", new() { HasText = "Présentation Horizon" });
         await Assertions.Expect(presentation).ToContainTextAsync("Pas encore utilisable · conversion en cours");
