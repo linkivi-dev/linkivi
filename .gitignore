@@ -37,3 +37,6 @@ Thumbs.db
 
 # Fichiers des médias en local (Media:Root)
 src/Linkivi.Host/data/
+
+# Player web compilé (npm run build dans src/Linkivi.Player)
+src/Linkivi.Host/wwwroot/player/

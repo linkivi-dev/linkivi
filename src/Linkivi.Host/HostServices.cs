@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Linkivi.Host.Health;
 using Linkivi.Modularity;
 
@@ -28,6 +29,9 @@ internal static class HostServices
         builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: [], timeout: TimeSpan.FromSeconds(5));
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
+
+        // The JSON APIs (player contract) read numbers as numbers only: the contract says « integer », not « integer or string ».
+        builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
         builder.Services.AddCascadingAuthenticationState();
         builder.AddHostProtection();
         builder.Services.AddModules(builder.Configuration, ModuleCatalog.All);

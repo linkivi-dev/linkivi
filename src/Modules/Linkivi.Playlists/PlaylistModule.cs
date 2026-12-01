@@ -1,5 +1,6 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Modularity;
+using Linkivi.Playlists.Contracts;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistService>();
         services.AddScoped<PlaylistEditor>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
+        services.AddScoped<IPublishedPlaylists, PublishedPlaylists>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

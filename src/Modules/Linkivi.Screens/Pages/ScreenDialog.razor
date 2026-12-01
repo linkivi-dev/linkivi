@@ -1,0 +1,112 @@
+@* The window of a screen (rules 9, 11, 12, decision 4): settings on the left, preview on the right. Read only for a viewer. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  @if (CanEdit)
+  {
+    <form class="modal modal-wide" method="post" role="dialog" aria-modal="true" aria-labelledby="screen-title" @formname="screen-settings" @onsubmit="OnSubmit">
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Screen.Version" />
+      @Body(true)
+      <div class="modal-foot split">
+        <a class="btn btn-secondary" href="/screens?delete=@Screen.Id">@T["Delete"]</a>
+        <span class="actions">
+          <a class="btn btn-secondary" href="/screens">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit">@T["Save"]</button>
+        </span>
+      </div>
+    </form>
+  }
+  else
+  {
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="screen-title">
+      @Body(false)
+      <div class="modal-foot"><a class="btn btn-primary" href="/screens">@T["Close"]</a></div>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenDetails Screen { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ScreenChoices Choices { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public Guid? ZoneId { get; set; }
+
+  [Parameter]
+  public Guid? PlaylistId { get; set; }
+
+  [Parameter]
+  public string? NameError { get; set; }
+
+  [Parameter]
+  public string? Alert { get; set; }
+
+  [Parameter]
+  public string Contact { get; set; } = "";
+
+  [Parameter]
+  public string PairedOn { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private RenderFragment Body(bool editable) =>@<text>
+    <div class="modal-head">
+      <h2 id="screen-title">@Screen.Name</h2>
+      <a class="modal-close" href="/screens" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (Alert is not null)
+        {
+          <div class="alert alert-error" role="alert">@Alert</div>
+        }
+        <div class="field @(NameError is null ? "" : "invalid")">
+          <label for="screen-name">@T["Name"]</label>
+          <input id="screen-name" name="Input.Name" value="@(Name ?? Screen.Name)" maxlength="@Linkivi.Screens.Screen.NameMaxLength" disabled="@(!editable)" data-counter="screen-name-counter" />
+          <div class="meta">
+            @if (NameError is not null)
+            {
+              <span class="error">@NameError</span>
+            }
+            else
+            {
+              <span class="hint">@T["NameHintScreen"]</span>
+            }
+            <span class="counter" id="screen-name-counter">@((Name ?? Screen.Name).Length) / @Linkivi.Screens.Screen.NameMaxLength</span>
+          </div>
+        </div>
+        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@T["PlaylistHintScreen"]" Disabled="!editable" />
+        <dl class="facts">
+          <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
+          <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
+          <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
+          <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
+        </dl>
+      </div>
+      <div class="preview">
+        <h3>@T["Preview"]</h3>
+        @if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
+        {
+          <div class="screen-preview"><img src="/media/@media" alt="" /></div>
+          <span class="muted">@T["PreviewOf", playlist]</span>
+        }
+        else
+        {
+          <div class="screen-preview screen-preview-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">@Screen.Name</span></div>
+          <span class="muted">@T["PreviewNeutral"]</span>
+        }
+      </div>
+    </div>
+  </text>;
+}

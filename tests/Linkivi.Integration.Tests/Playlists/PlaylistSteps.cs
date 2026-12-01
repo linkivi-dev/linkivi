@@ -60,7 +60,7 @@ internal static class PlaylistSteps
     public static Guid MediaOf(PlaylistItem item) => Applications.MediaOf(item.Application, item.Settings) ?? Guid.Empty;
 }
 
-/// <summary>The screens a test says show a playlist, before the screens module exists.</summary>
+/// <summary>Screens a test says show a playlist, without pairing devices.</summary>
 internal sealed class FakeScreens : IPlaylistUsage
 {
     private readonly Dictionary<Guid, List<PlaylistScreen>> shown = [];

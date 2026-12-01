@@ -1,0 +1,386 @@
+<!--
+  Maquette : écrans et player web — page Écrans, Connecter un écran, fenêtre d'un écran, suppression ; player : code, écran neutre, diffusion.
+  Statut : validée le 2026-12-01 par l'utilisateur, avec les 7 recommandations :
+  1. Une seule fenêtre « Connecter un écran » : code, nom, zone, liste (facultative).
+  2. Seules les listes publiées sont proposées.
+  3. Une ligne par écran, groupée par zone ; l'aperçu est dans la fenêtre de l'écran.
+  4. La fenêtre d'un écran : nom, zone, liste diffusée, Supprimer, faits, aperçu de la première image publiée.
+  5. « Mise à jour » en bleu, « Hors ligne » en rouge, « Jamais connecté » sous le nom.
+  6. Écran du code sur fond bleu nuit, code en deux groupes de trois chiffres, adresse dessous.
+  7. Écran neutre sombre avec le logo et le nom de l'écran.
+  Spec : docs/specs/ecrans.md (règles 1 à 13, parcours P1 à P3) et docs/specs/players.md (règles 1 à 9, 11 à 13).
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — écrans et player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #0b1f3a; --acier: #5a6b80; --brume: #dde3ea; --gris-clair: #f5f7fa;
+    --blanc: #ffffff; --signal: #3b82c4; --orange: #cc8400; --bordure-bouton: #c5ced9;
+    --erreur: #c8372d; --erreur-fond: #fbe4e2; --erreur-texte: #8a231c;
+    --ok-fond: #e1f0e8; --ok-texte: #155a38;
+    --attention-fond: #fbf0dc; --attention-texte: #7a4f12; --voile: rgba(11, 31, 58, 0.45);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; color: var(--nuit); background: #e9edf2; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px; }
+  .frame { background: var(--gris-clair); border: 1px solid var(--brume); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--acier); padding: 8px 12px; background: var(--blanc); border-bottom: 1px solid var(--brume); }
+  .frame-label b { font-weight: 500; color: var(--nuit); }
+
+  /* Composants déjà codés (app.css) */
+  .wordmark { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; }
+  .wordmark .dot { color: var(--orange); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--blanc); border-bottom: 1px solid var(--brume); gap: 12px; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 16px; }
+  .lang-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .account-button { white-space: nowrap; font: inherit; font-size: 13px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 8px; color: var(--nuit); }
+  .menu { position: absolute; right: 0; top: 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; min-width: 180px; padding: 4px 0; z-index: 1; }
+  .menu a, .menu button { display: block; width: 100%; padding: 8px 12px; font: inherit; font-size: 13px; text-align: left; color: var(--nuit); text-decoration: none; background: none; border: 0; cursor: pointer; }
+  .menu .sep { border-top: 1px solid var(--brume); margin: 4px 0; }
+  .auth-page { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 16px 24px; gap: 20px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .auth-card h1 { font-size: 20px; font-weight: 500; margin: 0; }
+  .auth-card p { margin: 0; color: var(--acier); font-size: 13px; line-height: 1.5; }
+  .auth-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .auth-footer { font-size: 13px; color: var(--acier); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--acier); }
+  .field input, .field select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure-bouton); border-radius: 4px; background: var(--blanc); color: var(--nuit); }
+  .field input:disabled { background: var(--gris-clair); color: var(--acier); }
+  .field input:focus, .field select:focus { outline: 2px solid var(--signal); outline-offset: 0; border-color: var(--signal); }
+  .field .hint { font-size: 12px; color: var(--acier); }
+  .field.invalid input { border-color: var(--erreur); }
+  .field .error, .choices .error { font-size: 12px; color: var(--erreur-texte); }
+  .btn { display: inline-block; font: inherit; font-weight: 500; padding: 9px 16px; border-radius: 4px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn-primary { background: var(--nuit); color: var(--blanc); border: 1px solid var(--nuit); }
+  .btn-secondary { background: var(--blanc); color: var(--nuit); border: 1px solid var(--bordure-bouton); }
+  .btn-small { padding: 4px 8px; font-size: 13px; }
+  .link, .link-button { color: var(--signal); text-decoration: none; font-size: 13px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+  .alert { font-size: 13px; padding: 10px 12px; border-radius: 4px; line-height: 1.4; margin: 0; }
+  .alert-error { background: var(--erreur-fond); color: var(--erreur-texte); }
+  .alert-success { background: var(--ok-fond); color: var(--ok-texte); }
+  .section { background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .section h2 { font-size: 15px; font-weight: 500; margin: 0; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Nouveaux composants génériques (Linkivi.Ui) */
+  .btn-danger { background: var(--erreur); color: var(--blanc); border: 1px solid var(--erreur); }
+  .alert-warn { background: var(--attention-fond); color: var(--attention-texte); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--acier); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; background: var(--gris-clair); color: var(--acier); border: 1px solid var(--brume); white-space: nowrap; }
+  .tag-ok { background: var(--ok-fond); color: var(--ok-texte); border-color: var(--ok-fond); }
+  .tag-warn { background: var(--attention-fond); color: var(--attention-texte); border-color: var(--attention-fond); }
+  .tag-owner { background: var(--blanc); color: var(--nuit); border-color: var(--nuit); }
+
+  .app { flex: 1; display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+  .side-nav { background: var(--blanc); border-right: 1px solid var(--brume); padding: 16px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 12px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; color: var(--nuit); text-decoration: none; }
+  .side-nav a[aria-current] { border-left-color: var(--signal); background: var(--gris-clair); font-weight: 500; }
+  .side-nav .sep { border-top: 1px solid var(--brume); margin: 8px 4px; }
+  .side-nav .later { color: var(--acier); }
+  .nav-button { display: none; }
+  .page-full { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .page-full h1 { font-size: 28px; font-weight: 500; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brume); overflow-x: auto; overflow-y: hidden; }
+  .tabs a { padding: 8px 12px; color: var(--acier); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--nuit); border-bottom-color: var(--signal); font-weight: 500; }
+  .tabs .count { font-size: 12px; color: var(--acier); font-weight: 400; }
+  .block-title { font-size: 15px; font-weight: 500; margin: 8px 0 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; }
+  .list > li + li { border-top: 1px solid var(--brume); }
+  .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 100px 130px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 12px 16px; }
+  .member-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .member-id { grid-area: id; min-width: 0; } .member-role { grid-area: role; } .member-scope { grid-area: scope; font-size: 13px; }
+  .member-state { grid-area: state; } .member-actions { grid-area: actions; }
+  .member-row.off .member-id, .member-row.off .member-role, .member-row.off .member-scope { color: var(--acier); }
+  .person-name { font-weight: 500; }
+  .person-mail { font-size: 13px; color: var(--acier); overflow-wrap: anywhere; }
+  .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .menu .danger { color: var(--erreur-texte); }
+  .invite-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 160px 170px; gap: 12px; align-items: center; padding: 12px 16px; font-size: 13px; }
+  .invite-row.list-head { font-size: 12px; color: var(--acier); padding: 8px 16px; }
+  .empty { background: var(--blanc); border: 1px dashed var(--bordure-bouton); border-radius: 4px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty p { margin: 0; color: var(--acier); font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+  .overlay { flex: 1; background: var(--voile); display: flex; align-items: center; justify-content: center; padding: 32px 16px; min-height: 420px; }
+  .modal { background: var(--blanc); border-radius: 4px; width: 100%; max-width: 440px; display: flex; flex-direction: column; }
+  .modal-wide { max-width: 760px; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--brume); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+  .modal-close { background: none; border: 0; font: inherit; font-size: 20px; line-height: 1; color: var(--acier); cursor: pointer; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-body p { margin: 0; line-height: 1.5; }
+  .modal-split { display: grid; grid-template-columns: 1fr 260px; }
+  .preview { background: var(--gris-clair); border-left: 1px solid var(--brume); padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .preview h3 { font-size: 13px; font-weight: 500; margin: 0; }
+  .preview ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+  .preview .no { color: var(--acier); }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--brume); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choices legend { font-size: 13px; color: var(--acier); padding: 0; margin-bottom: 4px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--brume); border-radius: 4px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--signal); }
+  .choice input { margin: 3px 0 0; accent-color: var(--signal); }
+  .choice b { display: block; font-weight: 500; }
+  .choice small { font-size: 13px; color: var(--acier); line-height: 1.4; }
+  .choice.locked { background: var(--gris-clair); cursor: not-allowed; }
+  .check-list { list-style: none; margin: 0 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+  .check-list label { display: flex; gap: 8px; align-items: center; }
+  .check-list input { accent-color: var(--signal); }
+  .check-list .muted { margin-left: auto; }
+
+  .decisions { margin: 0 24px 32px; background: var(--blanc); border: 1px solid var(--brume); border-radius: 4px; padding: 20px 24px; }
+  .decisions h2 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+  .decisions li { margin-bottom: 8px; line-height: 1.5; }
+
+  @container (max-width: 640px) {
+    .app { grid-template-columns: 1fr; }
+    .side-nav { display: none; }
+    .nav-button { display: inline-block; }
+    .top { padding: 12px 16px; }
+    .page-full { padding: 16px; }
+    .page-full h1 { font-size: 20px; }
+    .member-row { grid-template-columns: 1fr auto; grid-template-areas: "id state" "role role" "scope scope" "actions actions"; gap: 4px 12px; }
+    .member-row .member-role { font-size: 13px; }
+    .member-row .row-actions { justify-content: flex-start; margin-top: 6px; }
+    .list-head { display: none !important; }
+    .invite-row { grid-template-columns: 1fr; gap: 4px; }
+    .modal-split { grid-template-columns: 1fr; }
+    .preview { border-left: 0; border-top: 1px solid var(--brume); }
+  }
+  @media (max-width: 900px) { .frame-phone { width: auto; } }
+</style>
+<style>
+  .field .meta { display:flex; justify-content:space-between; gap:12px; }
+  .field .counter { font-size:12px; color:var(--acier); align-self:flex-end; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .toolbar .search { flex:1; max-width:360px; }
+  .media-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+  .media-card { background:var(--blanc); border:1px solid var(--brume); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; }
+  .media-open { display:block; }
+  .media-open:focus-visible { outline:2px solid var(--signal); outline-offset:-2px; }
+  .media-thumb { display:block; aspect-ratio:16/10; background:var(--gris-clair); border-bottom:1px solid var(--brume); }
+  .media-name { padding:8px 10px 0; font-weight:500; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .media-meta { padding:2px 10px 8px; font-size:12px; color:var(--acier); }
+  .import-results { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; }
+  .import-results li { display:flex; justify-content:space-between; gap:12px; }
+  .import-results .file { overflow-wrap:anywhere; }
+  .import-results .ko { color:var(--erreur-texte); white-space:nowrap; }
+  .import-results .ok { color:var(--ok-texte); white-space:nowrap; }
+  .file-drop { border:1px dashed var(--bordure-bouton); border-radius:4px; padding:20px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; background:var(--gris-clair); }
+  .file-drop input { font:inherit; font-size:13px; }
+  .media-preview { background:#000; display:flex; align-items:center; justify-content:center; aspect-ratio:16/9; border-radius:4px; }
+  .media-preview span { display:block; width:100%; height:100%; }
+  .facts { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .facts dt { color:var(--acier); } .facts dd { margin:0; }
+  .modal-split-media { display:grid; grid-template-columns:1fr 1fr; }
+  .modal-split-media .preview { border-left:1px solid var(--brume); }
+  .modal-foot.split { justify-content:space-between; }
+  @container (max-width: 640px) {
+    .media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .modal-split-media { grid-template-columns:1fr; }
+    .modal-split-media .preview { border-left:0; border-top:1px solid var(--brume); }
+  }
+</style>
+<style>
+  .zone-title { display:flex; align-items:baseline; gap:8px; font-size:15px; font-weight:500; margin:8px 0 0; }
+  .zone-title .muted { font-weight:400; }
+  .screen-row { display:grid; grid-template-columns:minmax(160px,2fr) 120px 150px minmax(140px,1.4fr) 90px; gap:12px; align-items:center; padding:12px 16px; }
+  .screen-row.list-head { font-size:12px; color:var(--acier); padding:8px 16px; }
+  .screen-name { font-weight:500; color:var(--nuit); text-decoration:none; }
+  .screen-device { display:block; font-size:12px; color:var(--acier); }
+  .screen-contact, .screen-playlist { font-size:13px; }
+  .screen-playlist .none { color:var(--acier); }
+  .tag-sync { background:#e3eef8; color:#1f5a8f; border-color:#e3eef8; }
+  .tag-off { background:var(--erreur-fond); color:var(--erreur-texte); border-color:var(--erreur-fond); }
+  .code-input { font:inherit; font-size:24px; letter-spacing:.3em; padding:8px 12px; width:200px; border:1px solid var(--bordure-bouton); border-radius:4px; font-variant-numeric:tabular-nums; }
+  .field.invalid .code-input { border-color:var(--erreur); }
+  .screen-preview { background:#000; aspect-ratio:16/9; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .screen-preview span { display:block; width:100%; height:100%; }
+
+  .tv { aspect-ratio:16/9; background:#000; border:10px solid #1b1f24; border-radius:6px; position:relative; overflow:hidden; color:#fff; }
+  .tv-code { position:absolute; inset:0; background:var(--nuit); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px; }
+  .tv-code .wordmark { color:#fff; font-size:26px; }
+  .tv-code .digits { font-size:64px; font-weight:500; letter-spacing:.12em; font-variant-numeric:tabular-nums; line-height:1; }
+  .tv-code p { margin:0; font-size:15px; color:#c9d3df; max-width:440px; line-height:1.5; }
+  .tv-code .address { font-size:13px; color:#9fb0c3; }
+  .tv-code .offline-line { font-size:13px; color:#ffd7a1; }
+  .tv-neutral { position:absolute; inset:0; background:#111821; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .tv-neutral .wordmark { color:#fff; font-size:30px; }
+  .tv-neutral span.name { color:#9fb0c3; font-size:15px; }
+  .tv-image { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; }
+  .tv-image span { display:block; height:100%; }
+  .tv-caption { font-size:12px; color:var(--acier); padding:8px 12px; background:var(--blanc); border-top:1px solid var(--brume); }
+  .tv-wrap { padding:16px; background:#e9edf2; display:flex; flex-direction:column; gap:0; }
+  @container (max-width: 640px) {
+    .screen-row { grid-template-columns:1fr auto; grid-template-areas:"name state" "contact contact" "playlist playlist"; gap:4px 12px; }
+    .screen-row > :nth-child(1) { grid-area:name; } .screen-row > :nth-child(2) { grid-area:state; }
+    .screen-row > :nth-child(3) { grid-area:contact; } .screen-row > :nth-child(4) { grid-area:playlist; }
+    .screen-row > :nth-child(5) { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Page Écrans</b> · règles 6 à 8, 13 · groupés par zone · l'état se met à jour quand on recharge la page</div>
+    <header class="top"><div class="top-left"><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><select class="lang-select" aria-label="Langue"><option>Français</option><option>English</option></select><button class="account-button" type="button">Inès Garcia ▾</button></div></header>
+    <div class="app"><nav class="side-nav" aria-label="Menu principal"><a href="#" aria-current="page">Écrans</a><a href="#">Médias</a><a href="#">Listes</a><a href="#" class="later">Programmation</a><div class="sep"></div><a href="#">Organisation</a></nav>
+      <main class="page-full">
+        <div class="page-head"><h1>Écrans</h1><button class="btn btn-primary" type="button">Connecter un écran</button></div>
+        <div class="alert alert-success" role="status">« Accueil 2 » est connecté. Il diffuse « Bienvenue ».</div>
+        <span class="muted">4 écrans · 2 en ligne · 1 en mise à jour · 1 hors ligne</span>
+        <h2 class="zone-title">Accueil <span class="muted">2 écrans</span></h2>
+        <ul class="list" aria-label="Accueil">
+          <li class="screen-row list-head"><span>Écran</span><span>État</span><span>Dernier contact</span><span>Liste diffusée</span><span></span></li>
+          <li class="screen-row"><span><a class="screen-name" href="#">Accueil 1</a><span class="screen-device">Navigateur web · player 1.0</span></span><span><span class="tag tag-ok">En ligne</span></span><span class="screen-contact">il y a 12 s</span><span class="screen-playlist">Bienvenue</span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#">Ouvrir</a></span></li>
+          <li class="screen-row"><span><a class="screen-name" href="#">Accueil 2</a><span class="screen-device">Navigateur web · player 1.0</span></span><span><span class="tag tag-sync">Mise à jour</span></span><span class="screen-contact">il y a 3 s</span><span class="screen-playlist">Bienvenue</span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#">Ouvrir</a></span></li>
+        </ul>
+        <h2 class="zone-title">Siège <span class="muted">2 écrans</span></h2>
+        <ul class="list" aria-label="Siège">
+          <li class="screen-row"><span><a class="screen-name" href="#">Salle de réunion</a><span class="screen-device">Navigateur web · player 1.0</span></span><span><span class="tag tag-ok">En ligne</span></span><span class="screen-contact">il y a 25 s</span><span class="screen-playlist"><span class="none">Aucune liste</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#">Ouvrir</a></span></li>
+          <li class="screen-row"><span><a class="screen-name" href="#">Hall nord</a><span class="screen-device">Jamais connecté</span></span><span><span class="tag tag-off">Hors ligne</span></span><span class="screen-contact">—</span><span class="screen-playlist">Hall d'entrée</span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#">Ouvrir</a></span></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>2. Aucun écran</b> · état de départ</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="page-head"><h1>Écrans</h1><button class="btn btn-primary" type="button">Connecter un écran</button></div>
+      <div class="empty"><b style="font-weight:500">Aucun écran pour l'instant</b><p>Ouvrez <b style="font-weight:500">linkivi.exemple/player</b> sur l'écran (navigateur en plein écran, touche F11) : un code s'affiche. Saisissez-le ici.</p><button class="btn btn-primary" type="button">Connecter un écran</button></div>
+    </main></div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>3. Fenêtre « Connecter un écran »</b> · règle 2 · une seule fenêtre : code, nom, zone, liste</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-con">
+        <div class="modal-head"><h2 id="t-con">Connecter un écran</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field"><label for="c">Code affiché sur l'écran</label><input id="c" class="code-input" value="482913" inputmode="numeric" maxlength="6" autocomplete="off"><span class="hint">6 chiffres, valable 30 minutes.</span></div>
+          <div class="field"><label for="sn">Nom</label><input id="sn" value="Accueil 2" maxlength="60"><div class="meta"><span class="hint">Par exemple l'endroit où il se trouve.</span><span class="counter">9 / 60</span></div></div>
+          <div class="field"><label for="sz">Zone</label><select id="sz"><option>Accueil</option><option>Siège</option><option>Défaut</option></select></div>
+          <div class="field"><label for="sl">Liste diffusée</label><select id="sl"><option>Aucune liste</option><option selected>Bienvenue</option><option>Hall d'entrée</option></select><span class="hint">Seules les listes publiées sont proposées. Vous pourrez la changer plus tard.</span></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Connecter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>4. Code refusé</b> · règle 3 · même message pour un code faux, expiré ou déjà utilisé</div>
+    <div class="overlay">
+      <form class="modal" aria-labelledby="t-con2">
+        <div class="modal-head"><h2 id="t-con2">Connecter un écran</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body">
+          <div class="field invalid"><label for="c2">Code affiché sur l'écran</label><input id="c2" class="code-input" value="482931"><span class="error">Ce code n'est pas valable. Vérifiez-le sur l'écran.</span></div>
+          <div class="alert alert-error">Trop de codes refusés. Réessayez dans 10 minutes.</div>
+          <p class="muted">Le second message n'apparaît qu'après 10 codes refusés en 10 minutes.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Connecter</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>5. Fenêtre d'un écran</b> · règles 6, 9, 11, 12 · réglages à gauche, aperçu à droite · parcours P3 · la liste choisie prend effet tout de suite</div>
+    <div class="overlay">
+      <form class="modal modal-wide" aria-labelledby="t-scr">
+        <div class="modal-head"><h2 id="t-scr">Accueil 1</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-split-media">
+          <div class="modal-body">
+            <div class="field"><label for="n1">Nom</label><input id="n1" value="Accueil 1" maxlength="60"><div class="meta"><span class="hint">Il n'a pas besoin d'être unique.</span><span class="counter">9 / 60</span></div></div>
+            <div class="field"><label for="z1">Zone</label><select id="z1"><option>Accueil</option><option>Siège</option><option>Défaut</option></select></div>
+            <div class="field"><label for="l1">Liste diffusée</label><select id="l1"><option>Aucune liste</option><option selected>Bienvenue</option><option>Hall d'entrée</option></select><span class="hint">Il diffuse la version publiée. <a class="link" href="#">Ouvrir la liste</a></span></div>
+            <dl class="facts"><dt>État</dt><dd><span class="tag tag-ok">En ligne</span></dd><dt>Dernier contact</dt><dd>il y a 12 s</dd><dt>Appareil</dt><dd>Navigateur web · player 1.0</dd><dt>Connecté le</dt><dd>30 novembre 2026 par Inès Garcia</dd></dl>
+          </div>
+          <div class="preview"><h3>Aperçu</h3><div class="screen-preview"><span style="background:linear-gradient(135deg,#cc8400,#5a6b80)"></span></div><span class="muted">Première image de « Bienvenue » (version publiée).</span></div>
+        </div>
+        <div class="modal-foot split"><button class="btn btn-secondary" type="button">Supprimer</button><span style="display:flex;gap:8px"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-primary" type="button">Enregistrer</button></span></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>6. Confirmer la suppression</b> · règle 10 · parcours P2</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="t-del">
+        <div class="modal-head"><h2 id="t-del">Supprimer « Accueil 1 » ?</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div>
+        <div class="modal-body"><p>L'appareil cesse de diffuser et affiche un nouveau code. Pour le reconnecter, il faudra saisir ce code.</p></div>
+        <div class="modal-foot"><button class="btn btn-secondary" type="button">Annuler</button><button class="btn btn-danger" type="button">Supprimer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>7. Lecteur</b> · droits · voit les écrans de ses zones, sans « Connecter » ni « Ouvrir » modifiable</div>
+    <div class="app" style="min-height:0"><main class="page-full">
+      <div class="page-head"><h1>Écrans</h1></div>
+      <h2 class="zone-title">Accueil <span class="muted">2 écrans</span></h2>
+      <ul class="list"><li class="screen-row"><span><a class="screen-name" href="#">Accueil 1</a></span><span><span class="tag tag-ok">En ligne</span></span><span class="screen-contact">il y a 12 s</span><span class="screen-playlist">Bienvenue</span><span></span></li><li class="screen-row"><span><a class="screen-name" href="#">Accueil 2</a></span><span><span class="tag tag-ok">En ligne</span></span><span class="screen-contact">il y a 3 s</span><span class="screen-playlist">Bienvenue</span><span></span></li></ul>
+    </main></div>
+  </section>
+
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>8. Téléphone</b> · 375 px · une ligne par écran sur deux niveaux</div>
+    <header class="top"><div class="top-left"><button class="btn btn-secondary btn-small nav-button" type="button">Menu</button><span class="wordmark">linkiv<span class="dot">i</span></span></div><div class="top-right"><button class="account-button" type="button">Inès ▾</button></div></header>
+    <div class="app"><main class="page-full">
+      <div class="page-head"><h1>Écrans</h1><button class="btn btn-primary btn-small" type="button">Connecter</button></div>
+      <h2 class="zone-title">Accueil <span class="muted">2 écrans</span></h2>
+      <ul class="list"><li class="screen-row"><span><a class="screen-name" href="#">Accueil 1</a></span><span><span class="tag tag-ok">En ligne</span></span><span class="screen-contact">Dernier contact il y a 12 s</span><span class="screen-playlist">Bienvenue</span><span></span></li><li class="screen-row"><span><a class="screen-name" href="#">Accueil 2</a></span><span><span class="tag tag-sync">Mise à jour</span></span><span class="screen-contact">Dernier contact il y a 3 s</span><span class="screen-playlist">Bienvenue</span><span></span></li></ul>
+    </main></div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>9. Player : le code</b> · règles 1 et 5 de players.md · règle 1 d'ecrans.md · /player dans le navigateur de l'écran</div>
+    <div class="tv-wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><div class="tv"><div class="tv-code"><span class="wordmark">linkiv<span class="dot">i</span></span><div class="digits">482 913</div><p>Saisissez ce code dans Linkivi, Écrans, Connecter un écran.</p><span class="address">linkivi.exemple</span></div></div><div class="tv-caption">Code valable 30 minutes, renouvelé tout seul.</div></div>
+      <div><div class="tv"><div class="tv-code"><span class="wordmark">linkiv<span class="dot">i</span></span><div class="digits" style="opacity:.35">482 913</div><p>Saisissez ce code dans Linkivi, Écrans, Connecter un écran.</p><span class="offline-line">Pas de connexion Internet. Nouvelle tentative…</span></div></div><div class="tv-caption">Cas limite : le serveur ne répond pas.</div></div>
+    </div>
+  </section>
+
+  <section class="frame frame-full">
+    <div class="frame-label"><b>10. Player : appairé</b> · règle 11 d'ecrans.md, règles 7 et 8 de players.md · sans liste, puis en diffusion</div>
+    <div class="tv-wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><div class="tv"><div class="tv-neutral"><span class="wordmark">linkiv<span class="dot">i</span></span><span class="name">Accueil 1</span></div></div><div class="tv-caption">Écran neutre : aucune liste, ou aucune image ne se charge.</div></div>
+      <div><div class="tv"><div class="tv-image"><span style="aspect-ratio:9/16;background:linear-gradient(160deg,#dde3ea,#5a6b80)"></span></div></div><div class="tv-caption">Une image portrait sur un écran paysage : entière, centrée, bandes noires ; fondu vers la suivante.</div></div>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>Une seule fenêtre pour connecter.</b> Code, nom, zone et liste dans la même fenêtre, au lieu d'un assistant en trois étapes. La liste est facultative (« Aucune liste »). Recommandation : oui, c'est plus rapide et il n'y a que quatre champs.</li>
+    <li><b>Seules les listes publiées</b> sont proposées pour un écran (règle 9 de listes.md). Recommandation : oui.</li>
+    <li><b>Une ligne par écran, groupée par zone,</b> plutôt que des cartes avec aperçu. L'aperçu est dans la fenêtre de l'écran. Recommandation : oui pour la tranche ; les cartes pourront revenir avec la capture d'écran à distance.</li>
+    <li><b>La fenêtre d'un écran</b> regroupe nom, zone, liste diffusée et Supprimer, avec l'aperçu de la première image publiée. Recommandation : oui, comme la fenêtre d'un média.</li>
+    <li><b>État « Mise à jour » en bleu, « Hors ligne » en rouge.</b> « Jamais connecté » sous le nom tant que l'appareil n'a donné aucun signe de vie. Recommandation : oui.</li>
+    <li><b>Écran du code</b> sur fond bleu nuit, code en très grand coupé en deux groupes de trois chiffres, adresse du back-office en dessous. Recommandation : oui.</li>
+    <li><b>Écran neutre</b> sombre avec le logo et le nom de l'écran, pour savoir quel écran est lequel. Recommandation : oui.</li>
+  </ol>
+</section>
+</body>
+</html>

@@ -1,0 +1,56 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Linkivi.Accounts.Contracts;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+
+namespace Linkivi.Screens.Player;
+
+/// <summary>Marker for the texts of the player (<c>Resources/Player/PlayerText.resx</c>).</summary>
+public sealed class PlayerText;
+
+/// <summary>
+/// The page <c>/player</c> (spec players.md, rule 1): the compiled player, its delays and its texts
+/// in the language of the browser (rule 13).
+/// </summary>
+internal static class PlayerPage
+{
+    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection"];
+
+    public static void Map(IEndpointRouteBuilder endpoints) =>
+        endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts) =>
+            {
+                http.Response.Headers.CacheControl = "no-cache";
+                return Results.Content(Render(http.Request.Host.Value ?? "", options.Value, texts), "text/html; charset=utf-8");
+            })
+            .AllowAnonymous()
+            .WithMetadata(WithoutSignedInPerson.Instance)
+            .ExcludeFromDescription();
+
+    private static string Render(string address, PlayerOptions options, IStringLocalizer<PlayerText> texts)
+    {
+        var html = HtmlEncoder.Default;
+        var json = JsonSerializer.Serialize(TextKeys.ToDictionary(k => k, k => texts[k].Value));
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return $"""
+            <!DOCTYPE html>
+            <html lang="{html.Encode(language)}">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+              <title>Linkivi</title>
+              <link rel="stylesheet" href="/player/player.css" />
+            </head>
+            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}">
+              <main id="player"></main>
+              <script type="application/json" id="player-texts">{json}</script>
+              <script src="/player/player.js"></script>
+            </body>
+            </html>
+            """;
+    }
+}

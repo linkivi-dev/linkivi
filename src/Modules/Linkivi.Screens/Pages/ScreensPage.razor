@@ -1,0 +1,233 @@
+@page "/screens"
+@inject ScreenService Screens
+@inject ScreenConnection Connection
+@inject ScreenAccess Access
+@inject IOrganizationDirectory Organizations
+@inject TimeProvider Clock
+@inject IStringLocalizer<ScreenText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (CanConnect)
+    {
+      <a class="btn btn-primary" href="/screens?connect=true">@T["Connect"]</a>
+    }
+  </div>
+  @if (DoneText() is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/screens">@T["Reload"]</a></div></div>
+  }
+  @if (listing.Groups.Count > 0)
+  {
+    <span class="muted">@Summary()</span>
+    @foreach (var group in listing.Groups)
+    {
+      <ScreenRows Group="group" CanEdit="Access.CanEdit" Now="now" Zone="zone" />
+    }
+  }
+  else
+  {
+    <div class="empty">
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText", Navigation.BaseUri.TrimEnd('/')]</p>
+      @if (CanConnect)
+      {
+        <a class="btn btn-primary" href="/screens?connect=true">@T["Connect"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (ConnectOpen && CanConnect)
+{
+  <ConnectDialog Choices="choices" Code="@Form("Input.Code")" Name="@(Form("Input.Name") ?? T["DefaultName"].Value)" ZoneId="@(PostedZone ?? choices.Zones[0].Id)" PlaylistId="PostedPlaylist"
+                 CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
+}
+else if (selected is not null && OpenId is not null)
+{
+  <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
+                NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync" />
+}
+else if (selected is not null && DeleteId is not null && Access.CanEdit)
+{
+  <DeleteScreenDialog Name="@selected.Name" OnSubmit="DeleteAsync" />
+}
+
+@code {
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [SupplyParameterFromQuery(Name = "connect")]
+  private bool ConnectOpen { get; set; }
+
+  [SupplyParameterFromQuery(Name = "open")]
+  private Guid? OpenId { get; set; }
+
+  [SupplyParameterFromQuery(Name = "delete")]
+  private Guid? DeleteId { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromQuery(Name = "screen")]
+  private Guid? DoneScreen { get; set; }
+
+  private ScreenListing listing = new([]);
+  private ScreenChoices choices = new([], []);
+  private ScreenDetails? selected;
+  private DateTimeOffset now;
+  private TimeZoneInfo zone = TimeZoneInfo.Utc;
+  private string? error;
+  private string? codeError;
+  private string? nameError;
+  private string? dialogError;
+
+  private bool CanConnect => Access.CanEdit && choices.Zones.Count > 0;
+
+  private Guid? PostedZone => Guid.TryParse(Form("Input.ZoneId"), out var id) ? id : null;
+
+  private Guid? PostedPlaylist => Guid.TryParse(Form("Input.PlaylistId"), out var id) ? id : null;
+
+  private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+
+    now = Clock.GetUtcNow();
+    zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
+    choices = await Screens.ChoicesAsync();
+    listing = await Screens.ListAsync();
+    if ((OpenId ?? DeleteId) is { } id)
+    {
+      selected = await Screens.FindAsync(id);
+      error = selected is null ? T["Gone"].Value : null;
+    }
+  }
+
+  private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
+
+  private string Summary()
+  {
+    var total = listing.All.Count();
+    var parts = new List<string> { total == 1 ? T["ScreensOne"] : T["ScreensMany", total] };
+    foreach (var (state, key) in new[] { (ScreenState.Online, "OnlineCount"), (ScreenState.Updating, "UpdatingCount"), (ScreenState.Offline, "OfflineCount") })
+    {
+      if (listing.Count(state) is > 0 and var count)
+      {
+        parts.Add(T[key, count]);
+      }
+    }
+
+    return string.Join(" · ", parts);
+  }
+
+  private string? DoneText()
+  {
+    switch (Done)
+    {
+      case "Saved":
+        return T["DoneSaved"];
+      case "Deleted":
+        return T["DoneDeleted"];
+      case "Connected" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } screen:
+        return screen.PlaylistName is { } playlist ? T["DoneConnectedPlaying", screen.Name, playlist] : T["DoneConnected", screen.Name];
+      default:
+        return null;
+    }
+  }
+
+  private string PairedOn(ScreenDetails screen)
+  {
+    var date = TimeZoneInfo.ConvertTime(screen.PairedAt, zone).ToString("D", System.Globalization.CultureInfo.CurrentCulture);
+    return screen.PairedBy.Length == 0 ? date : T["PairedOn", date, screen.PairedBy];
+  }
+
+  private async Task ConnectAsync()
+  {
+    var (outcome, id) = await Connection.ConnectAsync(Form("Input.Code"), Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist);
+    if (outcome == ScreenOutcome.Done)
+    {
+      Navigation.NavigateTo($"/screens?done=Connected&screen={id}");
+      return;
+    }
+
+    Explain(outcome);
+  }
+
+  private async Task SaveAsync()
+  {
+    if (selected is null)
+    {
+      return;
+    }
+
+    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist);
+    if (outcome == ScreenOutcome.Done)
+    {
+      Navigation.NavigateTo("/screens?done=Saved");
+      return;
+    }
+
+    Explain(outcome);
+  }
+
+  private async Task DeleteAsync()
+  {
+    if (selected is null)
+    {
+      return;
+    }
+
+    var outcome = await Screens.DeleteAsync(selected.Id);
+    if (outcome == ScreenOutcome.Done)
+    {
+      Navigation.NavigateTo("/screens?done=Deleted");
+      return;
+    }
+
+    Explain(outcome);
+  }
+
+  /// <summary>The reason in the window when it can be fixed there; otherwise at the top of the page.</summary>
+  private void Explain(ScreenOutcome outcome)
+  {
+    switch (outcome)
+    {
+      case ScreenOutcome.CodeInvalid:
+        codeError = T["CodeInvalid"];
+        break;
+      case ScreenOutcome.TooManyCodes:
+        dialogError = T["TooManyCodes"];
+        break;
+      case ScreenOutcome.NameMissing:
+        nameError = T["NameMissing"];
+        break;
+      case ScreenOutcome.NameTooLong:
+        nameError = T["NameTooLong", Screen.NameMaxLength];
+        break;
+      case ScreenOutcome.ZoneRefused:
+        dialogError = T["ZoneRefused"];
+        break;
+      case ScreenOutcome.PlaylistRefused:
+        dialogError = T["PlaylistRefused"];
+        break;
+      default:
+        (OpenId, DeleteId, selected) = (null, null, null);
+        error = outcome == ScreenOutcome.Changed ? T["Changed"] : T["Gone"];
+        break;
+    }
+  }
+}

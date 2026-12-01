@@ -1,0 +1,74 @@
+// The calls of contract v1 (contracts/player-v1.json, ADR 0010), typed from the contract.
+import type { components } from "./contract.ts";
+
+export type PairingCode = components["schemas"]["PairingCode"];
+export type PlayerState = components["schemas"]["PlayerState"];
+export type PlayerImage = components["schemas"]["PlayerImage"];
+export type PlayerHeartbeat = components["schemas"]["PlayerHeartbeat"];
+
+const prefix = "/api/player/v1";
+
+/** The server refused the token: the screen was deleted. */
+export class Unauthorized extends Error {}
+
+function bearer(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}` };
+}
+
+async function checked(response: Response): Promise<Response> {
+  if (response.status === 401) {
+    throw new Unauthorized();
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response;
+}
+
+export async function requestCode(): Promise<PairingCode> {
+  return (await (await checked(await fetch(`${prefix}/pairing`, { method: "POST" }))).json()) as PairingCode;
+}
+
+/** True once the code is typed, false while waiting, null when the code expired. */
+export async function pairingStatus(secret: string): Promise<boolean | null> {
+  const response = await fetch(`${prefix}/pairing`, { headers: bearer(secret), cache: "no-store" });
+  if (response.status === 404) {
+    return null;
+  }
+  return ((await (await checked(response)).json()) as { paired: boolean }).paired;
+}
+
+export async function state(token: string): Promise<PlayerState> {
+  return (await (await checked(await fetch(`${prefix}/state`, { headers: bearer(token), cache: "no-store" }))).json()) as PlayerState;
+}
+
+export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<void> {
+  await checked(await fetch(`${prefix}/heartbeat`, {
+    method: "POST",
+    headers: { ...bearer(token), "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }));
+}
+
+/** The image as a blob address, ready to decode. */
+export async function image(token: string, url: string): Promise<string> {
+  const response = await checked(await fetch(url, { headers: bearer(token) }));
+  return URL.createObjectURL(await response.blob());
+}
+
+/** Opens the event stream; resolves when it ends. */
+export async function events(token: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<void> {
+  const response = await checked(await fetch(`${prefix}/events`, { headers: bearer(token), signal, cache: "no-store" }));
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return;
+  }
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return;
+    }
+    onChunk(decoder.decode(value, { stream: true }));
+  }
+}

@@ -1,0 +1,40 @@
+// What the page /player gives the player: delays, back-office address and texts in the browser's language.
+
+export interface Texts {
+  CodeInstruction: string;
+  NoConnection: string;
+}
+
+export interface Config {
+  address: string;
+  pairingPollMs: number;
+  heartbeatMs: number;
+  statePollMs: number;
+  texts: Texts;
+  type: string;
+  version: string;
+}
+
+declare global {
+  interface Window {
+    LinkiviShell?: { type?: string; version?: string };
+  }
+}
+
+export const playerVersion = "1.0";
+
+export function readConfig(): Config {
+  const data = document.body.dataset;
+  const seconds = (value: string | undefined, fallback: number) => (Number(value) > 0 ? Number(value) : fallback) * 1000;
+  const texts = JSON.parse(document.getElementById("player-texts")?.textContent ?? "{}") as Texts;
+  const shell = window.LinkiviShell;
+  return {
+    address: data["address"] ?? location.host,
+    pairingPollMs: seconds(data["pairingPoll"], 3),
+    heartbeatMs: seconds(data["heartbeat"], 30),
+    statePollMs: seconds(data["statePoll"], 60),
+    texts,
+    type: shell?.type ?? "web",
+    version: shell?.version ?? playerVersion,
+  };
+}

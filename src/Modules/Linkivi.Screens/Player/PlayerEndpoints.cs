@@ -1,0 +1,78 @@
+using Linkivi.Accounts.Contracts;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
+
+namespace Linkivi.Screens.Player;
+
+/// <summary>
+/// The contract between the server and the players, version 1 (ADR 0010, contracts/player-v1.json).
+/// The device proves who it is with its token alone; nobody is signed in.
+/// </summary>
+internal static class PlayerEndpoints
+{
+    public const string Prefix = "/api/player/v1";
+
+    public static void Map(IEndpointRouteBuilder endpoints)
+    {
+        var api = endpoints.MapGroup(Prefix).AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance).WithTags("Player");
+        api.MapPost("/pairing", async (PairingService pairing, CancellationToken cancellationToken) =>
+            TypedResults.Ok(await pairing.CreateAsync(cancellationToken)))
+            .WithSummary("Asks for a pairing code. Limited per address.");
+        api.MapGet("/pairing", async Task<Results<Ok<PairingStatus>, NotFound>> (PairingService pairing, HttpContext http, CancellationToken cancellationToken) =>
+            PlayerSession.SecretOf(http) is { } secret && await pairing.StatusAsync(secret, cancellationToken) is { } status
+                ? TypedResults.Ok(status)
+                : TypedResults.NotFound())
+            .WithSummary("Whether the code was typed, with the secret as bearer token. Not found: ask for a new code.");
+        api.MapGet("/state", async Task<Results<Ok<PlayerState>, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            await session.ScreenAsync(http, cancellationToken) is { } screen
+                ? TypedResults.Ok(await player.StateAsync(screen, cancellationToken))
+                : TypedResults.Unauthorized())
+            .WithSummary("What the screen shows, with the token. Unauthorized: the screen was deleted, forget the token.");
+        api.MapPost("/heartbeat", async Task<Results<NoContent, UnauthorizedHttpResult>> (PlayerHeartbeat heartbeat, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                await player.HeartbeatAsync(screen, heartbeat, cancellationToken);
+                return TypedResults.NoContent();
+            })
+            .DisableRateLimiting()
+            .WithSummary("Sign of life, and confirmation of the revision shown.");
+        api.MapGet("/media/{id:guid}", async Task<Results<FileStreamHttpResult, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                if (await player.MediaAsync(screen, id, cancellationToken) is not { } file)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                http.Response.Headers.CacheControl = "private, no-cache";
+                http.Response.Headers.XContentTypeOptions = "nosniff";
+                return TypedResults.Stream(file.Content, file.ContentType, entityTag: new EntityTagHeaderValue($"\"{id:N}\""));
+            })
+            .Produces<Stream>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")
+            .WithSummary("An image of the playlist the screen shows, with the token.");
+        api.MapGet("/events", async Task<Results<EmptyHttpResult, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenSignals signals, IOptions<PlayerOptions> options, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                await PlayerEvents.StreamAsync(http, screen, player, signals, TimeSpan.FromSeconds(options.Value.KeepAliveSeconds), cancellationToken);
+                return TypedResults.Empty;
+            })
+            .Produces<string>(StatusCodes.Status200OK, "text/event-stream")
+            .WithSummary("Server-sent events: 'revision' with the revision to show, now and at each change. Ends when the screen is deleted.");
+    }
+}

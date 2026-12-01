@@ -1,0 +1,54 @@
+using Linkivi.Accounts.Contracts;
+using Linkivi.Modularity;
+using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Player;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Linkivi.Screens;
+
+public sealed class ScreensModule : IModule
+{
+    public const string PlayerDocument = "player-v1";
+
+    public void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.Configure<PlayerOptions>(configuration.GetSection("Player"));
+        services.AddModuleDbContext<ScreensDbContext>();
+        services.AddSingleton<ScreenSignals>();
+        services.AddSingleton<CodeAttempts>();
+        services.AddScoped<ScreenAccess>();
+        services.AddScoped<ScreenDirectory>();
+        services.AddScoped<ScreenService>();
+        services.AddScoped<ScreenConnection>();
+        services.AddScoped<ScreenPlaylists>();
+        services.AddScoped<IPlaylistUsage>(provider => provider.GetRequiredService<ScreenPlaylists>());
+        services.AddScoped<IPlaylistPublication>(provider => provider.GetRequiredService<ScreenPlaylists>());
+        services.AddScoped<PlayerSession>();
+        services.AddScoped<PairingService>();
+        services.AddScoped<PlayerService>();
+        services.AddOpenApi(PlayerDocument, options =>
+        {
+            options.ShouldInclude = description =>
+                description.RelativePath?.StartsWith(PlayerEndpoints.Prefix[1..] + "/", StringComparison.Ordinal) == true;
+            options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "Linkivi player";
+                document.Info.Version = "v1";
+                document.Servers?.Clear();
+                return Task.CompletedTask;
+            });
+        });
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        PlayerEndpoints.Map(endpoints);
+        PlayerPage.Map(endpoints);
+        endpoints.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
+    }
+}

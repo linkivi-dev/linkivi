@@ -94,7 +94,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "listes-telephone");
     }
 
-    private static async Task ImportAsync(IPage page, params (string Name, SKColor Color)[] images)
+    internal static async Task ImportAsync(IPage page, params (string Name, SKColor Color)[] images)
     {
         await page.GotoAsync("/media?import=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisissez jusqu'à 20 images.").SetInputFilesAsync(images.Select(i =>

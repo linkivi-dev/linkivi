@@ -65,6 +65,10 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 12. Une image qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
 13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.
 
+## Écarts (tranche verticale, PR « Écrans et player web »)
+- Le player suit la langue du navigateur, avant comme après l'appairage : l'organisation n'a pas encore de langue (règle 13). Après l'appairage, il n'affiche aucun texte.
+- La règle 10 (hors ligne, pastille, cache) vient dans la PR suivante.
+
 ## Parcours
 ### P1 — Lancer le player dans un navigateur
 Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer en plein écran (F11) → le code s'affiche → le saisir dans le back-office (P1 de `ecrans.md`).

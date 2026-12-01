@@ -1,0 +1,25 @@
+@* Deleting a screen is final (rule 10, P2). *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-screen" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="delete-title">@T["DeleteTitle", Name]</h2>
+      <a class="modal-close" href="/screens" aria-label="@T["Close"]">×</a>
+    </div>
+    <div class="modal-body"><p>@T["DeleteText"]</p></div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/screens">@T["Cancel"]</a>
+      <button class="btn btn-danger" type="submit">@T["Delete"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

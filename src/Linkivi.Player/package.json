@@ -1,0 +1,19 @@
+{
+  "name": "linkivi-player",
+  "private": true,
+  "description": "Le player web de Linkivi, servi à /player (ADR 0010).",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "contract": "openapi-typescript ../../contracts/player-v1.json --output src/contract.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run contract && npm run check && esbuild src/main.ts --bundle --target=es2017 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/player/player.js",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

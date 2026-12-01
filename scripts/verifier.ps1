@@ -2,6 +2,7 @@
 #   powershell -NoProfile -File scripts/verifier.ps1          tout, E2E compris
 #   powershell -NoProfile -File scripts/verifier.ps1 -Rapide  format, compilation, tests hors E2E
 # Docker doit tourner dans les deux cas : les tests démarrent un PostgreSQL 19 éphémère.
+# Node 22 doit être installé : le player web est compilé avant l'application (ADR 0010).
 # Compatible Windows PowerShell 5.1 (poste) et PowerShell 7 (CI).
 param([switch]$Rapide)
 
@@ -24,6 +25,10 @@ function Invoke-Etape([string]$nom, [scriptblock]$commande) {
     }
 }
 
+$player = Join-Path $racine 'src/Linkivi.Player'
+Invoke-Etape 'Player : dépendances' { npm ci --prefix $player --no-audit --no-fund }
+Invoke-Etape 'Player : compilation' { npm run build --prefix $player }
+Invoke-Etape 'Player : tests' { npm test --prefix $player }
 Invoke-Etape 'Format' { dotnet format $solution.FullName --verify-no-changes --verbosity quiet }
 Invoke-Etape 'Compilation' { dotnet build $solution.FullName -c Release -warnaserror --nologo -v q }
 Invoke-Etape 'Tests (hors E2E)' { dotnet test --solution $solution.FullName -c Release --no-build --filter-not-trait 'Category=E2E' --ignore-exit-code 8 }

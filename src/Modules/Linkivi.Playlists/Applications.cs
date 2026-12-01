@@ -5,7 +5,7 @@ namespace Linkivi.Playlists;
 /// <summary>The applications a content can be. Image only in the vertical slice (spec applications.md).</summary>
 internal static class Applications
 {
-    public const string Image = "image";
+    public const string Image = Contracts.PublishedContent.Image;
 
     public const int MinSeconds = 1;
 
