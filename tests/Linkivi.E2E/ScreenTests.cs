@@ -80,8 +80,7 @@ public class ScreenTests(RunningLinkivi linkivi)
         await ReloadUntilAsync(page, "En ligne");
 
         await Assertions.Expect(page.Locator(".screen-contact")).ToContainTextAsync("Dernier contact il y a");
-        var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");
-        Assert.True(width <= 375, $"The page is {width} px wide.");
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "ecrans-telephone");
     }
 

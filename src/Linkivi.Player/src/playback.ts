@@ -1,4 +1,4 @@
-// The loop of images of the published playlist (players.md, rules 7, 8 and 12); kept images first (rule 10).
+// The loop of images and videos of the published playlist (players.md, rules 7, 8 and 12); kept files first (rule 10).
 import { image, type PlayerState } from "./api.ts";
 import { nextIndex } from "./schedule.ts";
 import { keepImage, keptImage } from "./store.ts";
@@ -44,7 +44,9 @@ export class Playback {
         return;
       }
       try {
-        await this.stage.showImage(await this.source(state.images[index].url));
+        const item = state.images[index];
+        const source = await this.source(item.url);
+        await (item.video ? this.stage.showVideo(source) : this.stage.showImage(source));
       } catch (error) {
         if (generation !== this.generation) {
           return;

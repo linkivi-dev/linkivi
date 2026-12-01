@@ -1,16 +1,16 @@
-@* The add window of a media application (rule 3, charte « Fenêtre d'ajout »): large thumbnails numbered in the order of the clicks, import on the spot. *@
+@* The add window of the Image and Video applications (rule 3, charte « Fenêtre d'ajout »): large thumbnails numbered in the order of the clicks, import on the spot. *@
 @using Linkivi.Media.Contracts
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="modal-head">
-      <h2 id="add-title" class="with-dot"><AppDot App="image" Small />@T["AddImages"]</h2>
+      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@Text("AddImages", "AddVideos")</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="picker-bar">
       <form class="field search" method="get" action="@Back" role="search">
-        <input type="hidden" name="add" value="image" />
+        <input type="hidden" name="add" value="@App" />
         @if (Position is { } at)
         {
           <input type="hidden" name="at" value="@at" />
@@ -20,12 +20,12 @@
         <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
       </form>
       <span class="spacer"></span>
-      <span class="muted picker-count">@(Media.Count == 1 ? T["ImagesOne"] : T["ImagesMany", Media.Count])</span>
+      <span class="muted picker-count">@(Media.Count == 1 ? Text("ImagesOne", "VideosOne") : Text("ImagesMany", "VideosMany", Media.Count))</span>
       <form class="picker-import" method="post" enctype="multipart/form-data" @formname="picker-import" @onsubmit="OnImport">
         <AntiforgeryToken />
         <input type="hidden" name="keep" value="@string.Join(",", Chosen)" data-picker-keep />
         <label class="btn btn-secondary" for="picker-files"><Icon Name="upload" Class="i-sm" />@T["ImportFiles"]</label>
-        <input id="picker-files" class="sr-only" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" data-picker-import />
+        <input id="picker-files" class="sr-only" type="file" name="files" multiple accept="@(Type == MediaType.Video ? "video/*,.mkv,.m4v" : "image/jpeg,image/png,image/gif,image/webp")" data-picker-import />
         <noscript><button class="btn btn-secondary btn-small" type="submit">@T["Add"]</button></noscript>
       </form>
     </div>
@@ -37,9 +37,13 @@
       {
         <div class="alert alert-error" role="alert">@Error</div>
       }
+      @if (Notice is not null)
+      {
+        <div class="alert alert-info" role="status">@Notice</div>
+      }
       @if (Media.Count == 0)
       {
-        <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? T["NoImages"] : T["NoMatch", Search.Trim()])</p>
+        <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? Text("NoImages", "NoVideos") : T["NoMatch", Search.Trim()])</p>
       }
       <ul class="picker-grid" aria-label="@T["Library"]">
         @foreach (var image in Media)
@@ -50,6 +54,10 @@
               <input class="sr-only" type="checkbox" name="MediaIds" value="@image.Id" checked="@(rank > 0)" aria-label="@image.Name" />
               <img class="tile-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
               <span class="order" aria-hidden="true">@(rank > 0 ? rank : null)</span>
+              @if (image.Duration is { } seconds)
+              {
+                <span class="tile-duration">@Durations.Clock((int)Math.Ceiling(seconds))</span>
+              }
               <span class="tile-name" title="@image.Name">@image.Name</span>
               <span class="tile-meta">@image.Width × @image.Height</span>
             </label>
@@ -59,12 +67,14 @@
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@T["ChosenNone"]" data-one="@T["ChosenOne"]" data-many="@T["ChosenMany", "{0}"]">@ChosenText</b>
-        @(Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds])
+        <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")" data-one="@Text("ChosenOne", "VideosChosenOne")" data-many="@Text("ChosenMany", "VideosChosenMany", "{0}")">@ChosenText</b>
+        @(Type == MediaType.Video
+          ? (Position is { } v ? T["VideosAddedAt", v] : T["VideosAddedAtEnd"])
+          : (Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds]))
         <button class="link-button" type="button" data-picker-clear hidden>@T["ClearChoice"]</button>
       </span>
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add data-label="@T["Add"]" data-one="@T["AddOne"]" data-many="@T["AddMany", "{0}"]">@T["Add"]</button>
+      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add data-label="@T["Add"]" data-one="@Text("AddOne", "AddOneVideo")" data-many="@Text("AddMany", "AddManyVideos", "{0}")">@T["Add"]</button>
     </div>
   </div>
 </div>
@@ -75,6 +85,13 @@
 
   [Parameter]
   public uint Version { get; set; }
+
+  [Parameter]
+  public MediaType Type { get; set; }
+
+  /// <summary>Said after an import, such as « being converted ».</summary>
+  [Parameter]
+  public string? Notice { get; set; }
 
   [Parameter]
   public IReadOnlyList<MediaSummary> Media { get; set; } = [];
@@ -102,10 +119,14 @@
   [Parameter]
   public EventCallback OnImport { get; set; }
 
+  private string App => Type == MediaType.Video ? "video" : "image";
+
   private string ChosenText => Chosen.Count switch
   {
-    0 => T["ChosenNone"],
-    1 => T["ChosenOne"],
-    var n => T["ChosenMany", n],
+    0 => Text("ChosenNone", "VideosChosenNone"),
+    1 => Text("ChosenOne", "VideosChosenOne"),
+    var n => Text("ChosenMany", "VideosChosenMany", n),
   };
+
+  private string Text(string image, string video, params object[] arguments) => T[Type == MediaType.Video ? video : image, arguments];
 }

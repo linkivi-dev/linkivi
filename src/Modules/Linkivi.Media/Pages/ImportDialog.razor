@@ -1,7 +1,7 @@
 @inject IStringLocalizer<MediaText> T
 
 <div class="overlay">
-  <form class="modal" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true" aria-labelledby="import-title" @formname="import-media" @onsubmit="OnSubmit">
+  <form class="modal" method="post" enctype="multipart/form-data" data-upload role="dialog" aria-modal="true" aria-labelledby="import-title" @formname="import-media" @onsubmit="OnSubmit">
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="import-title">@T["ImportImages"]</h2>
@@ -21,8 +21,13 @@
         <b>@T["DropHere"]</b>
         <span class="muted" id="media-files-hint">@T["ChooseUpTo", MediaService.MaxFiles]</span>
         <label class="btn btn-secondary" for="media-files"><Icon Name="image" Class="i-sm" />@T["PickImages"]</label>
-        <input id="media-files" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="media-files-hint" />
+        <input id="media-files" type="file" name="files" multiple accept="image/jpeg,image/png,image/gif,image/webp,video/*,.mkv,.m4v" aria-describedby="media-files-hint" />
         <span class="file-names" aria-live="polite"></span>
+      </div>
+      <div class="upload-progress" data-upload-progress hidden>
+        <span class="row"><span data-upload-label data-template="@T["Uploading", "{0}"]">@T["Uploading", 0]</span></span>
+        <span class="progress"><span data-upload-bar></span></span>
+        <span class="error" data-upload-failed hidden>@T["UploadFailed"]</span>
       </div>
       <p class="muted">@T["ImportHint"]</p>
     </div>

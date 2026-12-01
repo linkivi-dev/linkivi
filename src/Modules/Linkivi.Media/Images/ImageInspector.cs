@@ -70,6 +70,13 @@ internal static class ImageInspector
             Thumbnail(shown)), null);
     }
 
+    /// <summary>The thumbnail of a picture taken from a video (a PNG frame); null when it cannot be read.</summary>
+    public static byte[]? ThumbnailOf(byte[] picture)
+    {
+        using var decoded = SKBitmap.Decode(picture);
+        return decoded is null ? null : Thumbnail(decoded);
+    }
+
     /// <summary>The signature of a JPEG, PNG, GIF or WebP file: anything else (PDF, SVG…) is not an image we take.</summary>
     private static bool LooksLikeAcceptedImage(byte[] content)
     {

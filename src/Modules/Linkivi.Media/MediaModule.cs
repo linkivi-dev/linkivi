@@ -1,4 +1,5 @@
 using Linkivi.Media.Storage;
+using Linkivi.Media.Videos;
 using Linkivi.Modularity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -17,6 +18,21 @@ public sealed class MediaModule : IModule
         services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
+        switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
+        {
+            case "Ffmpeg":
+                services.TryAddSingleton<IVideoConverter, FfmpegVideoConverter>();
+                break;
+            case "Fake":
+                services.TryAddSingleton<IVideoConverter, FakeVideoConverter>();
+                break;
+            default:
+                throw new InvalidOperationException("Media:Converter is unknown: use 'Ffmpeg' or 'Fake'.");
+        }
+
+        services.AddSingleton<VideoQueue>();
+        services.AddScoped<VideoImporter>();
+        services.AddHostedService<VideoWorker>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaLibrary, MediaLibrary>();
     }
 

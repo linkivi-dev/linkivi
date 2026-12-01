@@ -53,7 +53,7 @@ public class PlaylistAddTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Files_imported_from_the_add_window_join_the_library_and_follow_the_choice()
+    public async Task Files_imported_from_the_add_window_join_the_library_and_follow_the_choice_even_when_a_search_hid_them()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -61,11 +61,12 @@ public class PlaylistAddTests(PostgresFixture postgres)
         var hall = (await ImagesAsync(host, owner, horizon, "Hall"))[0];
         var id = await CreateAsync(owner, "Bienvenue");
 
-        var shown = await TextAsync(await ImportInPickerAsync(owner, id, [hall], ("Parvis.png", Png(16, 10)), ("notes.txt", "texte"u8.ToArray())));
+        var shown = await TextAsync(await ImportInPickerAsync(owner, "Hall", id, [hall], ("Parvis.png", Png(16, 10)), ("notes.txt", "texte"u8.ToArray())));
         var parvis = await InMediaAsync(host, horizon, db => db.Items.Where(i => i.Name == "Parvis").Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains($"name=\"Order\" value=\"{hall},{parvis}\"", shown, StringComparison.Ordinal);
         Assert.Contains("notes.txt", shown, StringComparison.Ordinal);
         Assert.Contains("2 images", shown, StringComparison.Ordinal);
+        Assert.Contains($"name=\"MediaIds\" value=\"{parvis}\" checked", shown, StringComparison.Ordinal);
     }
 }

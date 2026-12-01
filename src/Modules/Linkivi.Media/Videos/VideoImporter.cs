@@ -1,0 +1,64 @@
+using Linkivi.Media.Contracts;
+using Linkivi.Media.Storage;
+
+namespace Linkivi.Media.Videos;
+
+/// <summary>
+/// Takes an imported video (spec medias.md, rule 11): kept in the work folder, read once to refuse
+/// what is not a video or lasts more than two hours, then left to <see cref="VideoWorker"/>.
+/// </summary>
+internal sealed class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, TimeProvider clock)
+{
+    public async Task<ImportedFile> ImportAsync(UploadedFile file, string format, ReadOnlyMemory<byte> head, Stream rest, CancellationToken cancellationToken)
+    {
+        var id = Guid.CreateVersion7();
+        var (source, _) = VideoQueue.Files(storage.WorkFolder, id);
+        try
+        {
+            await using (var copy = new FileStream(source, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+            {
+                await copy.WriteAsync(head, cancellationToken).ConfigureAwait(false);
+                await rest.CopyToAsync(copy, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (IOException)
+        {
+            File.Delete(source);
+            return new ImportedFile(file.FileName, ImportRefusal.StorageFailed);
+        }
+        catch (OperationCanceledException)
+        {
+            File.Delete(source);
+            throw;
+        }
+
+        var probe = await converter.ProbeAsync(source, cancellationToken).ConfigureAwait(false);
+        var refusal = probe is null ? ImportRefusal.Unreadable : probe.Duration > ImportLimits.MaxVideoSeconds ? ImportRefusal.TooLong : (ImportRefusal?)null;
+        if (refusal is not null || probe is null)
+        {
+            File.Delete(source);
+            return new ImportedFile(file.FileName, refusal);
+        }
+
+        db.Items.Add(new MediaItem
+        {
+            Id = id,
+            Name = MediaService.NameOf(file.FileName),
+            Kind = MediaKind.Video,
+            State = MediaState.Converting,
+            ContentType = "video/mp4",
+            Extension = ".mp4",
+            Width = probe.Width,
+            Height = probe.Height,
+            Duration = probe.Duration,
+            HasSound = probe.HasSound,
+            SourceFormat = format,
+            SourceSize = file.Length,
+            CreatedAt = clock.GetUtcNow(),
+            CreatedBy = access.AccountId,
+        });
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        queue.Enqueue(id);
+        return new ImportedFile(file.FileName, null, id);
+    }
+}

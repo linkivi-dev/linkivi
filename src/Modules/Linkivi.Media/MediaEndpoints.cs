@@ -8,7 +8,7 @@ using Microsoft.Net.Http.Headers;
 namespace Linkivi.Media;
 
 /// <summary>
-/// The files of the media, to the members of their organization only (spec medias.md, rule 7).
+/// The files of the media, to the members of their organization only (spec medias.md, rule 7). A video is read in pieces, as browsers do.
 /// The browser keeps them but asks again each time, so that a removed member reads nothing more (ADR 0009).
 /// </summary>
 internal static class MediaEndpoints
@@ -19,14 +19,19 @@ internal static class MediaEndpoints
             ServeAsync(id, thumbnail: false, db, storage, http, cancellationToken));
         endpoints.MapGet("/media/{id:guid}/thumbnail", (Guid id, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken) =>
             ServeAsync(id, thumbnail: true, db, storage, http, cancellationToken));
+        endpoints.MapGet("/media/{id:guid}/state", async (Guid id, MediaDbContext db, CancellationToken cancellationToken) =>
+            await db.Items.Where(i => i.Id == id).Select(i => new { state = i.State.ToString().ToLowerInvariant(), progress = i.Progress })
+                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } state
+                ? Results.Json(state)
+                : Results.NotFound());
     }
 
     private static async Task<IResult> ServeAsync(Guid id, bool thumbnail, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken)
     {
         var item = await db.Items.Where(i => i.Id == id)
-            .Select(i => new { i.OrganizationId, i.Extension, i.ContentType })
+            .Select(i => new { i.OrganizationId, i.Extension, i.ContentType, i.State })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        if (item is null)
+        if (item is null || (!thumbnail && item.State != MediaState.Ready))
         {
             return Results.NotFound();
         }
@@ -38,6 +43,6 @@ internal static class MediaEndpoints
         var file = storage.OpenRead(key);
         return file is null
             ? Results.NotFound()
-            : Results.Stream(file, thumbnail ? "image/jpeg" : item.ContentType, entityTag: tag);
+            : Results.Stream(file, thumbnail ? "image/jpeg" : item.ContentType, entityTag: tag, enableRangeProcessing: !thumbnail);
     }
 }

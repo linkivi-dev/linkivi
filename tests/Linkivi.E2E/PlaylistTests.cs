@@ -103,15 +103,14 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Locator("[data-picker-add]").ClickAsync();
 
         await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
-        var width = await page.EvaluateAsync<int>("document.documentElement.scrollWidth");
-        Assert.True(width <= 375, $"The page is {width} px wide.");
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "listes-telephone");
     }
 
     internal static async Task ImportAsync(IPage page, params (string Name, SKColor Color)[] images)
     {
         await page.GotoAsync("/media?import=true");
-        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des images").SetInputFilesAsync(images.Select(i =>
+        await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des fichiers").SetInputFilesAsync(images.Select(i =>
             new FilePayload { Name = i.Name, MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, i.Color, SKEncodedImageFormat.Jpeg) }));
         await page.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/media"));

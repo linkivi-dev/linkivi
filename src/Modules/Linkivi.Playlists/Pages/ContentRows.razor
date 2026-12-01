@@ -16,7 +16,7 @@
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
       }
-      <a class="content-open" href="/playlists/@View.Id?content=@content.Id"><b>@content.Name</b><small class="content-type"><AppDot App="image" Small />@T["AppImage"]</small></a>
+      <a class="content-open" href="/playlists/@View.Id?content=@content.Id"><b>@content.Name</b><small class="content-type"><AppDot App="@content.Application" Small />@T[content.Application == "video" ? "AppVideo" : "AppImage"]</small></a>
       <span class="content-time">@Durations.Clock(content.DurationSeconds)<small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small></span>
       @if (CanEdit)
       {

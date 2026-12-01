@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Media;
 using Linkivi.Modularity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 
@@ -25,7 +26,7 @@ internal static class MediaSteps
         return [.. jpeg[..2], .. segment, .. jpeg[2..]];
     }
 
-    /// <summary>Posts the import form with these files; the response is the page shown after it.</summary>
+    /// <summary>Posts the import form with these files; the response is the page shown after it (the library, when every file was taken).</summary>
     public static async Task<HttpResponseMessage> ImportAsync(HttpClient client, params (string Name, byte[] Content)[] files)
     {
         var token = await AccountsHost.FormTokenAsync(client, "/media?import=true");
@@ -41,7 +42,34 @@ internal static class MediaSteps
             form.Add(file, "files", name);
         }
 
-        return await client.PostAsync(new Uri("/media?import=true", UriKind.Relative), form, TestContext.Current.CancellationToken);
+        var response = await client.PostAsync(new Uri("/media?import=true", UriKind.Relative), form, TestContext.Current.CancellationToken);
+        return response.Headers.Location is { } next
+            ? await client.GetAsync(next, TestContext.Current.CancellationToken)
+            : response;
+    }
+
+    /// <summary>
+    /// A file that starts like an MP4 and that the fake converter reads (Media:Converter = Fake):
+    /// « duration=42 width=1080 height=1920 », « unreadable », « broken », « wait=1500 ».
+    /// </summary>
+    public static byte[] FakeVideo(string description = "") =>
+        [0, 0, 0, 0x18, .. "ftypisom"u8.ToArray(), 0, 0, 2, 0, .. System.Text.Encoding.ASCII.GetBytes(" fake-video " + description + " ")];
+
+    /// <summary>Waits until the conversion of this video ended, well or badly; its row after it.</summary>
+    public static async Task<MediaItem> ConvertedAsync(AccountsHost host, Guid organization, Guid id)
+    {
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            var item = await InMediaAsync(host, organization, db => db.Items.AsNoTracking().SingleAsync(i => i.Id == id, TestContext.Current.CancellationToken));
+            if (item.State != MediaState.Converting)
+            {
+                return item;
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        throw new TimeoutException($"Video {id} is still being converted.");
     }
 
     public static async Task<T> InMediaAsync<T>(AccountsHost host, Guid organization, Func<MediaDbContext, Task<T>> work)

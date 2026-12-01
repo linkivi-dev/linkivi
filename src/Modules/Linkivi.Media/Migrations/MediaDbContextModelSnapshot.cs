@@ -44,11 +44,19 @@ namespace Linkivi.Media.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<double?>("Duration")
+                        .HasColumnType("double precision")
+                        .HasColumnName("duration");
+
                     b.Property<string>("Extension")
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)")
                         .HasColumnName("extension");
+
+                    b.Property<bool>("HasSound")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_sound");
 
                     b.Property<int>("Height")
                         .HasColumnType("integer")
@@ -70,9 +78,28 @@ namespace Linkivi.Media.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
 
+                    b.Property<int>("Progress")
+                        .HasColumnType("integer")
+                        .HasColumnName("progress");
+
                     b.Property<long>("Size")
                         .HasColumnType("bigint")
                         .HasColumnName("size");
+
+                    b.Property<string>("SourceFormat")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("source_format");
+
+                    b.Property<long?>("SourceSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_size");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()

@@ -1,4 +1,4 @@
-@* The window of an Image content: duration on the left, preview on the right (rules 1 and 2). *@
+@* The window of an Image or Video content: duration on the left, preview on the right (rules 1 and 2). *@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
@@ -49,6 +49,11 @@
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
+  private bool IsVideo => Content.Application == Applications.Video;
+
+  /// <summary>An image up to 60 minutes; a video up to its whole length (rule 2).</summary>
+  private int MaxSeconds => IsVideo && Content.MediaSeconds is { } seconds ? (int)Math.Ceiling(seconds) : Applications.MaxSeconds;
+
   private RenderFragment Body => __builder =>
   {
     <div class="modal-head">
@@ -61,7 +66,7 @@
           @if (CanEdit)
           {
             <label class="field-label" for="duration">@T["Duration"]</label>
-            <Stepper Id="duration" Name="Input.Duration" Value="@Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5"
+            <Stepper Id="duration" Name="Input.Duration" Value="@Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@MaxSeconds" Step="5"
                      MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" DescribedBy="duration-hint" />
           }
           else
@@ -75,11 +80,15 @@
           }
           else if (CanEdit)
           {
-            <span class="hint" id="duration-hint">@T["DurationHint"]</span>
+            <span class="hint" id="duration-hint">@(IsVideo ? T["VideoDurationHint", Durations.Clock(MaxSeconds)] : T["DurationHint"])</span>
           }
         </div>
         <dl class="facts">
-          <dt>@T["Image"]</dt><dd>@Content.Name</dd>
+          <dt>@T[IsVideo ? "Video" : "Image"]</dt><dd>@Content.Name</dd>
+          @if (IsVideo)
+          {
+            <dt>@T["VideoLength"]</dt><dd>@Durations.Clock(MaxSeconds)</dd>
+          }
           <dt>@T["Dimensions"]</dt><dd>@Content.Width × @Content.Height</dd>
         </dl>
         <p class="muted">@T["OnlyThisPlaylist"]</p>
@@ -88,7 +97,16 @@
         <h3>@T["Preview"]</h3>
         @if (Content.MediaId is { } media)
         {
-          <div class="preview-stage"><img src="/media/@media" alt="@Content.Name" /></div>
+          @if (IsVideo)
+          {
+            <div class="preview-stage video-stage" data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
+              <video src="/media/@media" poster="/media/@media/thumbnail" controls muted playsinline preload="metadata" aria-label="@Content.Name"></video>
+            </div>
+          }
+          else
+          {
+            <div class="preview-stage"><img src="/media/@media" alt="@Content.Name" /></div>
+          }
         }
       </div>
     </div>

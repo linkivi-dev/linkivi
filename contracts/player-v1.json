@@ -231,9 +231,13 @@
           "durationSeconds": {
             "type": "integer",
             "format": "int32"
+          },
+          "video": {
+            "type": "boolean",
+            "default": false
           }
         },
-        "description": "An image to show for DurationSeconds; its file is at Url, with the token."
+        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264), played without sound from its start."
       },
       "PlayerState": {
         "required": [
@@ -256,7 +260,7 @@
             }
           }
         },
-        "description": "What the screen shows: its name (neutral screen), its revision and its images, in order."
+        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order."
       },
       "Stream": {
         "type": "string",

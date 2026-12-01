@@ -50,6 +50,10 @@ jobs:
           dotnet build tests/Linkivi.E2E -c Release --nologo -v q
           ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
+      - name: ffmpeg (conversion des vidéos, ADR 0012)
+        if: steps.solution.outputs.existe == 'oui'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
+
       - name: Vérification complète
         shell: pwsh
         run: ./scripts/verifier.ps1

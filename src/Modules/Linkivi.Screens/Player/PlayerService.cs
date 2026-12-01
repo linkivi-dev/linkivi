@@ -11,8 +11,8 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
     {
         var playlist = await PlaylistAsync(screen, cancellationToken).ConfigureAwait(false);
         var images = playlist?.Contents
-            .Where(c => c.Application == PublishedContent.Image && c.MediaId is not null)
-            .Select(c => new PlayerImage($"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds))
+            .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
+            .Select(c => new PlayerImage($"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video))
             .ToList() ?? [];
         return new PlayerState(screen.Name, ScreenRevision.Of(screen.Name, screen.PlaylistId, playlist?.Revision), images);
     }
@@ -34,7 +34,7 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
             cancellationToken);
     }
 
-    /// <summary>An image of the playlist the screen shows, and nothing else.</summary>
+    /// <summary>An image or a video of the playlist the screen shows, and nothing else.</summary>
     public async Task<MediaFile?> MediaAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default)
     {
         var playlist = await PlaylistAsync(screen, cancellationToken).ConfigureAwait(false);

@@ -1,7 +1,16 @@
 namespace Linkivi.Media.Contracts;
 
-/// <summary>An image of the library as other modules show it; its thumbnail is at <c>/media/{Id}/thumbnail</c>.</summary>
-public sealed record MediaSummary(Guid Id, string Name, int Width, int Height);
+public enum MediaType
+{
+    Image,
+    Video,
+}
+
+/// <summary>
+/// A media of the library as other modules show it; its thumbnail is at <c>/media/{Id}/thumbnail</c>.
+/// <paramref name="Duration"/> is the length of a video, in seconds; a video is <paramref name="Ready"/> once converted.
+/// </summary>
+public sealed record MediaSummary(Guid Id, string Name, int Width, int Height, MediaType Type = MediaType.Image, double? Duration = null, bool Ready = true);
 
 /// <summary>The file of a media, to send as it is.</summary>
 public sealed record MediaFile(Stream Content, string ContentType);
@@ -9,14 +18,14 @@ public sealed record MediaFile(Stream Content, string ContentType);
 /// <summary>The media library of the current organization, read by the modules that use media (the playlists).</summary>
 public interface IMediaLibrary
 {
-    /// <summary>The most recent first, filtered by name, at most <paramref name="count"/>.</summary>
-    Task<IReadOnlyList<MediaSummary>> ListAsync(string? search, int count, CancellationToken cancellationToken = default);
+    /// <summary>The media ready to use, the most recent first, filtered by name and type, at most <paramref name="count"/>.</summary>
+    Task<IReadOnlyList<MediaSummary>> ListAsync(string? search, int count, MediaType? type = null, CancellationToken cancellationToken = default);
 
     /// <summary>Those of these media that exist in the current organization.</summary>
     Task<IReadOnlyDictionary<Guid, MediaSummary>> FindAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// The file of a media of the current organization, or null. Nobody needs to be signed in: the
+    /// The file of a media of the current organization, or null (also for a video not yet converted). Nobody needs to be signed in: the
     /// caller has checked that the request may read it (a screen reads the images it shows).
     /// </summary>
     Task<MediaFile?> OpenAsync(Guid id, CancellationToken cancellationToken = default);

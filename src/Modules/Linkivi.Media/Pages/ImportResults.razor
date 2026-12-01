@@ -6,6 +6,10 @@
 }
 <div class="alert @(refused == 0 ? "alert-success" : taken == 0 ? "alert-error" : "alert-warn")" role="status">
   <b>@Summary(taken, refused)</b>
+  @if (Videos)
+  {
+    <span>@T["VideosConverting"]</span>
+  }
   @if (refused > 0)
   {
     <ul class="import-results">
@@ -20,6 +24,10 @@
 @code {
   [Parameter, EditorRequired]
   public IReadOnlyList<ImportedFile> Results { get; set; } = [];
+
+  /// <summary>Some of the files taken are videos, now converted in the background.</summary>
+  [Parameter]
+  public bool Videos { get; set; }
 
   private string Summary(int taken, int refused) => (taken, refused) switch
   {
