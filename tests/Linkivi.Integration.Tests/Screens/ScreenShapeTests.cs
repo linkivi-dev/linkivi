@@ -111,7 +111,7 @@ public class ScreenShapeTests(PostgresFixture postgres)
 
         Assert.DoesNotContain("is-portrait", nowhere, StringComparison.Ordinal);
         Assert.DoesNotContain("preview-format", nowhere, StringComparison.Ordinal);
-        Assert.Contains("preview-stage is-portrait", portrait, StringComparison.Ordinal);
+        Assert.Contains("preview-stage look-stage is-portrait", portrait, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"preview-format\"", portrait, StringComparison.Ordinal);
         Assert.Contains("name=\"preview-format\" value=\"landscape\" checked", both, StringComparison.Ordinal);
         Assert.Contains("name=\"preview-format\" value=\"portrait\"", both, StringComparison.Ordinal);

@@ -3,47 +3,88 @@ using Linkivi.Organizations.Contracts;
 
 namespace Linkivi.Playlists;
 
-/// <summary>The contents of a playlist's draft: add images and videos, move, remove, change a duration (spec listes.md, rules 1 to 4).</summary>
+/// <summary>The contents of a playlist's draft: add an image or a video, change it, set it, move, remove (spec listes.md, rules 1 to 4; applications.md).</summary>
 internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges changes, IMediaLibrary library, IOrganizationDirectory organizations)
 {
     /// <summary>
-    /// Each media of <paramref name="type"/> becomes an Image or Video content, in the order given (rule 3):
-    /// an image lasts the organization's default duration, a video its whole length. They go at
+    /// The media becomes an Image or Video content with the default settings (applications.md, rules 1 to 4): an image
+    /// lasts the organization's default duration, a video its whole length (60 minutes at most). It goes at
     /// <paramref name="position"/> (from 0), or at the end when it is null or past the end.
     /// </summary>
     public async Task<PlaylistOutcome> AddMediaAsync(
-        Guid id, uint version, MediaType type, IReadOnlyList<Guid> mediaIds, int? position = null, CancellationToken cancellationToken = default)
+        Guid id, uint version, MediaType type, Guid? mediaId, int? position = null, CancellationToken cancellationToken = default)
     {
-        var media = await library.FindAsync(mediaIds, cancellationToken).ConfigureAwait(false);
-        var chosen = mediaIds.Where(m => media.TryGetValue(m, out var found) && found.Type == type && found.Ready).Select(m => media[m]).ToList();
-        if (chosen.Count == 0)
+        if (await ReadyAsync(mediaId, type, cancellationToken).ConfigureAwait(false) is not { } found)
         {
             return PlaylistOutcome.NothingChosen;
         }
 
         var seconds = (await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10;
+        var settings = new ContentSettings { MediaId = found.Id };
         return await changes.ApplyAsync(id, version, (playlist, items) =>
         {
-            var at = Math.Clamp(position ?? items.Count, 0, items.Count);
-            foreach (var found in chosen)
+            var item = new PlaylistItem
             {
-                var item = new PlaylistItem
-                {
-                    Id = Guid.CreateVersion7(),
-                    PlaylistId = playlist.Id,
-                    Application = Applications.Of(type),
-                    DurationSeconds = type == MediaType.Video
-                        ? Applications.SecondsOf(found)
-                        : Math.Clamp(seconds, Applications.MinSeconds, Applications.MaxSeconds),
-                    Settings = Applications.MediaSettings(found.Id),
-                };
-                db.Items.Add(item);
-                items.Insert(at++, item);
-            }
-
+                Id = Guid.CreateVersion7(),
+                PlaylistId = playlist.Id,
+                Application = Applications.Of(type),
+                DurationSeconds = type == MediaType.Video
+                    ? settings.VideoSeconds(Applications.LengthOf(found.Duration))
+                    : Math.Clamp(seconds, Applications.MinSeconds, Applications.MaxSeconds),
+                Settings = Applications.Write(settings),
+            };
+            db.Items.Add(item);
+            items.Insert(Math.Clamp(position ?? items.Count, 0, items.Count), item);
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// « Change image… »: the content shows another media of its type and keeps its settings; a video's extract
+    /// goes back to the whole new video (rule 10).
+    /// </summary>
+    public async Task<PlaylistOutcome> ReplaceMediaAsync(Guid id, Guid itemId, uint version, Guid? mediaId, CancellationToken cancellationToken = default)
+    {
+        return await changes.ApplyAsync(id, version, async (_, items) =>
+        {
+            if (items.Find(i => i.Id == itemId) is not { } item || Applications.Read(item.Application, item.Settings) is not { } settings)
+            {
+                return PlaylistOutcome.NotFound;
+            }
+
+            var video = item.Application == Applications.Video;
+            if (await ReadyAsync(mediaId, video ? MediaType.Video : MediaType.Image, cancellationToken).ConfigureAwait(false) is not { } found)
+            {
+                return PlaylistOutcome.NothingChosen;
+            }
+
+            var changed = settings with { MediaId = found.Id };
+            if (video)
+            {
+                var length = Applications.LengthOf(found.Duration);
+                changed = changed with { Start = null, End = Math.Min(length, Applications.MaxSeconds / changed.Plays) };
+                changed = changed with { End = changed.End == length ? null : changed.End };
+                item.DurationSeconds = changed.VideoSeconds(length);
+            }
+
+            item.Settings = Applications.Write(changed);
+            return PlaylistOutcome.Done;
+        }, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The settings read and checked by <see cref="ContentForm"/>, and the duration that goes with them.</summary>
+    public Task<PlaylistOutcome> SaveAsync(Guid id, Guid itemId, uint version, ContentSettings settings, int seconds, CancellationToken cancellationToken = default) =>
+        changes.ApplyAsync(id, version, (_, items) =>
+        {
+            if (items.Find(i => i.Id == itemId) is not { } item || Applications.MediaOf(item.Application, item.Settings) != settings.MediaId)
+            {
+                return Task.FromResult(PlaylistOutcome.NotFound);
+            }
+
+            item.Settings = Applications.Write(settings);
+            item.DurationSeconds = seconds;
+            return Task.FromResult(PlaylistOutcome.Done);
+        }, cancellationToken: cancellationToken);
 
     /// <summary>The content goes to <paramref name="position"/> (from 0, kept within the list) and the others close up (rule 4).</summary>
     public Task<PlaylistOutcome> MoveToAsync(Guid id, Guid itemId, uint version, int position, CancellationToken cancellationToken = default) =>
@@ -72,42 +113,14 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken);
 
-    /// <summary>
-    /// From 1 second to 60 minutes, or for a video to its whole length (rule 2); anything else is
-    /// refused and nothing is saved.
-    /// </summary>
-    public Task<PlaylistOutcome> SetDurationAsync(Guid id, Guid itemId, uint version, int? seconds, CancellationToken cancellationToken = default)
+    private async Task<MediaSummary?> ReadyAsync(Guid? mediaId, MediaType type, CancellationToken cancellationToken)
     {
-        if (seconds is not (>= Applications.MinSeconds and <= Media.Contracts.ImportLimits.MaxVideoSeconds))
+        if (mediaId is not { } wanted)
         {
-            return Task.FromResult(PlaylistOutcome.DurationInvalid);
+            return null;
         }
 
-        return changes.ApplyAsync(id, version, async (_, items) =>
-        {
-            if (items.Find(i => i.Id == itemId) is not { } item)
-            {
-                return PlaylistOutcome.NotFound;
-            }
-
-            if (seconds > await MaxSecondsAsync(item, cancellationToken).ConfigureAwait(false))
-            {
-                return PlaylistOutcome.DurationInvalid;
-            }
-
-            item.DurationSeconds = seconds.Value;
-            return PlaylistOutcome.Done;
-        }, cancellationToken: cancellationToken);
-    }
-
-    private async Task<int> MaxSecondsAsync(PlaylistItem item, CancellationToken cancellationToken)
-    {
-        if (item.Application != Applications.Video || Applications.MediaOf(item.Application, item.Settings) is not { } mediaId)
-        {
-            return Applications.MaxSeconds;
-        }
-
-        var media = await library.FindAsync([mediaId], cancellationToken).ConfigureAwait(false);
-        return media.TryGetValue(mediaId, out var video) ? Applications.SecondsOf(video) : Applications.MaxSeconds;
+        var media = await library.FindAsync([wanted], cancellationToken).ConfigureAwait(false);
+        return media.TryGetValue(wanted, out var found) && found.Type == type && found.Ready ? found : null;
     }
 }

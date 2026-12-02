@@ -1,0 +1,28 @@
+@* Two or three choices side by side, one picked (charte « Choix segmenté »); radio buttons, so it works without script. *@
+<fieldset class="seg-field">
+  <legend class="@(LegendClass)">@Legend</legend>
+  <div class="seg">
+    @foreach (var (value, label) in Options)
+    {
+      <label><input class="sr-only" type="radio" name="@Name" value="@value" checked="@(value == Value)" />@label</label>
+    }
+  </div>
+</fieldset>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Legend { get; set; } = "";
+
+  /// <summary>« sr-only » when a title above already says it.</summary>
+  [Parameter]
+  public string LegendClass { get; set; } = "field-label";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<(string Value, string Label)> Options { get; set; } = [];
+
+  [Parameter]
+  public string? Value { get; set; }
+}

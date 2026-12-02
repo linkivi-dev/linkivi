@@ -9,7 +9,6 @@ internal enum PlaylistOutcome
     Changed,
     NameMissing,
     NameTooLong,
-    DurationInvalid,
     NothingChosen,
     InUse,
 }
@@ -17,8 +16,19 @@ internal enum PlaylistOutcome
 /// <summary>A playlist on the Playlists page (rule 5): the media of its first four images make the mosaic.</summary>
 public sealed record PlaylistCard(Guid Id, string Name, int Contents, int LoopSeconds, int Screens, IReadOnlyList<Guid> Mosaic);
 
-/// <summary>A content of the draft, with the moment it starts in the loop and the media it shows (for a video, its length in seconds).</summary>
-public sealed record ContentView(Guid Id, string Application, int DurationSeconds, int StartsAt, Guid? MediaId, string Name, int Width, int Height, double? MediaSeconds = null);
+/// <summary>
+/// A content of the draft, with the moment it starts in the loop, its settings and the media it shows (for a video, its
+/// length in seconds). <paramref name="Name"/> is the name in the playlist, <paramref name="MediaName"/> the media's.
+/// </summary>
+public sealed record ContentView(
+    Guid Id, string Application, int DurationSeconds, int StartsAt, Guid? MediaId, string Name, int Width, int Height, double? MediaSeconds,
+    string MediaName, ContentSettings Settings)
+{
+    public bool IsVideo => Application == Applications.Video;
+
+    /// <summary>The length of the video, to the second above.</summary>
+    public int VideoLength => Applications.LengthOf(MediaSeconds);
+}
 
 public sealed record PlaylistView(
     Guid Id, string Name, uint Version, IReadOnlyList<ContentView> Contents, IReadOnlyList<PlaylistScreen> Screens)

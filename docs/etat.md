@@ -5,6 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
+| Applications Image et Vidéo (tous les réglages) | branche `claude/project-thread-kjko7o` | Codé et testé (maquette `applications-image-video.html` validée le 2026-12-02 avec les 10 recommandations) : un seul média par contenu, cadrage entier ou rempli avec point gardé, fond flouté, noir ou couleur, zoom lent, extrait et nombre de lectures d'une vidéo, son et volume, période de diffusion, nom dans la liste, badges sur la ligne, player à jour (contrat `player-v1` étendu, compatible). À voir sur un vrai écran : son, zoom, changement de jour à minuit |
 | Refonte visuelle « Corporate 2 » | PR #14, #15 et #16 (rouge) fusionnées | Décisions 5 et 6 de `identite-visuelle.html` (enregistrement automatique avec « Annuler », durée sur la ligne et sélection multiple) pas encore codées |
 | Listes : colonne d'applications, glisser-déposer, fenêtre d'ajout | PR #17 | Codé et testé ; sur téléphone la colonne est sous la liste (écart noté dans `listes.md`) |
 | Publication au niveau des écrans, messages en pop-up, état en direct | branche `claude/project-thread-7tjh6o` ; ADR 0014 proposée | Codé et testé (7 retouches du 2026-12-01, sans maquette) : bouton Publier orange dans Écrans, plus de publication sur les listes, icône « À publier » du menu, messages qui partent seuls, état des écrans mis à jour toutes les 10 s, colonne d'applications pleine hauteur. À voir sur un vrai écran |

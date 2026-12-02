@@ -235,9 +235,62 @@
           "video": {
             "type": "boolean",
             "default": false
+          },
+          "fit": {
+            "type": "string",
+            "default": "whole"
+          },
+          "background": {
+            "type": "string",
+            "default": "blur"
+          },
+          "focusX": {
+            "type": "integer",
+            "format": "int32",
+            "default": 50
+          },
+          "focusY": {
+            "type": "integer",
+            "format": "int32",
+            "default": 50
+          },
+          "motion": {
+            "type": "string",
+            "default": "none"
+          },
+          "start": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "end": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "volume": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
-        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264), played without sound from its start."
+        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day."
       },
       "PlayerState": {
         "required": [

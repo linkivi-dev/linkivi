@@ -21,8 +21,29 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         return playlist is null
             ? null
             : new PublishedPlaylist(id, playlist.Name, playlist.Revision, Applications.Deserialize(playlist.PublishedContent)
-                .Select(i => new PublishedContent(i.Application, i.DurationSeconds, Applications.MediaOf(i.Application, i.Settings)))
+                .Select(i => new PublishedContent(i.Application, i.DurationSeconds, Applications.MediaOf(i.Application, i.Settings), LookOf(i)))
                 .ToList());
+    }
+
+    private static ContentLook LookOf(PublishedItem item)
+    {
+        if (Applications.Read(item.Application, item.Settings) is not { } settings)
+        {
+            return ContentLook.Default;
+        }
+
+        var background = settings.BackgroundFor(item.Application);
+        return new ContentLook(
+            settings.Fit,
+            background == ContentSettings.Color ? settings.BackgroundColor ?? ContentSettings.Black : background,
+            settings.FocusX,
+            settings.FocusY,
+            settings.Motion,
+            settings.Start ?? 0,
+            settings.End,
+            settings.Volume,
+            settings.From,
+            settings.To);
     }
 
     /// <summary>

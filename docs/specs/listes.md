@@ -33,8 +33,8 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 
 ### Liste et contenus
 1. Une liste a un nom (obligatoire, 60 caractères au plus) et une suite ordonnée de contenus. Un contenu est une application insérée dans la liste avec ses réglages ; ce sont les applications qui contiennent les médias (décision du 2026-11-30). Un contenu appartient à sa liste : le modifier ne change pas les autres listes. Les applications sont **Image** (une image de la médiathèque) et **Vidéo** (une vidéo convertie de la médiathèque, jouée sans son).
-2. Chaque contenu a une durée, de 1 seconde à 60 minutes, saisie dans un seul champ : « 1:30 » (minutes et secondes) ou « 90 » (secondes) ; les boutons − et + changent la durée de 5 secondes. Un contenu Image ajouté prend la durée par défaut de l'organisation ; un contenu Vidéo dure toute la vidéo, et on peut le raccourcir dans sa fenêtre (décision du 2026-12-01).
-3. La page d'une liste a, à droite, la colonne des applications installées (Image et Vidéo dans un premier temps). Le bouton + d'une application ajoute à la fin de la liste ; glisser l'application dans la liste ajoute à l'endroit du dépôt. Pour Image et Vidéo, les deux ouvrent la fenêtre d'ajout (médiathèque filtrée sur ce type, grandes vignettes) : chaque média choisi devient un contenu, dans l'ordre des clics, montré par des numéros. « Importer… » dans cette fenêtre ajoute un fichier à la médiathèque sans quitter la liste, et le coche à la suite. Une vidéo encore en conversion n'est pas proposée. Un même média peut être ajouté plusieurs fois.
+2. Chaque contenu a une durée, de 1 seconde à 60 minutes, saisie dans un seul champ : « 1:30 » (minutes et secondes) ou « 90 » (secondes) ; les boutons − et + changent la durée de 5 secondes. Un contenu Image ajouté prend la durée par défaut de l'organisation ; la durée d'un contenu Vidéo est calculée à partir de son extrait et de son nombre de lectures (règle 4 d'`applications.md`, décision du 2026-12-02).
+3. La page d'une liste a, à droite, la colonne des applications installées (Image et Vidéo dans un premier temps). Le bouton + d'une application ajoute à la fin de la liste ; glisser l'application dans la liste ajoute à l'endroit du dépôt. Pour Image et Vidéo, les deux ouvrent la fenêtre d'ajout (médiathèque filtrée sur ce type, grandes vignettes) : on choisit un seul média, qui devient un contenu (règle 2 d'`applications.md`, décision du 2026-12-02). « Importer… » dans cette fenêtre ajoute un fichier à la médiathèque sans quitter la liste, et le choisit. Une vidéo encore en conversion n'est pas proposée. Un même média peut être ajouté plusieurs fois.
 4. On réordonne en glissant la poignée d'un contenu (au clavier : Espace, flèches, Espace) ; le brouillon est modifié tout de suite. « Retirer » enlève un contenu sans confirmation. La page montre la durée totale de la boucle.
 5. La page Listes montre chaque liste avec sa mosaïque (quatre premières images), son nombre de contenus, la durée de sa boucle et le nombre d'écrans qui la diffusent.
 
@@ -60,13 +60,13 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 16. La fenêtre d'un contenu montre son aperçu au format des écrans qui diffusent la liste : paysage quand aucun écran ne la diffuse ou qu'ils sont tous paysage, portrait quand ils sont tous portrait, et un choix Paysage / Portrait quand la liste passe sur les deux. Une image au mauvais format y est montrée comme sur l'écran, sur une copie floue d'elle-même (règle 17 de `players.md`). Pas d'alerte sur les contenus mal adaptés : l'aperçu suffit.
 
 ### Après la tranche
-13. Les autres applications (Vidéo, diaporamas, page web, YouTube, RSS…), avec leur fenêtre standard ; voir `applications.md`.
-14. Période de diffusion d'un contenu (du… au…).
+13. Les autres applications (diaporamas, page web, YouTube, RSS…), avec leur fenêtre standard ; Image et Vidéo ont leurs réglages complets (`applications.md`).
+14. Période de diffusion d'un contenu (du… au…) : faite pour Image et Vidéo (règle 8 d'`applications.md`).
 15. Onglet Aperçu, qui réutilise le player web.
 
 ## Parcours
 ### P1 — Créer une liste
-Éditeur : Listes → Nouvelle liste « Bienvenue » → + de l'application Image → choisir « Façade » puis « Hall » → durée de « Hall » à 0:20. La liste peut aussitôt être choisie pour un écran.
+Éditeur : Listes → Nouvelle liste « Bienvenue » → + de l'application Image → choisir « Façade » → + de l'application Image → choisir « Hall » → durée de « Hall » à 0:20. La liste peut aussitôt être choisie pour un écran.
 
 ### P2 — Modifier une liste diffusée
 Éditeur : « Bienvenue » → glisser « Hall » en premier → les écrans diffusent encore l'ancien ordre, le menu Écrans porte l'icône « À publier » → Écrans → Publier → les écrans reçoivent le nouvel ordre.
