@@ -13,8 +13,18 @@ internal enum PlaylistOutcome
     InUse,
 }
 
-/// <summary>A playlist on the Playlists page (rule 5): the media of its first four images make the mosaic.</summary>
-public sealed record PlaylistCard(Guid Id, string Name, int Contents, int LoopSeconds, int Screens, IReadOnlyList<Guid> Mosaic);
+/// <summary>
+/// A playlist on the Playlists page (rule 5): the media of its first four images make the mosaic; the zones of its screens,
+/// its videos and its last change serve the « Filtres » panel.
+/// </summary>
+public sealed record PlaylistCard(Guid Id, string Name, int Contents, int LoopSeconds, int Screens, IReadOnlyList<Guid> Mosaic)
+{
+    public IReadOnlyList<Guid> Zones { get; init; } = [];
+
+    public bool HasVideo { get; init; }
+
+    public DateTimeOffset UpdatedAt { get; init; }
+}
 
 /// <summary>
 /// A content of the draft, with the moment it starts in the loop, its settings and the media it shows (for a video, its

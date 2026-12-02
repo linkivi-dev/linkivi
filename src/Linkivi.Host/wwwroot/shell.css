@@ -76,8 +76,31 @@ main { min-width: 0; }
 .block-title { font-size: 16px; font-weight: 500; margin: 8px 0 0; }
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); text-decoration: none; align-self: flex-start; }
 .back:hover { color: var(--text); }
-.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.toolbar .search { flex: 1; max-width: 360px; }
+/* Barre de recherche et de filtres, la même sur Médias, Listes et Écrans (Linkivi.Ui/FilterBar.razor). */
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar form[role=search] { flex: 0 1 360px; }
+.toolbar .search { max-width: none; }
+.filter-menu { position: relative; }
+.filter-menu > summary { list-style: none; }
+.filter-menu > summary::-webkit-details-marker { display: none; }
+.filter-menu[open] > summary { background: var(--hover); }
+.btn-filter .count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: var(--primary-text); font-size: 11px; display: inline-grid; place-items: center; }
+.filter-pop { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+.filter-group { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.filter-group:first-child { border-top: 0; }
+.filter-group b { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.filter-group .chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.filter-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; }
+.active-filters { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.chip-x { height: var(--h-sm); padding: 0 6px 0 12px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+.chip-x:hover { filter: brightness(0.96); }
+.toolbar .count-right { margin-left: auto; }
+@media (max-width: 720px) {
+  .toolbar form[role=search] { flex: 1 1 100%; }
+  .filter-menu { flex: 1 1 100%; }
+  .filter-pop { position: static; width: auto; margin-top: 8px; }
+  .toolbar .count-right { margin-left: 0; }
+}
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; }
 .tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--text-2); text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs a:hover { color: var(--text); }

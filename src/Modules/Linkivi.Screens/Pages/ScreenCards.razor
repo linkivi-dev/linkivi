@@ -1,8 +1,11 @@
 @* The screens of one zone as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17). State and contact are refreshed by screens.js. *@
 @inject IStringLocalizer<ScreenText> T
 
-<h2 class="zone-title">@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
-<ul class="screen-grid" aria-label="@Group.Zone.Name">
+@if (Titled)
+{
+  <h2 class="zone-title">@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
+}
+<ul class="screen-grid" aria-label="@(Titled ? Group.Zone.Name : T["Title"])">
   @foreach (var screen in Group.Screens)
   {
     <li data-screen="@screen.Id">
@@ -49,4 +52,8 @@
 
   [Parameter]
   public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  /// <summary>False when the screens are sorted by name or last contact: one list, without the zone above.</summary>
+  [Parameter]
+  public bool Titled { get; set; } = true;
 }

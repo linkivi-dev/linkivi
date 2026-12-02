@@ -41,27 +41,10 @@
   {
     <div class="alert alert-error" role="alert">@T["Gone"]</div>
   }
-  @if (page.Total > 0 || !string.IsNullOrWhiteSpace(Search) || Kind is not null)
+  @if (page.All > 0)
   {
-    <div class="toolbar">
-      <form method="get" action="/media" role="search">
-        @if (Type is not null)
-        {
-          <input type="hidden" name="type" value="@Type" />
-        }
-        <div class="field search">
-          <label for="media-search" class="sr-only">@T["Search"]</label>
-          <Icon Name="search" Class="i-sm" />
-          <input id="media-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
-        </div>
-      </form>
-      <nav class="chips" aria-label="@T["FilterLabel"]">
-        <a class="chip" href="@FilterLink(null)" aria-current="@(Kind is null ? "page" : null)">@T["FilterAll"]</a>
-        <a class="chip" href="@FilterLink("image")" aria-current="@(Kind == MediaKind.Image ? "page" : null)"><Icon Name="image" Class="i-sm" />@T["FilterImages"]</a>
-        <a class="chip" href="@FilterLink("video")" aria-current="@(Kind == MediaKind.Video ? "page" : null)"><Icon Name="play" Class="i-sm" />@T["FilterVideos"]</a>
-      </nav>
-      <span class="muted">@T[page.Total == 1 ? "CountOne" : "CountMany", page.Total]</span>
-    </div>
+    <FilterBar Action="/media" Query="query" Groups="MediaFilters.Groups(query, T)" SearchId="media-search" SearchLabel="@T["Search"]"
+               Placeholder="@T["SearchPlaceholder"]" Count="@CountText" />
   }
   @if (page.Cards.Count > 0)
   {
@@ -76,13 +59,13 @@
       <div><a class="btn btn-secondary" href="@MoreLink">@T["ShowMore"]</a></div>
     }
   }
-  else if (!string.IsNullOrWhiteSpace(Search))
+  else if (query.Filtered)
   {
-    <p class="muted">@T["NoMatch", Search.Trim()]</p>
+    <p class="muted">@T["NoMatchFilters"]</p>
   }
-  else if (Kind is not null)
+  else if (query.Search is { } search)
   {
-    <p class="muted">@T[Kind == MediaKind.Video ? "NoVideos" : "NoImages"]</p>
+    <p class="muted">@T["NoMatch", search]</p>
   }
   else
   {
@@ -115,12 +98,6 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   [CascadingParameter]
   private HttpContext? Http { get; set; }
 
-  [SupplyParameterFromQuery(Name = "q")]
-  private string? Search { get; set; }
-
-  [SupplyParameterFromQuery(Name = "type")]
-  private string? Type { get; set; }
-
   [SupplyParameterFromQuery(Name = "count")]
   private int? Count { get; set; }
 
@@ -149,6 +126,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private MediaDialog.MediaInput Input => PostedInput ??= new();
 
   private MediaListing page = new([], 0, false);
+  private FilterQuery query = null!;
   private MediaDetails? target;
   private IReadOnlyList<string> usedBy = [];
   private IReadOnlyList<ImportedFile>? imported;
@@ -160,17 +138,15 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   private bool VideosImported => imported is { } results && page.Cards.Any(c => c.Kind == MediaKind.Video && results.Any(r => r.Id == c.Id));
 
-  private MediaKind? Kind => Type switch { "image" => MediaKind.Image, "video" => MediaKind.Video, _ => null };
+  private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + query.Query;
 
-  private string Filters => (Kind is null ? "" : "&type=" + Type) + (string.IsNullOrWhiteSpace(Search) ? "" : "&q=" + Uri.EscapeDataString(Search.Trim()));
-
-  private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + Filters;
-
-  private string FilterLink(string? type) =>
-    "/media" + (type is null ? "" : "?type=" + type) + (string.IsNullOrWhiteSpace(Search) ? "" : (type is null ? "?" : "&") + "q=" + Uri.EscapeDataString(Search.Trim()));
+  private string CountText => query.Filtered || query.Search is not null
+    ? T["CountOf", page.Total, page.All].Value
+    : T[page.Total == 1 ? "CountOne" : "CountMany", page.Total].Value;
 
   protected override async Task OnInitializedAsync()
   {
+    query = MediaFilters.Query(Navigation.Uri);
     if (!Access.CanView)
     {
       Navigation.NavigateTo("/organizations");
@@ -195,9 +171,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     await LoadAsync();
   }
 
-  private async Task LoadAsync() => page = await Media.ListAsync(Search, Shown, Kind);
+  private async Task LoadAsync() => page = await Media.ListAsync(MediaFilters.Of(query), Shown);
 
-  private string Link(string action, Guid id) => $"/media?{action}={id}" + Filters;
+  private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;
 
   private async Task ImportAsync()
   {

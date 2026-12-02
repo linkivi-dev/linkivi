@@ -35,25 +35,17 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/screens">@T["Reload"]</a></div></div>
   }
-  @if (listing.Groups.Count > 0 || Search is { Length: > 0 })
+  @if (listing.Groups.Count > 0 || query.Search is not null)
   {
-    <div class="toolbar">
-      <form method="get" action="/screens" role="search">
-        <div class="field search">
-          <label for="screen-search" class="sr-only">@T["Search"]</label>
-          <Icon Name="search" Class="i-sm" />
-          <input id="screen-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
-        </div>
-      </form>
-      <span class="muted" data-live-summary>@Summary()</span>
-    </div>
-    @foreach (var group in listing.Groups)
+    <FilterBar Action="/screens" Query="query" Groups="ScreenFilters.Groups(query, choices.Zones, T)" SearchId="screen-search" SearchLabel="@T["Search"]"
+               Placeholder="@T["SearchPlaceholder"]" Count="@CountText" Live="@(!Narrowed)" />
+    @foreach (var group in shown)
     {
-      <ScreenCards Group="group" Now="now" Zone="zone" />
+      <ScreenCards Group="group" Now="now" Zone="zone" Titled="@(!ScreenFilters.Flat(query))" />
     }
-    @if (listing.Groups.Count == 0)
+    @if (shown.Count == 0)
     {
-      <p class="muted">@T["NoMatch", Search!]</p>
+      <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
     }
   }
   else
@@ -98,9 +90,6 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   [SupplyParameterFromQuery(Name = "delete")]
   private Guid? DeleteId { get; set; }
 
-  [SupplyParameterFromQuery(Name = "q")]
-  private string? Search { get; set; }
-
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
 
@@ -111,6 +100,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   private Guid? DoneScreen { get; set; }
 
   private ScreenListing listing = new([]);
+  private IReadOnlyList<ZoneGroup> shown = [];
+  private FilterQuery query = null!;
   private ScreenChoices choices = new([], []);
   private ScreenDetails? selected;
   private DateTimeOffset now;
@@ -138,6 +129,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   protected override async Task OnInitializedAsync()
   {
+    query = ScreenFilters.Query(Navigation.Uri);
     if (!Access.CanView)
     {
       Navigation.NavigateTo("/organizations");
@@ -147,7 +139,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     now = Clock.GetUtcNow();
     zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
     choices = await Screens.ChoicesAsync();
-    listing = await Screens.ListAsync(Search);
+    listing = await Screens.ListAsync();
+    shown = ScreenFilters.Apply(listing, query);
     if ((OpenId ?? DeleteId) is { } id)
     {
       selected = await Screens.FindAsync(id);
@@ -157,7 +150,11 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 
-  private string Summary() => ScreenFormat.Summary(listing.All.Select(s => s.State).ToList(), T);
+  private bool Narrowed => query.Search is not null || query.Filtered;
+
+  private string CountText => Narrowed
+    ? T["CountOf", shown.Sum(g => g.Screens.Count), listing.All.Count()].Value
+    : ScreenFormat.Summary(listing.All.Select(s => s.State).ToList(), T);
 
   private string? DoneText()
   {
@@ -228,7 +225,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
       ScreenOutcome.NothingToPublish => T["NothingToPublish"],
       _ => T["Changed"],
     };
-    listing = await Screens.ListAsync(Search);
+    listing = await Screens.ListAsync();
+    shown = ScreenFilters.Apply(listing, query);
   }
 
   private async Task DeleteAsync()

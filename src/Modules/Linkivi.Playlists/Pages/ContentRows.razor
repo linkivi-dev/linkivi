@@ -41,7 +41,7 @@
         <form id="row-@content.Id" class="row-actions" method="post" @formname="@($"content-{content.Id}")" @onsubmit="() => OnAct.InvokeAsync(content.Id)">
           <AntiforgeryToken />
           <input type="hidden" name="Input.Version" value="@View.Version" />
-          <button class="sr-only" type="submit" name="act" value="duration" tabindex="-1" data-save-duration>@T["Save"]</button>
+          <button class="sr-only" type="submit" name="act" value="duration" tabindex="-1" aria-hidden="true" data-save-duration>@T["Save"]</button>
           <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
         </form>
       }

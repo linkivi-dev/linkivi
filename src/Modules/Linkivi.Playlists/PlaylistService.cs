@@ -8,7 +8,7 @@ namespace Linkivi.Playlists;
 internal sealed class PlaylistService(
     PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages, TimeProvider clock)
 {
-    /// <summary>All the playlists, by name (rule 5).</summary>
+    /// <summary>All the playlists, by name; the page filters and sorts them (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
     {
         access.DemandView();
@@ -20,7 +20,12 @@ internal sealed class PlaylistService(
             var contents = items[playlist.Id].ToList();
             var mosaic = contents.Select(i => Applications.MediaOf(i.Application, i.Settings)).OfType<Guid>().Take(4).ToList();
             var screens = await ScreensAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
-            cards.Add(new PlaylistCard(playlist.Id, playlist.Name, contents.Count, contents.Sum(i => i.DurationSeconds), screens.Count, mosaic));
+            cards.Add(new PlaylistCard(playlist.Id, playlist.Name, contents.Count, contents.Sum(i => i.DurationSeconds), screens.Count, mosaic)
+            {
+                Zones = screens.Select(s => s.ZoneId).Distinct().ToList(),
+                HasVideo = contents.Any(i => i.Application == Applications.Video),
+                UpdatedAt = playlist.UpdatedAt,
+            });
         }
 
         return cards;
@@ -63,7 +68,8 @@ internal sealed class PlaylistService(
             return (refused, Guid.Empty);
         }
 
-        var playlist = new Playlist { Id = Guid.CreateVersion7(), Name = trimmed, CreatedAt = clock.GetUtcNow(), CreatedBy = access.AccountId };
+        var now = clock.GetUtcNow();
+        var playlist = new Playlist { Id = Guid.CreateVersion7(), Name = trimmed, CreatedAt = now, UpdatedAt = now, CreatedBy = access.AccountId };
         db.Playlists.Add(playlist);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return (PlaylistOutcome.Done, playlist.Id);

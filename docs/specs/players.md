@@ -77,6 +77,9 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 - Règle 10 : le délai de la pastille est réglable par le serveur (`Player:OfflineAfterSeconds`, 60 par défaut), pas encore par le client.
 - Règle 17 : une vidéo au mauvais format garde des bandes noires. Flouter une copie de la vidéo demanderait de la décoder deux fois, trop lourd pour un boîtier d'entrée de gamme.
 
+### Démarrage (demande du 2026-12-02, maquette `maquettes/attente-filtres-logo.html`, décision 6)
+18. À chaque démarrage, le player montre un écran de démarrage sur fond Nuit : les lettres du logo montent une à une, le point orange du dernier i tombe sur lui avec un rebond, puis une barre et « Démarrage… » jusqu'au code ou au premier contenu. Il dure au moins 1,5 seconde, pour que l'animation se voie, et 10 secondes au plus. Le même écran servira aux coquilles Android, Windows et Raspberry Pi.
+
 ## Parcours
 ### P1 — Lancer le player dans un navigateur
 Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer en plein écran (F11) → le code s'affiche → le saisir dans le back-office (P1 de `ecrans.md`).

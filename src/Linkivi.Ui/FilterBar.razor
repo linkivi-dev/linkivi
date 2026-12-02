@@ -1,0 +1,84 @@
+@* The same bar on Médias, Listes and Écrans (interface.md, rules 6 to 10): the search, « Filtres » with the number chosen,
+   the panel of choices applied at each click, the filters chosen as chips to remove, the count on the right. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FilterBar> T
+
+<div class="toolbar">
+  <form method="get" action="@Action" role="search">
+    @foreach (var (key, value) in Query.Kept)
+    {
+      <input type="hidden" name="@key" value="@value" />
+    }
+    <div class="field search">
+      <label for="@SearchId" class="sr-only">@SearchLabel</label>
+      <Icon Name="search" Class="i-sm" />
+      <input id="@SearchId" type="search" name="@FilterQuery.SearchKey" value="@Query.Search" placeholder="@Placeholder" />
+    </div>
+  </form>
+  <details class="filter-menu" data-filter-menu>
+    <summary class="btn btn-secondary btn-filter"><Icon Name="filter" Class="i-sm" />@T["Filters"]@if (Chosen.Count > 0)
+      {
+        <span class="count" aria-label="@T["Chosen", Chosen.Count]">@Chosen.Count</span>
+      }</summary>
+    <div class="filter-pop">
+      @foreach (var group in Groups.Where(g => g.Options.Count > 0))
+      {
+        var title = group.IsSort ? T["SortBy"].Value : group.Title;
+        <div class="filter-group" role="group" aria-label="@title">
+          <b aria-hidden="true">@title</b>
+          <span class="chips">
+            @foreach (var option in group.Options)
+            {
+              <a class="chip" href="@option.Href" aria-pressed="@(option.On ? "true" : "false")" role="button">@option.Label</a>
+            }
+          </span>
+        </div>
+      }
+      <div class="filter-foot">
+        <a class="btn btn-ghost btn-small" href="@Query.Cleared">@T["Clear"]</a>
+        <span class="muted">@T["Applied"]</span>
+      </div>
+    </div>
+  </details>
+  @if (Chosen.Count > 0)
+  {
+    <span class="active-filters">
+      @foreach (var option in Chosen)
+      {
+        <a class="chip-x" href="@option.Href" aria-label="@T["Remove", option.Label]">@option.Label<Icon Name="x" Class="i-sm" /></a>
+      }
+    </span>
+  }
+  <span class="muted count-right" data-live-summary="@(Live ? "true" : null)">@Count</span>
+</div>
+
+@code {
+  /// <summary>The page, such as « /media ».</summary>
+  [Parameter, EditorRequired]
+  public string Action { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public FilterQuery Query { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<FilterGroup> Groups { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string SearchId { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string SearchLabel { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Placeholder { get; set; } = "";
+
+  /// <summary>« 3 listes sur 5 », on the right.</summary>
+  [Parameter, EditorRequired]
+  public string Count { get; set; } = "";
+
+  /// <summary>The count is refreshed by the page while it stays open (Écrans, without search nor filter).</summary>
+  [Parameter]
+  public bool Live { get; set; }
+
+  private List<FilterOption> Chosen => Groups.Where(g => !g.IsSort).SelectMany(g => g.Options).Where(o => o.On).ToList();
+}

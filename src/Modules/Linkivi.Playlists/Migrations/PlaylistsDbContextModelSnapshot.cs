@@ -68,6 +68,10 @@ namespace Linkivi.Playlists.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("published_revision");
 
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

@@ -10,7 +10,8 @@
 5. **Aucun contrôle du navigateur** : listes déroulantes, champs numériques, cases, import de fichiers, barres de défilement sont dessinés par Linkivi, identiques sur Windows, Mac, Android, en clair et en sombre.
 
 ## Logo
-- Wordmark minuscule `linkivi`, IBM Plex Sans 500, interlettrage -0,03 em ; le point du dernier « i » est orange (`#CC8400` sur fond clair, `#F2A81D` sur fond sombre).
+- Wordmark minuscule `linkivi`, IBM Plex Sans 500, interlettrage -0,03 em. Les trois i sont des « ı » sans point, chacun sous un petit point carré dessiné en CSS : seul le point du dernier i est orange (`#CC8400` sur fond clair, `#F2A81D` sur fond sombre) ; la barre de ce i a la couleur des autres lettres (demande du 2026-12-02). Le même logo partout : back-office, connexion, player, vignettes d'écran (`Linkivi.Ui/Wordmark.razor`).
+- Les points peuvent flotter (écran d'attente, `interface.md`) ou tomber (démarrage du player, règle 18 de `players.md`).
 - Icône d'app : « li » blancs sur carré Nuit, point rond orange `#F2A81D` sur le i.
 - **Signature** : le petit carré orange marque l'élément actif du menu latéral et l'onglet en cours de la barre du téléphone. C'est le seul usage de l'orange hors du logo.
 
