@@ -46,8 +46,27 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             settings.To);
     }
 
-    /// <summary>The draft of each playlist that changed becomes its published version; the others stay as they are.</summary>
+    /// <summary>
+    /// The draft of each playlist that changed becomes its published version; the others stay as they are.
+    /// The screens are already saved when this runs: a draft changed meanwhile is read again and frozen as it now is.
+    /// </summary>
     public async Task PublishAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken = default)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await FreezeAsync(playlistIds, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+            catch (DbUpdateConcurrencyException) when (attempt < 5)
+            {
+                db.ChangeTracker.Clear();
+            }
+        }
+    }
+
+    private async Task FreezeAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken)
     {
         var playlists = await db.Playlists.Where(p => playlistIds.Contains(p.Id) && p.PublishedRevision != p.DraftRevision)
             .ToListAsync(cancellationToken).ConfigureAwait(false);

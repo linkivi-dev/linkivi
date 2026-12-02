@@ -52,7 +52,6 @@ internal sealed class ScreenPublishing(
         }
 
         var before = screens.ToDictionary(s => s.Id, snapshot.RevisionOf);
-        await publisher.PublishAsync(playlists, cancellationToken).ConfigureAwait(false);
         pending.ForEach(s => s.Publish());
         try
         {
@@ -63,6 +62,9 @@ internal sealed class ScreenPublishing(
             db.ChangeTracker.Clear();
             return (ScreenOutcome.Changed, 0, null);
         }
+
+        // The playlists are frozen once the screens are saved: a refused save leaves them waiting, still to publish.
+        await publisher.PublishAsync(playlists, cancellationToken).ConfigureAwait(false);
 
         var after = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         foreach (var screen in screens)
