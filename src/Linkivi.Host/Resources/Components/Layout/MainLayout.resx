@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Organization" xml:space="preserve"><value>Organization</value></data>
   <data name="AccountMenu" xml:space="preserve"><value>Account</value></data>
   <data name="MyAccount" xml:space="preserve"><value>My account</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
@@ -33,15 +32,14 @@
   <data name="ThemeDark" xml:space="preserve">
     <value>Dark</value>
   </data>
-  <data name="SwitchOrganization" xml:space="preserve">
-    <value>Change organization</value>
-  </data>
-  <data name="OrganizationsCount" xml:space="preserve">
-    <value>{0} organizations</value>
-  </data>
   <data name="Shortcuts" xml:space="preserve">
     <value>Shortcuts</value>
   </data>
   <data name="ToPublish" xml:space="preserve"><value>To publish</value></data>
   <data name="CloseMessage" xml:space="preserve"><value>Close the message</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_Editor" xml:space="preserve"><value>Editor</value></data>
+  <data name="Role_Viewer" xml:space="preserve"><value>Viewer</value></data>
 </root>

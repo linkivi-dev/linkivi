@@ -12,7 +12,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
 
-        await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Organisation" }).ClickAsync();
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/members$"));
         await page.GetByRole(AriaRole.Link, new() { Name = "Zones" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/zones$"));
@@ -59,7 +59,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Entre 1 et 3 600 secondes.")).ToBeVisibleAsync();
 
-        await page.GetByLabel("Nom", new() { Exact = true }).FillAsync("Horizon Group");
+        await page.GetByLabel("Nom de l'entreprise", new() { Exact = true }).FillAsync("Horizon Group");
         await page.GetByRole(AriaRole.Combobox, new() { Name = "Fuseau horaire" }).And(page.Locator(".select-button")).ClickAsync();
         await page.GetByRole(AriaRole.Searchbox, new() { Name = "Fuseau horaire" }).FillAsync("Paris");
         await page.GetByRole(AriaRole.Option, new() { Name = "Europe/Paris (UTC+01:00)" }).ClickAsync();
@@ -67,7 +67,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Réglages enregistrés.");
-        await Assertions.Expect(page.GetByLabel("Nom", new() { Exact = true })).ToHaveValueAsync("Horizon Group");
+        await Assertions.Expect(page.GetByLabel("Nom de l'entreprise", new() { Exact = true })).ToHaveValueAsync("Horizon Group");
         await Assertions.Expect(page.GetByRole(AriaRole.Combobox, new() { Name = "Fuseau horaire" }).And(page.Locator(".select-button"))).ToHaveTextAsync("Europe/Paris (UTC+01:00)");
         await Assertions.Expect(page.GetByLabel("Durée par défaut d'un contenu")).ToHaveValueAsync("25");
         await RunningLinkivi.CaptureAsync(page, "reglages");
@@ -84,8 +84,8 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await Assertions.Expect(menu).ToBeHiddenAsync();
         await page.Locator(".nav-button").ClickAsync();
         await Assertions.Expect(menu).ToBeVisibleAsync();
-        await menu.GetByRole(AriaRole.Link, new() { Name = "Organisation" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Organisation");
+        await menu.GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Réglages");
         await RunningLinkivi.CaptureAsync(page, "zones-telephone");
     }
 }

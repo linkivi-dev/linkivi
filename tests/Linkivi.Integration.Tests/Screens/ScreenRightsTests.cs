@@ -28,7 +28,6 @@ public class ScreenRightsTests(PostgresFixture postgres)
         var (hall, _) = await PairAsync(host, owner, "Hall", accueil);
         var (meeting, _) = await PairAsync(host, owner, "Salle de réunion", siege, playlist);
         var editor = await host.SignedInClientAsync(Paul);
-        await SelectAsync(editor, horizon);
 
         var page = await PageAsync(editor, "/screens");
         var hidden = await PageAsync(editor, $"/screens?open={meeting}");
@@ -63,7 +62,6 @@ public class ScreenRightsTests(PostgresFixture postgres)
         var owner = await host.SignedInClientAsync(Owner);
         var (screen, _) = await PairAsync(host, owner, "Accueil 1", zone);
         var viewer = await host.SignedInClientAsync(Paul);
-        await SelectAsync(viewer, horizon);
 
         var page = await PageAsync(viewer, "/screens");
         var window = await PageAsync(viewer, $"/screens?open={screen}");

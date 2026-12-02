@@ -21,7 +21,11 @@ public sealed record MediaCard(Guid Id, string Name, int Width, int Height, long
 
 public sealed record MediaDetails(
     Guid Id, string Name, string ContentType, int Width, int Height, long Size, DateTimeOffset CreatedAt, Guid CreatedBy, uint Version,
-    MediaKind Kind, MediaState State, int Progress, double? Duration, bool HasSound, string? SourceFormat, long? SourceSize);
+    MediaKind Kind, MediaState State, int Progress, double? Duration, bool HasSound, string? SourceFormat, long? SourceSize, Guid? OriginalId = null)
+{
+    /// <summary>A still image can be retouched; an animated GIF would lose its animation (rule 14).</summary>
+    public bool CanRetouch => Kind == MediaKind.Image && State == MediaState.Ready && ContentType != "image/gif";
+}
 
 internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, bool More)
 {
@@ -46,17 +50,11 @@ internal sealed partial class MediaService(
     {
         ArgumentNullException.ThrowIfNull(filter);
         access.DemandView();
-        IQueryable<MediaItem> items = readyOnly ? db.Items.Where(i => i.State == MediaState.Ready) : db.Items;
+        var items = readyOnly ? Library.Where(i => i.State == MediaState.Ready) : Library;
         var all = await items.CountAsync(cancellationToken).ConfigureAwait(false);
         items = await FilteredAsync(items, filter, cancellationToken).ConfigureAwait(false);
         var total = await items.CountAsync(cancellationToken).ConfigureAwait(false);
-        IOrderedQueryable<MediaItem> sorted = filter.Sort switch
-        {
-            MediaSort.Name => items.OrderBy(i => i.Name),
-            MediaSort.Size => items.OrderByDescending(i => i.Size),
-            _ => items.OrderByDescending(i => i.CreatedAt),
-        };
-        var cards = await sorted.ThenByDescending(i => i.Id)
+        var cards = await Sorted(items, filter.Sort)
             .Take(Math.Max(PageSize, count))
             .Select(i => new MediaCard(i.Id, i.Name, i.Width, i.Height, i.Size, i.Kind, i.State, i.Progress, i.Duration))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -111,10 +109,10 @@ internal sealed partial class MediaService(
     public async Task<MediaDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {
         access.DemandView();
-        return await db.Items.Where(i => i.Id == id)
+        return await Library.Where(i => i.Id == id)
             .Select(i => new MediaDetails(
                 i.Id, i.Name, i.ContentType, i.Width, i.Height, i.Size, i.CreatedAt, i.CreatedBy, i.Version,
-                i.Kind, i.State, i.Progress, i.Duration, i.HasSound, i.SourceFormat, i.SourceSize))
+                i.Kind, i.State, i.Progress, i.Duration, i.HasSound, i.SourceFormat, i.SourceSize, i.OriginalId))
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -185,7 +183,7 @@ internal sealed partial class MediaService(
     public async Task<MediaOutcome> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
-        if (await db.Items.SingleOrDefaultAsync(i => i.Id == id, cancellationToken).ConfigureAwait(false) is not { } item)
+        if (await Library.SingleOrDefaultAsync(i => i.Id == id, cancellationToken).ConfigureAwait(false) is not { } item)
         {
             return MediaOutcome.NotFound;
         }
@@ -195,11 +193,14 @@ internal sealed partial class MediaService(
             return MediaOutcome.InUse;
         }
 
-        db.Items.Remove(item);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var replaced = await db.Items.Where(i => i.ReplacedById == id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        await ForgetAsync(item, cancellationToken).ConfigureAwait(false);
         queue.Cancel(item.Id);
-        storage.Delete(StorageKeys.File(item.OrganizationId, item.Id, item.Extension));
-        storage.Delete(StorageKeys.Thumbnail(item.OrganizationId, item.Id));
+        foreach (var hidden in replaced)
+        {
+            await ForgetIfUnusedAsync(hidden, cancellationToken).ConfigureAwait(false);
+        }
+
         return MediaOutcome.Done;
     }
 

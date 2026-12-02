@@ -18,8 +18,8 @@
   <data name="ResendEmail" xml:space="preserve"><value>Renvoyer l'e-mail</value></data>
   <data name="EmailSent" xml:space="preserve"><value>C'est envoyé. Pensez à regarder dans les indésirables.</value></data>
   <data name="SignUpTitle" xml:space="preserve"><value>Créer votre espace</value></data>
-  <data name="SignUpLead" xml:space="preserve"><value>Votre organisation et votre compte, en une fois.</value></data>
-  <data name="OrganizationName" xml:space="preserve"><value>Nom de l'organisation</value></data>
+  <data name="SignUpLead" xml:space="preserve"><value>Votre entreprise et votre compte, en une fois.</value></data>
+  <data name="OrganizationName" xml:space="preserve"><value>Nom de l'entreprise</value></data>
   <data name="YourName" xml:space="preserve"><value>Votre nom</value></data>
   <data name="PasswordHint" xml:space="preserve"><value>8 caractères au moins.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Entre 8 et 128 caractères.</value></data>
@@ -43,9 +43,7 @@
   <data name="ResetExpiredText" xml:space="preserve"><value>Ce lien n'est plus valable ou a déjà servi.</value></data>
   <data name="AskNewLink" xml:space="preserve"><value>Demander un nouveau lien</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Retour à la connexion</value></data>
-  <data name="ChooseOrganizationTitle" xml:space="preserve"><value>Choisir une organisation</value></data>
-  <data name="LastUsed" xml:space="preserve"><value>dernière utilisée</value></data>
-  <data name="NoOrganization" xml:space="preserve"><value>Vous n'appartenez encore à aucune organisation.</value></data>
+  <data name="NoOrganization" xml:space="preserve"><value>Votre compte n'appartient à aucune entreprise. Demandez une invitation à un administrateur.</value></data>
   <data name="Role_Owner" xml:space="preserve"><value>Propriétaire</value></data>
   <data name="Role_Admin" xml:space="preserve"><value>Administrateur</value></data>
   <data name="Role_Editor" xml:space="preserve"><value>Éditeur</value></data>
@@ -76,14 +74,15 @@
   <data name="SignOutAndContinue" xml:space="preserve"><value>Se déconnecter et continuer</value></data>
   <data name="StayAndIgnore" xml:space="preserve"><value>Rester connecté et ignorer</value></data>
   <data name="JoinTitle" xml:space="preserve"><value>Rejoindre {0}</value></data>
-  <data name="InvitedAll" xml:space="preserve"><value>{0} vous invite comme {1} pour toute l'organisation.</value></data>
+  <data name="InvitedAll" xml:space="preserve"><value>{0} vous invite comme {1} pour toute l'entreprise.</value></data>
   <data name="InvitedZones" xml:space="preserve"><value>{0} vous invite comme {1} pour : {2}.</value></data>
   <data name="HaveAccountJoin" xml:space="preserve"><value>Vous avez déjà un compte Linkivi. Connectez-vous pour rejoindre {0} comme {1}.</value></data>
   <data name="Join" xml:space="preserve"><value>Rejoindre</value></data>
   <data name="SignInAndJoin" xml:space="preserve"><value>Se connecter et rejoindre</value></data>
   <data name="CreateAndJoin" xml:space="preserve"><value>Créer mon compte et rejoindre</value></data>
   <data name="LockedOutShort" xml:space="preserve"><value>Trop d'essais. Réessayez plus tard, ou choisissez un nouveau mot de passe.</value></data>
-  <data name="SuspendedTitle" xml:space="preserve"><value>Votre accès à cette organisation est suspendu</value></data>
+  <data name="SuspendedTitle" xml:space="preserve"><value>Votre accès est suspendu</value></data>
   <data name="SuspendedText" xml:space="preserve"><value>Un administrateur de {0} a suspendu votre accès. Contactez-le pour le retrouver.</value></data>
-  <data name="ChooseAnother" xml:space="preserve"><value>Choisir une autre organisation</value></data>
+  <data name="NoOrganizationTitle" xml:space="preserve"><value>Aucun accès</value></data>
+  <data name="OtherOrganization" xml:space="preserve"><value>Votre compte appartient déjà à une autre entreprise. Un compte ne peut appartenir qu'à une seule : demandez une invitation à une autre adresse.</value></data>
 </root>

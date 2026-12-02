@@ -1,0 +1,60 @@
+@* The right side of the viewer (rule 13): the media large, the arrows to the one before and after, and the strip of its neighbours. *@
+@inject IStringLocalizer<MediaText> T
+
+<div class="preview">
+  <div class="viewer-main" data-viewer-main>
+    @Arrow(Row.Previous, "prev", "chevron-left", T["Previous"])
+    @if (Media.Kind == MediaKind.Image)
+    {
+      <div class="preview-stage viewer-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage><img src="/media/@Media.Id" alt="@Media.Name" /></div>
+    }
+    else if (Media.State == MediaState.Ready)
+    {
+      <div class="preview-stage viewer-stage video-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
+        <video src="/media/@Media.Id" poster="/media/@Media.Id/thumbnail" controls muted playsinline preload="metadata" aria-label="@Media.Name"></video>
+      </div>
+    }
+    else
+    {
+      <div class="preview-stage viewer-stage media-busy @(Media.State == MediaState.Failed ? "failed" : "")" data-viewer-stage>
+        <p class="busy-label">@(Media.State == MediaState.Failed ? T["FailedPreview"] : T["ConvertingPreview", Media.Progress])</p>
+      </div>
+    }
+    @Arrow(Row.Next, "next", "chevron-right", T["Next"])
+  </div>
+  @if (Row.Strip.Count > 1)
+  {
+    <nav class="viewer-strip" aria-label="@T["Strip"]">
+      @foreach (var card in Row.Strip)
+      {
+        <a class="strip-item" href="@Href(card.Id)" aria-label="@card.Name" aria-current="@(card.Id == Media.Id ? "true" : null)"
+           data-strip-id="@card.Id" data-strip-kind="@(card.State == MediaState.Ready ? card.Kind.ToString().ToLowerInvariant() : "busy")">
+          @if (card.State == MediaState.Ready)
+          {
+            <img src="/media/@card.Id/thumbnail" alt="" loading="lazy" />
+          }
+          @if (card.Kind == MediaKind.Video)
+          {
+            <span class="strip-play" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
+          }
+        </a>
+      }
+    </nav>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public MediaDetails Media { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public MediaRow Row { get; set; } = null!;
+
+  /// <summary>The address of the viewer opened on a media, with the page's search and filters.</summary>
+  [Parameter, EditorRequired]
+  public Func<Guid, string> Href { get; set; } = null!;
+
+  private RenderFragment Arrow(Guid? to, string side, string icon, string label) => to is { } id
+    ? @<a class="viewer-arrow @side" href="@Href(id)" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>
+    : @<span class="viewer-arrow @side" aria-hidden="true" data-off><Icon Name="@icon" /></span>;
+}

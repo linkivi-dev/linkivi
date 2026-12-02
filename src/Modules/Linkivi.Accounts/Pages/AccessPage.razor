@@ -1,0 +1,24 @@
+@page "/organizations"
+@layout AuthLayout
+@attribute [Authorize(Policy = AccessPolicies.SignedIn)]
+@inject ISignedInPerson Person
+@inject IStringLocalizer<AuthText> T
+
+@* Where a signed-in person lands without access: deactivated in their organization, or belonging to none (comptes.md, rule 12). *@
+<PageTitle>@T[Person.Suspended is null ? "NoOrganizationTitle" : "SuspendedTitle"] · Linkivi</PageTitle>
+
+<div class="auth-card">
+  @if (Person.Suspended is { } suspended)
+  {
+    <AuthHead Title="@T["SuspendedTitle"]" />
+    <p>@T["SuspendedText", suspended.OrganizationName]</p>
+  }
+  else
+  {
+    <AuthHead Title="@T["NoOrganizationTitle"]" />
+    <p>@T["NoOrganization"]</p>
+  }
+</div>
+<div class="auth-footer">
+  <form method="post" action="/logout"><AntiforgeryToken /><button class="link-button" type="submit">@T["SignOut"]</button></form>
+</div>

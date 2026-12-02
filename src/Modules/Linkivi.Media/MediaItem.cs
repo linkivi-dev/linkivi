@@ -17,7 +17,10 @@ public enum MediaState
     Failed,
 }
 
-/// <summary>An imported file of the organization. Its file never changes: renaming touches the name only.</summary>
+/// <summary>
+/// An imported file of the organization. Its file never changes: renaming touches the name only, and a
+/// retouch makes a new media that takes the place of this one (spec medias.md, rule 14).
+/// </summary>
 internal sealed class MediaItem : IOrganizationOwned
 {
     public const int NameMaxLength = 100;
@@ -63,6 +66,15 @@ internal sealed class MediaItem : IOrganizationOwned
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid CreatedBy { get; set; }
+
+    /// <summary>The media first imported, for a retouched image: « Revenir à l'original » shows it again.</summary>
+    public Guid? OriginalId { get; set; }
+
+    /// <summary>
+    /// The retouched media that took this one's place: hidden from the library, kept for the published
+    /// playlists that still show it and, for an original, to come back to it.
+    /// </summary>
+    public Guid? ReplacedById { get; set; }
 
     /// <summary>PostgreSQL's xmin: two people renaming the same media at once (« Ce média a changé »).</summary>
     public uint Version { get; set; }

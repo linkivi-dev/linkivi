@@ -38,7 +38,7 @@ internal sealed record JournalDetails
 
     public JournalScope? ScopeBefore { get; init; }
 
-    /// <summary>The zone's name, or its former name for a rename.</summary>
+    /// <summary>The zone's name, or its former name for a rename; the name of a removed member, whose account is deleted.</summary>
     public string? Name { get; init; }
 
     public string? NewName { get; init; }

@@ -12,7 +12,6 @@
 <div class="app">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
     <Wordmark Href="/" />
-    <OrganizationSwitch />
     <a class="nav-item" href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
     @if (Person.Organization is not null)
     {
@@ -28,13 +27,18 @@
     <div class="nav-bottom">
       @if (Person.Organization?.Role.ManagesOrganization() == true)
       {
-        <a class="nav-item" href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" />@L["Organization"]</a>
+        <a class="nav-item" href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" />@L["Settings"]</a>
       }
       @if (Person.Account is { } account)
       {
         <details class="dropdown account-menu">
           <summary class="me" aria-label="@L["AccountMenu"]"><span class="avatar" aria-hidden="true" data-initials="@Initials.Of(account.DisplayName)"></span><span class="account-button account-name">@account.DisplayName</span><Icon Name="more" Class="i-sm" /></summary>
           <div class="menu up">
+            <div class="menu-who"><b>@account.DisplayName</b>@if (Person.Organization is { } organization)
+              {
+                <span>@organization.OrganizationName · @L["Role_" + organization.Role]</span>
+              }</div>
+            <div class="sep"></div>
             <a href="/account"><Icon Name="user" Class="i-sm" />@L["MyAccount"]</a>
             <div class="sep"></div>
             <div class="menu-label">@L["Language"]</div>

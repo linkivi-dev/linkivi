@@ -9,7 +9,7 @@
 # PostgreSQL (base linkividb, rôle linkivi) et ffmpeg doivent déjà être installés.
 set -euo pipefail
 
-DEPOT="github.com/zozo01220/linkivi.git"
+DEPOT="github.com/linkivi-dev/linkivi.git"
 BRANCHE="${BRANCHE:-main}"
 SOURCES=/opt/linkivi-src
 APP=/opt/linkivi

@@ -1,0 +1,116 @@
+@* The viewer (spec medias.md, rule 13): the media large, the one before and after it, its name saved on leaving the field. *@
+@inject IStringLocalizer<MediaText> T
+
+<div class="overlay" data-viewer-overlay data-close="@Close">
+  <DialogShell CanEdit="CanEdit" OnSubmit="OnSubmit" Class="viewer">
+    <div class="modal-head">
+      <h2 id="media-title">@Media.Name</h2>
+      @if (Row.Position > 0)
+      {
+        <span class="viewer-count">@T["Position", Row.Position, Row.Total]</span>
+      }
+      <button class="icon-btn" type="button" hidden data-fullscreen aria-label="@T["Fullscreen"]" title="@T["Fullscreen"]"><Icon Name="expand" /></button>
+      <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (CanEdit)
+        {
+          <input type="hidden" name="Input.Version" value="@Media.Version" />
+          <input type="hidden" name="Input.Then" value="" data-viewer-then />
+          <div class="field @(Error is null ? "" : "invalid")">
+            <label for="media-name">@T["Name"]</label>
+            <input id="media-name" name="Input.Name" value="@Name" maxlength="@MediaItem.NameMaxLength" data-counter="media-name-counter" data-autosave />
+            <div class="meta">
+              @if (Error is not null)
+              {
+                <span class="error">@Error</span>
+              }
+              else
+              {
+                <span class="hint">@T["NameHint"]</span>
+              }
+              <span class="counter" id="media-name-counter">@(Name?.Length ?? 0) / @MediaItem.NameMaxLength</span>
+            </div>
+          </div>
+          <noscript><button class="btn btn-secondary" type="submit">@T["SaveName"]</button></noscript>
+        }
+        else
+        {
+          <h3 class="viewer-name">@Media.Name</h3>
+        }
+        <MediaFacts Media="Media" UsedBy="UsedBy" />
+        @if (CanEdit && Media.Kind == MediaKind.Video)
+        {
+          <p class="hint-line"><Icon Name="info" Class="i-sm" />@T["VideoNoRetouch"]</p>
+        }
+        <div class="viewer-actions">
+          @if (CanEdit && Media.CanRetouch)
+          {
+            <a class="btn btn-secondary" href="@Retouch"><Icon Name="crop" Class="i-sm" />@T["Retouch"]</a>
+          }
+          @if (Media.State == MediaState.Ready)
+          {
+            <a class="btn btn-ghost" href="/media/@Media.Id?download" download><Icon Name="download" Class="i-sm" />@T["Download"]</a>
+          }
+        </div>
+      </div>
+      <ViewerStage Media="Media" Row="Row" Href="Href" />
+    </div>
+    <div class="modal-foot @(CanEdit ? "split" : "")">
+      @if (CanEdit)
+      {
+        <a class="btn btn-danger-outline" href="@Delete"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+      }
+      <span class="kbd-hint @(CanEdit ? "" : "alone")"><kbd>←</kbd><kbd>→</kbd> @T["KeysMove"] · <kbd>@T["KeyEscape"]</kbd> @T["KeysClose"]</span>
+      <a class="btn btn-secondary" href="@Close">@T["Close"]</a>
+    </div>
+  </DialogShell>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public MediaDetails Media { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public MediaRow Row { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<string> UsedBy { get; set; } = [];
+
+  /// <summary>The address of the viewer opened on a media, with the page's search and filters.</summary>
+  [Parameter, EditorRequired]
+  public Func<Guid, string> Href { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Retouch { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Delete { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>What the viewer posts, read by the page that shows it.</summary>
+  public sealed class MediaInput
+  {
+    public string? Name { get; set; }
+
+    public uint Version { get; set; }
+
+    /// <summary>The address opened next when the name was left for a link of the viewer; the viewer itself otherwise.</summary>
+    public string? Then { get; set; }
+  }
+}

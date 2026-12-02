@@ -17,7 +17,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No media yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Import your images and videos: they will serve in all your playlists.</value></data>
   <data name="Gone" xml:space="preserve"><value>This media no longer exists.</value></data>
-  <data name="DoneRenamed" xml:space="preserve"><value>Media renamed.</value></data>
+  <data name="DoneRenamed" xml:space="preserve"><value>Name saved.</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>Media deleted.</value></data>
   <data name="ChooseFiles" xml:space="preserve"><value>Choose at least one file.</value></data>
   <data name="TooManyFiles" xml:space="preserve"><value>{0} files at most per import.</value></data>
@@ -106,4 +106,47 @@
   <data name="SortSize" xml:space="preserve"><value>Size</value></data>
   <data name="CountOf" xml:space="preserve"><value>{0} of {1} media</value></data>
   <data name="NoMatchFilters" xml:space="preserve"><value>No media matches these filters.</value></data>
+  <data name="Position" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Fullscreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous media</value></data>
+  <data name="Next" xml:space="preserve"><value>Next media</value></data>
+  <data name="Strip" xml:space="preserve"><value>Media of the page</value></data>
+  <data name="SaveName" xml:space="preserve"><value>Save the name</value></data>
+  <data name="VideoNoRetouch" xml:space="preserve"><value>Videos are not retouched here: the excerpt is set in the Video app of a list.</value></data>
+  <data name="Retouch" xml:space="preserve"><value>Retouch the image</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="KeysMove" xml:space="preserve"><value>previous or next media</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="KeysClose" xml:space="preserve"><value>close</value></data>
+  <data name="DoneRetouched" xml:space="preserve"><value>Image saved.</value></data>
+  <data name="DoneCopied" xml:space="preserve"><value>Copy saved.</value></data>
+  <data name="DoneRestored" xml:space="preserve"><value>Original image back.</value></data>
+  <data name="Crop" xml:space="preserve"><value>Crop</value></data>
+  <data name="CropHint" xml:space="preserve"><value>Drag the frame or pull its corners.</value></data>
+  <data name="RatioFree" xml:space="preserve"><value>Free</value></data>
+  <data name="RatioLandscape" xml:space="preserve"><value>16:9 landscape</value></data>
+  <data name="RatioPortrait" xml:space="preserve"><value>9:16 portrait</value></data>
+  <data name="RatioSquare" xml:space="preserve"><value>1:1</value></data>
+  <data name="RatioClassic" xml:space="preserve"><value>4:3</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Rotate right</value></data>
+  <data name="FlipH" xml:space="preserve"><value>Flip horizontally</value></data>
+  <data name="FlipV" xml:space="preserve"><value>Flip vertically</value></data>
+  <data name="Straighten" xml:space="preserve"><value>Straighten</value></data>
+  <data name="Adjust" xml:space="preserve"><value>Adjust</value></data>
+  <data name="Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Contrast" xml:space="preserve"><value>Contrast</value></data>
+  <data name="Saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="BackToViewer" xml:space="preserve"><value>Back to the viewer</value></data>
+  <data name="RetouchTitle" xml:space="preserve"><value>Retouch “{0}”</value></data>
+  <data name="Result" xml:space="preserve"><value>Result: {0} × {1}</value></data>
+  <data name="HoldOriginal" xml:space="preserve"><value>Hold to see the original</value></data>
+  <data name="RetouchUsedOne" xml:space="preserve"><value>Used in 1 list: the screens showing it will be “To publish”.</value></data>
+  <data name="RetouchUsedMany" xml:space="preserve"><value>Used in {0} lists: the screens showing them will be “To publish”.</value></data>
+  <data name="Restore" xml:space="preserve"><value>Back to the original</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Save a copy</value></data>
+  <data name="CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="RetouchUnreadable" xml:space="preserve"><value>This image could not be retouched. Try again, or import it again.</value></data>
+  <data name="NoOriginal" xml:space="preserve"><value>This image has no original to go back to.</value></data>
 </root>

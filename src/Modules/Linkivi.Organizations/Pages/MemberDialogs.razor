@@ -125,6 +125,9 @@ else if ((Edit ?? Deactivate ?? Reactivate ?? Remove) is not null)
       case InviteOutcome.AlreadyMember:
         emailError = T["AlreadyMember", email!.Trim(), OrganizationName];
         break;
+      case InviteOutcome.HasAccount:
+        emailError = T["HasAccount"];
+        break;
       case InviteOutcome.AlreadyInvited:
         emailError = T["AlreadyInvited"];
         break;

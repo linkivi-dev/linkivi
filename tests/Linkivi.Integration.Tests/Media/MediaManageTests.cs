@@ -22,7 +22,6 @@ public class MediaManageTests(PostgresFixture postgres)
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Atlas"), MemberRole.Editor);
         var editor = await host.SignedInClientAsync(Paul);
-        await SelectAsync(editor, horizon);
         await ImportAsync(editor, ("IMG_2041.jpg", Jpeg(20, 10)));
         var item = await InMediaAsync(host, horizon, db => db.Items.SingleAsync(TestContext.Current.CancellationToken));
         var version = item.Version.ToString(CultureInfo.InvariantCulture);
@@ -38,7 +37,7 @@ public class MediaManageTests(PostgresFixture postgres)
         Assert.Contains("Utilisée par", dialog, StringComparison.Ordinal);
         Assert.Contains("Aucune liste", dialog, StringComparison.Ordinal);
         Assert.Contains("par Claire Martin", dialog, StringComparison.Ordinal);
-        Assert.Equal("/media?done=Renamed", renamed.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/media?open={item.Id}&done=Renamed", renamed.Headers.Location?.PathAndQuery);
         Assert.Contains("Ce média a changé, rechargez la page.", stale, StringComparison.Ordinal);
         Assert.Contains("Donnez un nom au média.", empty, StringComparison.Ordinal);
         Assert.Contains("Supprimer « Façade » ?", confirm, StringComparison.Ordinal);
@@ -79,7 +78,6 @@ public class MediaManageTests(PostgresFixture postgres)
         await ImportAsync(await host.SignedInClientAsync(Owner), ("Façade.jpg", Jpeg(20, 10)));
         var id = await InMediaAsync(host, horizon, db => db.Items.Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
         var viewer = await host.SignedInClientAsync(Paul);
-        await SelectAsync(viewer, horizon);
 
         var library = await PageAsync(viewer, "/media");
         var dialog = await PageAsync(viewer, $"/media?open={id}");
@@ -104,7 +102,6 @@ public class MediaManageTests(PostgresFixture postgres)
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var membership = await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Atlas"), MemberRole.Editor);
         var editor = await host.SignedInClientAsync(Paul);
-        await SelectAsync(editor, horizon);
         await ImportAsync(editor, ("Façade.jpg", Jpeg(20, 10)));
         var id = await InMediaAsync(host, horizon, db => db.Items.Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
         var address = new Uri($"/media/{id}", UriKind.Relative);
@@ -164,5 +161,7 @@ public class MediaManageTests(PostgresFixture postgres)
             Task.FromResult<IReadOnlyList<string>>(["Hall d'entrée", "Bienvenue"]);
 
         public Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
+
+        public Task ReplaceAsync(Guid replaced, Guid replacement, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

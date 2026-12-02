@@ -8,7 +8,8 @@ using Microsoft.Net.Http.Headers;
 namespace Linkivi.Media;
 
 /// <summary>
-/// The files of the media, to the members of their organization only (spec medias.md, rule 7). A video is read in pieces, as browsers do.
+/// The files of the media, to the members of their organization only (spec medias.md, rule 7). A video is read in pieces, as browsers do;
+/// « ?download » saves the file under the media's name (rule 13).
 /// The browser keeps them but asks again each time, so that a removed member reads nothing more (ADR 0009).
 /// </summary>
 internal static class MediaEndpoints
@@ -29,7 +30,7 @@ internal static class MediaEndpoints
     private static async Task<IResult> ServeAsync(Guid id, bool thumbnail, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken)
     {
         var item = await db.Items.Where(i => i.Id == id)
-            .Select(i => new { i.OrganizationId, i.Extension, i.ContentType, i.State })
+            .Select(i => new { i.OrganizationId, i.Name, i.Extension, i.ContentType, i.State })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (item is null || (!thumbnail && item.State != MediaState.Ready))
         {
@@ -41,8 +42,9 @@ internal static class MediaEndpoints
         var tag = new EntityTagHeaderValue($"\"{id:N}{(thumbnail ? "t" : "")}\"");
         var key = thumbnail ? StorageKeys.Thumbnail(item.OrganizationId, id) : StorageKeys.File(item.OrganizationId, id, item.Extension);
         var file = storage.OpenRead(key);
+        var download = !thumbnail && http.Request.Query.ContainsKey("download") ? item.Name + item.Extension : null;
         return file is null
             ? Results.NotFound()
-            : Results.Stream(file, thumbnail ? "image/jpeg" : item.ContentType, entityTag: tag, enableRangeProcessing: !thumbnail);
+            : Results.Stream(file, thumbnail ? "image/jpeg" : item.ContentType, fileDownloadName: download, entityTag: tag, enableRangeProcessing: !thumbnail);
     }
 }

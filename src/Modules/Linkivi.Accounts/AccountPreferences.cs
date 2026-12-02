@@ -43,18 +43,6 @@ public sealed class AccountPreferences(UserManager<Account> users) : IAccountPre
         await users.UpdateAsync(account).ConfigureAwait(false);
     }
 
-    public async Task RememberOrganizationAsync(Guid accountId, Guid organizationId)
-    {
-        if (await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false) is { } account)
-        {
-            account.LastOrganizationId = organizationId;
-            await users.UpdateAsync(account).ConfigureAwait(false);
-        }
-    }
-
     public async Task<string?> LanguageAsync(Guid accountId) =>
         (await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false))?.Language;
-
-    public async Task<Guid?> LastOrganizationAsync(Guid accountId) =>
-        (await users.FindByIdAsync(accountId.ToString()).ConfigureAwait(false))?.LastOrganizationId;
 }

@@ -78,7 +78,6 @@ public class OwnershipTests(PostgresFixture postgres)
         var ownerMembership = await InAsync(host, horizon, db => db.Memberships
             .Where(m => m.AccountId == claire).Select(m => m.Id).SingleAsync(TestContext.Current.CancellationToken));
         var admin = await host.SignedInClientAsync(Marc);
-        await SelectAsync(admin, horizon);
         var token = await AccountsHost.FormTokenAsync(admin, "/organization/settings");
 
         var settings = await PageAsync(admin, "/organization/settings?transfer=true");

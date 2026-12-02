@@ -43,12 +43,15 @@ public class MediaTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir IMG_2041" }).ClickAsync();
         await Assertions.Expect(dialog.GetByText("Image JPEG")).ToBeVisibleAsync();
         await Assertions.Expect(dialog.GetByText("Aucune liste")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".viewer-count")).ToHaveTextAsync("2 sur 2");
         await dialog.GetByLabel("Nom").FillAsync("Façade");
         var preview = await dialog.Locator(".preview-stage").BoundingBoxAsync();
-        Assert.True(preview!.Width >= 700, $"The preview is {preview.Width} px wide.");
+        Assert.True(preview!.Width >= 650, $"The preview is {preview.Width} px wide.");
         await RunningLinkivi.CaptureAsync(page, "medias-fenetre");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(status).ToHaveTextAsync("Média renommé.");
+        await dialog.GetByLabel("Nom").PressAsync("Tab");
+        await Assertions.Expect(status).ToHaveTextAsync("Nom enregistré.");
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync("Façade");
+        await dialog.Locator(".modal-foot").GetByRole(AriaRole.Link, new() { Name = "Fermer" }).ClickAsync();
         await Assertions.Expect(cards.Nth(1)).ToContainTextAsync("Façade");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir Façade" }).ClickAsync();

@@ -17,7 +17,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>Aucun média pour l'instant</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Importez vos images et vidéos : elles serviront dans toutes vos listes de lecture.</value></data>
   <data name="Gone" xml:space="preserve"><value>Ce média n'existe plus.</value></data>
-  <data name="DoneRenamed" xml:space="preserve"><value>Média renommé.</value></data>
+  <data name="DoneRenamed" xml:space="preserve"><value>Nom enregistré.</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>Média supprimé.</value></data>
   <data name="ChooseFiles" xml:space="preserve"><value>Choisissez au moins un fichier.</value></data>
   <data name="TooManyFiles" xml:space="preserve"><value>{0} fichiers au plus par import.</value></data>
@@ -106,4 +106,47 @@
   <data name="SortSize" xml:space="preserve"><value>Taille</value></data>
   <data name="CountOf" xml:space="preserve"><value>{0} sur {1} médias</value></data>
   <data name="NoMatchFilters" xml:space="preserve"><value>Aucun média ne correspond à ces filtres.</value></data>
+  <data name="Position" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Fullscreen" xml:space="preserve"><value>Plein écran</value></data>
+  <data name="Previous" xml:space="preserve"><value>Média précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Média suivant</value></data>
+  <data name="Strip" xml:space="preserve"><value>Médias de la page</value></data>
+  <data name="SaveName" xml:space="preserve"><value>Enregistrer le nom</value></data>
+  <data name="VideoNoRetouch" xml:space="preserve"><value>Les vidéos ne se retouchent pas ici : l'extrait se règle dans l'application Vidéo d'une liste.</value></data>
+  <data name="Retouch" xml:space="preserve"><value>Retoucher l'image</value></data>
+  <data name="Download" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="KeysMove" xml:space="preserve"><value>média précédent ou suivant</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Échap</value></data>
+  <data name="KeysClose" xml:space="preserve"><value>fermer</value></data>
+  <data name="DoneRetouched" xml:space="preserve"><value>Image enregistrée.</value></data>
+  <data name="DoneCopied" xml:space="preserve"><value>Copie enregistrée.</value></data>
+  <data name="DoneRestored" xml:space="preserve"><value>Image d'origine rétablie.</value></data>
+  <data name="Crop" xml:space="preserve"><value>Recadrer</value></data>
+  <data name="CropHint" xml:space="preserve"><value>Glissez le cadre ou tirez ses coins.</value></data>
+  <data name="RatioFree" xml:space="preserve"><value>Libre</value></data>
+  <data name="RatioLandscape" xml:space="preserve"><value>16:9 paysage</value></data>
+  <data name="RatioPortrait" xml:space="preserve"><value>9:16 portrait</value></data>
+  <data name="RatioSquare" xml:space="preserve"><value>1:1</value></data>
+  <data name="RatioClassic" xml:space="preserve"><value>4:3</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Faire pivoter</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Pivoter à gauche</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Pivoter à droite</value></data>
+  <data name="FlipH" xml:space="preserve"><value>Retourner horizontalement</value></data>
+  <data name="FlipV" xml:space="preserve"><value>Retourner verticalement</value></data>
+  <data name="Straighten" xml:space="preserve"><value>Redresser</value></data>
+  <data name="Adjust" xml:space="preserve"><value>Ajuster</value></data>
+  <data name="Brightness" xml:space="preserve"><value>Luminosité</value></data>
+  <data name="Contrast" xml:space="preserve"><value>Contraste</value></data>
+  <data name="Saturation" xml:space="preserve"><value>Saturation</value></data>
+  <data name="BackToViewer" xml:space="preserve"><value>Retour à la visionneuse</value></data>
+  <data name="RetouchTitle" xml:space="preserve"><value>Retoucher « {0} »</value></data>
+  <data name="Result" xml:space="preserve"><value>Résultat : {0} × {1}</value></data>
+  <data name="HoldOriginal" xml:space="preserve"><value>Maintenir pour voir l'original</value></data>
+  <data name="RetouchUsedOne" xml:space="preserve"><value>Utilisée dans 1 liste : les écrans qui la montrent passeront « À publier ».</value></data>
+  <data name="RetouchUsedMany" xml:space="preserve"><value>Utilisée dans {0} listes : les écrans qui les montrent passeront « À publier ».</value></data>
+  <data name="Restore" xml:space="preserve"><value>Revenir à l'original</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Enregistrer une copie</value></data>
+  <data name="CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="RetouchUnreadable" xml:space="preserve"><value>Cette image n'a pas pu être retouchée. Réessayez, ou importez-la à nouveau.</value></data>
+  <data name="NoOriginal" xml:space="preserve"><value>Cette image n'a pas d'original à rétablir.</value></data>
 </root>

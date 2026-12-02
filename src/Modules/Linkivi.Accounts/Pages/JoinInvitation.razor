@@ -42,6 +42,10 @@
     @if (Person.Account is not null)
     {
       <p>@Invited</p>
+      @if (error is not null)
+      {
+        <div class="alert alert-error" role="alert">@error</div>
+      }
       <form method="post" @formname="join" @onsubmit="JoinAsync" class="auth-form">
         <AntiforgeryToken />
         <button class="btn btn-primary" type="submit">@T["Join"]</button>
@@ -166,6 +170,9 @@
         break;
       case JoinOutcome.Invalid:
         error = T["InvalidCredentials"];
+        break;
+      case JoinOutcome.OtherOrganization:
+        error = T["OtherOrganization"];
         break;
       default:
         Navigation.NavigateTo(Here, forceLoad: true);

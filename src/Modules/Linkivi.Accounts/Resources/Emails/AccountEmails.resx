@@ -33,7 +33,7 @@ If you do not know this person, ignore this e-mail.</value></data>
   <data name="OwnershipSubject" xml:space="preserve"><value>You are now the owner of {0}</value></data>
   <data name="OwnershipBody" xml:space="preserve"><value>Hello {0},
 
-{3} has transferred to you the ownership of {2} on Linkivi. You now manage the subscription and can delete the organization; {3} becomes an administrator.
+{3} has transferred to you the ownership of {2} on Linkivi. You now manage the subscription and can delete the company; {3} becomes an administrator.
 
 Open Linkivi: {1}</value></data>
 </root>

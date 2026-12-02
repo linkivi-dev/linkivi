@@ -1,0 +1,111 @@
+@* The image editor (spec medias.md, rule 14): tools on the left, the result on the right; the server applies the same retouch. *@
+@inject IStringLocalizer<MediaText> T
+
+<div class="overlay" data-viewer-overlay data-close="@Back">
+  <form class="modal modal-preview viewer editor" method="post" role="dialog" aria-modal="true" aria-labelledby="editor-title" @formname="retouch-media" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <span class="head-back">
+        <a class="icon-btn" href="@Back" aria-label="@T["BackToViewer"]" title="@T["BackToViewer"]"><Icon Name="arrow-left" /></a>
+        <h2 id="editor-title">@T["RetouchTitle", Media.Name]</h2>
+      </span>
+      <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    @if (Error is not null)
+    {
+      <div class="alert alert-error editor-error" role="alert">@Error</div>
+    }
+    <div class="modal-split-media">
+      <EditorTools />
+      <div class="preview">
+        <div class="editor-bar">
+          <span class="muted" data-editor-size data-template="@T["Result", "{0}", "{1}"]">@T["Result", Media.Width, Media.Height]</span>
+          <button class="btn btn-ghost btn-small" type="button" hidden data-editor-live data-editor-original><Icon Name="compare" Class="i-sm" />@T["HoldOriginal"]</button>
+        </div>
+        <div class="preview-stage editor-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-editor-stage data-width="@Media.Width" data-height="@Media.Height">
+          <img src="/media/@Media.Id" alt="@Media.Name" data-editor-image />
+        </div>
+        @if (UsedBy.Count > 0)
+        {
+          <p class="muted editor-note">@T[UsedBy.Count == 1 ? "RetouchUsedOne" : "RetouchUsedMany", UsedBy.Count]</p>
+        }
+      </div>
+    </div>
+    <div class="modal-foot split">
+      @if (Media.OriginalId is not null)
+      {
+        <button class="btn btn-ghost" type="submit" name="Edit.Action" value="restore"><Icon Name="undo" Class="i-sm" />@T["Restore"]</button>
+      }
+      else
+      {
+        <span></span>
+      }
+      <span class="row-actions">
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-secondary" type="submit" name="Edit.Action" value="copy">@T["SaveCopy"]</button>
+        <button class="btn btn-primary" type="submit" name="Edit.Action" value="save">@T["Save"]</button>
+      </span>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public MediaDetails Media { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<string> UsedBy { get; set; } = [];
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  /// <summary>The viewer of this image, with the page's search and filters.</summary>
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>What the editor posts. The crop is in fractions of the turned image, empty when the frame was not moved.</summary>
+  public sealed class RetouchInput
+  {
+    public int Turns { get; set; }
+
+    public bool FlipH { get; set; }
+
+    public bool FlipV { get; set; }
+
+    public double Straighten { get; set; }
+
+    public string? Ratio { get; set; }
+
+    public double? X { get; set; }
+
+    public double? Y { get; set; }
+
+    public double? W { get; set; }
+
+    public double? H { get; set; }
+
+    public int Brightness { get; set; }
+
+    public int Contrast { get; set; }
+
+    public int Saturation { get; set; }
+
+    /// <summary>« save », « copy » or « restore ».</summary>
+    public string? Action { get; set; }
+
+    internal Retouch ToRetouch() => new(
+      Turns, FlipH, FlipV, Straighten, RatioOf(Ratio),
+      X is { } x && Y is { } y && W is { } w && H is { } h ? new CropBox(x, y, w, h) : null,
+      Brightness, Contrast, Saturation);
+
+    private static double? RatioOf(string? text) => text?.Split(':') is [var a, var b]
+      && double.TryParse(a, System.Globalization.CultureInfo.InvariantCulture, out var w) && double.TryParse(b, System.Globalization.CultureInfo.InvariantCulture, out var h) && h > 0
+      ? w / h : null;
+  }
+}

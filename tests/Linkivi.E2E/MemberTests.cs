@@ -15,7 +15,7 @@ public class MemberTests(RunningLinkivi linkivi)
         await owner.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync("Accueil");
         await owner.GetByRole(AriaRole.Button, new() { Name = "Créer" }).ClickAsync();
 
-        await owner.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Organisation" }).ClickAsync();
+        await owner.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(owner).ToHaveURLAsync(new Regex("/organization/members$"));
         await Assertions.Expect(owner.GetByText("Personne d'autre pour l'instant")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(owner, "membres-seule");
@@ -55,14 +55,14 @@ public class MemberTests(RunningLinkivi linkivi)
 
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Modifier Lucas Bernard" }).ClickAsync();
         await dialog.GetByLabel("Lecteur").CheckAsync();
-        await dialog.GetByLabel("Toute l'organisation").CheckAsync();
+        await dialog.GetByLabel("Toute l'entreprise").CheckAsync();
         await RunningLinkivi.CaptureAsync(owner, "membres-modifier");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre modifié.");
         await Assertions.Expect(lucas.Locator(".member-role")).ToHaveTextAsync("Lecteur");
-        await Assertions.Expect(lucas.Locator(".member-scope")).ToHaveTextAsync("Toute l'organisation");
+        await Assertions.Expect(lucas.Locator(".member-scope")).ToHaveTextAsync("Toute l'entreprise");
         await invited.GotoAsync("/organization");
-        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'organisation.")).ToBeVisibleAsync();
+        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'entreprise.")).ToBeVisibleAsync();
 
         await lucas.GetByLabel("Autres actions pour Lucas Bernard").ClickAsync();
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Désactiver" }).ClickAsync();
@@ -72,20 +72,20 @@ public class MemberTests(RunningLinkivi linkivi)
         await Assertions.Expect(lucas.Locator(".member-state")).ToHaveTextAsync("Désactivé");
 
         await invited.GotoAsync("/");
-        await Assertions.Expect(invited.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Votre accès à cette organisation est suspendu");
+        await Assertions.Expect(invited.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Votre accès est suspendu");
         await RunningLinkivi.CaptureAsync(invited, "membres-acces-suspendu");
 
         await lucas.GetByRole(AriaRole.Link, new() { Name = "Réactiver Lucas Bernard" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Réactiver" }).ClickAsync();
         await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre réactivé.");
         await invited.GotoAsync("/organization");
-        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'organisation.")).ToBeVisibleAsync();
+        await Assertions.Expect(invited.GetByText("Dans Horizon SA, vous êtes Lecteur. Vous voyez toute l'entreprise.")).ToBeVisibleAsync();
 
         await lucas.GetByLabel("Autres actions pour Lucas Bernard").ClickAsync();
-        await lucas.GetByRole(AriaRole.Link, new() { Name = "Retirer de l'organisation" }).ClickAsync();
+        await lucas.GetByRole(AriaRole.Link, new() { Name = "Retirer de l'entreprise" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(owner, "membres-retirer");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Retirer" }).ClickAsync();
-        await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre retiré de l'organisation.");
+        await Assertions.Expect(owner.GetByRole(AriaRole.Status)).ToHaveTextAsync("Membre retiré de l'entreprise.");
         await Assertions.Expect(lucas).ToHaveCountAsync(0);
     }
 

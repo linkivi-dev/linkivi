@@ -1,0 +1,50 @@
+@* The tools of the image editor (spec medias.md, rule 14). Without script, the crop is the largest centred frame of the format chosen. *@
+@inject IStringLocalizer<MediaText> T
+
+<div class="modal-body editor-tools">
+  <section>
+    <h4><Icon Name="crop" Class="i-sm" />@T["Crop"]</h4>
+    <fieldset class="chips ratio-chips">
+      <legend class="sr-only">@T["Crop"]</legend>
+      @foreach (var (value, label) in Ratios)
+      {
+        <label class="chip"><input class="sr-only" type="radio" name="Edit.Ratio" value="@value" checked="@(value == "free")" data-editor-ratio />@T[label]</label>
+      }
+    </fieldset>
+    <p class="hint-line" hidden data-editor-live>@T["CropHint"]</p>
+    <input type="hidden" name="Edit.X" data-editor-crop="x" />
+    <input type="hidden" name="Edit.Y" data-editor-crop="y" />
+    <input type="hidden" name="Edit.W" data-editor-crop="w" />
+    <input type="hidden" name="Edit.H" data-editor-crop="h" />
+  </section>
+  <section>
+    <h4><Icon Name="rotate-cw" Class="i-sm" />@T["Rotate"]</h4>
+    <input type="hidden" name="Edit.Turns" value="0" data-editor-turns />
+    <input type="hidden" name="Edit.FlipH" value="false" data-editor-flip="h" />
+    <input type="hidden" name="Edit.FlipV" value="false" data-editor-flip="v" />
+    <div class="tool-row" hidden data-editor-live>
+      <button class="btn btn-secondary btn-icon" type="button" data-editor-turn="-1" aria-label="@T["RotateLeft"]" title="@T["RotateLeft"]"><Icon Name="rotate-ccw" Class="i-sm" /></button>
+      <button class="btn btn-secondary btn-icon" type="button" data-editor-turn="1" aria-label="@T["RotateRight"]" title="@T["RotateRight"]"><Icon Name="rotate-cw" Class="i-sm" /></button>
+      <button class="btn btn-secondary btn-icon" type="button" data-editor-mirror="h" aria-label="@T["FlipH"]" title="@T["FlipH"]" aria-pressed="false"><Icon Name="flip-h" Class="i-sm" /></button>
+      <button class="btn btn-secondary btn-icon" type="button" data-editor-mirror="v" aria-label="@T["FlipV"]" title="@T["FlipV"]" aria-pressed="false"><Icon Name="flip-v" Class="i-sm" /></button>
+    </div>
+    @Slider("straighten", "Edit.Straighten", "Straighten", (int)Retouch.StraightenLimit, "°")
+  </section>
+  <section>
+    <h4><Icon Name="sliders" Class="i-sm" />@T["Adjust"]</h4>
+    @Slider("brightness", "Edit.Brightness", "Brightness", Retouch.AdjustLimit, "")
+    @Slider("contrast", "Edit.Contrast", "Contrast", Retouch.AdjustLimit, "")
+    @Slider("saturation", "Edit.Saturation", "Saturation", Retouch.AdjustLimit, "")
+  </section>
+</div>
+
+@code {
+  private static readonly (string Value, string Label)[] Ratios =
+    [("free", "RatioFree"), ("16:9", "RatioLandscape"), ("9:16", "RatioPortrait"), ("1:1", "RatioSquare"), ("4:3", "RatioClassic")];
+
+  private RenderFragment Slider(string key, string name, string label, int limit, string unit) =>
+    @<div class="field slider">
+      <div class="row"><label for="edit-@key">@T[label]</label><output class="range-val" for="edit-@key" data-unit="@unit">0@(unit)</output></div>
+      <input id="edit-@key" class="range" type="range" name="@name" min="-@limit" max="@limit" step="1" value="0" data-editor-adjust="@key" />
+    </div>;
+}
