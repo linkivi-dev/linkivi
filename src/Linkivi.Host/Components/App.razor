@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="@Assets["contents.css"]" />
   <link rel="stylesheet" href="@Assets["screens.css"]" />
   <link rel="stylesheet" href="@Assets["organization.css"]" />
+  <link rel="stylesheet" href="@Assets["reconnect.css"]" />
+  <script src="@Assets["reconnect.js"]" defer></script>
   <script src="@Assets["app.js"]" defer></script>
   <script src="@Assets["playlists.js"]" defer></script>
   <script src="@Assets["contents.js"]" defer></script>
@@ -23,6 +25,7 @@
 </head>
 <body>
   <Routes />
+  <template id="wait-template">@((MarkupString)WaitingScreen.Box(Waiting))</template>
 </body>
 </html>
 
@@ -32,6 +35,9 @@
 
   [Inject]
   private ISignedInPerson Person { get; set; } = null!;
+
+  [Inject]
+  private IStringLocalizer<WaitingScreen> Waiting { get; set; } = null!;
 
   /// <summary>The account's choice once signed in, otherwise the browser's cookie, otherwise the device's.</summary>
   private string Theme => Person.Account?.Theme is { } chosen && Themes.IsSupported(chosen) ? chosen

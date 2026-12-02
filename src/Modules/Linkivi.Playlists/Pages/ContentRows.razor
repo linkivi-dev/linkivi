@@ -20,12 +20,28 @@
           {
             <span class="badge">@badge</span>
           }</small></a>
-      <span class="content-time">@Durations.Clock(content.DurationSeconds)<small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small></span>
+      <span class="content-time">
+        @if (CanEdit && !content.IsVideo)
+        {
+          <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
+                   Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"
+                   Label="@T["DurationOf", content.Name]" MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" />
+        }
+        else
+        {
+          @Durations.Clock(content.DurationSeconds)
+        }
+        @if (content.StartsAt > 0)
+        {
+          <small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small>
+        }
+      </span>
       @if (CanEdit)
       {
-        <form class="row-actions" method="post" @formname="@($"content-{content.Id}")" @onsubmit="() => OnAct.InvokeAsync(content.Id)">
+        <form id="row-@content.Id" class="row-actions" method="post" @formname="@($"content-{content.Id}")" @onsubmit="() => OnAct.InvokeAsync(content.Id)">
           <AntiforgeryToken />
           <input type="hidden" name="Input.Version" value="@View.Version" />
+          <button class="sr-only" type="submit" name="act" value="duration" tabindex="-1" data-save-duration>@T["Save"]</button>
           <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
         </form>
       }

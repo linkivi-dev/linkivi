@@ -77,7 +77,7 @@
           const bar = card.querySelector("[data-progress-bar]");
           if (bar) bar.style.width = `${progress}%`;
         } catch {
-          // The network comes back later.
+          window.linkiviDown?.();
         }
       }
     }, 3000);

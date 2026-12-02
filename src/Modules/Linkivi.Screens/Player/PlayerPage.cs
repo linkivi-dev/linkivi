@@ -19,7 +19,7 @@ public sealed class PlayerText;
 /// </summary>
 internal static class PlayerPage
 {
-    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy"];
+    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting"];
 
     public static void Map(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts) =>
@@ -43,6 +43,7 @@ internal static class PlayerPage
               <meta charset="utf-8" />
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
               <title>Linkivi</title>
+              <link rel="stylesheet" href="/fonts.css" />
               <link rel="stylesheet" href="/player/player.css" />
             </head>
             <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">

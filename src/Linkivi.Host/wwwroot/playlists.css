@@ -20,20 +20,23 @@
 
 .content-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .content-list > li + li { border-top: 1px solid var(--border); }
-.content-row { display: grid; grid-template-columns: 28px 96px minmax(0, 1fr) 90px 120px; gap: 16px; align-items: center; padding: 12px 16px; }
+.content-row { display: grid; grid-template-columns: 28px 96px minmax(0, 1fr) 150px 120px; gap: 16px; align-items: center; padding: 12px 16px; }
 .content-pos { color: var(--text-2); font-size: 13px; text-align: right; }
 .content-thumb { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--border); }
 .content-open { color: var(--text); text-decoration: none; min-width: 0; }
 .content-open b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .content-open small, .content-time small { display: block; font-size: 12px; color: var(--text-2); }
 .content-time { font-variant-numeric: tabular-nums; }
+.content-time .stepper { --h: 32px; }
+.content-time .stepper input.stepper-value { width: 56px; font-size: 13px; }
+.content-time .stepper + small { margin-top: 4px; padding-left: 2px; }
 .content-row .row-actions { margin: 0; }
 .list-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* Page of a playlist: the applications column and drag-and-drop (maquettes/listes-applications-videos.html). */
 .page-with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; min-height: 100vh; }
 .playlist-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 90px 120px; }
+.content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 150px 120px; }
 .content-open small.content-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
 .grip { display: inline-grid; place-items: center; width: 24px; height: 32px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-3); cursor: grab; touch-action: none; }
 .grip:hover, .content-row.taken .grip { background: var(--hover); color: var(--text); }

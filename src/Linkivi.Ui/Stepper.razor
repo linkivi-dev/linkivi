@@ -2,7 +2,7 @@
    without script the value can still be typed. Kind « duration » shows and accepts « m:ss ». *@
 <div class="stepper" data-kind="@Kind" data-min="@Min" data-max="@Max" data-step="@Step">
   <button type="button" data-dir="-1" tabindex="-1" aria-label="@MinusLabel" hidden><Icon Name="minus" Class="i-sm" /></button>
-  <input class="stepper-value" id="@Id" name="@Name" value="@Value" inputmode="numeric" autocomplete="off" disabled="@Disabled" aria-describedby="@DescribedBy" />
+  <input class="stepper-value" id="@Id" name="@Name" value="@Value" inputmode="numeric" autocomplete="off" disabled="@Disabled" aria-describedby="@DescribedBy" aria-label="@Label" form="@Form" />
   @if (Unit is not null)
   {
     <span class="stepper-unit">@Unit</span>
@@ -48,4 +48,12 @@
 
   [Parameter]
   public string? DescribedBy { get; set; }
+
+  /// <summary>The name read aloud when no label is linked to the field.</summary>
+  [Parameter]
+  public string? Label { get; set; }
+
+  /// <summary>The id of the form the value is sent with, when the field is outside it.</summary>
+  [Parameter]
+  public string? Form { get; set; }
 }

@@ -1,0 +1,27 @@
+@* The Linkivi logo (charte « Logo »): three dotless i, each under a square dot drawn in CSS, only the last one orange. The dots can float or fall (reconnect.js, player). *@
+@if (Href is null)
+{
+  <span class="wordmark @Class" role="img" aria-label="Linkivi">@Letters</span>
+}
+else
+{
+  <a class="wordmark @Class" href="@Href" aria-label="Linkivi">@Letters</a>
+}
+
+@code {
+  /// <summary>Where the logo leads; null for a logo that is not a link.</summary>
+  [Parameter]
+  public string? Href { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+
+  private static readonly RenderFragment Letters = builder => builder.AddMarkupContent(0, Markup);
+
+  /// <summary>The letters, also written by the player and the waiting screen with the same classes.</summary>
+  public const string Markup =
+    "<span class=\"wm-l\" aria-hidden=\"true\">l</span><span class=\"wm-l wm-i\" aria-hidden=\"true\">ı<b class=\"wm-dot\"></b></span>" +
+    "<span class=\"wm-l\" aria-hidden=\"true\">n</span><span class=\"wm-l\" aria-hidden=\"true\">k</span>" +
+    "<span class=\"wm-l wm-i\" aria-hidden=\"true\">ı<b class=\"wm-dot\"></b></span><span class=\"wm-l\" aria-hidden=\"true\">v</span>" +
+    "<span class=\"wm-l wm-i wm-last\" aria-hidden=\"true\">ı<b class=\"wm-dot\"></b></span>";
+}

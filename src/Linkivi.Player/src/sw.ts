@@ -19,7 +19,7 @@ interface Worker {
 
 const worker = self as unknown as Worker;
 const shell = "linkivi-player";
-const files = ["/player", "/player/player.js", "/player/player.css"];
+const files = ["/player", "/player/player.js", "/player/player.css", "/fonts.css", "/fonts/ibm-plex-sans-latin-500-normal.woff2"];
 
 worker.addEventListener("install", (event) => {
   event.waitUntil(caches.open(shell).then((cache) => cache.addAll(files)).then(() => worker.skipWaiting()));

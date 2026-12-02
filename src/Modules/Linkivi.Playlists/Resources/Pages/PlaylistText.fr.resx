@@ -185,4 +185,5 @@
   <data name="DoneAdded" xml:space="preserve"><value>Contenu ajouté. Cliquez dessus pour le régler.</value></data>
   <data name="Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="SoundOff" xml:space="preserve"><value>Coupé</value></data>
+  <data name="DurationOf" xml:space="preserve"><value>Durée de {0}</value></data>
 </root>

@@ -2,6 +2,7 @@
 import "./player.css";
 import { pairingStatus, requestCode } from "./api.ts";
 import { readConfig } from "./config.ts";
+import { startBoot } from "./boot.ts";
 import { backoffSeconds } from "./schedule.ts";
 import { Session } from "./session.ts";
 import { forget } from "./store.ts";
@@ -10,6 +11,7 @@ import { codeView } from "./views.ts";
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();
 const root = document.getElementById("player") as HTMLElement;
+const boot = startBoot(config.texts.Starting, `${config.type} ${config.version}`);
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 function savedToken(): string | null {
@@ -21,7 +23,7 @@ function savedToken(): string | null {
 }
 
 function play(token: string): void {
-  new Session(root, token, config, () => {
+  new Session(root, token, config, boot.ready, () => {
     try {
       localStorage.removeItem(tokenKey);
     } catch {
@@ -41,9 +43,11 @@ async function pair(): Promise<void> {
       code = await requestCode();
       view.show(code.code);
       view.offline(false);
+      boot.ready();
       attempt = 0;
     } catch {
       view.offline(true);
+      boot.ready();
       await sleep(backoffSeconds(attempt++) * 1000);
       continue;
     }

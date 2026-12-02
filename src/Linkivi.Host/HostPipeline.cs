@@ -2,6 +2,7 @@ using Linkivi.Accounts.Contracts;
 using Linkivi.Accounts.Session;
 using Linkivi.Host.Components;
 using Linkivi.Host.Localization;
+using Linkivi.Host.Waiting;
 using Linkivi.Modularity;
 using Linkivi.Ui;
 
@@ -20,6 +21,7 @@ internal static class HostPipeline
         app.UseAntiforgery();
         app.MapStaticAssets().AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
         app.MapRazorComponents<App>().AddAdditionalAssemblies(ModuleCatalog.PageAssemblies);
+        WaitingScreen.Map(app);
         app.MapHealthChecks("/health").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
         app.MapCultureEndpoint();
         app.MapThemeEndpoint();

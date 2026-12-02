@@ -20,7 +20,7 @@
       });
       if (summary && !searching) summary.textContent = live.summary;
     } catch {
-      // The server does not answer: the cards keep what they show, and the next round tries again.
+      window.linkiviDown?.();
     }
   }
   if (grid) {

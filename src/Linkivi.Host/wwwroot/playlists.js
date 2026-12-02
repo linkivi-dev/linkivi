@@ -250,3 +250,24 @@
     render();
   }
 }
+
+// The duration of an image changed in its row is saved once the clicks stop, or when the field is left (listes.md, rule 2).
+{
+  document.querySelectorAll(".content-time .stepper").forEach((stepper) => {
+    const input = stepper.querySelector("input");
+    const form = input.form;
+    const save = form?.querySelector("[data-save-duration]");
+    if (!save) return;
+    const saved = input.value;
+    let wait = 0;
+    const send = () => {
+      window.clearTimeout(wait);
+      if (input.value.trim() !== saved) form.requestSubmit(save);
+    };
+    input.addEventListener("input", () => {
+      window.clearTimeout(wait);
+      wait = window.setTimeout(send, 900);
+    });
+    input.addEventListener("blur", send);
+  });
+}

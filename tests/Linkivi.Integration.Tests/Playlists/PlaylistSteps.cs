@@ -92,6 +92,10 @@ internal static class PlaylistSteps
     public static Task<HttpResponseMessage> MoveAsync(HttpClient client, Guid playlist, Guid content, string version, int position) =>
         PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", "move"), ("position", position.ToString(CultureInfo.InvariantCulture)));
 
+    /// <summary>The duration changed in the row of the content, without opening its window.</summary>
+    public static Task<HttpResponseMessage> RowDurationAsync(HttpClient client, Guid playlist, Guid content, string version, string duration) =>
+        PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", "duration"), ("Duration", duration));
+
     public static Task<HttpResponseMessage> ActAsync(HttpClient client, Guid playlist, Guid content, string version, string act) =>
         PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", act));
 

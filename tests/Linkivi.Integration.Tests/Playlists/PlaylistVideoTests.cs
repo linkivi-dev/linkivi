@@ -121,6 +121,6 @@ public class PlaylistVideoTests(PostgresFixture postgres)
         var window = await PageAsync(owner, $"/playlists/{id}?add=video");
 
         Assert.Contains("Visite", window, StringComparison.Ordinal);
-        Assert.DoesNotContain("Nouvelle", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nouvelle 1", window, StringComparison.Ordinal);
     }
 }

@@ -1,3 +1,4 @@
+using Linkivi.Ui;
 using Linkivi.Media.Contracts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Http;
@@ -103,9 +104,31 @@ public partial class PlaylistPage
         var outcome = Form("act") switch
         {
             "move" when int.TryParse(Form("position"), out var position) => await Editor.MoveToAsync(Id, contentId, PostedVersion, position),
-            _ => await Editor.RemoveAsync(Id, contentId, PostedVersion),
+            "duration" => await DurationAsync(contentId),
+            "remove" => await Editor.RemoveAsync(Id, contentId, PostedVersion),
+            _ => PlaylistOutcome.Changed,
         };
-        await AfterAsync(outcome, "");
+        if (outcome is { } done)
+        {
+            await AfterAsync(done, Form("act") == "duration" ? "?done=Saved" : "");
+        }
+    }
+
+    /// <summary>The duration of an image changed in its row (rule 2); null when it is refused, the reason at the top.</summary>
+    private async Task<PlaylistOutcome?> DurationAsync(Guid contentId)
+    {
+        if (view?.Contents.FirstOrDefault(c => c.Id == contentId) is not { IsVideo: false } content)
+        {
+            return PlaylistOutcome.NotFound;
+        }
+
+        if (!DurationText.TryParse(Form("Duration"), out var seconds) || seconds is < Applications.MinSeconds or > Applications.MaxSeconds)
+        {
+            error = T["DurationInvalid"].Value;
+            return null;
+        }
+
+        return await Editor.SaveAsync(Id, contentId, PostedVersion, content.Settings, seconds);
     }
 
     /// <summary>The media chosen is added as a new content, or becomes the media of the content being changed (rules 2 and 10).</summary>
