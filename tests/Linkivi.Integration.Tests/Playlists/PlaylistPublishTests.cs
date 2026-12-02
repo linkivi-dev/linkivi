@@ -30,10 +30,10 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         var playlist = await PlaylistAsync(host, horizon, id);
 
         Assert.Equal("Bienvenue", playlist.Name);
-        Assert.Equal($"/playlists/{id}", added.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?done=Added", added.Headers.Location?.PathAndQuery);
         Assert.Equal([facade, hall], items.Select(MediaOf));
         Assert.Equal([10, 10], items.Select(i => i.DurationSeconds));
-        Assert.Equal($"/playlists/{id}", timed.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?done=Saved", timed.Headers.Location?.PathAndQuery);
         Assert.DoesNotContain("publiée", draft, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(">Publier<", draft, StringComparison.Ordinal);
         Assert.Contains("2 contenus · boucle de 30 s · diffusée sur aucun écran", draft, StringComparison.Ordinal);
@@ -90,11 +90,11 @@ public class PlaylistPublishTests(PostgresFixture postgres)
 
         Assert.Contains("Indiquez un nom.", noName, StringComparison.Ordinal);
         Assert.Contains("60 caractères au plus.", longName, StringComparison.Ordinal);
-        Assert.Contains("Cochez au moins une image.", nothing, StringComparison.Ordinal);
+        Assert.Contains("Choisissez un média.", nothing, StringComparison.Ordinal);
         Assert.Contains("Cette liste a changé, rechargez la page.", changed, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", zero, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", tooLong, StringComparison.Ordinal);
-        Assert.Contains("La durée va de 1 seconde à 60 minutes ; une vidéo dure au plus toute sa longueur.", unreadable, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes.", zero, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes.", tooLong, StringComparison.Ordinal);
+        Assert.Contains("La durée va de 1 seconde à 60 minutes.", unreadable, StringComparison.Ordinal);
         Assert.Contains("value=\"1:75\"", unreadable, StringComparison.Ordinal);
         Assert.Equal([10], (await ItemsAsync(host, horizon, id)).Select(i => i.DurationSeconds));
         Assert.Single(await InPlaylistsAsync(host, horizon, db => db.Playlists.ToListAsync(TestContext.Current.CancellationToken)));

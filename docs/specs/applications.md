@@ -1,9 +1,9 @@
 # Applications, widgets, bandeaux, Store
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : Image et Vidéo validées le 2026-12-02 (maquette `applications-image-video.html`) ; les autres applications : inventaire fait (à valider)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (options avancées en Expert)
-- **Maquettes** : à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
+- **Maquettes** : `maquettes/applications-image-video.html` (Image et Vidéo, validée le 2026-12-02) ; pour les autres applications, à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
 
 ## But
 Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page web…) en remplissant un formulaire, sans code.
@@ -45,13 +45,41 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 1. Liste des applications de la V1 : celle ci-dessus (« garder ») te convient-elle ?
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+### Image et Vidéo (maquette `applications-image-video.html`, validée le 2026-12-02)
+Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel de l'utilisateur du 2026-12-02).
+
+1. Image et Vidéo sont deux applications. Un contenu de l'une ou de l'autre porte exactement un média de son type. Plusieurs images ou vidéos à la suite : applications Diaporama (brique suivante).
+2. La fenêtre d'ajout choisit un seul média : la coche passe d'une vignette à l'autre, un double-clic ajoute tout de suite. Le contenu est ajouté avec les réglages par défaut ; on le règle ensuite en cliquant dessus (décisions 1 et 2).
+3. Image : durée de 1 s à 60 min, durée par défaut de l'organisation à l'ajout.
+4. Vidéo : pas de durée saisie. Durée = (fin − début de l'extrait) × nombre de lectures, de 1 s à 60 min (décision 5). L'extrait se règle à la seconde, au moins 1 s ; par défaut toute la vidéo, ou ses 60 premières minutes si elle est plus longue. Lire de 1 à 10 fois.
+5. Cadrage : « entière » (par défaut) ou « remplir l'écran ». Entière : fond flouté (par défaut pour une image), noir (par défaut pour une vidéo) ou une couleur, parmi huit couleurs de la charte ou un code `#RRGGBB` (décisions 3 et 9). Remplir : un point à garder, choisi d'un clic sur l'image (par défaut le centre), utilisé par tous les formats d'écran.
+6. Mouvement (Image) : aucun (par défaut), zoom avant ou zoom arrière, lent et léger (8 %) sur toute la durée (décision 4).
+7. Son (Vidéo) : coupé par défaut ; volume de 1 à 100 % du volume de l'appareil (décision 6). Le player essaie de jouer le son ; si l'appareil le refuse (navigateur sans clic préalable), la vidéo passe sans son.
+8. Période de diffusion : du… au…, dates incluses, à l'heure de l'écran (décision 7). Hors période, le contenu est sauté. Si aucun contenu n'est dans sa période, l'écran neutre s'affiche. La page de la liste montre la boucle complète.
+9. Nom dans la liste : par défaut le nom du média, 60 caractères au plus ; indépendant de la médiathèque (décision 8).
+10. « Changer d'image… » / « Changer de vidéo… » rouvre la fenêtre de choix et garde les autres réglages ; pour une vidéo, l'extrait revient à toute la nouvelle vidéo.
+11. La fenêtre d'un contenu enregistre avec « Enregistrer » ; un message s'affiche en haut. « Annuler » ferme sans rien changer (décision 10). Un réglage refusé l'est avec sa raison sous le champ, et rien n'est enregistré.
+12. Sous le nom d'un contenu, la liste résume ce qui n'est pas réglé par défaut (Remplir, Zoom avant, extrait, nombre de lectures, son, période).
+13. Lecteur : fenêtre en lecture seule, réglages listés, un seul bouton Fermer.
+
+Les autres applications : à rédiger une fois l'inventaire validé.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Régler une image
+Éditeur : liste « Bienvenue » → + de l'application Image → choisir « Façade » → Ajouter → ouvrir « Façade » → Remplir l'écran, zoom avant, période du 1er au 31 décembre → Enregistrer → la ligne montre « Remplir », « Zoom avant » et la période.
+
+### P2 — Régler une vidéo
+Éditeur : + de l'application Vidéo → choisir « Visite des locaux » (2:15) → ouvrir → extrait de 0:20 à 1:50, lire 2 fois, son à 70 % → Enregistrer → la durée du contenu est 3:00.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Durée d'image hors limites, extrait vide ou inversé, durée de vidéo calculée au-delà de 60 min, date de fin avant la date de début, date mal écrite, couleur mal écrite, nom trop long : refusé sous le champ, rien n'est enregistré.
+- Vidéo encore en conversion : visible mais pas proposée dans la fenêtre de choix.
+- Les dates s'écrivent jour, mois, année (« 1.12.2026 » ; « 1/12/2026 » et « 2026-12-01 » sont acceptés).
+
+## Écarts avec la maquette
+- La bande de l'extrait montre l'extrait sur la longueur de la vidéo, sans les images de la vidéo (la médiathèque ne garde qu'une vignette).
+- Le flou d'une vidéo est fait d'une image de la vidéo, prise au début de l'extrait, et non de la vidéo qui défile.
+- Le réglage du son par écran n'existe pas encore : le son d'un contenu est joué partout où l'appareil le permet.
 
 ## Droits
 Propriétaire, Administrateur et Éditeur : créent et configurent des contenus d'applications. Lecteur : voit seulement. Seuls Propriétaire et Administrateur gèrent les comptes connectés, qui relèvent des réglages.

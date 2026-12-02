@@ -1,5 +1,7 @@
 // What the device shows: the images and videos, the code screen and the neutral screen (decisions 6 and 7 of ecrans.md).
 import type { Texts } from "./config.ts";
+import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
+import { framing, motionOf, type Look } from "./look.ts";
 import { formatCode } from "./schedule.ts";
 import { turnClass } from "./turn.ts";
 
@@ -46,14 +48,15 @@ export function codeView(root: HTMLElement, texts: Texts, address: string): Code
 }
 
 /**
- * Two image and two video layers for fades without black, each image over a blurred copy of itself (players.md, rule 17),
- * the neutral screen, the « Offline » badge (rule 10) and the loading note (rule 14); the whole stage turns for a portrait screen (rule 16).
+ * Two image and two video layers for fades without black, each over its backdrop (a blurred copy or a colour,
+ * applications.md, rule 5; players.md, rule 17), the neutral screen, the « Offline » badge (rule 10) and the loading
+ * note (rule 14); the whole stage turns for a portrait screen (rule 16).
  */
 export class Stage {
   private readonly stage: HTMLElement;
   private readonly images: HTMLImageElement[];
-  private readonly backdrops: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
+  private readonly backdrops = new Map<HTMLElement, HTMLElement>();
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
   private readonly badge: HTMLElement;
@@ -65,28 +68,26 @@ export class Stage {
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
     this.stage = stage;
-    this.backdrops = [0, 1].map(() => {
-      const backdrop = document.createElement("img");
-      backdrop.className = "backdrop";
-      backdrop.alt = "";
-      stage.appendChild(backdrop);
-      return backdrop;
-    });
+    const layer = <T extends HTMLElement>(tag: string): T => {
+      const backdrop = element("div", "backdrop");
+      const node = document.createElement(tag) as T;
+      node.className = "layer";
+      stage.append(backdrop, node);
+      this.backdrops.set(node, backdrop);
+      return node;
+    };
     this.images = [0, 1].map(() => {
-      const layer = document.createElement("img");
-      layer.className = "layer";
-      layer.alt = "";
-      stage.appendChild(layer);
-      return layer;
+      const image = layer<HTMLImageElement>("img");
+      image.alt = "";
+      return image;
     });
     this.videos = [0, 1].map(() => {
-      const layer = document.createElement("video");
-      layer.className = "layer";
-      layer.muted = true;
-      layer.playsInline = true;
-      layer.preload = "auto";
-      stage.appendChild(layer);
-      return layer;
+      const video = layer<HTMLVideoElement>("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      loopClip(video);
+      return video;
     });
     this.neutral = element("div", "neutral-screen");
     this.name = element("span", "name");
@@ -102,12 +103,13 @@ export class Stage {
     root.replaceChildren(stage);
   }
 
-  /** Decodes the image in a hidden layer, then fades it in over the current one. */
-  async showImage(source: string): Promise<void> {
+  /** Decodes the image in a hidden layer, dresses it (framing, backdrop, motion over `seconds`), then fades it in. */
+  async showImage(source: string, look: Look, seconds: number): Promise<void> {
     const back = this.images[1 - this.frontImage];
     back.src = source;
-    this.backdrops[1 - this.frontImage].src = source;
     await back.decode();
+    dress(back, this.backdrops.get(back)!, look, source);
+    move(back, motionOf(look), seconds);
     this.frontImage = 1 - this.frontImage;
     this.reveal(back);
   }
@@ -119,10 +121,14 @@ export class Stage {
     if (name) this.stage.classList.add(name);
   }
 
-  /** Loads the video in a hidden layer, starts it without sound from its beginning, then fades it in. */
-  async showVideo(source: string): Promise<void> {
+  /**
+   * Loads the video in a hidden layer from the start of its clip, with its sound when it has some and the device lets
+   * it (otherwise without), dresses it, then fades it in; the clip plays again until the content ends (rules 4 and 7).
+   */
+  async showVideo(source: string, clip: Clip, look: Look): Promise<void> {
     const back = this.videos[1 - this.frontVideo];
-    back.muted = true;
+    back.dataset.start = String(clip.start);
+    back.dataset.end = clip.end === null ? "" : String(clip.end);
     await new Promise<void>((resolve, reject) => {
       const done = () => {
         back.removeEventListener("canplay", ready);
@@ -141,13 +147,23 @@ export class Stage {
       back.addEventListener("canplay", ready);
       back.addEventListener("error", failed);
       if (back.src === source) {
-        back.currentTime = 0;
+        back.currentTime = clip.start;
         if (back.readyState >= 3) ready();
       } else {
         back.src = source;
+        back.currentTime = clip.start;
       }
     });
-    await back.play();
+    back.muted = clip.volume <= 0;
+    back.volume = Math.min(1, Math.max(0, clip.volume / 100));
+    try {
+      await back.play();
+    } catch (error) {
+      if (back.muted || !(error instanceof Error) || error.name !== "NotAllowedError") throw error;
+      back.muted = true;
+      await back.play();
+    }
+    dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
     this.frontVideo = 1 - this.frontVideo;
     this.reveal(back);
   }
@@ -174,12 +190,12 @@ export class Stage {
     this.reveal(null);
   }
 
-  /** Shows this layer alone; the videos no longer shown stop. */
+  /** Shows this layer alone, with its backdrop; the videos no longer shown stop. */
   private reveal(layer: HTMLElement | null): void {
     [...this.images, ...this.videos].forEach((other) => {
       if (other !== layer) other.classList.remove("visible");
     });
-    this.images.forEach((image, index) => this.backdrops[index].classList.toggle("visible", image === layer));
+    this.backdrops.forEach((backdrop, owner) => backdrop.classList.toggle("visible", owner === layer && backdrop.dataset.kind !== "none"));
     if (layer) {
       layer.classList.add("visible");
       this.neutral.classList.remove("visible");

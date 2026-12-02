@@ -36,21 +36,17 @@
   <data name="StartsAt" xml:space="preserve"><value>from {0}</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
-  <data name="AddImages" xml:space="preserve"><value>Add images</value></data>
   <data name="Search" xml:space="preserve"><value>Search</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search by name</value></data>
   <data name="NoImages" xml:space="preserve"><value>The media library has no image yet.</value></data>
   <data name="NoMatch" xml:space="preserve"><value>No media matches « {0} ».</value></data>
   <data name="Library" xml:space="preserve"><value>Media library</value></data>
   <data name="Add" xml:space="preserve"><value>Add</value></data>
-  <data name="NothingChosen" xml:space="preserve"><value>Check at least one image.</value></data>
-  <data name="ContentTitle" xml:space="preserve"><value>Image · {0}</value></data>
+  <data name="NothingChosen" xml:space="preserve"><value>Choose a media file.</value></data>
   <data name="Duration" xml:space="preserve"><value>Duration</value></data>
-  <data name="DurationHint" xml:space="preserve"><value>From 0:01 to 60:00. Type 1:30 or 90.</value></data>
-  <data name="DurationInvalid" xml:space="preserve"><value>A duration goes from 1 second to 60 minutes; a video lasts its whole length at most.</value></data>
+  <data name="DurationHint" xml:space="preserve"><value>From 1 s to 60 min. « 1:30 » or « 90 ». Organization's default: {0} s.</value></data>
+  <data name="DurationInvalid" xml:space="preserve"><value>A duration goes from 1 second to 60 minutes.</value></data>
   <data name="Image" xml:space="preserve"><value>Image</value></data>
-  <data name="Dimensions" xml:space="preserve"><value>Dimensions</value></data>
-  <data name="OnlyThisPlaylist" xml:space="preserve"><value>This setting applies to this playlist only.</value></data>
   <data name="Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="RemoveFromPlaylist" xml:space="preserve"><value>Remove from the playlist</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
@@ -93,36 +89,100 @@
   <data name="ImagesMany" xml:space="preserve"><value>{0} images</value></data>
   <data name="ImportFiles" xml:space="preserve"><value>Import…</value></data>
   <data name="ChosenNone" xml:space="preserve"><value>No image chosen.</value></data>
-  <data name="ChosenOne" xml:space="preserve"><value>1 image chosen.</value></data>
-  <data name="ChosenMany" xml:space="preserve"><value>{0} images chosen.</value></data>
-  <data name="AddedAtEnd" xml:space="preserve"><value>Added at the end of the list in the order of the numbers, {0} s each.</value></data>
-  <data name="AddedAt" xml:space="preserve"><value>Added at position {0} in the order of the numbers, {1} s each.</value></data>
-  <data name="AddOne" xml:space="preserve"><value>Add 1 image</value></data>
-  <data name="AddMany" xml:space="preserve"><value>Add {0} images</value></data>
-  <data name="ClearChoice" xml:space="preserve"><value>Clear the choice</value></data>
+  <data name="AddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist, {0} s.</value></data>
+  <data name="AddedAt" xml:space="preserve"><value>Added at position {0}, {1} s.</value></data>
   <data name="ImportRefused" xml:space="preserve"><value>Not imported: {0}. Check the file's format and size.</value></data>
   <data name="ImportTooMany" xml:space="preserve"><value>At most {0} files at a time.</value></data>
   <data name="ChooseFiles" xml:space="preserve"><value>Choose at least one file.</value></data>
-  <data name="AddVideos" xml:space="preserve"><value>Add videos</value></data>
   <data name="VideosOne" xml:space="preserve"><value>1 video</value></data>
   <data name="VideosMany" xml:space="preserve"><value>{0} videos</value></data>
   <data name="NoVideos" xml:space="preserve"><value>No video in the library yet. Import one with « Import… ».</value></data>
   <data name="VideosChosenNone" xml:space="preserve"><value>No video chosen.</value></data>
-  <data name="VideosChosenOne" xml:space="preserve"><value>1 video chosen.</value></data>
-  <data name="VideosChosenMany" xml:space="preserve"><value>{0} videos chosen.</value></data>
-  <data name="VideosAddedAt" xml:space="preserve"><value>Added at position {0} in the order of the numbers, each for its whole length.</value></data>
-  <data name="VideosAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist in the order of the numbers, each for its whole length.</value></data>
-  <data name="AddOneVideo" xml:space="preserve"><value>Add 1 video</value></data>
-  <data name="AddManyVideos" xml:space="preserve"><value>Add {0} videos</value></data>
+  <data name="VideosAddedAt" xml:space="preserve"><value>Added at position {0}, for the whole video.</value></data>
+  <data name="VideosAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist, for the whole video.</value></data>
   <data name="ImportConverting" xml:space="preserve"><value>{0}: being converted for the screens, offered here once ready.</value></data>
   <data name="AppVideo" xml:space="preserve"><value>Video</value></data>
   <data name="AppVideoHint" xml:space="preserve"><value>A video of the library</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
-  <data name="VideoLength" xml:space="preserve"><value>Length of the video</value></data>
-  <data name="VideoDurationHint" xml:space="preserve"><value>At most the whole video ({0}). Played without sound.</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="PreviewFormat" xml:space="preserve"><value>Preview format</value></data>
   <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
   <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="PickImage" xml:space="preserve"><value>Choose an image</value></data>
+  <data name="PickVideo" xml:space="preserve"><value>Choose a video</value></data>
+  <data name="ChangeImage" xml:space="preserve"><value>Change image</value></data>
+  <data name="ChangeVideo" xml:space="preserve"><value>Change video</value></data>
+  <data name="AddThisImage" xml:space="preserve"><value>Add this image</value></data>
+  <data name="AddThisVideo" xml:space="preserve"><value>Add this video</value></data>
+  <data name="UseThisImage" xml:space="preserve"><value>Use this image</value></data>
+  <data name="UseThisVideo" xml:space="preserve"><value>Use this video</value></data>
+  <data name="ChangeKeeps" xml:space="preserve"><value>The other settings are kept.</value></data>
+  <data name="ChangeKeepsVideo" xml:space="preserve"><value>The other settings are kept; the clip goes back to the whole video.</value></data>
+  <data name="ChangeImageButton" xml:space="preserve"><value>Change image…</value></data>
+  <data name="ChangeVideoButton" xml:space="preserve"><value>Change video…</value></data>
+  <data name="ImageFacts" xml:space="preserve"><value>Image · {0} × {1}</value></data>
+  <data name="VideoFacts" xml:space="preserve"><value>Video · {0} · {1} × {2}</value></data>
+  <data name="Fit" xml:space="preserve"><value>Framing</value></data>
+  <data name="FitWhole" xml:space="preserve"><value>Whole image</value></data>
+  <data name="FitWholeVideo" xml:space="preserve"><value>Whole video</value></data>
+  <data name="FitFill" xml:space="preserve"><value>Fill the screen</value></data>
+  <data name="Around" xml:space="preserve"><value>Around the image</value></data>
+  <data name="AroundVideo" xml:space="preserve"><value>Around the video</value></data>
+  <data name="BackgroundBlur" xml:space="preserve"><value>Blurred image</value></data>
+  <data name="BackgroundBlurVideo" xml:space="preserve"><value>Blurred video</value></data>
+  <data name="BackgroundBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="BackgroundColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="ColorCode" xml:space="preserve"><value>Colour code</value></data>
+  <data name="FitWholeHint" xml:space="preserve"><value>Shown whole. If it does not have the screen's format, the rest is filled.</value></data>
+  <data name="FitFillHint" xml:space="preserve"><value>Fills the whole screen; what goes beyond is cut. Click the image to choose the part to keep.</value></data>
+  <data name="FocusLabel" xml:space="preserve"><value>Part to keep</value></data>
+  <data name="Motion" xml:space="preserve"><value>Motion</value></data>
+  <data name="MotionNone" xml:space="preserve"><value>None</value></data>
+  <data name="MotionZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="MotionZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="MotionHint" xml:space="preserve"><value>A slow, light zoom for the whole duration, to bring a photo to life.</value></data>
+  <data name="Extract" xml:space="preserve"><value>Clip</value></data>
+  <data name="WholeVideo" xml:space="preserve"><value>Whole video</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="End" xml:space="preserve"><value>End</value></data>
+  <data name="ExtractHint" xml:space="preserve"><value>Drag the handles, or type the times (« 1:30 »). The video starts and stops there.</value></data>
+  <data name="Plays" xml:space="preserve"><value>Play</value></data>
+  <data name="PlaysUnit" xml:space="preserve"><value>times</value></data>
+  <data name="PlaysLess" xml:space="preserve"><value>One time less</value></data>
+  <data name="PlaysMore" xml:space="preserve"><value>One time more</value></data>
+  <data name="ContentLength" xml:space="preserve"><value>Length in the playlist</value></data>
+  <data name="ContentLengthHint" xml:space="preserve"><value>Worked out: clip × number of plays.</value></data>
+  <data name="Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="SoundHint" xml:space="preserve"><value>Off by default. If the device refuses sound, the video plays without it.</value></data>
+  <data name="Period" xml:space="preserve"><value>Showing period</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To (included)</value></data>
+  <data name="PeriodHint" xml:space="preserve"><value>Outside these dates, the content is skipped in the loop. Leave empty for no limit.</value></data>
+  <data name="Always" xml:space="preserve"><value>Every day, with no end date.</value></data>
+  <data name="DatePlaceholder" xml:space="preserve"><value>d.m.yyyy</value></data>
+  <data name="NameInPlaylist" xml:space="preserve"><value>Name in the playlist</value></data>
+  <data name="ContentNameHint" xml:space="preserve"><value>By default, the media's name. Does not change the name in the media library.</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>You can see this content, but not change it.</value></data>
+  <data name="ErrorExtractInvalid" xml:space="preserve"><value>The end must come at least 1 s after the start, and at most at the end of the video ({0}).</value></data>
+  <data name="ErrorVideoTooLong" xml:space="preserve"><value>The content lasts more than 60 minutes: shorten the clip or play it fewer times.</value></data>
+  <data name="ErrorPlaysInvalid" xml:space="preserve"><value>From 1 to 10 times.</value></data>
+  <data name="ErrorColorInvalid" xml:space="preserve"><value>Type a colour code such as #0B1F3A.</value></data>
+  <data name="ErrorDateInvalid" xml:space="preserve"><value>Write the date like 1.12.2026.</value></data>
+  <data name="ErrorPeriodInverted" xml:space="preserve"><value>The end date comes before the start date.</value></data>
+  <data name="BadgeFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="BadgeBlack" xml:space="preserve"><value>Black around</value></data>
+  <data name="BadgeBlur" xml:space="preserve"><value>Blurred around</value></data>
+  <data name="BadgeColor" xml:space="preserve"><value>Colour around</value></data>
+  <data name="BadgeExtract" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BadgePlays" xml:space="preserve"><value>× {0}</value></data>
+  <data name="BadgeSound" xml:space="preserve"><value>Sound {0}%</value></data>
+  <data name="BadgePeriod" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="BadgeFrom" xml:space="preserve"><value>from {0}</value></data>
+  <data name="BadgeUntil" xml:space="preserve"><value>until {0}</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>Content saved.</value></data>
+  <data name="DoneAdded" xml:space="preserve"><value>Content added. Click it to set it up.</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="SoundOff" xml:space="preserve"><value>Off</value></data>
 </root>

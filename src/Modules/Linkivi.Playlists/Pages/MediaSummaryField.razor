@@ -1,0 +1,34 @@
+@* The media of the content, and « Change image… » / « Change video… » (applications.md, rule 10). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="set">
+  <div class="set-title"><b>@T[Content.IsVideo ? "Video" : "Image"]</b></div>
+  <div class="media-pick">
+    <span class="media-pick-thumb">
+      <img src="/media/@Content.MediaId/thumbnail" alt="" />
+      @if (Content.IsVideo)
+      {
+        <span class="tile-duration">@Durations.Clock(Content.VideoLength)</span>
+      }
+    </span>
+    <span>
+      <b>@Content.MediaName</b>
+      <small>@(Content.IsVideo
+        ? T["VideoFacts", Durations.Clock(Content.VideoLength), Content.Width, Content.Height]
+        : T["ImageFacts", Content.Width, Content.Height])</small>
+      @if (ChangeHref is not null)
+      {
+        <a class="btn btn-secondary btn-small" href="@ChangeHref"><Icon Name="@(Content.IsVideo ? "play" : "image")" Class="i-sm" />@T[Content.IsVideo ? "ChangeVideoButton" : "ChangeImageButton"]</a>
+      }
+    </span>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  /// <summary>Where « Change image… » leads; null in a window that only shows.</summary>
+  [Parameter]
+  public string? ChangeHref { get; set; }
+}

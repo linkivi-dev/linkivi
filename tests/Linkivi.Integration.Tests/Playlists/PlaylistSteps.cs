@@ -30,16 +30,46 @@ internal static class PlaylistSteps
         return names.Select(n => items.Single(i => i.Name == n).Id).ToArray();
     }
 
-    public static Task<HttpResponseMessage> AddAsync(HttpClient client, Guid playlist, string version, params Guid[] media) =>
-        PostAsync(client, $"/playlists/{playlist}?add=true", "add-images", [("Input.Version", version), .. media.Select(m => ("MediaIds", m.ToString()))]);
+    /// <summary>
+    /// Each image chosen alone in the add window, one after the other (applications.md, rule 1); the first with
+    /// <paramref name="version"/>, the next ones with the version shown then. Returns the last response.
+    /// </summary>
+    public static async Task<HttpResponseMessage> AddAsync(HttpClient client, Guid playlist, string version, params Guid[] media)
+    {
+        var path = $"/playlists/{playlist}?add=image";
+        if (media.Length == 0)
+        {
+            return await PostAsync(client, path, "add-images", ("Input.Version", version));
+        }
 
-    /// <summary>The add window opened at position <paramref name="at"/> (from 1), images checked in the order of the clicks.</summary>
-    public static Task<HttpResponseMessage> AddAtAsync(HttpClient client, Guid playlist, string version, int at, params Guid[] clicks) =>
-        PostAsync(client, $"/playlists/{playlist}?add=image&at={at}", "add-images",
-            [("Input.Version", version), ("Order", string.Join(",", clicks)), .. clicks.OrderBy(c => c).Select(m => ("MediaIds", m.ToString()))]);
+        HttpResponseMessage? response = null;
+        foreach (var (one, index) in media.Select((m, i) => (m, i)))
+        {
+            response?.Dispose();
+            response = await PostAsync(client, path, "add-images", ("Input.Version", index == 0 ? version : await ShownVersionAsync(client, playlist)), ("MediaId", one.ToString()));
+        }
 
-    /// <summary>Files imported from the add window while <paramref name="kept"/> are already chosen; the response is the window shown after it.</summary>
-    public static async Task<HttpResponseMessage> ImportInPickerAsync(HttpClient client, string search, Guid playlist, Guid[] kept, params (string Name, byte[] Content)[] files)
+        return response!;
+    }
+
+    /// <summary>The add window opened at position <paramref name="at"/> (from 1), one image chosen.</summary>
+    public static Task<HttpResponseMessage> AddAtAsync(HttpClient client, Guid playlist, string version, int at, Guid media) =>
+        PostAsync(client, $"/playlists/{playlist}?add=image&at={at}", "add-images", ("Input.Version", version), ("MediaId", media.ToString()));
+
+    /// <summary>The media of a content changed from its window (rule 10).</summary>
+    public static Task<HttpResponseMessage> ChangeMediaAsync(HttpClient client, Guid playlist, Guid content, string version, Guid media) =>
+        PostAsync(client, $"/playlists/{playlist}?content={content}&change=true", "add-images", ("Input.Version", version), ("MediaId", media.ToString()));
+
+    /// <summary>The version the page shows now, as a form would post it.</summary>
+    public static async Task<string> ShownVersionAsync(HttpClient client, Guid playlist)
+    {
+        var html = await client.GetStringAsync(new Uri($"/playlists/{playlist}?add=image", UriKind.Relative), TestContext.Current.CancellationToken);
+        var start = html.IndexOf("name=\"Input.Version\" value=\"", StringComparison.Ordinal) + "name=\"Input.Version\" value=\"".Length;
+        return html[start..html.IndexOf('"', start)];
+    }
+
+    /// <summary>Files imported from the add window opened with this search; the response is the window shown after it.</summary>
+    public static async Task<HttpResponseMessage> ImportInPickerAsync(HttpClient client, string search, Guid playlist, params (string Name, byte[] Content)[] files)
     {
         var path = $"/playlists/{playlist}?add=image&q={Uri.EscapeDataString(search)}";
         var token = await AccountsHost.FormTokenAsync(client, path);
@@ -47,7 +77,6 @@ internal static class PlaylistSteps
         {
             { new StringContent("picker-import"), "_handler" },
             { new StringContent(token), "__RequestVerificationToken" },
-            { new StringContent(string.Join(",", kept)), "keep" },
         };
         foreach (var (name, content) in files)
         {
@@ -66,9 +95,13 @@ internal static class PlaylistSteps
     public static Task<HttpResponseMessage> ActAsync(HttpClient client, Guid playlist, Guid content, string version, string act) =>
         PostAsync(client, $"/playlists/{playlist}", $"content-{content}", ("Input.Version", version), ("act", act));
 
-    /// <summary>The duration as typed in the field: « 1:30 » or « 90 ».</summary>
+    /// <summary>The duration of an image as typed in the field: « 1:30 » or « 90 »; the other settings at their defaults.</summary>
     public static Task<HttpResponseMessage> DurationAsync(HttpClient client, Guid playlist, Guid content, string version, string duration) =>
-        PostAsync(client, $"/playlists/{playlist}?content={content}", "content-settings", ("Input.Version", version), ("Input.Duration", duration), ("act", "save"));
+        SettingsAsync(client, playlist, content, version, ("Duration", duration));
+
+    /// <summary>« Enregistrer » in the window of a content, with these fields.</summary>
+    public static Task<HttpResponseMessage> SettingsAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>
+        PostAsync(client, $"/playlists/{playlist}?content={content}", "content-settings", [("Input.Version", version), ("act", "save"), .. fields]);
 
     /// <summary>What « Publier » of the Screens page does to a playlist: its draft becomes what screens show.</summary>
     public static async Task PublishAsync(AccountsHost host, Guid organization, Guid playlist)

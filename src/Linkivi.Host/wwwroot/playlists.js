@@ -228,43 +228,21 @@
     });
   });
 
-  // Add window: the images are numbered in the order of the clicks; that order is what is added.
+  // Add window: one choice; the foot names it, a double click adds it at once (applications.md, rule 2).
   const picker = document.querySelector("[data-picker]");
   if (picker) {
-    const orderInput = picker.querySelector("[data-picker-order]");
-    const keepInput = document.querySelector("[data-picker-keep]");
     const chosenText = document.querySelector("[data-picker-chosen]");
-    const addButton = document.querySelector("[data-picker-add]");
-    const clearButton = document.querySelector("[data-picker-clear]");
-    const boxes = Array.from(picker.querySelectorAll("input[name=MediaIds]"));
-    let order = orderInput.value ? orderInput.value.split(",") : [];
-
-    const plural = (element, count, none) => {
-      if (count === 0) return none;
-      return count === 1 ? element.dataset.one : element.dataset.many.replace("{0}", String(count));
-    };
+    const radios = Array.from(picker.querySelectorAll("input[name=MediaId]"));
     const render = () => {
-      boxes.forEach((box) => {
-        const rank = order.indexOf(box.value) + 1;
-        box.closest(".tile").querySelector(".order").textContent = rank > 0 ? String(rank) : "";
-      });
-      orderInput.value = order.join(",");
-      if (keepInput) keepInput.value = order.join(",");
-      chosenText.textContent = plural(chosenText, order.length, chosenText.dataset.none);
-      addButton.textContent = plural(addButton, order.length, addButton.dataset.label);
-      clearButton.hidden = order.length === 0;
+      const chosen = radios.find((radio) => radio.checked);
+      chosenText.textContent = chosen ? chosen.closest(".tile").dataset.name : chosenText.dataset.none;
     };
-    boxes.forEach((box) => {
-      box.addEventListener("change", () => {
-        order = order.filter((id) => id !== box.value);
-        if (box.checked) order.push(box.value);
-        render();
+    radios.forEach((radio) => {
+      radio.addEventListener("change", render);
+      radio.closest(".tile").addEventListener("dblclick", () => {
+        radio.checked = true;
+        picker.requestSubmit();
       });
-    });
-    clearButton.addEventListener("click", () => {
-      order = [];
-      boxes.forEach((box) => { box.checked = false; });
-      render();
     });
     document.querySelector("[data-picker-import]")?.addEventListener("change", (event) => {
       if (event.target.files.length) event.target.form.submit();

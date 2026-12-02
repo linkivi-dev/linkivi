@@ -1,16 +1,24 @@
-@* The add window of the Image and Video applications (rule 3, charte « Fenêtre d'ajout »): large thumbnails numbered in the order of the clicks, import on the spot. *@
+@* The add window of the Image and Video applications (applications.md, rules 2 and 10; charte « Fenêtre d'ajout »): large thumbnails, one choice, a double click adds at once, import on the spot. *@
 @using Linkivi.Media.Contracts
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="modal-head">
-      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@Text("AddImages", "AddVideos")</h2>
+      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@(Changing ? Text("ChangeImage", "ChangeVideo") : Text("PickImage", "PickVideo"))</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="picker-bar">
       <form class="field search" method="get" action="@Back" role="search">
-        <input type="hidden" name="add" value="@App" />
+        @if (Changing)
+        {
+          <input type="hidden" name="content" value="@ContentId" />
+          <input type="hidden" name="change" value="true" />
+        }
+        else
+        {
+          <input type="hidden" name="add" value="@App" />
+        }
         @if (Position is { } at)
         {
           <input type="hidden" name="at" value="@at" />
@@ -23,16 +31,15 @@
       <span class="muted picker-count">@(Media.Count == 1 ? Text("ImagesOne", "VideosOne") : Text("ImagesMany", "VideosMany", Media.Count))</span>
       <form class="picker-import" method="post" enctype="multipart/form-data" @formname="picker-import" @onsubmit="OnImport">
         <AntiforgeryToken />
-        <input type="hidden" name="keep" value="@string.Join(",", Chosen)" data-picker-keep />
+
         <label class="btn btn-secondary" for="picker-files"><Icon Name="upload" Class="i-sm" />@T["ImportFiles"]</label>
-        <input id="picker-files" class="sr-only" type="file" name="files" multiple accept="@(Type == MediaType.Video ? "video/*,.mkv,.m4v" : "image/jpeg,image/png,image/gif,image/webp")" data-picker-import />
+        <input id="picker-files" class="sr-only" type="file" name="files" accept="@(Type == MediaType.Video ? "video/*,.mkv,.m4v" : "image/jpeg,image/png,image/gif,image/webp")" data-picker-import />
         <noscript><button class="btn btn-secondary btn-small" type="submit">@T["Add"]</button></noscript>
       </form>
     </div>
     <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker>
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
-      <input type="hidden" name="Order" value="@string.Join(",", Chosen)" data-picker-order />
       @if (Error is not null)
       {
         <div class="alert alert-error" role="alert">@Error</div>
@@ -48,12 +55,11 @@
       <ul class="picker-grid" aria-label="@T["Library"]">
         @foreach (var image in Media)
         {
-          var rank = Chosen.IndexOf(image.Id) + 1;
           <li>
-            <label class="tile">
-              <input class="sr-only" type="checkbox" name="MediaIds" value="@image.Id" checked="@(rank > 0)" aria-label="@image.Name" />
+            <label class="tile" data-name="@image.Name">
+              <input class="sr-only" type="radio" name="MediaId" value="@image.Id" checked="@(image.Id == Chosen)" aria-label="@image.Name" />
               <img class="tile-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
-              <span class="order" aria-hidden="true">@(rank > 0 ? rank : null)</span>
+              <span class="check" aria-hidden="true"></span>
               @if (image.Duration is { } seconds)
               {
                 <span class="tile-duration">@Durations.Clock((int)Math.Ceiling(seconds))</span>
@@ -67,14 +73,11 @@
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")" data-one="@Text("ChosenOne", "VideosChosenOne")" data-many="@Text("ChosenMany", "VideosChosenMany", "{0}")">@ChosenText</b>
-        @(Type == MediaType.Video
-          ? (Position is { } v ? T["VideosAddedAt", v] : T["VideosAddedAtEnd"])
-          : (Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds]))
-        <button class="link-button" type="button" data-picker-clear hidden>@T["ClearChoice"]</button>
+        <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")">@(Media.FirstOrDefault(m => m.Id == Chosen)?.Name ?? Text("ChosenNone", "VideosChosenNone"))</b>
+        @Note
       </span>
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add data-label="@T["Add"]" data-one="@Text("AddOne", "AddOneVideo")" data-many="@Text("AddMany", "AddManyVideos", "{0}")">@T["Add"]</button>
+      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add>@(Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
     </div>
   </div>
 </div>
@@ -100,9 +103,13 @@
   [Parameter]
   public int? Position { get; set; }
 
-  /// <summary>The images already chosen, in the order of the clicks (after an import, the new ones follow).</summary>
+  /// <summary>The media chosen: after an import, the new file.</summary>
   [Parameter]
-  public List<Guid> Chosen { get; set; } = [];
+  public Guid? Chosen { get; set; }
+
+  /// <summary>The content whose media is changed (« Change image… »); null when a content is added.</summary>
+  [Parameter]
+  public Guid? ContentId { get; set; }
 
   [Parameter]
   public string? Search { get; set; }
@@ -121,12 +128,13 @@
 
   private string App => Type == MediaType.Video ? "video" : "image";
 
-  private string ChosenText => Chosen.Count switch
-  {
-    0 => Text("ChosenNone", "VideosChosenNone"),
-    1 => Text("ChosenOne", "VideosChosenOne"),
-    var n => Text("ChosenMany", "VideosChosenMany", n),
-  };
+  private bool Changing => ContentId is not null;
+
+  private string Note => Changing
+    ? Text("ChangeKeeps", "ChangeKeepsVideo")
+    : Type == MediaType.Video
+      ? (Position is { } v ? T["VideosAddedAt", v] : T["VideosAddedAtEnd"])
+      : (Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds]);
 
   private string Text(string image, string video, params object[] arguments) => T[Type == MediaType.Video ? video : image, arguments];
 }

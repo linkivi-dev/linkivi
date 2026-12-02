@@ -16,9 +16,13 @@
 <div class="@(view is not null && Access.CanEdit ? "page-with-panel" : "page-plain")">
 <div class="page-full">
   <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
+  @if (Done is "Saved" or "Added" && error is null)
+  {
+    <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+  }
   @if (error is not null)
   {
-    <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span>@if (changed)
+    <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span>@if (stale)
       {
         <a class="btn btn-secondary btn-small" href="/playlists/@Id">@T["Reload"]</a>
       }</div></div>
@@ -59,13 +63,17 @@
 }
 </div>
 
-@if (view is not null && Access.CanEdit && Add)
+@if (view is not null && Access.CanEdit && (Add || Changed is not null))
 {
-  <MediaPicker Back="@Back" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError" OnSubmit="AddAsync" OnImport="ImportAsync" />
+  <MediaPicker Back="@(Changed is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
+               ContentId="Changed?.Id" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
+               OnSubmit="PickAsync" OnImport="ImportAsync" />
 }
-else if (view is not null && Content is { } contentId && view.Contents.FirstOrDefault(c => c.Id == contentId) is { } content)
+else if (view is not null && Opened is { } content)
 {
-  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Duration="@(Form("Input.Duration") ?? DurationText.Format(content.DurationSeconds))" Error="@dialogError" OnSubmit="() => SaveContentAsync(content.Id)" />
+  <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" DefaultSeconds="defaultSeconds"
+                 Values="@(contentErrors.Count > 0 ? ContentValues.Posted(PostedField, content) : ContentValues.Of(content))" Errors="contentErrors"
+                 OnSubmit="() => SaveContentAsync(content)" />
 }
 else if (view is not null && Access.CanEdit && Rename)
 {
@@ -74,177 +82,4 @@ else if (view is not null && Access.CanEdit && Rename)
 else if (view is not null && Access.CanEdit && Delete)
 {
   <DeletePlaylistDialog Name="@view.Name" Back="@Back" Screens="view.Screens.Select(s => s.Name).ToList()" OnSubmit="DeleteAsync" />
-}
-
-@code {
-  [Parameter]
-  public Guid Id { get; set; }
-
-  [CascadingParameter]
-  private HttpContext? Http { get; set; }
-
-  [SupplyParameterFromQuery(Name = "add")]
-  private string? AddApp { get; set; }
-
-  /// <summary>Where the media go, from 1, when an application was dropped into the list.</summary>
-  [SupplyParameterFromQuery(Name = "at")]
-  private int? At { get; set; }
-
-  [SupplyParameterFromQuery(Name = "q")]
-  private string? Search { get; set; }
-
-  [SupplyParameterFromQuery(Name = "content")]
-  private Guid? Content { get; set; }
-
-  [SupplyParameterFromQuery(Name = "rename")]
-  private bool Rename { get; set; }
-
-  [SupplyParameterFromQuery(Name = "delete")]
-  private bool Delete { get; set; }
-
-  private PlaylistView? view;
-  private IReadOnlyList<MediaSummary> library = [];
-
-  /// <summary>After an import the whole library is shown, so that the new files, chosen, can be seen and added.</summary>
-  private bool searchCleared;
-  private int defaultSeconds;
-  private string? error;
-  private string? dialogError;
-  private string? notice;
-  private bool changed;
-  private List<Guid> chosen = [];
-
-  private MediaType AddType => AddApp == Applications.Video ? MediaType.Video : MediaType.Image;
-
-  private bool Add
-  {
-    get => !string.IsNullOrEmpty(AddApp);
-    set => AddApp = value ? AddApp : null;
-  }
-
-  private int? Position => view is null || At is not { } at || at < 1 || at > view.Contents.Count ? null : at;
-
-  private string Back => $"/playlists/{Id}";
-
-  private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
-
-  private int? PostedDuration => DurationText.TryParse(Form("Input.Duration"), out var seconds) ? seconds : null;
-
-  protected override async Task OnInitializedAsync()
-  {
-    if (!Access.CanView)
-    {
-      Navigation.NavigateTo("/organizations");
-      return;
-    }
-
-    view = await Playlists.FindAsync(Id);
-    if (view is not null && Add && Access.CanEdit)
-    {
-      library = await Library.ListAsync(Search, 120, AddType);
-      defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
-    }
-  }
-
-  private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
-
-  private async Task ActAsync(Guid contentId)
-  {
-    var outcome = Form("act") switch
-    {
-      "move" when int.TryParse(Form("position"), out var position) => await Editor.MoveToAsync(Id, contentId, PostedVersion, position),
-      _ => await Editor.RemoveAsync(Id, contentId, PostedVersion),
-    };
-    await AfterAsync(outcome, "");
-  }
-
-  /// <summary>In the order of the clicks when the script sent it, otherwise in the library's order.</summary>
-  private async Task AddAsync()
-  {
-    var checkedIds = Ids(Http?.Request.Form["MediaIds"].ToString());
-    var ordered = Ids(Form("Order")).Where(checkedIds.Contains).ToList();
-    var ids = ordered.Concat(checkedIds.Except(ordered)).ToList();
-    chosen = ids;
-    await AfterAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, ids, Position - 1), "");
-  }
-
-  /// <summary>Files imported from the add window join the library and the choice, after the images already chosen (decision 6).</summary>
-  private async Task ImportAsync()
-  {
-    chosen = Ids(Form("keep"));
-    var files = Http?.Request.HasFormContentType == true ? Http.Request.Form.Files.Where(f => f.Name == "files" && f.Length > 0).ToList() : [];
-    if (files.Count is 0 or > ImportLimits.MaxFiles)
-    {
-      dialogError = files.Count == 0 ? T["ChooseFiles"].Value : T["ImportTooMany", ImportLimits.MaxFiles].Value;
-      return;
-    }
-
-    var results = await Library.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
-    var refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName).ToList();
-    dialogError = refused.Count > 0 ? T["ImportRefused", string.Join(", ", refused)].Value : null;
-    searchCleared = true;
-    library = await Library.ListAsync(null, 120, AddType);
-    var shown = library.Select(m => m.Id).ToHashSet();
-    var taken = results.Where(r => r.Id is not null).ToList();
-    chosen.AddRange(taken.Select(r => r.Id!.Value).Where(shown.Contains));
-    var waiting = taken.Where(r => !shown.Contains(r.Id!.Value)).Select(r => r.FileName).ToList();
-    notice = waiting.Count > 0 ? T["ImportConverting", string.Join(", ", waiting)].Value : null;
-  }
-
-  private static List<Guid> Ids(string? text) =>
-    (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-      .Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).Distinct().ToList();
-
-  private async Task SaveContentAsync(Guid contentId)
-  {
-    var outcome = Form("act") == "remove"
-      ? await Editor.RemoveAsync(Id, contentId, PostedVersion)
-      : await Editor.SetDurationAsync(Id, contentId, PostedVersion, PostedDuration);
-    await AfterAsync(outcome, "");
-  }
-
-  private async Task RenameAsync() => await AfterAsync(await Playlists.RenameAsync(Id, Form("Input.Name"), PostedVersion), "");
-
-  private async Task DeleteAsync()
-  {
-    var outcome = await Playlists.DeleteAsync(Id);
-    if (outcome == PlaylistOutcome.Done)
-    {
-      Navigation.NavigateTo("/playlists?done=Deleted");
-      return;
-    }
-
-    await AfterAsync(outcome, "");
-  }
-
-  /// <summary>Back to the playlist after a change; otherwise the reason, in the window or at the top of the page.</summary>
-  private async Task AfterAsync(PlaylistOutcome outcome, string query)
-  {
-    if (outcome == PlaylistOutcome.Done)
-    {
-      Navigation.NavigateTo(Back + query);
-      return;
-    }
-
-    var text = outcome switch
-    {
-      PlaylistOutcome.NameMissing => T["NameMissing"].Value,
-      PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
-      PlaylistOutcome.DurationInvalid => T["DurationInvalid"].Value,
-      PlaylistOutcome.NothingChosen => T["NothingChosen"].Value,
-      PlaylistOutcome.InUse => T["InUseRefused"].Value,
-      PlaylistOutcome.NotFound when view is null => T["GoneText"].Value,
-      _ => T["Changed"].Value,
-    };
-    if (outcome is PlaylistOutcome.NameMissing or PlaylistOutcome.NameTooLong or PlaylistOutcome.DurationInvalid or PlaylistOutcome.NothingChosen)
-    {
-      dialogError = text;
-      return;
-    }
-
-    (Add, Content, Rename, Delete) = (false, null, false, false);
-    changed = outcome is PlaylistOutcome.Changed or PlaylistOutcome.NotFound;
-    error = text;
-    view = await Playlists.FindAsync(Id);
-  }
 }
