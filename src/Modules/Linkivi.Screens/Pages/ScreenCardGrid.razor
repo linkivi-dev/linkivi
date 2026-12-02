@@ -1,0 +1,57 @@
+@* Screens as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17). State and contact are refreshed by screens.js, or with the whole home page (accueil.md, rule 10). *@
+@inject IStringLocalizer<ScreenText> T
+
+<ul class="screen-grid @Class" aria-label="@Label">
+  @foreach (var screen in Screens)
+  {
+    <li data-screen="@screen.Id">
+      <a class="screen-card @(screen.Shape.IsPortrait ? "is-portrait" : "") @(screen.State == ScreenState.Offline ? "is-off" : "")"
+         href="/screens?open=@screen.Id" aria-label="@screen.Name" aria-describedby="screen-@screen.Id">
+        <span class="screen-thumb">
+          @if (screen.PreviewMediaId is { } media)
+          {
+            <span class="screen-shot"><FittedImage Src="@($"/media/{media}/thumbnail")" /></span>
+          }
+          else
+          {
+            <span class="screen-shot neutral"><Wordmark Class="on-dark" /><span class="name">@screen.Name</span></span>
+          }
+          <span class="screen-format"><Icon Name="@(screen.Shape.IsPortrait ? "portrait" : "landscape")" />@T[screen.Shape.IsPortrait ? "Portrait" : "Landscape"]</span>
+          @if (screen.IsPending)
+          {
+            <span class="screen-pending">@T["Pending"]</span>
+          }
+        </span>
+        <span class="screen-card-body" id="screen-@screen.Id">
+          <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)" data-live-state>@ScreenFormat.Label(screen.State, T)</span></span>
+          <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.PlaylistName is { } playlist)
+            {
+              <span>@playlist</span>
+            }
+            else
+            {
+              <span class="none">@T["NoPlaylist"]</span>
+            }</span>
+          <span class="screen-card-line screen-contact"><Icon Name="clock" /><span data-live-contact>@ScreenFormat.Line(screen.Device, Now, Zone, T)</span></span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenRow> Screens { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = "";
+
+  [Parameter]
+  public DateTimeOffset Now { get; set; }
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public string? Class { get; set; }
+}

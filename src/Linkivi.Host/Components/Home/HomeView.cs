@@ -1,0 +1,57 @@
+using Linkivi.Accounts.Contracts;
+using Linkivi.Media;
+using Linkivi.Media.Contracts;
+using Linkivi.Organizations.Contracts;
+using Linkivi.Playlists;
+using Linkivi.Screens;
+
+namespace Linkivi.Host.Components.Home;
+
+/// <summary>Marker for the texts of the home page (<c>Resources/Components/Home/HomeText.resx</c>).</summary>
+public sealed class HomeText;
+
+/// <summary>
+/// Everything the home page shows (spec accueil.md), read at once: <paramref name="Now"/> in the company's
+/// <paramref name="Zone"/>, and the media of the activity lines that still exist.
+/// </summary>
+public sealed record HomeView(
+    string Company, TimeZoneInfo Zone, DateTimeOffset Now, MemberRole Role, ScreenOverview Screens, PlaylistOverview Playlists, MediaOverview Media,
+    IReadOnlyList<ActivityLine> Activity, IReadOnlyDictionary<Guid, MediaSummary> Thumbnails)
+{
+    /// <summary>The lines of activity the home page shows (rule 13).</summary>
+    public const int ActivityLines = 6;
+
+    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime);
+
+    /// <summary>« Pour commencer » until a screen is connected (rule 14).</summary>
+    public bool Starting => Screens.Total == 0;
+
+    public bool CanEdit => Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
+
+    /// <summary>Whether « À faire » has something: otherwise « Tout tourne » (rule 9).</summary>
+    public bool HasTodo => Screens.Offline.Count > 0 || Screens.Pending.Count > 0 || Media.Failed.Count > 0 || Playlists.Ending.Count > 0;
+}
+
+/// <summary>Reads the home page of the signed-in person, limited to their zones.</summary>
+public sealed class HomeReader(
+    ISignedInPerson person, IOrganizationDirectory organizations, IScreenOverview screens, IPlaylistOverview playlists, IMediaOverview media,
+    IActivityJournal journal, IMediaLibrary library, TimeProvider clock)
+{
+    public async Task<HomeView?> ReadAsync(CancellationToken cancellationToken = default)
+    {
+        if (person.Organization is not { } membership || await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false) is not { } company)
+        {
+            return null;
+        }
+
+        var now = clock.GetUtcNow();
+        var zone = TimeZoneInfo.TryFindSystemTimeZoneById(company.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+        var screenOverview = await screens.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var playlistOverview = await playlists.ReadAsync(today, cancellationToken).ConfigureAwait(false);
+        var mediaOverview = await media.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var activity = await journal.RecentAsync(HomeView.ActivityLines, cancellationToken).ConfigureAwait(false);
+        var thumbnails = await library.FindAsync(activity.SelectMany(a => a.Media).Distinct(), cancellationToken).ConfigureAwait(false);
+        return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails);
+    }
+}

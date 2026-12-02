@@ -24,6 +24,7 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<IInvitations, Invitations>();
         services.AddScoped<JournalWriter>();
         services.AddScoped<JournalReader>();
+        services.AddScoped<IActivityJournal, ActivityJournal>();
         services.AddScoped<OwnershipService>();
         services.AddHostedService<JournalCleanup>();
     }

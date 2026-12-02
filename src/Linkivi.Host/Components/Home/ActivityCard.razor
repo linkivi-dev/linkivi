@@ -1,0 +1,50 @@
+@* « Activité récente » (spec accueil.md, rule 13): the latest lines of the journal on media, lists and screens; « Tout le journal » for those who read it. *@
+@inject IStringLocalizer<HomeText> T
+
+<section class="card home-card" aria-labelledby="home-activity">
+  <div class="card-head">
+    <h2 id="home-activity">@T["Activity"]</h2>
+    @if (View.Role.ManagesOrganization())
+    {
+      <a class="link-more" href="/organization/journal">@T["AllJournal"]<Icon Name="right" Class="i-sm" /></a>
+    }
+  </div>
+  @if (View.Activity.Count == 0)
+  {
+    <p class="muted">@T["NoActivity"]</p>
+  }
+  else
+  {
+    <ul class="act-list">
+      @foreach (var line in View.Activity)
+      {
+        var name = line.ActorName ?? T["DeletedAccount"];
+        <li class="act">
+          <span class="avatar" aria-hidden="true" data-initials="@Initials.Of(name)"></span>
+          <span class="act-text">
+            <span><b>@name</b> @What(line)</span>
+            <small>@HomeFormat.Ago(line.At, View.Now, View.Zone, T)</small>
+            @if (line.Media.Where(View.Thumbnails.ContainsKey).ToList() is { Count: > 0 } media)
+            {
+              <span class="act-thumbs">
+                @foreach (var id in media)
+                {
+                  <img src="/media/@id/thumbnail" alt="@View.Thumbnails[id].Name" loading="lazy" />
+                }
+              </span>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public HomeView View { get; set; } = null!;
+
+  private string What(ActivityLine line) => line.Kind is ActivityKind.MediaImported or ActivityKind.ScreensPublished && line.Count > 1
+    ? T[$"Act_{line.Kind}Many", line.Count]
+    : T["Act_" + line.Kind, line.Name];
+}

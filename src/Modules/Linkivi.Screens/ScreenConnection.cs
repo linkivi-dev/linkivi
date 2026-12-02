@@ -1,3 +1,4 @@
+using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -10,7 +11,8 @@ namespace Linkivi.Screens;
 /// without « Publier » (rule 17); a playlist never published is published for it.
 /// </summary>
 internal sealed class ScreenConnection(
-    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, CodeAttempts attempts, TimeProvider clock)
+    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, CodeAttempts attempts,
+    IActivityJournal journal, TimeProvider clock)
 {
     public async Task<(ScreenOutcome Outcome, Guid ScreenId)> ConnectAsync(
         string? code, string? name, Guid zoneId, Guid? playlistId, CancellationToken cancellationToken = default)
@@ -69,6 +71,7 @@ internal sealed class ScreenConnection(
                 await publisher.PublishAsync([chosen], cancellationToken).ConfigureAwait(false);
             }
 
+            await journal.RecordAsync(new Activity(ActivityKind.ScreenConnected, screen.Name, screen.Id, Zones: [zoneId]), cancellationToken).ConfigureAwait(false);
             return (ScreenOutcome.Done, screen.Id);
         }
         catch (Exception error) when (error is DbUpdateConcurrencyException

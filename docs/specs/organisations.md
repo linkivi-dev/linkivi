@@ -82,7 +82,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 22. Un Éditeur ou un Lecteur dont le périmètre devient vide ne voit plus aucun écran ; la page Membres le signale pour qu'un administrateur lui en redonne.
 
 ### Journal
-23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent. Le journal est conservé 12 mois, puis effacé automatiquement ; il s’affiche groupé par jour, 50 lignes à la fois, sans filtre en V1. Les heures sont celles du fuseau de l'organisation. « Afficher plus » va jusqu'aux 1 000 lignes les plus récentes. Renvoyer ou annuler une invitation n'est pas journalisé.
+23. Sont journalisés, avec la date et l'auteur : invitation, acceptation, changement de rôle ou de périmètre, désactivation, réactivation, retrait, transfert de propriété, création, renommage et suppression de zone. Le propriétaire et les administrateurs le consultent. Le journal est conservé 12 mois, puis effacé automatiquement ; il s’affiche groupé par jour, 50 lignes à la fois, sans filtre en V1. Les heures sont celles du fuseau de l'organisation. « Afficher plus » va jusqu'aux 1 000 lignes les plus récentes. Renvoyer ou annuler une invitation n'est pas journalisé. Depuis la page d'accueil (2026-12-02, `accueil.md` règles 11 à 13), le journal note aussi les médias importés, retouchés ou supprimés, les listes créées, modifiées ou supprimées, les écrans connectés et les publications ; l'accueil en montre les dernières lignes à tous les membres, limitées aux écrans de leurs zones.
 
 ## Parcours
 ### P1 — Inviter un éditeur limité à une zone

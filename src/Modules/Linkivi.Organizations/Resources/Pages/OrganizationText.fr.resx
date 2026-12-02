@@ -120,9 +120,9 @@
   <data name="DeleteZoneBlind" xml:space="preserve"><value>{0} ne verra plus aucun écran. Donnez-lui d'autres zones ensuite.</value></data>
   <data name="TooManyEmails" xml:space="preserve"><value>Cette adresse a reçu trop d'e-mails ces derniers temps. Réessayez dans un quart d'heure.</value></data>
   <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
-  <data name="JournalIntro" xml:space="preserve"><value>Qui a fait quoi sur les membres et les zones. Heures dans le fuseau de l'entreprise ({0}).</value></data>
+  <data name="JournalIntro" xml:space="preserve"><value>Qui a fait quoi : membres, zones, médias, listes et écrans. Heures dans le fuseau de l'entreprise ({0}).</value></data>
   <data name="JournalEmptyTitle" xml:space="preserve"><value>Rien pour l'instant</value></data>
-  <data name="JournalEmptyText" xml:space="preserve"><value>Les invitations, les changements de membres et de zones et les transferts de propriété s'afficheront ici.</value></data>
+  <data name="JournalEmptyText" xml:space="preserve"><value>Les invitations, les changements de membres et de zones, les médias importés, les listes modifiées et les écrans publiés s'afficheront ici.</value></data>
   <data name="Today" xml:space="preserve"><value>Aujourd'hui</value></data>
   <data name="Yesterday" xml:space="preserve"><value>Hier</value></data>
   <data name="ShowMore" xml:space="preserve"><value>Afficher plus</value></data>
@@ -172,4 +172,14 @@
   </data>
   <data name="HasAccount" xml:space="preserve"><value>Cette adresse a déjà un compte Linkivi. Un compte ne peut appartenir qu'à une seule entreprise : invitez une autre adresse.</value></data>
   <data name="CompanyName" xml:space="preserve"><value>Nom de l'entreprise</value></data>
+  <data name="Journal_MediaImported" xml:space="preserve"><value>a importé « {0} »</value></data>
+  <data name="Journal_MediaImportedMany" xml:space="preserve"><value>a importé {0} médias</value></data>
+  <data name="Journal_MediaRetouched" xml:space="preserve"><value>a retouché « {0} »</value></data>
+  <data name="Journal_MediaDeleted" xml:space="preserve"><value>a supprimé le média « {0} »</value></data>
+  <data name="Journal_PlaylistCreated" xml:space="preserve"><value>a créé la liste « {0} »</value></data>
+  <data name="Journal_PlaylistChanged" xml:space="preserve"><value>a modifié la liste « {0} »</value></data>
+  <data name="Journal_PlaylistDeleted" xml:space="preserve"><value>a supprimé la liste « {0} »</value></data>
+  <data name="Journal_ScreenConnected" xml:space="preserve"><value>a connecté l'écran « {0} »</value></data>
+  <data name="Journal_ScreensPublished" xml:space="preserve"><value>a publié l'écran « {0} »</value></data>
+  <data name="Journal_ScreensPublishedMany" xml:space="preserve"><value>a publié {0} écrans</value></data>
 </root>

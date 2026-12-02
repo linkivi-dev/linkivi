@@ -1,0 +1,58 @@
+@* The four figures of the home page (spec accueil.md, rules 4 to 7): red when screens are offline, orange when some wait for « Publier », green when all is well. *@
+@inject IStringLocalizer<HomeText> T
+
+<div class="stat-row" role="group" aria-label="@T["Figures"]">
+  <div class="stat @(screens.Online == screens.Total ? "is-ok" : "")">
+    <div class="stat-head"><Icon Name="monitor" Class="i-sm" /><span>@T["StatOnline"]</span></div>
+    <div class="stat-value" data-stat="online">@screens.Online <small>@T["OnlineOf", screens.Total]</small></div>
+    <div class="stat-sub"><span class="meter" aria-hidden="true"><span style="width:@(Percent(screens.Online, screens.Total))%"></span></span></div>
+  </div>
+  <div class="stat @(offline.Count > 0 ? "is-off" : "is-ok")">
+    <div class="stat-head"><Icon Name="wifi-off" Class="i-sm" /><span>@T["StatOffline"]</span></div>
+    <div class="stat-value" data-stat="offline">@offline.Count</div>
+    <div class="stat-sub">@OfflineText</div>
+  </div>
+  <div class="stat @(pending.Count > 0 ? "is-warn" : "is-ok")">
+    <div class="stat-head"><Icon Name="send" Class="i-sm" /><span>@T["StatPending"]</span></div>
+    <div class="stat-value" data-stat="pending">@pending.Count</div>
+    <div class="stat-sub">@(pending.Count > 0 ? HomeFormat.Names(pending.Select(s => s.Name)) : T["AllPublished"])</div>
+    @if (screens.CanPublish)
+    {
+      <PublishButton />
+    }
+  </div>
+  <div class="stat">
+    <div class="stat-head"><Icon Name="folder" Class="i-sm" /><span>@T["StatMedia"]</span></div>
+    <div class="stat-value" data-stat="media">@HomeFormat.Size(media.Bytes, T)</div>
+    <div class="stat-sub">@MediaText</div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public HomeView View { get; set; } = null!;
+
+  private Linkivi.Screens.ScreenOverview screens => View.Screens;
+
+  private IReadOnlyList<Linkivi.Screens.ZonedScreen> offline => View.Screens.Offline;
+
+  private IReadOnlyList<Linkivi.Screens.ScreenRow> pending => View.Screens.Pending;
+
+  private Linkivi.Media.MediaOverview media => View.Media;
+
+  private string OfflineText => offline.Count switch
+  {
+    0 => T["AllAnswer"],
+    1 when offline[0].Screen.Device.LastSeenAt is { } seen => T["OfflineSince", offline[0].Screen.Name, HomeFormat.Since(View.Now - seen, T)],
+    _ => HomeFormat.Names(offline.Select(s => s.Screen.Name)),
+  };
+
+  /// <summary>« 148 médias · 112 images, 36 vidéos »; a kind the library does not have is left out.</summary>
+  private string MediaText => media.Count == 0 ? T["MediaNone"]
+    : T["MediaCount", Counted(media.Count, "Media"), string.Join(", ", new[] { (media.Images, "Images"), (media.Videos, "Videos") }.Where(k => k.Item1 > 0).Select(k => Counted(k.Item1, k.Item2)))];
+
+  private string Counted(int count, string what) => count == 1 ? T[what + "One"] : T[what + "Many", count];
+
+  private static string Percent(int part, int total) =>
+    (total == 0 ? 0 : Math.Round(100.0 * part / total)).ToString(CultureInfo.InvariantCulture);
+}

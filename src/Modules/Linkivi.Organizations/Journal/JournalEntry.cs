@@ -3,7 +3,7 @@ using Linkivi.Organizations.Contracts;
 
 namespace Linkivi.Organizations.Journal;
 
-/// <summary>What the journal records (spec organisations.md, rule 23).</summary>
+/// <summary>What the journal records (spec organisations.md, rule 23; accueil.md, rule 11: the actions named as <see cref="ActivityKind"/>).</summary>
 internal enum JournalAction
 {
     Invited,
@@ -16,6 +16,14 @@ internal enum JournalAction
     ZoneCreated,
     ZoneRenamed,
     ZoneDeleted,
+    MediaImported,
+    MediaRetouched,
+    MediaDeleted,
+    PlaylistCreated,
+    PlaylistChanged,
+    PlaylistDeleted,
+    ScreenConnected,
+    ScreensPublished,
 }
 
 /// <summary>Zones as they were named at the time: a zone deleted later keeps its name here.</summary>
@@ -45,6 +53,18 @@ internal sealed record JournalDetails
 
     /// <summary>Members who lost a deleted zone.</summary>
     public IReadOnlyList<Guid>? Accounts { get; init; }
+
+    /// <summary>The list, media or screen an activity line is about.</summary>
+    public Guid? Subject { get; init; }
+
+    /// <summary>The media shown as thumbnails, the latest first.</summary>
+    public IReadOnlyList<Guid>? Media { get; init; }
+
+    /// <summary>The zones of the screens connected or published.</summary>
+    public IReadOnlyList<Guid>? ZoneIds { get; init; }
+
+    /// <summary>How many media were imported or screens published.</summary>
+    public int? Count { get; init; }
 }
 
 /// <summary>One line of the journal, kept twelve months.</summary>

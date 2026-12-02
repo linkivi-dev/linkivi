@@ -15,7 +15,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "verifiez-votre-boite");
         await page.GotoAsync(linkivi.LastLinkTo(email));
 
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Bienvenue dans Linkivi");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
         await Assertions.Expect(page.Locator(".side-nav .org-switch")).ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator(".account-button")).ToHaveTextAsync("Claire Martin");
         await page.Locator(".account-menu summary").ClickAsync();
@@ -63,7 +63,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await page.GetByLabel("Nouveau mot de passe").FillAsync("nouveau-2026");
         await RunningLinkivi.CaptureAsync(page, "nouveau-mot-de-passe");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer et se connecter" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Bienvenue dans Linkivi");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
 
         await page.GotoAsync(link);
         await page.GetByLabel("Nouveau mot de passe").FillAsync("encore-2026");
@@ -86,7 +86,7 @@ public class AccountTests(RunningLinkivi linkivi)
 
         var signedInElsewhere = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignInAsync(signedInElsewhere, email, AccountJourneys.Password);
-        await Assertions.Expect(signedInElsewhere.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Welcome to Linkivi");
+        await Assertions.Expect(signedInElsewhere.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Home");
 
         await page.Locator("#current-password").FillAsync(AccountJourneys.Password);
         await page.Locator("#new-password").FillAsync("nouveau-2026");
@@ -99,6 +99,6 @@ public class AccountTests(RunningLinkivi linkivi)
 
         var otherBrowser = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignInAsync(otherBrowser, email, "nouveau-2026");
-        await Assertions.Expect(otherBrowser.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Welcome to Linkivi");
+        await Assertions.Expect(otherBrowser.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Home");
     }
 }

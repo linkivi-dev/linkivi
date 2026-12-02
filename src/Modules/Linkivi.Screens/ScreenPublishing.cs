@@ -1,3 +1,4 @@
+using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,8 @@ public interface IScreenPublication
 /// gets its name, playlist and format, and the playlists they show are published; the devices are told at once.
 /// </summary>
 internal sealed class ScreenPublishing(
-    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, ScreenSignals signals) : IScreenPublication
+    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, ScreenSignals signals,
+    IActivityJournal journal) : IScreenPublication
 {
     public async Task<bool> HasPendingAsync(CancellationToken cancellationToken = default)
     {
@@ -75,6 +77,9 @@ internal sealed class ScreenPublishing(
             }
         }
 
+        await journal.RecordAsync(
+            new Activity(ActivityKind.ScreensPublished, pending[0].Name, Zones: pending.Select(snapshot.ZoneOf).ToList(), Count: pending.Count),
+            cancellationToken).ConfigureAwait(false);
         return (ScreenOutcome.Done, pending.Count, null);
     }
 

@@ -120,9 +120,9 @@
   <data name="DeleteZoneBlind" xml:space="preserve"><value>{0} will no longer see any screen. Give them other zones afterwards.</value></data>
   <data name="TooManyEmails" xml:space="preserve"><value>This address received too many e-mails lately. Try again in a quarter of an hour.</value></data>
   <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
-  <data name="JournalIntro" xml:space="preserve"><value>Who did what to members and zones. Times in the company's time zone ({0}).</value></data>
+  <data name="JournalIntro" xml:space="preserve"><value>Who did what: members, zones, media, playlists and screens. Times in the company's time zone ({0}).</value></data>
   <data name="JournalEmptyTitle" xml:space="preserve"><value>Nothing yet</value></data>
-  <data name="JournalEmptyText" xml:space="preserve"><value>Invitations, changes to members and zones, and ownership transfers will show here.</value></data>
+  <data name="JournalEmptyText" xml:space="preserve"><value>Invitations, changes to members and zones, imported media, changed playlists and published screens will show here.</value></data>
   <data name="Today" xml:space="preserve"><value>Today</value></data>
   <data name="Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="ShowMore" xml:space="preserve"><value>Show more</value></data>
@@ -172,4 +172,14 @@
   </data>
   <data name="HasAccount" xml:space="preserve"><value>This address already has a Linkivi account. An account can belong to one company only: invite another address.</value></data>
   <data name="CompanyName" xml:space="preserve"><value>Company name</value></data>
+  <data name="Journal_MediaImported" xml:space="preserve"><value>imported “{0}”</value></data>
+  <data name="Journal_MediaImportedMany" xml:space="preserve"><value>imported {0} media</value></data>
+  <data name="Journal_MediaRetouched" xml:space="preserve"><value>retouched “{0}”</value></data>
+  <data name="Journal_MediaDeleted" xml:space="preserve"><value>deleted the media “{0}”</value></data>
+  <data name="Journal_PlaylistCreated" xml:space="preserve"><value>created the playlist “{0}”</value></data>
+  <data name="Journal_PlaylistChanged" xml:space="preserve"><value>changed the playlist “{0}”</value></data>
+  <data name="Journal_PlaylistDeleted" xml:space="preserve"><value>deleted the playlist “{0}”</value></data>
+  <data name="Journal_ScreenConnected" xml:space="preserve"><value>connected the screen “{0}”</value></data>
+  <data name="Journal_ScreensPublished" xml:space="preserve"><value>published the screen “{0}”</value></data>
+  <data name="Journal_ScreensPublishedMany" xml:space="preserve"><value>published {0} screens</value></data>
 </root>

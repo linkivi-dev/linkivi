@@ -24,7 +24,7 @@
       window.linkiviDown?.();
     }
   }
-  if (grid) {
+  if (grid && !document.querySelector("[data-home]")) {
     window.setInterval(refresh, 10000);
     document.addEventListener("visibilitychange", refresh);
   }

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Accueil</value></data>
+  <data name="DateFormat" xml:space="preserve"><value>dddd d MMMM yyyy</value></data>
+  <data name="Updated" xml:space="preserve"><value>mis à jour il y a {0} s</value></data>
+  <data name="UpdatedMinutes" xml:space="preserve"><value>mis à jour il y a {0} min</value></data>
+  <data name="ImportMedia" xml:space="preserve"><value>Importer des médias</value></data>
+  <data name="NewPlaylist" xml:space="preserve"><value>Nouvelle liste</value></data>
+  <data name="ConnectScreen" xml:space="preserve"><value>Connecter un écran</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="Figures" xml:space="preserve"><value>Chiffres</value></data>
+  <data name="StatOnline" xml:space="preserve"><value>Écrans en ligne</value></data>
+  <data name="OnlineOf" xml:space="preserve"><value>sur {0}</value></data>
+  <data name="StatOffline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="AllAnswer" xml:space="preserve"><value>Tous les écrans répondent</value></data>
+  <data name="OfflineSince" xml:space="preserve"><value>{0}, depuis {1}</value></data>
+  <data name="StatPending" xml:space="preserve"><value>À publier</value></data>
+  <data name="AllPublished" xml:space="preserve"><value>Les écrans montrent la dernière version</value></data>
+  <data name="Publish" xml:space="preserve"><value>Publier</value></data>
+  <data name="StatMedia" xml:space="preserve"><value>Espace des médias</value></data>
+  <data name="MediaCount" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="MediaNone" xml:space="preserve"><value>Aucun média pour l'instant</value></data>
+  <data name="Todo" xml:space="preserve"><value>À faire</value></data>
+  <data name="OfflineFor" xml:space="preserve"><value>ne répond plus depuis {0}</value></data>
+  <data name="NeverConnected" xml:space="preserve"><value>n'a jamais été connecté</value></data>
+  <data name="LastContact" xml:space="preserve"><value>Dernier contact {0} · zone {1}</value></data>
+  <data name="ZoneOnly" xml:space="preserve"><value>Zone {0}</value></data>
+  <data name="SeeScreen" xml:space="preserve"><value>Voir l'écran</value></data>
+  <data name="MoreOffline" xml:space="preserve"><value>{0} autres écrans ne répondent plus</value></data>
+  <data name="SeeScreens" xml:space="preserve"><value>Voir les écrans</value></data>
+  <data name="PendingOne" xml:space="preserve"><value>1 écran</value></data>
+  <data name="PendingMany" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="PendingWaitOne" xml:space="preserve"><value>attend « Publier »</value></data>
+  <data name="PendingWaitMany" xml:space="preserve"><value>attendent « Publier »</value></data>
+  <data name="Failed" xml:space="preserve"><value>n'a pas pu être convertie</value></data>
+  <data name="FailedImported" xml:space="preserve"><value>Importée {0}</value></data>
+  <data name="SeeMedia" xml:space="preserve"><value>Voir le média</value></data>
+  <data name="EndsToday" xml:space="preserve"><value>s'arrête ce soir</value></data>
+  <data name="EndsTomorrow" xml:space="preserve"><value>s'arrête demain</value></data>
+  <data name="EndsIn" xml:space="preserve"><value>s'arrête dans {0} jours</value></data>
+  <data name="EndedYesterday" xml:space="preserve"><value>s'est arrêté hier</value></data>
+  <data name="EndedAgo" xml:space="preserve"><value>s'est arrêté il y a {0} jours</value></data>
+  <data name="EndingIn" xml:space="preserve"><value>Dans la liste {0} · jusqu'au {1} inclus</value></data>
+  <data name="EndedIn" xml:space="preserve"><value>Dans la liste {0} · le contenu reste dans la liste sans être diffusé</value></data>
+  <data name="OpenPlaylist" xml:space="preserve"><value>Ouvrir la liste</value></data>
+  <data name="AllGoodTitle" xml:space="preserve"><value>Tout tourne</value></data>
+  <data name="AllGoodOne" xml:space="preserve"><value>L'écran répond et montre la dernière version. Rien ne s'arrête dans les 7 prochains jours.</value></data>
+  <data name="AllGoodMany" xml:space="preserve"><value>Les {0} écrans répondent et montrent la dernière version. Rien ne s'arrête dans les 7 prochains jours.</value></data>
+  <data name="RightNow" xml:space="preserve"><value>En ce moment</value></data>
+  <data name="RightNowNote" xml:space="preserve"><value>Les écrans à surveiller d'abord : hors ligne, puis « À publier ».</value></data>
+  <data name="SeeAllScreens" xml:space="preserve"><value>Voir les {0} écrans</value></data>
+  <data name="OpenScreens" xml:space="preserve"><value>Ouvrir Écrans</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activité récente</value></data>
+  <data name="AllJournal" xml:space="preserve"><value>Tout le journal</value></data>
+  <data name="NoActivity" xml:space="preserve"><value>Rien pour l'instant : les imports, les listes et les publications s'afficheront ici.</value></data>
+  <data name="DeletedAccount" xml:space="preserve"><value>Compte supprimé</value></data>
+  <data name="Act_MediaImported" xml:space="preserve"><value>a importé « {0} »</value></data>
+  <data name="Act_MediaImportedMany" xml:space="preserve"><value>a importé {0} médias</value></data>
+  <data name="Act_MediaRetouched" xml:space="preserve"><value>a retouché « {0} »</value></data>
+  <data name="Act_MediaDeleted" xml:space="preserve"><value>a supprimé le média « {0} »</value></data>
+  <data name="Act_PlaylistCreated" xml:space="preserve"><value>a créé la liste « {0} »</value></data>
+  <data name="Act_PlaylistChanged" xml:space="preserve"><value>a modifié la liste « {0} »</value></data>
+  <data name="Act_PlaylistDeleted" xml:space="preserve"><value>a supprimé la liste « {0} »</value></data>
+  <data name="Act_ScreenConnected" xml:space="preserve"><value>a connecté l'écran « {0} »</value></data>
+  <data name="Act_ScreensPublished" xml:space="preserve"><value>a publié l'écran « {0} »</value></data>
+  <data name="Act_ScreensPublishedMany" xml:space="preserve"><value>a publié {0} écrans</value></data>
+  <data name="JustNow" xml:space="preserve"><value>à l'instant</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>il y a {0} min</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>il y a {0} h</value></data>
+  <data name="TodayAt" xml:space="preserve"><value>aujourd'hui à {0}</value></data>
+  <data name="YesterdayAt" xml:space="preserve"><value>hier à {0}</value></data>
+  <data name="WeekdayAt" xml:space="preserve"><value>{0} à {1}</value></data>
+  <data name="OnDateAt" xml:space="preserve"><value>le {0} à {1}</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="DurMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="DurHours" xml:space="preserve"><value>{0} h {1}</value></data>
+  <data name="DurDays" xml:space="preserve"><value>{0} j</value></data>
+  <data name="SizeKb" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="SizeMb" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="SizeGb" xml:space="preserve"><value>{0} Go</value></data>
+  <data name="StartTitle" xml:space="preserve"><value>Pour commencer</value></data>
+  <data name="StartProgress" xml:space="preserve"><value>{0} sur 3</value></data>
+  <data name="Step1" xml:space="preserve"><value>Importer des médias</value></data>
+  <data name="Step1Text" xml:space="preserve"><value>Images et vidéos : déposez-les dans la page Médias.</value></data>
+  <data name="Step1DoneOne" xml:space="preserve"><value>1 média importé</value></data>
+  <data name="Step1DoneMany" xml:space="preserve"><value>{0} médias importés</value></data>
+  <data name="Step2" xml:space="preserve"><value>Créer une liste</value></data>
+  <data name="Step2Text" xml:space="preserve"><value>Une liste enchaîne des contenus : images, vidéos, et bientôt d'autres applications.</value></data>
+  <data name="Step2DoneOne" xml:space="preserve"><value>1 liste créée</value></data>
+  <data name="Step2DoneMany" xml:space="preserve"><value>{0} listes créées</value></data>
+  <data name="Step3" xml:space="preserve"><value>Connecter un écran</value></data>
+  <data name="Step3Text" xml:space="preserve"><value>Ouvrez Linkivi sur l'écran, tapez le code affiché, choisissez la liste.</value></data>
+  <data name="StartNote" xml:space="preserve"><value>L'état des écrans, ce qui est à faire et l'activité apparaissent ici dès le premier écran connecté.</value></data>
+  <data name="NoCompany" xml:space="preserve"><value>Rejoignez une entreprise pour voir ses écrans ici.</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>d MMMM</value></data>
+  <data name="MediaOne" xml:space="preserve"><value>1 média</value></data>
+  <data name="MediaMany" xml:space="preserve"><value>{0} médias</value></data>
+  <data name="ImagesOne" xml:space="preserve"><value>1 image</value></data>
+  <data name="ImagesMany" xml:space="preserve"><value>{0} images</value></data>
+  <data name="VideosOne" xml:space="preserve"><value>1 vidéo</value></data>
+  <data name="VideosMany" xml:space="preserve"><value>{0} vidéos</value></data>
+</root>

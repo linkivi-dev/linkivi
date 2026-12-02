@@ -1,11 +1,63 @@
 @page "/"
-@inject IStringLocalizer<Home> L
-@inject ISignedInPerson Person
+@using Linkivi.Host.Components.Home
+@inject IStringLocalizer<HomeText> T
+@inject HomeReader Reader
 
-<PageTitle>@L["Title"]</PageTitle>
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
 
-<div class="page">
-  <h1>@L["Heading"]</h1>
-  <p class="lead">@Person.Organization?.OrganizationName</p>
-  <p class="lead">@L["UnderConstruction"]</p>
+<div class="page-full home" data-home>
+  <div class="page-head">
+    <div>
+      <h1>@T["Title"]</h1>
+      @if (view is not null)
+      {
+        <p class="muted home-date">@view.Company · @Today<span data-updated data-seconds="@T["Updated", "{0}"]" data-minutes="@T["UpdatedMinutes", "{0}"]"> · @T["Updated", 0]</span></p>
+      }
+    </div>
+    @if (view is { Starting: false, CanEdit: true })
+    {
+      <nav class="row-actions home-shortcuts" aria-label="@T["Shortcuts"]">
+        <a class="btn btn-secondary" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["ImportMedia"]</a>
+        <a class="btn btn-secondary" href="/playlists?new=true"><Icon Name="plus" Class="i-sm" />@T["NewPlaylist"]</a>
+        <a class="btn btn-primary" href="/screens?connect=true"><Icon Name="monitor" Class="i-sm" />@T["ConnectScreen"]</a>
+      </nav>
+    }
+  </div>
+  @if (view is null)
+  {
+    <p class="lead">@T["NoCompany"]</p>
+  }
+  else if (view.Starting)
+  {
+    <StartCard View="view" />
+    <p class="muted">@T["StartNote"]</p>
+  }
+  else
+  {
+    <StatTiles View="view" />
+    <div class="home-grid">
+      <div class="home-main">
+        <TodoCard View="view" />
+        <section class="card home-card" aria-labelledby="home-now">
+          <div class="card-head">
+            <h2 id="home-now">@T["RightNow"]</h2>
+            <a class="link-more" href="/screens">@(view.Screens.Total == 1 ? T["OpenScreens"] : T["SeeAllScreens", view.Screens.Total])<Icon Name="right" Class="i-sm" /></a>
+          </div>
+          <p class="muted card-note">@T["RightNowNote"]</p>
+          <ScreenCardGrid Screens="view.Screens.ToWatch" Label="@T["RightNow"]" Now="view.Now" Zone="view.Zone" Class="home-screens" />
+        </section>
+      </div>
+      <div class="home-side">
+        <ActivityCard View="view" />
+      </div>
+    </div>
+  }
 </div>
+
+@code {
+  private HomeView? view;
+
+  private string Today => TimeZoneInfo.ConvertTime(view!.Now, view.Zone).ToString(T["DateFormat"], CultureInfo.CurrentCulture);
+
+  protected override async Task OnInitializedAsync() => view = await Reader.ReadAsync();
+}

@@ -29,6 +29,7 @@ internal static class HostServices
         builder.Services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres", tags: [], timeout: TimeSpan.FromSeconds(5));
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
+        builder.Services.AddScoped<Components.Home.HomeReader>();
 
         // The JSON APIs (player contract) read numbers as numbers only: the contract says « integer », not « integer or string ».
         builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);

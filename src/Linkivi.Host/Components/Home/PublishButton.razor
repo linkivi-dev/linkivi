@@ -1,0 +1,8 @@
+@* « Publier » of the home page: the same form as the orange button of the Screens page, sent to that page (spec accueil.md, rule 6). *@
+@inject IStringLocalizer<HomeText> T
+
+<form method="post" action="/screens" class="publish-form">
+  <AntiforgeryToken />
+  <input type="hidden" name="_handler" value="publish-screens" />
+  <button class="btn btn-publish btn-small" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
+</form>

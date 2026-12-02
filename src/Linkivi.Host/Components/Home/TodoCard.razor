@@ -1,0 +1,98 @@
+@* « À faire » (spec accueil.md, rules 8 and 9): offline screens, screens to publish, failed conversions, contents that stop; « Tout tourne » when nothing waits. *@
+@inject IStringLocalizer<HomeText> T
+
+@if (!View.HasTodo)
+{
+  <section class="card home-card all-good" aria-labelledby="home-todo">
+    <span class="ok-icon"><Icon Name="check-circle" /></span>
+    <div>
+      <h2 id="home-todo">@T["AllGoodTitle"]</h2>
+      <p class="muted">@(View.Screens.Total == 1 ? T["AllGoodOne"] : T["AllGoodMany", View.Screens.Total])</p>
+    </div>
+  </section>
+}
+else
+{
+  <section class="card home-card" aria-labelledby="home-todo">
+    <div class="card-head"><h2 id="home-todo">@T["Todo"]</h2><span class="muted" data-stat="todo">@Count</span></div>
+    <ul class="todo-list">
+      @foreach (var (screen, zone) in View.Screens.Offline.Take(MaxOffline))
+      {
+        <li class="todo is-off">
+          <span class="todo-icon"><Icon Name="wifi-off" Class="i-sm" /></span>
+          <span class="todo-text">
+            @if (screen.Device.LastSeenAt is { } seen)
+            {
+              <span><b>@screen.Name</b> @T["OfflineFor", HomeFormat.Since(View.Now - seen, T)]</span>
+              <small>@T["LastContact", HomeFormat.At(seen, View.Now, View.Zone, T), zone.Name]</small>
+            }
+            else
+            {
+              <span><b>@screen.Name</b> @T["NeverConnected"]</span>
+              <small>@T["ZoneOnly", zone.Name]</small>
+            }
+          </span>
+          <a class="btn btn-secondary btn-small" href="/screens?open=@screen.Id">@T["SeeScreen"]</a>
+        </li>
+      }
+      @if (View.Screens.Offline.Count > MaxOffline)
+      {
+        <li class="todo is-off">
+          <span class="todo-icon"><Icon Name="wifi-off" Class="i-sm" /></span>
+          <span class="todo-text"><span>@T["MoreOffline", View.Screens.Offline.Count - MaxOffline]</span></span>
+          <a class="btn btn-secondary btn-small" href="/screens">@T["SeeScreens"]</a>
+        </li>
+      }
+      @if (View.Screens.Pending is { Count: > 0 } pending)
+      {
+        <li class="todo is-warn">
+          <span class="todo-icon"><Icon Name="send" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span><b>@(pending.Count == 1 ? T["PendingOne"] : T["PendingMany", pending.Count])</b> @(pending.Count == 1 ? T["PendingWaitOne"] : T["PendingWaitMany"])</span>
+            <small>@HomeFormat.Names(pending.Select(s => s.Name))</small>
+          </span>
+          @if (View.Screens.CanPublish)
+          {
+            <PublishButton />
+          }
+          else
+          {
+            <a class="btn btn-secondary btn-small" href="/screens">@T["SeeScreens"]</a>
+          }
+        </li>
+      }
+      @foreach (var media in View.Media.Failed)
+      {
+        <li class="todo is-off">
+          <span class="todo-icon"><Icon Name="alert" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span><b>@media.Name</b> @T["Failed"]</span>
+            <small>@T["FailedImported", HomeFormat.At(media.CreatedAt, View.Now, View.Zone, T)]</small>
+          </span>
+          <a class="btn btn-ghost btn-small" href="/media?open=@media.Id">@T["SeeMedia"]</a>
+        </li>
+      }
+      @foreach (var content in View.Playlists.Ending)
+      {
+        <li class="todo is-info">
+          <span class="todo-icon"><Icon Name="clock" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span><b>@content.Name</b> @HomeFormat.Ending(content.To, View.Today, T)</span>
+            <small>@(content.To >= View.Today ? T["EndingIn", content.PlaylistName, content.To.ToString(T["DayFormat"], CultureInfo.CurrentCulture)] : T["EndedIn", content.PlaylistName])</small>
+          </span>
+          <a class="btn btn-ghost btn-small" href="/playlists/@content.PlaylistId">@T["OpenPlaylist"]</a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@code {
+  /// <summary>The offline screens named one by one; the others make one line.</summary>
+  private const int MaxOffline = 5;
+
+  [Parameter, EditorRequired]
+  public HomeView View { get; set; } = null!;
+
+  private int Count => Math.Min(View.Screens.Offline.Count, MaxOffline + 1) + (View.Screens.Pending.Count > 0 ? 1 : 0) + View.Media.Failed.Count + View.Playlists.Ending.Count;
+}
