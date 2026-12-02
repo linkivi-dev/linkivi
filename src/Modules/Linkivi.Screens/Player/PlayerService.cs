@@ -12,7 +12,9 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
         var playlist = await PlaylistAsync(screen, cancellationToken).ConfigureAwait(false);
         var images = playlist?.Contents
             .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
-            .Select(c => new PlayerImage($"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video))
+            .Select(c => new PlayerImage(
+                $"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
+                c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
             .ToList() ?? [];
         var shape = screen.PublishedShape;
         return new PlayerState(

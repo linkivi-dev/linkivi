@@ -37,7 +37,7 @@ public class PlaylistIsolationTests(PostgresFixture postgres)
         Assert.DoesNotContain("Bienvenue", list, StringComparison.Ordinal);
         Assert.Contains("Cette liste n'existe plus", page, StringComparison.Ordinal);
         Assert.All(new[] { added, removed, deleted }, r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
-        Assert.Contains("Cochez au moins une image.", foreignImage, StringComparison.Ordinal);
+        Assert.Contains("Choisissez un média.", foreignImage, StringComparison.Ordinal);
         Assert.Equal(images, (await ItemsAsync(host, horizon, id)).Select(MediaOf));
         Assert.Null((await PlaylistAsync(host, horizon, id)).PublishedRevision);
         Assert.Empty(await InPlaylistsAsync(host, atlas, db => db.Playlists.ToListAsync(TestContext.Current.CancellationToken)));

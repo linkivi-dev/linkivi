@@ -34,7 +34,7 @@
 .page-with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; min-height: 100vh; }
 .playlist-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 90px 120px; }
-.content-open small.content-type { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.content-open small.content-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
 .grip { display: inline-grid; place-items: center; width: 24px; height: 32px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-3); cursor: grab; touch-action: none; }
 .grip:hover, .content-row.taken .grip { background: var(--hover); color: var(--text); }
 .grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -77,8 +77,9 @@
 .tile-thumb { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-2); }
 .tile-name { padding: 8px 10px 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-meta { padding: 0 10px 8px; font-size: 12px; color: var(--text-2); }
-.tile .order { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 500; background: rgba(255, 255, 255, 0.9); border: 1.5px solid rgba(11, 31, 58, 0.35); color: #fff; }
-.tile:has(input:checked) .order { background: var(--focus); border-color: var(--focus); }
+.tile .check { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.9); border: 1.5px solid rgba(11, 31, 58, 0.35); }
+.tile:has(input:checked) .check { background: var(--focus); border-color: var(--focus); }
+.tile:has(input:checked) .check::after { content: ""; width: 10px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
 .picker-foot-note { margin-right: auto; font-size: 13px; color: var(--text-2); }
 .picker-foot-note b { color: var(--text); font-weight: 500; }
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }

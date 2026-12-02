@@ -1,13 +1,26 @@
-@* The window of an Image or Video content: duration on the left, preview at the format of the playlist's screens on the right (rules 1, 2 and 16). *@
+@* The window of an Image or Video content: settings on the left, preview on the right (applications.md, rules 1 to 13; listes.md, rule 16). *@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
   @if (CanEdit)
   {
-    <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
+    <form class="modal modal-preview content-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
-      @Body
+      @Head
+      <div class="modal-split-media">
+        <div class="modal-body settings">
+          @if (Content.IsVideo)
+          {
+            <VideoFields Content="Content" Values="Values" Errors="Errors" ChangeHref="@ChangeHref" />
+          }
+          else
+          {
+            <ImageFields Content="Content" Values="Values" Errors="Errors" ChangeHref="@ChangeHref" DefaultSeconds="DefaultSeconds" />
+          }
+        </div>
+        <ContentPreview Content="Content" Values="Values" Formats="Formats" />
+      </div>
       <div class="modal-foot split">
         <button class="btn btn-danger-outline" type="submit" name="act" value="remove"><Icon Name="trash" Class="i-sm" />@T["RemoveFromPlaylist"]</button>
         <span class="row-actions">
@@ -20,7 +33,15 @@
   else
   {
     <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="content-title">
-      @Body
+      @Head
+      <div class="modal-split-media">
+        <div class="modal-body settings">
+          <MediaSummaryField Content="Content" />
+          <div class="set"><ContentFacts Content="Content" /></div>
+          <div class="set"><p class="muted">@T["ReadOnlyNote"]</p></div>
+        </div>
+        <ContentPreview Content="Content" Values="Values" Formats="Formats" />
+      </div>
       <div class="modal-foot"><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
     </div>
   }
@@ -31,6 +52,12 @@
   public ContentView Content { get; set; } = null!;
 
   [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter, EditorRequired]
   public string Back { get; set; } = "";
 
   [Parameter]
@@ -39,12 +66,8 @@
   [Parameter]
   public uint Version { get; set; }
 
-  /// <summary>As shown in the field: « 0:20 », or what the person typed when it was refused.</summary>
   [Parameter]
-  public string Duration { get; set; } = "";
-
-  [Parameter]
-  public string? Error { get; set; }
+  public int DefaultSeconds { get; set; }
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
@@ -53,89 +76,13 @@
   [Parameter]
   public PreviewFormats Formats { get; set; }
 
-  private string StageClass => Formats == PreviewFormats.Portrait ? "is-portrait" : "";
+  private string ChangeHref => $"{Back}?content={Content.Id}&change=true";
 
-  private bool IsVideo => Content.Application == Applications.Video;
-
-  /// <summary>An image up to 60 minutes; a video up to its whole length (rule 2).</summary>
-  private int MaxSeconds => IsVideo && Content.MediaSeconds is { } seconds ? (int)Math.Ceiling(seconds) : Applications.MaxSeconds;
-
-  private RenderFragment Body => __builder =>
+  private RenderFragment Head => __builder =>
   {
     <div class="modal-head">
-      <h2 id="content-title">@T["ContentTitle", Content.Name]</h2>
+      <h2 id="content-title" class="with-dot"><AppDot App="@Content.Application" Small />@Content.Name</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
-    <div class="modal-split-media">
-      <div class="modal-body">
-        <div class="field @(Error is null ? "" : "invalid")">
-          @if (CanEdit)
-          {
-            <label class="field-label" for="duration">@T["Duration"]</label>
-            <Stepper Id="duration" Name="Input.Duration" Value="@Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@MaxSeconds" Step="5"
-                     MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" DescribedBy="duration-hint" />
-          }
-          else
-          {
-            <span class="field-label">@T["Duration"]</span>
-            <span>@Durations.Clock(Content.DurationSeconds)</span>
-          }
-          @if (Error is not null)
-          {
-            <span class="error">@Error</span>
-          }
-          else if (CanEdit)
-          {
-            <span class="hint" id="duration-hint">@(IsVideo ? T["VideoDurationHint", Durations.Clock(MaxSeconds)] : T["DurationHint"])</span>
-          }
-        </div>
-        <dl class="facts">
-          <dt>@T[IsVideo ? "Video" : "Image"]</dt><dd>@Content.Name</dd>
-          @if (IsVideo)
-          {
-            <dt>@T["VideoLength"]</dt><dd>@Durations.Clock(MaxSeconds)</dd>
-          }
-          <dt>@T["Dimensions"]</dt><dd>@Content.Width × @Content.Height</dd>
-        </dl>
-        <p class="muted">@T["OnlyThisPlaylist"]</p>
-      </div>
-      <div class="preview">
-        <div class="preview-toolbar">
-          <h3>@T["Preview"]</h3>
-          @if (Formats == PreviewFormats.Both)
-          {
-            <fieldset class="chips preview-formats">
-              <legend class="sr-only">@T["PreviewFormat"]</legend>
-              @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
-              {
-                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
-                  <Icon Name="@icon" Class="i-sm" />@T[key]</label>
-              }
-            </fieldset>
-          }
-        </div>
-        @if (Content.MediaId is { } media)
-        {
-          @if (IsVideo)
-          {
-            <div class="preview-stage video-stage @StageClass" data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
-              <video src="/media/@media" poster="/media/@media/thumbnail" controls muted playsinline preload="metadata" aria-label="@Content.Name"></video>
-            </div>
-          }
-          else
-          {
-            <div class="preview-stage @StageClass"><FittedImage Src="@($"/media/{media}")" Alt="@Content.Name" /></div>
-          }
-        }
-      </div>
-    </div>
   };
-
-  /// <summary>What the window posts.</summary>
-  public sealed class ContentInput
-  {
-    public string? Duration { get; set; }
-
-    public uint Version { get; set; }
-  }
 }

@@ -1,0 +1,50 @@
+@* The preview at the format of the playlist's screens (listes.md, rule 16), drawn as the player will show the content:
+   framing, background, point kept, motion, clip (applications.md, rules 4 to 6). contents.js follows the fields as they change. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="preview">
+  <div class="preview-toolbar">
+    <h3>@T["Preview"]</h3>
+    @if (Formats == PreviewFormats.Both)
+    {
+      <fieldset class="chips preview-formats">
+        <legend class="sr-only">@T["PreviewFormat"]</legend>
+        @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
+        {
+          <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+            <Icon Name="@icon" Class="i-sm" />@T[key]</label>
+        }
+      </fieldset>
+    }
+  </div>
+  @if (Content.MediaId is { } media)
+  {
+    <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "") @(Content.IsVideo ? "video-stage" : "")"
+         data-look-stage data-fit="@Values.Fit" data-background="@Values.Background" data-motion="@(Content.IsVideo ? ContentSettings.NoMotion : Values.Motion)"
+         data-seconds="@Content.DurationSeconds" data-width="@Content.Width" data-height="@Content.Height"
+         style="--look-color:@Values.Color;--look-x:@(Values.FocusX)%;--look-y:@(Values.FocusY)%"
+         data-video="@(Content.IsVideo ? "true" : null)" data-play="@T["Play"]" data-pause="@T["Pause"]">
+      <img class="look-backdrop" src="@(Content.IsVideo ? $"/media/{media}/thumbnail" : $"/media/{media}")" alt="" aria-hidden="true" />
+      @if (Content.IsVideo)
+      {
+        <video class="look-media" src="/media/@media" poster="/media/@media/thumbnail" muted playsinline preload="metadata" aria-label="@Content.Name"></video>
+      }
+      else
+      {
+        <img class="look-media" src="/media/@media" alt="@Content.Name" />
+      }
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  /// <summary>The formats of the screens that show the playlist; landscape when none does.</summary>
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+}

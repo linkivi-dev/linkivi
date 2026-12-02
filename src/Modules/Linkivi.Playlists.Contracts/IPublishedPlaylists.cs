@@ -6,12 +6,26 @@ namespace Linkivi.Playlists.Contracts;
 /// </summary>
 public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool ToPublish);
 
-/// <summary>A published content: the application, its duration and, for an image or a video, the media it shows.</summary>
-public sealed record PublishedContent(string Application, int DurationSeconds, Guid? MediaId)
+/// <summary>A published content: the application, its duration, for an image or a video the media it shows, and how it is shown.</summary>
+public sealed record PublishedContent(string Application, int DurationSeconds, Guid? MediaId, ContentLook Look)
 {
     public const string Image = "image";
 
     public const string Video = "video";
+}
+
+/// <summary>
+/// How an Image or Video content is shown (spec applications.md, rules 4 to 8). <paramref name="Fit"/> is « whole » or
+/// « fill »; <paramref name="Background"/> « blur », « black » or a colour « #RRGGBB »; <paramref name="FocusX"/> and <paramref name="FocusY"/> the point
+/// kept when filling, in percent; <paramref name="Motion"/> « none », « zoom-in » or « zoom-out »; <paramref name="Start"/>
+/// and <paramref name="End"/> the extract of a video in seconds (null: its end), played again until the duration ends;
+/// <paramref name="Volume"/> 0 without sound, up to 100; the content is shown only from <paramref name="From"/> to
+/// <paramref name="To"/>, both included, when given.
+/// </summary>
+public sealed record ContentLook(
+    string Fit, string Background, int FocusX, int FocusY, string Motion, int Start, int? End, int Volume, DateOnly? From, DateOnly? To)
+{
+    public static readonly ContentLook Default = new("whole", "blur", 50, 50, "none", 0, null, 0, null, null);
 }
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>

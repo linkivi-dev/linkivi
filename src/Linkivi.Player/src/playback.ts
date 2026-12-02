@@ -1,6 +1,8 @@
-// The loop of images and videos of the published playlist (players.md, rules 7, 8 and 12); kept files first (rule 10).
+// The loop of images and videos of the published playlist (players.md, rules 7, 8 and 12); kept files first (rule 10);
+// a content out of its period is skipped (applications.md, rule 8).
 import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
+import { localDay, skipped } from "./look.ts";
 import { nextIndex } from "./schedule.ts";
 import { keepImage, keptImage } from "./store.ts";
 import type { Stage } from "./views.ts";
@@ -39,9 +41,18 @@ export class Playback {
         this.onShown(state.revision);
       }
     };
+    const count = state.images.length;
+    const after = (index: number) => nextIndex(index, count, skipped(state.images, failed, localDay(new Date())));
     const neutral = () => {
       this.stage.showNeutral(state.name);
       shown();
+      if (failed.size < count) {
+        this.timer = window.setTimeout(() => {
+          const next = after(count - 1);
+          if (next !== null) void show(next);
+          else neutral();
+        }, 60_000);
+      }
     };
     const show = async (index: number): Promise<void> => {
       if (generation !== this.generation) {
@@ -50,7 +61,9 @@ export class Playback {
       try {
         const item = state.images[index];
         const source = await this.source(item.url);
-        await (item.video ? this.stage.showVideo(source) : this.stage.showImage(source));
+        await (item.video
+          ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item)
+          : this.stage.showImage(source, item, item.durationSeconds));
         this.loaded();
       } catch (error) {
         this.loaded();
@@ -61,20 +74,24 @@ export class Playback {
           this.onError(error);
         }
         failed.add(index);
-        const next = nextIndex(index, state.images.length, failed);
+        const next = after(index);
         return next === null ? neutral() : show(next);
       }
       if (generation !== this.generation) {
         return;
       }
       shown();
-      const next = nextIndex(index, state.images.length, failed) ?? index;
-      this.timer = window.setTimeout(() => void show(next), state.images[index].durationSeconds * 1000);
+      this.timer = window.setTimeout(() => {
+        const next = after(index);
+        if (next !== null) void show(next);
+        else neutral();
+      }, state.images[index].durationSeconds * 1000);
     };
-    if (state.images.length === 0) {
+    const start = count === 0 ? null : after(count - 1);
+    if (start === null) {
       neutral();
     } else {
-      void show(0);
+      void show(start);
     }
   }
 

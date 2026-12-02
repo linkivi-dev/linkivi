@@ -1,0 +1,41 @@
+@* The days a content is shown, both included (applications.md, rule 8); and its name in the playlist (rule 9). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="set field @(Errors.ContainsKey("Period") ? "invalid" : "")">
+  <label class="switch"><span>@T["Period"]</span><input class="sr-only" type="checkbox" name="Period" value="on" checked="@Values.Period" /><span class="track" aria-hidden="true"></span></label>
+  <div class="when-period row2">
+    <div class="field"><label for="content-from">@T["From"]</label><input id="content-from" name="From" value="@Values.From" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+    <div class="field"><label for="content-to">@T["To"]</label><input id="content-to" name="To" value="@Values.To" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+  </div>
+  @if (Errors.TryGetValue("Period", out var error))
+  {
+    <span class="error">@T["Error" + error]</span>
+  }
+  <span class="hint when-period">@T["PeriodHint"]</span>
+  <span class="hint when-always">@T["Always"]</span>
+</div>
+<div class="set">
+  <div class="field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+    <label for="content-name">@T["NameInPlaylist"]</label>
+    <input id="content-name" name="Name" value="@Values.Name" placeholder="@Content.MediaName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+    @if (Errors.ContainsKey("Name"))
+    {
+      <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
+    }
+    else
+    {
+      <span class="hint">@T["ContentNameHint"]</span>
+    }
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+}

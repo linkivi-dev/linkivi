@@ -7,8 +7,9 @@ namespace Linkivi.E2E;
 
 /// <summary>
 /// Videos (medias.md, rule 11; listes.md, rules 2 and 3), with the fake converter: a video is imported with
-/// its progress, added to a playlist for its whole length, and played by the web player without sound,
-/// again from the copy kept on the device after a reload (players.md, rule 14).
+/// its progress, added to a playlist for its whole length, cut to an extract played twice with its sound
+/// (applications.md, parcours P2), and played by the web player from the start of the extract, again from the
+/// copy kept on the device after a reload (players.md, rule 14).
 /// The browser of the tests reads no H.264, so the video played here is a WebM made by ffmpeg.
 /// </summary>
 [Trait("Category", "E2E")]
@@ -50,15 +51,31 @@ public class VideoTests(RunningLinkivi linkivi)
         await dialog.GetByLabel("Nom").FillAsync("Visites");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
         await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Vidéo" }).ClickAsync();
-        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Ajouter des vidéos");
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Choisir une vidéo");
         await Assertions.Expect(dialog.Locator(".tile")).ToHaveCountAsync(2);
         await dialog.Locator(".tile", new() { HasText = "Visite des locaux" }).ClickAsync();
-        await Assertions.Expect(page.Locator("[data-picker-add]")).ToHaveTextAsync("Ajouter 1 vidéo");
+        await Assertions.Expect(page.Locator("[data-picker-add]")).ToHaveTextAsync("Ajouter cette vidéo");
         await RunningLinkivi.CaptureAsync(page, "listes-ajouter-video");
         await page.Locator("[data-picker-add]").ClickAsync();
         var row = page.Locator(".content-row");
         await Assertions.Expect(row).ToContainTextAsync("Vidéo");
         await Assertions.Expect(row).ToContainTextAsync("0:13");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Visite des locaux" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByLabel("Durée")).ToHaveCountAsync(0);
+        await dialog.GetByLabel("Début").FillAsync("0:01");
+        await dialog.GetByLabel("Fin", new() { Exact = true }).FillAsync("0:04");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Une fois de plus" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("0:06");
+        await dialog.GetByText("Son", new() { Exact = true }).ClickAsync();
+        await dialog.GetByLabel("Volume").FillAsync("60");
+        await RunningLinkivi.CaptureAsync(page, "listes-contenu-video");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Contenu enregistré.");
+        await Assertions.Expect(row).ToContainTextAsync("0:01 → 0:04");
+        await Assertions.Expect(row).ToContainTextAsync("× 2");
+        await Assertions.Expect(row).ToContainTextAsync("Son 60 %");
+        await Assertions.Expect(row).ToContainTextAsync("0:06");
 
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(1280, 720);
@@ -72,8 +89,11 @@ public class VideoTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
 
         var shown = player.Locator("video.layer.visible");
-        await Assertions.Expect(shown).ToHaveJSPropertyAsync("muted", true);
         await Assertions.Expect(shown).ToHaveJSPropertyAsync("paused", false);
+        await Assertions.Expect(shown).ToHaveJSPropertyAsync("volume", 0.6);
+        await Assertions.Expect(shown).ToHaveAttributeAsync("data-start", "1");
+        await Assertions.Expect(shown).ToHaveAttributeAsync("data-end", "4");
+        Assert.InRange(await shown.EvaluateAsync<double>("v => v.currentTime"), 0.9, 4.5);
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-video");
 
@@ -88,12 +108,12 @@ public class VideoTests(RunningLinkivi linkivi)
     private static byte[] FakeVideo(string description) =>
         [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), 0, 0, 2, 0, .. System.Text.Encoding.ASCII.GetBytes(" fake-video " + description + " ")];
 
-    /// <summary>Two seconds of a test picture in WebM (VP9), which the fake converter keeps as it is.</summary>
+    /// <summary>Eight seconds of a test picture in WebM (VP9), which the fake converter keeps as it is.</summary>
     private static async Task<byte[]> WebmAsync()
     {
         var path = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.webm");
         var start = new ProcessStartInfo("ffmpeg") { RedirectStandardError = true };
-        foreach (var argument in (string[])["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25", "-t", "2",
+        foreach (var argument in (string[])["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25", "-t", "8",
             "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", path])
         {
             start.ArgumentList.Add(argument);

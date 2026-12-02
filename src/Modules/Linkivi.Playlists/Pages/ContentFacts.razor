@@ -1,0 +1,35 @@
+@* The settings of a content, listed for a person who may only look (applications.md, rule 13). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<dl class="facts">
+  <dt>@T["Duration"]</dt><dd>@Durations.Clock(Content.DurationSeconds)</dd>
+  <dt>@T["Fit"]</dt><dd>@Framing</dd>
+  @if (Content.IsVideo)
+  {
+    var (start, end) = Settings.ExtractOf(Content.VideoLength);
+    <dt>@T["Extract"]</dt><dd>@T["BadgeExtract", Durations.Clock(start), Durations.Clock(end)]</dd>
+    <dt>@T["Plays"]</dt><dd>@Settings.Plays @T["PlaysUnit"]</dd>
+    <dt>@T["Sound"]</dt><dd>@(Settings.Volume > 0 ? T["Percent", Settings.Volume] : T["SoundOff"])</dd>
+  }
+  else
+  {
+    <dt>@T["Motion"]</dt><dd>@T[Settings.Motion switch { ContentSettings.ZoomIn => "MotionZoomIn", ContentSettings.ZoomOut => "MotionZoomOut", _ => "MotionNone" }]</dd>
+  }
+  <dt>@T["Period"]</dt><dd>@(ContentBadges.Period(Settings, T) ?? T["Always"])</dd>
+</dl>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  private ContentSettings Settings => Content.Settings;
+
+  private string Framing => Settings.Fit == ContentSettings.Fill
+    ? T["FitFill"]
+    : $"{T[Content.IsVideo ? "FitWholeVideo" : "FitWhole"]}, {T[Settings.BackgroundFor(Content.Application) switch
+    {
+      ContentSettings.Black => "BackgroundBlack",
+      ContentSettings.Blur => Content.IsVideo ? "BackgroundBlurVideo" : "BackgroundBlur",
+      _ => "BackgroundColor",
+    }].Value.ToLowerInvariant()}";
+}
