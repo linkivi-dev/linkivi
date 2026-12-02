@@ -68,10 +68,6 @@ namespace Linkivi.Accounts.Migrations
                         .HasColumnType("character varying(8)")
                         .HasColumnName("language");
 
-                    b.Property<Guid?>("LastOrganizationId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("last_organization_id");
-
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("lockout_enabled");

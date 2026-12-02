@@ -53,7 +53,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 9. Après 5 échecs de suite, le compte est bloqué 15 minutes. La personne voit quand réessayer.
 10. Une session dure 14 jours et se prolonge à chaque visite. « Se déconnecter » la ferme.
 11. Les pages du back-office demandent une session ; sans session, on arrive sur la connexion, puis sur la page demandée.
-12. Un compte peut être membre de plusieurs organisations (décision du 2026-11-30). Après connexion, la personne entre directement dans son organisation si elle n'en a qu'une ; sinon elle choisit, et peut changer d'organisation depuis le haut du menu latéral. La dernière organisation utilisée est proposée en premier.
+12. Un compte appartient à une seule organisation, appelée « entreprise » à l'écran (décision du 2026-12-02, ADR 0015). Après connexion, la personne entre directement dans son entreprise ; il n'y a ni page de choix ni sélecteur. Le menu du compte rappelle le nom de l'entreprise et le rôle. Une personne désactivée voit « Votre accès est suspendu » ; un compte sans entreprise (super-administrateur) voit « Aucun accès ».
 
 ### Mot de passe oublié
 13. On demande un lien avec son adresse. La réponse est la même que l'adresse existe ou non.

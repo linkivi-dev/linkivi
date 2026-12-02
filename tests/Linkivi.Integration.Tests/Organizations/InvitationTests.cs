@@ -2,6 +2,7 @@ using System.Net;
 using Linkivi.Accounts;
 using Linkivi.Accounts.Data;
 using Linkivi.Integration.Tests.Accounts;
+using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Journal;
 using Microsoft.AspNetCore.Identity;
@@ -51,10 +52,10 @@ public class InvitationTests(PostgresFixture postgres)
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var claire = await host.VerifiedAccountAsync(Owner, "Horizon SA");
-        var paul = await host.VerifiedAccountAsync("paul@atlas.test", "Atlas");
         var owner = await host.SignedInClientAsync(Owner);
         await InviteAsync(owner, "paul@atlas.test", "Viewer");
         var link = host.LastInvitationTo("paul@atlas.test");
+        var paul = await LoneAccountAsync(host, "paul@atlas.test");
         var browser = host.CreateClient();
 
         var page = await PageAsync(browser, link);
@@ -65,9 +66,8 @@ public class InvitationTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, refused.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, joined.StatusCode);
         var horizon = await OrganizationOfAsync(host, claire);
-        var memberships = await MembershipsAsync(host, paul);
-        Assert.Equal(2, memberships.Count);
-        Assert.Contains(memberships, m => m.OrganizationId == horizon && m.Role == MemberRole.Viewer);
+        var membership = await MembershipOfAsync(host, paul);
+        Assert.Equal((horizon, MemberRole.Viewer), (membership!.OrganizationId, membership.Role));
     }
 
     [Fact]
@@ -76,10 +76,10 @@ public class InvitationTests(PostgresFixture postgres)
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
         await host.VerifiedAccountAsync("julien@atlas.test", "Atlas");
-        var paul = await host.VerifiedAccountAsync("paul@nordic.test", "Nordic");
         var owner = await host.SignedInClientAsync(Owner);
         await InviteAsync(owner, "paul@nordic.test", "Admin");
         var link = host.LastInvitationTo("paul@nordic.test");
+        var paul = await LoneAccountAsync(host, "paul@nordic.test");
 
         var julien = await PageAsync(await host.SignedInClientAsync("julien@atlas.test"), link);
         var paulClient = await host.SignedInClientAsync("paul@nordic.test");
@@ -87,7 +87,8 @@ public class InvitationTests(PostgresFixture postgres)
 
         Assert.Contains("Cette invitation n'est pas pour ce compte", julien, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, joined.StatusCode);
-        Assert.Contains(await MembershipsAsync(host, paul), m => m.OrganizationName == "Horizon SA" && m.Role == MemberRole.Admin);
+        var membership = await MembershipOfAsync(host, paul);
+        Assert.Equal(("Horizon SA", MemberRole.Admin), (membership!.OrganizationName, membership.Role));
     }
 
     [Fact]
@@ -180,15 +181,18 @@ public class InvitationTests(PostgresFixture postgres)
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        await InviteAsync(owner, Lucas, "Editor");
+        var link = host.LastInvitationTo(Lucas);
         await using (var scope = host.Request())
         {
             await scope.ServiceProvider.GetRequiredService<AccountService>()
                 .SignUpAsync(SignUpTests.Claire(Lucas, "Atlas"), TestContext.Current.CancellationToken);
+            var lucas = host.LastLinkTo(Lucas).Account;
+            await scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>().Memberships.IgnoreQueryFilters()
+                .Where(m => m.AccountId == lucas).ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         }
 
-        var owner = await host.SignedInClientAsync(Owner);
-        await InviteAsync(owner, Lucas, "Editor");
-        var link = host.LastInvitationTo(Lucas);
         var browser = host.CreateClient();
 
         var refused = await PostAsync(browser, link, "sign-in-join", ("Input.Password", "wrong-password"));
@@ -230,10 +234,10 @@ public class InvitationTests(PostgresFixture postgres)
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
-        var paul = await host.VerifiedAccountAsync("paul@atlas.test", "Atlas");
         var owner = await host.SignedInClientAsync(Owner);
         await InviteAsync(owner, "paul@atlas.test", "Viewer");
         var query = QueryHelpers.ParseQuery(new Uri("https://linkivi.test" + host.LastInvitationTo("paul@atlas.test")).Query);
+        var paul = await LoneAccountAsync(host, "paul@atlas.test");
         var id = Guid.Parse(query["id"]!);
         string code = query["code"]!;
         await using var scope = host.Request();
@@ -242,9 +246,28 @@ public class InvitationTests(PostgresFixture postgres)
         var first = await invitations.AcceptAsync(id, code, paul, TestContext.Current.CancellationToken);
         var second = await invitations.AcceptAsync(id, code, paul, TestContext.Current.CancellationToken);
 
-        Assert.True(first);
-        Assert.False(second);
-        Assert.Equal(2, (await MembershipsAsync(host, paul)).Count);
+        Assert.Equal(InvitationAcceptance.Accepted, first);
+        Assert.Equal(InvitationAcceptance.Invalid, second);
+        Assert.NotNull(await MembershipOfAsync(host, paul));
+    }
+
+    [Fact]
+    public async Task An_address_whose_account_belongs_to_another_company_is_not_invited_and_cannot_join_later()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        await host.VerifiedAccountAsync("julien@atlas.test", "Atlas");
+        await InviteAsync(owner, "paul@nordic.test", "Editor");
+        var link = host.LastInvitationTo("paul@nordic.test");
+        var paul = await host.VerifiedAccountAsync("paul@nordic.test", "Nordic");
+
+        var refused = await TextAsync(await InviteAsync(owner, "julien@atlas.test", "Editor"));
+        var joining = await TextAsync(await PostAsync(await host.SignedInClientAsync("paul@nordic.test"), link, "join"));
+
+        Assert.Contains("Cette adresse a déjà un compte Linkivi. Un compte ne peut appartenir qu'à une seule entreprise", refused, StringComparison.Ordinal);
+        Assert.Contains("Votre compte appartient déjà à une autre entreprise.", joining, StringComparison.Ordinal);
+        Assert.Equal("Nordic", (await MembershipOfAsync(host, paul))!.OrganizationName);
     }
 
     private static async Task<bool> ConfirmedAsync(AccountsHost host, string email)

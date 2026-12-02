@@ -14,7 +14,7 @@ internal static class AccountJourneys
     public static async Task SignUpAsync(IPage page, string email, string organization = "Horizon SA")
     {
         await page.GotoAsync("/signup");
-        await page.GetByLabel("Nom de l'organisation").FillAsync(organization);
+        await page.GetByLabel("Nom de l'entreprise").FillAsync(organization);
         await page.GetByLabel("Votre nom").FillAsync("Claire Martin");
         await page.GetByLabel("Adresse e-mail").FillAsync(email);
         await page.GetByLabel("Mot de passe").FillAsync(Password);

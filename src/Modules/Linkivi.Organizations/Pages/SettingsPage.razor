@@ -19,7 +19,7 @@
       <h2>@T["Organization"]</h2>
       <div class="fields">
         <div class="field @(nameError is null ? "" : "invalid")">
-          <label for="org-name">@T["Name"]</label>
+          <label for="org-name">@T["CompanyName"]</label>
           <input id="org-name" name="Input.Name" value="@Input.Name" maxlength="@IOrganizationDirectory.NameMaxLength" data-counter="org-name-counter" />
           <div class="meta">
             @if (nameError is not null)

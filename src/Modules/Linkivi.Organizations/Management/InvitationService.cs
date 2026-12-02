@@ -12,6 +12,9 @@ internal enum InviteOutcome
     Sent,
     EmailInvalid,
     AlreadyMember,
+
+    /// <summary>The address already has a Linkivi account, which belongs to another organization (ADR 0015).</summary>
+    HasAccount,
     AlreadyInvited,
     NoZone,
     NotFound,
@@ -54,10 +57,11 @@ internal sealed class InvitationService(
             return InviteOutcome.EmailInvalid;
         }
 
-        if (await accounts.FindByEmailAsync(address, cancellationToken).ConfigureAwait(false) is { } account
-            && await db.Memberships.AnyAsync(m => m.AccountId == account.Id, cancellationToken).ConfigureAwait(false))
+        if (await accounts.FindByEmailAsync(address, cancellationToken).ConfigureAwait(false) is { } account)
         {
-            return InviteOutcome.AlreadyMember;
+            return await db.Memberships.AnyAsync(m => m.AccountId == account.Id, cancellationToken).ConfigureAwait(false)
+                ? InviteOutcome.AlreadyMember
+                : InviteOutcome.HasAccount;
         }
 
         var now = clock.GetUtcNow();

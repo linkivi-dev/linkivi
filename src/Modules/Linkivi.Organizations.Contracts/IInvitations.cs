@@ -19,6 +19,18 @@ public sealed record InvitationDetails(
     Guid InvitedBy,
     InvitationState State);
 
+/// <summary>What became of accepting an invitation.</summary>
+public enum InvitationAcceptance
+{
+    Accepted,
+
+    /// <summary>Expired, cancelled, already accepted, or not a link Linkivi sent.</summary>
+    Invalid,
+
+    /// <summary>The account already belongs to another organization: an account has one at most (ADR 0015).</summary>
+    OtherOrganization,
+}
+
 /// <summary>Invitations as the account pages see them: read one from its link, then accept it.</summary>
 public interface IInvitations
 {
@@ -26,8 +38,8 @@ public interface IInvitations
     Task<InvitationDetails?> FindAsync(Guid id, string code, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Makes the account a member with the invited role and zones. False when the invitation is no
-    /// longer valid. An account that is already a member keeps its membership.
+    /// Makes the account a member with the invited role and zones. An account that is already a
+    /// member of this organization keeps its membership.
     /// </summary>
-    Task<bool> AcceptAsync(Guid id, string code, Guid accountId, CancellationToken cancellationToken = default);
+    Task<InvitationAcceptance> AcceptAsync(Guid id, string code, Guid accountId, CancellationToken cancellationToken = default);
 }

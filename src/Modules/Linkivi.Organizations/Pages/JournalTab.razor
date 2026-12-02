@@ -67,6 +67,7 @@
     JournalAction.ZoneCreated or JournalAction.ZoneDeleted => T["Journal_" + line.Action, line.Details.Name ?? ""],
     JournalAction.ZoneRenamed => T["Journal_ZoneRenamed", line.Details.Name ?? "", line.Details.NewName ?? ""],
     JournalAction.InvitationAccepted => T["Journal_InvitationAccepted"],
+    JournalAction.MemberRemoved => T["Journal_MemberRemoved", line.Details.Name ?? Name(line.TargetId)],
     _ => T["Journal_" + line.Action, Name(line.TargetId)],
   };
 

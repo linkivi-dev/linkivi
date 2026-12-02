@@ -1,6 +1,5 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Accounts.Data;
-using Linkivi.Accounts.Session;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Ui;
 using Microsoft.AspNetCore.Http;
@@ -8,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Linkivi.Accounts;
 
-public enum JoinOutcome { Joined, InvitationInvalid, WrongAccount, Invalid, LockedOut, EmailTaken, PasswordRejected }
+public enum JoinOutcome { Joined, InvitationInvalid, OtherOrganization, WrongAccount, Invalid, LockedOut, EmailTaken, PasswordRejected }
 
 /// <summary>
 /// Joining an organization from an invitation link (spec organisations.md, rule 7). The link was
@@ -42,14 +41,14 @@ public sealed class InvitationAccounts(
             return created.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName") ? JoinOutcome.EmailTaken : JoinOutcome.PasswordRejected;
         }
 
-        if (!await invitations.AcceptAsync(invitation.Id, code, account.Id).ConfigureAwait(false))
+        if (await invitations.AcceptAsync(invitation.Id, code, account.Id).ConfigureAwait(false) != InvitationAcceptance.Accepted)
         {
             await users.DeleteAsync(account).ConfigureAwait(false);
             return JoinOutcome.InvitationInvalid;
         }
 
         await signIn.SignInAsync(account, isPersistent: true).ConfigureAwait(false);
-        Enter(invitation, account.Language);
+        Enter(account.Language);
         return JoinOutcome.Joined;
     }
 
@@ -86,19 +85,21 @@ public sealed class InvitationAccounts(
 
     private async Task<JoinOutcome> AcceptAsync(InvitationDetails invitation, string code, Guid accountId, string? language)
     {
-        if (!await invitations.AcceptAsync(invitation.Id, code, accountId).ConfigureAwait(false))
+        switch (await invitations.AcceptAsync(invitation.Id, code, accountId).ConfigureAwait(false))
         {
-            return JoinOutcome.InvitationInvalid;
+            case InvitationAcceptance.OtherOrganization:
+                return JoinOutcome.OtherOrganization;
+            case InvitationAcceptance.Invalid:
+                return JoinOutcome.InvitationInvalid;
         }
 
-        Enter(invitation, language);
+        Enter(language);
         return JoinOutcome.Joined;
     }
 
     /// <summary>The person lands in the organization they just joined, in their own language.</summary>
-    private void Enter(InvitationDetails invitation, string? language)
+    private void Enter(string? language)
     {
-        OrganizationCookie.Write(http.HttpContext!, invitation.OrganizationId);
         if (Cultures.IsSupported(language))
         {
             Cultures.WriteCookie(http.HttpContext!, language!);

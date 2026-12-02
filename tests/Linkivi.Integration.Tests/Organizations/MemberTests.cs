@@ -1,8 +1,10 @@
 using System.Net;
+using Linkivi.Accounts.Contracts;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Journal;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 
@@ -45,7 +47,6 @@ public class MemberTests(PostgresFixture postgres)
         var (horizon, paul, membership) = await TeamAsync(host, MemberRole.Editor);
         var owner = await host.SignedInClientAsync(Owner);
         var member = await host.SignedInClientAsync(Paul);
-        await SelectAsync(member, horizon);
 
         var deactivated = await PostAsync(owner, $"/organization/members?deactivate={membership}", "deactivate-member");
         var suspended = await PageAsync(member, "/organizations");
@@ -55,13 +56,16 @@ public class MemberTests(PostgresFixture postgres)
         var removed = await PostAsync(owner, $"/organization/members?remove={membership}", "remove-member");
 
         Assert.Equal("/organization/members?done=Deactivated", deactivated.Headers.Location?.PathAndQuery);
-        Assert.Contains("Votre accès à cette organisation est suspendu", suspended, StringComparison.Ordinal);
+        Assert.Contains("Votre accès est suspendu", suspended, StringComparison.Ordinal);
         Assert.Contains("Désactivé", listed, StringComparison.Ordinal);
         Assert.Equal("/organization/members?done=Reactivated", reactivated.Headers.Location?.PathAndQuery);
         Assert.Contains("Dans Horizon SA, vous êtes Éditeur. Vous voyez les zones Accueil.", back, StringComparison.Ordinal);
         Assert.Equal("/organization/members?done=Removed", removed.Headers.Location?.PathAndQuery);
-        Assert.DoesNotContain(await MembershipsAsync(host, paul), m => m.OrganizationId == horizon);
+        Assert.Null(await MembershipOfAsync(host, paul));
         Assert.DoesNotContain(Paul, await PageAsync(owner, "/organization/members"), StringComparison.Ordinal);
+        await using var scope = host.Request();
+        Assert.Null(await scope.ServiceProvider.GetRequiredService<IAccountDirectory>().FindByEmailAsync(Paul, TestContext.Current.CancellationToken));
+        Assert.Contains("a retiré Claire Martin", await PageAsync(owner, "/organization/journal"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -72,7 +76,6 @@ public class MemberTests(PostgresFixture postgres)
         var ownerMembership = await InAsync(host, horizon, db => db.Memberships
             .Where(m => m.Role == MemberRole.Owner).Select(m => m.Id).SingleAsync(TestContext.Current.CancellationToken));
         var admin = await host.SignedInClientAsync(Paul);
-        await SelectAsync(admin, horizon);
         var token = await AccountsHost.FormTokenAsync(admin, "/organization/members");
 
         var list = await PageAsync(admin, "/organization/members");
@@ -98,7 +101,6 @@ public class MemberTests(PostgresFixture postgres)
         var ownerMembership = await InAsync(host, horizon, db => db.Memberships
             .Where(m => m.Role == MemberRole.Owner).Select(m => m.Id).SingleAsync(TestContext.Current.CancellationToken));
         var client = await host.SignedInClientAsync(Paul);
-        await SelectAsync(client, horizon);
         var token = await AccountsHost.FormTokenAsync(client, "/");
 
         var page = await PageAsync(client, "/organization/members?invite=true");

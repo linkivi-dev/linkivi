@@ -95,9 +95,29 @@ internal sealed class MemberService(
     public Task<MemberOutcome> ReactivateAsync(Guid id, CancellationToken cancellationToken = default) =>
         ChangeAsync(id, JournalAction.MemberReactivated, m => m.IsActive = true, cancellationToken);
 
-    /// <summary>For good: a new invitation is needed to come back (rule 18).</summary>
-    public Task<MemberOutcome> RemoveAsync(Guid id, CancellationToken cancellationToken = default) =>
-        ChangeAsync(id, JournalAction.MemberRemoved, m => db.Memberships.Remove(m), cancellationToken);
+    /// <summary>
+    /// For good: the account is deleted too, its address free for another organization (rule 18,
+    /// ADR 0015). The journal keeps the name the person had.
+    /// </summary>
+    public async Task<MemberOutcome> RemoveAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        if (await EditableAsync(id, cancellationToken).ConfigureAwait(false) is not { } membership)
+        {
+            return await MissingAsync(id, cancellationToken).ConfigureAwait(false);
+        }
+
+        var people = await accounts.FindAsync([membership.AccountId], cancellationToken).ConfigureAwait(false);
+        db.Memberships.Remove(membership);
+        journal.Add(JournalAction.MemberRemoved, membership.AccountId, new JournalDetails { Name = people.GetValueOrDefault(membership.AccountId)?.DisplayName });
+        var outcome = await SaveAsync(cancellationToken).ConfigureAwait(false);
+        if (outcome == MemberOutcome.Done)
+        {
+            await accounts.DeleteAsync(membership.AccountId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return outcome;
+    }
 
     /// <summary>
     /// The scope a role gets: the whole organization for an administrator, else the chosen zones of

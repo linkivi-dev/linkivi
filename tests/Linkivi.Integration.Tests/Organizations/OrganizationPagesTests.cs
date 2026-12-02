@@ -95,7 +95,6 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         var horizon = await OrganizationOfAsync(host, claire);
         await AddMemberAsync(host, horizon, paul, MemberRole.Editor);
         var client = await host.SignedInClientAsync("paul@atlas.test");
-        await SelectAsync(client, horizon);
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/organization/zones", UriKind.Relative), TestContext.Current.CancellationToken));
         await PostAsync(client, "/organization/zones?new=true", "create-zone", ("Input.Name", "Accueil"));
@@ -126,7 +125,6 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         await AddMemberAsync(host, horizon, paul, role);
         var accueil = await AddZoneAsync(host, horizon, "Accueil");
         var client = await host.SignedInClientAsync("paul@atlas.test");
-        await SelectAsync(client, horizon);
         var token = await AccountsHost.FormTokenAsync(client, "/");
 
         var (path, handler, fields) = form switch

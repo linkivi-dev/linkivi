@@ -27,7 +27,6 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         await AddAsync(owner, id, await VersionAsync(host, horizon, id), images);
         var content = (await ItemsAsync(host, horizon, id))[0].Id;
         var viewer = await host.SignedInClientAsync(Paul);
-        await SelectAsync(viewer, horizon);
         var version = await VersionAsync(host, horizon, id);
 
         var page = await PageAsync(viewer, $"/playlists/{id}");
@@ -58,7 +57,6 @@ public class PlaylistRightsTests(PostgresFixture postgres)
         screens.Show(id, "Accueil 1", accueil);
         screens.Show(id, "Siège 3", siege);
         var editor = await host.SignedInClientAsync(Paul);
-        await SelectAsync(editor, horizon);
 
         var page = await PageAsync(editor, $"/playlists/{id}");
         var ownerPage = await PageAsync(owner, $"/playlists/{id}");

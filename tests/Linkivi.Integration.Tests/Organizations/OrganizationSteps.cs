@@ -20,33 +20,33 @@ internal static class OrganizationSteps
         return await client.PostAsync(new Uri(path, UriKind.Relative), new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
     }
 
-    public static async Task<IReadOnlyList<MembershipSummary>> MembershipsAsync(AccountsHost host, Guid account)
+    public static async Task<MembershipSummary?> MembershipOfAsync(AccountsHost host, Guid account)
     {
         await using var scope = host.Request();
-        return await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>().ListMembershipsAsync(account, TestContext.Current.CancellationToken);
+        return await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>().MembershipAsync(account, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A verified account that belongs to no organization, as an invited person may have.</summary>
+    public static async Task<Guid> LoneAccountAsync(AccountsHost host, string email)
+    {
+        var account = await host.VerifiedAccountAsync(email, "Ailleurs");
+        await LeaveAsync(host, account);
+        return account;
     }
 
     public static async Task<string> TextAsync(HttpResponseMessage response) =>
         WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
 
-    public static async Task SelectAsync(HttpClient client, Guid organization)
-    {
-        var token = await AccountsHost.FormTokenAsync(client, "/organizations");
-        await client.PostAsync(new Uri("/organizations/select", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token,
-            ["organizationId"] = organization.ToString(),
-        }), TestContext.Current.CancellationToken);
-    }
-
     public static async Task<Guid> OrganizationOfAsync(AccountsHost host, Guid account)
     {
         await using var scope = host.Request();
-        return (await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>().ListMembershipsAsync(account, TestContext.Current.CancellationToken))[0].OrganizationId;
+        return (await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>().MembershipAsync(account, TestContext.Current.CancellationToken))!.OrganizationId;
     }
 
+    /// <summary>Makes the account a member of the organization; it leaves the one it had, an account having one at most.</summary>
     public static async Task<Guid> AddMemberAsync(AccountsHost host, Guid organization, Guid account, MemberRole role, params Guid[] zones)
     {
+        await LeaveAsync(host, account);
         await using var scope = host.Request();
         scope.ServiceProvider.GetRequiredService<CurrentOrganization>().Enter(organization);
         var db = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
@@ -62,6 +62,13 @@ internal static class OrganizationSteps
         db.Memberships.Add(membership);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return membership.Id;
+    }
+
+    private static async Task LeaveAsync(AccountsHost host, Guid account)
+    {
+        await using var scope = host.Request();
+        await scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>().Memberships.IgnoreQueryFilters()
+            .Where(m => m.AccountId == account).ExecuteDeleteAsync(TestContext.Current.CancellationToken);
     }
 
     /// <summary>Reads or changes the data of one organization, as its pages would.</summary>

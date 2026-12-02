@@ -67,7 +67,7 @@ public class OrganizationIsolationTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_person_sees_every_organization_they_belong_to()
+    public async Task An_account_belongs_to_one_organization_at_most()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await using var scope = host.Request();
@@ -75,11 +75,11 @@ public class OrganizationIsolationTests(PostgresFixture postgres)
             .SignUpAsync(SignUpTests.Claire(), TestContext.Current.CancellationToken);
         var (claire, _) = host.LastLinkTo("claire.martin@horizon-sa.test");
         var directory = scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>();
-        await directory.CreateWithOwnerAsync(new NewOrganization("Atlas", "Nowhere/Unknown", claire, "en"), TestContext.Current.CancellationToken);
 
-        var memberships = await directory.ListMembershipsAsync(claire, TestContext.Current.CancellationToken);
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            directory.CreateWithOwnerAsync(new NewOrganization("Atlas", "Nowhere/Unknown", claire, "en"), TestContext.Current.CancellationToken));
 
-        Assert.Equal(["Atlas", "Horizon SA"], memberships.Select(m => m.OrganizationName));
+        Assert.Equal("Horizon SA", (await directory.MembershipAsync(claire, TestContext.Current.CancellationToken))!.OrganizationName);
     }
 
     private static async Task<(Guid Horizon, Guid Atlas)> TwoOrganizationsAsync(AccountsHost host)
@@ -89,8 +89,8 @@ public class OrganizationIsolationTests(PostgresFixture postgres)
         await accounts.SignUpAsync(SignUpTests.Claire(), TestContext.Current.CancellationToken);
         await accounts.SignUpAsync(SignUpTests.Claire("paul@atlas.test", "Atlas"), TestContext.Current.CancellationToken);
         var directory = scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>();
-        var horizon = (await directory.ListMembershipsAsync(host.LastLinkTo("claire.martin@horizon-sa.test").Account, TestContext.Current.CancellationToken))[0];
-        var atlas = (await directory.ListMembershipsAsync(host.LastLinkTo("paul@atlas.test").Account, TestContext.Current.CancellationToken))[0];
+        var horizon = (await directory.MembershipAsync(host.LastLinkTo("claire.martin@horizon-sa.test").Account, TestContext.Current.CancellationToken))!;
+        var atlas = (await directory.MembershipAsync(host.LastLinkTo("paul@atlas.test").Account, TestContext.Current.CancellationToken))!;
         return (horizon.OrganizationId, atlas.OrganizationId);
     }
 

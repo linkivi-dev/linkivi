@@ -19,8 +19,8 @@ public class SignUpTests(PostgresFixture postgres)
         Assert.Equal(SignUpOutcome.Created, await accounts.SignUpAsync(Claire(), TestContext.Current.CancellationToken));
 
         var (accountId, _) = host.LastLinkTo("claire.martin@horizon-sa.test");
-        var membership = Assert.Single(await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>()
-            .ListMembershipsAsync(accountId, TestContext.Current.CancellationToken));
+        var membership = (await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>()
+            .MembershipAsync(accountId, TestContext.Current.CancellationToken))!;
         Assert.Equal(("Horizon SA", MemberRole.Owner), (membership.OrganizationName, membership.Role));
         var email = host.Outbox.LastTo("claire.martin@horizon-sa.test")!;
         Assert.Equal("Confirmez votre adresse pour Linkivi", email.Subject);

@@ -22,4 +22,7 @@ internal sealed class AccountDirectory(AccountsDbContext db) : IAccountDirectory
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
     }
+
+    public Task DeleteAsync(Guid accountId, CancellationToken cancellationToken = default) =>
+        db.Users.Where(a => a.Id == accountId).ExecuteDeleteAsync(cancellationToken);
 }

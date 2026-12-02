@@ -41,7 +41,7 @@ public class JournalTests(PostgresFixture postgres)
             [JournalAction.ZoneCreated, JournalAction.ZoneCreated, JournalAction.ZoneRenamed, JournalAction.Invited, JournalAction.InvitationAccepted,
              JournalAction.MemberChanged, JournalAction.ZoneDeleted, JournalAction.MemberDeactivated],
             actions);
-        Assert.Contains("Heures dans le fuseau de l'organisation (Europe/Zurich).", journal, StringComparison.Ordinal);
+        Assert.Contains("Heures dans le fuseau de l'entreprise (Europe/Zurich).", journal, StringComparison.Ordinal);
         Assert.Contains("Aujourd'hui", journal, StringComparison.Ordinal);
         Assert.Contains("a renommé la zone « Accueil » en « Hall »", journal, StringComparison.Ordinal);
         Assert.Contains($"a invité {Lucas}", journal, StringComparison.Ordinal);
@@ -118,7 +118,6 @@ public class JournalTests(PostgresFixture postgres)
         await AddMemberAsync(host, horizon, paul, role);
         await AddLinesAsync(host, horizon, claire, 1, DateTimeOffset.UtcNow.AddHours(-1), "Secrète");
         var client = await host.SignedInClientAsync("paul@atlas.test");
-        await SelectAsync(client, horizon);
 
         var page = await PageAsync(client, "/organization/journal");
 

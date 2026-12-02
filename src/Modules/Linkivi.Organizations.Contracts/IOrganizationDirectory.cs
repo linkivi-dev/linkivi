@@ -7,7 +7,7 @@ namespace Linkivi.Organizations.Contracts;
 public sealed record NewOrganization(string Name, string TimeZone, Guid OwnerAccountId, string Language);
 
 /// <summary>
-/// One organization a person belongs to, with their access: deactivated or not (rule 17), and the
+/// The organization a person belongs to (an account has one at most, ADR 0015), with their access: deactivated or not (rule 17), and the
 /// zones they see (rule 11). <paramref name="ZoneIds"/> is empty when they see the whole organization.
 /// </summary>
 public sealed record MembershipSummary(
@@ -27,8 +27,8 @@ public interface IOrganizationDirectory
     /// <summary>Creates the organization with its « Default » zone and its owner, all or nothing.</summary>
     Task<Guid> CreateWithOwnerAsync(NewOrganization organization, CancellationToken cancellationToken = default);
 
-    /// <summary>Every organization the account belongs to, by name, deactivated ones included.</summary>
-    Task<IReadOnlyList<MembershipSummary>> ListMembershipsAsync(Guid accountId, CancellationToken cancellationToken = default);
+    /// <summary>The organization the account belongs to, even deactivated; null when it belongs to none.</summary>
+    Task<MembershipSummary?> MembershipAsync(Guid accountId, CancellationToken cancellationToken = default);
 
     /// <summary>The organization the request works in; null when none is current.</summary>
     Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default);

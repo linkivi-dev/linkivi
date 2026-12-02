@@ -1,11 +1,9 @@
 using Linkivi.Accounts.Contracts;
-using Linkivi.Accounts.Session;
 using Linkivi.Ui;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 
 namespace Linkivi.Accounts;
@@ -34,24 +32,9 @@ internal static class AccountEndpoints
             }
 
             await service.SignOutAsync().ConfigureAwait(false);
-            OrganizationCookie.Delete(http);
             var returnUrl = http.Request.HasFormContentType ? http.Request.Form["returnUrl"].ToString() : null;
             return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl! : "/login");
         }).RequireAuthorization(AccessPolicies.SignedIn).DisableAntiforgery();
-
-        endpoints.MapPost("/organizations/select", async (
-            [FromForm] Guid organizationId, [FromForm] string? returnUrl,
-            ISignedInPerson person, AccountPreferences preferences, HttpContext http) =>
-        {
-            if (person.Account is null || person.Memberships.All(m => m.OrganizationId != organizationId))
-            {
-                return Results.StatusCode(StatusCodes.Status403Forbidden);
-            }
-
-            OrganizationCookie.Write(http, organizationId);
-            await preferences.RememberOrganizationAsync(person.Account.Id, organizationId).ConfigureAwait(false);
-            return Results.LocalRedirect(RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl! : "/");
-        }).RequireAuthorization(AccessPolicies.SignedIn);
     }
 
     /// <summary>The account's language wins over the browser's once the person is known (rule 16).</summary>

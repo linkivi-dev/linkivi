@@ -11,7 +11,7 @@ internal sealed class OwnershipMailer(UserManager<Account> users, AccountEmails 
         ArgumentNullException.ThrowIfNull(mail);
         if (await users.FindByIdAsync(mail.NewOwnerId.ToString()).ConfigureAwait(false) is { } account)
         {
-            await emails.SendOwnershipAsync(account, mail, links.Page("/organizations"), cancellationToken).ConfigureAwait(false);
+            await emails.SendOwnershipAsync(account, mail, links.Page("/organization/settings"), cancellationToken).ConfigureAwait(false);
         }
     }
 }

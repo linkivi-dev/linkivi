@@ -195,6 +195,7 @@ namespace Linkivi.Organizations.Migrations
                         .HasName("pk_memberships");
 
                     b.HasIndex("AccountId")
+                        .IsUnique()
                         .HasDatabaseName("ix_memberships_account_id");
 
                     b.HasIndex("OrganizationId")

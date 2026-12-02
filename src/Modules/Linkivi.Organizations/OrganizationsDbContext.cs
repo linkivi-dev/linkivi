@@ -53,7 +53,7 @@ internal sealed class OrganizationsDbContext(
             membership.Property(m => m.Role).HasConversion<string>().HasMaxLength(16);
             membership.HasOne<Organization>().WithMany().HasForeignKey(m => m.OrganizationId);
             membership.HasIndex(m => new { m.OrganizationId, m.AccountId }).IsUnique();
-            membership.HasIndex(m => m.AccountId);
+            membership.HasIndex(m => m.AccountId).IsUnique();
             membership.HasIndex(m => m.OrganizationId).IsUnique().HasFilter("role = 'Owner'").HasDatabaseName("ix_memberships_one_owner");
             membership.Property(m => m.IsActive).HasDefaultValue(true);
             membership.Property(m => m.AllZones).HasDefaultValue(true);
