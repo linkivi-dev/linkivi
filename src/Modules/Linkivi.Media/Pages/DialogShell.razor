@@ -1,19 +1,22 @@
-@* The frame of the media dialog: a form for those who may rename, a plain box for the viewers, so that a viewer's post finds no form. *@
+@* The frame of the viewer: a form for those who may rename, a plain box for the viewers, so that a viewer's post finds no form. *@
 @if (CanEdit)
 {
-  <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="media-title" @formname="rename-media" @onsubmit="OnSubmit">
+  <form class="modal modal-preview @Class" method="post" role="dialog" aria-modal="true" aria-labelledby="media-title" @formname="rename-media" @onsubmit="OnSubmit">
     <AntiforgeryToken />
     @ChildContent
   </form>
 }
 else
 {
-  <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="media-title">@ChildContent</div>
+  <div class="modal modal-preview @Class" role="dialog" aria-modal="true" aria-labelledby="media-title">@ChildContent</div>
 }
 
 @code {
   [Parameter]
   public bool CanEdit { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }

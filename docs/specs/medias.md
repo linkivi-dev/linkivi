@@ -1,6 +1,6 @@
 # Médias, médiathèque, dossiers, partage
 
-- **Statut** : validée le 2026-11-30 (images)
+- **Statut** : validée le 2026-11-30 (images), complétée le 2026-12-02 (visionneuse et retouche)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : `maquettes/medias-mediatheque.html` (validée le 2026-11-30), `maquettes/medias-visionneuse-retouche.html` (validée le 2026-12-02)
@@ -43,7 +43,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
 
 ### Médiathèque
-6. La page Médias montre les médias de l'organisation en cartes de la même taille que celles des listes (240 px de large au moins ; deux par ligne sur téléphone), les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre avec le panneau « Filtres » (`interface.md`, règles 6 à 11) : Type (Images, Vidéos), État (Prêt, En conversion, Échec), Utilisation (Dans une liste, Dans aucune liste), Format (Paysage, Portrait, Carré), Ajouté (7 derniers jours, 30 derniers jours) ; Trier par : Plus récents (par défaut), Nom, Taille. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
+6. La page Médias montre les médias de l'organisation en cartes de la même taille que celles des listes (240 px de large au moins ; deux par ligne sur téléphone), les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre avec le panneau « Filtres » (`interface.md`, règles 6 à 11) : Type (Images, Vidéos), État (Prêt, En conversion, Échec), Utilisation (Dans une liste, Dans aucune liste), Format (Paysage, Portrait, Carré), Ajouté (7 derniers jours, 30 derniers jours) ; Trier par : Plus récents (par défaut), Nom, Taille. Cliquer une vignette ouvre la visionneuse (règle 13).
 7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
 
 ### Supprimer
@@ -53,6 +53,25 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 
 ### Vidéos
 11. Vidéos (maquette `maquettes/listes-applications-videos.html`, validée le 2026-12-01) : on importe images et vidéos dans la même fenêtre. Formats MP4, MOV, WebM, AVI, MKV, M4V, reconnus au contenu ; 2 Go et 2 heures au plus par vidéo. Le serveur convertit chaque vidéo en MP4 (H.264, son AAC, 1080p et 30 images par seconde au plus, orientation corrigée), derrière une interface avec un faux convertisseur pour les tests ; une vidéo déjà dans ce format est seulement vérifiée. Seule la version convertie est gardée. La vignette est prise à la première seconde ; la durée et les dimensions sont relevées. La conversion se fait en arrière-plan : la fenêtre d'import et la vignette montrent son avancement, la vidéo n'est utilisable qu'une fois prête ; si elle échoue, la vignette le dit et propose de supprimer. Sur les écrans, les vidéos sont jouées sans son (réglage par écran plus tard).
+### Visionneuse
+13. La visionneuse (maquette `maquettes/medias-visionneuse-retouche.html`, validée le 2026-12-02) remplace la fenêtre du média. À gauche : le nom, les informations (type, dimensions, poids, « Importée le … par … », listes qui l'utilisent), « Retoucher l'image » et « Télécharger ». À droite : le média en grand, une flèche vers le précédent et le suivant, une bande de vignettes (9 au plus) autour de lui, et « 3 sur 24 » en haut. L'ordre et le choix des médias sont ceux de la page : recherche, filtres et tri sont gardés dans l'adresse ; un média que les filtres n'affichent plus s'ouvre sans flèches ni compteur.
+    - Clavier : ← et → ouvrent le précédent et le suivant, Échap ferme (sauf quand on écrit dans le nom).
+    - Le nom s'enregistre quand on quitte le champ (toast « Nom enregistré. »), sans bouton Enregistrer ni Annuler. Si on suit une flèche, une vignette ou « Fermer » avec un nom changé, le nom est enregistré d'abord, puis le lien est ouvert.
+    - « Plein écran » montre le média seul sur fond noir ; ← → y parcourent les médias de la bande, et la visionneuse s'ouvre sur le dernier vu en sortant.
+    - « Télécharger » enregistre le fichier sous le nom du média.
+    - Sur téléphone, le média est en haut, les informations dessous.
+
+### Retouche
+14. Retoucher une image (pas une vidéo ni un GIF, qui perdrait son animation) ouvre l'éditeur Linkivi : outils à gauche, résultat à droite.
+    - Recadrer : Libre, 16:9 paysage, 9:16 portrait, 1:1, 4:3. Le cadre se déplace et s'agrandit par ses coins en gardant le format choisi ; sans le toucher, c'est le plus grand cadre centré du format.
+    - Faire pivoter d'un quart de tour à gauche ou à droite, retourner horizontalement ou verticalement, redresser de −45° à 45° (l'image est agrandie juste assez pour ne laisser aucun coin vide).
+    - Ajuster luminosité, contraste et saturation de −100 à 100 ; « Maintenir pour voir l'original » montre l'image d'avant.
+    - Le serveur applique la retouche (SkiaSharp, ADR 0009) dans le format du fichier (JPEG, PNG, WebP), avec les mêmes calculs que l'aperçu.
+    - « Enregistrer » crée une nouvelle version qui prend la place de l'image dans la médiathèque et dans les brouillons de toutes les listes qui l'utilisent : les écrans qui les montrent passent « À publier » et gardent l'ancienne image jusqu'à « Publier ». L'éditeur prévient : « Utilisée dans 2 listes : les écrans qui les montrent passeront « À publier » ».
+    - L'image importée au départ est gardée, cachée : « Revenir à l'original » la remet à sa place, de la même façon. Une version intermédiaire qui n'est ni l'original ni utilisée par une liste publiée est effacée.
+    - « Enregistrer une copie » ajoute un média « Façade (copie) » et ne change rien d'autre.
+15. Les vidéos ne se retouchent pas : la visionneuse dit que l'extrait se règle dans l'application Vidéo d'une liste.
+
 ### Plus tard
 12. Import par adresse web, téléchargé par le serveur (2 Go au plus, jamais vers le réseau interne).
 
@@ -63,6 +82,12 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 ### P2 — Renommer puis supprimer un média
 Éditeur : Médiathèque → « IMG_2041 » → Renommer « Façade » → Supprimer → confirmer → le média disparaît.
 
+### P13 — Parcourir la médiathèque
+Éditeur : Médiathèque → « Coucher » → → → la visionneuse montre « 2 sur 3 » → change le nom en « Vue sur le lac » → clique « Média suivant » → « Nom enregistré. », « 3 sur 3 » → Échap → la médiathèque.
+
+### P14 — Retoucher une image
+Éditeur : visionneuse de « Façade » → Retoucher l'image → 1:1 → Pivoter à droite → Luminosité +20 → « Résultat : 900 × 900 » → Enregistrer → « Image enregistrée. » ; Retoucher → Enregistrer une copie → « Façade (copie) » ; Retoucher → Revenir à l'original → « Image d'origine rétablie. ».
+
 ### P3 — Média utilisé par une liste
 Éditeur : supprimer « Façade », utilisée par la liste « Bienvenue » → la fenêtre dit « Utilisé par : Bienvenue » et ne propose pas de supprimer.
 
@@ -72,15 +97,22 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - GIF animé : importé ; l'animation est jouée par le player.
 - Disque du serveur plein : l'import est refusé avec « Import impossible pour le moment », les médias existants ne bougent pas, une erreur est journalisée côté serveur.
 - Deux personnes renomment le même média en même temps : la seconde voit « Ce média a changé, rechargez la page ».
+- Retouche d'une image devenue illisible sur le disque : « Cette image n'a pas pu être retouchée. Réessayez, ou importez-la à nouveau. », rien ne change.
+- Retoucher une image déjà retouchée : la nouvelle version garde le lien vers l'original importé ; la version d'avant est effacée si plus rien ne l'utilise.
+- Supprimer une image retouchée efface aussi ses versions cachées que plus rien n'utilise.
+- Une adresse « suivante » envoyée avec le nom qui ne mène pas à la médiathèque est ignorée : la visionneuse reste sur le média.
 
 ## Écarts avec la maquette (V1)
 - La règle 9 (« Utilisée par ») compte la version publiée d'une liste autant que son brouillon : une image retirée du brouillon reste utilisée tant que la liste n'est pas republiée.
 - Le parcours P3 est couvert par des tests d'intégration avec de vraies listes ; il n'a pas de test E2E propre.
 - Vidéos (règle 11) : la fenêtre d'import montre une seule barre « Envoi… 38 % » pour l'ensemble des fichiers, pas une ligne par fichier ; dès l'envoi fini, elle se ferme et c'est la vignette de chaque vidéo qui montre « Conversion… 64 % ». Si un fichier est refusé, la fenêtre reste ouverte avec la raison.
 - La fenêtre d'une vidéo dit « son conservé » ou « sans son » ; le poids rappelle le format et le poids du fichier d'origine, qui n'est pas gardé.
+- Visionneuse : sans script, le nom s'enregistre par un bouton « Enregistrer le nom », et l'éditeur ne propose que le format et les réglages (le cadre est centré, sans rotation ni miroir). Les curseurs sont ceux du navigateur aux couleurs Linkivi, pas ceux dessinés dans la maquette.
+- Une version retouchée remplacée alors qu'une liste publiée l'utilisait encore reste cachée sur le disque après la publication suivante : elle n'est effacée qu'avec l'image visible qui l'a remplacée.
+- En plein écran, ← → ne vont pas au-delà de la bande de vignettes (9 médias).
 
 ## Droits
-Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement. Le partage fin par élément vient après la V1.
+Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement, dans la visionneuse, et télécharge ; il ne renomme, ne retouche ni ne supprime. Le partage fin par élément vient après la V1.
 
 ## Dépendances
 Dépend de : `organisations`. Expose : médias prêts (adresse, type, dimensions, durée) à `listes`, `applications`, `compositions`.
@@ -93,3 +125,4 @@ Dépend de : `organisations`. Expose : médias prêts (adresse, type, dimensions
 
 ## Vérifications réelles
 - Conversion vidéo sur le serveur de prod (ffmpeg installé, durée de conversion d'un gros fichier)
+- Retouche de vraies photos de téléphone (EXIF, 12 Mpx et plus) et plein écran de la visionneuse sur un vrai poste

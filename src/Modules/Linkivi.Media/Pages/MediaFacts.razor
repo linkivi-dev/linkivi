@@ -1,0 +1,50 @@
+@* What the viewer tells about a media (spec medias.md, rule 13): type, size, weight, who imported it and where it is used. *@
+@using System.Globalization
+@using Linkivi.Organizations.Contracts
+@inject IStringLocalizer<MediaText> T
+@inject IAccountDirectory Accounts
+@inject IOrganizationDirectory Organizations
+
+<dl class="facts">
+  @if (Media.Kind == MediaKind.Video)
+  {
+    <dt>@T["Type"]</dt><dd>@T[Media.HasSound ? "TypeVideoSound" : "TypeVideoMute"]</dd>
+    @if (Media.State == MediaState.Ready)
+    {
+      <dt>@T["Duration"]</dt><dd>@Sizes.Clock(Media.Duration ?? 0)</dd>
+      <dt>@T["Dimensions"]</dt><dd>@Media.Width × @Media.Height</dd>
+      <dt>@T["Weight"]</dt><dd>@(Media.SourceSize is { } source ? T["WeightFromSource", Sizes.Format(Media.Size, T), Media.SourceFormat ?? "", Sizes.Format(source, T)] : Sizes.Format(Media.Size, T))</dd>
+    }
+  }
+  else
+  {
+    <dt>@T["Type"]</dt><dd>@T["Type" + Media.ContentType.Replace("image/", "", StringComparison.Ordinal)]</dd>
+    <dt>@T["Dimensions"]</dt><dd>@Media.Width × @Media.Height</dd>
+    <dt>@T["Weight"]</dt><dd>@Sizes.Format(Media.Size, T)</dd>
+  }
+  <dt>@T["ImportedOn"]</dt><dd>@imported</dd>
+  <dt>@T["UsedBy"]</dt><dd>@(UsedBy.Count == 0 ? T["UsedByNone"] : string.Join(", ", UsedBy))</dd>
+</dl>
+
+@code {
+  [Parameter, EditorRequired]
+  public MediaDetails Media { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<string> UsedBy { get; set; } = [];
+
+  private string imported = "";
+
+  /// <summary>
+  /// « 30 novembre 2026 par Inès Garcia », the day in the company's time zone. Read once: the page renders
+  /// the viewer again after a post, and the database contexts take one query at a time.
+  /// </summary>
+  protected override async Task OnInitializedAsync()
+  {
+    var profile = await Organizations.CurrentAsync();
+    var zone = profile is not null && TimeZoneInfo.TryFindSystemTimeZoneById(profile.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+    var day = TimeZoneInfo.ConvertTime(Media.CreatedAt, zone).ToString(T["DayFormat"], CultureInfo.CurrentCulture);
+    var people = await Accounts.FindAsync([Media.CreatedBy]);
+    imported = people.TryGetValue(Media.CreatedBy, out var person) ? T["ImportedOnBy", day, person.DisplayName] : day;
+  }
+}

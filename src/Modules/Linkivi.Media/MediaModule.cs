@@ -18,6 +18,7 @@ public sealed class MediaModule : IModule
         services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
+        services.AddScoped<MediaRetouch>();
         switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
         {
             case "Ffmpeg":

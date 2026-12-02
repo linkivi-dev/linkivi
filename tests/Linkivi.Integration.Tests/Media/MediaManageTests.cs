@@ -37,7 +37,7 @@ public class MediaManageTests(PostgresFixture postgres)
         Assert.Contains("Utilisée par", dialog, StringComparison.Ordinal);
         Assert.Contains("Aucune liste", dialog, StringComparison.Ordinal);
         Assert.Contains("par Claire Martin", dialog, StringComparison.Ordinal);
-        Assert.Equal("/media?done=Renamed", renamed.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/media?open={item.Id}&done=Renamed", renamed.Headers.Location?.PathAndQuery);
         Assert.Contains("Ce média a changé, rechargez la page.", stale, StringComparison.Ordinal);
         Assert.Contains("Donnez un nom au média.", empty, StringComparison.Ordinal);
         Assert.Contains("Supprimer « Façade » ?", confirm, StringComparison.Ordinal);
@@ -161,5 +161,7 @@ public class MediaManageTests(PostgresFixture postgres)
             Task.FromResult<IReadOnlyList<string>>(["Hall d'entrée", "Bienvenue"]);
 
         public Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
+
+        public Task ReplaceAsync(Guid replaced, Guid replacement, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

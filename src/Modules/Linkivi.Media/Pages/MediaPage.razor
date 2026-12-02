@@ -2,6 +2,7 @@
 @attribute [Microsoft.AspNetCore.Mvc.RequestSizeLimit(MediaService.MaxRequestBytes)]
 @attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = MediaService.MaxRequestBytes)]
 @inject MediaService Media
+@inject MediaRetouch Retoucher
 @inject MediaAccess Access
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
@@ -85,9 +86,14 @@
 {
   <ImportDialog Results="imported" Error="@importError" OnSubmit="ImportAsync" />
 }
-else if (target is not null && Open is not null)
+else if (target is not null && Retouch is not null && Access.CanEdit && target.CanRetouch)
 {
-  <MediaDialog Media="target" CanEdit="Access.CanEdit" Name="@(Input.Name ?? target.Name)" Error="@error" UsedBy="usedBy" OnSubmit="RenameAsync" />
+  <MediaEditor Media="target" UsedBy="usedBy" Error="@error" Back="@Link("open", target.Id)" Close="@Home" OnSubmit="RetouchAsync" />
+}
+else if (target is not null && row is not null)
+{
+  <MediaViewer Media="target" Row="row" CanEdit="Access.CanEdit" Name="@(Input.Name ?? target.Name)" Error="@error" UsedBy="usedBy"
+               Href="@(id => Link("open", id))" Close="@Home" Retouch="@Link("retouch", target.Id)" Delete="@Link("delete", target.Id)" OnSubmit="RenameAsync" />
 }
 else if (target is not null && Delete is not null && Access.CanEdit)
 {
@@ -107,6 +113,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   [SupplyParameterFromQuery(Name = "open")]
   private Guid? Open { get; set; }
 
+  [SupplyParameterFromQuery(Name = "retouch")]
+  private Guid? Retouch { get; set; }
+
   [SupplyParameterFromQuery(Name = "delete")]
   private Guid? Delete { get; set; }
 
@@ -120,14 +129,18 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   [SupplyParameterFromQuery(Name = "videos")]
   private bool ImportedVideos { get; set; }
 
-  [SupplyParameterFromForm(Name = "Input")]
-  private MediaDialog.MediaInput? PostedInput { get; set; }
+  [SupplyParameterFromForm(Name = "Input", FormName = "rename-media")]
+  private MediaViewer.MediaInput? PostedInput { get; set; }
 
-  private MediaDialog.MediaInput Input => PostedInput ??= new();
+  private MediaViewer.MediaInput Input => PostedInput ??= new();
+
+  [SupplyParameterFromForm(Name = "Edit", FormName = "retouch-media")]
+  private MediaEditor.RetouchInput? Edit { get; set; }
 
   private MediaListing page = new([], 0, false);
   private FilterQuery query = null!;
   private MediaDetails? target;
+  private MediaRow? row;
   private IReadOnlyList<string> usedBy = [];
   private IReadOnlyList<ImportedFile>? imported;
   private string? importError;
@@ -153,18 +166,19 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       return;
     }
 
-    if (Done is not ("Renamed" or "Deleted" or "Imported"))
+    if (Done is not ("Renamed" or "Deleted" or "Imported" or "Retouched" or "Copied" or "Restored"))
     {
       Done = null;
     }
 
-    if ((Open ?? Delete) is { } id)
+    if ((Open ?? Retouch ?? Delete) is { } id)
     {
       target = await Media.FindAsync(id);
       gone = target is null;
       if (target is not null)
       {
         usedBy = await Media.UsedByAsync(id);
+        row = Delete is null ? await Media.RowAsync(MediaFilters.Of(query), id) : null;
       }
     }
 
@@ -174,6 +188,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private async Task LoadAsync() => page = await Media.ListAsync(MediaFilters.Of(query), Shown);
 
   private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;
+
+  /// <summary>The library with its search and filters, the viewer closed.</summary>
+  private string Home => query.Query.Length == 0 ? "/media" : "/media?" + query.Query[1..];
 
   private async Task ImportAsync()
   {
@@ -223,7 +240,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     };
     if (error is null)
     {
-      Navigation.NavigateTo("/media?done=Renamed");
+      Navigation.NavigateTo(WithDone(Next(Input.Then) ?? Link("open", target.Id), "Renamed"));
     }
   }
 

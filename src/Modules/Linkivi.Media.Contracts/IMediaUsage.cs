@@ -11,4 +11,10 @@ public interface IMediaUsage
 
     /// <summary>The media used in the current organization, for the filter « Dans une liste » (spec medias.md, rule 6).</summary>
     Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// A retouched image takes the place of <paramref name="replaced"/> wherever it is used, in the drafts only: the
+    /// screens show it once published (spec medias.md, rule 14).
+    /// </summary>
+    Task ReplaceAsync(Guid replaced, Guid replacement, CancellationToken cancellationToken = default);
 }
