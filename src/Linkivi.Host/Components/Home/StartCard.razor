@@ -1,0 +1,44 @@
+@* « Pour commencer » of a new company, until its first screen is connected (spec accueil.md, rule 14). *@
+@inject IStringLocalizer<HomeText> T
+
+<section class="card home-card start" aria-labelledby="home-start">
+  <div class="card-head"><h2 id="home-start">@T["StartTitle"]</h2><span class="muted">@T["StartProgress", Done]</span></div>
+  <span class="meter" aria-hidden="true"><span style="width:@(Done * 100 / 3)%"></span></span>
+  <ol class="steps">
+    <li class="step @(media > 0 ? "done" : "")">
+      <span class="step-num">@if (media > 0) { <Icon Name="check" Class="i-sm" /> } else { <text>1</text> }</span>
+      <span class="step-text"><b>@T["Step1"]</b><small>@(media switch { 0 => T["Step1Text"], 1 => T["Step1DoneOne"], _ => T["Step1DoneMany", media] })</small></span>
+      @if (media == 0 && View.CanEdit)
+      {
+        <a class="btn btn-primary btn-small" href="/media?import=true">@T["ImportMedia"]</a>
+      }
+    </li>
+    <li class="step @(playlists > 0 ? "done" : "")">
+      <span class="step-num">@if (playlists > 0) { <Icon Name="check" Class="i-sm" /> } else { <text>2</text> }</span>
+      <span class="step-text"><b>@T["Step2"]</b><small>@(playlists switch { 0 => T["Step2Text"], 1 => T["Step2DoneOne"], _ => T["Step2DoneMany", playlists] })</small></span>
+      @if (playlists == 0 && View.CanEdit)
+      {
+        <a class="btn @(media > 0 ? "btn-primary" : "btn-secondary") btn-small" href="/playlists?new=true">@T["NewPlaylist"]</a>
+      }
+    </li>
+    <li class="step">
+      <span class="step-num">3</span>
+      <span class="step-text"><b>@T["Step3"]</b><small>@T["Step3Text"]</small></span>
+      @if (View.CanEdit)
+      {
+        <a class="btn @(media > 0 && playlists > 0 ? "btn-primary" : "btn-secondary") btn-small" href="/screens?connect=true">@T["ConnectScreen"]</a>
+      }
+    </li>
+  </ol>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public HomeView View { get; set; } = null!;
+
+  private int media => View.Media.Count;
+
+  private int playlists => View.Playlists.Count;
+
+  private int Done => (media > 0 ? 1 : 0) + (playlists > 0 ? 1 : 0);
+}

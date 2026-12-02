@@ -3,6 +3,7 @@ using Linkivi.Media.Images;
 using Linkivi.Media.Storage;
 using Linkivi.Media.Videos;
 using Microsoft.EntityFrameworkCore;
+using Linkivi.Organizations.Contracts;
 using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Media;
@@ -36,7 +37,7 @@ internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, b
 /// <summary>The media library of the current organization (spec medias.md, rules 1 to 11).</summary>
 internal sealed partial class MediaService(
     MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, VideoImporter videos, VideoQueue queue,
-    TimeProvider clock, ILogger<MediaService> logger)
+    IActivityJournal journal, TimeProvider clock, ILogger<MediaService> logger)
 {
     public const int MaxFiles = ImportLimits.MaxFiles;
     public const long MaxBytes = ImportLimits.MaxBytes;
@@ -127,6 +128,13 @@ internal sealed partial class MediaService(
             results.Add(await ImportOneAsync(file, cancellationToken).ConfigureAwait(false));
         }
 
+        if (results.Where(r => r.Id is not null).ToList() is { Count: > 0 } imported)
+        {
+            await journal.RecordAsync(
+                new Activity(ActivityKind.MediaImported, NameOf(imported[0].FileName), Media: imported.Select(r => r.Id!.Value).ToList(), Count: imported.Count),
+                cancellationToken).ConfigureAwait(false);
+        }
+
         return results;
     }
 
@@ -201,6 +209,7 @@ internal sealed partial class MediaService(
             await ForgetIfUnusedAsync(hidden, cancellationToken).ConfigureAwait(false);
         }
 
+        await journal.RecordAsync(new Activity(ActivityKind.MediaDeleted, item.Name, item.Id), cancellationToken).ConfigureAwait(false);
         return MediaOutcome.Done;
     }
 

@@ -1,3 +1,4 @@
+using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -6,7 +7,7 @@ namespace Linkivi.Playlists;
 /// One change of a playlist, refused when someone changed it since the page was shown (rule 10). The
 /// contents are renumbered, the draft revision raised and the media links kept for <see cref="PlaylistMediaUsage"/>.
 /// </summary>
-internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess access, TimeProvider clock)
+internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess access, IActivityJournal journal, TimeProvider clock)
 {
     public delegate Task<PlaylistOutcome> Change(Playlist playlist, List<PlaylistItem> items);
 
@@ -47,13 +48,15 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            return PlaylistOutcome.Done;
         }
         catch (DbUpdateConcurrencyException)
         {
             db.ChangeTracker.Clear();
             return PlaylistOutcome.Changed;
         }
+
+        await journal.RecordAsync(new Activity(ActivityKind.PlaylistChanged, playlist.Name, playlist.Id), cancellationToken).ConfigureAwait(false);
+        return PlaylistOutcome.Done;
     }
 
     /// <summary>The media of the draft and of the published version, read by <see cref="PlaylistMediaUsage"/>; saved with the next change.</summary>

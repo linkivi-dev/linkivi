@@ -1,0 +1,42 @@
+using Linkivi.Media.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Linkivi.Playlists;
+
+/// <summary>A content whose period ends soon or ended lately: <paramref name="To"/> is its last day (spec accueil.md, rule 8).</summary>
+public sealed record EndingContent(Guid PlaylistId, string PlaylistName, string Name, DateOnly To);
+
+/// <summary>The playlists on the home page: how many, and the contents that stop around <c>today</c>.</summary>
+public sealed record PlaylistOverview(int Count, IReadOnlyList<EndingContent> Ending);
+
+/// <summary>What the home page says of the playlists.</summary>
+public interface IPlaylistOverview
+{
+    /// <summary>How far before and after today a content's last day counts (decision 6).</summary>
+    public const int Days = 7;
+
+    /// <summary>Contents of the drafts whose last day is at most <see cref="Days"/> days from <paramref name="today"/>, either way; the earliest first.</summary>
+    Task<PlaylistOverview> ReadAsync(DateOnly today, CancellationToken cancellationToken = default);
+}
+
+internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAccess access, IMediaLibrary library) : IPlaylistOverview
+{
+    public async Task<PlaylistOverview> ReadAsync(DateOnly today, CancellationToken cancellationToken = default)
+    {
+        access.DemandView();
+        var playlists = await db.Playlists.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken).ConfigureAwait(false);
+        var items = await db.Items.AsNoTracking().Where(i => i.Application == Applications.Image || i.Application == Applications.Video)
+            .OrderBy(i => i.PlaylistId).ThenBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ending = items.Select(i => (Item: i, Settings: Applications.Read(i.Application, i.Settings)))
+            .Where(c => c.Settings?.To is { } to && Math.Abs(to.DayNumber - today.DayNumber) <= IPlaylistOverview.Days)
+            .ToList();
+        var media = await library.FindAsync(ending.Select(c => c.Settings!.MediaId), cancellationToken).ConfigureAwait(false);
+        return new PlaylistOverview(
+            playlists.Count,
+            ending.Select(c => new EndingContent(
+                    c.Item.PlaylistId, playlists.GetValueOrDefault(c.Item.PlaylistId) ?? "",
+                    c.Settings!.Name ?? media.GetValueOrDefault(c.Settings.MediaId)?.Name ?? "", c.Settings.To!.Value))
+                .OrderBy(c => c.To).ThenBy(c => c.PlaylistName, StringComparer.CurrentCultureIgnoreCase)
+                .ToList());
+    }
+}

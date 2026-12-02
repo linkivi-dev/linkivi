@@ -1,4 +1,5 @@
 using Linkivi.Media.Contracts;
+using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,7 +7,8 @@ namespace Linkivi.Playlists;
 
 /// <summary>The playlists of the current organization: list, create, rename, delete (spec listes.md); they are published from the Screens page.</summary>
 internal sealed class PlaylistService(
-    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages, TimeProvider clock)
+    PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages,
+    IActivityJournal journal, TimeProvider clock)
 {
     /// <summary>All the playlists, by name; the page filters and sorts them (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
@@ -72,6 +74,7 @@ internal sealed class PlaylistService(
         var playlist = new Playlist { Id = Guid.CreateVersion7(), Name = trimmed, CreatedAt = now, UpdatedAt = now, CreatedBy = access.AccountId };
         db.Playlists.Add(playlist);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await journal.RecordAsync(new Activity(ActivityKind.PlaylistCreated, playlist.Name, playlist.Id), cancellationToken).ConfigureAwait(false);
         return (PlaylistOutcome.Done, playlist.Id);
     }
 
@@ -105,6 +108,7 @@ internal sealed class PlaylistService(
 
         db.Playlists.Remove(playlist);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await journal.RecordAsync(new Activity(ActivityKind.PlaylistDeleted, playlist.Name, playlist.Id), cancellationToken).ConfigureAwait(false);
         return PlaylistOutcome.Done;
     }
 

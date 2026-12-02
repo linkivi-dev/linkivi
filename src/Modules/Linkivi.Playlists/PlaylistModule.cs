@@ -18,6 +18,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistChanges>();
         services.AddScoped<PlaylistService>();
         services.AddScoped<PlaylistEditor>();
+        services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
         services.AddScoped<PublishedPlaylists>();
         services.AddScoped<IPublishedPlaylists>(provider => provider.GetRequiredService<PublishedPlaylists>());

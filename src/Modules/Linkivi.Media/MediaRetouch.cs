@@ -1,6 +1,7 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Media.Images;
 using Linkivi.Media.Storage;
+using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Media;
@@ -21,7 +22,8 @@ internal enum RetouchOutcome
 /// changes nothing else.
 /// </summary>
 internal sealed class MediaRetouch(
-    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, MediaService media, TimeProvider clock)
+    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, MediaService media, IActivityJournal journal,
+    TimeProvider clock)
 {
     public async Task<(RetouchOutcome Outcome, Guid? Id)> SaveAsync(
         Guid id, Retouch retouch, string? copyName = null, CancellationToken cancellationToken = default)
@@ -63,6 +65,7 @@ internal sealed class MediaRetouch(
             await TakePlaceAsync(item, created, cancellationToken).ConfigureAwait(false);
         }
 
+        await journal.RecordAsync(new Activity(ActivityKind.MediaRetouched, item.Name, created.Id, [created.Id]), cancellationToken).ConfigureAwait(false);
         return (RetouchOutcome.Done, created.Id);
     }
 

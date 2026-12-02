@@ -26,7 +26,7 @@ internal static class AccountJourneys
     {
         await SignUpAsync(page, email);
         await page.GotoAsync(linkivi.LastLinkTo(email));
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Bienvenue dans Linkivi");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
     }
 
     public static async Task SignInAsync(IPage page, string email, string password, string button = "Se connecter")
