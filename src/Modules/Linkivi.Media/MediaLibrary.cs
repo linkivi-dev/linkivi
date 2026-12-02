@@ -9,7 +9,7 @@ internal sealed class MediaLibrary(MediaDbContext db, MediaService media, MediaA
     public async Task<IReadOnlyList<MediaSummary>> ListAsync(string? search, int count, MediaType? type = null, CancellationToken cancellationToken = default)
     {
         var kind = type switch { MediaType.Image => MediaKind.Image, MediaType.Video => MediaKind.Video, _ => (MediaKind?)null };
-        var listing = await media.ListAsync(search, count, kind, readyOnly: true, cancellationToken).ConfigureAwait(false);
+        var listing = await media.ListAsync(new MediaFilter(search, kind), count, readyOnly: true, cancellationToken).ConfigureAwait(false);
         return listing.Cards.Take(count)
             .Select(c => new MediaSummary(c.Id, c.Name, c.Width, c.Height, TypeOf(c.Kind), c.Duration)).ToList();
     }

@@ -1,7 +1,9 @@
 @page "/playlists"
+@using Linkivi.Organizations.Contracts
 @inject PlaylistService Playlists
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
+@inject IOrganizationDirectory Organizations
 @inject NavigationManager Navigation
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
@@ -20,8 +22,13 @@
   }
   @if (cards.Count > 0)
   {
+    <FilterBar Action="/playlists" Query="query" Groups="PlaylistFilters.Groups(query, zones, T)" SearchId="playlist-search" SearchLabel="@T["PlaylistSearch"]"
+               Placeholder="@T["PlaylistSearchPlaceholder"]" Count="@CountText" />
+  }
+  @if (shown.Count > 0)
+  {
     <ul class="playlist-grid" aria-label="@T["Title"]">
-      @foreach (var card in cards)
+      @foreach (var card in shown)
       {
         <li>
           <a class="playlist-card" href="/playlists/@card.Id">
@@ -34,6 +41,10 @@
         </li>
       }
     </ul>
+  }
+  else if (cards.Count > 0)
+  {
+    <p class="muted">@T[query.Filtered ? "NoMatchFilters" : "PlaylistNoMatch", query.Search ?? ""]</p>
   }
   else
   {
@@ -67,6 +78,14 @@
   private NameDialog.NameInput Input => PostedInput ??= new();
 
   private IReadOnlyList<PlaylistCard> cards = [];
+  private IReadOnlyList<PlaylistCard> shown = [];
+  private IReadOnlyList<ZoneSummary> zones = [];
+  private FilterQuery query = null!;
+
+  private string CountText => query.Filtered || query.Search is not null
+    ? T["CountOf", shown.Count, cards.Count].Value
+    : T[cards.Count == 1 ? "CountOne" : "CountMany", cards.Count].Value;
+
   private string? error;
 
   protected override async Task OnInitializedAsync()
@@ -77,7 +96,10 @@
       return;
     }
 
+    query = PlaylistFilters.Query(Navigation.Uri);
     cards = await Playlists.ListAsync();
+    shown = PlaylistFilters.Apply(cards, query);
+    zones = await Organizations.ZonesAsync();
   }
 
   private string Meta(PlaylistCard card)

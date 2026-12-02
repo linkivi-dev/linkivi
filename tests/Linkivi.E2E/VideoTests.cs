@@ -40,8 +40,14 @@ public class VideoTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "medias-videos");
         await Assertions.Expect(presentation).ToContainTextAsync("2:15 · 1920 × 1080", new() { Timeout = 15000 });
 
-        await page.GetByRole(AriaRole.Navigation, new() { Name = "Type de média" }).GetByRole(AriaRole.Link, new() { Name = "Vidéos" }).ClickAsync();
+        await page.GetByText("Filtres", new() { Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Group, new() { Name = "Type" }).GetByRole(AriaRole.Button, new() { Name = "Vidéos" }).ClickAsync();
         await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(2);
+        await Assertions.Expect(page.GetByRole(AriaRole.Group, new() { Name = "Type" }).GetByRole(AriaRole.Button, new() { Name = "Vidéos" })).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Retirer le filtre Vidéos" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".count-right")).ToHaveTextAsync("2 sur 3 médias");
+        await RunningLinkivi.CaptureAsync(page, "medias-filtres");
+        await page.Keyboard.PressAsync("Escape");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir Visite des locaux" }).ClickAsync();
         await Assertions.Expect(dialog.GetByText("Vidéo MP4 (H.264), son conservé")).ToBeVisibleAsync();
         await Assertions.Expect(dialog.Locator(".video-controls")).ToBeVisibleAsync();

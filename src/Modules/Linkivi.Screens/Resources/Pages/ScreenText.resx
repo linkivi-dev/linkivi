@@ -82,4 +82,19 @@
   <data name="NothingToPublish" xml:space="preserve"><value>Nothing to publish.</value></data>
   <data name="OutOfScope" xml:space="preserve"><value>« {0} » also shows a playlist to publish and is outside your zones: an administrator must publish.</value></data>
   <data name="DoneSavedPending" xml:space="preserve"><value>The screen was saved. Click « Publish » to send it to the screen.</value></data>
+  <data name="GroupState" xml:space="preserve"><value>State</value></data>
+  <data name="StateNever" xml:space="preserve"><value>Never connected</value></data>
+  <data name="StatePending" xml:space="preserve"><value>To publish</value></data>
+  <data name="GroupZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="GroupFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatLandscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="FormatPortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="GroupPlaylist" xml:space="preserve"><value>Playlist shown</value></data>
+  <data name="WithPlaylist" xml:space="preserve"><value>With a playlist</value></data>
+  <data name="WithoutPlaylist" xml:space="preserve"><value>Without a playlist</value></data>
+  <data name="SortZone" xml:space="preserve"><value>Zone then name</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortContact" xml:space="preserve"><value>Last contact</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} of {1} screens</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>No screen matches these filters.</value></data>
 </root>

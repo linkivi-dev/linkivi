@@ -7,6 +7,7 @@
     if (document.hidden) return;
     try {
       const response = await fetch("/screens/live", { cache: "no-store", headers: { Accept: "application/json" } });
+      if (response.status >= 502 && response.status <= 504) window.linkiviDown?.();
       if (!response.ok) return;
       const live = await response.json();
       live.screens.forEach((screen) => {
@@ -20,7 +21,7 @@
       });
       if (summary && !searching) summary.textContent = live.summary;
     } catch {
-      // The server does not answer: the cards keep what they show, and the next round tries again.
+      window.linkiviDown?.();
     }
   }
   if (grid) {

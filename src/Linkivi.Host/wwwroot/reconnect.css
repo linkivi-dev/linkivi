@@ -1,0 +1,21 @@
+/* Écran d'attente quand le serveur ne répond plus (maquettes/attente-filtres-logo.html, chapitre 2). */
+.wait-veil { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(11, 31, 58, 0.78); cursor: progress; }
+.waiting-page { margin: 0; min-height: 100vh; background: var(--bg); }
+.wait-box { width: min(420px, 100%); box-sizing: border-box; background: var(--surface); color: var(--text); border-radius: 14px; padding: 32px 28px 26px; text-align: center; box-shadow: 0 20px 60px rgba(11, 31, 58, 0.35); cursor: default; }
+.wait-box .wordmark { font-size: 60px; padding-top: 0.5em; }
+.wait-box h2 { font-size: 20px; font-weight: 500; margin: 12px 0 4px; }
+.wait-box p { margin: 0; color: var(--text-2); font-size: 14px; }
+.wait-bar { height: 4px; background: var(--surface-2); border-radius: 2px; margin: 16px auto 6px; width: 70%; overflow: hidden; }
+.wait-bar i { display: block; height: 100%; width: 0; background: var(--primary); transition: width 0.25s linear; }
+.wait-note { margin-top: 14px; padding: 9px 12px; border-radius: 8px; font-size: 13px; background: var(--ok-bg); color: var(--ok-text); }
+.wait-box .btn { margin-top: 16px; }
+.wordmark.waiting .wm-dot { animation: wm-float 2.4s ease-in-out infinite; }
+.wordmark.waiting .wm-i:nth-child(5) .wm-dot { animation-delay: 0.4s; }
+.wordmark.waiting .wm-last .wm-dot { animation-delay: 0.8s; }
+@keyframes wm-float { 0%, 100% { transform: translateY(-0.35em); opacity: 0.35; } 45% { transform: translateY(-0.7em); opacity: 1; } }
+.wait-box.is-back .wm-dot { animation: none; opacity: 1; transform: none; transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.wait-box.is-back h2 { color: var(--ok-text); }
+.wait-box.is-back .wait-bar i { width: 100% !important; background: var(--ok-text); }
+.wait-box.is-back .btn { visibility: hidden; }
+body.is-waiting > :not(.wait-veil) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .wordmark.waiting .wm-dot { animation-duration: 6s; } }

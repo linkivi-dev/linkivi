@@ -57,3 +57,5 @@
 @media (max-width: 720px) {
   .screen-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
+
+.wordmark.on-dark .wm-last .wm-dot { background: #f2a81d; }

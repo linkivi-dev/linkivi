@@ -2,6 +2,7 @@
 import type { Texts } from "./config.ts";
 import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
 import { framing, motionOf, type Look } from "./look.ts";
+import { logoLetters } from "./boot.ts";
 import { formatCode } from "./schedule.ts";
 import { turnClass } from "./turn.ts";
 
@@ -15,8 +16,10 @@ function element(tag: string, className: string, text?: string): HTMLElement {
 }
 
 function wordmark(): HTMLElement {
-  const mark = element("span", "wordmark", "linkiv");
-  mark.appendChild(element("span", "dot", "i"));
+  const mark = element("span", "wordmark");
+  mark.setAttribute("role", "img");
+  mark.setAttribute("aria-label", "Linkivi");
+  mark.innerHTML = logoLetters;
   return mark;
 }
 

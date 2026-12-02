@@ -7,6 +7,7 @@ export interface Texts {
   Loading: string;
   Downloading: string;
   LocalCopy: string;
+  Starting: string;
 }
 
 export interface Config {

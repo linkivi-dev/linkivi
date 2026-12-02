@@ -6,7 +6,7 @@ namespace Linkivi.Playlists;
 /// One change of a playlist, refused when someone changed it since the page was shown (rule 10). The
 /// contents are renumbered, the draft revision raised and the media links kept for <see cref="PlaylistMediaUsage"/>.
 /// </summary>
-internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess access)
+internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess access, TimeProvider clock)
 {
     public delegate Task<PlaylistOutcome> Change(Playlist playlist, List<PlaylistItem> items);
 
@@ -42,6 +42,7 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
             playlist.DraftRevision++;
         }
 
+        playlist.UpdatedAt = clock.GetUtcNow();
         await KeepMediaLinksAsync(playlist, items, cancellationToken).ConfigureAwait(false);
         try
         {

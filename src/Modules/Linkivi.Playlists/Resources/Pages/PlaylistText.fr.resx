@@ -185,4 +185,22 @@
   <data name="DoneAdded" xml:space="preserve"><value>Contenu ajouté. Cliquez dessus pour le régler.</value></data>
   <data name="Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="SoundOff" xml:space="preserve"><value>Coupé</value></data>
+  <data name="DurationOf" xml:space="preserve"><value>Durée de {0}</value></data>
+  <data name="PlaylistSearch" xml:space="preserve"><value>Rechercher une liste</value></data>
+  <data name="PlaylistSearchPlaceholder" xml:space="preserve"><value>Rechercher une liste</value></data>
+  <data name="GroupScreens" xml:space="preserve"><value>Diffusion</value></data>
+  <data name="OnScreens" xml:space="preserve"><value>Sur au moins un écran</value></data>
+  <data name="OnNoScreen" xml:space="preserve"><value>Sur aucun écran</value></data>
+  <data name="GroupZone" xml:space="preserve"><value>Zone des écrans</value></data>
+  <data name="GroupContent" xml:space="preserve"><value>Contenu</value></data>
+  <data name="WithVideos" xml:space="preserve"><value>Avec des vidéos</value></data>
+  <data name="Empty" xml:space="preserve"><value>Vide</value></data>
+  <data name="SortRecent" xml:space="preserve"><value>Modifiées récemment</value></data>
+  <data name="SortName" xml:space="preserve"><value>Nom</value></data>
+  <data name="SortLoop" xml:space="preserve"><value>Durée de la boucle</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 liste</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} listes</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} sur {1} listes</value></data>
+  <data name="PlaylistNoMatch" xml:space="preserve"><value>Aucune liste ne correspond à « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>Aucune liste ne correspond à ces filtres.</value></data>
 </root>

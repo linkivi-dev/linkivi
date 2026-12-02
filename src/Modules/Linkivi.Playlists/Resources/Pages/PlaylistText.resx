@@ -185,4 +185,22 @@
   <data name="DoneAdded" xml:space="preserve"><value>Content added. Click it to set it up.</value></data>
   <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
   <data name="SoundOff" xml:space="preserve"><value>Off</value></data>
+  <data name="DurationOf" xml:space="preserve"><value>Duration of {0}</value></data>
+  <data name="PlaylistSearch" xml:space="preserve"><value>Search for a playlist</value></data>
+  <data name="PlaylistSearchPlaceholder" xml:space="preserve"><value>Search for a playlist</value></data>
+  <data name="GroupScreens" xml:space="preserve"><value>Shown</value></data>
+  <data name="OnScreens" xml:space="preserve"><value>On at least one screen</value></data>
+  <data name="OnNoScreen" xml:space="preserve"><value>On no screen</value></data>
+  <data name="GroupZone" xml:space="preserve"><value>Zone of the screens</value></data>
+  <data name="GroupContent" xml:space="preserve"><value>Content</value></data>
+  <data name="WithVideos" xml:space="preserve"><value>With videos</value></data>
+  <data name="Empty" xml:space="preserve"><value>Empty</value></data>
+  <data name="SortRecent" xml:space="preserve"><value>Recently changed</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortLoop" xml:space="preserve"><value>Loop length</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 playlist</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} playlists</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} of {1} playlists</value></data>
+  <data name="PlaylistNoMatch" xml:space="preserve"><value>No playlist matches « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>No playlist matches these filters.</value></data>
 </root>

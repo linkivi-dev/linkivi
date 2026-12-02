@@ -10,4 +10,7 @@ internal sealed class PlaylistMediaUsage(PlaylistsDbContext db) : IMediaUsage
         await db.MediaLinks.Where(l => l.MediaId == mediaId)
             .Join(db.Playlists, l => l.PlaylistId, p => p.Id, (_, p) => p.Name)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) =>
+        await db.MediaLinks.Select(l => l.MediaId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
 }

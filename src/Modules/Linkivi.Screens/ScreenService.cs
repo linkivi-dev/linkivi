@@ -16,21 +16,13 @@ internal sealed class ScreenService(
         return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists);
     }
 
-    /// <summary>
-    /// The screens the person sees, grouped by zone, by name within a zone (rule 8); only those whose
-    /// name holds <paramref name="search"/> when it is given.
-    /// </summary>
-    public async Task<ScreenListing> ListAsync(string? search = null, CancellationToken cancellationToken = default)
+    /// <summary>The screens the person sees, grouped by zone, by name within a zone (rule 8); the page filters them.</summary>
+    public async Task<ScreenListing> ListAsync(CancellationToken cancellationToken = default)
     {
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var hasPending = screens.Any(s => access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s));
-        if (search?.Trim() is { Length: > 0 } words)
-        {
-            screens = screens.Where(s => s.Name.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList();
-        }
-
         var contacts = await db.Contacts.AsNoTracking().ToDictionaryAsync(c => c.ScreenId, cancellationToken).ConfigureAwait(false);
         var previews = new Dictionary<Guid, Guid?>();
         foreach (var playlistId in screens.Select(s => s.PlaylistId).OfType<Guid>().Distinct())

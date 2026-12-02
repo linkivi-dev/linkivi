@@ -43,7 +43,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 5. Le nom d'un média est le nom du fichier sans son extension, 100 caractères au plus. On peut le renommer. Deux médias peuvent avoir le même nom ; importer deux fois le même fichier crée deux médias.
 
 ### Médiathèque
-6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre par type : Tout, Images, Vidéos. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
+6. La page Médias montre les médias de l'organisation en vignettes, les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre avec le panneau « Filtres » (`interface.md`, règles 6 à 11) : Type (Images, Vidéos), État (Prêt, En conversion, Échec), Utilisation (Dans une liste, Dans aucune liste), Format (Paysage, Portrait, Carré), Ajouté (7 derniers jours, 30 derniers jours) ; Trier par : Plus récents (par défaut), Nom, Taille. Cliquer une vignette ouvre la fenêtre du média : nom et informations à gauche (dont les listes qui l'utilisent), aperçu à droite.
 7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
 
 ### Supprimer

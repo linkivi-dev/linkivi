@@ -37,7 +37,7 @@ public class MediaVideoTests(PostgresFixture postgres)
         Assert.Equal(MediaState.Ready, video.State);
         Assert.Equal((MediaKind.Video, "video/mp4", ".mp4", "MOV", 1080, 1920, 134.2), (video.Kind, video.ContentType, video.Extension, video.SourceFormat, video.Width, video.Height, video.Duration));
         Assert.True(video.Size > 0);
-        Assert.Contains("1 média", videos, StringComparison.Ordinal);
+        Assert.Contains("1 sur 2 médias", videos, StringComparison.Ordinal);
         Assert.Contains("2:15 · 1080 × 1920", videos, StringComparison.Ordinal);
         Assert.DoesNotContain("Façade", videos, StringComparison.Ordinal);
         Assert.Contains("Façade", images, StringComparison.Ordinal);

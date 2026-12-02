@@ -70,7 +70,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("Remplir");
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("Zoom avant");
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("1.12.2026 – 31.12.2099");
-        await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("0:20");
+        await Assertions.Expect(rows.Nth(1).Locator(".stepper-value")).ToHaveValueAsync("0:20");
         await Assertions.Expect(page.GetByText("2 contenus · boucle de 30 s")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToHaveCountAsync(0);
@@ -111,11 +111,12 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Locator("a.back").ClickAsync();
         var cards = page.Locator(".playlist-card");
         await Assertions.Expect(cards).ToHaveCountAsync(2);
-        await Assertions.Expect(cards.First).ToContainTextAsync("3 contenus · boucle de 40 s · aucun écran");
-        await Assertions.Expect(cards.First.Locator(".mosaic img")).ToHaveCountAsync(3);
+        await Assertions.Expect(cards.First).ToContainTextAsync("Nouveautés");
+        await Assertions.Expect(cards.Nth(1)).ToContainTextAsync("3 contenus · boucle de 40 s · aucun écran");
+        await Assertions.Expect(cards.Nth(1).Locator(".mosaic img")).ToHaveCountAsync(3);
         await RunningLinkivi.CaptureAsync(page, "listes");
 
-        await cards.Nth(1).ClickAsync();
+        await cards.First.ClickAsync();
         await page.Locator(".playlist-head .row-menu summary").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Supprimer la liste" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Supprimer « Nouveautés » ?");

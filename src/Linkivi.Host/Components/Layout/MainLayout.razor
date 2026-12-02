@@ -6,12 +6,12 @@
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
-  <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
+  <Wordmark Href="/" />
   <label for="nav-toggle" class="icon-btn nav-button" title="@L["Menu"]"><Icon Name="menu" /></label>
 </header>
 <div class="app">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
-    <a class="wordmark" href="/">linkiv<span class="dot">i</span></a>
+    <Wordmark Href="/" />
     <OrganizationSwitch />
     <a class="nav-item" href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
     @if (Person.Organization is not null)

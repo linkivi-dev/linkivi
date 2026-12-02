@@ -261,6 +261,30 @@
   document.querySelectorAll("select").forEach(setUpSelect);
   document.querySelectorAll(".file-drop").forEach(setUpFileDrop);
 
+  // The « Filtres » panel (interface.md, rule 7): it closes on a click outside or Escape, and stays open after a choice,
+  // which loads the page again with the choice applied.
+  const filterMenu = document.querySelector("[data-filter-menu]");
+  if (filterMenu) {
+    const key = "linkivi-filters-open";
+    try {
+      if (sessionStorage.getItem(key) === location.pathname) filterMenu.open = true;
+      sessionStorage.removeItem(key);
+    } catch {}
+    filterMenu.querySelector(".filter-pop").addEventListener("click", (event) => {
+      if (!event.target.closest("a.chip")) return;
+      try { sessionStorage.setItem(key, location.pathname); } catch {}
+    });
+    document.addEventListener("click", (event) => {
+      if (filterMenu.open && !filterMenu.contains(event.target)) filterMenu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && filterMenu.open) {
+        filterMenu.open = false;
+        filterMenu.querySelector("summary").focus();
+      }
+    });
+  }
+
   // Messages of a page (« L'écran a été enregistré. ») pop up at the top and leave by themselves: 5 s, 8 s for an
   // error, paused while hovered or focused. A message with a button stays until it is closed. Without script they stay in the page.
   const toasts = document.querySelector(".toasts[data-close-label]");

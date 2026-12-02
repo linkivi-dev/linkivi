@@ -14,6 +14,7 @@ Les specs sont tirées du POC (`DEV-POC.md`, docs, maquettes, mémoire), mais r�
 | Players (web, Android, Windows, Raspberry Pi) | `players.md` | validée (tranche verticale) |
 | Médias, médiathèque, dossiers, partage | `medias.md` | validée (tranche verticale) |
 | Listes de lecture et publication | `listes.md` | validée (tranche verticale) |
+| Interface commune : écran d'attente, recherche et filtres | `interface.md` | validée le 2026-12-02 |
 | Programmations, calendriers, veille | `programmations.md` | inventaire fait |
 | Compositions et éditeur | `compositions.md` | inventaire fait |
 | Applications, widgets, bandeaux, Store | `applications.md` | inventaire fait |

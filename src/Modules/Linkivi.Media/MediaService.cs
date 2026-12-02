@@ -23,7 +23,11 @@ public sealed record MediaDetails(
     Guid Id, string Name, string ContentType, int Width, int Height, long Size, DateTimeOffset CreatedAt, Guid CreatedBy, uint Version,
     MediaKind Kind, MediaState State, int Progress, double? Duration, bool HasSound, string? SourceFormat, long? SourceSize);
 
-internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, bool More);
+internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, bool More)
+{
+    /// <summary>All the media of the library, whatever the filters.</summary>
+    public int All { get; init; }
+}
 
 /// <summary>The media library of the current organization (spec medias.md, rules 1 to 11).</summary>
 internal sealed partial class MediaService(
@@ -37,28 +41,71 @@ internal sealed partial class MediaService(
     /// <summary>Twenty files of 25 MB and the rest of the form: what one import may send.</summary>
     public const long MaxRequestBytes = ImportLimits.MaxRequestBytes;
 
-    /// <summary>The most recent first, filtered by name; « Afficher plus » shows <paramref name="count"/> of them.</summary>
-    public async Task<MediaListing> ListAsync(string? search, int count = PageSize, MediaKind? kind = null, bool readyOnly = false, CancellationToken cancellationToken = default)
+    /// <summary>The media chosen by <paramref name="filter"/>, sorted; « Afficher plus » shows <paramref name="count"/> of them.</summary>
+    public async Task<MediaListing> ListAsync(MediaFilter filter, int count = PageSize, bool readyOnly = false, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         access.DemandView();
         IQueryable<MediaItem> items = readyOnly ? db.Items.Where(i => i.State == MediaState.Ready) : db.Items;
-        if (kind is { } wanted)
-        {
-            items = items.Where(i => i.Kind == wanted);
-        }
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var pattern = "%" + search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
-            items = items.Where(i => EF.Functions.ILike(i.Name, pattern, "\\"));
-        }
-
+        var all = await items.CountAsync(cancellationToken).ConfigureAwait(false);
+        items = await FilteredAsync(items, filter, cancellationToken).ConfigureAwait(false);
         var total = await items.CountAsync(cancellationToken).ConfigureAwait(false);
-        var cards = await items.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
+        IOrderedQueryable<MediaItem> sorted = filter.Sort switch
+        {
+            MediaSort.Name => items.OrderBy(i => i.Name),
+            MediaSort.Size => items.OrderByDescending(i => i.Size),
+            _ => items.OrderByDescending(i => i.CreatedAt),
+        };
+        var cards = await sorted.ThenByDescending(i => i.Id)
             .Take(Math.Max(PageSize, count))
             .Select(i => new MediaCard(i.Id, i.Name, i.Width, i.Height, i.Size, i.Kind, i.State, i.Progress, i.Duration))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return new MediaListing(cards, total, total > cards.Count);
+        return new MediaListing(cards, total, total > cards.Count) { All = all };
+    }
+
+    private async Task<IQueryable<MediaItem>> FilteredAsync(IQueryable<MediaItem> items, MediaFilter filter, CancellationToken cancellationToken)
+    {
+        if (filter.Kind is { } kind)
+        {
+            items = items.Where(i => i.Kind == kind);
+        }
+
+        if (filter.State is { } state)
+        {
+            items = items.Where(i => i.State == state);
+        }
+
+        items = filter.Shape switch
+        {
+            MediaShape.Landscape => items.Where(i => i.Width > i.Height),
+            MediaShape.Portrait => items.Where(i => i.Height > i.Width),
+            MediaShape.Square => items.Where(i => i.Width == i.Height),
+            _ => items,
+        };
+        if (filter.AddedDays is { } days)
+        {
+            var since = clock.GetUtcNow().AddDays(-days);
+            items = items.Where(i => i.CreatedAt >= since);
+        }
+
+        if (filter.Used is { } used)
+        {
+            var ids = new List<Guid>();
+            foreach (var usage in usages)
+            {
+                ids.AddRange(await usage.UsedAsync(cancellationToken).ConfigureAwait(false));
+            }
+
+            items = used ? items.Where(i => ids.Contains(i.Id)) : items.Where(i => !ids.Contains(i.Id));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var pattern = "%" + filter.Search.Trim().Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+            items = items.Where(i => EF.Functions.ILike(i.Name, pattern, "\\"));
+        }
+
+        return items;
     }
 
     public async Task<MediaDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)

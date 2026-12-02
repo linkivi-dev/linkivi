@@ -162,5 +162,7 @@ public class MediaManageTests(PostgresFixture postgres)
     {
         public Task<IReadOnlyList<string>> UsedByAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<string>>(["Hall d'entrée", "Bienvenue"]);
+
+        public Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
     }
 }

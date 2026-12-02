@@ -13,6 +13,7 @@ export class Session {
   private readonly token: string;
   private readonly config: Config;
   private readonly onLost: () => void;
+  private readonly onFirstShown: () => void;
   private readonly stage: Stage;
   private readonly playback: Playback;
   private readonly abort = new AbortController();
@@ -22,9 +23,10 @@ export class Session {
   private stopped = false;
   private lastAnswer = Date.now();
 
-  constructor(root: HTMLElement, token: string, config: Config, onLost: () => void) {
+  constructor(root: HTMLElement, token: string, config: Config, onFirstShown: () => void, onLost: () => void) {
     this.token = token;
     this.config = config;
+    this.onFirstShown = onFirstShown;
     this.onLost = onLost;
     this.stage = new Stage(root, config.texts.Offline);
     this.playback = new Playback(this.stage, token, config.texts, (revision) => this.confirm(revision), (error) => this.fail(error));
@@ -75,6 +77,7 @@ export class Session {
   }
 
   private confirm(revision: string): void {
+    this.onFirstShown();
     if (this.stage.statusText === this.config.texts.Loading) this.stage.status(null);
     this.shown = revision;
     void this.beat();

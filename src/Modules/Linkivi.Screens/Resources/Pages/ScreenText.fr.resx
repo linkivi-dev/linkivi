@@ -82,4 +82,19 @@
   <data name="NothingToPublish" xml:space="preserve"><value>Rien à publier.</value></data>
   <data name="OutOfScope" xml:space="preserve"><value>« {0} » diffuse aussi une liste à publier, et il est hors de vos zones : un administrateur doit publier.</value></data>
   <data name="DoneSavedPending" xml:space="preserve"><value>L'écran a été enregistré. Cliquez sur « Publier » pour l'envoyer à l'écran.</value></data>
+  <data name="GroupState" xml:space="preserve"><value>État</value></data>
+  <data name="StateNever" xml:space="preserve"><value>Jamais connecté</value></data>
+  <data name="StatePending" xml:space="preserve"><value>À publier</value></data>
+  <data name="GroupZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="GroupFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatLandscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="FormatPortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="GroupPlaylist" xml:space="preserve"><value>Liste diffusée</value></data>
+  <data name="WithPlaylist" xml:space="preserve"><value>Avec une liste</value></data>
+  <data name="WithoutPlaylist" xml:space="preserve"><value>Sans liste</value></data>
+  <data name="SortZone" xml:space="preserve"><value>Zone puis nom</value></data>
+  <data name="SortName" xml:space="preserve"><value>Nom</value></data>
+  <data name="SortContact" xml:space="preserve"><value>Dernier contact</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} sur {1} écrans</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>Aucun écran ne correspond à ces filtres.</value></data>
 </root>

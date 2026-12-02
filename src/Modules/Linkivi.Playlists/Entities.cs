@@ -20,6 +20,9 @@ internal sealed class Playlist : IOrganizationOwned
 
     public Guid CreatedBy { get; set; }
 
+    /// <summary>The last change of the draft or of the name, for « Modifiées récemment » (rule 5).</summary>
+    public DateTimeOffset UpdatedAt { get; set; }
+
     /// <summary>Raised by every change of the draft, the name included.</summary>
     public int DraftRevision { get; set; }
 

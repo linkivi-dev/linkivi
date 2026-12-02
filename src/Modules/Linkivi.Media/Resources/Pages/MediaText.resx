@@ -66,12 +66,8 @@
   <data name="DropHere" xml:space="preserve"><value>Drop your images and videos here</value></data>
   <data name="PickImages" xml:space="preserve"><value>Choose files</value></data>
   <data name="RefusalTooLong" xml:space="preserve"><value>Video longer than 2 hours</value></data>
-  <data name="FilterLabel" xml:space="preserve"><value>Type of media</value></data>
-  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
   <data name="FilterImages" xml:space="preserve"><value>Images</value></data>
   <data name="FilterVideos" xml:space="preserve"><value>Videos</value></data>
-  <data name="NoImages" xml:space="preserve"><value>No image yet.</value></data>
-  <data name="NoVideos" xml:space="preserve"><value>No video yet.</value></data>
   <data name="TypeVideoSound" xml:space="preserve"><value>MP4 video (H.264), sound kept</value></data>
   <data name="TypeVideoMute" xml:space="preserve"><value>MP4 video (H.264), no sound</value></data>
   <data name="Duration" xml:space="preserve"><value>Duration</value></data>
@@ -90,4 +86,24 @@
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="RefusalVideosUnavailable" xml:space="preserve"><value>Videos cannot be imported for now</value></data>
+  <data name="GroupType" xml:space="preserve"><value>Type</value></data>
+  <data name="GroupState" xml:space="preserve"><value>State</value></data>
+  <data name="StateReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="StateConverting" xml:space="preserve"><value>Converting</value></data>
+  <data name="StateFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="GroupUse" xml:space="preserve"><value>Use</value></data>
+  <data name="UseYes" xml:space="preserve"><value>In a playlist</value></data>
+  <data name="UseNo" xml:space="preserve"><value>In no playlist</value></data>
+  <data name="GroupFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatLandscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="FormatPortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="FormatSquare" xml:space="preserve"><value>Square</value></data>
+  <data name="GroupAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="Added7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Added30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="SortRecent" xml:space="preserve"><value>Most recent</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortSize" xml:space="preserve"><value>Size</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} of {1} media</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>No media matches these filters.</value></data>
 </root>
