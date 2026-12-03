@@ -1,0 +1,10 @@
+@* The coloured round mark of a widget (charte, « Icônes d'applications »). *@
+<span class="app-dot @(Small ? "sm" : "")" style="background:@Tile.Color" aria-hidden="true"><Icon Name="@Tile.Icon" /></span>
+
+@code {
+  [Parameter, EditorRequired]
+  public WidgetTile Tile { get; set; } = null!;
+
+  [Parameter]
+  public bool Small { get; set; }
+}

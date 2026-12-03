@@ -33,11 +33,12 @@ public sealed record PairingStatus(bool Paired);
 /// <paramref name="TimeZone"/> (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows
 /// <paramref name="Images"/>. A player that does not know them always shows <paramref name="Images"/>.
 /// Before <paramref name="AwakeUntil"/>, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;
-/// ADR 0021).
+/// ADR 0021). <paramref name="Widgets"/> are laid over everything the screen shows, at the time of <paramref name="TimeZone"/>
+/// (players.md, rule 19); a player that does not know them ignores them.
 /// </summary>
 public sealed record PlayerState(
     string Name, string Revision, IReadOnlyList<PlayerImage> Images, string Orientation, int Rotation, string? TimeZone = null,
-    IReadOnlyList<PlayerSlot>? Slots = null, DateTimeOffset? AwakeUntil = null)
+    IReadOnlyList<PlayerSlot>? Slots = null, DateTimeOffset? AwakeUntil = null, IReadOnlyList<PlayerWidget>? Widgets = null)
 {
     public const string Landscape = "landscape";
 
@@ -66,6 +67,18 @@ public sealed record PlayerImage(
 /// 5 minutes, the page /player saying how long (ecrans.md, rule 44; ADR 0021).
 /// </summary>
 public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images, bool Sleep = false);
+
+/// <summary>
+/// A widget (applications.md, rules 22 to 27): <paramref name="Kind"/> « clock », « ticker » or « message »; <paramref name="Place"/>
+/// « top-left », « top-right », « bottom-left », « bottom-right », « band-top » or « band-bottom »; <paramref name="Size"/> « small »,
+/// « medium » or « large »; <paramref name="Look"/> « dark », « light » or « color ». A clock has its <paramref name="Face"/> (« digital »,
+/// « analog »), its <paramref name="Date"/> (« none », « short », « long ») and <paramref name="Hour24"/>; a ticker or a message its
+/// <paramref name="Text"/> (a blank line between two messages of a ticker), a ticker its <paramref name="Label"/> and <paramref name="Speed"/>
+/// (« slow », « normal », « fast »).
+/// </summary>
+public sealed record PlayerWidget(
+    string Kind, string Place, string Size, string Look, string? Face = null, string? Date = null, bool Hour24 = true, string? Text = null,
+    string? Label = null, string? Speed = null);
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);

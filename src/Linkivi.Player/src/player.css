@@ -57,6 +57,50 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
   .stage.turn-90 { transform: translate(-50%, -50%) rotate(90deg); }
   .stage.turn-270 { transform: translate(-50%, -50%) rotate(-90deg); }
 }
+/* Widgets (players.md, rule 19): 1u is 1 % of the smaller side of the stage, as in the preview of the back-office. */
+.stage { --u: 1vmin; }
+@supports (width: 1cqmin) { .stage { container-type: size; --u: 1cqmin; } }
+.stage.band-top .layer, .stage.band-top .backdrop, .stage.band-top .neutral-screen { top: calc(9 * var(--u)); height: auto; }
+.stage.band-bottom .layer, .stage.band-bottom .backdrop, .stage.band-bottom .neutral-screen { bottom: calc(9 * var(--u)); height: auto; }
+.widgets { position: absolute; inset: 0; pointer-events: none; }
+.stage.asleep .widgets { display: none; }
+.widgets .wd-corner, .widgets .wd-band { position: absolute; display: flex; align-items: center; overflow: hidden; color: #fff; background: rgba(10, 16, 24, 0.72); line-height: 1.1; }
+.widgets .wd-light { background: rgba(255, 255, 255, 0.92); color: #0b1f3a; }
+.widgets .wd-color { background: #0b1f3a; color: #fff; }
+.wd-corner { --s: 8; max-width: 44%; gap: calc(1.6 * var(--u)); padding: calc(1.4 * var(--u)) calc(2.2 * var(--u)); border-radius: calc(1.8 * var(--u)); font-size: calc(var(--s) * var(--u)); }
+.wd-corner.wd-small { --s: 6; }
+.wd-corner.wd-large { --s: 11; }
+.wd-top-left { left: calc(3 * var(--u)); top: calc(3 * var(--u)); }
+.wd-top-right { right: calc(3 * var(--u)); top: calc(3 * var(--u)); }
+.wd-bottom-left { left: calc(3 * var(--u)); bottom: calc(3 * var(--u)); }
+.wd-bottom-right { right: calc(3 * var(--u)); bottom: calc(3 * var(--u)); }
+.band-top .wd-top-left, .band-top .wd-top-right { top: calc(12 * var(--u)); }
+.band-bottom .wd-bottom-left, .band-bottom .wd-bottom-right { bottom: calc(12 * var(--u)); }
+.wd-band { left: 0; right: 0; height: calc(9 * var(--u)); font-size: calc(4.4 * var(--u)); white-space: nowrap; }
+.wd-band-top { top: 0; }
+.wd-band-bottom { bottom: 0; }
+.wd-band > .wd-clock, .wd-band > .wd-text { padding: 0 calc(3 * var(--u)); }
+.wd-band .wd-dial { display: none; }
+.wd-band .wd-col { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); }
+.wd-band .wd-date { font-size: 1em; }
+.wd-label { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 calc(2.4 * var(--u)); background: #f2a81d; color: #0b1f3a; font-weight: 500; }
+.wd-run { flex: 1; min-width: 0; overflow: hidden; }
+.wd-run > span { display: inline-block; padding-left: 100%; white-space: pre; animation: wd-scroll 30s linear infinite; }
+@keyframes wd-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .wd-run > span { animation: none; padding-left: calc(3 * var(--u)); } }
+.wd-clock { display: flex; align-items: center; gap: calc(1.6 * var(--u)); }
+.wd-col { display: flex; flex-direction: column; gap: 0.1em; min-width: 0; }
+.wd-time { font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.wd-date { font-size: 0.36em; opacity: 0.8; white-space: nowrap; }
+.wd-date:empty { display: none; }
+.wd-dial { width: 1.9em; height: 1.9em; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; }
+.wd-dial circle { stroke-width: 4; opacity: 0.5; }
+.wd-dial .h { stroke-width: 7; }
+.wd-dial .m { stroke-width: 4.5; }
+.wd-clock[data-face="digital"] .wd-dial { display: none; }
+.wd-clock[data-face="analog"] .wd-time { display: none; }
+.wd-clock[data-face="analog"] .wd-date { font-size: 0.42em; }
+.wd-corner > .wd-text { font-size: 0.6em; font-weight: 500; overflow-wrap: anywhere; }
 .neutral-screen { position: absolute; inset: 0; background: #111821; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; opacity: 0; transition: opacity 0.8s ease; }
 .neutral-screen.visible { opacity: 1; }
 .neutral-screen .wordmark { font-size: 7vh; }

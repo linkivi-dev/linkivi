@@ -64,12 +64,6 @@ internal static class Catalogue
             new("Rss", "rss", "#F2541B", "pv-rss") { Hints = [Address, ("rotate-cw", "HintQuarter")] },
         ]),
     ];
-
-    public static readonly IReadOnlyList<CatalogueGroup> Widgets =
-    [
-        new("GroupInfo", "clock", [new("Clock", "clock", "#0B1F3A", "pv-clock"), new("Weather", "sun", "#3D63F2", "pv-weather")]),
-        new("GroupMessages", "edit", [new("Ticker", "edit", "#4F6BED", "pv-ticker", "Aa"), new("QrCode", "copy", "#5A6B80", "pv-qr")]),
-    ];
 }
 
 /// <summary>Where an application stands in the Store (rule 18).</summary>

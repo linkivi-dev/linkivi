@@ -115,6 +115,7 @@ internal sealed class ScreenConnection(
             PublishedRotation = (shape ?? ScreenShape.Landscape).Rotation,
             TokenHash = request.SecretHash,
             PublishedAgenda = Schedules.Agenda.Write(Schedules.PlaylistSchedule.AgendaOf(snapshot.Schedules, Guid.Empty, zoneId, snapshot.Today)),
+            PublishedWidgets = Linkivi.Screens.Widgets.WidgetRules.Write(Linkivi.Screens.Widgets.WidgetRules.On(snapshot.Widgets, snapshot.Cuts, Guid.Empty, zoneId)),
             PairedAt = now,
             PairedBy = access.AccountId,
         };

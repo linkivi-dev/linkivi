@@ -439,9 +439,76 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "widgets": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlayerWidget"
+            }
           }
         },
-        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images.\nBefore AwakeUntil, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;\nADR 0021)."
+        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images.\nBefore AwakeUntil, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;\nADR 0021). Widgets are laid over everything the screen shows, at the time of TimeZone\n(players.md, rule 19); a player that does not know them ignores them."
+      },
+      "PlayerWidget": {
+        "required": [
+          "kind",
+          "place",
+          "size",
+          "look"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "look": {
+            "type": "string"
+          },
+          "face": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hour24": {
+            "type": "boolean",
+            "default": true
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speed": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A widget (applications.md, rules 22 to 27): Kind \u00AB clock \u00BB, \u00AB ticker \u00BB or \u00AB message \u00BB; Place\n\u00AB top-left \u00BB, \u00AB top-right \u00BB, \u00AB bottom-left \u00BB, \u00AB bottom-right \u00BB, \u00AB band-top \u00BB or \u00AB band-bottom \u00BB; Size \u00AB small \u00BB,\n\u00AB medium \u00BB or \u00AB large \u00BB; Look \u00AB dark \u00BB, \u00AB light \u00BB or \u00AB color \u00BB. A clock has its Face (\u00AB digital \u00BB,\n\u00AB analog \u00BB), its Date (\u00AB none \u00BB, \u00AB short \u00BB, \u00AB long \u00BB) and Hour24; a ticker or a message its\nText (a blank line between two messages of a ticker), a ticker its Label and Speed\n(\u00AB slow \u00BB, \u00AB normal \u00BB, \u00AB fast \u00BB)."
       },
       "Stream": {
         "type": "string",

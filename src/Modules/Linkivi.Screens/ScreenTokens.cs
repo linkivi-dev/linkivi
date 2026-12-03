@@ -34,12 +34,13 @@ internal static class ScreenRevision
     /// <summary>
     /// A landscape screen keeps the revision it had before screens had a format, and a screen without schedules the one it had
     /// before them; with schedules, the agenda and the published revision of each programmed playlist count (ADR 0020), and the
-    /// moment « Rallumer » keeps it awake until (ADR 0021).
+    /// moment « Rallumer » keeps it awake until (ADR 0021); with widgets, the published widgets (ecrans.md, rule 50).
     /// </summary>
     public static string Of(
-        string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null, DateTimeOffset? awake = null) =>
+        string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null, DateTimeOffset? awake = null,
+        string widgets = "") =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}")))[..16];
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}")))[..16];
 
     private static string AgendaPart(string agenda, Func<Guid, int?>? revisions) =>
         agenda.Length == 0 ? ""

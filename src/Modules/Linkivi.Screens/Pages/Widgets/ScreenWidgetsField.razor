@@ -1,0 +1,51 @@
+@* The widgets of a screen in its window (ecrans.md, rule 49): those aimed at it, each with a switch for this screen only. *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="field screen-widgets">
+  <span class="field-label screen-widgets-head">@T["ScreenWidgets"]
+    @if (CanManage)
+    {
+      <a class="link" href="/settings/widgets">@T["ManageWidgets"]</a>
+    }
+  </span>
+  @if (Widgets.Count == 0)
+  {
+    <span class="hint">@T["ScreenNoWidget"]</span>
+  }
+  else
+  {
+    <ul class="screen-widget-rows">
+      @foreach (var widget in Widgets)
+      {
+        <li>
+          <label class="switch">
+            <span class="screen-widget-text">
+              <WidgetDot Tile="@WidgetCatalogue.Of(widget.Kind)" Small="true" />
+              <span><b>@widget.Name</b><small>@T["Place" + widget.Place] · @(widget.AllScreens ? T["AllScreens"] : string.Join(", ", widget.Zones))</small></span>
+            </span>
+            @if (Editable)
+            {
+              <input type="hidden" name="Input.WidgetShown" value="@widget.Id" />
+            }
+            <input class="sr-only" type="checkbox" role="switch" name="Input.WidgetKept" value="@widget.Id" checked="@widget.Kept" disabled="@(!Editable)"
+                   aria-label="@T["ScreenWidgetLabel", widget.Name]" />
+            <span class="track" aria-hidden="true"></span>
+          </label>
+        </li>
+      }
+    </ul>
+    <span class="hint">@T["ScreenWidgetsHint"]</span>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
+
+  [Parameter]
+  public bool Editable { get; set; }
+
+  /// <summary>The owner and the administrators manage the widgets (applications.md, rule 31).</summary>
+  [Parameter]
+  public bool CanManage { get; set; }
+}

@@ -1,0 +1,167 @@
+// The widgets laid over what the screen shows (players.md, rule 19; applications.md, rules 22 to 27): the corners float over the
+// picture, a band takes its own room and the picture shrinks; the clock keeps the company's time without network; hidden in standby.
+import type { components } from "./contract.ts";
+
+export type Widget = components["schemas"]["PlayerWidget"];
+
+/** Distance a scrolling text runs each second, in hundredths of the smaller side of the screen. */
+const rates: Record<string, number> = { slow: 8, normal: 13, fast: 20 };
+
+/** The messages of a scrolling text, one per line, joined on a single line. */
+export function tickerLine(text: string | null | undefined): string {
+  return (text ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join("   •   ");
+}
+
+/** The bands the widgets take: the content shrinks by as much (rule 19). */
+export function bandsOf(widgets: readonly Widget[]): { top: boolean; bottom: boolean } {
+  return { top: widgets.some((w) => w.place === "band-top"), bottom: widgets.some((w) => w.place === "band-bottom") };
+}
+
+/** Seconds for one run of a text `width` pixels wide on a screen whose smaller side is `side` pixels, at least 4. */
+export function runSeconds(width: number, side: number, speed: string | null | undefined): number {
+  const rate = ((rates[speed ?? ""] ?? rates.normal) * side) / 100;
+  return rate > 0 ? Math.max(4, width / rate) : 30;
+}
+
+export interface ClockText {
+  time: string;
+  date: string;
+  hour: number;
+  minute: number;
+}
+
+/** The time and the date of a clock, at the company's time `zone` (IANA), in the device's language. */
+export function clockText(widget: Widget, now: Date, zone: string | undefined, lang?: string): ClockText {
+  const timeZone = zone || undefined;
+  const time = new Intl.DateTimeFormat(
+    lang,
+    widget.hour24 === false
+      ? { hour: "numeric", minute: "2-digit", hour12: true, timeZone }
+      : { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone },
+  ).format(now);
+  const date =
+    widget.date === "none"
+      ? ""
+      : new Intl.DateTimeFormat(
+          lang,
+          widget.date === "long"
+            ? { weekday: "long", day: "numeric", month: "long", timeZone }
+            : { weekday: "short", day: "numeric", month: "short", timeZone },
+        ).format(now);
+  const [hour, minute] = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone })
+    .format(now)
+    .split(":")
+    .map(Number);
+  return { time, date, hour, minute };
+}
+
+function node(tag: string, className: string, text?: string): HTMLElement {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+const svg = "http://www.w3.org/2000/svg";
+
+function dial(): SVGSVGElement {
+  const face = document.createElementNS(svg, "svg");
+  face.setAttribute("class", "wd-dial");
+  face.setAttribute("viewBox", "0 0 100 100");
+  const circle = document.createElementNS(svg, "circle");
+  [["cx", "50"], ["cy", "50"], ["r", "46"]].forEach(([k, v]) => circle.setAttribute(k, v));
+  face.append(circle);
+  for (const [name, length] of [["h", "26"], ["m", "14"]]) {
+    const hand = document.createElementNS(svg, "line");
+    [["class", name], ["x1", "50"], ["y1", "50"], ["x2", "50"], ["y2", length]].forEach(([k, v]) => hand.setAttribute(k, v));
+    face.append(hand);
+  }
+  return face;
+}
+
+/** The layer of widgets of the stage. */
+export class WidgetLayer {
+  private readonly stage: HTMLElement;
+  private readonly layer: HTMLElement;
+  private widgets: readonly Widget[] = [];
+  private zone: string | undefined;
+  private timer: number | undefined;
+
+  constructor(stage: HTMLElement) {
+    this.stage = stage;
+    this.layer = node("div", "widgets");
+    stage.append(this.layer);
+    window.addEventListener("resize", () => this.pace());
+  }
+
+  /** Lays the published widgets; nothing changes when they are the same. */
+  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined): void {
+    const next = widgets ?? [];
+    if (JSON.stringify(next) === JSON.stringify(this.widgets) && (zone ?? undefined) === this.zone) {
+      return;
+    }
+    this.widgets = next;
+    this.zone = zone ?? undefined;
+    const bands = bandsOf(next);
+    this.stage.classList.toggle("band-top", bands.top);
+    this.stage.classList.toggle("band-bottom", bands.bottom);
+    this.layer.replaceChildren(...next.map((widget) => this.draw(widget)));
+    window.clearInterval(this.timer);
+    if (next.some((w) => w.kind === "clock")) {
+      this.tick();
+      this.timer = window.setInterval(() => this.tick(), 5000);
+    }
+    window.requestAnimationFrame(() => this.pace());
+  }
+
+  private draw(widget: Widget): HTMLElement {
+    const band = widget.place.startsWith("band");
+    const box = node("div", band ? `wd-band wd-${widget.place} wd-${widget.look}` : `wd-corner wd-${widget.place} wd-${widget.size} wd-${widget.look}`);
+    box.dataset.wd = widget.kind;
+    if (widget.kind === "ticker") {
+      const label = (widget.label ?? "").trim();
+      if (label) box.append(node("b", "wd-label", label));
+      const run = node("span", "wd-run");
+      const text = node("span", "", tickerLine(widget.text));
+      text.dataset.speed = widget.speed ?? "normal";
+      run.append(text);
+      box.append(run);
+    } else if (widget.kind === "clock") {
+      const clock = node("span", "wd-clock");
+      clock.dataset.face = widget.face ?? "digital";
+      const column = node("span", "wd-col");
+      column.append(node("b", "wd-time"), node("small", "wd-date"));
+      clock.append(dial(), column);
+      box.append(clock);
+      (box as HTMLElement & { widget?: Widget }).widget = widget;
+    } else {
+      box.append(node("span", "wd-text", widget.text ?? ""));
+    }
+    return box;
+  }
+
+  private tick(): void {
+    const now = new Date();
+    const lang = document.documentElement.lang || navigator.language;
+    this.layer.querySelectorAll<HTMLElement & { widget?: Widget }>("[data-wd=clock]").forEach((box) => {
+      if (!box.widget) return;
+      const { time, date, hour, minute } = clockText(box.widget, now, this.zone, lang);
+      box.querySelector(".wd-time")!.textContent = time;
+      box.querySelector(".wd-date")!.textContent = date;
+      box.querySelector(".h")?.setAttribute("transform", `rotate(${(hour % 12) * 30 + minute / 2} 50 50)`);
+      box.querySelector(".m")?.setAttribute("transform", `rotate(${minute * 6} 50 50)`);
+    });
+  }
+
+  /** The same distance each second, whatever the length of the text. */
+  private pace(): void {
+    const side = Math.min(this.stage.clientWidth, this.stage.clientHeight);
+    this.layer.querySelectorAll<HTMLElement>(".wd-run > span").forEach((text) => {
+      text.style.animationDuration = `${runSeconds(text.scrollWidth, side, text.dataset.speed)}s`;
+    });
+  }
+}

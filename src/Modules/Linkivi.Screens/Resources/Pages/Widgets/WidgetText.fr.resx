@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Widgets</value></data>
+  <data name="AddWidget" xml:space="preserve"><value>Ajouter un widget</value></data>
+  <data name="AddShort" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="AddLabel" xml:space="preserve"><value>Ajouter « {0} »</value></data>
+  <data name="Soon" xml:space="preserve"><value>Bientôt</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun widget pour l’instant</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>L’heure, un message ou un texte qui défile, posés sur vos écrans par-dessus ce qu’ils diffusent. Réglés une fois, ils apparaissent sur les écrans que vous choisissez.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Un widget est une petite information posée sur les écrans, par-dessus ce qu’ils diffusent. Réglez-le une fois, choisissez sur quels écrans il apparaît : il suit les listes, la programmation et le format de chaque écran.</value></data>
+  <data name="WidgetClock" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="WidgetClockHint" xml:space="preserve"><value>Heure et date, numérique ou à aiguilles.</value></data>
+  <data name="WidgetWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="WidgetWeatherHint" xml:space="preserve"><value>Maintenant ou sur 3 jours, pour un lieu.</value></data>
+  <data name="WidgetTicker" xml:space="preserve"><value>Texte défilant</value></data>
+  <data name="WidgetTickerHint" xml:space="preserve"><value>Vos messages qui défilent en bandeau.</value></data>
+  <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
+  <data name="WidgetLogoHint" xml:space="preserve"><value>Votre logo ou une image, dans un coin.</value></data>
+  <data name="WidgetQrCode" xml:space="preserve"><value>QR code</value></data>
+  <data name="WidgetQrCodeHint" xml:space="preserve"><value>Un lien à ouvrir avec le téléphone.</value></data>
+  <data name="WidgetMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="WidgetMessageHint" xml:space="preserve"><value>Une phrase courte, fixe.</value></data>
+  <data name="WidgetNews" xml:space="preserve"><value>Actualités</value></data>
+  <data name="WidgetNewsHint" xml:space="preserve"><value>Les titres d’un flux d’actualités.</value></data>
+  <data name="WidgetCountdown" xml:space="preserve"><value>Compte à rebours</value></data>
+  <data name="WidgetCountdownHint" xml:space="preserve"><value>Les jours et heures avant une date.</value></data>
+  <data name="NewTitle" xml:space="preserve"><value>Nouveau widget · {0}</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Pour le retrouver dans la liste ; il ne s’affiche pas.</value></data>
+  <data name="Display" xml:space="preserve"><value>Affichage</value></data>
+  <data name="Content" xml:space="preserve"><value>Contenu</value></data>
+  <data name="Face" xml:space="preserve"><value>Horloge</value></data>
+  <data name="FaceDigital" xml:space="preserve"><value>Numérique</value></data>
+  <data name="FaceAnalog" xml:space="preserve"><value>À aiguilles</value></data>
+  <data name="Face_digital" xml:space="preserve"><value>numérique</value></data>
+  <data name="Face_analog" xml:space="preserve"><value>à aiguilles</value></data>
+  <data name="WithDate" xml:space="preserve"><value>avec la date</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="DateNone" xml:space="preserve"><value>Sans</value></data>
+  <data name="DateShort" xml:space="preserve"><value>Courte</value></data>
+  <data name="DateLong" xml:space="preserve"><value>Longue</value></data>
+  <data name="Hour" xml:space="preserve"><value>Heure</value></data>
+  <data name="ClockHint" xml:space="preserve"><value>À l’heure de l’entreprise ({0}), même sans réseau.</value></data>
+  <data name="Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="TickerHint" xml:space="preserve"><value>Une ligne vide sépare deux messages.</value></data>
+  <data name="Label" xml:space="preserve"><value>Étiquette</value></data>
+  <data name="LabelPlaceholder" xml:space="preserve"><value>Infos</value></data>
+  <data name="Speed" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="SpeedSlow" xml:space="preserve"><value>Lente</value></data>
+  <data name="SpeedNormal" xml:space="preserve"><value>Normale</value></data>
+  <data name="SpeedFast" xml:space="preserve"><value>Rapide</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="MessageHint" xml:space="preserve"><value>Une phrase courte, toujours affichée.</value></data>
+  <data name="PlaceAndSize" xml:space="preserve"><value>Place et taille</value></data>
+  <data name="Place" xml:space="preserve"><value>Place</value></data>
+  <data name="PlaceTopLeft" xml:space="preserve"><value>En haut à gauche</value></data>
+  <data name="PlaceTopRight" xml:space="preserve"><value>En haut à droite</value></data>
+  <data name="PlaceBottomLeft" xml:space="preserve"><value>En bas à gauche</value></data>
+  <data name="PlaceBottomRight" xml:space="preserve"><value>En bas à droite</value></data>
+  <data name="PlaceBandTop" xml:space="preserve"><value>Bandeau du haut</value></data>
+  <data name="PlaceBandBottom" xml:space="preserve"><value>Bandeau du bas</value></data>
+  <data name="PlaceHint" xml:space="preserve"><value>Cliquez une place sur le petit écran : un coin, ou un bandeau en haut ou en bas.</value></data>
+  <data name="PlaceHintBand" xml:space="preserve"><value>Le bandeau prend sa place : ce qui est diffusé se réduit, rien n’est caché.</value></data>
+  <data name="PlaceTakenBy" xml:space="preserve"><value>Pris par « {0} » sur ces écrans.</value></data>
+  <data name="Size" xml:space="preserve"><value>Taille</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Petit</value></data>
+  <data name="SizeMedium" xml:space="preserve"><value>Moyen</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Grand</value></data>
+  <data name="Look" xml:space="preserve"><value>Apparence</value></data>
+  <data name="LookDark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="LookLight" xml:space="preserve"><value>Clair</value></data>
+  <data name="LookColor" xml:space="preserve"><value>Couleur</value></data>
+  <data name="LookHint" xml:space="preserve"><value>« Couleur » est le bleu Nuit de Linkivi.</value></data>
+  <data name="Where" xml:space="preserve"><value>Sur quels écrans</value></data>
+  <data name="AllScreens" xml:space="preserve"><value>Tous les écrans</value></data>
+  <data name="SomeZones" xml:space="preserve"><value>Les écrans de zones choisies</value></data>
+  <data name="ScreenOne" xml:space="preserve"><value>1 écran</value></data>
+  <data name="ScreenCount" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="WhereHint" xml:space="preserve"><value>Les écrans ajoutés plus tard dans ces zones l’auront aussi.</value></data>
+  <data name="PublishNote" xml:space="preserve"><value>Les écrans changent après « Publier », comme tout ce qui change sur les écrans.</value></data>
+  <data name="PreviewOn" xml:space="preserve"><value>Aperçu sur</value></data>
+  <data name="PreviewScreen" xml:space="preserve"><value>Écran de l’aperçu</value></data>
+  <data name="PreviewOnOne" xml:space="preserve"><value>Aperçu sur {0}</value></data>
+  <data name="PreviewNoScreen" xml:space="preserve"><value>Aucun écran connecté pour l’instant</value></data>
+  <data name="PreviewFormat" xml:space="preserve"><value>Format de l’aperçu</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="PreviewShows" xml:space="preserve"><value>{0} diffuse « {1} ». Ses autres widgets sont plus pâles.</value></data>
+  <data name="PreviewNeutral" xml:space="preserve"><value>{0} affiche le logo et son nom. Ses autres widgets sont plus pâles.</value></data>
+  <data name="SwitchLabel" xml:space="preserve"><value>« {0} » sur les écrans</value></data>
+  <data name="More" xml:space="preserve"><value>Plus pour « {0} »</value></data>
+  <data name="MoreShort" xml:space="preserve"><value>Plus</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DeleteLabel" xml:space="preserve"><value>Supprimer « {0} »</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>Il quittera les écrans au prochain « Publier ». C’est définitif.</value></data>
+  <data name="On" xml:space="preserve"><value>Actif</value></data>
+  <data name="Off" xml:space="preserve"><value>Coupé</value></data>
+  <data name="Gone" xml:space="preserve"><value>Ce widget n’existe plus.</value></data>
+  <data name="Done_added" xml:space="preserve"><value>« {0} » est ajouté. Cliquez sur « Publier » dans Écrans pour l’envoyer.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>« {0} » est enregistré. Cliquez sur « Publier » dans Écrans pour l’envoyer.</value></data>
+  <data name="Done_on" xml:space="preserve"><value>« {0} » est réactivé. Cliquez sur « Publier » dans Écrans pour l’envoyer.</value></data>
+  <data name="Done_off" xml:space="preserve"><value>« {0} » est coupé. Cliquez sur « Publier » dans Écrans pour le retirer des écrans.</value></data>
+  <data name="Done_deleted" xml:space="preserve"><value>« {0} » est supprimé. Cliquez sur « Publier » dans Écrans pour le retirer des écrans.</value></data>
+  <data name="Refused_NotFound" xml:space="preserve"><value>Ce widget n’existe plus.</value></data>
+  <data name="Refused_Changed" xml:space="preserve"><value>Quelqu’un a modifié ce widget entre-temps. Rouvrez-le.</value></data>
+  <data name="Refused_NameMissing" xml:space="preserve"><value>Donnez-lui un nom.</value></data>
+  <data name="Refused_NameTooLong" xml:space="preserve"><value>Le nom fait 60 caractères au plus.</value></data>
+  <data name="Refused_TextMissing" xml:space="preserve"><value>Écrivez le texte à afficher.</value></data>
+  <data name="Refused_TextTooLong" xml:space="preserve"><value>Le texte est trop long : 500 caractères au plus pour un texte défilant, 80 pour un message.</value></data>
+  <data name="Refused_LabelTooLong" xml:space="preserve"><value>L’étiquette fait 20 caractères au plus.</value></data>
+  <data name="Refused_PlaceRefused" xml:space="preserve"><value>Choisissez un bandeau pour un texte défilant.</value></data>
+  <data name="Refused_PlaceTaken" xml:space="preserve"><value>Un autre widget prend cette place sur ces écrans. Choisissez une autre place.</value></data>
+  <data name="Refused_ZonesMissing" xml:space="preserve"><value>Choisissez au moins une zone.</value></data>
+  <data name="ScreenWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="ManageWidgets" xml:space="preserve"><value>Gérer les widgets</value></data>
+  <data name="ScreenWidgetsHint" xml:space="preserve"><value>Coupez-en un pour le retirer de cet écran seulement. Le changement part avec « Publier ».</value></data>
+  <data name="ScreenNoWidget" xml:space="preserve"><value>Aucun widget sur cet écran.</value></data>
+  <data name="ScreenWidgetLabel" xml:space="preserve"><value>« {0} » sur cet écran</value></data>
+</root>

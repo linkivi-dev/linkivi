@@ -80,6 +80,27 @@
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
+  /// <summary>The widgets aimed at the screen, drawn over the preview when left on (ecrans.md, rule 49).</summary>
+  [Parameter]
+  public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>Now, in the company's time, and its IANA name, for the clocks.</summary>
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  [Parameter]
+  public string TimeZone { get; set; } = "UTC";
+
+  private RenderFragment Layer =>@<span class="wd-layer">
+    @foreach (var widget in Widgets.Where(w => w.Kept))
+    {
+      <WidgetMark Widget="widget.Look" Local="Local" />
+    }
+  </span>;
+
   private RenderFragment Body(bool editable) =>@<text>
     <div class="modal-head">
       <h2 id="screen-title">@Screen.Name</h2>
@@ -145,6 +166,7 @@
             <span class="hint">@(Screen.Schedules == 1 ? T["SchedulesOnScreenOne"] : T["SchedulesOnScreenMany", Screen.Schedules]) <a class="link" href="/schedules?screen=@Screen.Id">@T["SeeScheduling"]</a></span>
           </div>
         }
+        <ScreenWidgetsField Widgets="Widgets" Editable="editable" CanManage="CanManage" />
         <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         <dl class="facts">
           <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
@@ -162,13 +184,13 @@
         }
         else if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
         {
-          <div class="preview-stage screen-stage"><FittedImage Src="@($"/media/{media}")" /></div>
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><FittedImage Src="@($"/media/{media}")" /></span>@Layer</div>
           <span class="muted only-landscape">@T["PreviewOf", playlist]</span>
           <span class="muted only-portrait">@T["PreviewPortrait", playlist]</span>
         }
         else
         {
-          <div class="preview-stage screen-stage screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></div>
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer</div>
           <span class="muted">@T["PreviewNeutral"]</span>
         }
       </div>

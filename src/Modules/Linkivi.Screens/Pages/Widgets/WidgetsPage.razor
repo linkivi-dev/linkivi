@@ -1,0 +1,141 @@
+@page "/settings/widgets"
+@* Réglages > Widgets (applications.md, rules 19 to 31): the company's widgets, their place and their screens. *@
+@inject WidgetService Widgets
+@inject ScreenAccess Access
+@inject IOrganizationDirectory Organizations
+@inject TimeProvider Clock
+@inject IStringLocalizer<WidgetText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <SettingsTabs ManagesOrganization="Access.CanManage">
+    <Action>
+      @if (Access.CanManage)
+      {
+        <a class="btn btn-primary" href="@Path?add=true"><Icon Name="plus" Class="i-sm" />@T["AddWidget"]</a>
+      }
+    </Action>
+  </SettingsTabs>
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  @if (listing.Rows.Count == 0)
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="apps" /></span>
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+      @if (Access.CanManage)
+      {
+        <a class="btn btn-primary" href="@Path?add=true"><Icon Name="plus" Class="i-sm" />@T["AddWidget"]</a>
+      }
+    </div>
+  }
+  else
+  {
+    <p class="muted page-lead">@T["Lead"]</p>
+    <form method="post" @formname="widget-switch" @onsubmit="SwitchAsync">
+      <AntiforgeryToken />
+      <ul class="app-rows widget-rows" aria-label="@T["Title"]">
+        @foreach (var row in listing.Rows)
+        {
+          var tile = WidgetCatalogue.Of(row.Kind);
+          <li class="app-row @(row.On ? "" : "is-off")">
+            <WidgetDot Tile="tile" />
+            <span class="app-row-text">
+              @if (Access.CanManage)
+              {
+                <a class="row-link" href="@Path?open=@row.Id"><b>@row.Name</b></a>
+              }
+              else
+              {
+                <b>@row.Name</b>
+              }
+              <small>@Summary(row)</small>
+            </span>
+            <span class="place-cell"><span class="place-mini"><i class="place-@WidgetRules.Place(row.Place)"></i></span>@T["Place" + row.Place]</span>
+            <span class="app-row-use">@Where(row)</span>
+            @if (Access.CanManage)
+            {
+              <span class="row-end">
+                <button class="app-switch" type="submit" role="switch" name="act" value="@($"{(row.On ? "off" : "on")}:{row.Id}")"
+                        aria-checked="@(row.On ? "true" : "false")" aria-label="@T["SwitchLabel", row.Name]"><span class="track" aria-hidden="true"></span></button>
+                <details class="row-menu">
+                  <summary class="icon-btn" aria-label="@T["More", row.Name]" title="@T["MoreShort"]"><Icon Name="more" Class="i-sm" /></summary>
+                  <nav class="menu">
+                    <a href="@Path?open=@row.Id"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
+                    <div class="sep"></div>
+                    <a class="danger" href="@Path?delete=@row.Id" aria-label="@T["DeleteLabel", row.Name]"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+                  </nav>
+                </details>
+              </span>
+            }
+            else
+            {
+              <span class="tag @(row.On ? "tag-ok" : "")">@T[row.On ? "On" : "Off"]</span>
+            }
+          </li>
+        }
+      </ul>
+    </form>
+  }
+</div>
+
+@if (Add && Access.CanManage)
+{
+  <div class="overlay">
+    <div class="modal modal-wide widget-add" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <div class="modal-head">
+        <h2 id="add-title">@T["AddWidget"]</h2>
+        <a class="modal-close" href="@Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      </div>
+      <div class="modal-body">
+        <ul class="cat-grid">
+          @foreach (var tile in WidgetCatalogue.Tiles)
+          {
+            <li class="cat-tile @(tile.Kind is null ? "is-soon" : "")">
+              <WidgetDot Tile="tile" />
+              <span class="cat-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
+              @if (tile.Kind is { } kind)
+              {
+                <a class="btn btn-secondary btn-small" href="@Path?new=@kind.ToString().ToLowerInvariant()" aria-label="@T["AddLabel", T["Widget" + tile.Key]]"><Icon Name="plus" Class="i-sm" />@T["AddShort"]</a>
+              }
+              else
+              {
+                <span class="tag">@T["Soon"]</span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+}
+else if (window is not null && Kind is { } editing)
+{
+  <WidgetDialog Window="window" Kind="editing" Form="form!" Alert="@dialogError" Local="local" TimeZone="@timeZone" Zone="@timeZone" OnSubmit="SaveAsync" />
+}
+else if (deleting is not null)
+{
+  <div class="overlay">
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-widget" @onsubmit="DeleteAsync">
+      <AntiforgeryToken />
+      <div class="modal-head">
+        <h2 id="delete-title">@T["DeleteTitle", deleting.Name]</h2>
+        <a class="modal-close" href="@Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      </div>
+      <div class="modal-body"><p>@T["DeleteText"]</p></div>
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="@Path">@T["Cancel"]</a>
+        <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
+      </div>
+    </form>
+  </div>
+}

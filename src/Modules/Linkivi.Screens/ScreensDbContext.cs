@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
@@ -18,6 +19,10 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
 
     public DbSet<Schedules.PlaylistSchedule> Schedules => Set<Schedules.PlaylistSchedule>();
 
+    public DbSet<Widget> Widgets => Set<Widget>();
+
+    public DbSet<WidgetCut> WidgetCuts => Set<WidgetCut>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Screen>(screen =>
@@ -33,6 +38,7 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.Property(s => s.PublishedRotation).HasConversion<string>().HasMaxLength(16);
             screen.Ignore(s => s.PublishedShape);
             screen.Property(s => s.PublishedAgenda).HasDefaultValue("");
+            screen.Property(s => s.PublishedWidgets).HasDefaultValue("");
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });
@@ -54,6 +60,27 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             schedule.Property(s => s.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(Linkivi.Screens.Schedules.ScheduleKind.List);
             schedule.Ignore(s => s.Slot);
             schedule.HasIndex(s => new { s.OrganizationId, s.Rank });
+        });
+        modelBuilder.Entity<Widget>(widget =>
+        {
+            widget.ToTable("widgets");
+            widget.Property(w => w.Kind).HasConversion<string>().HasMaxLength(16);
+            widget.Property(w => w.Name).HasMaxLength(Widget.NameMaxLength);
+            widget.Property(w => w.Place).HasConversion<string>().HasMaxLength(16);
+            widget.Property(w => w.Size).HasConversion<string>().HasMaxLength(16);
+            widget.Property(w => w.Look).HasConversion<string>().HasMaxLength(16);
+            widget.Property(w => w.Settings).HasConversion(
+                settings => System.Text.Json.JsonSerializer.Serialize(settings, (System.Text.Json.JsonSerializerOptions?)null),
+                text => System.Text.Json.JsonSerializer.Deserialize<WidgetSettings>(text, (System.Text.Json.JsonSerializerOptions?)null) ?? new WidgetSettings());
+            widget.Property(w => w.Version).IsRowVersion();
+            widget.HasIndex(w => new { w.OrganizationId, w.CreatedAt });
+        });
+        modelBuilder.Entity<WidgetCut>(cut =>
+        {
+            cut.ToTable("widget_cuts");
+            cut.HasKey(c => new { c.WidgetId, c.ScreenId });
+            cut.HasOne<Widget>().WithMany().HasForeignKey(c => c.WidgetId).OnDelete(DeleteBehavior.Cascade);
+            cut.HasOne<Screen>().WithMany().HasForeignKey(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<ScreenContact>(contact =>
         {
