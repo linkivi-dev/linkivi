@@ -243,4 +243,6 @@
   <data name="SleepWebHint" xml:space="preserve"><value>Ce navigateur affiche du noir ; réglez aussi la veille du téléviseur.</value></data>
   <data name="PreviewAsleep" xml:space="preserve"><value>En veille : l’écran n’affiche rien.</value></data>
   <data name="DoneWoken" xml:space="preserve"><value>« {0} » est rallumé pour 2 heures.</value></data>
+  <data name="ScheduleMore" xml:space="preserve"><value>Autres actions pour {0}</value></data>
+  <data name="ScheduleMoreShort" xml:space="preserve"><value>Autres actions</value></data>
 </root>

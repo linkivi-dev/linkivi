@@ -1,0 +1,44 @@
+# Outils communs aux deux tâches de la CI : .NET, Node 22 (player web, ADR 0010), ffmpeg (vidéos, ADR 0012).
+name: Préparer
+description: Installe .NET, Node et ffmpeg, avec les paquets NuGet en cache.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+
+    # Les paquets .NET ne changent que si les versions changent : inutile de les retélécharger à chaque fois.
+    - name: Cache des paquets NuGet
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj', 'global.json') }}
+        restore-keys: nuget-${{ runner.os }}-
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: src/Linkivi.Player/package-lock.json
+
+    # Les paquets de ffmpeg gardés en cache : le miroir apt d'Ubuntu peut mettre plusieurs minutes à les livrer.
+    - name: Cache de ffmpeg
+      id: ffmpeg
+      uses: actions/cache@v4
+      with:
+        path: ~/apt-ffmpeg
+        key: apt-ffmpeg-${{ runner.os }}-${{ runner.arch }}-v1
+
+    - name: ffmpeg
+      shell: bash
+      run: |
+        if [ "${{ steps.ffmpeg.outputs.cache-hit }}" = "true" ]; then
+          sudo dpkg -i ~/apt-ffmpeg/*.deb >/dev/null
+        else
+          mkdir -p ~/apt-ffmpeg/partial
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends -o dir::cache::archives="$HOME/apt-ffmpeg" ffmpeg
+          sudo chown -R "$USER" ~/apt-ffmpeg
+        fi
+        ffmpeg -version | head -1

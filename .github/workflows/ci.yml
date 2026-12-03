@@ -1,5 +1,6 @@
 # Intégration continue : chaque PR et chaque push sur main passent la même vérification qu'en local
 # (scripts/verifier.ps1 : format, compilation sans avertissement, tests, E2E).
+# Les tests E2E tournent à côté du reste, sur une seconde machine, pour rendre le verdict en deux fois moins de temps.
 # Rendre ce contrôle obligatoire : Settings › Branches › règle sur main › « Require status checks » › « Vérifier ».
 name: CI
 
@@ -14,66 +15,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verifier:
-    name: Vérifier
+  rapide:
+    name: Format, compilation et tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: ./.github/actions/preparer
+      - name: Vérification hors E2E
+        shell: pwsh
+        run: ./scripts/verifier.ps1 -Rapide
 
-      - name: Solution présente ?
-        id: solution
-        shell: bash
-        run: |
-          if ls Linkivi.sln* >/dev/null 2>&1; then echo "existe=oui" >> "$GITHUB_OUTPUT"; else echo "existe=non" >> "$GITHUB_OUTPUT"; fi
-
-      - uses: actions/setup-dotnet@v4
-        if: steps.solution.outputs.existe == 'oui'
-        with:
-          global-json-file: global.json
-
-      # Les paquets .NET ne changent que si les versions changent : inutile de les retélécharger à chaque fois.
-      - name: Cache des paquets NuGet
-        if: steps.solution.outputs.existe == 'oui'
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj', 'global.json') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - uses: actions/setup-node@v4
-        if: steps.solution.outputs.existe == 'oui'
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: src/Linkivi.Player/package-lock.json
+  e2e:
+    name: Tests E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparer
 
       # Chromium de Playwright, gardé tant que la version de Playwright ne change pas.
       - name: Cache du navigateur Playwright
-        if: steps.solution.outputs.existe == 'oui' && hashFiles('tests/Linkivi.E2E/*.csproj') != ''
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
 
-      - name: Navigateurs Playwright
-        if: steps.solution.outputs.existe == 'oui' && hashFiles('tests/Linkivi.E2E/*.csproj') != ''
+      - name: Player et navigateur
         shell: pwsh
         run: |
           npm ci --prefix src/Linkivi.Player --no-audit --no-fund
           npm run build --prefix src/Linkivi.Player
           dotnet build tests/Linkivi.E2E -c Release --nologo -v q
-          ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install chromium
 
-      - name: ffmpeg (conversion des vidéos, ADR 0012)
-        if: steps.solution.outputs.existe == 'oui'
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
-
-      - name: Vérification complète
-        shell: pwsh
-        run: ./scripts/verifier.ps1
+      - name: Tests E2E
+        run: dotnet test --project tests/Linkivi.E2E -c Release --no-build
 
       # Les captures aident à comprendre un échec, mais un quota de stockage GitHub atteint
       # ne doit pas rendre la vérification rouge.
@@ -86,3 +63,14 @@ jobs:
           path: tests/Linkivi.E2E/bin/Release/**/captures/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Le contrôle obligatoire sur main : vert seulement si les deux tâches le sont.
+  verifier:
+    name: Vérifier
+    needs: [rapide, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verdict
+        run: |
+          [ "${{ needs.rapide.result }}" = "success" ] && [ "${{ needs.e2e.result }}" = "success" ]
