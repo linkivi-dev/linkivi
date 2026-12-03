@@ -1,22 +1,12 @@
-@inject IStringLocalizer<OrganizationText> T
-@inject NavigationManager Navigation
+@* The company's tabs of Réglages (organisations.md), reached by the owner and the administrators only. *@
 
-<div class="page-head">
-  <h1>@T["Organization"]</h1>
-  @Action
-</div>
-<nav class="tabs" aria-label="@T["Organization"]">
-  <a href="@Members" aria-current="@Current(Members)">@T["MembersTab"]@if (MemberCount is { } members) { @(" ")<span class="count">@members</span> }</a>
-  <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } count) { @(" ")<span class="count">@count</span> }</a>
-  <a href="@Settings" aria-current="@Current(Settings)">@T["SettingsTab"]</a>
-  <a href="@Journal" aria-current="@Current(Journal)">@T["JournalTab"]</a>
-</nav>
+<SettingsTabs ManagesOrganization="true" Action="Action" ZoneCount="ZoneCount" MemberCount="MemberCount" />
 
 @code {
-  public const string Members = "/organization/members";
-  public const string Zones = "/organization/zones";
-  public const string Settings = "/organization/settings";
-  public const string Journal = "/organization/journal";
+  public const string Members = SettingsTabs.Members;
+  public const string Zones = SettingsTabs.Zones;
+  public const string Settings = SettingsTabs.Company;
+  public const string Journal = SettingsTabs.Journal;
 
   /// <summary>The page's main button, at the right of the title.</summary>
   [Parameter]
@@ -27,7 +17,4 @@
 
   [Parameter]
   public int? MemberCount { get; set; }
-
-  private string? Current(string path) =>
-    new Uri(Navigation.Uri).AbsolutePath.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }

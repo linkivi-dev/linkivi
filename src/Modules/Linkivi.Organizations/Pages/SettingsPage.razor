@@ -16,7 +16,7 @@
     }
     <form class="section" method="post" novalidate @formname="settings" @onsubmit="SaveAsync">
       <AntiforgeryToken />
-      <h2>@T["Organization"]</h2>
+      <h2>@T["SettingsTab"]</h2>
       <div class="fields">
         <div class="field @(nameError is null ? "" : "invalid")">
           <label for="org-name">@T["CompanyName"]</label>

@@ -214,4 +214,74 @@
   <data name="UsageOnline" xml:space="preserve"><value>En ligne</value></data>
   <data name="UsageWaiting" xml:space="preserve"><value>Attend « Publier »</value></data>
   <data name="UsageOffline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="AppsTitle" xml:space="preserve"><value>Applications</value></data>
+  <data name="AddApplication" xml:space="preserve"><value>Ajouter une application</value></data>
+  <data name="AppsHintManage" xml:space="preserve"><value>Les applications activées sont proposées dans la colonne de droite de chaque liste. Désactiver une application ne retire pas les contenus déjà placés : ils continuent de passer.</value></data>
+  <data name="AppsHintView" xml:space="preserve"><value>Les applications proposées dans les listes. Seuls le propriétaire et les administrateurs les ajoutent ou les désactivent.</value></data>
+  <data name="AppImageAbout" xml:space="preserve"><value>Une photo ou une image, avec cadrage et mouvement.</value></data>
+  <data name="AppVideoAbout" xml:space="preserve"><value>Une vidéo, entière ou un extrait, avec ou sans son.</value></data>
+  <data name="UsedIn" xml:space="preserve"><value>Dans {0} · {1}</value></data>
+  <data name="UseContentsOne" xml:space="preserve"><value>1 contenu</value></data>
+  <data name="UseContentsMany" xml:space="preserve"><value>{0} contenus</value></data>
+  <data name="UsePlaylistsOne" xml:space="preserve"><value>1 liste</value></data>
+  <data name="UsePlaylistsMany" xml:space="preserve"><value>{0} listes</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Pas encore utilisée</value></data>
+  <data name="AppEnabled" xml:space="preserve"><value>Activée</value></data>
+  <data name="AppDisabled" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="AppInstalled" xml:space="preserve"><value>Installée</value></data>
+  <data name="Soon" xml:space="preserve"><value>Bientôt</value></data>
+  <data name="SoonNote" xml:space="preserve"><value>« Bientôt » : prévue, pas encore disponible.</value></data>
+  <data name="SwitchLabel" xml:space="preserve"><value>{0} activée</value></data>
+  <data name="DisableTitle" xml:space="preserve"><value>Désactiver « {0} » ?</value></data>
+  <data name="DisableText" xml:space="preserve"><value>{0} ne sera plus proposée pour ajouter un contenu dans les listes.</value></data>
+  <data name="DisableKeeps" xml:space="preserve"><value>Les {0} déjà placés dans {1} continuent de passer et restent modifiables.</value></data>
+  <data name="DisableKeepsOne" xml:space="preserve"><value>Le contenu déjà placé dans 1 liste continue de passer et reste modifiable.</value></data>
+  <data name="DisableButton" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="DoneEnabled" xml:space="preserve"><value>« {0} » est activée.</value></data>
+  <data name="DoneDisabled" xml:space="preserve"><value>« {0} » est désactivée.</value></data>
+  <data name="SearchCatalogueApps" xml:space="preserve"><value>Rechercher une application</value></data>
+  <data name="GroupSocial" xml:space="preserve"><value>Réseaux sociaux</value></data>
+  <data name="GroupDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="GroupWeb" xml:space="preserve"><value>Web et infos</value></data>
+  <data name="CatImageSlides" xml:space="preserve"><value>Diaporama d’images</value></data>
+  <data name="CatImageSlidesHint" xml:space="preserve"><value>Plusieurs images à la suite.</value></data>
+  <data name="CatVideoSlides" xml:space="preserve"><value>Diaporama de vidéos</value></data>
+  <data name="CatVideoSlidesHint" xml:space="preserve"><value>Plusieurs vidéos à la suite.</value></data>
+  <data name="CatLinkedIn" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="CatLinkedInHint" xml:space="preserve"><value>Les dernières publications d’une page.</value></data>
+  <data name="CatInstagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="CatInstagramHint" xml:space="preserve"><value>Les dernières photos d’un compte.</value></data>
+  <data name="CatGoogleDocs" xml:space="preserve"><value>Google Docs</value></data>
+  <data name="CatGoogleDocsHint" xml:space="preserve"><value>Un document, page par page.</value></data>
+  <data name="CatGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
+  <data name="CatGoogleSlidesHint" xml:space="preserve"><value>Une présentation, diapositive par diapositive.</value></data>
+  <data name="CatWebPage" xml:space="preserve"><value>Page web</value></data>
+  <data name="CatWebPageHint" xml:space="preserve"><value>Une page d’un site.</value></data>
+  <data name="CatYouTube" xml:space="preserve"><value>YouTube</value></data>
+  <data name="CatYouTubeHint" xml:space="preserve"><value>Une vidéo YouTube, sans le son.</value></data>
+  <data name="CatRss" xml:space="preserve"><value>Flux RSS</value></data>
+  <data name="CatRssHint" xml:space="preserve"><value>Les derniers titres d’un site.</value></data>
+  <data name="WidgetsTitle" xml:space="preserve"><value>Widgets</value></data>
+  <data name="AddWidget" xml:space="preserve"><value>Ajouter un widget</value></data>
+  <data name="SeeWidgets" xml:space="preserve"><value>Voir les widgets</value></data>
+  <data name="WidgetsEmptyTitle" xml:space="preserve"><value>Aucun widget pour l’instant</value></data>
+  <data name="WidgetsEmptyText" xml:space="preserve"><value>Un widget est une petite information posée par-dessus ce qui passe à l’écran : l’heure, la météo, un texte qui défile. Il se règle écran par écran.</value></data>
+  <data name="SearchCatalogueWidgets" xml:space="preserve"><value>Rechercher un widget</value></data>
+  <data name="GroupInfo" xml:space="preserve"><value>Informations</value></data>
+  <data name="GroupMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="CatClock" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="CatClockHint" xml:space="preserve"><value>L’heure et le jour, en quelques styles.</value></data>
+  <data name="CatWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="CatWeatherHint" xml:space="preserve"><value>Le temps du jour à l’adresse de l’écran.</value></data>
+  <data name="CatTicker" xml:space="preserve"><value>Texte défilant</value></data>
+  <data name="CatTickerHint" xml:space="preserve"><value>Un message qui passe en bas de l’écran.</value></data>
+  <data name="CatQrCode" xml:space="preserve"><value>QR code</value></data>
+  <data name="CatQrCodeHint" xml:space="preserve"><value>Un lien à scanner avec un téléphone.</value></data>
+  <data name="ManageApps" xml:space="preserve"><value>Gérer les applications</value></data>
+  <data name="NoAppEnabled" xml:space="preserve"><value>Aucune application n’est activée. Le propriétaire ou un administrateur les active dans Réglages.</value></data>
+  <data name="InstalledNone" xml:space="preserve"><value>aucune installée</value></data>
+  <data name="CatImage" xml:space="preserve"><value>Image</value></data>
+  <data name="CatImageHint" xml:space="preserve"><value>Une photo ou une image.</value></data>
+  <data name="CatVideo" xml:space="preserve"><value>Vidéo</value></data>
+  <data name="CatVideoHint" xml:space="preserve"><value>Une vidéo ou un extrait.</value></data>
 </root>

@@ -1,0 +1,157 @@
+@page "/settings/apps"
+@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. *@
+@inject ApplicationSettings Apps
+@inject PlaylistAccess Access
+@inject IStringLocalizer<PlaylistText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["AppsTitle"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <SettingsTabs ManagesOrganization="Access.CanManage">
+    <Action>
+      @if (Access.CanManage)
+      {
+        <a class="btn btn-primary" href="@Path?add=true"><Icon Name="plus" Class="i-sm" />@T["AddApplication"]</a>
+      }
+    </Action>
+  </SettingsTabs>
+  @if (Done is "on" or "off" && Known(App))
+  {
+    <div class="alert alert-success" role="status">@T[Done == "on" ? "DoneEnabled" : "DoneDisabled", Name(App!)]</div>
+  }
+  <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
+  <h2 class="app-group-title">@T["GroupMedia"]</h2>
+  <form method="post" @formname="apps" @onsubmit="SwitchAsync">
+    <AntiforgeryToken />
+    <ul class="app-rows" aria-label="@T["AppsTitle"]">
+      @foreach (var app in apps)
+      {
+        <li class="app-row @(app.Enabled ? "" : "is-off")">
+          <AppDot App="@app.Application" />
+          <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
+          <span class="app-row-use">@Use(app)</span>
+          @if (Access.CanManage)
+          {
+            <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
+                    aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
+          }
+          else
+          {
+            <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
+          }
+        </li>
+      }
+    </ul>
+  </form>
+</div>
+
+@if (Add)
+{
+  <CatalogueDialog Title="@T["AddApplication"]" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Disabled="disabled" />
+}
+else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
+{
+  <div class="overlay">
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="disable-title" @formname="disable-app" @onsubmit="DisableAsync">
+      <AntiforgeryToken />
+      <input type="hidden" name="app" value="@target.Application" />
+      <div class="modal-head">
+        <h2 id="disable-title">@T["DisableTitle", Name(target.Application)]</h2>
+        <a class="modal-close" href="@Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      </div>
+      <div class="modal-body">
+        <p>@T["DisableText", Name(target.Application)]</p>
+        <p>@Keeps(target)</p>
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="@Path">@T["Cancel"]</a>
+        <button class="btn btn-primary" type="submit">@T["DisableButton"]</button>
+      </div>
+    </form>
+  </div>
+}
+
+@code {
+  private const string Path = "/settings/apps";
+
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [SupplyParameterFromQuery(Name = "add")]
+  private bool Add { get; set; }
+
+  [SupplyParameterFromQuery(Name = "disable")]
+  private string? Disable { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromQuery(Name = "app")]
+  private string? App { get; set; }
+
+  private IReadOnlyList<ApplicationUse> apps = [];
+  private IReadOnlySet<string> disabled = new HashSet<string>();
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+
+    apps = await Apps.ListAsync();
+    disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
+  }
+
+  /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
+  private async Task SwitchAsync()
+  {
+    var posted = Form("app")?.Split(':');
+    if (!Access.CanManage || posted is not [var app, "on" or "off"] || !Known(app))
+    {
+      return;
+    }
+
+    var enable = posted[1] == "on";
+    if (!enable && apps.FirstOrDefault(a => a.Application == app) is { Contents: > 0 })
+    {
+      Navigation.NavigateTo($"{Path}?disable={app}");
+      return;
+    }
+
+    await SetAsync(app, enable);
+  }
+
+  private async Task DisableAsync()
+  {
+    if (Access.CanManage && Form("app") is { } app && Known(app))
+    {
+      await SetAsync(app, false);
+    }
+  }
+
+  private async Task SetAsync(string app, bool enable)
+  {
+    await Apps.SetAsync(app, enable);
+    Navigation.NavigateTo($"{Path}?done={(enable ? "on" : "off")}&app={app}");
+  }
+
+  private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
+
+  private static bool Known(string? app) => app is not null && ApplicationSettings.Installed.Contains(app);
+
+  private string Name(string app) => T[app == Applications.Video ? "AppVideo" : "AppImage"];
+
+  private static string About(string app) => app == Applications.Video ? "AppVideoAbout" : "AppImageAbout";
+
+  private string Contents(int n) => n == 1 ? T["UseContentsOne"] : T["UseContentsMany", n];
+
+  private string Lists(int n) => n == 1 ? T["UsePlaylistsOne"] : T["UsePlaylistsMany", n];
+
+  private string Use(ApplicationUse app) => app.Contents == 0 ? T["NotUsed"] : T["UsedIn", Contents(app.Contents), Lists(app.Playlists)];
+
+  private string Keeps(ApplicationUse app) =>
+    app.Contents == 1 ? T["DisableKeepsOne"] : T["DisableKeeps", Contents(app.Contents), Lists(app.Playlists)];
+}

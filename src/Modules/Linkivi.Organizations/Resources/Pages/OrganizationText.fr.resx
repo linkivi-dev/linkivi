@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Organization" xml:space="preserve"><value>Réglages</value></data>
   <data name="ZonesTab" xml:space="preserve"><value>Zones</value></data>
-  <data name="SettingsTab" xml:space="preserve"><value>Général</value></data>
+  <data name="SettingsTab" xml:space="preserve"><value>Entreprise</value></data>
   <data name="NewZone" xml:space="preserve"><value>Nouvelle zone</value></data>
   <data name="ZonesIntro" xml:space="preserve"><value>Les zones rangent vos écrans par lieu. Elles servent aussi à limiter les écrans qu'un éditeur ou un lecteur peut voir.</value></data>
   <data name="ZoneDeleted" xml:space="preserve"><value>Zone supprimée.</value></data>

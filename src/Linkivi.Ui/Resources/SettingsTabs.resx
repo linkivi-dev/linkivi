@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="AccountTab" xml:space="preserve"><value>My account</value></data>
+  <data name="ApplicationsTab" xml:space="preserve"><value>Applications</value></data>
+  <data name="WidgetsTab" xml:space="preserve"><value>Widgets</value></data>
+  <data name="MembersTab" xml:space="preserve"><value>Members</value></data>
+  <data name="ZonesTab" xml:space="preserve"><value>Zones</value></data>
+  <data name="CompanyTab" xml:space="preserve"><value>Company</value></data>
+  <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
+</root>

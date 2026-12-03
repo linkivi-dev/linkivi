@@ -35,11 +35,7 @@
                 <span>@organization.OrganizationName · @L["Role_" + organization.Role]</span>
               }</div>
             <div class="sep"></div>
-            <a href="/account"><Icon Name="user" Class="i-sm" />@L["MyAccount"]</a>
-            @if (Person.Organization?.Role.ManagesOrganization() == true)
-            {
-              <a href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" Class="i-sm" />@L["Settings"]</a>
-            }
+            <a href="/account" aria-current="@Settings"><Icon Name="sliders" Class="i-sm" />@L["Settings"]</a>
             <div class="sep"></div>
             <div class="menu-label">@L["Language"]</div>
             <div class="menu-field"><LanguageSelect Label="@L["Language"]" /></div>
@@ -89,6 +85,9 @@
   private string Path => new Uri(Navigation.Uri).AbsolutePath;
 
   private string? Current(string path) => Path == path ? "page" : null;
+
+  /// <summary>Réglages and its tabs (comptes.md, rule 15).</summary>
+  private string? Settings => Path == "/account" || Under("/settings") is not null || Under("/organization") is not null ? "page" : null;
 
   private string? Under(string path) => Path.StartsWith(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }

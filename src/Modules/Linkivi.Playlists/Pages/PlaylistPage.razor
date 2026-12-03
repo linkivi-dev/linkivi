@@ -6,6 +6,7 @@
 @inject PlaylistService Playlists
 @inject PlaylistEditor Editor
 @inject PlaylistAccess Access
+@inject ApplicationSettings Apps
 @inject IMediaLibrary Library
 @inject IOrganizationDirectory Organizations
 @inject IStringLocalizer<PlaylistText> T
@@ -59,7 +60,7 @@
 </div>
 @if (view is not null && Access.CanEdit)
 {
-  <AppPanel Back="@Back" />
+  <AppPanel Back="@Back" Enabled="enabledApps" />
 }
 </div>
 

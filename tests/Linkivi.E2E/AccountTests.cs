@@ -42,7 +42,8 @@ public class AccountTests(RunningLinkivi linkivi)
 
         await page.Locator("#password").FillAsync(AccountJourneys.Password);
         await page.GetByRole(AriaRole.Button, new() { Name = "Se connecter", Exact = true }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Mon compte");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Réglages");
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Mon compte" })).ToHaveAttributeAsync("aria-current", "page");
     }
 
     [Fact]
@@ -81,7 +82,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await page.GotoAsync("/account");
         await AccountJourneys.ChooseAsync(page.Locator("body"), "Langue", "English");
         await page.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("My account");
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Settings");
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Saved.");
 
         var signedInElsewhere = await linkivi.NewPageAsync("fr-CH");

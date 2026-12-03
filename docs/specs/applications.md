@@ -27,7 +27,7 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 | Agenda Google / Microsoft 365 | abandonner | Hors V1, voir `connexions.md`. |
 | Positions : pleine page, bandeau haut ou bas, angles ; rien ne se superpose | simplifier | Pleine page + un bandeau + un coin. |
 | Bandeaux : une bande pleine largeur, un contenu ; widgets d'écran gérés par écran | garder |  |
-| Store, Mes applications, installation par organisation, interrupteurs, « Nouveau » | simplifier | V1 : applications de base disponibles d'office ; le Store revient avec les applications payantes ou partenaires. |
+| Store, Mes applications, installation par organisation, interrupteurs, « Nouveau » | simplifier | V1 : applications de base activées d'office, désactivables par entreprise ; catalogue des applications prévues marquées « Bientôt » (règles 15 à 19) ; le Store revient avec les applications payantes ou partenaires. |
 | Versions d'applications, instances épinglées sur une version | abandonner | Hors V1. |
 | Logos officiels des fournisseurs | garder |  |
 | Canva, Drives, Immich, PDF, présentations | abandonner | Hors V1, voir `connexions.md` et `medias.md`. |
@@ -64,6 +64,13 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 13. Lecteur : fenêtre en lecture seule, réglages listés, un seul bouton Fermer.
 14. Ordre des réglages dans la fenêtre, de haut en bas (demande de l'utilisateur du 2026-12-03). Image : image, nom dans la liste, durée, période de diffusion, mouvement, cadrage. Vidéo : vidéo, nom dans la liste, son, extrait (avec début et fin), lire, période de diffusion, cadrage. La fenêtre en lecture seule suit le même ordre.
 
+
+### Applications de l'entreprise (maquette `parametres-applications.html`, validée le 2026-12-03, 9 décisions telles que recommandées ; ADR 0019)
+15. Réglages > Applications liste les applications installées dans Linkivi, groupées comme dans la colonne des listes (Médias : Image, Vidéo), chacune avec sa pastille de couleur, ce qu'elle fait et où elle sert (« Dans 14 contenus · 4 listes », brouillons des listes).
+16. Le propriétaire et les administrateurs activent ou désactivent une application pour toute l'entreprise, avec un interrupteur. Une application activée d'office : toutes, pour une nouvelle entreprise. Les éditeurs et les lecteurs voient la liste avec « Activée » ou « Désactivée », sans interrupteur ni bouton Ajouter.
+17. Désactiver une application qui sert déjà demande une confirmation qui donne le nombre de contenus et de listes ; sans contenu, c'est immédiat. Une application désactivée n'est plus proposée dans la colonne des listes et son adresse d'ajout est refusée ; les contenus déjà placés continuent de passer et restent modifiables.
+18. « Ajouter une application » ouvre le catalogue dans la grande fenêtre d'ajout : recherche, groupes (Médias, Réseaux sociaux, Documents, Web et infos), une tuile par application. Image et Vidéo sont « Installée » (une désactivée se réactive depuis l'onglet). Les applications prévues sont « Bientôt », sans bouton : diaporama d'images, diaporama de vidéos, LinkedIn, Instagram, Google Docs, Google Slides, page web, YouTube, flux RSS (décision 5 : les montrer ; à retirer si l'une est abandonnée).
+19. Réglages > Widgets : un widget est une petite information posée par-dessus ce qui passe à l'écran (heure, météo, texte qui défile), réglée écran par écran. Aucun n'existe encore : l'onglet l'explique ; « Ajouter un widget » (propriétaire et administrateurs) ouvre le catalogue des widgets prévus, « Bientôt » : date et heure, météo, texte défilant, QR code.
 Les autres applications : à rédiger une fois l'inventaire validé.
 
 ## Parcours

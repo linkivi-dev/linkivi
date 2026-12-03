@@ -34,12 +34,29 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Les paquets .NET ne changent que si les versions changent : inutile de les retélécharger à chaque fois.
+      - name: Cache des paquets NuGet
+        if: steps.solution.outputs.existe == 'oui'
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       - uses: actions/setup-node@v4
         if: steps.solution.outputs.existe == 'oui'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: src/Linkivi.Player/package-lock.json
+
+      # Chromium de Playwright, gardé tant que la version de Playwright ne change pas.
+      - name: Cache du navigateur Playwright
+        if: steps.solution.outputs.existe == 'oui' && hashFiles('tests/Linkivi.E2E/*.csproj') != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
 
       - name: Navigateurs Playwright
         if: steps.solution.outputs.existe == 'oui' && hashFiles('tests/Linkivi.E2E/*.csproj') != ''
