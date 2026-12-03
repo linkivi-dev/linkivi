@@ -24,6 +24,11 @@ internal enum JournalAction
     PlaylistDeleted,
     ScreenConnected,
     ScreensPublished,
+    PublicationScheduled,
+    PublicationMoved,
+    PublicationCancelled,
+    ScheduledPublished,
+    PublicationFailed,
 }
 
 /// <summary>Zones as they were named at the time: a zone deleted later keeps its name here.</summary>
@@ -65,6 +70,9 @@ internal sealed record JournalDetails
 
     /// <summary>How many media were imported or screens published.</summary>
     public int? Count { get; init; }
+
+    /// <summary>The moment a publication is scheduled for.</summary>
+    public DateTimeOffset? When { get; init; }
 }
 
 /// <summary>One line of the journal, kept twelve months.</summary>

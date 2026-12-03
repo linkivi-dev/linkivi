@@ -15,7 +15,7 @@ Composer ce qui passe sur les écrans, le vérifier, puis le publier expliciteme
 | Contenus ordonnés, glisser-déplacer, durée en minutes et secondes, durée de la boucle | garder |  |
 | Bouton « Publier » explicite, orange avec le nombre d'écrans quand il y a quelque chose à publier | garder |  |
 | Publication par écran, par zone, par aire, programmée, depuis plusieurs pages | simplifier | Un seul modèle : publier une liste la publie sur tous ses écrans ; une seule fenêtre de publication. |
-| Publication programmée | abandonner | Hors V1 ; les programmations couvrent le besoin. |
+| Publication programmée | garder | Au niveau des écrans, comme « Publier » (demande du 2026-12-03) : `ecrans.md`, règles 20 à 30. |
 | Période de diffusion d'un contenu (du… au…) | garder |  |
 | Transitions entre contenus (catalogue) | simplifier | Un fondu ; pas de catalogue en V1. |
 | Page d'une liste en trois onglets : fil, aperçu, publication | garder |  |
@@ -91,7 +91,6 @@ Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes
 Dépend de : `medias`, `applications`, `ecrans`. Expose : la liste publiée d'un écran au contrat des players.
 
 ## Hors périmètre
-- Publication programmée
 - Dossiers de listes
 - Catalogue de transitions
 

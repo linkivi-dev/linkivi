@@ -1,4 +1,4 @@
-@* Screens as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17). State and contact are refreshed by screens.js, or with the whole home page (accueil.md, rule 10). *@
+@* Screens as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17), the moment when a publication is scheduled for it (rule 23). State and contact are refreshed by screens.js, or with the whole home page (accueil.md, rule 10). *@
 @inject IStringLocalizer<ScreenText> T
 
 <ul class="screen-grid @Class" aria-label="@Label">
@@ -17,7 +17,11 @@
             <span class="screen-shot neutral"><Wordmark Class="on-dark" /><span class="name">@screen.Name</span></span>
           }
           <span class="screen-format"><Icon Name="@(screen.Shape.IsPortrait ? "portrait" : "landscape")" />@T[screen.Shape.IsPortrait ? "Portrait" : "Landscape"]</span>
-          @if (screen.IsPending)
+          @if (screen.ScheduledAt is { } at)
+          {
+            <span class="screen-pending is-scheduled" title="@T["ScheduledPill"]"><Icon Name="clock" />@ScheduleMoment.Short(at, Zone, T)</span>
+          }
+          else if (screen.IsPending)
           {
             <span class="screen-pending">@T["Pending"]</span>
           }

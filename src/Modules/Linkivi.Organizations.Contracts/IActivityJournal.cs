@@ -11,20 +11,27 @@ public enum ActivityKind
     PlaylistDeleted,
     ScreenConnected,
     ScreensPublished,
+    PublicationScheduled,
+    PublicationMoved,
+    PublicationCancelled,
+    ScheduledPublished,
+    PublicationFailed,
 }
 
 /// <summary>
 /// One thing done by the signed-in person. <paramref name="Name"/> is the name of what it is about (the first
 /// media of an import, the list, the screen); <paramref name="Subject"/> its id; <paramref name="Media"/> the media
 /// to show as thumbnails; <paramref name="Zones"/> the zones of the screens concerned; <paramref name="Count"/> how
-/// many media or screens.
+/// many media or screens; <paramref name="When"/> the moment a publication is scheduled for.
 /// </summary>
 public sealed record Activity(
-    ActivityKind Kind, string Name, Guid? Subject = null, IReadOnlyList<Guid>? Media = null, IReadOnlyList<Guid>? Zones = null, int Count = 1);
+    ActivityKind Kind, string Name, Guid? Subject = null, IReadOnlyList<Guid>? Media = null, IReadOnlyList<Guid>? Zones = null, int Count = 1,
+    DateTimeOffset? When = null);
 
 /// <summary>A line of recent activity as the home page shows it; <paramref name="ActorName"/> is null for a deleted account.</summary>
 public sealed record ActivityLine(
-    DateTimeOffset At, Guid ActorId, string? ActorName, ActivityKind Kind, string Name, Guid? Subject, int Count, IReadOnlyList<Guid> Media);
+    DateTimeOffset At, Guid ActorId, string? ActorName, ActivityKind Kind, string Name, Guid? Subject, int Count, IReadOnlyList<Guid> Media,
+    DateTimeOffset? When = null);
 
 /// <summary>The journal of the organization as the other modules and the home page use it.</summary>
 public interface IActivityJournal

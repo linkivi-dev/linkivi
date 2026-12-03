@@ -182,4 +182,12 @@
   <data name="Journal_ScreenConnected" xml:space="preserve"><value>a connecté l'écran « {0} »</value></data>
   <data name="Journal_ScreensPublished" xml:space="preserve"><value>a publié l'écran « {0} »</value></data>
   <data name="Journal_ScreensPublishedMany" xml:space="preserve"><value>a publié {0} écrans</value></data>
+  <data name="Journal_PublicationScheduled" xml:space="preserve"><value>a programmé la publication de {0} pour le {1}</value></data>
+  <data name="Journal_PublicationMoved" xml:space="preserve"><value>a déplacé la publication programmée de {0} au {1}</value></data>
+  <data name="Journal_PublicationCancelled" xml:space="preserve"><value>a annulé la publication programmée de {0}</value></data>
+  <data name="Journal_ScheduledPublished" xml:space="preserve"><value>a publié {0} (programmé)</value></data>
+  <data name="Journal_PublicationFailed" xml:space="preserve"><value>n'a pas pu publier {0} (programmé)</value></data>
+  <data name="JournalScreensOne" xml:space="preserve"><value>l'écran « {0} »</value></data>
+  <data name="JournalScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="JournalMomentFormat" xml:space="preserve"><value>d MMMM 'à' HH:mm</value></data>
 </root>

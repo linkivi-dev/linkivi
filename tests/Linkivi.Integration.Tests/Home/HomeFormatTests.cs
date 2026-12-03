@@ -57,7 +57,8 @@ public class HomeFormatTests
         string[] names = ["Bureau", "Accueil", "Totem", "Hall", "Salle A", "Salle B", "Cafétéria"];
         var overview = new ScreenOverview(
             names.Select(n => new ZonedScreen(Row(n, n is "Hall" or "Totem" ? ScreenState.Offline : ScreenState.Online, n is "Salle B" or "Bureau"), zone)).ToList(),
-            CanPublish: true);
+            CanPublish: true,
+            Publications: []);
 
         Assert.Equal(["Hall", "Totem", "Bureau", "Salle B", "Accueil", "Cafétéria"], overview.ToWatch.Select(s => s.Name));
         Assert.Equal(5, overview.Online);
@@ -74,7 +75,8 @@ public class HomeFormatTests
                 new ZonedScreen(Row("Récent", ScreenState.Offline, false, Now.AddMinutes(-5)), zone),
                 new ZonedScreen(Row("Ancien", ScreenState.Offline, false, Now.AddHours(-5)), zone),
             ],
-            CanPublish: false);
+            CanPublish: false,
+            Publications: []);
 
         Assert.Equal(["Ancien", "Récent", "Jamais"], overview.Offline.Select(s => s.Screen.Name));
     }

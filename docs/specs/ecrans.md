@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-11-30 (tranche verticale)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
-- **Maquettes** : `maquettes/ecrans-player.html` (validée le 2026-12-01)
+- **Maquettes** : `maquettes/ecrans-player.html` (validée le 2026-12-01), `maquettes/ecrans-publication-programmee.html` (validée le 2026-12-03)
 
 ## But
 Relier un appareil à l'organisation en quelques secondes, savoir à tout moment si chaque écran diffuse bien la dernière version, et régler son format.
@@ -76,6 +76,19 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 18. Tant que quelque chose attend, le menu Écrans porte une icône orange « À publier » (un point sur la barre du bas, sur téléphone) et le bouton Publier est visible. Ni l'un ni l'autre n'apparaît pour un Lecteur.
 19. Un Éditeur ne publie que si aucune liste à envoyer n'est aussi diffusée par un écran hors de ses zones ; sinon Publier est refusé et nomme cet écran : un administrateur doit publier.
 
+### Publication programmée (maquette validée le 2026-12-03, ADR 0017)
+20. Le bouton **Publier** a deux niveaux, partout où il apparaît (page Écrans, chiffre « À publier » et ligne « À faire » de l'accueil) : un clic sur « Publier » publie tout de suite, comme avant ; la flèche à sa droite ouvre « Publier maintenant » et « Programmer la publication… ». Ni l'un ni l'autre pour un Lecteur.
+21. « Programmer la publication… » ouvre une fenêtre avec le **jour** et l'**heure**, dans le fuseau de l'entreprise rappelé dessous, et la liste des écrans concernés : ceux qui attendent « Publier » et que la personne peut publier, sans ceux déjà programmés. Le moment doit être au moins 5 minutes plus tard et au plus 90 jours plus tard, à la minute près ; sinon « Choisissez un moment au moins 5 minutes plus tard. » ou « Choisissez un moment dans les 90 prochains jours. ».
+22. Une liste n'a qu'une version publiée : tous les écrans de la personne qui diffusent une liste à envoyer attendent « Publier » et partent donc ensemble. Comme pour « Publier », un Éditeur est refusé si un écran hors de ses zones diffuse aussi cette liste (règle 19) ; la fenêtre le dit dès son ouverture.
+23. « Programmer » ferme la fenêtre et affiche « Publication programmée {jour} à {heure} sur N écrans. ». Les écrans concernés portent une pastille bleue avec le moment (« mer. 24 déc. 08:00 ») à la place de « À publier » ; un bandeau bleu en haut de la page Écrans rappelle la publication, ses écrans et son auteur, avec « Modifier », « Publier maintenant » et « Annuler » (pas de boutons pour un Lecteur). Plusieurs programmations peuvent attendre ; un écran n'en a qu'une.
+24. Ce qui part est l'état des écrans et de leurs listes **au moment voulu** : les modifications faites d'ici là partent aussi.
+25. « Publier » et « Publier maintenant » du bouton laissent de côté les écrans programmés, et ceux qui diffusent une liste qu'un écran programmé diffuse aussi ; le message le dit. « Publier maintenant » du bandeau publie tout de suite la programmation, qui disparaît. Après « Publier maintenant », le message est celui de « Publier » (« Publié sur 3 écrans. »).
+26. « Modifier » rouvre la fenêtre pour changer le jour et l'heure ; « Annuler » rend aux écrans leur pastille « À publier ». Modifier, avancer ou annuler : l'auteur, le propriétaire, les administrateurs, ou un Éditeur dont les zones contiennent tous les écrans de la programmation.
+27. Au moment voulu, le serveur publie comme « Publier », avec les droits qu'a l'auteur à ce moment-là, dans la minute qui suit. Les écrans hors ligne reçoivent la nouvelle version à leur retour. Un serveur arrêté à l'heure dite rattrape la publication à son redémarrage.
+28. Tout ou rien : si l'auteur ne peut plus publier un des écrans (compte supprimé ou désactivé, devenu Lecteur, zones changées, liste partagée hors de ses zones), rien n'est publié ; les écrans retrouvent « À publier » et l'accueil montre une ligne rouge « La publication programmée de {heure} n'a pas pu se faire » avec la raison, jusqu'à la publication suivante réussie.
+29. L'accueil compte les écrans programmés dans « À publier » (« programmés le 24 déc. à 08:00 ») ; « À faire » a une ligne bleue par programmation (« 3 écrans seront publiés mercredi 24 décembre à 08:00 », les écrans, l'auteur, « Modifier »).
+30. Le journal note : publication programmée, modifiée, annulée, faite (« a publié 3 écrans (programmé) ») et échouée.
+
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
 
@@ -88,6 +101,9 @@ Administrateur : Écrans → menu de « Accueil 1 » → Supprimer → confirmer
 
 ### P3 — Faire diffuser une liste
 Éditeur : Écrans → « Accueil 1 » → Liste diffusée : « Bienvenue » → Enregistrer → la carte porte « À publier », le menu Écrans son icône orange → Publier → l'écran passe en Mise à jour, puis En ligne, et diffuse les images de la liste.
+
+### P5 — Programmer une publication
+Administrateur : la liste « Noël » d'« Accueil 1 » est modifiée → Écrans → flèche de Publier → Programmer la publication… → jour et heure → Programmer → « Publication programmée … sur 1 écran. », pastille bleue et bandeau → au moment voulu, l'écran reçoit la liste, la pastille et le bandeau disparaissent, l'activité dit « a publié 1 écran (programmé) ».
 
 ### P4 — Publier une liste modifiée
 Éditeur : Listes → « Bienvenue » → ajouter une image → Écrans : le bouton Publier et l'icône du menu apparaissent, « Accueil 1 » porte « À publier » → Publier → « Publié sur 1 écran. » et l'écran reçoit la nouvelle liste.
@@ -107,6 +123,7 @@ Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.
 
 ## Hors périmètre
+- Publication programmée : envoyer la version à l'avance aux écrans avec une heure d'activation (un écran hors ligne à l'heure dite la reçoit à son retour) ; choisir les écrans un par un ; e-mail en cas d'échec.
 - Paysage à l'envers (écran fixé tête en bas) : ajouté si un client le demande.
 - Réglage « l'appareil tourne déjà l'image » et taille de l'image envoyée par l'appareil : prévus pour un mode Expert que Linkivi n'a pas (décision du 2026-12-01). Le player s'en passe : il ne tourne rien quand l'appareil envoie déjà une image portrait.
 - Écran découpé

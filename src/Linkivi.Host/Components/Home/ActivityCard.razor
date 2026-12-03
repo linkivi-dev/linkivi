@@ -44,7 +44,17 @@
   [Parameter, EditorRequired]
   public HomeView View { get; set; } = null!;
 
-  private string What(ActivityLine line) => line.Kind is ActivityKind.MediaImported or ActivityKind.ScreensPublished && line.Count > 1
+  private string What(ActivityLine line) => line.Kind switch
+  {
+    ActivityKind.PublicationScheduled or ActivityKind.PublicationMoved =>
+      T["Act_" + line.Kind, Screens(line), line.When is { } when ? TimeZoneInfo.ConvertTime(when, View.Zone).ToString(T["MomentFormat"], CultureInfo.CurrentCulture) : ""],
+    >= ActivityKind.PublicationCancelled => T["Act_" + line.Kind, Screens(line)],
+    _ => Done(line),
+  };
+
+  private string Screens(ActivityLine line) => line.Count > 1 ? T["ActScreensMany", line.Count] : T["ActScreensOne", line.Name];
+
+  private string Done(ActivityLine line) => line.Kind is ActivityKind.MediaImported or ActivityKind.ScreensPublished && line.Count > 1
     ? T[$"Act_{line.Kind}Many", line.Count]
     : T["Act_" + line.Kind, line.Name];
 }

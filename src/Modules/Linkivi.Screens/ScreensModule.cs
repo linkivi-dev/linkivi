@@ -27,6 +27,9 @@ public sealed class ScreensModule : IModule
         services.AddScoped<ScreenConnection>();
         services.AddScoped<ScreenPublishing>();
         services.AddScoped<IScreenPublication>(provider => provider.GetRequiredService<ScreenPublishing>());
+        services.AddScoped<ScreenScheduling>();
+        services.AddSingleton<ScheduledPublisher>();
+        services.AddHostedService(provider => provider.GetRequiredService<ScheduledPublisher>());
         services.AddScoped<ScreenPlaylists>();
         services.AddScoped<IScreenOverview, ScreenOverviewReader>();
         services.AddScoped<IPlaylistUsage>(provider => provider.GetRequiredService<ScreenPlaylists>());

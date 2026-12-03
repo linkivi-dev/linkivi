@@ -23,14 +23,16 @@ La première page après la connexion répond à deux questions : « est-ce que 
 ### Les quatre chiffres (décision 2)
 4. **Écrans en ligne** : « X sur Y », avec une jauge. Un écran est en ligne s'il a donné signe de vie depuis moins de 90 secondes, qu'il montre déjà la dernière version ou qu'il soit en train de la charger (même règle que la page Écrans).
 5. **Hors ligne** : le nombre d'écrans hors ligne, en rouge s'il y en a. Dessous : le nom de l'écran et depuis quand, ou les noms s'il y en a plusieurs ; « Tous les écrans répondent » en vert sinon.
-6. **À publier** : le nombre d'écrans qui portent « À publier », en orange s'il y en a, avec leurs noms et le bouton orange « Publier » ; « Les écrans montrent la dernière version » en vert sinon. « Publier » fait exactement ce que fait le bouton de la page Écrans et y mène, avec son message de confirmation (décision 8). Le bouton n'apparaît pas pour un Lecteur.
+6. **À publier** : le nombre d'écrans qui portent « À publier » ou sont programmés, en orange s'il y en a, avec leurs noms (ou « programmés le 24 déc. à 08:00 ») et le bouton orange « Publier » à deux niveaux tant qu'un écran attend sans être programmé ; « Les écrans montrent la dernière version » en vert sinon. « Publier » fait exactement ce que fait le bouton de la page Écrans et y mène, avec son message de confirmation (décision 8). Le bouton n'apparaît pas pour un Lecteur.
 7. **Espace des médias** : la place occupée par les fichiers des médias (versions retouchées et originaux gardés compris), et dessous « 148 médias · 112 images, 36 vidéos ». Aucune limite n'est affichée tant qu'il n'y a pas de quota (décision 11).
 
 ### À faire
 8. La liste « À faire » montre, dans cet ordre :
    - chaque écran hors ligne : « Hall du siège ne répond plus depuis 2 h 14 », le dernier contact et la zone, bouton « Voir l'écran » (cinq au plus, puis une ligne « N autres écrans ne répondent plus » qui ouvre Écrans) ; un écran jamais connecté dit « n'a jamais été connecté » (décision 5) ;
+   - chaque publication programmée qui a échoué, en rouge, avec la raison (`ecrans.md`, règle 28) ;
    - les écrans à publier, en une ligne : « 3 écrans attendent « Publier » », avec leurs noms et le bouton « Publier » (« Voir les écrans » pour un Lecteur) ;
    - chaque vidéo dont la conversion a échoué, jusqu'à ce que le média soit supprimé, bouton « Voir le média » (décision 7) ;
+   - chaque publication programmée, en bleu : « 3 écrans seront publiés mercredi 24 décembre à 08:00 », les écrans et l'auteur, bouton « Modifier » (`ecrans.md`, règle 29) ;
    - chaque contenu dont la période de diffusion se termine dans les 7 prochains jours (« s'arrête ce soir », « s'arrête demain », « s'arrête dans 3 jours »), puis ceux arrêtés depuis 7 jours au plus (« s'est arrêté hier », « s'est arrêté il y a 3 jours »), avec la liste qui les contient, bouton « Ouvrir la liste » (décision 6).
 9. Quand rien n'est à faire, une carte verte « Tout tourne » remplace la liste : « Les 12 écrans répondent et montrent la dernière version. Rien ne s'arrête dans les 7 prochains jours. »
 
@@ -38,7 +40,7 @@ La première page après la connexion répond à deux questions : « est-ce que 
 10. Jusqu'à 6 écrans, en cartes identiques à celles de la page Écrans (même image : la première image ou vidéo de la liste publiée, pas une vraie capture, décision 3) : les hors ligne d'abord, puis les « À publier », puis les autres par nom. « Voir les N écrans » ouvre la page Écrans (décision 4). Une carte ouvre la fenêtre de l'écran.
 
 ### Activité récente
-11. Le journal de l'entreprise (Réglages > Journal) note aussi : médias importés, image retouchée, média supprimé ; liste créée, modifiée, supprimée ; écran connecté ; écrans publiés (décision 9 ; ADR 0016).
+11. Le journal de l'entreprise (Réglages > Journal) note aussi : médias importés, image retouchée, média supprimé ; liste créée, modifiée, supprimée ; écran connecté ; écrans publiés ; publication programmée, modifiée, annulée, faite, échouée (décision 9 ; ADR 0016 ; `ecrans.md`, règle 30).
 12. Pour ne pas inonder le journal, des imports successifs de la même personne en moins de 15 minutes font une seule ligne (« a importé 4 médias ») ; de même pour les modifications d'une même liste par la même personne, et une liste modifiée dans les 15 minutes qui suivent sa création ne donne pas de seconde ligne.
 13. L'accueil montre les 6 dernières lignes d'activité sur les médias, les listes et les écrans, avec l'auteur, le moment (« il y a 12 min », « hier à 17:40 », « lundi à 09:05 ») et, pour un import ou une retouche, les miniatures des médias encore là (4 au plus). « Tout le journal » ouvre Réglages > Journal, pour le propriétaire et les administrateurs seulement (décision 10).
 

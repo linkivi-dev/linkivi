@@ -29,6 +29,7 @@ public sealed class AccountsModule : IModule
 
         services.AddScoped<SignedInPerson>();
         services.AddScoped<ISignedInPerson>(provider => provider.GetRequiredService<SignedInPerson>());
+        services.AddScoped<IActingPerson, ActingPerson>();
         services.AddScoped<AccountPreferences>();
         services.AddScoped<IAccountPreferences>(provider => provider.GetRequiredService<AccountPreferences>());
         services.AddMemoryCache();

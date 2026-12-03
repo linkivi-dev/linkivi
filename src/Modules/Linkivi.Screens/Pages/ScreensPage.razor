@@ -2,6 +2,7 @@
 @inject ScreenService Screens
 @inject ScreenConnection Connection
 @inject ScreenPublishing Publishing
+@inject ScreenScheduling Scheduling
 @inject ScreenAccess Access
 @inject IOrganizationDirectory Organizations
 @inject TimeProvider Clock
@@ -16,10 +17,12 @@
     <div class="row-actions">
       @if (Access.CanEdit && listing.HasPending)
       {
-        <form method="post" @formname="publish-screens" @onsubmit="PublishAsync">
-          <AntiforgeryToken />
-          <button class="btn btn-publish" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
-        </form>
+        <PublishSplit Count="@listing.All.Count(s => s.Waits)">
+          <form method="post" @formname="publish-screens" @onsubmit="PublishAsync">
+            <AntiforgeryToken />
+            <button class="btn btn-publish" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
+          </form>
+        </PublishSplit>
       }
       @if (CanConnect)
       {
@@ -35,6 +38,7 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/screens">@T["Reload"]</a></div></div>
   }
+  <ScheduleBanners Publications="planned" Zone="zone" OnPublish="PublishScheduledAsync" OnCancel="CancelScheduleAsync" />
   @if (listing.Groups.Count > 0 || query.Search is not null)
   {
     <FilterBar Action="/screens" Query="query" Groups="ScreenFilters.Groups(query, choices.Zones, T)" SearchId="screen-search" SearchLabel="@T["Search"]"
@@ -66,6 +70,11 @@
 {
   <ConnectDialog Choices="choices" Code="@Form("Input.Code")" Name="@(Form("Input.Name") ?? T["DefaultName"].Value)" ZoneId="@(PostedZone ?? choices.Zones[0].Id)" PlaylistId="PostedPlaylist"
                  CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
+}
+else if (ScheduleOpen && Access.CanEdit && (plan is { Screens.Count: > 0 } || moving is not null))
+{
+  <ScheduleDialog Plan="plan" Moving="moving" Day="@(Form("Input.Day") ?? ScheduleDay)" Time="@(Form("Input.Time") ?? ScheduleTime)" Min="@ScheduleMoment.Day(now, zone)"
+                  Max="@ScheduleMoment.Day(now + ScheduledPublication.Latest, zone)" ZoneName="@zone.Id" Alert="@scheduleError" OnSubmit="ScheduleAsync" />
 }
 else if (selected is not null && OpenId is not null)
 {
@@ -141,6 +150,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     choices = await Screens.ChoicesAsync();
     listing = await Screens.ListAsync();
     shown = ScreenFilters.Apply(listing, query);
+    await ReadScheduleAsync();
     if ((OpenId ?? DeleteId) is { } id)
     {
       selected = await Screens.FindAsync(id);
@@ -167,7 +177,9 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
       case "Deleted":
         return T["DoneDeleted"];
       case "Published":
-        return Count == 1 ? T["DonePublishedOne"] : T["DonePublishedMany", Count ?? 0];
+        return (Count == 1 ? T["DonePublishedOne"] : T["DonePublishedMany", Count ?? 0]) + SkippedText;
+      case "Scheduled" or "Moved" or "Cancelled":
+        return ScheduleDone();
       case "Connected" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } screen:
         return screen.PlaylistName is { } playlist ? T["DoneConnectedPlaying", screen.Name, playlist] : T["DoneConnected", screen.Name];
       default:
@@ -212,21 +224,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private async Task PublishAsync()
   {
-    var (outcome, published, outside) = await Publishing.PublishAsync();
-    if (outcome == ScreenOutcome.Done)
-    {
-      Navigation.NavigateTo($"/screens?done=Published&count={published}");
-      return;
-    }
-
-    error = outcome switch
-    {
-      ScreenOutcome.OutOfScope => T["OutOfScope", outside ?? ""],
-      ScreenOutcome.NothingToPublish => T["NothingToPublish"],
-      _ => T["Changed"],
-    };
-    listing = await Screens.ListAsync();
-    shown = ScreenFilters.Apply(listing, query);
+    await AfterPublishAsync(await Publishing.PublishAsync());
   }
 
   private async Task DeleteAsync()

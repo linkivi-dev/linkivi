@@ -1,0 +1,43 @@
+@* « Publier » at two levels (spec ecrans.md, rule 20): the button publishes now; the arrow opens « Publier maintenant » and « Programmer la publication… ». The same on the Screens page and the home page; every form is sent to the Screens page. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="btn-split">
+  @if (ChildContent is not null)
+  {
+    @ChildContent
+  }
+  else
+  {
+    <form method="post" action="/screens" class="publish-form">
+      <AntiforgeryToken />
+      <input type="hidden" name="_handler" value="publish-screens" />
+      <button class="btn btn-publish @Size" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>
+    </form>
+  }
+  <details class="dropdown publish-more">
+    <summary class="btn btn-publish btn-caret @Size" aria-label="@T["MorePublish"]" title="@T["MorePublish"]"><Icon Name="down" Class="i-sm" /></summary>
+    <div class="menu publish-menu">
+      <form method="post" action="/screens">
+        <AntiforgeryToken />
+        <input type="hidden" name="_handler" value="publish-screens" />
+        <button type="submit"><Icon Name="send" Class="i-sm" /><span>@T["PublishNow"]<small>@(Count == 1 ? T["PublishNowOne"] : T["PublishNowMany", Count])</small></span></button>
+      </form>
+      <a href="/screens?schedule=new"><Icon Name="clock" Class="i-sm" /><span>@T["Schedule"]<small>@T["ScheduleHint"]</small></span></a>
+    </div>
+  </details>
+</div>
+
+@code {
+  /// <summary>The screens « Publier » sends now.</summary>
+  [Parameter]
+  public int Count { get; set; }
+
+  [Parameter]
+  public bool Small { get; set; }
+
+  /// <summary>The main button, when the page handles the form itself; otherwise a form sent to the Screens page.</summary>
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private string Size => Small ? "btn-small" : "";
+}

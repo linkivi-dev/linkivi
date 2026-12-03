@@ -45,6 +45,7 @@ internal sealed class ActivityJournal(OrganizationsDbContext db, ISignedInPerson
                 Media = activity.Media?.Take(MaxThumbnails).ToList(),
                 ZoneIds = activity.Zones?.Distinct().ToList(),
                 Count = activity.Count,
+                When = activity.When,
             },
         });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -81,7 +82,7 @@ internal sealed class ActivityJournal(OrganizationsDbContext db, ISignedInPerson
         var people = await accounts.FindAsync(shown.Select(e => e.ActorId), cancellationToken).ConfigureAwait(false);
         return shown.Select(e => new ActivityLine(
                 e.At, e.ActorId, people.GetValueOrDefault(e.ActorId)?.DisplayName, Enum.Parse<ActivityKind>(e.Action.ToString()),
-                e.Details.Name ?? "", e.Details.Subject, e.Details.Count ?? 1, e.Details.Media ?? []))
+                e.Details.Name ?? "", e.Details.Subject, e.Details.Count ?? 1, e.Details.Media ?? [], e.Details.When))
             .ToList();
     }
 
