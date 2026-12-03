@@ -54,6 +54,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await dialog.GetByText("Remplir l'écran").ClickAsync();
         await Assertions.Expect(stage).ToHaveAttributeAsync("data-fit", "fill");
         var focus = dialog.Locator("[data-focus-pick]");
+        await focus.ScrollIntoViewIfNeededAsync();
         var box = (await focus.BoundingBoxAsync())!;
         await page.Mouse.ClickAsync(box.X + (box.Width / 4), box.Y + (box.Height / 2));
         await Assertions.Expect(dialog.Locator("input[name=FocusX]")).ToHaveValueAsync("25");

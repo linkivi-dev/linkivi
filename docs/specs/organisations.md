@@ -115,7 +115,7 @@ Administrateur : Zones → créer « Accueil » → la renommer → la supprimer
 - Après une action, le message de confirmation est générique (« Invitation envoyée. ») et ne reprend pas l'adresse ni le nom.
 
 ## Droits
-Voir « Modèle de rôles ». Le propriétaire et les administrateurs ont l’entrée « Réglages » du menu (onglets Membres, Zones, Général, Journal ; Propriété en bas de Général pour le propriétaire seul). À l'écran, l'organisation s'appelle « entreprise » (décision du 2026-12-02). Un Éditeur ou un Lecteur qui ouvre ces adresses voit une page qui lui dit son rôle, ses zones et le nom des administrateurs à contacter.
+Voir « Modèle de rôles ». Le propriétaire et les administrateurs ont l’entrée « Réglages » dans le menu du compte, sous « Mon compte » (demande de l'utilisateur du 2026-12-03 ; onglets Membres, Zones, Général, Journal ; Propriété en bas de Général pour le propriétaire seul). À l'écran, l'organisation s'appelle « entreprise » (décision du 2026-12-02). Un Éditeur ou un Lecteur qui ouvre ces adresses voit une page qui lui dit son rôle, ses zones et le nom des administrateurs à contacter.
 
 ## Dépendances
 Exposé : organisation courante, membre courant, son rôle et son périmètre (zones), la liste des zones. Utilisé par tous les modules. Dépend de : `comptes` (identité), `notifications` (e-mails d'invitation).

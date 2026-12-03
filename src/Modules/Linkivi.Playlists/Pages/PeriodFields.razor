@@ -1,4 +1,4 @@
-@* The days a content is shown, both included (applications.md, rule 8); and its name in the playlist (rule 9). *@
+@* The days a content is shown, both included (applications.md, rule 8). *@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="set field @(Errors.ContainsKey("Period") ? "invalid" : "")">
@@ -14,21 +14,6 @@
   <span class="hint when-period">@T["PeriodHint"]</span>
   <span class="hint when-always">@T["Always"]</span>
 </div>
-<div class="set">
-  <div class="field @(Errors.ContainsKey("Name") ? "invalid" : "")">
-    <label for="content-name">@T["NameInPlaylist"]</label>
-    <input id="content-name" name="Name" value="@Values.Name" placeholder="@Content.MediaName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
-    @if (Errors.ContainsKey("Name"))
-    {
-      <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
-    }
-    else
-    {
-      <span class="hint">@T["ContentNameHint"]</span>
-    }
-  </div>
-</div>
-
 @code {
   [Parameter, EditorRequired]
   public ContentView Content { get; set; } = null!;

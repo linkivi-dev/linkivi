@@ -1,0 +1,28 @@
+@* The name of a content in its playlist (applications.md, rule 9). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="set">
+  <div class="field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+    <label for="content-name">@T["NameInPlaylist"]</label>
+    <input id="content-name" name="Name" value="@Values.Name" placeholder="@Content.MediaName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+    @if (Errors.ContainsKey("Name"))
+    {
+      <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
+    }
+    else
+    {
+      <span class="hint">@T["ContentNameHint"]</span>
+    }
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+}

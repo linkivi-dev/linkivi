@@ -25,10 +25,6 @@
         }</a>
     }
     <div class="nav-bottom">
-      @if (Person.Organization?.Role.ManagesOrganization() == true)
-      {
-        <a class="nav-item" href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" />@L["Settings"]</a>
-      }
       @if (Person.Account is { } account)
       {
         <details class="dropdown account-menu">
@@ -40,6 +36,10 @@
               }</div>
             <div class="sep"></div>
             <a href="/account"><Icon Name="user" Class="i-sm" />@L["MyAccount"]</a>
+            @if (Person.Organization?.Role.ManagesOrganization() == true)
+            {
+              <a href="/organization" aria-current="@Under("/organization")"><Icon Name="sliders" Class="i-sm" />@L["Settings"]</a>
+            }
             <div class="sep"></div>
             <div class="menu-label">@L["Language"]</div>
             <div class="menu-field"><LanguageSelect Label="@L["Language"]" /></div>

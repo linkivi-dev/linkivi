@@ -1,7 +1,8 @@
-@* The settings of an Image content (applications.md, rules 3, 5, 6, 8 and 9). *@
+@* The settings of an Image content (applications.md, rules 3, 5, 6, 8 and 9), in the order of rule 14. *@
 @inject IStringLocalizer<PlaylistText> T
 
 <MediaSummaryField Content="Content" ChangeHref="@ChangeHref" />
+<ContentNameField Content="Content" Values="Values" Errors="Errors" />
 <div class="set">
   <div class="field @(Errors.ContainsKey("Duration") ? "invalid" : "")">
     <label class="field-label" for="duration">@T["Duration"]</label>
@@ -17,14 +18,14 @@
     }
   </div>
 </div>
-<FitFields Content="Content" Values="Values" Errors="Errors" />
+<PeriodFields Content="Content" Values="Values" Errors="Errors" />
 <div class="set">
   <div class="set-title"><b>@T["Motion"]</b></div>
   <SegmentedChoice Name="Motion" Legend="@T["Motion"]" LegendClass="sr-only" Value="@Values.Motion"
                    Options="@([(ContentSettings.NoMotion, T["MotionNone"].Value), (ContentSettings.ZoomIn, T["MotionZoomIn"].Value), (ContentSettings.ZoomOut, T["MotionZoomOut"].Value)])" />
   <span class="hint">@T["MotionHint"]</span>
 </div>
-<PeriodFields Content="Content" Values="Values" Errors="Errors" />
+<FitFields Content="Content" Values="Values" Errors="Errors" />
 
 @code {
   [Parameter, EditorRequired]
