@@ -68,8 +68,12 @@
 
 @if (ConnectOpen && CanConnect)
 {
-  <ConnectDialog Choices="choices" Code="@Form("Input.Code")" Name="@(Form("Input.Name") ?? T["DefaultName"].Value)" ZoneId="@(PostedZone ?? choices.Zones[0].Id)" PlaylistId="PostedPlaylist"
-                 CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
+  <ConnectDialog Choices="choices" Options="connectOptions" Code="@Form("Input.Code")" Name="@ConnectName" ZoneId="ConnectZone" PlaylistId="@(Form("Input.PlaylistId") is null ? KeptPlaylist : PostedPlaylist)"
+                 Shape="ConnectShape" CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
+}
+else if (connected is not null)
+{
+  <ConnectedDialog Screen="connected" Again="@(CanConnect ? ConnectAgain(connected) : null)" />
 }
 else if (ScheduleOpen && Access.CanEdit && (plan is { Screens.Count: > 0 } || moving is not null))
 {
@@ -152,6 +156,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     listing = await Screens.ListAsync();
     shown = ScreenFilters.Apply(listing, query);
     await ReadScheduleAsync();
+    await ReadConnectionAsync();
     if ((OpenId ?? DeleteId) is { } id)
     {
       selected = await Screens.FindAsync(id);
@@ -183,8 +188,6 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
         return (Count == 1 ? T["DonePublishedOne"] : T["DonePublishedMany", Count ?? 0]) + SkippedText;
       case "Scheduled" or "Moved" or "Cancelled":
         return ScheduleDone();
-      case "Connected" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } screen:
-        return screen.PlaylistName is { } playlist ? T["DoneConnectedPlaying", screen.Name, playlist] : T["DoneConnected", screen.Name];
       default:
         return null;
     }
@@ -194,18 +197,6 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   {
     var date = TimeZoneInfo.ConvertTime(screen.PairedAt, zone).ToString("D", System.Globalization.CultureInfo.CurrentCulture);
     return screen.PairedBy.Length == 0 ? date : T["PairedOn", date, screen.PairedBy];
-  }
-
-  private async Task ConnectAsync()
-  {
-    var (outcome, id) = await Connection.ConnectAsync(Form("Input.Code"), Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist);
-    if (outcome == ScreenOutcome.Done)
-    {
-      Navigation.NavigateTo($"/screens?done=Connected&screen={id}");
-      return;
-    }
-
-    Explain(outcome);
   }
 
   private async Task SaveAsync()

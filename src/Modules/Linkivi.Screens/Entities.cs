@@ -104,4 +104,12 @@ internal sealed class PairingRequest
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset ExpiresAt { get; set; }
+
+    /// <summary>What the device said it is when it asked for the code (rule 3 bis): « browser », or null when it said nothing.</summary>
+    public string? Device { get; set; }
+
+    /// <summary>The size of the device's picture in pixels, when it gave it.</summary>
+    public int? Width { get; set; }
+
+    public int? Height { get; set; }
 }

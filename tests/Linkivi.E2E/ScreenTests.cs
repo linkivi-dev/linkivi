@@ -27,11 +27,29 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByText("Aucun écran pour l'instant")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" }).First.ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        var code = dialog.GetByLabel("Code", new() { Exact = true });
+        var connect = dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" });
+        await Assertions.Expect(connect).ToBeDisabledAsync();
+        await code.FillAsync("000000");
+        await Assertions.Expect(dialog.Locator("[data-code-result]")).ToContainTextAsync("Ce code n’est pas valable");
+        await Assertions.Expect(dialog.Locator(".code-field.is-bad")).ToBeVisibleAsync();
+        await Assertions.Expect(connect).ToBeDisabledAsync();
+        await RunningLinkivi.CaptureAsync(page, "ecrans-connecter-code-faux");
+        await code.FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator("[data-code-result]")).ToContainTextAsync(new Regex(@"Écran trouvé\s*Navigateur · 1280 × 720"));
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".auto-tag")).ToHaveTextAsync("détecté");
+        await Assertions.Expect(dialog.Locator("input[data-orientation=landscape]")).ToBeCheckedAsync();
+        await Assertions.Expect(dialog.Locator("[data-preview-caption]")).ToHaveTextAsync(new Regex("^Ce que « .+ » affichera$"));
         await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
         await RunningLinkivi.CaptureAsync(page, "ecrans-connecter");
-        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Accueil 1 » est connecté.");
+        await connect.ClickAsync();
+        var done = page.Locator(".connected-modal");
+        await Assertions.Expect(done.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Accueil 1 » est connecté.");
+        await Assertions.Expect(done).ToContainTextAsync("Il affiche le logo et son nom en attendant une liste.");
+        await Assertions.Expect(done.GetByRole(AriaRole.Link, new() { Name = "Connecter un autre écran" })).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "ecrans-connecte");
+        await done.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
         await Assertions.Expect(player.Locator(".neutral-screen.visible")).ToContainTextAsync("Accueil 1");
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-neutre");
@@ -98,10 +116,11 @@ public class ScreenTests(RunningLinkivi linkivi)
 
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
         await dialog.GetByLabel("Nom").FillAsync("Salle de réunion du deuxième étage, côté nord");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté.");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
         await ReloadUntilAsync(page, "En ligne");
 
         await Assertions.Expect(page.Locator(".screen-contact")).ToContainTextAsync("il y a");

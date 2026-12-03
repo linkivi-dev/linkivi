@@ -1,0 +1,45 @@
+@* After « Connecter » (rule 3 ter): the screen is connected, with what it shows and its state, refreshed by screens.js;
+   « Connecter un autre écran » keeps the zone, the playlist and the format. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  <div class="modal modal-wide connected-modal" role="dialog" aria-modal="true" aria-labelledby="connected-title" data-screen="@Screen.Id">
+    <div class="modal-head">
+      <h2>@T["Connect"]</h2>
+      <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="connected-box">
+      <span class="connected-ok"><Icon Name="check" /></span>
+      <h3 id="connected-title" role="status">@T["DoneConnected", Screen.Name]</h3>
+      <span class="connected-shot @(Screen.Shape.IsPortrait ? "is-portrait" : "")">
+        @if (Screen.PreviewMediaId is { } media)
+        {
+          <FittedImage Src="@($"/media/{media}/thumbnail")" />
+        }
+        else
+        {
+          <span class="stage-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>
+        }
+        <span class="@ScreenFormat.Class(Screen.State)" data-live-state>@ScreenFormat.Label(Screen.State, T)</span>
+        <span hidden data-live-contact></span>
+      </span>
+      <p>@(Screen.PlaylistName is { } playlist ? T["ConnectedShows", playlist] : T["ConnectedNeutral"])</p>
+    </div>
+    <div class="modal-foot">
+      @if (Again is not null)
+      {
+        <a class="btn btn-secondary" href="@Again"><Icon Name="plus" Class="i-sm" />@T["ConnectAnother"]</a>
+      }
+      <a class="btn btn-primary" href="/screens">@T["Finished"]</a>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenDetails Screen { get; set; } = null!;
+
+  /// <summary>« Connecter un autre écran », for those who may connect one.</summary>
+  [Parameter]
+  public string? Again { get; set; }
+}

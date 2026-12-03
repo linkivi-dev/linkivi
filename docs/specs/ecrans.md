@@ -34,7 +34,7 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 
 ## Décisions
 Prises le 2026-12-01 avec la maquette :
-1. Une seule fenêtre « Connecter un écran » : code, nom, zone et liste diffusée. La liste est facultative (« Aucune liste »).
+1. Une seule fenêtre « Connecter un écran » : code, nom, zone et liste diffusée. La liste est facultative (« Aucune liste »). Refaite le 2026-12-03 (maquette `ecrans-connecter.html`, 9 décisions telles que recommandées, avec les retouches de l'utilisateur : rien sous l'aperçu du code, « Code » pour seul libellé, ni titres de blocs ni numéros, Format sous le code, coche verte ou croix rouge).
 2. Toutes les listes sont proposées, à la connexion comme dans la fenêtre de l'écran, même vides ou jamais envoyées à un écran (demande du 2026-12-01 : une liste n'a plus de publication propre).
 3. La page Écrans montre une carte par écran, groupée par zone (maquette `maquettes/ecrans-cartes-format.html`, validée le 2026-12-01, remplace la liste) : grande vignette de la première image ou vidéo de la liste diffusée, au format de l'écran, avec la pastille Paysage ou Portrait ; puis le nom, l'état, la liste diffusée, le dernier contact et l'appareil. Toutes les vignettes ont la même hauteur : un écran portrait est dessiné debout dans un cadre sombre. Hors ligne, la vignette passe en gris ; sans liste, elle montre l'écran neutre. Un clic sur la carte ouvre la fenêtre de l'écran. Pas de bascule vers une liste : la recherche par nom et les zones suffisent.
 4. La fenêtre d'un écran regroupe nom, zone, liste diffusée, format et Supprimer, avec l'état, le dernier contact, l'appareil, la date de connexion et l'aperçu de la première image publiée, au format choisi.
@@ -50,8 +50,10 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 
 ### Appairage
 1. Un appareil non appairé affiche un code de 6 chiffres. Le code est valable 30 minutes ; le player en demande un nouveau tout seul quand il expire. Deux codes valables ne sont jamais identiques.
-2. Dans le back-office, « Connecter un écran » demande le code, un nom (obligatoire, 60 caractères au plus, « Mon écran » proposé), une zone et, si on veut, la liste diffusée. L'écran est créé dans l'organisation de la personne qui saisit le code : le code ne désigne aucune organisation avant d'être saisi.
-3. Un code faux, expiré ou déjà utilisé est refusé avec le même message : « Ce code n'est pas valable. Vérifiez-le sur l'écran. » Après 10 codes refusés en 10 minutes, la personne doit attendre 10 minutes.
+2. Dans le back-office, « Connecter un écran » (maquette `ecrans-connecter.html`, validée le 2026-12-03) est une grande fenêtre : à gauche le code, le format, le nom, la zone et, si on veut, la liste diffusée ; à droite l'écran du code tant que le code n'est pas trouvé, puis ce que l'écran affichera, au format choisi. Le code se saisit dans 6 cases (3 + 3, comme sur l'écran). Le nom est obligatoire (60 caractères au plus) ; il est proposé d'après la zone : « Hall 1 », puis « Hall 2 » s'il existe déjà, et suit le changement de zone tant qu'on ne l'a pas modifié. Chaque liste est proposée avec la vignette de sa première image ou vidéo et son nombre de contenus. L'écran est créé dans l'organisation de la personne qui saisit le code : le code ne désigne aucune organisation avant d'être saisi.
+3. Le code est vérifié dès le 6e chiffre, sans être utilisé : une coche verte et « Écran trouvé » avec le type d'appareil et sa taille quand l'appareil les a donnés, ou une croix rouge et « Ce code n'est pas valable. Vérifiez les 6 chiffres sur l'écran : le code change toutes les 30 minutes. » Un code faux, expiré ou déjà utilisé reçoit toujours ce même message. « Connecter » reste grisé tant que le code n'est pas trouvé. Chaque code refusé compte, qu'il soit vérifié ou envoyé : après 10 codes refusés en 10 minutes, la personne doit attendre 10 minutes.
+3 bis. Le player donne avec sa demande de code son type (« navigateur » pour le player web) et la taille de son image en pixels. Si elle est plus haute que large, le format Portrait est coché tout seul (marqué « détecté ») ; on peut toujours le changer. Le format choisi est celui de l'écran dès sa connexion, sans « Publier ».
+3 ter. Après « Connecter », la fenêtre confirme : « « Hall 2 » est connecté. », avec ce que l'écran affiche et son état, mis à jour en direct. « Connecter un autre écran » rouvre la fenêtre vide en gardant la zone, la liste et le format ; « Terminé » la ferme.
 4. Dès que le code est accepté, l'appareil l'apprend en quelques secondes et quitte l'écran du code. Son jeton d'écran est le secret qu'il a reçu avec le code : il ne circule qu'une fois, et le serveur n'en garde qu'une empreinte.
 5. L'appareil s'identifie ensuite par son jeton seul. Il ne voit que les données de son écran.
 
@@ -116,7 +118,7 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 
 ## Parcours
 ### P1 — Connecter un écran dans un navigateur
-Administrateur : ouvrir `/player` dans un autre onglet → le code s'affiche → Écrans → Connecter un écran → code, nom « Accueil 1 », zone « Accueil » → l'onglet du player quitte le code et affiche l'écran neutre → la page Écrans montre « Accueil 1 » En ligne.
+Administrateur : ouvrir `/player` dans un autre onglet → le code s'affiche → Écrans → Connecter un écran → code (coche verte, « Écran trouvé · Navigateur · 1280 × 720 »), nom « Accueil 1 », zone « Accueil » → Connecter → la fenêtre confirme « « Accueil 1 » est connecté. » → l'onglet du player quitte le code et affiche l'écran neutre → Terminé → la page Écrans montre « Accueil 1 » En ligne. Un code faux montre la croix rouge et garde « Connecter » grisé.
 
 ### P2 — Supprimer un écran
 Administrateur : Écrans → menu de « Accueil 1 » → Supprimer → confirmer → l'onglet du player revient au code.

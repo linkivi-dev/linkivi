@@ -23,10 +23,11 @@ public class OfflineTests(RunningLinkivi linkivi)
 
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
         await dialog.GetByLabel("Nom").FillAsync("Hall");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Hall » est connecté.");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Hall", Exact = true }).ClickAsync();
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Siège");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();

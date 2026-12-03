@@ -69,6 +69,7 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             request.ToTable("pairing_requests");
             request.Property(r => r.Code).HasMaxLength(6);
             request.Property(r => r.SecretHash).HasMaxLength(64);
+            request.Property(r => r.Device).HasMaxLength(Player.PairingDevice.DeviceMaxLength);
             request.HasIndex(r => r.Code).IsUnique();
             request.HasIndex(r => r.SecretHash).IsUnique();
         });

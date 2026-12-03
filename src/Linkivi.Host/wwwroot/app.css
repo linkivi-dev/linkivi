@@ -243,6 +243,18 @@ input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 2
 .select-list .select-filter:focus { border-color: var(--focus); }
 .select-list ul { list-style: none; margin: 0; padding: 0; }
 .select-list li[hidden] { display: none; }
+/* Rich list (select-rich): a picture and two lines for each choice. */
+.select-button.rich { height: 48px; padding-left: 6px; }
+.select-button.rich > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.select-button .select-thumb, .select-thumb { flex: none; width: 52px; height: 34px; border-radius: 4px; overflow: hidden; background: #111821; display: grid; place-items: center; }
+.select-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.select-thumb:empty::after { content: ""; width: 22px; height: 3px; border-radius: 2px; background: #f2a81d; }
+.select-button .select-text, .select-text { flex: 1; display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.select-text b, .select-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-text b { font-weight: 500; }
+.select-text small { font-size: 12px; color: var(--text-2); font-weight: 400; }
+.select-list li .select-thumb { width: 44px; height: 28px; }
+.select-list li:has(.select-thumb) { min-height: 44px; }
 
 /* Filtres en pastilles (Tout / Images / Vidéos) et barre d'avancement (envoi, conversion). */
 .chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }

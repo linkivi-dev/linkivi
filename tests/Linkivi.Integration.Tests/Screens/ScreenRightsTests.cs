@@ -44,7 +44,7 @@ public class ScreenRightsTests(PostgresFixture postgres)
         Assert.Contains("Cet écran n'existe plus.", hidden, StringComparison.Ordinal);
         Assert.Contains("Choisissez une de vos zones.", outside, StringComparison.Ordinal);
         Assert.Contains("Choisissez une de vos zones.", moved, StringComparison.Ordinal);
-        Assert.StartsWith("/screens?done=Connected", connected.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
+        Assert.StartsWith("/screens?connected=", connected.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Contains("publish-screens", pending, StringComparison.Ordinal);
         Assert.Contains("« Salle de réunion » diffuse aussi une liste à publier, et il est hors de vos zones : un administrateur doit publier.", publish, StringComparison.Ordinal);
         Assert.Equal(revision, (await PlaylistAsync(host, horizon, playlist)).PublishedRevision);

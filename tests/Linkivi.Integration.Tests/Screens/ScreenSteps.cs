@@ -40,7 +40,7 @@ internal static class ScreenSteps
         var code = await RequestCodeAsync(host);
         var response = await ConnectAsync(client, code.Code, name, zone, playlist);
         var location = response.Headers.Location?.PathAndQuery ?? throw new InvalidOperationException($"No screen connected: {response.StatusCode}.");
-        return (Guid.Parse(location[(location.IndexOf("screen=", StringComparison.Ordinal) + 7)..], CultureInfo.InvariantCulture), code.Secret);
+        return (Guid.Parse(location[(location.IndexOf("connected=", StringComparison.Ordinal) + 10)..], CultureInfo.InvariantCulture), code.Secret);
     }
 
     public static Task<HttpResponseMessage> SaveAsync(

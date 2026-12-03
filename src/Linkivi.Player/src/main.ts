@@ -1,6 +1,6 @@
 // The web player (spec players.md): the code until someone types it, then the screen.
 import "./player.css";
-import { pairingStatus, requestCode } from "./api.ts";
+import { pairingStatus, requestCode, type PairingDevice } from "./api.ts";
 import { readConfig } from "./config.ts";
 import { startBoot } from "./boot.ts";
 import { backoffSeconds } from "./schedule.ts";
@@ -34,13 +34,19 @@ function play(token: string): void {
   }).run();
 }
 
+/** The web player and the size of its picture in pixels (ecrans.md, rule 3 bis). */
+function device(): PairingDevice {
+  const ratio = window.devicePixelRatio || 1;
+  return { device: "browser", width: Math.round(window.screen.width * ratio), height: Math.round(window.screen.height * ratio) };
+}
+
 /** Asks for a code, then waits until it is typed; a new code when it expires (ecrans.md, rule 1). */
 async function pair(): Promise<void> {
   const view = codeView(root, config.texts, config.address);
   for (let attempt = 0; ; ) {
     let code;
     try {
-      code = await requestCode();
+      code = await requestCode(device());
       view.show(code.code);
       view.offline(false);
       boot.ready();

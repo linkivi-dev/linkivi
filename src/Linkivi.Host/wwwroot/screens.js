@@ -11,13 +11,13 @@
       if (!response.ok) return;
       const live = await response.json();
       live.screens.forEach((screen) => {
-        const card = document.querySelector(`[data-screen="${screen.id}"]`);
-        if (!card) return;
-        const state = card.querySelector("[data-live-state]");
-        state.className = screen.class;
-        state.textContent = screen.state;
-        card.querySelector("[data-live-contact]").textContent = screen.contact;
-        card.querySelector(".screen-card").classList.toggle("is-off", screen.offline);
+        document.querySelectorAll(`[data-screen="${screen.id}"]`).forEach((card) => {
+          const state = card.querySelector("[data-live-state]");
+          state.className = screen.class;
+          state.textContent = screen.state;
+          card.querySelector("[data-live-contact]").textContent = screen.contact;
+          card.querySelector(".screen-card")?.classList.toggle("is-off", screen.offline);
+        });
       });
       if (summary && !searching) summary.textContent = live.summary;
     } catch {
@@ -25,7 +25,7 @@
     }
   }
   if (grid && !document.querySelector("[data-home]")) {
-    window.setInterval(refresh, 10000);
+    window.setInterval(refresh, document.querySelector(".connected-modal") ? 3000 : 10000);
     document.addEventListener("visibilitychange", refresh);
   }
 }
@@ -33,3 +33,132 @@
 document.querySelectorAll("select[data-submit-on-change]").forEach((select) => {
   select.addEventListener("change", () => select.form?.requestSubmit());
 });
+
+// « Connecter un écran » (ecrans.md, rules 2 to 3 bis): the code in 6 boxes, checked at its 6th digit without being used;
+// the format the device gave, the name proposed by zone, and on the right the code screen, then what the screen will show.
+{
+  const form = document.querySelector("[data-connect]");
+  if (form) {
+    const input = form.querySelector("[data-code-input]");
+    const field = input.closest(".code-field");
+    const boxes = Array.from(form.querySelectorAll(".code-box"));
+    const result = form.querySelector("[data-code-result]");
+    const hint = form.querySelector("[data-code-hint]");
+    const submit = form.querySelector("[data-connect-submit]");
+    const echo = Array.from(form.querySelectorAll("[data-code-echo] > span"));
+    const caption = form.querySelector("[data-preview-caption]");
+    const stageCode = form.querySelector("[data-stage-code]");
+    const stageContent = form.querySelector("[data-stage-content]");
+    const image = form.querySelector("[data-stage-image]");
+    const neutral = form.querySelector("[data-stage-neutral]");
+    const name = form.querySelector("#screen-name");
+    const zone = form.querySelector("#screen-zone");
+    const playlist = form.querySelector("#screen-playlist");
+    const radios = Array.from(form.querySelectorAll("input[name='Input.Orientation']"));
+    let found = false;
+    let asked = "";
+    let formatChosen = false;
+
+    const digits = () => input.value.replace(/\D/g, "").slice(0, 6);
+    const draw = () => {
+      const typed = digits();
+      const focused = document.activeElement === input;
+      boxes.forEach((box, index) => {
+        box.textContent = typed[index] ?? "";
+        box.classList.toggle("focus", focused && index === Math.min(typed.length, 5));
+      });
+      echo.forEach((group, index) => {
+        group.textContent = Array.from({ length: 3 }, (_, i) => typed[index * 3 + i] ?? "–").join(" ");
+      });
+    };
+    const show = (state, answer) => {
+      field.classList.toggle("is-ok", state === "ok");
+      field.classList.toggle("is-bad", state === "bad");
+      field.classList.toggle("invalid", state === "bad");
+      result.hidden = !state;
+      hint.hidden = !!state;
+      result.classList.toggle("is-bad", state === "bad");
+      form.querySelector("[data-code-title]").textContent = answer?.title ?? "";
+      form.querySelector("[data-code-detail]").textContent = answer?.detail ?? "";
+    };
+    const preview = () => {
+      stageCode.hidden = found;
+      stageContent.hidden = !found;
+      caption.textContent = found ? form.dataset.shows.replace("{0}", name.value.trim()) : form.dataset.showsCode;
+      const thumb = playlist.options[playlist.selectedIndex]?.dataset.thumb;
+      image.hidden = !thumb;
+      if (thumb) image.src = thumb;
+      neutral.hidden = !!thumb;
+      form.querySelector("[data-stage-name]").textContent = name.value;
+      submit.disabled = !found;
+    };
+    const detected = (radio) => {
+      form.querySelectorAll(".auto-tag").forEach((tag) => tag.remove());
+      if (!radio) return;
+      const tag = document.createElement("span");
+      tag.className = "auto-tag";
+      tag.textContent = form.dataset.detected;
+      radio.closest("label").querySelector("b").appendChild(tag);
+    };
+    const check = async () => {
+      const typed = digits();
+      if (typed.length < 6) {
+        asked = "";
+        found = false;
+        show(null);
+        preview();
+        return;
+      }
+      if (typed === asked) return;
+      asked = typed;
+      try {
+        const response = await fetch(`${form.dataset.codeCheck}?value=${typed}`, { cache: "no-store", headers: { Accept: "application/json" } });
+        if (!response.ok || digits() !== typed) return;
+        const answer = await response.json();
+        found = answer.found;
+        show(found ? "ok" : "bad", answer);
+        if (found && typeof answer.portrait === "boolean" && !formatChosen) {
+          const radio = radios.find((r) => r.dataset.orientation === (answer.portrait ? "portrait" : "landscape"));
+          if (radio) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event("change", { bubbles: true }));
+            detected(radio);
+          }
+        }
+        preview();
+      } catch {
+        asked = "";
+      }
+    };
+
+    field.classList.add("is-boxed");
+    input.addEventListener("input", () => { draw(); check(); });
+    input.addEventListener("focus", draw);
+    input.addEventListener("blur", draw);
+    radios.forEach((radio) => radio.addEventListener("change", (event) => {
+      if (!event.isTrusted) return;
+      formatChosen = true;
+      detected(null);
+    }));
+    name.addEventListener("input", (event) => {
+      if (event.isTrusted) delete name.dataset.proposed;
+      preview();
+    });
+    zone.addEventListener("change", () => {
+      const proposed = zone.options[zone.selectedIndex]?.dataset.name;
+      if (name.dataset.proposed !== undefined && proposed) {
+        name.value = proposed;
+        name.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    playlist.addEventListener("change", preview);
+    draw();
+    if (field.classList.contains("invalid")) {
+      asked = digits();
+      field.classList.add("is-bad");
+    } else {
+      check();
+    }
+    preview();
+  }
+}

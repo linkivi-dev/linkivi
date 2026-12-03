@@ -107,10 +107,11 @@ public class VideoTests(RunningLinkivi linkivi)
         var digits = player.Locator(".code-screen .digits");
         await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
         await page.GotoAsync("/screens?connect=true");
-        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
         await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Visites");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
 
         var shown = player.Locator("video.layer.visible");
         await Assertions.Expect(shown).ToHaveJSPropertyAsync("paused", false);
