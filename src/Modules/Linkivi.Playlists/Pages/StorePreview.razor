@@ -1,0 +1,61 @@
+@* What an application shows on a screen, as a miniature on black (Store, decision 1): drawn in CSS (store.css), no picture. *@
+
+<span class="pv @Kind" aria-hidden="true">
+  @switch (Kind)
+  {
+    case "pv-photo":
+      <i class="sun"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i>
+      break;
+    case "pv-video":
+      <i class="play"></i><i class="bar"><i></i></i>
+      break;
+    case "pv-stack":
+      <i class="s s1"></i><i class="s s2"></i><i class="s s3"></i>
+      break;
+    case "pv-film":
+      <i class="f"></i><i class="f"></i><i class="f"></i>
+      break;
+    case "pv-li":
+      <i class="post"><i class="who"></i><i class="ln"></i><i class="ln"></i><i class="ln s"></i></i><i class="img"></i>
+      break;
+    case "pv-ig":
+      @for (var i = 0; i < 8; i++)
+      {
+        <i></i>
+      }
+      break;
+    case "pv-doc":
+      <i class="page"><i class="t"></i><i></i><i></i><i class="s"></i><i></i><i class="s"></i></i>
+      break;
+    case "pv-slide":
+      <i class="t"></i><i class="bars"><i style="height:40%"></i><i style="height:62%"></i><i style="height:54%"></i><i style="height:88%"></i></i><i class="kpi"></i>
+      break;
+    case "pv-web":
+      <i class="nav"></i><i class="hero"><i></i><i></i></i><i class="cards"><i></i><i></i><i></i></i>
+      break;
+    case "pv-yt":
+      <i class="logo"></i><i class="bar red"><i></i></i>
+      break;
+    case "pv-rss":
+      <i class="tag"></i><i class="title"></i><i class="title s"></i><i class="tick"></i>
+      break;
+    case "pv-clock":
+      <b>14:32</b>
+      break;
+    case "pv-weather":
+      <b>8°</b><i class="sun"></i>
+      break;
+    case "pv-ticker":
+      <i class="tick"></i>
+      break;
+    case "pv-qr":
+      <i class="qr"></i>
+      break;
+  }
+</span>
+
+@code {
+  /// <summary>The class of the miniature (<see cref="CatalogueItem.Preview"/>).</summary>
+  [Parameter, EditorRequired]
+  public string Kind { get; set; } = "";
+}

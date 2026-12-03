@@ -1,0 +1,17 @@
+@* « Installée », « Disponible » or « Bientôt » (rule 18). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<span class="tag @Class @(State switch { StoreState.Installed => "tag-ok", StoreState.Available => "tag-info", _ => "" })">@T[State switch
+{
+  StoreState.Installed => "AppInstalled",
+  StoreState.Available => "StoreAvailable",
+  _ => "Soon",
+}]</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public StoreState State { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+}

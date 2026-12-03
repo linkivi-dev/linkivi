@@ -76,7 +76,7 @@
   <data name="Applications" xml:space="preserve"><value>Applications</value></data>
   <data name="InstalledOne" xml:space="preserve"><value>1 installed</value></data>
   <data name="InstalledMany" xml:space="preserve"><value>{0} installed</value></data>
-  <data name="SearchApps" xml:space="preserve"><value>Search an application</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="GroupMedia" xml:space="preserve"><value>Media</value></data>
   <data name="AppImageHint" xml:space="preserve"><value>An image from the library</value></data>
   <data name="AddApp" xml:space="preserve"><value>Add: {0}</value></data>
@@ -239,7 +239,7 @@
   <data name="DisableButton" xml:space="preserve"><value>Turn off</value></data>
   <data name="DoneEnabled" xml:space="preserve"><value>« {0} » is on.</value></data>
   <data name="DoneDisabled" xml:space="preserve"><value>« {0} » is off.</value></data>
-  <data name="SearchCatalogueApps" xml:space="preserve"><value>Search an application</value></data>
+  <data name="SearchCatalogueApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="GroupSocial" xml:space="preserve"><value>Social networks</value></data>
   <data name="GroupDocuments" xml:space="preserve"><value>Documents</value></data>
   <data name="GroupWeb" xml:space="preserve"><value>Web and news</value></data>
@@ -285,4 +285,57 @@
   <data name="CatVideo" xml:space="preserve"><value>Video</value></data>
   <data name="CatVideoHint" xml:space="preserve"><value>A video or an extract.</value></data>
   <data name="SchedulePlaylist" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Store" xml:space="preserve"><value>Store</value></data>
+  <data name="StoreRubrics" xml:space="preserve"><value>Rubrics</value></data>
+  <data name="StoreRubricsTitle" xml:space="preserve"><value>Rubrics</value></data>
+  <data name="StoreAll" xml:space="preserve"><value>All</value></data>
+  <data name="StoreInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="StoreAlso" xml:space="preserve"><value>Also</value></data>
+  <data name="StoreNothing" xml:space="preserve"><value>No result for this search</value></data>
+  <data name="StoreTryWidgets" xml:space="preserve"><value>The time, the weather or a QR code are widgets: they sit on top of what plays on the screen.</value></data>
+  <data name="StoreNote" xml:space="preserve"><value>« Bientôt »: planned, not available yet. Installing turns it on for the whole company.</value></data>
+  <data name="StoreAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Featured" xml:space="preserve"><value>Featured</value></data>
+  <data name="FeaturedSoon" xml:space="preserve"><value>Coming soon to Linkivi</value></data>
+  <data name="SheetShows" xml:space="preserve"><value>What it shows</value></data>
+  <data name="SheetWillShow" xml:space="preserve"><value>What it will show</value></data>
+  <data name="SheetSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ManageInSettings" xml:space="preserve"><value>Manage in Settings</value></data>
+  <data name="SoonShort" xml:space="preserve"><value>Planned, not available yet.</value></data>
+  <data name="StoreCount" xml:space="preserve"><value>{0} applications · {1}</value></data>
+  <data name="StoreWidgetsCount" xml:space="preserve"><value>{0} widgets</value></data>
+  <data name="HintOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="HintSound" xml:space="preserve"><value>Sound</value></data>
+  <data name="HintShapes" xml:space="preserve"><value>Landscape and portrait</value></data>
+  <data name="HintAddress" xml:space="preserve"><value>An address</value></data>
+  <data name="HintHourly" xml:space="preserve"><value>Updated every hour</value></data>
+  <data name="HintLive" xml:space="preserve"><value>Always up to date</value></data>
+  <data name="HintQuarter" xml:space="preserve"><value>Updated every 15 min</value></data>
+  <data name="HintLinkedIn" xml:space="preserve"><value>LinkedIn account</value></data>
+  <data name="HintInstagram" xml:space="preserve"><value>Instagram account</value></data>
+  <data name="HintGoogle" xml:space="preserve"><value>Google account</value></data>
+  <data name="SetDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="SetPeriod" xml:space="preserve"><value>Broadcast period</value></data>
+  <data name="SetMotion" xml:space="preserve"><value>Motion</value></data>
+  <data name="SetFraming" xml:space="preserve"><value>Framing</value></data>
+  <data name="SetContentName" xml:space="preserve"><value>Name in the list</value></data>
+  <data name="SetSound" xml:space="preserve"><value>Sound</value></data>
+  <data name="SetClip" xml:space="preserve"><value>Clip</value></data>
+  <data name="SetPlays" xml:space="preserve"><value>Plays</value></data>
+  <data name="CatImageLong" xml:space="preserve"><value>A photo or an image from the media library, full screen, for the time chosen. It can zoom in slowly or slide to add motion.</value></data>
+  <data name="CatVideoLong" xml:space="preserve"><value>A video from the media library, whole or as a clip, with or without sound, played as many times as chosen.</value></data>
+  <data name="CatImageSlidesLong" xml:space="preserve"><value>Several images in a row in one content, with the same duration and transition.</value></data>
+  <data name="CatVideoSlidesLong" xml:space="preserve"><value>Several videos in a row in one content.</value></data>
+  <data name="CatLinkedInLong" xml:space="preserve"><value>The latest posts of a company page, with their picture.</value></data>
+  <data name="CatInstagramLong" xml:space="preserve"><value>The latest photos of an account, as a grid or one by one.</value></data>
+  <data name="CatGoogleDocsLong" xml:space="preserve"><value>A Google document, page by page. Changed in Google, it changes on the screens without publishing again.</value></data>
+  <data name="CatGoogleSlidesLong" xml:space="preserve"><value>A Google Slides presentation, slide by slide. Changed in Google, it changes on the screens without publishing again.</value></data>
+  <data name="CatWebPageLong" xml:space="preserve"><value>A page of a website or a dashboard, refreshed regularly.</value></data>
+  <data name="CatYouTubeLong" xml:space="preserve"><value>A YouTube video or playlist.</value></data>
+  <data name="CatRssLong" xml:space="preserve"><value>The headlines of a news site or of your intranet, large or as a scrolling band. They update by themselves; the latest ones stay if the network drops.</value></data>
+  <data name="CatClockLong" xml:space="preserve"><value>The time and the day, in a corner of the screen.</value></data>
+  <data name="CatWeatherLong" xml:space="preserve"><value>The weather of the day where the screen stands.</value></data>
+  <data name="CatTickerLong" xml:space="preserve"><value>A short message that scrolls at the bottom of the screen.</value></data>
+  <data name="CatQrCodeLong" xml:space="preserve"><value>A link to scan with a phone, in a corner of the screen.</value></data>
 </root>

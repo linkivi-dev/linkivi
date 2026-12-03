@@ -1,0 +1,18 @@
+@* The coloured round mark of an application of the Store, with its letters or its icon (charte, « Icônes d'applications »). *@
+
+<span class="app-dot @Class" style="background:@Item.Color" aria-hidden="true">@if (Item.Letters is { } letters)
+  {
+    <span class="dot-letters">@letters</span>
+  }
+  else
+  {
+    <Icon Name="@Item.Icon" />
+  }</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  [Parameter]
+  public string? Class { get; set; }
+}

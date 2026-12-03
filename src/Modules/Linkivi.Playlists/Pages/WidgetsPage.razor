@@ -25,7 +25,8 @@
 
 @if (Add)
 {
-  <CatalogueDialog Title="@T["AddWidget"]" Placeholder="@T["SearchCatalogueWidgets"]" Groups="Catalogue.Widgets" Back="@Path" />
+  <StoreDialog Sub="@T["StoreWidgetsCount", Catalogue.Widgets.Sum(g => g.Items.Count)]" Placeholder="@T["SearchCatalogueWidgets"]" Groups="Catalogue.Widgets" Back="@Path"
+               Category="@Cat" Opened="@App" />
 }
 
 @code {
@@ -33,6 +34,12 @@
 
   [SupplyParameterFromQuery(Name = "add")]
   private bool Add { get; set; }
+
+  [SupplyParameterFromQuery(Name = "cat")]
+  private string? Cat { get; set; }
+
+  [SupplyParameterFromQuery(Name = "app")]
+  private string? App { get; set; }
 
   protected override void OnInitialized()
   {

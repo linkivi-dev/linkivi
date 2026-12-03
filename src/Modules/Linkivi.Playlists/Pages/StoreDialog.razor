@@ -1,0 +1,144 @@
+@* The Store (applications.md, rules 18 and 19; maquette applications-catalogue.html): rubrics on the left, the featured application,
+   one card per application with what it shows on a screen, its sheet on the right. « Installer » turns an application on for the
+   company. The search filters the cards in the page (playlists.js). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <form class="modal modal-picker store-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="store-title" @formname="install-app" @onsubmit="OnInstall">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="store-title">@T["Store"]<span class="store-sub">@Sub</span></h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="store @(Opened is null ? "" : "has-sheet")">
+      <aside class="store-rail">
+        <div class="field search">
+          <label for="store-search" class="sr-only">@Placeholder</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="store-search" type="search" placeholder="@Placeholder" data-app-filter />
+        </div>
+        <nav class="store-cats" aria-label="@T["StoreRubrics"]">
+          <a class="store-cat" href="@Link(null)" aria-current="@Current(null)"><Icon Name="apps" Class="i-sm" />@T["StoreAll"]<span class="n">@All.Count()</span></a>
+          @if (HasInstalled)
+          {
+            <a class="store-cat" href="@Link("installed")" aria-current="@Current("installed")"><Icon Name="check-circle" Class="i-sm" />@T["StoreInstalled"]<span class="n">@All.Count(i => i.Installed is not null)</span></a>
+          }
+          <span class="store-rail-title">@T["StoreRubricsTitle"]</span>
+          @foreach (var group in Groups)
+          {
+            <a class="store-cat" href="@Link(group.Title)" aria-current="@Current(group.Title)"><Icon Name="@group.Icon" Class="i-sm" />@T[group.Title]<span class="n">@group.Items.Count</span></a>
+          }
+          @if (WidgetsHref is not null)
+          {
+            <span class="store-rail-title">@T["StoreAlso"]</span>
+            <a class="store-cat" href="@WidgetsHref"><Icon Name="clock" Class="i-sm" />@T["WidgetsTitle"]<Icon Name="chevron-right" Class="i-sm n" /></a>
+          }
+        </nav>
+      </aside>
+      <div class="store-main">
+        @if (Category is null && Featured is not null && All.FirstOrDefault(i => i.Key == Featured) is { } featured)
+        {
+          <StoreFeature Item="featured" Href="@Link(null, featured.Key)" />
+        }
+        @foreach (var group in Shown)
+        {
+          <section class="cat-group store-group">
+            <h3>@T[group.Title]</h3>
+            <ul class="store-grid">
+              @foreach (var item in group.Items)
+              {
+                <StoreCard Item="item" State="StateOf(item)" Use="@UseOf(item)" CanInstall="CanInstall" Href="@Link(Category, item.Key)" Picked="item.Key == Opened" />
+              }
+            </ul>
+          </section>
+        }
+        <div class="store-empty" data-store-empty hidden>
+          <span class="empty-icon"><Icon Name="search" /></span>
+          <b>@T["StoreNothing"]</b>
+          @if (WidgetsHref is not null)
+          {
+            <span>@T["StoreTryWidgets"]</span>
+            <a class="btn btn-secondary" href="@WidgetsHref?add=true"><Icon Name="clock" Class="i-sm" />@T["SeeWidgets"]</a>
+          }
+        </div>
+      </div>
+      @if (All.FirstOrDefault(i => i.Key == Opened) is { } sheet)
+      {
+        <StoreSheet Item="sheet" State="StateOf(sheet)" Use="@UseOf(sheet)" CanInstall="CanInstall" Close="@Link(Category)" Manage="@Manage" />
+      }
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note muted">@T[WidgetsHref is null ? "SoonNote" : "StoreNote"]</span>
+      <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Sub { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Placeholder { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<CatalogueGroup> Groups { get; set; } = [];
+
+  /// <summary>The settings tab the Store belongs to; the window closes back to it.</summary>
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  /// <summary>« installed », a group's title key, or null for all.</summary>
+  [Parameter]
+  public string? Category { get; set; }
+
+  /// <summary>The key of the application whose sheet is open.</summary>
+  [Parameter]
+  public string? Opened { get; set; }
+
+  [Parameter]
+  public string? Featured { get; set; }
+
+  /// <summary>The widgets tab, from the applications' Store.</summary>
+  [Parameter]
+  public string? WidgetsHref { get; set; }
+
+  /// <summary>Where an installed application is managed (« Gérer dans Réglages »).</summary>
+  [Parameter]
+  public string? Manage { get; set; }
+
+  /// <summary>The installed applications turned off for the company: « Disponible ».</summary>
+  [Parameter]
+  public IReadOnlySet<string> Disabled { get; set; } = new HashSet<string>();
+
+  /// <summary>« Dans 14 contenus · 4 listes », by installed application.</summary>
+  [Parameter]
+  public IReadOnlyDictionary<string, string> Uses { get; set; } = new Dictionary<string, string>();
+
+  [Parameter]
+  public bool CanInstall { get; set; }
+
+  [Parameter]
+  public EventCallback OnInstall { get; set; }
+
+  private IEnumerable<CatalogueItem> All => Groups.SelectMany(g => g.Items);
+
+  private bool HasInstalled => All.Any(i => i.Installed is not null);
+
+  private IEnumerable<CatalogueGroup> Shown => Category switch
+  {
+    null => Groups,
+    "installed" => Groups.Select(g => g with { Items = g.Items.Where(i => i.Installed is not null).ToList() }).Where(g => g.Items.Count > 0),
+    var title => Groups.Where(g => g.Title == title),
+  };
+
+  private StoreState StateOf(CatalogueItem item) =>
+    item.Installed is not { } app ? StoreState.Soon : Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
+
+  private string? UseOf(CatalogueItem item) => item.Installed is { } app ? Uses.GetValueOrDefault(app) : null;
+
+  private string? Current(string? category) => category == Category ? "page" : null;
+
+  private string Link(string? category, string? app = null) =>
+    $"{Back}?add=true" + (category is null ? "" : $"&cat={category}") + (app is null ? "" : $"&app={app}");
+}

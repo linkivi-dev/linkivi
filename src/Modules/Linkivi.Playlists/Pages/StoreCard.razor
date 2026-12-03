@@ -1,0 +1,50 @@
+@* A card of the Store (rule 18): what the application shows, its mark, name, use, hints and state; the name opens its sheet. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<li class="cat-tile store-card is-@State.ToString().ToLowerInvariant() @(Picked ? "is-picked" : "")">
+  <span class="store-shot"><StorePreview Kind="@Item.Preview" /></span>
+  <StoreStatus State="State" Class="store-status" />
+  <span class="store-body">
+    <StoreDot Item="Item" />
+    <a class="store-name" href="@Href">@T["Cat" + Item.Key]</a>
+    <small>@T["Cat" + Item.Key + "Hint"]</small>
+    @if (Item.Hints.Count > 0)
+    {
+      <span class="store-hints">
+        @foreach (var (icon, text) in Item.Hints)
+        {
+          <span><Icon Name="@icon" Class="i-sm" />@T[text]</span>
+        }
+      </span>
+    }
+    @if (State == StoreState.Installed && Use is not null)
+    {
+      <span class="store-use"><Icon Name="list" Class="i-sm" />@Use</span>
+    }
+    else if (State == StoreState.Available && CanInstall)
+    {
+      <button class="btn btn-primary btn-small store-install" type="submit" name="app" value="@Item.Installed"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
+    }
+  </span>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public StoreState State { get; set; }
+
+  [Parameter]
+  public string? Use { get; set; }
+
+  [Parameter]
+  public bool CanInstall { get; set; }
+
+  /// <summary>Opens the sheet.</summary>
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  [Parameter]
+  public bool Picked { get; set; }
+}

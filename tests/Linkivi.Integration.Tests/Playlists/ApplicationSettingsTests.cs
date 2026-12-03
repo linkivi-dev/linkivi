@@ -120,6 +120,44 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         Assert.Contains("Bientôt", catalogue, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task The_store_opens_a_rubric_and_a_sheet_and_Installer_turns_an_application_back_on()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "video:off"));
+
+        var web = await PageAsync(owner, "/settings/apps?add=true&cat=GroupWeb&app=Rss");
+        var sheet = await PageAsync(owner, "/settings/apps?add=true&app=Video");
+        using var installed = await PostAsync(owner, "/settings/apps?add=true&app=Video", "install-app", ("app", "video"));
+
+        Assert.Contains("Flux RSS", web, StringComparison.Ordinal);
+        Assert.DoesNotContain("LinkedIn", web, StringComparison.Ordinal);
+        Assert.DoesNotContain("store-feature", web, StringComparison.Ordinal);
+        Assert.Contains("store-sheet", web, StringComparison.Ordinal);
+        Assert.Contains("Installer", sheet, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=on&app=video", installed.Headers.Location?.PathAndQuery);
+        Assert.Equal(0, await DisabledCountAsync(host, horizon));
+    }
+
+    [Fact]
+    public async Task A_member_who_does_not_manage_cannot_install_from_the_store()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Paul"), MemberRole.Editor);
+        var owner = await host.SignedInClientAsync(Owner);
+        using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "video:off"));
+        var paul = await host.SignedInClientAsync(Paul);
+
+        var sheet = await PageAsync(paul, "/settings/apps?add=true&app=Video");
+        using var tried = await PostAsync(paul, "/settings/apps?add=true&app=Video", "install-app", ("app", "video"));
+
+        Assert.DoesNotContain(">Installer<", sheet, StringComparison.Ordinal);
+        Assert.Equal(1, await DisabledCountAsync(host, horizon));
+    }
+
     private static Task<int> DisabledCountAsync(AccountsHost host, Guid organization) =>
         InPlaylistsAsync(host, organization, db => db.DisabledApplications.CountAsync(TestContext.Current.CancellationToken));
 }
