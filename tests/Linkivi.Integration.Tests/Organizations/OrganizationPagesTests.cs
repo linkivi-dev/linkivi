@@ -195,16 +195,18 @@ public class OrganizationPagesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_menu_shows_organization_to_the_owner()
+    public async Task The_settings_show_the_organization_tabs_to_the_owner()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
         var client = await host.SignedInClientAsync(Owner);
 
         var home = await client.GetStringAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+        var account = await client.GetStringAsync(new Uri("/account", UriKind.Relative), TestContext.Current.CancellationToken);
         var index = await client.GetAsync(new Uri("/organization", UriKind.Relative), TestContext.Current.CancellationToken);
 
-        Assert.Contains("href=\"/organization\"", home, StringComparison.Ordinal);
+        Assert.Contains("href=\"/account\"", home, StringComparison.Ordinal);
+        Assert.Contains("href=\"/organization/members\"", account, StringComparison.Ordinal);
         Assert.Equal("/organization/members", index.Headers.Location?.AbsolutePath);
     }
 

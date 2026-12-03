@@ -1,0 +1,75 @@
+@* The catalogue in the large add window (applications.md, rules 18 and 19): search, groups, one tile per application or widget.
+   The installed ones say so; the planned ones are « Bientôt », without a button. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <div class="modal modal-picker cat-modal" role="dialog" aria-modal="true" aria-labelledby="catalogue-title">
+    <div class="modal-head">
+      <h2 id="catalogue-title">@Title</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="picker-body">
+      <div class="field search cat-search">
+        <label for="catalogue-search" class="sr-only">@Placeholder</label>
+        <Icon Name="search" Class="i-sm" />
+        <input id="catalogue-search" type="search" placeholder="@Placeholder" data-app-filter />
+      </div>
+      @foreach (var group in Groups)
+      {
+        <section class="cat-group">
+          <h3 class="app-group-title">@T[group.Title]</h3>
+          <ul class="cat-grid">
+            @foreach (var item in group.Items)
+            {
+              var installed = item.Installed is not null;
+              <li class="cat-tile @(installed ? "is-installed" : "is-soon")">
+                <span class="app-dot" style="background:@item.Color" aria-hidden="true">@if (item.Letters is { } letters)
+                  {
+                    <span class="dot-letters">@letters</span>
+                  }
+                  else
+                  {
+                    <Icon Name="@item.Icon" />
+                  }</span>
+                <span class="cat-text"><b>@T["Cat" + item.Key]</b><small>@T["Cat" + item.Key + "Hint"]</small></span>
+                @if (!installed)
+                {
+                  <span class="tag">@T["Soon"]</span>
+                }
+                else if (Disabled.Contains(item.Installed!))
+                {
+                  <span class="tag">@T["AppDisabled"]</span>
+                }
+                else
+                {
+                  <span class="tag tag-ok">@T["AppInstalled"]</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note muted">@T["SoonNote"]</span>
+      <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Placeholder { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<CatalogueGroup> Groups { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public IReadOnlySet<string> Disabled { get; set; } = new HashSet<string>();
+}

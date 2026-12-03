@@ -88,6 +88,11 @@ public partial class PlaylistPage
         }
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
+        if (Add && !await Apps.IsEnabledAsync(AddApp!))
+        {
+            AddApp = null;
+        }
+
         if (Add || Changed is not null)
         {
             library = await Library.ListAsync(Search, 120, AddType);

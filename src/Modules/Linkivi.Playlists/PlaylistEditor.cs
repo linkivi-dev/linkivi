@@ -1,5 +1,6 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
@@ -9,11 +10,17 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
     /// <summary>
     /// The media becomes an Image or Video content with the default settings (applications.md, rules 1 to 4): an image
     /// lasts the organization's default duration, a video its whole length (60 minutes at most). It goes at
-    /// <paramref name="position"/> (from 0), or at the end when it is null or past the end.
+    /// <paramref name="position"/> (from 0), or at the end when it is null or past the end. An application the organization
+    /// turned off adds nothing (rule 17).
     /// </summary>
     public async Task<PlaylistOutcome> AddMediaAsync(
         Guid id, uint version, MediaType type, Guid? mediaId, int? position = null, CancellationToken cancellationToken = default)
     {
+        if (await db.DisabledApplications.AnyAsync(d => d.Application == Applications.Of(type), cancellationToken).ConfigureAwait(false))
+        {
+            return PlaylistOutcome.NotFound;
+        }
+
         if (await ReadyAsync(mediaId, type, cancellationToken).ConfigureAwait(false) is not { } found)
         {
             return PlaylistOutcome.NothingChosen;

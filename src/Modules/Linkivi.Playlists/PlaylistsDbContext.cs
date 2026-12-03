@@ -14,6 +14,8 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
 
     public DbSet<PlaylistMediaLink> MediaLinks => Set<PlaylistMediaLink>();
 
+    public DbSet<DisabledApplication> DisabledApplications => Set<DisabledApplication>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Playlist>(playlist =>
@@ -38,6 +40,12 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
             link.HasKey(l => new { l.PlaylistId, l.MediaId });
             link.HasOne<Playlist>().WithMany().HasForeignKey(l => l.PlaylistId).OnDelete(DeleteBehavior.Cascade);
             link.HasIndex(l => new { l.OrganizationId, l.MediaId });
+        });
+        modelBuilder.Entity<DisabledApplication>(disabled =>
+        {
+            disabled.ToTable("disabled_applications");
+            disabled.HasKey(d => new { d.OrganizationId, d.Application });
+            disabled.Property(d => d.Application).HasMaxLength(32);
         });
     }
 }

@@ -60,7 +60,7 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 14. Le lien est valable 1 heure et ne sert qu'une fois. Changer de mot de passe ferme les autres sessions du compte et débloque le compte.
 
 ### Mon compte
-15. La personne modifie son nom, sa langue et son mot de passe ; son adresse e-mail n'est pas modifiable en V1 ; l'ancien mot de passe est demandé pour en choisir un nouveau.
+15. Mon compte est le premier onglet de la page Réglages (entrée « Réglages » du menu du compte, pour tous ; maquette `parametres-applications.html`, validée le 2026-12-03, l'entrée s'appelle « Réglages » à la demande de l'utilisateur). Les onglets : Mon compte, Applications, Widgets, puis, après un trait, pour le propriétaire et les administrateurs, Membres, Zones, Entreprise, Journal (`organisations.md`). La personne modifie son nom, sa langue et son mot de passe ; son adresse e-mail n'est pas modifiable en V1 ; l'ancien mot de passe est demandé pour en choisir un nouveau.
 16. La langue du compte s'applique dès la connexion et l'emporte sur celle du navigateur. À la première connexion, le choix fait dans le navigateur, s'il existe, devient celui du compte.
 
 ### Super-administrateur

@@ -222,8 +222,11 @@
   document.querySelectorAll("[data-app-filter]").forEach((input) => {
     input.addEventListener("input", () => {
       const text = input.value.trim().toLocaleLowerCase();
-      document.querySelectorAll(".app-item").forEach((item) => {
+      document.querySelectorAll(".app-item, .cat-tile").forEach((item) => {
         item.hidden = text !== "" && !item.textContent.toLocaleLowerCase().includes(text);
+      });
+      document.querySelectorAll(".cat-group").forEach((group) => {
+        group.hidden = !group.querySelector(".cat-tile:not([hidden])");
       });
     });
   });

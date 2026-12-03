@@ -14,6 +14,9 @@ internal sealed class PlaylistAccess(ISignedInPerson person)
 
     public Guid AccountId => person.Account?.Id ?? Guid.Empty;
 
+    /// <summary>The owner and the administrators turn the organization's applications on or off (applications.md, rule 16).</summary>
+    public bool CanManage => person.Organization?.Role.ManagesOrganization() == true;
+
     /// <summary>Whether the person sees the screens of this zone by name (listes.md, rule 17; ecrans.md, « Droits »).</summary>
     public bool Sees(Guid zoneId) =>
         person.Organization is { } membership
@@ -24,6 +27,14 @@ internal sealed class PlaylistAccess(ISignedInPerson person)
         if (!CanView)
         {
             throw new UnauthorizedAccessException("Only the members of the organization see its playlists.");
+        }
+    }
+
+    public void DemandManage()
+    {
+        if (!CanManage)
+        {
+            throw new UnauthorizedAccessException("Only the owner and the administrators turn applications on or off.");
         }
     }
 

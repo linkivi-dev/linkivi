@@ -1,0 +1,50 @@
+@* The page Réglages and its tabs (comptes.md, rule 15; organisations.md): the person's own tabs, then, after a line, those
+   of the company for the owner and the administrators. Each module draws its tab's page under this head. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SettingsTabs> T
+@inject NavigationManager Navigation
+
+<div class="page-head">
+  <h1>@T["Settings"]</h1>
+  @Action
+</div>
+<nav class="tabs" aria-label="@T["Settings"]">
+  <a href="@Account" aria-current="@Current(Account)">@T["AccountTab"]</a>
+  <a href="@Applications" aria-current="@Current(Applications)">@T["ApplicationsTab"]</a>
+  <a href="@Widgets" aria-current="@Current(Widgets)">@T["WidgetsTab"]</a>
+  @if (ManagesOrganization)
+  {
+    <span class="tabs-sep" aria-hidden="true"></span>
+    <a href="@Members" aria-current="@Current(Members)">@T["MembersTab"]@if (MemberCount is { } members) { @(" ")<span class="count">@members</span> }</a>
+    <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } zones) { @(" ")<span class="count">@zones</span> }</a>
+    <a href="@Company" aria-current="@Current(Company)">@T["CompanyTab"]</a>
+    <a href="@Journal" aria-current="@Current(Journal)">@T["JournalTab"]</a>
+  }
+</nav>
+
+@code {
+  public const string Account = "/account";
+  public const string Applications = "/settings/apps";
+  public const string Widgets = "/settings/widgets";
+  public const string Members = "/organization/members";
+  public const string Zones = "/organization/zones";
+  public const string Company = "/organization/settings";
+  public const string Journal = "/organization/journal";
+
+  /// <summary>The owner and the administrators also see the company's tabs.</summary>
+  [Parameter]
+  public bool ManagesOrganization { get; set; }
+
+  /// <summary>The tab's main button, at the right of the title.</summary>
+  [Parameter]
+  public RenderFragment? Action { get; set; }
+
+  [Parameter]
+  public int? ZoneCount { get; set; }
+
+  [Parameter]
+  public int? MemberCount { get; set; }
+
+  private string? Current(string path) =>
+    new Uri(Navigation.Uri).AbsolutePath.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}

@@ -57,6 +57,8 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await Assertions.Expect(menu).ToBeVisibleAsync();
         await menu.Locator(".account-menu summary").ClickAsync();
         await menu.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/account$"));
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" }).GetByRole(AriaRole.Link, new() { Name = "Membres" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/members$"));
     }
 

@@ -214,4 +214,74 @@
   <data name="UsageOnline" xml:space="preserve"><value>Online</value></data>
   <data name="UsageWaiting" xml:space="preserve"><value>Waiting for “Publish”</value></data>
   <data name="UsageOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="AppsTitle" xml:space="preserve"><value>Applications</value></data>
+  <data name="AddApplication" xml:space="preserve"><value>Add an application</value></data>
+  <data name="AppsHintManage" xml:space="preserve"><value>The applications turned on are offered in the right-hand column of each playlist. Turning one off does not remove the contents already placed: they keep playing.</value></data>
+  <data name="AppsHintView" xml:space="preserve"><value>The applications offered in the playlists. Only the owner and the administrators add them or turn them off.</value></data>
+  <data name="AppImageAbout" xml:space="preserve"><value>A photo or a picture, with framing and motion.</value></data>
+  <data name="AppVideoAbout" xml:space="preserve"><value>A video, whole or an extract, with or without sound.</value></data>
+  <data name="UsedIn" xml:space="preserve"><value>In {0} · {1}</value></data>
+  <data name="UseContentsOne" xml:space="preserve"><value>1 content</value></data>
+  <data name="UseContentsMany" xml:space="preserve"><value>{0} contents</value></data>
+  <data name="UsePlaylistsOne" xml:space="preserve"><value>1 playlist</value></data>
+  <data name="UsePlaylistsMany" xml:space="preserve"><value>{0} playlists</value></data>
+  <data name="NotUsed" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="AppEnabled" xml:space="preserve"><value>On</value></data>
+  <data name="AppDisabled" xml:space="preserve"><value>Off</value></data>
+  <data name="AppInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="Soon" xml:space="preserve"><value>Soon</value></data>
+  <data name="SoonNote" xml:space="preserve"><value>« Soon »: planned, not available yet.</value></data>
+  <data name="SwitchLabel" xml:space="preserve"><value>{0} on</value></data>
+  <data name="DisableTitle" xml:space="preserve"><value>Turn off « {0} »?</value></data>
+  <data name="DisableText" xml:space="preserve"><value>{0} will no longer be offered to add a content to the playlists.</value></data>
+  <data name="DisableKeeps" xml:space="preserve"><value>The {0} already placed in {1} keep playing and can still be changed.</value></data>
+  <data name="DisableKeepsOne" xml:space="preserve"><value>The content already placed in 1 playlist keeps playing and can still be changed.</value></data>
+  <data name="DisableButton" xml:space="preserve"><value>Turn off</value></data>
+  <data name="DoneEnabled" xml:space="preserve"><value>« {0} » is on.</value></data>
+  <data name="DoneDisabled" xml:space="preserve"><value>« {0} » is off.</value></data>
+  <data name="SearchCatalogueApps" xml:space="preserve"><value>Search an application</value></data>
+  <data name="GroupSocial" xml:space="preserve"><value>Social networks</value></data>
+  <data name="GroupDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="GroupWeb" xml:space="preserve"><value>Web and news</value></data>
+  <data name="CatImageSlides" xml:space="preserve"><value>Image slideshow</value></data>
+  <data name="CatImageSlidesHint" xml:space="preserve"><value>Several images in a row.</value></data>
+  <data name="CatVideoSlides" xml:space="preserve"><value>Video slideshow</value></data>
+  <data name="CatVideoSlidesHint" xml:space="preserve"><value>Several videos in a row.</value></data>
+  <data name="CatLinkedIn" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="CatLinkedInHint" xml:space="preserve"><value>The latest posts of a page.</value></data>
+  <data name="CatInstagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="CatInstagramHint" xml:space="preserve"><value>The latest photos of an account.</value></data>
+  <data name="CatGoogleDocs" xml:space="preserve"><value>Google Docs</value></data>
+  <data name="CatGoogleDocsHint" xml:space="preserve"><value>A document, page by page.</value></data>
+  <data name="CatGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
+  <data name="CatGoogleSlidesHint" xml:space="preserve"><value>A presentation, slide by slide.</value></data>
+  <data name="CatWebPage" xml:space="preserve"><value>Web page</value></data>
+  <data name="CatWebPageHint" xml:space="preserve"><value>A page of a website.</value></data>
+  <data name="CatYouTube" xml:space="preserve"><value>YouTube</value></data>
+  <data name="CatYouTubeHint" xml:space="preserve"><value>A YouTube video, without sound.</value></data>
+  <data name="CatRss" xml:space="preserve"><value>RSS feed</value></data>
+  <data name="CatRssHint" xml:space="preserve"><value>The latest headlines of a website.</value></data>
+  <data name="WidgetsTitle" xml:space="preserve"><value>Widgets</value></data>
+  <data name="AddWidget" xml:space="preserve"><value>Add a widget</value></data>
+  <data name="SeeWidgets" xml:space="preserve"><value>See the widgets</value></data>
+  <data name="WidgetsEmptyTitle" xml:space="preserve"><value>No widget yet</value></data>
+  <data name="WidgetsEmptyText" xml:space="preserve"><value>A widget is a small piece of information placed over what plays on the screen: the time, the weather, a scrolling text. It is set screen by screen.</value></data>
+  <data name="SearchCatalogueWidgets" xml:space="preserve"><value>Search a widget</value></data>
+  <data name="GroupInfo" xml:space="preserve"><value>Information</value></data>
+  <data name="GroupMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="CatClock" xml:space="preserve"><value>Date and time</value></data>
+  <data name="CatClockHint" xml:space="preserve"><value>The time and the day, in a few styles.</value></data>
+  <data name="CatWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="CatWeatherHint" xml:space="preserve"><value>Today’s weather at the screen’s address.</value></data>
+  <data name="CatTicker" xml:space="preserve"><value>Scrolling text</value></data>
+  <data name="CatTickerHint" xml:space="preserve"><value>A message running along the bottom of the screen.</value></data>
+  <data name="CatQrCode" xml:space="preserve"><value>QR code</value></data>
+  <data name="CatQrCodeHint" xml:space="preserve"><value>A link to scan with a phone.</value></data>
+  <data name="ManageApps" xml:space="preserve"><value>Manage the applications</value></data>
+  <data name="NoAppEnabled" xml:space="preserve"><value>No application is on. The owner or an administrator turns them on in Settings.</value></data>
+  <data name="InstalledNone" xml:space="preserve"><value>none installed</value></data>
+  <data name="CatImage" xml:space="preserve"><value>Image</value></data>
+  <data name="CatImageHint" xml:space="preserve"><value>A photo or a picture.</value></data>
+  <data name="CatVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="CatVideoHint" xml:space="preserve"><value>A video or an extract.</value></data>
 </root>

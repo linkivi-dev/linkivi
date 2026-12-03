@@ -1,34 +1,61 @@
-@* The applications installed, at the right of a playlist (rule 3): + adds at the end, dragging adds where it is dropped. *@
+@* The applications the company has on, at the right of a playlist (rule 3; applications.md, rule 16): + adds at the end,
+   dragging adds where it is dropped. *@
 @inject IStringLocalizer<PlaylistText> T
+@inject ApplicationSettings Apps
+@inject PlaylistAccess Access
 
 <aside class="app-panel" id="apps" aria-labelledby="apps-title">
   <div class="app-panel-head">
-    <h2 id="apps-title">@T["Applications"] <small>@T["InstalledMany", 2]</small></h2>
+    <h2 id="apps-title">@T["Applications"] <small>@Installed</small></h2>
     <div class="field search">
       <label for="app-search" class="sr-only">@T["SearchApps"]</label>
       <Icon Name="search" Class="i-sm" />
       <input id="app-search" type="search" placeholder="@T["SearchApps"]" data-app-filter />
     </div>
   </div>
-  <div class="app-group">@T["GroupMedia"]</div>
-  <ul class="app-list">
-    <li class="app-item" draggable="true" data-app="image" data-add-url="@AddUrl("image")">
-      <AppDot App="image" />
-      <span><b>@T["AppImage"]</b><small>@T["AppImageHint"]</small></span>
-      <a class="icon-btn" href="@AddUrl("image")" aria-label="@T["AddApp", T["AppImage"]]"><Icon Name="plus" Class="i-sm" /></a>
-    </li>
-    <li class="app-item" draggable="true" data-app="video" data-add-url="@AddUrl("video")">
-      <AppDot App="video" />
-      <span><b>@T["AppVideo"]</b><small>@T["AppVideoHint"]</small></span>
-      <a class="icon-btn" href="@AddUrl("video")" aria-label="@T["AddApp", T["AppVideo"]]"><Icon Name="plus" Class="i-sm" /></a>
-    </li>
-  </ul>
-  <div class="app-panel-foot"><Icon Name="info" Class="i-sm" /><span>@T["AppsHint"]</span></div>
+  @if (enabled.Count > 0)
+  {
+    <div class="app-group">@T["GroupMedia"]</div>
+    <ul class="app-list">
+      @foreach (var app in enabled)
+      {
+        var name = T[app == Applications.Video ? "AppVideo" : "AppImage"];
+        <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
+          <AppDot App="@app" />
+          <span><b>@name</b><small>@T[app == Applications.Video ? "AppVideoHint" : "AppImageHint"]</small></span>
+          <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
+        </li>
+      }
+    </ul>
+  }
+  else
+  {
+    <p class="muted app-none">@T["NoAppEnabled"]</p>
+  }
+  <div class="app-panel-foot"><Icon Name="info" Class="i-sm" /><span>@T["AppsHint"]@if (Access.CanManage)
+    {
+      <br /><a href="/settings/apps">@T["ManageApps"]</a>
+    }</span></div>
 </aside>
 
 @code {
   [Parameter, EditorRequired]
   public string Back { get; set; } = "";
+
+  private IReadOnlyList<string> enabled = [];
+
+  protected override async Task OnInitializedAsync()
+  {
+    var disabled = await Apps.DisabledAsync();
+    enabled = ApplicationSettings.Installed.Where(a => !disabled.Contains(a)).ToList();
+  }
+
+  private string Installed => enabled.Count switch
+  {
+    0 => T["InstalledNone"],
+    1 => T["InstalledOne"],
+    var n => T["InstalledMany", n],
+  };
 
   private string AddUrl(string app) => $"{Back}?add={app}";
 }

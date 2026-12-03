@@ -70,5 +70,13 @@ internal sealed class PlaylistMediaLink : IOrganizationOwned
     public Guid MediaId { get; set; }
 }
 
+/// <summary>An application the organization has turned off: no longer offered in the playlists (applications.md, rule 16; ADR 0019).</summary>
+internal sealed class DisabledApplication : IOrganizationOwned
+{
+    public Guid OrganizationId { get; set; }
+
+    public required string Application { get; set; }
+}
+
 /// <summary>A content as published.</summary>
 internal sealed record PublishedItem(string Application, int DurationSeconds, string Settings);
