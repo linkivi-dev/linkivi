@@ -26,8 +26,11 @@
         @foreach (var block in Blocks(day))
         {
           var item = Items[block.Index];
-          <span class="sched-block" style="top:@Percent(block.Start);height:@Percent(block.End - block.Start);--c:@item.Color" title="@item.Playlist">
-            <b>@item.Playlist</b>@if (block.End - block.Start >= 120)
+          <span class="sched-block @(item.Sleep ? "is-sleep" : "")" style="top:@Percent(block.Start);height:@Percent(block.End - block.Start);--c:@item.Color" title="@item.Playlist">
+            <b>@if (item.Sleep)
+              {
+                <Icon Name="moon" Class="i-sm" />
+              }@item.Playlist</b>@if (block.End - block.Start >= 120)
             {
               <small>@Span(block.Start, block.End)</small>
             }
@@ -59,7 +62,7 @@
           @foreach (var block in blocks)
           {
             var item = Items[block.Index];
-            <li class="ag-row"><span class="sched-color" style="--c:@item.Color"></span><span class="sched-main"><b>@item.Playlist</b><small>@Span(block.Start, block.End)</small></span></li>
+            <li class="ag-row"><span class="sched-color @(item.Sleep ? "is-sleep" : "")" style="--c:@item.Color"></span><span class="sched-main"><b>@item.Playlist</b><small>@Span(block.Start, block.End)</small></span></li>
           }
         </ul>
       }
@@ -68,8 +71,8 @@
 }
 
 @code {
-  /// <summary>A schedule drawn in the week: its slot, colour and playlist, by priority.</summary>
-  public sealed record Item(AgendaSlot Slot, string Color, string Playlist);
+  /// <summary>A schedule drawn in the week: its slot, colour and playlist (« Veille » for a sleep, rule 43), by priority.</summary>
+  public sealed record Item(AgendaSlot Slot, string Color, string Playlist, bool Sleep = false);
 
   [Parameter, EditorRequired]
   public IReadOnlyList<Item> Items { get; set; } = [];

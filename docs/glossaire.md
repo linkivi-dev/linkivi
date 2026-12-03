@@ -28,6 +28,7 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Compte connecté | `ConnectedAccount` | Accès à un service externe (Microsoft, Google, Dropbox…), un par fournisseur. |
 | Source de données | `DataSource` | Données externes (fichier, base, API) utilisées dans les compositions. |
 | Programmation | `Schedule` | Une liste qui remplace la liste diffusée de certains écrans, certains jours, à certaines heures, pendant une période. |
+| Veille | `Sleep` | Programmation qui éteint l'écran (noir) à certains moments, pour économiser l'énergie ; l'écran est alors « En veille ». |
 | Agenda d'un écran | `Agenda` | Sa liste diffusée et les créneaux de ses programmations, envoyés ensemble à la publication. |
 | Borne interactive | `Kiosk` | Écran tactile avec des listes interactives. |
 | Alerte d'urgence | `Emergency` | Message prioritaire envoyé à des écrans, au-dessus de tout. |

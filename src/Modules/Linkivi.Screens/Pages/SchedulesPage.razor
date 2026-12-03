@@ -1,5 +1,5 @@
 @page "/schedules"
-@* Programmation (ecrans.md, rules 31 to 40): the week of one screen, then every schedule the person sees. *@
+@* Programmation (ecrans.md, rules 31 to 43): the week of one screen on the left, every schedule the person sees on the right. *@
 @inject ScheduleService Schedules
 @inject ScreenAccess Access
 @inject IStringLocalizer<ScreenText> T
@@ -12,7 +12,7 @@
     <h1>@T["SchedulesTitle"]</h1>
     @if (Access.CanEdit && board.Screens.Count > 0)
     {
-      <a class="btn btn-primary" href="@ScheduleList.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["ScheduleAList"]</a>
+      <a class="btn btn-primary" href="@ScheduleList.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["ScheduleButton"]</a>
     }
   </div>
   @if (DoneText() is { } done)
@@ -31,13 +31,16 @@
       <p>@T["NoSchedulesText"]</p>
       @if (Access.CanEdit && board.Screens.Count > 0)
       {
-        <a class="btn btn-primary" href="@ScheduleList.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["ScheduleAList"]</a>
+        <a class="btn btn-primary" href="@ScheduleList.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["ScheduleButton"]</a>
+        <a class="btn btn-secondary" href="@ScheduleList.Path?new=true&kind=sleep&preset=evenings"><Icon Name="moon" Class="i-sm" />@T["SleepEveningsButton"]</a>
       }
     </div>
   }
   else
   {
     <p class="muted page-lead">@T["SchedulesLead"]</p>
+    <div class="sched-layout">
+    <div class="sched-week">
     @if (shown is not null)
     {
       <form class="wk-bar" method="get" action="@ScheduleList.Path">
@@ -55,8 +58,12 @@
       </form>
       <WeekGrid Items="Items(shown)" Screen="@shown.Name" Default="@board.Snapshot.PlaylistOf(shown.PlaylistId)?.Name" WeekStart="WeekStart" Now="board.Snapshot.Local" />
     }
-    <h2 class="sched-title">@T["SchedulesTitle"] <span class="count">@board.Schedules.Count</span></h2>
-    <ScheduleList Views="board.Schedules" OnAct="ActAsync" />
+    </div>
+    <aside class="sched-panel">
+      <h2 class="sched-title">@T["SchedulesTitle"] <span class="count">@board.Schedules.Count</span></h2>
+      <ScheduleList Views="board.Schedules" OnAct="ActAsync" />
+    </aside>
+    </div>
   }
 </div>
 
@@ -64,7 +71,7 @@
 {
   var preview = PreviewScreen();
   <ScheduleEditor Form="editing" Playlists="board.Snapshot.Playlists" Zones="Zones" Screens="ScreenOptions" CanAll="Access.CanManage" IsNew="Edit is null"
-                  Error="@formError" Summary="@Summary()" Title="@T[Edit is null ? "ScheduleAList" : "EditScheduleTitle"]" Back="@BackPath" OnSubmit="SaveAsync">
+                  Error="@formError" Summary="@Summary()" SleepSummary="@SleepSummary()" Title="@T[Edit is null ? "ScheduleButton" : "EditScheduleTitle"]" Back="@BackPath" OnSubmit="SaveAsync">
     <Preview>
       @if (preview is not null)
       {

@@ -15,6 +15,9 @@ internal sealed class ScreenDirectory(
 {
     public static readonly TimeSpan OnlineFor = TimeSpan.FromSeconds(90);
 
+    /// <summary>A sleeping screen gives a sign of life every 5 minutes (rule 44).</summary>
+    public static readonly TimeSpan AsleepFor = TimeSpan.FromMinutes(6);
+
     public async Task<Snapshot> ReadAsync(CancellationToken cancellationToken = default)
     {
         var zones = await organizations.ZonesAsync(cancellationToken).ConfigureAwait(false);
@@ -42,7 +45,7 @@ internal sealed class ScreenDirectory(
 
         /// <summary>The slots the screen would get from « Publier » (rule 36).</summary>
         public IReadOnlyList<AgendaSlot> AgendaOf(Screen screen) =>
-            PlaylistSchedule.AgendaOf(Schedules.Where(s => PlaylistOf(s.PlaylistId) is not null), screen.Id, ZoneOf(screen), Today);
+            PlaylistSchedule.AgendaOf(Schedules.Where(s => s.Kind == ScheduleKind.Sleep || PlaylistOf(s.PlaylistId) is not null), screen.Id, ZoneOf(screen), Today);
 
         public string AgendaTextOf(Screen screen) => Agenda.Write(AgendaOf(screen));
 
@@ -50,7 +53,7 @@ internal sealed class ScreenDirectory(
         public string RevisionOf(Screen screen) =>
             ScreenRevision.Of(
                 screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
-                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision);
+                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil);
 
         /// <summary>
         /// Whether « Publier » would change what the screen shows (rules 17 and 36): its name, playlist, format or agenda, or the
@@ -64,17 +67,26 @@ internal sealed class ScreenDirectory(
 
         /// <summary>The playlists « Publier » would publish for this screen: its own and the programmed ones, when they changed.</summary>
         public HashSet<Guid> ToSend(Screen screen) =>
-            new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => (Guid?)s.Playlist))
+            new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => s.Playlist))
                 .Where(p => PlaylistOf(p)?.ToPublish == true).OfType<Guid>().ToHashSet();
 
         /// <summary>Every playlist the screen shows or will show once published, programmed ones included.</summary>
         public HashSet<Guid> Shows(Screen screen) =>
             new[] { screen.PlaylistId, screen.PublishedPlaylistId }.OfType<Guid>()
-                .Concat(AgendaOf(screen).Select(s => s.Playlist)).Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist))
+                .Concat(AgendaOf(screen).Select(s => s.Playlist).OfType<Guid>()).Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist).OfType<Guid>())
                 .ToHashSet();
 
+        /// <summary>The local moment « Rallumer » keeps the screen awake until, if still to come.</summary>
+        public DateTime? AwakeOf(Screen screen) =>
+            screen.AwakeUntil is { } until && until > Now ? TimeZoneInfo.ConvertTime(until, TimeZone).DateTime : null;
+
+        /// <summary>Whether the published agenda puts the screen to sleep now, « Rallumer » aside (rule 45).</summary>
+        public bool IsAsleep(Screen screen) =>
+            Agenda.At(Agenda.Read(screen.PublishedAgenda), Local, AwakeOf(screen)) is { IsSleep: true };
+
         public ScreenState StateOf(Screen screen, ScreenContact? contact) =>
-            contact?.LastSeenAt is not { } seen || Now - seen >= OnlineFor ? ScreenState.Offline
+            contact?.LastSeenAt is { } asleep && Now - asleep < AsleepFor && IsAsleep(screen) ? ScreenState.Asleep
+            : contact?.LastSeenAt is not { } seen || Now - seen >= OnlineFor ? ScreenState.Offline
             : contact.ConfirmedRevision == RevisionOf(screen) ? ScreenState.Online
             : ScreenState.Updating;
     }

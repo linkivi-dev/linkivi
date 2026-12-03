@@ -113,6 +113,13 @@ export class Playback {
     window.clearTimeout(this.timer);
   }
 
+  /** Standby: nothing on the screen until the next state or slot (ecrans.md, rule 44). */
+  sleep(revision: string): void {
+    this.stop();
+    this.stage.blank();
+    this.onShown(revision);
+  }
+
   private async source(url: string): Promise<string> {
     const known = this.sources.get(url);
     if (known !== undefined) {

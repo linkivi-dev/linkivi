@@ -334,9 +334,13 @@
             "items": {
               "$ref": "#/components/schemas/PlayerImage"
             }
+          },
+          "sleep": {
+            "type": "boolean",
+            "default": false
           }
         },
-        "description": "A schedule slot: its images on the Days (bit 0 Monday to bit 6 Sunday), from Start to\nEnd minutes after midnight (0 and 1440: all day; an end before the start goes past midnight, into the\nnext day), on the days from From to To, both included, counted on the day the slot starts."
+        "description": "A schedule slot: its images on the Days (bit 0 Monday to bit 6 Sunday), from Start to\nEnd minutes after midnight (0 and 1440: all day; an end before the start goes past midnight, into the\nnext day), on the days from From to To, both included, counted on the day the slot starts.\nA Sleep slot has no images: the screen shows nothing and gives a sign of life every\n5 minutes, the page /player saying how long (ecrans.md, rule 44; ADR 0021)."
       },
       "PlayerState": {
         "required": [
@@ -381,9 +385,16 @@
             "items": {
               "$ref": "#/components/schemas/PlayerSlot"
             }
+          },
+          "awakeUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         },
-        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images."
+        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images.\nBefore AwakeUntil, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;\nADR 0021)."
       },
       "Stream": {
         "type": "string",

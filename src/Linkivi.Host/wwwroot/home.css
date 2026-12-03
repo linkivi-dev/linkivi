@@ -3,7 +3,10 @@
 .home .page-head { align-items: flex-start; }
 .home-date { margin: 4px 0 0; font-size: 13px; }
 .home-shortcuts { flex-wrap: wrap; }
-.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.stat.is-eco { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+.stat.is-eco .stat-head .i { color: var(--ok); }
+@media (max-width: 1280px) { .stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; position: relative; min-width: 0; }
 .stat-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
 .stat-value { font-size: 28px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }

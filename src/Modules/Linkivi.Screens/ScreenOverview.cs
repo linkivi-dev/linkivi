@@ -16,8 +16,12 @@ public sealed record ScreenOverview(IReadOnlyList<ZonedScreen> Screens, bool Can
 
     public int Total => Screens.Count;
 
-    /// <summary>Online, or loading the last version: the screen answers.</summary>
-    public int Online => Screens.Count(s => s.Screen.State != ScreenState.Offline);
+    /// <summary>Online, or loading the last version: the screen answers and is not in standby (accueil.md, rule 7 bis).</summary>
+    public int Online => Screens.Count(s => s.Screen.State is not ScreenState.Offline and not ScreenState.Asleep);
+
+    /// <summary>The screens in standby now: the figure « Économie d'énergie » (accueil.md, rule 7 bis).</summary>
+    public IReadOnlyList<ScreenRow> Asleep => Screens.Select(s => s.Screen).Where(s => s.State == ScreenState.Asleep)
+        .OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
     /// <summary>The offline screens, the longest silent first, the never connected ones last.</summary>
     public IReadOnlyList<ZonedScreen> Offline => Screens.Where(s => s.Screen.State == ScreenState.Offline)

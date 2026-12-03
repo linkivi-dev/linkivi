@@ -14,10 +14,12 @@ public sealed record PairingStatus(bool Paired);
 /// <paramref name="Slots"/> are the schedules of the screen, the first that applies wins, at the time of
 /// <paramref name="TimeZone"/> (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows
 /// <paramref name="Images"/>. A player that does not know them always shows <paramref name="Images"/>.
+/// Before <paramref name="AwakeUntil"/>, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;
+/// ADR 0021).
 /// </summary>
 public sealed record PlayerState(
     string Name, string Revision, IReadOnlyList<PlayerImage> Images, string Orientation, int Rotation, string? TimeZone = null,
-    IReadOnlyList<PlayerSlot>? Slots = null)
+    IReadOnlyList<PlayerSlot>? Slots = null, DateTimeOffset? AwakeUntil = null)
 {
     public const string Landscape = "landscape";
 
@@ -42,8 +44,10 @@ public sealed record PlayerImage(
 /// A schedule slot: its images on the <paramref name="Days"/> (bit 0 Monday to bit 6 Sunday), from <paramref name="Start"/> to
 /// <paramref name="End"/> minutes after midnight (0 and 1440: all day; an end before the start goes past midnight, into the
 /// next day), on the days from <paramref name="From"/> to <paramref name="To"/>, both included, counted on the day the slot starts.
+/// A <paramref name="Sleep"/> slot has no images: the screen shows nothing and gives a sign of life every
+/// 5 minutes, the page /player saying how long (ecrans.md, rule 44; ADR 0021).
 /// </summary>
-public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images);
+public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images, bool Sleep = false);
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);
@@ -54,6 +58,8 @@ public sealed class PlayerOptions
     public int PairingPollSeconds { get; set; } = 3;
 
     public int HeartbeatSeconds { get; set; } = 30;
+
+    public int SleepHeartbeatSeconds { get; set; } = 300;
 
     public int StatePollSeconds { get; set; } = 60;
 

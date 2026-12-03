@@ -85,12 +85,12 @@ public class ListScheduleRulesTests
     [InlineData(true, ScheduleTarget.All, 0, AgendaSlot.AllDays, 600, 1500, "HoursInvalid")]
     public void Programmer_asks_for_a_list_targets_days_and_distinct_hours(
         bool playlist, ScheduleTarget target, int targets, int days, int start, int end, string outcome) =>
-        Assert.Equal(Enum.Parse<ScheduleOutcome>(outcome), ScheduleRules.Check(new ScheduleInput(
+        Assert.Equal(Enum.Parse<ScheduleOutcome>(outcome), ScheduleRules.Check(new ScheduleInput(ScheduleKind.List,
             playlist ? Promo : null, target, Enumerable.Range(0, targets).Select(_ => Guid.NewGuid()).ToList(), days, start, end, null, null)));
 
     [Fact]
     public void A_period_that_ends_before_it_starts_is_refused() =>
-        Assert.Equal(ScheduleOutcome.PeriodInvalid, ScheduleRules.Check(new ScheduleInput(
+        Assert.Equal(ScheduleOutcome.PeriodInvalid, ScheduleRules.Check(new ScheduleInput(ScheduleKind.List,
             Promo, ScheduleTarget.All, [], AgendaSlot.AllDays, 0, AgendaSlot.DayMinutes, new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 9))));
 
     [Fact]

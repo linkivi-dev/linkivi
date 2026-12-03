@@ -8,7 +8,11 @@
       <a class="screen-card @(screen.Shape.IsPortrait ? "is-portrait" : "") @(screen.State == ScreenState.Offline ? "is-off" : "")"
          href="/screens?open=@screen.Id" aria-label="@screen.Name" aria-describedby="screen-@screen.Id">
         <span class="screen-thumb">
-          @if (screen.PreviewMediaId is { } media)
+          @if (screen.State == ScreenState.Asleep)
+          {
+            <span class="screen-shot is-sleep"><Icon Name="moon" /></span>
+          }
+          else if (screen.PreviewMediaId is { } media)
           {
             <span class="screen-shot"><FittedImage Src="@($"/media/{media}/thumbnail")" /></span>
           }
@@ -28,6 +32,16 @@
         </span>
         <span class="screen-card-body" id="screen-@screen.Id">
           <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)" data-live-state>@ScreenFormat.Label(screen.State, T)</span></span>
+          @if (screen.Agenda is { Current.Sleep: true } asleep)
+          {
+            <span class="screen-card-line screen-playlist"><Icon Name="moon" /><span>@(asleep.Until is { } wake ? T["AsleepUntil", ScheduleText.Time(wake)] : T["Asleep"])</span></span>
+          }
+          else
+          {
+          @if (screen.Agenda?.AwakeUntil is { } awake)
+          {
+            <span class="screen-card-line screen-awake"><Icon Name="power" /><span>@T["AwakeUntil", ScheduleText.Time(awake)]</span></span>
+          }
           <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.Agenda is { } agenda)
             {
               <span><b class="sched-now @(agenda.Current.Programmed ? "is-programmed" : "")">@(agenda.Current.Playlist ?? T["Neutral"])</b>@if (agenda.Until is { } until)
@@ -43,6 +57,7 @@
             {
               <span class="none">@T["NoPlaylist"]</span>
             }</span>
+          }
           @if (screen.Agenda is { } next && next.Next.Any())
           {
             <span class="screen-card-line screen-next"><Icon Name="right" /><span>@Next(next)</span></span>
@@ -58,8 +73,10 @@
   /// <summary>« Puis Bienvenue · Hors horaires à 20:00 » (ecrans.md, rule 37).</summary>
   private string Next(ScheduleNow agenda) =>
     string.Join(" · ", agenda.Next.Take(3).Select((change, i) => i == 0
-      ? T["ThenPlaylist", change.Playlist ?? T["Neutral"]].Value
-      : T["ThenAt", change.Playlist ?? T["Neutral"], ScheduleText.Time(change.At)].Value));
+      ? T["ThenPlaylist", Name(change)].Value
+      : T["ThenAt", Name(change), ScheduleText.Time(change.At)].Value));
+
+  private string Name(AgendaChange change) => change.Sleep ? T["Sleep"] : change.Playlist ?? T["Neutral"];
 
   [Parameter, EditorRequired]
   public IReadOnlyList<ScreenRow> Screens { get; set; } = [];

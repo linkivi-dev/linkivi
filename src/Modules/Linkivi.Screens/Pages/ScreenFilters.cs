@@ -48,7 +48,7 @@ internal static class ScreenFilters
         var chosen = Guid.TryParse(query["playlist"], out var id) ? playlists.FirstOrDefault(p => p.Id == id) : null;
         return
         [
-            new(t["GroupState"], [query.Option("state", "online", t["StateOnline"]), query.Option("state", "offline", t["StateOffline"]),
+            new(t["GroupState"], [query.Option("state", "online", t["StateOnline"]), query.Option("state", "offline", t["StateOffline"]), query.Option("state", "asleep", t["StateAsleep"]),
                 query.Option("state", "never", t["StateNever"]), query.Option("state", "pending", t["StatePending"])]),
             new(t["GroupZone"], zones.Count > 1 ? zones.Select(z => query.Option("zone", z.Id.ToString(), z.Name)).ToList() : []),
             new(t["GroupFormat"], [query.Option("format", "landscape", t["FormatLandscape"]), query.Option("format", "portrait", t["FormatPortrait"])]),
@@ -62,7 +62,8 @@ internal static class ScreenFilters
         (query.Search is not { } search || screen.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
         && (query["state"] switch
         {
-            "online" => screen.State != ScreenState.Offline,
+            "online" => screen.State is not ScreenState.Offline and not ScreenState.Asleep,
+            "asleep" => screen.State == ScreenState.Asleep,
             "offline" => screen.State == ScreenState.Offline && screen.Device.LastSeenAt is not null,
             "never" => screen.Device.LastSeenAt is null,
             "pending" => screen.IsPending || screen.ScheduledAt is not null,

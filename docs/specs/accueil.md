@@ -26,6 +26,8 @@ La première page après la connexion répond à deux questions : « est-ce que 
 6. **À publier** : le nombre d'écrans qui portent « À publier » ou sont programmés, en orange s'il y en a, avec leurs noms (ou « programmés le 24 déc. à 08:00 ») et le bouton orange « Publier » à deux niveaux tant qu'un écran attend sans être programmé ; « Les écrans montrent la dernière version » en vert sinon. « Publier » fait exactement ce que fait le bouton de la page Écrans et y mène, avec son message de confirmation (décision 8). Le bouton n'apparaît pas pour un Lecteur.
 7. **Espace des médias** : la place occupée par les fichiers des médias (versions retouchées et originaux gardés compris), et dessous « 148 médias · 112 images, 36 vidéos ». Aucune limite n'est affichée tant qu'il n'y a pas de quota (décision 11).
 
+7 bis. **Économie d'énergie** : le nombre d'écrans en veille en ce moment (`ecrans.md`, règle 45) et « en veille jusqu'à demain 06:30 » ; « Aucun écran en veille » sinon. Un écran en veille ne compte ni en ligne ni hors ligne. Écart à la maquette `ecrans-veille.html` : l'« Espace des médias » reste, ce chiffre s'ajoute en cinquième.
+
 ### À faire
 8. La liste « À faire » montre, dans cet ordre :
    - chaque écran hors ligne : « Hall du siège ne répond plus depuis 2 h 14 », le dernier contact et la zone, bouton « Voir l'écran » (cinq au plus, puis une ligne « N autres écrans ne répondent plus » qui ouvre Écrans) ; un écran jamais connecté dit « n'a jamais été connecté » (décision 5) ;

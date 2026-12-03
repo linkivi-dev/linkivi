@@ -221,4 +221,26 @@
   <data name="SchedulesOnScreenOne" xml:space="preserve"><value>1 programmation touche cet écran.</value></data>
   <data name="SchedulesOnScreenMany" xml:space="preserve"><value>{0} programmations touchent cet écran.</value></data>
   <data name="SeeScheduling" xml:space="preserve"><value>Voir la programmation</value></data>
+  <data name="Sleep" xml:space="preserve"><value>Veille</value></data>
+  <data name="ScheduleWhat" xml:space="preserve"><value>Que faire</value></data>
+  <data name="KindList" xml:space="preserve"><value>Afficher une liste</value></data>
+  <data name="KindListHint" xml:space="preserve"><value>Elle remplace la liste de l’écran.</value></data>
+  <data name="KindSleep" xml:space="preserve"><value>Mettre en veille</value></data>
+  <data name="KindSleepHint" xml:space="preserve"><value>L’écran s’éteint, puis se rallume seul.</value></data>
+  <data name="SleepPresets" xml:space="preserve"><value>Modèles</value></data>
+  <data name="Preset_evenings" xml:space="preserve"><value>Soirs et week-end</value></data>
+  <data name="Preset_nights" xml:space="preserve"><value>Nuits</value></data>
+  <data name="Preset_weekend" xml:space="preserve"><value>Week-end</value></data>
+  <data name="SleepEveningsButton" xml:space="preserve"><value>Veille le soir et le week-end</value></data>
+  <data name="SleepSummaryOne" xml:space="preserve"><value>Veille {0} par semaine sur 1 écran.</value></data>
+  <data name="SleepSummaryMany" xml:space="preserve"><value>Veille {0} par semaine sur {1} écrans.</value></data>
+  <data name="AsleepCount" xml:space="preserve"><value>{0} en veille</value></data>
+  <data name="StateAsleep" xml:space="preserve"><value>En veille</value></data>
+  <data name="Asleep" xml:space="preserve"><value>En veille</value></data>
+  <data name="AsleepUntil" xml:space="preserve"><value>En veille jusqu’à {0}</value></data>
+  <data name="AwakeUntil" xml:space="preserve"><value>Rallumé jusqu’à {0}</value></data>
+  <data name="WakeUntil" xml:space="preserve"><value>Rallumer jusqu’à {0}</value></data>
+  <data name="SleepWebHint" xml:space="preserve"><value>Ce navigateur affiche du noir ; réglez aussi la veille du téléviseur.</value></data>
+  <data name="PreviewAsleep" xml:space="preserve"><value>En veille : l’écran n’affiche rien.</value></data>
+  <data name="DoneWoken" xml:space="preserve"><value>« {0} » est rallumé pour 2 heures.</value></data>
 </root>

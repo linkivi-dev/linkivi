@@ -14,6 +14,7 @@ export interface Config {
   address: string;
   pairingPollMs: number;
   heartbeatMs: number;
+  sleepHeartbeatMs: number;
   statePollMs: number;
   offlineAfterMs: number;
   texts: Texts;
@@ -38,6 +39,7 @@ export function readConfig(): Config {
     address: data["address"] ?? location.host,
     pairingPollMs: seconds(data["pairingPoll"], 3),
     heartbeatMs: seconds(data["heartbeat"], 30),
+    sleepHeartbeatMs: seconds(data["sleepHeartbeat"], 300),
     statePollMs: seconds(data["statePoll"], 60),
     offlineAfterMs: seconds(data["offlineAfter"], 60),
     texts,

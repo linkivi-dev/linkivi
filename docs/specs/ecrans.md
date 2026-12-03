@@ -101,6 +101,16 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 39. Une programmation dont la période est finie reste en gris avec « Terminée » pendant 30 jours, sans interrupteur, puis disparaît ; elle ne compte plus dans l'agenda envoyé. Une programmation qui s'applique en ce moment sur un écran porte « En cours jusqu'à 14:00 ».
 40. Droits : le propriétaire et les administrateurs programment sur tous les écrans ; un éditeur programme sur des zones ou des écrans de ses zones seulement (pas « Tous les écrans »), et ne modifie, ne met en pause, ne déplace ni ne supprime que les programmations qui ne visent que ses zones ; un lecteur voit sans rien changer. Une personne ne voit que les programmations qui touchent au moins un écran de ses zones.
 
+### Veille des écrans (maquette `ecrans-veille.html` validée le 2026-12-03, 11 décisions telles que recommandées, ADR 0021)
+41. Une programmation peut **mettre en veille** au lieu d'afficher une liste. La fenêtre « Programmer » commence par « Que faire » : **Afficher une liste** ou **Mettre en veille** ; le reste ne change pas (Sur, Jours, Heures, Période, règles 32 à 36), ni l'ordre de priorité (règle 34) : une liste placée plus haut qu'une veille rallume l'écran pendant son créneau.
+42. Pour la veille, la fenêtre propose trois **modèles** qui remplissent jours et heures : « Soirs et week-end » (du lundi au vendredi, de 20:00 à 06:30 le lendemain, puis une seconde programmation samedi et dimanche toute la journée), « Nuits » (tous les jours, de 22:00 à 06:00 le lendemain), « Week-end » (samedi et dimanche, toute la journée). Une phrase redit le nombre d'heures de veille par semaine et le nombre d'écrans visés. Aucune estimation d'énergie en kWh (demande du 2026-12-03).
+43. La page Programmation montre la semaine de l'écran à gauche et la liste des programmations à droite, sans faire défiler ; sur téléphone, la journée de l'écran en une ligne, puis la liste. Une veille s'affiche en gris foncé avec une lune, dans la semaine, la journée et la liste ; son nom est « Veille ».
+44. Pendant la veille, l'écran n'affiche rien (noir) et ne télécharge rien ; il garde le contact avec le serveur toutes les 5 minutes et reste à l'écoute de « Publier ». Il quitte la veille seul, à la minute, même sans réseau. Le player web ne peut pas éteindre un téléviseur : la fenêtre d'un écran web le dit (« Ce navigateur affiche du noir ; réglez aussi la veille du téléviseur. »). Les coquilles Raspberry Pi, Android TV et Windows éteindront vraiment l'écran (HDMI-CEC, veille du moniteur), à leur arrivée.
+45. Un écran dont l'agenda publié dit « veille » maintenant et qui a donné signe de vie depuis moins de 6 minutes est **En veille** : pastille grise avec une lune, vignette noire, « En veille jusqu'à demain 06:30 ». Il n'est ni hors ligne ni dans « À faire ». Au-delà de 6 minutes sans signe de vie, il est hors ligne.
+46. **Rallumer** : la fenêtre d'un écran en veille propose « Rallumer jusqu'à 22:24 » (deux heures). L'écran se rallume tout de suite, sans « Publier », et montre ce qu'il montrerait sans la veille ; la veille reprend d'elle-même à l'heure dite. La carte dit « Rallumé jusqu'à 22:24 ». Mêmes droits que pour modifier l'écran.
+47. L'accueil ajoute le chiffre **Économie d'énergie** : le nombre d'écrans en veille en ce moment, et « en veille jusqu'à … » (`accueil.md`, règle 7 bis).
+48. Droits : ceux de la programmation (règle 40).
+
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
 
@@ -120,6 +130,9 @@ Administrateur : la liste « Noël » d'« Accueil 1 » est modifiée → Écran
 ### P6 — Programmer une liste
 Administrateur : Programmation → Programmer une liste → « Offres du moment », zone Accueil, du lundi au vendredi, de 11:30 à 14:00 → Programmer → « Programmation enregistrée… », les écrans de l'accueil portent « À publier » → Publier → le jour et l'heure venus, l'écran passe sur « Offres du moment », puis revient à sa liste à 14:00, même sans réseau.
 
+### P7 — Mettre les écrans en veille
+Administrateur : Programmation → Programmer → Mettre en veille → modèle « Nuits » → Programmer → Publier → la nuit venue, l'écran devient noir et la carte porte « En veille jusqu'à 06:00 » → Rallumer jusqu'à … → l'écran rejoue sa liste tout de suite.
+
 ### P4 — Publier une liste modifiée
 Éditeur : Listes → « Bienvenue » → ajouter une image → Écrans : le bouton Publier et l'icône du menu apparaissent, « Accueil 1 » porte « À publier » → Publier → « Publié sur 1 écran. » et l'écran reçoit la nouvelle liste.
 
@@ -138,7 +151,7 @@ Propriétaire et Administrateur : tous les écrans. Éditeur : connecte, renomme
 Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'appairage et de révision). Expose : état des écrans aux modules `notifications`, `statistiques`, `administration`.
 
 ## Hors périmètre
-- Programmation : glisser une programmation pour changer son ordre (« Monter » et « Descendre » suffisent pour commencer), veille et luminosité de l'écran, jours fériés, programmation propre à un contenu (déjà faite par la période de diffusion d'un contenu, `applications.md` règle 8).
+- Programmation : glisser une programmation pour changer son ordre (« Monter » et « Descendre » suffisent pour commencer), luminosité de l'écran, jours fériés, allumage par le réseau (Wake-on-LAN), programmation propre à un contenu (déjà faite par la période de diffusion d'un contenu, `applications.md` règle 8).
 - Publication programmée : envoyer la version à l'avance aux écrans avec une heure d'activation (un écran hors ligne à l'heure dite la reçoit à son retour) ; choisir les écrans un par un ; e-mail en cas d'échec.
 - Paysage à l'envers (écran fixé tête en bas) : ajouté si un client le demande.
 - Réglage « l'appareil tourne déjà l'image » et taille de l'image envoyée par l'appareil : prévus pour un mode Expert que Linkivi n'a pas (décision du 2026-12-01). Le player s'en passe : il ne tourne rien quand l'appareil envoie déjà une image portrait.

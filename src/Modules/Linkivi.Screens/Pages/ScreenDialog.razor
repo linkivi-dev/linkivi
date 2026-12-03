@@ -16,6 +16,7 @@
         </span>
       </div>
     </form>
+    <form id="screen-wake" method="post" hidden @formname="screen-wake" @onsubmit="OnWake"><AntiforgeryToken /></form>
   }
   else
   {
@@ -34,7 +35,16 @@
     FormattableString.Invariant($"left:{start * 100.0 / 1440:0.###}%;width:{(end - start) * 100.0 / 1440:0.###}%");
 
   private string DayLabel() =>
-    string.Join(", ", Screen.Today.Select(c => $"{ScheduleText.Time(c.At)} {c.Playlist ?? T["Neutral"]}"));
+    string.Join(", ", Screen.Today.Select(c => $"{ScheduleText.Time(c.At)} {SegmentName(c)}"));
+
+  private string SegmentName(AgendaChange change) => change.Sleep ? T["Sleep"] : change.Playlist ?? T["Neutral"];
+
+  /// <summary>« 22:24 »: two hours from now, in the company's time (rule 46).</summary>
+  [Parameter]
+  public string WakeAt { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnWake { get; set; }
 
   [Parameter, EditorRequired]
   public ScreenChoices Choices { get; set; } = null!;
@@ -96,6 +106,24 @@
             <span class="counter" id="screen-name-counter">@((Name ?? Screen.Name).Length) / @Linkivi.Screens.Screen.NameMaxLength</span>
           </div>
         </div>
+        @if (Screen.Agenda is { Current.Sleep: true } sleep)
+        {
+          <div class="wake-box">
+            <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@(sleep.Until is { } until ? T["AsleepUntil", ScheduleText.Time(until)] : T["Asleep"])</b></span>
+            @if (editable)
+            {
+              <button class="btn btn-secondary" type="submit" form="screen-wake"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
+            }
+            @if (Screen.Device.PlayerType == "web")
+            {
+              <span class="hint">@T["SleepWebHint"]</span>
+            }
+          </div>
+        }
+        else if (Screen.Agenda?.AwakeUntil is { } awake)
+        {
+          <div class="wake-box"><span class="wake-text"><Icon Name="power" Class="i-sm" /><b>@T["AwakeUntil", ScheduleText.Time(awake)]</b></span></div>
+        }
         <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" Disabled="!editable" />
         @if (Screen.Today.Count > 0 || Screen.Schedules > 0)
         {
@@ -109,7 +137,7 @@
                   var change = Screen.Today[i];
                   var start = (change.At.Hour * 60) + change.At.Minute;
                   var end = i + 1 < Screen.Today.Count ? (Screen.Today[i + 1].At.Hour * 60) + Screen.Today[i + 1].At.Minute : 1440;
-                  <span class="day-seg @(change.Programmed ? "" : "is-default")" style="@SegmentStyle(start, end)" title="@($"{ScheduleText.Time(start)}–{ScheduleText.Time(end)} {change.Playlist}")">@(end - start >= 180 ? change.Playlist ?? T["Neutral"] : "")</span>
+                  <span class="day-seg @(change.Sleep ? "is-sleep" : change.Programmed ? "" : "is-default")" style="@SegmentStyle(start, end)" title="@($"{ScheduleText.Time(start)}–{ScheduleText.Time(end)} {SegmentName(change)}")">@(end - start >= 180 ? SegmentName(change) : "")</span>
                 }
               </div>
               <div class="day-ticks" aria-hidden="true"><span style="left:0">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span></div>
@@ -127,7 +155,12 @@
       </div>
       <div class="preview">
         <h3>@T["Preview"]</h3>
-        @if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
+        @if (Screen.Agenda is { Current.Sleep: true })
+        {
+          <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
+          <span class="muted">@T["PreviewAsleep"]</span>
+        }
+        else if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
         {
           <div class="preview-stage screen-stage"><FittedImage Src="@($"/media/{media}")" /></div>
           <span class="muted only-landscape">@T["PreviewOf", playlist]</span>

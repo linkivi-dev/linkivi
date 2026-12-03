@@ -2,6 +2,13 @@ using Linkivi.Modularity;
 
 namespace Linkivi.Screens.Schedules;
 
+/// <summary>What a schedule does: show a playlist, or put the screens to sleep (rule 41).</summary>
+public enum ScheduleKind
+{
+    List,
+    Sleep,
+}
+
 /// <summary>Which screens a schedule aims at (rule 32).</summary>
 public enum ScheduleTarget
 {
@@ -20,7 +27,10 @@ public sealed class PlaylistSchedule : IOrganizationOwned
 
     public Guid OrganizationId { get; set; }
 
-    public Guid PlaylistId { get; set; }
+    public ScheduleKind Kind { get; set; }
+
+    /// <summary>Null for a sleep.</summary>
+    public Guid? PlaylistId { get; set; }
 
     public ScheduleTarget Target { get; set; }
 
@@ -43,7 +53,7 @@ public sealed class PlaylistSchedule : IOrganizationOwned
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    public AgendaSlot Slot => new(PlaylistId, Days, Start, End, From, To);
+    public AgendaSlot Slot => new(Kind == ScheduleKind.Sleep ? null : PlaylistId, Days, Start, End, From, To);
 
     /// <summary>Whether it aims at this screen, which stands in <paramref name="zone"/>.</summary>
     public bool Covers(Guid screen, Guid zone) => Target switch

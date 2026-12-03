@@ -1,5 +1,6 @@
-@* « Programmer une liste » (ecrans.md, rules 32 and 35): settings on the left, the week of a screen on the right. Each choice
-   shows its details only when « some » is chosen (CSS :has, no script). *@
+@* « Programmer » (ecrans.md, rules 32, 35, 41 and 42): show a list or sleep, then the settings on the left, the week of a screen
+   on the right. Each choice shows its details only when « some » is chosen, the list or the sleep presets only for their kind
+   (CSS :has, no script). *@
 @inject IStringLocalizer<ScreenText> T
 
 <div class="overlay">
@@ -16,7 +17,30 @@
         {
           <div class="alert alert-error" role="alert">@Error</div>
         }
-        <div class="field">
+        <fieldset class="sched-choice sched-kind">
+          <legend>@T["ScheduleWhat"]</legend>
+          <div class="kind-pick">
+            <label class="choice-option"><input type="radio" name="kind" value="list" checked="@(Form.Kind != ScheduleForm.Sleep)" /><Icon Name="list" Class="i-sm" /><span><b>@T["KindList"]</b><span class="hint">@T["KindListHint"]</span></span></label>
+            <label class="choice-option"><input type="radio" name="kind" value="sleep" checked="@(Form.Kind == ScheduleForm.Sleep)" /><Icon Name="moon" Class="i-sm" /><span><b>@T["KindSleep"]</b><span class="hint">@T["KindSleepHint"]</span></span></label>
+          </div>
+        </fieldset>
+        @if (Form.Preset is not null)
+        {
+          <input type="hidden" name="preset" value="@Form.Preset" />
+        }
+        @if (IsNew)
+        {
+          <div class="field sched-when-sleep">
+            <span class="field-label">@T["SleepPresets"]</span>
+            <span class="preset-row">
+              @foreach (var preset in Presets)
+              {
+                <a class="chip" href="@ScheduleList.Path?new=true&kind=sleep&preset=@preset" aria-current="@(Form.Preset == preset ? "true" : null)">@T["Preset_" + preset]</a>
+              }
+            </span>
+          </div>
+        }
+        <div class="field sched-when-list">
           <label for="schedule-playlist">@T["SchedulePlaylist"]</label>
           <select id="schedule-playlist" name="playlist">
             @foreach (var playlist in Playlists)
@@ -94,6 +118,10 @@
         {
           <p class="sched-sum"><Icon Name="clock" Class="i-sm" /><span>@Summary</span></p>
         }
+        @if (SleepSummary is not null)
+        {
+          <p class="sched-sum sched-when-sleep"><Icon Name="moon" Class="i-sm" /><span>@SleepSummary</span></p>
+        }
       </div>
       <div class="sched-side">
         @Preview
@@ -131,6 +159,12 @@
 
   [Parameter]
   public string? Summary { get; set; }
+
+  /// <summary>« Veille 100 h 30 par semaine sur 6 écrans » (rule 42).</summary>
+  [Parameter]
+  public string? SleepSummary { get; set; }
+
+  private static readonly string[] Presets = ["evenings", "nights", "weekend"];
 
   [Parameter, EditorRequired]
   public string Title { get; set; } = "";

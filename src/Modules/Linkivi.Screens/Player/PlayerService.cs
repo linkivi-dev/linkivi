@@ -17,7 +17,8 @@ internal sealed class PlayerService(
         var own = screen.PublishedPlaylistId is { } id ? shown.GetValueOrDefault(id) : null;
         var agenda = Agenda.Read(screen.PublishedAgenda);
         var shape = screen.PublishedShape;
-        var revision = ScreenRevision.Of(screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision);
+        var revision = ScreenRevision.Of(
+            screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil);
         var state = new PlayerState(screen.PublishedName, revision, Images(own), shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
         if (agenda.Count == 0)
         {
@@ -28,7 +29,9 @@ internal sealed class PlayerService(
         return state with
         {
             TimeZone = zone,
-            Slots = agenda.Select(s => new PlayerSlot(s.Days, s.Start, s.End, s.From, s.To, Images(shown.GetValueOrDefault(s.Playlist)))).ToList(),
+            Slots = agenda.Select(s => new PlayerSlot(
+                s.Days, s.Start, s.End, s.From, s.To, s.Playlist is { } p ? Images(shown.GetValueOrDefault(p)) : [], s.IsSleep)).ToList(),
+            AwakeUntil = screen.AwakeUntil,
         };
     }
 
@@ -69,7 +72,7 @@ internal sealed class PlayerService(
     /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
     private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)
     {
-        var ids = new[] { screen.PublishedPlaylistId }.OfType<Guid>().Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist)).Distinct();
+        var ids = new[] { screen.PublishedPlaylistId }.OfType<Guid>().Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist).OfType<Guid>()).Distinct();
         var shown = new Dictionary<Guid, PublishedPlaylist>();
         foreach (var id in ids)
         {

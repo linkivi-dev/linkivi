@@ -14,6 +14,14 @@ public sealed class ScheduleForm
 
     public const string Some = "some";
 
+    public const string Sleep = "sleep";
+
+    /// <summary>« list » or « sleep » (rule 41).</summary>
+    public string Kind { get; set; } = "list";
+
+    /// <summary>The sleep preset chosen (rule 42), kept so that « Soirs et week-end » also saves its weekend.</summary>
+    public string? Preset { get; set; }
+
     public string? Playlist { get; set; }
 
     public string Target { get; set; } = "zones";
@@ -40,7 +48,8 @@ public sealed class ScheduleForm
 
     internal static ScheduleForm Of(PlaylistSchedule s) => new()
     {
-        Playlist = s.PlaylistId.ToString(),
+        Kind = s.Kind == ScheduleKind.Sleep ? Sleep : "list",
+        Playlist = s.PlaylistId?.ToString(),
         Target = s.Target.ToString().ToLowerInvariant(),
         Zones = s.Target == ScheduleTarget.Zones ? [.. s.Targets] : [],
         Screens = s.Target == ScheduleTarget.Screens ? [.. s.Targets] : [],
@@ -56,6 +65,8 @@ public sealed class ScheduleForm
 
     public static ScheduleForm Read(IFormCollection form) => new()
     {
+        Kind = form["kind"] == Sleep ? Sleep : "list",
+        Preset = form["preset"].ToString() is { Length: > 0 } preset ? preset : null,
         Playlist = form["playlist"].ToString(),
         Target = form["target"].ToString() is var target && target is "all" or "zones" or "screens" ? target : "zones",
         Zones = [.. Guids(form["zone"])],
@@ -88,9 +99,24 @@ public sealed class ScheduleForm
         }
 
         return new ScheduleInput(
-            Guid.TryParse(Playlist, out var playlist) ? playlist : null, target,
+            Kind == Sleep ? ScheduleKind.Sleep : ScheduleKind.List, Guid.TryParse(Playlist, out var playlist) ? playlist : null, target,
             target == ScheduleTarget.Zones ? [.. Zones] : target == ScheduleTarget.Screens ? [.. Screens] : [], days, start, end, from, to);
     }
+
+    /// <summary>
+    /// A sleep from a preset (rule 42): « evenings » (weekdays 20:00 to 06:30; its weekend is <see cref="Weekend"/>), « nights »
+    /// (every day 22:00 to 06:00) or « weekend » (Saturday and Sunday all day). Null for an unknown preset.
+    /// </summary>
+    public static ScheduleForm? FromPreset(string? name) => name switch
+    {
+        "evenings" => new() { Kind = Sleep, Preset = name, DaysMode = Some, Days = [0, 1, 2, 3, 4], HoursMode = Some, Start = "20:00", End = "06:30" },
+        "nights" => new() { Kind = Sleep, Preset = name, HoursMode = Some, Start = "22:00", End = "06:00" },
+        "weekend" => new() { Kind = Sleep, Preset = name, DaysMode = Some, Days = [5, 6] },
+        _ => null,
+    };
+
+    /// <summary>The weekend that comes with « Soirs et week-end », on the same screens.</summary>
+    internal ScheduleForm Weekend() => new() { Kind = Sleep, Target = Target, Zones = Zones, Screens = Screens, DaysMode = Some, Days = [5, 6] };
 
     private static DateOnly? Date(string? typed) =>
         DateOnly.TryParseExact(typed, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;

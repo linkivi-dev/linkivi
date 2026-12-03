@@ -46,7 +46,7 @@ internal static class PlayerPage
               <link rel="stylesheet" href="/fonts.css" />
               <link rel="stylesheet" href="/player/player.css" />
             </head>
-            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">
+            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-sleep-heartbeat="{options.SleepHeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">
               <main id="player"></main>
               <script type="application/json" id="player-texts">{json}</script>
               <script src="/player/player.js"></script>

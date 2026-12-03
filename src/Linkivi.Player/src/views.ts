@@ -188,8 +188,16 @@ export class Stage {
   }
 
   showNeutral(name: string): void {
+    this.stage.classList.remove("asleep");
     this.name.textContent = name;
     this.neutral.classList.add("visible");
+    this.reveal(null);
+  }
+
+  /** Standby (ecrans.md, rule 44): black, no note, the videos stop. */
+  blank(): void {
+    this.neutral.classList.remove("visible");
+    this.stage.classList.add("asleep");
     this.reveal(null);
   }
 
@@ -200,6 +208,7 @@ export class Stage {
     });
     this.backdrops.forEach((backdrop, owner) => backdrop.classList.toggle("visible", owner === layer && backdrop.dataset.kind !== "none"));
     if (layer) {
+      this.stage.classList.remove("asleep");
       layer.classList.add("visible");
       this.neutral.classList.remove("visible");
     }

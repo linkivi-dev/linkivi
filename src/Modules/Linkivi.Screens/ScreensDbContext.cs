@@ -51,6 +51,7 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
         {
             schedule.ToTable("schedules");
             schedule.Property(s => s.Target).HasConversion<string>().HasMaxLength(16);
+            schedule.Property(s => s.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(Linkivi.Screens.Schedules.ScheduleKind.List);
             schedule.Ignore(s => s.Slot);
             schedule.HasIndex(s => new { s.OrganizationId, s.Rank });
         });
