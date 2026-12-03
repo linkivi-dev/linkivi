@@ -99,9 +99,10 @@ public class ViewerTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "medias-visionneuse-telephone");
     }
 
-    /// <summary>A key that opens another page: the next key waits for its script.</summary>
+    /// <summary>A key that opens another page: it waits for the script of the page shown, and the next key for the page it opens.</summary>
     private static async Task PressAsync(IPage page, string key)
     {
+        await page.WaitForLoadStateAsync(LoadState.Load);
         var from = page.Url;
         await page.Keyboard.PressAsync(key);
         await page.WaitForURLAsync(url => url != from);
