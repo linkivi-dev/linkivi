@@ -48,9 +48,13 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>Until when « Rallumer » keeps the screen awake through its sleep (rule 46; ADR 0021); counted in its revision.</summary>
     public DateTimeOffset? AwakeUntil { get; set; }
 
-    /// <summary>What the window set, and the screen's agenda, become what the device shows.</summary>
-    public void Publish(string agenda) =>
-        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda) = (Name, PlaylistId, Orientation, Rotation, agenda);
+    /// <summary>The widgets as last published, in the player's JSON (ecrans.md, rule 50); empty without any.</summary>
+    public string PublishedWidgets { get; set; } = "";
+
+    /// <summary>What the window set, and the screen's agenda and widgets, become what the device shows.</summary>
+    public void Publish(string agenda, string widgets) =>
+        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda, PublishedWidgets) =
+            (Name, PlaylistId, Orientation, Rotation, agenda, widgets);
 
     /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>
     public Guid? ScheduledPublicationId { get; set; }

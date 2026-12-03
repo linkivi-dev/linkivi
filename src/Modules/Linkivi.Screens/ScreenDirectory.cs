@@ -2,6 +2,7 @@ using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Pages;
 using Linkivi.Screens.Schedules;
+using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
@@ -23,8 +24,10 @@ internal sealed class ScreenDirectory(
         var zones = await organizations.ZonesAsync(cancellationToken).ConfigureAwait(false);
         var published = await playlists.ListAsync(cancellationToken).ConfigureAwait(false);
         var schedules = await db.Schedules.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var widgets = await db.Widgets.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var cuts = await db.WidgetCuts.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
-        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone };
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Cuts = cuts };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)
@@ -32,6 +35,15 @@ internal sealed class ScreenDirectory(
         public IReadOnlyList<PlaylistSchedule> Schedules { get; init; } = [];
 
         public TimeZoneInfo TimeZone { get; init; } = TimeZoneInfo.Utc;
+
+        public IReadOnlyList<Widget> Widgets { get; init; } = [];
+
+        public IReadOnlyList<WidgetCut> Cuts { get; init; } = [];
+
+        /// <summary>The widgets « Publier » would give the screen (ecrans.md, rule 50).</summary>
+        public IReadOnlyList<Widget> WidgetsOf(Screen screen) => WidgetRules.On(Widgets, Cuts, screen.Id, ZoneOf(screen));
+
+        public string WidgetsTextOf(Screen screen) => WidgetRules.Write(WidgetsOf(screen));
 
         /// <summary>The company's local time now.</summary>
         public DateTime Local => TimeZoneInfo.ConvertTime(Now, TimeZone).DateTime;
@@ -53,17 +65,18 @@ internal sealed class ScreenDirectory(
         public string RevisionOf(Screen screen) =>
             ScreenRevision.Of(
                 screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
-                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil);
+                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets);
 
         /// <summary>
-        /// Whether « Publier » would change what the screen shows (rules 17 and 36): its name, playlist, format or agenda, or the
+        /// Whether « Publier » would change what the screen shows (rules 17, 36 and 50): its name, playlist, format, agenda or widgets, or the
         /// contents of a playlist it shows, changed since the last publication. A slot whose period is over does not count.
         /// </summary>
         public bool IsPending(Screen screen) =>
             screen.Name != screen.PublishedName || screen.PlaylistId != screen.PublishedPlaylistId
             || screen.Orientation != screen.PublishedOrientation || screen.Shape.Degrees != screen.PublishedShape.Degrees
             || ToSend(screen).Count > 0
-            || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today);
+            || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today)
+            || WidgetsTextOf(screen) != screen.PublishedWidgets;
 
         /// <summary>The playlists « Publier » would publish for this screen: its own and the programmed ones, when they changed.</summary>
         public HashSet<Guid> ToSend(Screen screen) =>

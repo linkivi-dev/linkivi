@@ -95,6 +95,7 @@ export class Session {
     this.slot = this.slotNow(next);
     const slots = next.slots ?? [];
     this.asleep = this.slot >= 0 && slots[this.slot].sleep;
+    this.stage.lay(next.widgets, next.timeZone);
     if (this.asleep) {
       this.playback.sleep(next.revision);
       return;

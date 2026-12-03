@@ -2,6 +2,7 @@ using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Schedules;
+using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens.Player;
@@ -18,17 +19,24 @@ internal sealed class PlayerService(
         var agenda = Agenda.Read(screen.PublishedAgenda);
         var shape = screen.PublishedShape;
         var revision = ScreenRevision.Of(
-            screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil);
+            screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil,
+            screen.PublishedWidgets);
         var state = new PlayerState(screen.PublishedName, revision, Images(own), shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
-        if (agenda.Count == 0)
+        var widgets = WidgetRules.Read(screen.PublishedWidgets);
+        if (agenda.Count == 0 && widgets.Count == 0)
         {
             return state;
         }
 
         var zone = (await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone ?? "UTC";
+        state = state with { TimeZone = zone, Widgets = widgets.Count == 0 ? null : widgets };
+        if (agenda.Count == 0)
+        {
+            return state;
+        }
+
         return state with
         {
-            TimeZone = zone,
             Slots = agenda.Select(s => new PlayerSlot(
                 s.Days, s.Start, s.End, s.From, s.To, s.Playlist is { } p ? Images(shown.GetValueOrDefault(p)) : [], s.IsSleep)).ToList(),
             AwakeUntil = screen.AwakeUntil,

@@ -31,6 +31,15 @@ internal sealed class ScreenAccess(ISignedInPerson person)
         }
     }
 
+    /// <summary>The owner and the administrators set the company's widgets (applications.md, rule 31).</summary>
+    public void DemandManage()
+    {
+        if (!CanManage)
+        {
+            throw new UnauthorizedAccessException("Only the owner and the administrators set the widgets.");
+        }
+    }
+
     public void DemandEdit()
     {
         if (!CanEdit)

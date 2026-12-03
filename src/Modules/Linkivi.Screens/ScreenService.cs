@@ -1,5 +1,6 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
@@ -7,7 +8,7 @@ namespace Linkivi.Screens;
 /// <summary>The screens of the current organization: list, read, change, delete (spec ecrans.md, rules 6 to 12).</summary>
 internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
-    IAccountDirectory accounts, ScreenSignals signals)
+    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets)
 {
     /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
     public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
@@ -109,7 +110,8 @@ internal sealed class ScreenService(
     /// reaches the device with « Publier » (rule 17). The turn of a landscape screen is kept for when it becomes portrait again.
     /// </summary>
     public async Task<ScreenOutcome> UpdateAsync(
-        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, CancellationToken cancellationToken = default)
+        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, ScreenWidgetSwitches? switches = null,
+        CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -143,6 +145,11 @@ internal sealed class ScreenService(
         if (shape.IsPortrait)
         {
             screen.Rotation = shape.Rotation;
+        }
+
+        if (switches is not null)
+        {
+            await widgets.CutAsync(screen.Id, switches.Shown, switches.Kept, cancellationToken).ConfigureAwait(false);
         }
 
         try

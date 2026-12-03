@@ -262,21 +262,7 @@
   <data name="CatRss" xml:space="preserve"><value>Flux RSS</value></data>
   <data name="CatRssHint" xml:space="preserve"><value>Les derniers titres d’un site.</value></data>
   <data name="WidgetsTitle" xml:space="preserve"><value>Widgets</value></data>
-  <data name="AddWidget" xml:space="preserve"><value>Ajouter un widget</value></data>
   <data name="SeeWidgets" xml:space="preserve"><value>Voir les widgets</value></data>
-  <data name="WidgetsEmptyTitle" xml:space="preserve"><value>Aucun widget pour l’instant</value></data>
-  <data name="WidgetsEmptyText" xml:space="preserve"><value>Un widget est une petite information posée par-dessus ce qui passe à l’écran : l’heure, la météo, un texte qui défile. Il se règle écran par écran.</value></data>
-  <data name="SearchCatalogueWidgets" xml:space="preserve"><value>Rechercher un widget</value></data>
-  <data name="GroupInfo" xml:space="preserve"><value>Informations</value></data>
-  <data name="GroupMessages" xml:space="preserve"><value>Messages</value></data>
-  <data name="CatClock" xml:space="preserve"><value>Date et heure</value></data>
-  <data name="CatClockHint" xml:space="preserve"><value>L’heure et le jour, en quelques styles.</value></data>
-  <data name="CatWeather" xml:space="preserve"><value>Météo</value></data>
-  <data name="CatWeatherHint" xml:space="preserve"><value>Le temps du jour à l’adresse de l’écran.</value></data>
-  <data name="CatTicker" xml:space="preserve"><value>Texte défilant</value></data>
-  <data name="CatTickerHint" xml:space="preserve"><value>Un message qui passe en bas de l’écran.</value></data>
-  <data name="CatQrCode" xml:space="preserve"><value>QR code</value></data>
-  <data name="CatQrCodeHint" xml:space="preserve"><value>Un lien à scanner avec un téléphone.</value></data>
   <data name="ManageApps" xml:space="preserve"><value>Gérer les applications</value></data>
   <data name="NoAppEnabled" xml:space="preserve"><value>Aucune application n’est activée. Le propriétaire ou un administrateur les active dans Réglages.</value></data>
   <data name="InstalledNone" xml:space="preserve"><value>aucune installée</value></data>
@@ -304,7 +290,6 @@
   <data name="ManageInSettings" xml:space="preserve"><value>Gérer dans Réglages</value></data>
   <data name="SoonShort" xml:space="preserve"><value>Prévue, pas encore disponible.</value></data>
   <data name="StoreCount" xml:space="preserve"><value>{0} applications · {1}</value></data>
-  <data name="StoreWidgetsCount" xml:space="preserve"><value>{0} widgets</value></data>
   <data name="HintOffline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="HintSound" xml:space="preserve"><value>Son</value></data>
   <data name="HintShapes" xml:space="preserve"><value>Paysage et portrait</value></data>
@@ -334,8 +319,4 @@
   <data name="CatWebPageLong" xml:space="preserve"><value>Une page d’un site ou un tableau de bord, rafraîchie régulièrement.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>Une vidéo ou une playlist YouTube.</value></data>
   <data name="CatRssLong" xml:space="preserve"><value>Les titres d’un site d’actualités ou de votre intranet, en grand ou en bandeau défilant. Ils se mettent à jour seuls ; les derniers restent si le réseau tombe.</value></data>
-  <data name="CatClockLong" xml:space="preserve"><value>L’heure et le jour, dans un coin de l’écran.</value></data>
-  <data name="CatWeatherLong" xml:space="preserve"><value>Le temps du jour là où se trouve l’écran.</value></data>
-  <data name="CatTickerLong" xml:space="preserve"><value>Un court message qui défile en bas de l’écran.</value></data>
-  <data name="CatQrCodeLong" xml:space="preserve"><value>Un lien à scanner avec un téléphone, dans un coin de l’écran.</value></data>
 </root>

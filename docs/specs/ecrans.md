@@ -113,6 +113,11 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 47. L'accueil ajoute le chiffre **Économie d'énergie** : le nombre d'écrans en veille en ce moment, et « en veille jusqu'à … » (`accueil.md`, règle 7 bis).
 48. Droits : ceux de la programmation (règle 40).
 
+### Widgets (maquette `widgets-configuration.html`, validée le 2026-12-03 ; `applications.md`, règles 20 à 31)
+49. La fenêtre d'un écran a une rubrique **Widgets** : les widgets actifs prévus pour cet écran, chacun avec sa place et ses écrans et un interrupteur qui le coupe **sur cet écran seulement** ; « Gérer les widgets » mène à Réglages > Widgets. L'aperçu montre l'écran avec ses widgets. Mêmes droits que pour modifier l'écran (décision 6).
+50. Les widgets publiés font partie de ce que l'écran montre : nom, réglages, place, taille et apparence de chacun. Ils changent avec « Publier » (règle 17) ; un widget ajouté, modifié, coupé ou supprimé rend « À publier » les écrans concernés.
+51. Pendant la veille, les widgets disparaissent avec le reste ; ils reviennent avec l'écran (décision 8). L'alerte d'urgence, à son arrivée, passera aussi devant eux.
+
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
 

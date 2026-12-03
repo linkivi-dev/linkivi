@@ -1,0 +1,78 @@
+@* The right of the window (rule 28): a real screen with what it shows, its other widgets paler, the widget being set; landscape or
+   portrait. One stage per screen, the chosen one shown; widgets.js switches them. *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="preview widget-preview" data-tz="@TimeZone">
+  <div class="preview-toolbar">
+    @if (Screens.Count > 1)
+    {
+      <label class="preview-on">@T["PreviewOn"]
+        <select class="input compact" data-preview-screen aria-label="@T["PreviewScreen"]">
+          @foreach (var screen in Screens)
+          {
+            <option value="@screen.Id" data-portrait="@(screen.Portrait ? "true" : "false")">@screen.Name</option>
+          }
+        </select>
+      </label>
+    }
+    else
+    {
+      <span class="preview-on">@(Screens.Count == 1 ? T["PreviewOnOne", Screens[0].Name] : T["PreviewNoScreen"])</span>
+    }
+    <span class="seg" role="radiogroup" aria-label="@T["PreviewFormat"]">
+      <label class="seg-opt"><input type="radio" name="preview-format" value="landscape" checked="@(!Portrait)" />@T["Landscape"]</label>
+      <label class="seg-opt"><input type="radio" name="preview-format" value="portrait" checked="@Portrait" />@T["Portrait"]</label>
+    </span>
+  </div>
+  @if (Screens.Count == 0)
+  {
+    <div class="preview-stage wd-stage" data-stage-of="">
+      <span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /></span>
+      <span class="wd-layer"><WidgetMark Widget="Edited" Local="Local" Edited="true" /></span>
+    </div>
+  }
+  @foreach (var screen in Screens)
+  {
+    <div class="preview-stage wd-stage" data-stage-of="@screen.Id" hidden="@(screen != Screens[0])">
+      @if (screen.PreviewMediaId is { } media)
+      {
+        <span class="wd-content"><FittedImage Src="@($"/media/{media}/thumbnail")" /></span>
+      }
+      else
+      {
+        <span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@screen.Name</span></span>
+      }
+      <span class="wd-layer">
+        @foreach (var other in screen.Others)
+        {
+          <WidgetMark Widget="other" Local="Local" Faint="true" />
+        }
+        <WidgetMark Widget="Edited" Local="Local" Edited="true" />
+      </span>
+    </div>
+  }
+  @foreach (var screen in Screens)
+  {
+    <span class="muted" data-caption-of="@screen.Id" hidden="@(screen != Screens[0])">@(screen.PlaylistName is { } playlist ? T["PreviewShows", screen.Name, playlist] : T["PreviewNeutral", screen.Name])</span>
+  }
+</div>
+
+@code {
+  private const int MaxScreens = 30;
+
+  [Parameter, EditorRequired]
+  public WidgetWindow Window { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public PlayerWidget Edited { get; set; } = null!;
+
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  [Parameter]
+  public string TimeZone { get; set; } = "UTC";
+
+  private IReadOnlyList<WidgetScreen> Screens => Window.Screens.Take(MaxScreens).ToList();
+
+  private bool Portrait => Screens.Count > 0 && Screens[0].Portrait;
+}

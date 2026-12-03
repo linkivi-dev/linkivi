@@ -280,6 +280,13 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("published_rotation");
 
+                    b.Property<string>("PublishedWidgets")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("published_widgets");
+
                     b.Property<string>("Rotation")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -357,6 +364,107 @@ namespace Linkivi.Screens.Migrations
                     b.ToTable("contacts", "screens");
                 });
 
+            modelBuilder.Entity("Linkivi.Screens.Widgets.Widget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllScreens")
+                        .HasColumnType("boolean")
+                        .HasColumnName("all_screens");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Look")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("look");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<bool>("On")
+                        .HasColumnType("boolean")
+                        .HasColumnName("on");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("place");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("settings");
+
+                    b.Property<string>("Size")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("size");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.PrimitiveCollection<List<Guid>>("ZoneIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("zone_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_widgets");
+
+                    b.HasIndex("OrganizationId", "CreatedAt")
+                        .HasDatabaseName("ix_widgets_organization_id_created_at");
+
+                    b.ToTable("widgets", "screens");
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Widgets.WidgetCut", b =>
+                {
+                    b.Property<Guid>("WidgetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("widget_id");
+
+                    b.Property<Guid>("ScreenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("screen_id");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.HasKey("WidgetId", "ScreenId")
+                        .HasName("pk_widget_cuts");
+
+                    b.HasIndex("ScreenId")
+                        .HasDatabaseName("ix_widget_cuts_screen_id");
+
+                    b.ToTable("widget_cuts", "screens");
+                });
+
             modelBuilder.Entity("Linkivi.Screens.Screen", b =>
                 {
                     b.HasOne("Linkivi.Screens.ScheduledPublication", null)
@@ -374,6 +482,23 @@ namespace Linkivi.Screens.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contacts_screens_screen_id");
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Widgets.WidgetCut", b =>
+                {
+                    b.HasOne("Linkivi.Screens.Screen", null)
+                        .WithMany()
+                        .HasForeignKey("ScreenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_widget_cuts_screens_screen_id");
+
+                    b.HasOne("Linkivi.Screens.Widgets.Widget", null)
+                        .WithMany()
+                        .HasForeignKey("WidgetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_widget_cuts_widgets_widget_id");
                 });
 #pragma warning restore 612, 618
         }

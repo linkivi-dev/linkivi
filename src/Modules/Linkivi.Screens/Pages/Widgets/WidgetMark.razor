@@ -1,0 +1,56 @@
+@* A widget as the screen shows it (applications.md, rules 22 to 27; the player draws the same, players.md rule 19). widgets.js keeps
+   the clock on time and follows the window's settings. *@
+
+@if (Widget.Place.StartsWith("band", StringComparison.Ordinal))
+{
+  <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)">
+    @if (Widget.Kind == "ticker")
+    {
+      <b class="wd-label" hidden="@string.IsNullOrEmpty(Widget.Label)">@Widget.Label</b>
+      <span class="wd-run"><span>@Run</span></span>
+    }
+    else
+    {
+      @Inner()
+    }
+  </span>
+}
+else
+{
+  <span class="wd-corner wd-@Widget.Place wd-@Widget.Size wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-edited="@(Edited ? "true" : null)">@Inner()</span>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public PlayerWidget Widget { get; set; } = null!;
+
+  /// <summary>The time shown before widgets.js takes over, in the company's time.</summary>
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  /// <summary>Another widget of the screen, shown paler (rule 28).</summary>
+  [Parameter]
+  public bool Faint { get; set; }
+
+  /// <summary>The widget of the window, redrawn by widgets.js as its settings change.</summary>
+  [Parameter]
+  public bool Edited { get; set; }
+
+  private string Run => string.Join("   •   ", (Widget.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+  private RenderFragment Inner() => Widget.Kind switch
+  {
+    "clock" => @<span class="wd-clock" data-face="@Widget.Face" data-date="@Widget.Date" data-hour24="@(Widget.Hour24 ? "true" : "false")">
+      <svg class="wd-dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><line class="h" x1="50" y1="50" x2="50" y2="26" transform="rotate(@(((Local.Hour % 12) * 30) + (Local.Minute / 2.0)) 50 50)" /><line class="m" x1="50" y1="50" x2="50" y2="14" transform="rotate(@(Local.Minute * 6) 50 50)" /></svg>
+      <span class="wd-col"><b class="wd-time">@Local.ToString(Widget.Hour24 ? "HH:mm" : "h:mm tt", System.Globalization.CultureInfo.CurrentCulture)</b><small class="wd-date">@DateText</small></span>
+    </span>,
+    _ => @<span class="wd-text">@Widget.Text</span>,
+  };
+
+  private string DateText => Widget.Date switch
+  {
+    "long" => Local.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture),
+    "short" => Local.ToString("ddd d MMM", System.Globalization.CultureInfo.CurrentCulture),
+    _ => "",
+  };
+}

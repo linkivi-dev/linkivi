@@ -5,6 +5,7 @@ import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
 import { formatCode } from "./schedule.ts";
 import { turnClass } from "./turn.ts";
+import { WidgetLayer, type Widget } from "./widgets.ts";
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -65,6 +66,7 @@ export class Stage {
   private readonly badge: HTMLElement;
   private readonly note: HTMLElement;
   private readonly noteText: HTMLElement;
+  private readonly widgets: WidgetLayer;
   private frontImage = 0;
   private frontVideo = 0;
 
@@ -102,7 +104,9 @@ export class Stage {
     this.noteText = element("span", "text");
     this.note.append(element("span", "spinner"), this.noteText);
     this.note.hidden = true;
-    stage.append(this.neutral, this.badge, this.note);
+    stage.append(this.neutral);
+    this.widgets = new WidgetLayer(stage);
+    stage.append(this.badge, this.note);
     root.replaceChildren(stage);
   }
 
@@ -115,6 +119,11 @@ export class Stage {
     move(back, motionOf(look), seconds);
     this.frontImage = 1 - this.frontImage;
     this.reveal(back);
+  }
+
+  /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
+  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined): void {
+    this.widgets.show(widgets, zone);
   }
 
   /** Turns the stage a quarter turn for a portrait screen (0, 90 or 270 degrees, clockwise); the style sheet turns it only while the window is landscape. */
