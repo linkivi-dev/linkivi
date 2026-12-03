@@ -16,7 +16,11 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await Assertions.Expect(html).ToHaveAttributeAsync("data-theme", "system");
 
         await page.Locator(".account-button").ClickAsync();
+        await page.Locator(".submenu > summary", new() { HasText = "Apparence" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "menu-compte");
+        await page.Locator(".submenu > summary", new() { HasText = "Langue" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sombre" })).ToBeHiddenAsync();
+        await page.Locator(".submenu > summary", new() { HasText = "Apparence" }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Sombre" }).ClickAsync();
         await Assertions.Expect(html).ToHaveAttributeAsync("data-theme", "dark");
         await Assertions.Expect(page.Locator("body")).ToHaveCSSAsync("background-color", "rgb(8, 22, 40)");
@@ -29,8 +33,14 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await Assertions.Expect(otherBrowser.Locator("html")).ToHaveAttributeAsync("data-theme", "dark");
 
         await otherBrowser.Locator(".account-button").ClickAsync();
+        await otherBrowser.Locator(".submenu > summary", new() { HasText = "Apparence" }).ClickAsync();
         await otherBrowser.GetByRole(AriaRole.Button, new() { Name = "Clair" }).ClickAsync();
         await Assertions.Expect(otherBrowser.Locator("html")).ToHaveAttributeAsync("data-theme", "light");
+
+        await otherBrowser.Locator(".account-button").ClickAsync();
+        await otherBrowser.Locator(".submenu > summary", new() { HasText = "Langue" }).ClickAsync();
+        await otherBrowser.GetByRole(AriaRole.Button, new() { Name = "English" }).ClickAsync();
+        await Assertions.Expect(otherBrowser.Locator("html")).ToHaveAttributeAsync("lang", "en");
     }
 
     [Fact]
@@ -55,7 +65,7 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await page.Locator(".nav-button").ClickAsync();
         var menu = page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" });
         await Assertions.Expect(menu).ToBeVisibleAsync();
-        await menu.Locator(".account-menu summary").ClickAsync();
+        await menu.Locator(".account-menu > summary").ClickAsync();
         await menu.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/account$"));
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" }).GetByRole(AriaRole.Link, new() { Name = "Membres" }).ClickAsync();
