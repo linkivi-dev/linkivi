@@ -20,6 +20,12 @@ public partial class SchedulesPage
     [SupplyParameterFromQuery(Name = "playlist")]
     private Guid? Playlist { get; set; }
 
+    [SupplyParameterFromQuery(Name = "kind")]
+    private string? Kind { get; set; }
+
+    [SupplyParameterFromQuery(Name = "preset")]
+    private string? Preset { get; set; }
+
     [SupplyParameterFromQuery(Name = "edit")]
     private Guid? Edit { get; set; }
 
@@ -62,8 +68,13 @@ public partial class SchedulesPage
         {
             if (New)
             {
-                editing = new ScheduleForm { Playlist = (Playlist ?? (board.Snapshot.Playlists.Count > 0 ? board.Snapshot.Playlists[0].Id : (Guid?)null))?.ToString() };
-                if (Zones.Count == 1)
+                editing = ScheduleForm.FromPreset(Preset) ?? new ScheduleForm { Kind = Kind == ScheduleForm.Sleep ? ScheduleForm.Sleep : "list" };
+                editing.Playlist = (Playlist ?? (board.Snapshot.Playlists.Count > 0 ? board.Snapshot.Playlists[0].Id : (Guid?)null))?.ToString();
+                if (editing.Kind == ScheduleForm.Sleep && Access.CanManage)
+                {
+                    editing.Target = ScheduleForm.All;
+                }
+                else if (Zones.Count == 1)
                 {
                     editing.Zones.Add(Zones[0].Id);
                 }
@@ -90,6 +101,11 @@ public partial class SchedulesPage
         {
             formError = T[$"Schedule{outcome}"];
             return;
+        }
+
+        if (Edit is null && editing.Preset == "evenings")
+        {
+            await Schedules.SaveAsync(null, editing.Weekend().Input());
         }
 
         var with = overlaps is null ? "" : $"&with={Uri.EscapeDataString(overlaps)}";
@@ -144,7 +160,7 @@ public partial class SchedulesPage
     {
         var zone = board.Snapshot.ZoneOf(screen);
         return board.Schedules.Where(v => !v.Schedule.Paused && !v.Ended && v.Schedule.Covers(screen.Id, zone))
-            .Select(v => new WeekGrid.Item(v.Schedule.Slot, ScheduleText.Color(v.Color), v.Playlist)).ToList();
+            .Select(v => new WeekGrid.Item(v.Schedule.Slot, ScheduleText.Color(v.Color), v.Playlist, v.Schedule.Kind == ScheduleKind.Sleep)).ToList();
     }
 
     private string Legend(Screen screen) =>
@@ -153,20 +169,33 @@ public partial class SchedulesPage
             : T["RestOfTheTimeNeutral"];
 
     /// <summary>The screen the window draws: the first one the schedule aims at, else the one of the page.</summary>
-    private Screen? PreviewScreen()
+    private Screen? PreviewScreen() => editing?.Input() is { } input ? Aimed(input).FirstOrDefault() ?? shown : shown;
+
+    private IEnumerable<Screen> Aimed(ScheduleInput input) => board.Screens.Where(s => input.Target switch
     {
-        if (editing?.Input() is { } input)
+        ScheduleTarget.All => true,
+        ScheduleTarget.Zones => input.Targets.Contains(board.Snapshot.ZoneOf(s)),
+        _ => input.Targets.Contains(s.Id),
+    });
+
+    /// <summary>« Veille 100 h 30 par semaine sur 6 écrans », weekend of « Soirs et week-end » included (rule 42).</summary>
+    private string? SleepSummary()
+    {
+        if (editing is not { Kind: ScheduleForm.Sleep } || editing.Input() is not { Start: >= 0, End: >= 0 } input)
         {
-            var aimed = board.Screens.FirstOrDefault(s => input.Target switch
-            {
-                ScheduleTarget.All => true,
-                ScheduleTarget.Zones => input.Targets.Contains(board.Snapshot.ZoneOf(s)),
-                _ => input.Targets.Contains(s.Id),
-            });
-            return aimed ?? shown;
+            return null;
         }
 
-        return shown;
+        List<AgendaSlot> slots = [new(null, input.Days, input.Start, input.End, null, null)];
+        if (Edit is null && editing.Preset == "evenings" && editing.Weekend().Input() is var weekend)
+        {
+            slots.Add(new(null, weekend.Days, weekend.Start, weekend.End, null, null));
+        }
+
+        var minutes = ScheduleRules.WeekMinutes(slots);
+        var hours = minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} h {minutes % 60:00}";
+        var screens = Aimed(input).Count();
+        return screens == 1 ? T["SleepSummaryOne", hours] : T["SleepSummaryMany", hours, screens];
     }
 
     /// <summary>The schedule said in plain words, for one being changed (rule 35).</summary>

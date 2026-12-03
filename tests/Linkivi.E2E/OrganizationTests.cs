@@ -12,7 +12,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
 
-        await page.Locator(".account-menu summary").ClickAsync();
+        await page.Locator(".account-menu > summary").ClickAsync();
         await page.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/account$"));
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" }).GetByRole(AriaRole.Link, new() { Name = "Membres" }).ClickAsync();
@@ -87,7 +87,7 @@ public class OrganizationTests(RunningLinkivi linkivi)
         await Assertions.Expect(menu).ToBeHiddenAsync();
         await page.Locator(".nav-button").ClickAsync();
         await Assertions.Expect(menu).ToBeVisibleAsync();
-        await menu.Locator(".account-menu summary").ClickAsync();
+        await menu.Locator(".account-menu > summary").ClickAsync();
         await menu.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Réglages");
         await RunningLinkivi.CaptureAsync(page, "zones-telephone");

@@ -2,7 +2,7 @@ namespace Linkivi.Screens.Schedules;
 
 /// <summary>What « Programmer » asks for (ecrans.md, rule 32).</summary>
 internal sealed record ScheduleInput(
-    Guid? PlaylistId, ScheduleTarget Target, IReadOnlyList<Guid> Targets, int Days, int Start, int End, DateOnly? From, DateOnly? To);
+    ScheduleKind Kind, Guid? PlaylistId, ScheduleTarget Target, IReadOnlyList<Guid> Targets, int Days, int Start, int End, DateOnly? From, DateOnly? To);
 
 internal enum ScheduleOutcome
 {
@@ -24,7 +24,7 @@ internal static class ScheduleRules
 
     public static ScheduleOutcome Check(ScheduleInput input) => input switch
     {
-        { PlaylistId: null } => ScheduleOutcome.PlaylistMissing,
+        { Kind: ScheduleKind.List, PlaylistId: null } => ScheduleOutcome.PlaylistMissing,
         { Target: not ScheduleTarget.All, Targets.Count: 0 } => ScheduleOutcome.TargetsMissing,
         { Days: var days } when (days & AgendaSlot.AllDays) == 0 => ScheduleOutcome.DaysMissing,
         { Start: < 0 or >= AgendaSlot.DayMinutes } or { End: <= 0 or > AgendaSlot.DayMinutes } => ScheduleOutcome.HoursInvalid,
@@ -53,6 +53,23 @@ internal static class ScheduleRules
         }
 
         return false;
+    }
+
+    /// <summary>The minutes of a week when at least one of these slots applies, periods aside (rule 42).</summary>
+    public static int WeekMinutes(IReadOnlyList<AgendaSlot> slots)
+    {
+        var plain = slots.Select(s => s with { From = null, To = null }).ToList();
+        var minutes = 0;
+        for (var minute = 0; minute < 7 * AgendaSlot.DayMinutes; minute++)
+        {
+            var at = Week.AddMinutes(minute);
+            if (plain.Any(s => s.AppliesAt(at)))
+            {
+                minutes++;
+            }
+        }
+
+        return minutes;
     }
 
     /// <summary>When a slot that applies at <paramref name="local"/> stops, looking a week ahead; null when it does not apply.</summary>

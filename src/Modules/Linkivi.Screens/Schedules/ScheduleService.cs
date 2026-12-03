@@ -1,4 +1,6 @@
+using Linkivi.Screens.Pages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Linkivi.Screens.Schedules;
 
@@ -14,7 +16,7 @@ internal sealed record ScheduleBoard(IReadOnlyList<ScheduleView> Schedules, IRea
 /// The schedules of the organization (ecrans.md, rules 31 to 40; ADR 0020): created, changed, paused, moved and deleted by
 /// those who may; every change waits for « Publier » on the screens whose agenda it changes.
 /// </summary>
-internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, ScreenDirectory directory)
+internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IStringLocalizer<ScreenText> text)
 {
     /// <summary>Days an ended schedule stays in grey before it goes (rule 39).</summary>
     public const int KeptDays = 30;
@@ -28,15 +30,15 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var ordered = Ordered(snapshot.Schedules);
         var colors = ordered.Select((s, i) => (s.Id, i)).ToDictionary(x => x.Id, x => x.i);
-        var views = ordered.Where(s => snapshot.PlaylistOf(s.PlaylistId) is not null && Sees(s, screens, snapshot)).Select(s =>
+        var views = ordered.Where(s => Name(s, snapshot) is not null && Sees(s, screens, snapshot)).Select(s =>
         {
             var aimed = screens.Where(x => s.Covers(x.Id, snapshot.ZoneOf(x))).ToList();
             var before = ordered.TakeWhile(o => o.Id != s.Id)
-                .FirstOrDefault(o => Active(o, snapshot) && Active(s, snapshot) && aimed.Any(x => o.Covers(x.Id, snapshot.ZoneOf(x))) && ScheduleRules.Overlap(o.Slot, s.Slot));
+                .FirstOrDefault(o => Active(o, snapshot) && Active(s, snapshot) && !BothSleep(o, s) && aimed.Any(x => o.Covers(x.Id, snapshot.ZoneOf(x))) && ScheduleRules.Overlap(o.Slot, s.Slot));
             return new ScheduleView(
-                s, snapshot.PlaylistOf(s.PlaylistId)?.Name ?? "", colors[s.Id], CanChange(s, screens, snapshot), s.Slot.EndedBefore(snapshot.Today),
+                s, Name(s, snapshot)!, colors[s.Id], CanChange(s, screens, snapshot), s.Slot.EndedBefore(snapshot.Today),
                 aimed.Where(x => access.Sees(snapshot.ZoneOf(x))).Select(x => x.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList(),
-                before is null ? null : snapshot.PlaylistOf(before.PlaylistId)?.Name,
+                before is null ? null : Name(before, snapshot),
                 s.Paused || aimed.Count == 0 ? null : ScheduleRules.RunningUntil(s.Slot, snapshot.Local));
         }).ToList();
         return new ScheduleBoard(views, screens.Where(s => access.Sees(snapshot.ZoneOf(s))).ToList(), snapshot);
@@ -56,7 +58,7 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
 
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        if (snapshot.PlaylistOf(input.PlaylistId) is null)
+        if (input.Kind == ScheduleKind.List && snapshot.PlaylistOf(input.PlaylistId) is null)
         {
             return (ScheduleOutcome.PlaylistMissing, Guid.Empty, null);
         }
@@ -90,7 +92,8 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
             db.Schedules.Add(schedule);
         }
 
-        (schedule.PlaylistId, schedule.Target, schedule.Targets) = (input.PlaylistId!.Value, input.Target, targets);
+        (schedule.Kind, schedule.PlaylistId, schedule.Target, schedule.Targets) =
+            (input.Kind, input.Kind == ScheduleKind.Sleep ? null : input.PlaylistId, input.Target, targets);
         (schedule.Days, schedule.Start, schedule.End, schedule.From, schedule.To) = (input.Days & AgendaSlot.AllDays, input.Start, input.End, input.From, input.To);
         if (!CanChange(schedule, screens, snapshot))
         {
@@ -100,9 +103,9 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var aimed = screens.Where(x => schedule.Covers(x.Id, snapshot.ZoneOf(x))).ToList();
-        var other = snapshot.Schedules.Where(o => o.Id != schedule.Id && !o.Paused && !o.Slot.EndedBefore(snapshot.Today))
+        var other = snapshot.Schedules.Where(o => o.Id != schedule.Id && !o.Paused && !o.Slot.EndedBefore(snapshot.Today) && !BothSleep(o, schedule))
             .FirstOrDefault(o => aimed.Any(x => o.Covers(x.Id, snapshot.ZoneOf(x))) && ScheduleRules.Overlap(o.Slot, schedule.Slot));
-        return (ScheduleOutcome.Done, schedule.Id, other is null ? null : snapshot.PlaylistOf(other.PlaylistId)?.Name);
+        return (ScheduleOutcome.Done, schedule.Id, other is null ? null : Name(other, snapshot));
     }
 
     public Task<ScheduleOutcome> PauseAsync(Guid id, bool paused, CancellationToken cancellationToken = default) =>
@@ -149,9 +152,16 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
         return ScheduleOutcome.Done;
     }
 
+    /// <summary>« Veille » for a sleep (rule 43), else the name of its playlist; null when the playlist is gone.</summary>
+    private string? Name(PlaylistSchedule schedule, ScreenDirectory.Snapshot snapshot) =>
+        schedule.Kind == ScheduleKind.Sleep ? text["Sleep"] : snapshot.PlaylistOf(schedule.PlaylistId)?.Name;
+
     /// <summary>The order of priority: the lowest rank first, then the newest (rule 34).</summary>
     private static List<PlaylistSchedule> Ordered(IEnumerable<PlaylistSchedule> schedules) =>
         schedules.OrderBy(s => s.Rank).ThenByDescending(s => s.CreatedAt).ToList();
+
+    /// <summary>Two sleeps that meet change nothing: no warning (rule 42).</summary>
+    private static bool BothSleep(PlaylistSchedule a, PlaylistSchedule b) => a.Kind == ScheduleKind.Sleep && b.Kind == ScheduleKind.Sleep;
 
     private static bool Active(PlaylistSchedule schedule, ScreenDirectory.Snapshot snapshot) =>
         !schedule.Paused && !schedule.Slot.EndedBefore(snapshot.Today);

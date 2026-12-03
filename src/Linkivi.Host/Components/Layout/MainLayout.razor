@@ -38,10 +38,18 @@
             <div class="sep"></div>
             <a href="/account" aria-current="@Settings"><Icon Name="sliders" Class="i-sm" />@L["Settings"]</a>
             <div class="sep"></div>
-            <div class="menu-label">@L["Language"]</div>
-            <div class="menu-field"><LanguageSelect Label="@L["Language"]" /></div>
-            <div class="menu-label">@L["Appearance"]</div>
-            <ThemeChoices Current="@account.Theme" SystemLabel="@L["ThemeSystem"]" LightLabel="@L["ThemeLight"]" DarkLabel="@L["ThemeDark"]" />
+            <details class="submenu">
+              <summary><Icon Name="sun" Class="i-sm" />@L["Appearance"]<span class="submenu-value">@L[ThemeKey(account.Theme)]</span><Icon Name="chevron-right" Class="i-sm" /></summary>
+              <div class="menu side" role="group" aria-label="@L["Appearance"]">
+                <ThemeChoices Current="@account.Theme" SystemLabel="@L["ThemeSystem"]" LightLabel="@L["ThemeLight"]" DarkLabel="@L["ThemeDark"]" />
+              </div>
+            </details>
+            <details class="submenu">
+              <summary><Icon Name="globe" Class="i-sm" />@L["Language"]<span class="submenu-value">@Cultures.NativeName(Cultures.Current)</span><Icon Name="chevron-right" Class="i-sm" /></summary>
+              <div class="menu side" role="group" aria-label="@L["Language"]">
+                <LanguageChoices />
+              </div>
+            </details>
             <div class="sep"></div>
             <form method="post" action="/logout">
               <AntiforgeryToken />
@@ -86,6 +94,8 @@
   private string Path => new Uri(Navigation.Uri).AbsolutePath;
 
   private string? Current(string path) => Path == path ? "page" : null;
+
+  private static string ThemeKey(string theme) => theme == Themes.Dark ? "ThemeDark" : theme == Themes.Light ? "ThemeLight" : "ThemeSystem";
 
   /// <summary>Réglages and its tabs (comptes.md, rule 15).</summary>
   private string? Settings => Path == "/account" || Under("/settings") is not null || Under("/organization") is not null ? "page" : null;

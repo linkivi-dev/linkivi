@@ -19,6 +19,14 @@
       if (!menu.contains(event.target)) menu.open = false;
     });
   });
+  // Submenus (Apparence, Langue): opening one closes the others of the same menu.
+  document.addEventListener("toggle", (event) => {
+    const submenu = event.target;
+    if (!submenu.matches?.("details.submenu") || !submenu.open) return;
+    submenu.parentElement.querySelectorAll(":scope > details.submenu[open]").forEach((other) => {
+      if (other !== submenu) other.open = false;
+    });
+  }, true);
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     document.querySelectorAll("details.dropdown[open], details.row-menu[open]").forEach((menu) => {

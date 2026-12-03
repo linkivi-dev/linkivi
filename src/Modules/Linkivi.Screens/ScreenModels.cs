@@ -9,6 +9,7 @@ public enum ScreenState
     Online,
     Updating,
     Offline,
+    Asleep,
 }
 
 /// <summary>The shape of the screen once installed (rule 15).</summary>
@@ -103,6 +104,9 @@ public sealed record ScreenDetails(
 
     /// <summary>How many active schedules aim at it.</summary>
     public int Schedules { get; init; }
+
+    /// <summary>What it shows now and next, from its published agenda; null without schedules.</summary>
+    public Schedules.ScheduleNow? Agenda { get; init; }
 }
 
 /// <summary>A screen as the Screens page refreshes it while open (rule 8): state, last contact, device.</summary>

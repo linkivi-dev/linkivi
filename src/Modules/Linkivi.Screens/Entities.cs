@@ -45,6 +45,9 @@ internal sealed class Screen : IOrganizationOwned
     /// </summary>
     public string PublishedAgenda { get; set; } = "";
 
+    /// <summary>Until when « Rallumer » keeps the screen awake through its sleep (rule 46; ADR 0021); counted in its revision.</summary>
+    public DateTimeOffset? AwakeUntil { get; set; }
+
     /// <summary>What the window set, and the screen's agenda, become what the device shows.</summary>
     public void Publish(string agenda) =>
         (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda) = (Name, PlaylistId, Orientation, Rotation, agenda);

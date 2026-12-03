@@ -1,0 +1,15 @@
+@* The languages as menu entries, one small form each, so that it works without script (sous-menu « Langue » du menu du compte). *@
+@inject NavigationManager Navigation
+
+@foreach (var culture in Cultures.Supported)
+{
+  <form method="post" action="/culture">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    <button type="submit" name="culture" value="@culture" lang="@culture" aria-pressed="@(culture == Cultures.Current ? "true" : "false")">@Cultures.NativeName(culture)</button>
+  </form>
+}
+
+@code {
+  private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+}

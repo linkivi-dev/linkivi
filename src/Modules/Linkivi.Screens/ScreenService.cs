@@ -9,6 +9,9 @@ internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
     IAccountDirectory accounts, ScreenSignals signals)
 {
+    /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
+    public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
+
     public async Task<ScreenChoices> ChoicesAsync(CancellationToken cancellationToken = default)
     {
         access.DemandView();
@@ -75,7 +78,30 @@ internal sealed class ScreenService(
         {
             Today = Schedules.ScheduleNow.Today(screen, snapshot),
             Schedules = snapshot.AgendaOf(screen).Count,
+            Agenda = Schedules.ScheduleNow.Of(screen, snapshot),
         };
+    }
+
+    /// <summary>« Rallumer »: the screen leaves its sleep for two hours at once, without « Publier » (rule 46).</summary>
+    public async Task<ScreenOutcome> WakeAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (await db.Screens.SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } screen
+            || !access.Sees(snapshot.ZoneOf(screen)))
+        {
+            return ScreenOutcome.NotFound;
+        }
+
+        if (!snapshot.IsAsleep(screen))
+        {
+            return ScreenOutcome.Changed;
+        }
+
+        screen.AwakeUntil = snapshot.Now.Add(AwakeFor);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        signals.Notify(screen.Id, snapshot.RevisionOf(screen));
+        return ScreenOutcome.Done;
     }
 
     /// <summary>

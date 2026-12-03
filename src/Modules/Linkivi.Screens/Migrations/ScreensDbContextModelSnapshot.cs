@@ -147,6 +147,14 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("date")
                         .HasColumnName("from");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("List")
+                        .HasColumnName("kind");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
@@ -155,7 +163,7 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("paused");
 
-                    b.Property<Guid>("PlaylistId")
+                    b.Property<Guid?>("PlaylistId")
                         .HasColumnType("uuid")
                         .HasColumnName("playlist_id");
 
@@ -197,6 +205,10 @@ namespace Linkivi.Screens.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AwakeUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("awake_until");
 
                     b.Property<string>("Name")
                         .IsRequired()

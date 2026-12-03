@@ -41,7 +41,7 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         await page.GotoAsync(promo);
         await page.GetByRole(AriaRole.Link, new() { Name = "Programmer" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/schedules\\?new=true&playlist="));
-        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Programmer une liste");
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Programmer");
         await Assertions.Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste" })).ToContainTextAsync("Promo");
         await dialog.GetByText("Des écrans", new() { Exact = true }).ClickAsync();
         await dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Accueil 1" }).CheckAsync();
@@ -85,7 +85,7 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
     }
 
     /// <summary>The colour of the image the player shows: one list is green, the other red.</summary>
-    private static Task<string> ColorAsync(IPage player) =>
+    internal static Task<string> ColorAsync(IPage player) =>
         player.EvaluateAsync<string>("""
             () => {
               const img = document.querySelector('.layer.visible');
@@ -99,7 +99,7 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
             }
             """);
 
-    private static async Task WaitForColorAsync(IPage player, string color)
+    internal static async Task WaitForColorAsync(IPage player, string color)
     {
         for (var attempt = 0; attempt < 60 && await ColorAsync(player) != color; attempt++)
         {
@@ -109,7 +109,7 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         Assert.Equal(color, await ColorAsync(player));
     }
 
-    private static async Task CreatePlaylistAsync(IPage page, string name, int image)
+    internal static async Task CreatePlaylistAsync(IPage page, string name, int image)
     {
         await page.GotoAsync("/playlists?new=true");
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync(name);

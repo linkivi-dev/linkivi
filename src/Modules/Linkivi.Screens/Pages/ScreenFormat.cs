@@ -32,7 +32,7 @@ internal static class ScreenFormat
     public static string Summary(IReadOnlyCollection<ScreenState> states, IStringLocalizer<ScreenText> t)
     {
         var parts = new List<string> { states.Count == 1 ? t["ScreensOne"] : t["ScreensMany", states.Count] };
-        foreach (var (state, key) in new[] { (ScreenState.Online, "OnlineCount"), (ScreenState.Updating, "UpdatingCount"), (ScreenState.Offline, "OfflineCount") })
+        foreach (var (state, key) in new[] { (ScreenState.Online, "OnlineCount"), (ScreenState.Updating, "UpdatingCount"), (ScreenState.Asleep, "AsleepCount"), (ScreenState.Offline, "OfflineCount") })
         {
             if (states.Count(s => s == state) is > 0 and var count)
             {
@@ -50,6 +50,7 @@ internal static class ScreenFormat
     {
         ScreenState.Online => "tag tag-ok",
         ScreenState.Updating => "tag tag-sync",
+        ScreenState.Asleep => "tag tag-sleep",
         _ => "tag tag-off",
     };
 
@@ -57,6 +58,7 @@ internal static class ScreenFormat
     {
         ScreenState.Online => t["StateOnline"],
         ScreenState.Updating => t["StateUpdating"],
+        ScreenState.Asleep => t["StateAsleep"],
         _ => t["StateOffline"],
     };
 }

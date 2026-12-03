@@ -1,5 +1,5 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
-import { activeSlot, localTime } from "./agenda.ts";
+import { activeSlot, isAwake, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import type { Config } from "./config.ts";
 import { isOffline } from "./offline.ts";
@@ -25,6 +25,8 @@ export class Session {
   private lastAnswer = Date.now();
   private latest: PlayerState | null = null;
   private slot = -1;
+  private asleep = false;
+  private lastBeat = 0;
 
   constructor(root: HTMLElement, token: string, config: Config, onFirstShown: () => void, onLost: () => void) {
     this.token = token;
@@ -47,8 +49,12 @@ export class Session {
     }
     void this.load();
     this.timers.push(window.setInterval(() => this.watch(), Math.min(1000, this.config.offlineAfterMs)));
-    this.timers.push(window.setInterval(() => void this.beat(), this.config.heartbeatMs));
-    this.timers.push(window.setInterval(() => void this.load(), this.config.statePollMs));
+    this.timers.push(window.setInterval(() => void this.beat(true), this.config.heartbeatMs));
+    this.timers.push(
+      window.setInterval(() => {
+        if (!this.asleep) void this.load();
+      }, this.config.statePollMs),
+    );
     this.timers.push(window.setInterval(() => this.followAgenda(), 20_000));
     void this.listen();
   }
@@ -80,19 +86,32 @@ export class Session {
     }
   }
 
-  /** Plays the images of the slot that applies now, or the screen's own playlist (ecrans.md, rules 31 and 36). */
+  /**
+   * Plays the images of the slot that applies now, or the screen's own playlist (ecrans.md, rules 31 and 36);
+   * a standby shows nothing and downloads nothing (rule 44).
+   */
   private show(next: PlayerState): void {
     this.latest = next;
-    this.slot = activeSlot(next.slots, localTime(new Date(), next.timeZone));
+    this.slot = this.slotNow(next);
     const slots = next.slots ?? [];
+    this.asleep = this.slot >= 0 && slots[this.slot].sleep;
+    if (this.asleep) {
+      this.playback.sleep(next.revision);
+      return;
+    }
     this.playback.play(this.slot < 0 ? next : { ...next, images: slots[this.slot].images });
     void this.playback.keep(slots.flatMap((slot) => slot.images.map((image) => image.url)));
+  }
+
+  private slotNow(state: PlayerState): number {
+    const now = new Date();
+    return activeSlot(state.slots, localTime(now, state.timeZone), isAwake(state.awakeUntil, now));
   }
 
   /** At the minute a slot starts or ends, without network too, the other playlist takes over. */
   private followAgenda(): void {
     const latest = this.latest;
-    if (!this.stopped && latest && activeSlot(latest.slots, localTime(new Date(), latest.timeZone)) !== this.slot) {
+    if (!this.stopped && latest && this.slotNow(latest) !== this.slot) {
       this.show(latest);
     }
   }
@@ -104,7 +123,12 @@ export class Session {
     void this.beat();
   }
 
-  private async beat(): Promise<void> {
+  /** A sign of life; on the timer, a screen in standby gives one only every few minutes (rule 44). */
+  private async beat(timer = false): Promise<void> {
+    if (timer && this.asleep && Date.now() - this.lastBeat < this.config.sleepHeartbeatMs) {
+      return;
+    }
+    this.lastBeat = Date.now();
     try {
       await heartbeat(this.token, { type: this.config.type, version: this.config.version, revision: this.shown });
       this.answered();

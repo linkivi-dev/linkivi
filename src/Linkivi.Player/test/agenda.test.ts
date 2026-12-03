@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeSlot, applies, localTime } from "../src/agenda.ts";
+import { activeSlot, applies, isAwake, localTime } from "../src/agenda.ts";
 
 const weekdays = 0b0011111;
 const lunch = { days: weekdays, start: 690, end: 840 };
@@ -41,4 +41,14 @@ test("the time is read in the company's time zone", () => {
   const moment = new Date("2026-12-03T23:30:00Z");
   assert.deepEqual(localTime(moment, "Europe/Zurich"), { day: "2026-12-04", weekday: 4, minute: 30 });
   assert.deepEqual(localTime(moment, "America/New_York"), { day: "2026-12-03", weekday: 3, minute: 18 * 60 + 30 });
+});
+
+test("a screen switched back on skips its standbys until the given moment, then sleeps again", () => {
+  const sleep = { days: 0b1111111, start: 1200, end: 390, sleep: true };
+  const slots = [sleep, night];
+  assert.equal(activeSlot(slots, at("2026-12-03", 3, 21)), 0);
+  assert.equal(activeSlot(slots, at("2026-12-03", 3, 21), true), 1);
+  assert.equal(isAwake("2026-12-03T22:00:00Z", new Date("2026-12-03T21:59:00Z")), true);
+  assert.equal(isAwake("2026-12-03T22:00:00Z", new Date("2026-12-03T22:00:00Z")), false);
+  assert.equal(isAwake(null, new Date()), false);
 });

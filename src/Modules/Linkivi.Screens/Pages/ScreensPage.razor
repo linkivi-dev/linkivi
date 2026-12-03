@@ -79,7 +79,8 @@ else if (ScheduleOpen && Access.CanEdit && (plan is { Screens.Count: > 0 } || mo
 else if (selected is not null && OpenId is not null)
 {
   <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
-                Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync" />
+                Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync"
+                WakeAt="@ScheduleMoment.Time(now.Add(ScreenService.AwakeFor), zone)" OnWake="WakeAsync" />
 }
 else if (selected is not null && DeleteId is not null && Access.CanEdit)
 {
@@ -176,6 +177,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
         return T["DoneSavedPending"];
       case "Deleted":
         return T["DoneDeleted"];
+      case "Woken" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } woken:
+        return T["DoneWoken", woken.Name];
       case "Published":
         return (Count == 1 ? T["DonePublishedOne"] : T["DonePublishedMany", Count ?? 0]) + SkippedText;
       case "Scheduled" or "Moved" or "Cancelled":

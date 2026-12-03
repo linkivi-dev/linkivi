@@ -15,7 +15,7 @@ public class MemberTests(RunningLinkivi linkivi)
         await owner.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync("Accueil");
         await owner.GetByRole(AriaRole.Button, new() { Name = "Créer" }).ClickAsync();
 
-        await owner.Locator(".account-menu summary").ClickAsync();
+        await owner.Locator(".account-menu > summary").ClickAsync();
         await owner.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(owner).ToHaveURLAsync(new Regex("/account$"));
         await owner.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" }).GetByRole(AriaRole.Link, new() { Name = "Membres" }).ClickAsync();

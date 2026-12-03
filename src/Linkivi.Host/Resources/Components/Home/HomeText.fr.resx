@@ -121,4 +121,7 @@
   <data name="ScheduledMany" xml:space="preserve"><value>seront publiés {0}</value></data>
   <data name="ScheduledScreens" xml:space="preserve"><value>{0} · programmé par {1}</value></data>
   <data name="ChangeSchedule" xml:space="preserve"><value>Modifier</value></data>
+  <data name="StatAsleep" xml:space="preserve"><value>Économie d’énergie</value></data>
+  <data name="NoneAsleep" xml:space="preserve"><value>Aucun écran en veille</value></data>
+  <data name="AsleepUntilTile" xml:space="preserve"><value>en veille jusqu’à {0}</value></data>
 </root>

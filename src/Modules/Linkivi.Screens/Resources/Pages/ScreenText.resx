@@ -221,4 +221,26 @@
   <data name="SchedulesOnScreenOne" xml:space="preserve"><value>1 schedule aims at this screen.</value></data>
   <data name="SchedulesOnScreenMany" xml:space="preserve"><value>{0} schedules aim at this screen.</value></data>
   <data name="SeeScheduling" xml:space="preserve"><value>See the scheduling</value></data>
+  <data name="Sleep" xml:space="preserve"><value>Standby</value></data>
+  <data name="ScheduleWhat" xml:space="preserve"><value>What to do</value></data>
+  <data name="KindList" xml:space="preserve"><value>Show a list</value></data>
+  <data name="KindListHint" xml:space="preserve"><value>It replaces the screen's list.</value></data>
+  <data name="KindSleep" xml:space="preserve"><value>Put on standby</value></data>
+  <data name="KindSleepHint" xml:space="preserve"><value>The screen goes dark, then wakes up by itself.</value></data>
+  <data name="SleepPresets" xml:space="preserve"><value>Presets</value></data>
+  <data name="Preset_evenings" xml:space="preserve"><value>Evenings and weekend</value></data>
+  <data name="Preset_nights" xml:space="preserve"><value>Nights</value></data>
+  <data name="Preset_weekend" xml:space="preserve"><value>Weekend</value></data>
+  <data name="SleepEveningsButton" xml:space="preserve"><value>Standby evenings and weekend</value></data>
+  <data name="SleepSummaryOne" xml:space="preserve"><value>Standby {0} a week on 1 screen.</value></data>
+  <data name="SleepSummaryMany" xml:space="preserve"><value>Standby {0} a week on {1} screens.</value></data>
+  <data name="AsleepCount" xml:space="preserve"><value>{0} on standby</value></data>
+  <data name="StateAsleep" xml:space="preserve"><value>On standby</value></data>
+  <data name="Asleep" xml:space="preserve"><value>On standby</value></data>
+  <data name="AsleepUntil" xml:space="preserve"><value>On standby until {0}</value></data>
+  <data name="AwakeUntil" xml:space="preserve"><value>Switched back on until {0}</value></data>
+  <data name="WakeUntil" xml:space="preserve"><value>Switch back on until {0}</value></data>
+  <data name="SleepWebHint" xml:space="preserve"><value>This browser shows black; also set the TV's own standby.</value></data>
+  <data name="PreviewAsleep" xml:space="preserve"><value>On standby: the screen shows nothing.</value></data>
+  <data name="DoneWoken" xml:space="preserve"><value>« {0} » is switched back on for 2 hours.</value></data>
 </root>

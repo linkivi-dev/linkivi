@@ -8,6 +8,8 @@ export interface Slot {
   end: number;
   from?: string | null;
   to?: string | null;
+  /** A standby: the screen shows nothing (ecrans.md, rule 44; ADR 0021). */
+  sleep?: boolean;
 }
 
 /** A day of the company: « 2026-12-03 », Monday 0 to Sunday 6, and the minute of that day. */
@@ -66,7 +68,12 @@ export function applies(slot: Slot, now: LocalTime): boolean {
   return (startsOn(slot, now.day, now.weekday) && now.minute >= slot.start) || (startsOn(slot, before.day, before.weekday) && now.minute < slot.end);
 }
 
-/** The first slot that applies, or -1 for the screen's own playlist (rule 34). */
-export function activeSlot(slots: readonly Slot[] | null | undefined, now: LocalTime): number {
-  return (slots ?? []).findIndex((slot) => applies(slot, now));
+/** The first slot that applies, or -1 for the screen's own playlist (rule 34); `awake` skips the standbys (rule 46). */
+export function activeSlot(slots: readonly Slot[] | null | undefined, now: LocalTime, awake = false): number {
+  return (slots ?? []).findIndex((slot) => !(awake && slot.sleep) && applies(slot, now));
+}
+
+/** Whether someone switched the screen back on until a moment still to come (ecrans.md, rule 46). */
+export function isAwake(awakeUntil: string | null | undefined, now: Date): boolean {
+  return !!awakeUntil && Date.parse(awakeUntil) > now.getTime();
 }

@@ -18,7 +18,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
         await Assertions.Expect(page.Locator(".side-nav .org-switch")).ToHaveCountAsync(0);
         await Assertions.Expect(page.Locator(".account-button")).ToHaveTextAsync("Claire Martin");
-        await page.Locator(".account-menu summary").ClickAsync();
+        await page.Locator(".account-menu > summary").ClickAsync();
         await Assertions.Expect(page.Locator(".account-menu .menu-who")).ToHaveTextAsync("Claire MartinHorizon SA · Propriétaire");
         await RunningLinkivi.CaptureAsync(page, "accueil-proprietaire");
     }

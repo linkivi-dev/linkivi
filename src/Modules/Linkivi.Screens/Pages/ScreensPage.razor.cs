@@ -32,6 +32,24 @@ public sealed partial class ScreensPage
 
     private string SkippedText => Skipped is > 0 and var skipped ? " " + (skipped == 1 ? T["SkippedOne"] : T["SkippedMany", skipped]) : "";
 
+    /// <summary>« Rallumer jusqu'à … » (ecrans.md, rule 46): at once, without « Publier ».</summary>
+    private async Task WakeAsync()
+    {
+        if (selected is null)
+        {
+            return;
+        }
+
+        var outcome = await Screens.WakeAsync(selected.Id);
+        if (outcome == ScreenOutcome.Done)
+        {
+            Navigation.NavigateTo($"/screens?done=Woken&screen={selected.Id}");
+            return;
+        }
+
+        Explain(outcome);
+    }
+
     private async Task ReadScheduleAsync()
     {
         planned = (await Scheduling.ListAsync()).Where(p => p.State == PublicationState.Planned).ToList();
