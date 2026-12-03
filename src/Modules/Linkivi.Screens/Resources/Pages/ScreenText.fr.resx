@@ -26,9 +26,9 @@
   <data name="OnDate" xml:space="preserve"><value>le {0}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Aucun écran pour l'instant</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Ouvrez {0}/player sur l'écran (navigateur en plein écran, touche F11) : un code s'affiche. Saisissez-le ici.</value></data>
-  <data name="Code" xml:space="preserve"><value>Code affiché sur l'écran</value></data>
-  <data name="CodeHint" xml:space="preserve"><value>6 chiffres, valable 30 minutes.</value></data>
-  <data name="CodeInvalid" xml:space="preserve"><value>Ce code n'est pas valable. Vérifiez-le sur l'écran.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>Les 6 chiffres affichés sur l’écran.</value></data>
+  <data name="CodeInvalid" xml:space="preserve"><value>Ce code n’est pas valable</value></data>
   <data name="TooManyCodes" xml:space="preserve"><value>Trop de codes refusés. Réessayez dans 10 minutes.</value></data>
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
   <data name="NameHint" xml:space="preserve"><value>Par exemple l'endroit où il se trouve.</value></data>
@@ -47,7 +47,6 @@
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>« {0} » est connecté.</value></data>
-  <data name="DoneConnectedPlaying" xml:space="preserve"><value>« {0} » est connecté. Il diffuse « {1} ».</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>L'écran a été enregistré.</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>L'écran a été supprimé.</value></data>
   <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
@@ -245,4 +244,24 @@
   <data name="DoneWoken" xml:space="preserve"><value>« {0} » est rallumé pour 2 heures.</value></data>
   <data name="ScheduleMore" xml:space="preserve"><value>Autres actions pour {0}</value></data>
   <data name="ScheduleMoreShort" xml:space="preserve"><value>Autres actions</value></data>
+  <data name="CodeRefused" xml:space="preserve"><value>Ce code n’est pas valable</value></data>
+  <data name="CodeRefusedHint" xml:space="preserve"><value>Vérifiez les 6 chiffres sur l’écran : le code change toutes les 30 minutes.</value></data>
+  <data name="CodeFound" xml:space="preserve"><value>Écran trouvé</value></data>
+  <data name="Device_browser" xml:space="preserve"><value>Navigateur</value></data>
+  <data name="Device_android" xml:space="preserve"><value>Android</value></data>
+  <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Device_raspberry" xml:space="preserve"><value>Raspberry Pi</value></data>
+  <data name="Detected" xml:space="preserve"><value>détecté</value></data>
+  <data name="WillShow" xml:space="preserve"><value>Ce que « {0} » affichera</value></data>
+  <data name="CodeScreenCaption" xml:space="preserve"><value>Sur l’écran à connecter</value></data>
+  <data name="NameProposed" xml:space="preserve"><value>Proposé d’après la zone.</value></data>
+  <data name="NoPlaylistYet" xml:space="preserve"><value>Aucune liste pour l’instant</value></data>
+  <data name="NoPlaylistHint" xml:space="preserve"><value>L’écran affiche le logo et son nom</value></data>
+  <data name="NotSentYet" xml:space="preserve"><value>Jamais diffusée</value></data>
+  <data name="OneContent" xml:space="preserve"><value>1 contenu</value></data>
+  <data name="ManyContents" xml:space="preserve"><value>{0} contenus</value></data>
+  <data name="ConnectedShows" xml:space="preserve"><value>Il affiche « {0} ».</value></data>
+  <data name="ConnectedNeutral" xml:space="preserve"><value>Il affiche le logo et son nom en attendant une liste.</value></data>
+  <data name="ConnectAnother" xml:space="preserve"><value>Connecter un autre écran</value></data>
+  <data name="Finished" xml:space="preserve"><value>Terminé</value></data>
 </root>

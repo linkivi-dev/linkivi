@@ -19,9 +19,9 @@ internal static class PlayerEndpoints
     public static void Map(IEndpointRouteBuilder endpoints)
     {
         var api = endpoints.MapGroup(Prefix).AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance).WithTags("Player");
-        api.MapPost("/pairing", async (PairingService pairing, CancellationToken cancellationToken) =>
-            TypedResults.Ok(await pairing.CreateAsync(cancellationToken)))
-            .WithSummary("Asks for a pairing code. Limited per address.");
+        api.MapPost("/pairing", async (PairingDevice? device, PairingService pairing, CancellationToken cancellationToken) =>
+            TypedResults.Ok(await pairing.CreateAsync(device, cancellationToken)))
+            .WithSummary("Asks for a pairing code, saying what the device is if it wants. Limited per address.");
         api.MapGet("/pairing", async Task<Results<Ok<PairingStatus>, NotFound>> (PairingService pairing, HttpContext http, CancellationToken cancellationToken) =>
             PlayerSession.SecretOf(http) is { } secret && await pairing.StatusAsync(secret, cancellationToken) is { } status
                 ? TypedResults.Ok(status)

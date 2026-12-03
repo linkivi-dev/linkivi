@@ -9,9 +9,10 @@ internal sealed class PairingService(ScreensDbContext db, TimeProvider clock)
     public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(30);
 
     /// <summary>A code no other pending request has; expired requests are deleted first.</summary>
-    public async Task<PairingCode> CreateAsync(CancellationToken cancellationToken = default)
+    public async Task<PairingCode> CreateAsync(PairingDevice? device = null, CancellationToken cancellationToken = default)
     {
         var now = clock.GetUtcNow();
+        var (type, width, height) = device?.Kept() ?? (null, null, null);
         await db.PairingRequests.Where(r => r.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         for (var attempt = 1; ; attempt++)
         {
@@ -23,6 +24,9 @@ internal sealed class PairingService(ScreensDbContext db, TimeProvider clock)
                 SecretHash = ScreenTokens.Hash(secret),
                 CreatedAt = now,
                 ExpiresAt = now + CodeLifetime,
+                Device = type,
+                Width = width,
+                Height = height,
             };
             db.PairingRequests.Add(request);
             try

@@ -26,9 +26,9 @@
   <data name="OnDate" xml:space="preserve"><value>on {0}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No screen yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Open {0}/player on the screen (browser in full screen, F11 key): a code appears. Type it here.</value></data>
-  <data name="Code" xml:space="preserve"><value>Code shown on the screen</value></data>
-  <data name="CodeHint" xml:space="preserve"><value>6 digits, valid for 30 minutes.</value></data>
-  <data name="CodeInvalid" xml:space="preserve"><value>This code is not valid. Check it on the screen.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeHint" xml:space="preserve"><value>The 6 digits shown on the screen.</value></data>
+  <data name="CodeInvalid" xml:space="preserve"><value>This code is not valid</value></data>
   <data name="TooManyCodes" xml:space="preserve"><value>Too many codes refused. Try again in 10 minutes.</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="NameHint" xml:space="preserve"><value>For example where it stands.</value></data>
@@ -47,7 +47,6 @@
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>« {0} » is connected.</value></data>
-  <data name="DoneConnectedPlaying" xml:space="preserve"><value>« {0} » is connected. It shows « {1} ».</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>The screen was saved.</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>The screen was deleted.</value></data>
   <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
@@ -245,4 +244,24 @@
   <data name="DoneWoken" xml:space="preserve"><value>« {0} » is switched back on for 2 hours.</value></data>
   <data name="ScheduleMore" xml:space="preserve"><value>More actions for {0}</value></data>
   <data name="ScheduleMoreShort" xml:space="preserve"><value>More actions</value></data>
+  <data name="CodeRefused" xml:space="preserve"><value>This code is not valid</value></data>
+  <data name="CodeRefusedHint" xml:space="preserve"><value>Check the 6 digits on the screen: the code changes every 30 minutes.</value></data>
+  <data name="CodeFound" xml:space="preserve"><value>Screen found</value></data>
+  <data name="Device_browser" xml:space="preserve"><value>Browser</value></data>
+  <data name="Device_android" xml:space="preserve"><value>Android</value></data>
+  <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Device_raspberry" xml:space="preserve"><value>Raspberry Pi</value></data>
+  <data name="Detected" xml:space="preserve"><value>detected</value></data>
+  <data name="WillShow" xml:space="preserve"><value>What « {0} » will show</value></data>
+  <data name="CodeScreenCaption" xml:space="preserve"><value>On the screen to connect</value></data>
+  <data name="NameProposed" xml:space="preserve"><value>Proposed from the zone.</value></data>
+  <data name="NoPlaylistYet" xml:space="preserve"><value>No playlist for now</value></data>
+  <data name="NoPlaylistHint" xml:space="preserve"><value>The screen shows the logo and its name</value></data>
+  <data name="NotSentYet" xml:space="preserve"><value>Never shown</value></data>
+  <data name="OneContent" xml:space="preserve"><value>1 content</value></data>
+  <data name="ManyContents" xml:space="preserve"><value>{0} contents</value></data>
+  <data name="ConnectedShows" xml:space="preserve"><value>It shows « {0} ».</value></data>
+  <data name="ConnectedNeutral" xml:space="preserve"><value>It shows the logo and its name until it gets a playlist.</value></data>
+  <data name="ConnectAnother" xml:space="preserve"><value>Connect another screen</value></data>
+  <data name="Finished" xml:space="preserve"><value>Done</value></data>
 </root>

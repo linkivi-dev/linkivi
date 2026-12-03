@@ -51,7 +51,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 4. Le player est compilé pour les navigateurs de 2020 (ES2017) : il fonctionne dans une WebView Chromium 80.
 
 ### Code et jeton
-5. Au premier lancement, le player affiche en grand le code d'appairage, l'adresse du back-office et une consigne courte : « Saisissez ce code dans Linkivi, Écrans, Connecter un écran. »
+5. Au premier lancement, le player affiche en grand le code d'appairage, l'adresse du back-office et une consigne courte : « Saisissez ce code dans Linkivi, Écrans, Connecter un écran. » Il demande son code en donnant son type (« browser » pour le player web) et la taille de son image en pixels, que le back-office montre avant la connexion et dont il tire le format (`ecrans.md`, règle 3 bis).
 6. Une fois appairé, le player garde son jeton sur l'appareil. Si le serveur refuse le jeton (écran supprimé), il l'oublie et affiche un nouveau code.
 
 ### Diffusion

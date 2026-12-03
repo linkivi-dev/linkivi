@@ -10,7 +10,23 @@
         "tags": [
           "Player"
         ],
-        "summary": "Asks for a pairing code. Limited per address.",
+        "summary": "Asks for a pairing code, saying what the device is if it wants. Limited per address.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PairingDevice"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -176,6 +192,37 @@
           }
         },
         "description": "A new pairing code, with the secret that becomes the screen\u0027s token once the code is typed."
+      },
+      "PairingDevice": {
+        "required": [
+          "device",
+          "width",
+          "height"
+        ],
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "width": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "What the device says about itself when it asks for a code (ecrans.md, rule 3 bis), all optional: Device\nis \u00AB browser \u00BB, \u00AB android \u00BB, \u00AB windows \u00BB or \u00AB raspberry \u00BB; Width and Height are the size of its picture in pixels."
       },
       "PairingStatus": {
         "required": [

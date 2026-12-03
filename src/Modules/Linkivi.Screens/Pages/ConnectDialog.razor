@@ -1,50 +1,101 @@
-@* « Connecter un écran » (rules 2 and 3, decision 1): code, name, zone and, if wanted, the playlist. *@
+@* « Connecter un écran » (rules 2 to 3 ter; maquette ecrans-connecter.html): code in 6 boxes checked at its 6th digit, format, name
+   proposed by zone, zone, playlist with its picture; on the right the code screen, then what the screen will show. screens.js
+   checks the code, draws the boxes and the preview; without it, the form still works as a plain form. *@
 @inject IStringLocalizer<ScreenText> T
+@inject NavigationManager Navigation
 
 <div class="overlay">
-  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="connect-title" @formname="connect-screen" @onsubmit="OnSubmit">
+  <form class="modal modal-preview connect-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="connect-title" @formname="connect-screen" @onsubmit="OnSubmit"
+        data-connect data-code-check="@ScreenCodeEndpoint.Path" data-detected="@T["Detected"]" data-shows="@T["WillShow"]" data-shows-code="@T["CodeScreenCaption"]">
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="connect-title">@T["Connect"]</h2>
       <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
-    <div class="modal-body">
-      @if (Alert is not null)
-      {
-        <div class="alert alert-error" role="alert">@Alert</div>
-      }
-      <div class="field @(CodeError is null ? "" : "invalid")">
-        <label for="screen-code">@T["Code"]</label>
-        <input id="screen-code" class="code-input" name="Input.Code" value="@Code" inputmode="numeric" maxlength="7" autocomplete="off" autofocus />
-        @if (CodeError is not null)
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (Alert is not null)
         {
-          <span class="error">@CodeError</span>
+          <div class="alert alert-error" role="alert">@Alert</div>
         }
-        else
-        {
-          <span class="hint">@T["CodeHint"]</span>
-        }
-      </div>
-      <div class="field @(NameError is null ? "" : "invalid")">
-        <label for="screen-name">@T["Name"]</label>
-        <input id="screen-name" name="Input.Name" value="@Name" maxlength="@Screen.NameMaxLength" data-counter="screen-name-counter" />
-        <div class="meta">
-          @if (NameError is not null)
-          {
-            <span class="error">@NameError</span>
-          }
-          else
-          {
-            <span class="hint">@T["NameHint"]</span>
-          }
-          <span class="counter" id="screen-name-counter">@(Name?.Length ?? 0) / @Screen.NameMaxLength</span>
+        <div class="field code-field @(CodeError is null ? "" : "invalid")">
+          <label for="screen-code">@T["Code"]</label>
+          <div class="code-wrap">
+            <input id="screen-code" class="code-input" name="Input.Code" value="@Code" inputmode="numeric" maxlength="7" autocomplete="off" autofocus data-code-input />
+            <span class="code-boxes" aria-hidden="true">
+              @for (var i = 0; i < 6; i++)
+              {
+                if (i == 3)
+                {
+                  <span class="sep"></span>
+                }
+                <span class="code-box"></span>
+              }
+            </span>
+            <span class="code-mark" aria-hidden="true"><Icon Name="check" Class="is-ok" /><Icon Name="x" Class="is-bad" /></span>
+          </div>
+          <div class="code-result @(CodeError is null ? "" : "is-bad")" role="status" data-code-result hidden="@(CodeError is null)">
+            <Icon Name="check-circle" Class="is-ok" /><Icon Name="alert" Class="is-bad" />
+            <span><b data-code-title>@CodeError</b><small data-code-detail>@(CodeError is null ? "" : T["CodeRefusedHint"])</small></span>
+          </div>
+          <span class="hint" data-code-hint hidden="@(CodeError is not null)">@T["CodeHint"]</span>
+        </div>
+        <ScreenShapeFields Shape="Shape" />
+        <div class="connect-where">
+          <div class="field @(NameError is null ? "" : "invalid")">
+            <label for="screen-name">@T["Name"]</label>
+            <input id="screen-name" name="Input.Name" value="@Name" maxlength="@Screen.NameMaxLength" data-counter="screen-name-counter" data-proposed="@(Options.Names.Values.Contains(Name) ? "true" : null)" />
+            <div class="meta">
+              @if (NameError is not null)
+              {
+                <span class="error">@NameError</span>
+              }
+              else
+              {
+                <span class="hint">@T["NameProposed"]</span>
+              }
+              <span class="counter" id="screen-name-counter">@(Name?.Length ?? 0) / @Screen.NameMaxLength</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="screen-zone">@T["Zone"]</label>
+            <select id="screen-zone" name="Input.ZoneId">
+              @foreach (var zone in Choices.Zones)
+              {
+                <option value="@zone.Id" selected="@(zone.Id == ZoneId)" data-name="@Options.Names.GetValueOrDefault(zone.Id)">@zone.Name</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="screen-playlist">@T["Playlist"]</label>
+          <select id="screen-playlist" class="select-rich" name="Input.PlaylistId">
+            <option value="" selected="@(PlaylistId is null)" data-hint="@T["NoPlaylistHint"]">@T["NoPlaylistYet"]</option>
+            @foreach (var playlist in Choices.Playlists)
+            {
+              var look = Options.Playlists.GetValueOrDefault(playlist.Id);
+              <option value="@playlist.Id" selected="@(playlist.Id == PlaylistId)" data-hint="@Contents(look)"
+                      data-thumb="@(look?.Preview is { } media ? $"/media/{media}/thumbnail" : null)">@playlist.Name</option>
+            }
+          </select>
         </div>
       </div>
-      <ScreenChoiceFields Choices="Choices" ZoneId="ZoneId" PlaylistId="PlaylistId" PlaylistHint="@T["PlaylistHint"]" />
+      <div class="preview connect-preview">
+        <h3 data-preview-caption>@T["CodeScreenCaption"]</h3>
+        <div class="preview-stage stage-code" data-stage-code>
+          <Wordmark Class="on-dark" />
+          <span class="code-echo" data-code-echo><span>– – –</span><span>– – –</span></span>
+          <small>@Navigation.BaseUri.TrimEnd('/')/player</small>
+        </div>
+        <div class="preview-stage screen-stage stage-content" data-stage-content hidden>
+          <img alt="" data-stage-image hidden />
+          <span class="stage-neutral" data-stage-neutral><Wordmark Class="on-dark" /><span class="name" data-stage-name>@Name</span></span>
+        </div>
+      </div>
     </div>
     <div class="modal-foot">
       <a class="btn btn-secondary" href="/screens">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit">@T["ConnectButton"]</button>
+      <button class="btn btn-primary" type="submit" data-connect-submit><Icon Name="link" Class="i-sm" />@T["ConnectButton"]</button>
     </div>
   </form>
 </div>
@@ -52,6 +103,9 @@
 @code {
   [Parameter, EditorRequired]
   public ScreenChoices Choices { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ConnectOptions Options { get; set; } = null!;
 
   [Parameter]
   public string? Code { get; set; }
@@ -66,6 +120,9 @@
   public Guid? PlaylistId { get; set; }
 
   [Parameter]
+  public ScreenShape Shape { get; set; } = ScreenShape.Landscape;
+
+  [Parameter]
   public string? CodeError { get; set; }
 
   [Parameter]
@@ -76,4 +133,7 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  private string? Contents(PlaylistLook? look) =>
+    look is null ? T["NotSentYet"] : look.Contents == 1 ? T["OneContent"] : T["ManyContents", look.Contents];
 }

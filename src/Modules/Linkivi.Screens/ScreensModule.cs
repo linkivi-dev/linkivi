@@ -56,6 +56,7 @@ public sealed class ScreensModule : IModule
         PlayerEndpoints.Map(endpoints);
         PlayerPage.Map(endpoints);
         Pages.ScreenLiveEndpoint.Map(endpoints);
+        Pages.ScreenCodeEndpoint.Map(endpoints);
         endpoints.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
     }
 }

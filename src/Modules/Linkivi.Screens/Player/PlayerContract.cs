@@ -3,6 +3,24 @@ namespace Linkivi.Screens.Player;
 /// <summary>A new pairing code, with the secret that becomes the screen's token once the code is typed.</summary>
 public sealed record PairingCode(string Code, DateTimeOffset ExpiresAt, string Secret);
 
+/// <summary>
+/// What the device says about itself when it asks for a code (ecrans.md, rule 3 bis), all optional: <paramref name="Device"/>
+/// is « browser », « android », « windows » or « raspberry »; <paramref name="Width"/> and <paramref name="Height"/> are the size of its picture in pixels.
+/// </summary>
+public sealed record PairingDevice(string? Device, int? Width, int? Height)
+{
+    public const int DeviceMaxLength = 20;
+
+    public const int SizeMax = 20_000;
+
+    /// <summary>What is kept: a known type, sizes between 1 and 20 000 pixels; anything else is dropped.</summary>
+    internal (string? Device, int? Width, int? Height) Kept()
+    {
+        var device = Device is "browser" or "android" or "windows" or "raspberry" ? Device : null;
+        return Width is > 0 and <= SizeMax && Height is > 0 and <= SizeMax ? (device, Width, Height) : (device, null, null);
+    }
+}
+
 /// <summary>Whether someone typed the code: the secret is then the screen's token.</summary>
 public sealed record PairingStatus(bool Paired);
 

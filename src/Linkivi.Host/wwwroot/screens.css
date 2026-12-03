@@ -218,3 +218,61 @@
 .wake-text { display: inline-flex; gap: 8px; align-items: center; }
 .wake-text b { font-weight: 500; }
 .wake-box .hint { font-size: 13px; color: var(--text-2); }
+
+/* « Connecter un écran » (rules 2 to 3 ter; maquette ecrans-connecter.html): code in 6 boxes, its check, the preview. */
+.connect-modal .modal-split-media { grid-template-columns: 420px minmax(0, 1fr); }
+.connect-modal .modal-body { gap: 22px; }
+.code-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
+.code-boxes, .code-mark, .code-mark .i { display: none; }
+.code-field.is-boxed .code-boxes { display: flex; align-items: center; gap: 8px; }
+.code-field.is-boxed .code-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; caret-color: transparent; cursor: text; }
+.code-boxes .sep { width: 10px; height: 2px; background: var(--border-strong); border-radius: 1px; }
+.code-box { width: 46px; height: 56px; display: grid; place-items: center; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; font-weight: 500; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); }
+.code-box.focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: var(--focus); }
+.code-box.focus:empty::after { content: ""; width: 2px; height: 26px; background: var(--text); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.code-field.is-ok .code-box { border-color: var(--ok); }
+.code-field.is-bad .code-box { border-color: var(--danger); background: var(--danger-bg); }
+.code-field.is-ok .code-mark, .code-field.is-bad .code-mark { display: grid; place-items: center; width: 32px; height: 32px; margin-left: 6px; border-radius: 50%; color: #fff; flex: none; }
+.code-field.is-ok .code-mark { background: var(--ok); }
+.code-field.is-bad .code-mark { background: var(--danger); }
+.code-field.is-ok .code-mark .is-ok, .code-field.is-bad .code-mark .is-bad { display: block; width: 18px; height: 18px; stroke-width: 2.5; }
+.code-result { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--ok-bg); color: var(--ok-text); font-size: 13px; }
+.code-result[hidden] { display: none; }
+.code-result > .i { width: 18px; height: 18px; flex: none; }
+.code-result .is-bad, .code-result.is-bad .is-ok { display: none; }
+.code-result.is-bad { background: var(--danger-bg); color: var(--danger-text); }
+.code-result.is-bad .is-bad { display: block; }
+.code-result b { font-weight: 500; display: block; }
+.code-result small { display: block; opacity: 0.85; }
+.code-result small:empty { display: none; }
+.auto-tag { font-size: 11px; color: var(--ok-text); background: var(--ok-bg); border-radius: 9px; padding: 1px 7px; margin-left: 6px; font-weight: 500; }
+.connect-where { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.connect-preview h3 { min-height: 16px; }
+.stage-code { background: #0b1f3a; color: #fff; flex-direction: column; gap: 14px; }
+.stage-code[hidden], .stage-content[hidden] { display: none; }
+.stage-code .wordmark { color: #fff; font-size: 20px; }
+.code-echo { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(34px, 4.5vw, 64px); letter-spacing: 0.08em; font-weight: 500; display: flex; gap: 0.6em; }
+.stage-code small { color: #9fb0c3; font-size: 13px; }
+.stage-content { background: #111821; }
+.stage-content img { width: 100%; height: 100%; object-fit: cover; }
+.stage-content img[hidden], .stage-neutral[hidden] { display: none; }
+.stage-neutral { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stage-neutral .wordmark { color: #fff; font-size: 22px; }
+.stage-neutral .name { color: #9fb0c3; font-size: 13px; }
+.connected-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 28px 24px 20px; }
+.connected-ok { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; }
+.connected-ok .i { width: 28px; height: 28px; stroke-width: 2.5; }
+.connected-box h3 { font-size: 20px; font-weight: 500; margin: 0; }
+.connected-box p { margin: 0; color: var(--text-2); max-width: 420px; line-height: 1.5; }
+.connected-shot { position: relative; width: 320px; max-width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #111821; display: grid; place-items: center; }
+.connected-shot.is-portrait { width: 180px; aspect-ratio: 9 / 16; }
+.connected-shot > .tag { position: absolute; left: 10px; top: 10px; }
+@media (max-width: 900px) {
+  .connect-modal .modal-split-media { grid-template-columns: minmax(0, 1fr); }
+  .connect-preview { display: none; }
+}
+@media (max-width: 420px) {
+  .code-box { width: 38px; height: 50px; font-size: 22px; }
+  .connect-where { grid-template-columns: minmax(0, 1fr); }
+}

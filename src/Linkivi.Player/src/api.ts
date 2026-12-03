@@ -5,6 +5,7 @@ export type PairingCode = components["schemas"]["PairingCode"];
 export type PlayerState = components["schemas"]["PlayerState"];
 export type PlayerImage = components["schemas"]["PlayerImage"];
 export type PlayerHeartbeat = components["schemas"]["PlayerHeartbeat"];
+export type PairingDevice = components["schemas"]["PairingDevice"];
 
 const prefix = "/api/player/v1";
 
@@ -25,8 +26,10 @@ async function checked(response: Response): Promise<Response> {
   return response;
 }
 
-export async function requestCode(): Promise<PairingCode> {
-  return (await (await checked(await fetch(`${prefix}/pairing`, { method: "POST" }))).json()) as PairingCode;
+/** A new code; the player says what it is and the size of its picture, so the back-office can show it (ecrans.md, rule 3 bis). */
+export async function requestCode(device: PairingDevice): Promise<PairingCode> {
+  const response = await fetch(`${prefix}/pairing`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(device) });
+  return (await (await checked(response)).json()) as PairingCode;
 }
 
 /** True once the code is typed, false while waiting, null when the code expired. */

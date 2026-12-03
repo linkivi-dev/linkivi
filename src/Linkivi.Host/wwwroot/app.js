@@ -113,7 +113,8 @@
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "select-button" + (select.classList.contains("compact") ? " compact" : "");
+    const rich = select.classList.contains("select-rich");
+    button.className = "select-button" + (select.classList.contains("compact") ? " compact" : "") + (rich ? " rich" : "");
     button.setAttribute("role", "combobox");
     button.setAttribute("aria-haspopup", "listbox");
     button.setAttribute("aria-expanded", "false");
@@ -151,12 +152,35 @@
     pop.appendChild(list);
     wrapper.appendChild(pop);
 
+    // A rich list (select-rich) shows each choice with its picture (data-thumb) and a second line (data-hint).
+    const label = (option) => {
+      if (!rich) return [document.createTextNode(option.textContent)];
+      const thumb = document.createElement("span");
+      thumb.className = "select-thumb";
+      if (option.dataset.thumb) {
+        const image = document.createElement("img");
+        image.src = option.dataset.thumb;
+        image.alt = "";
+        thumb.appendChild(image);
+      }
+      const text = document.createElement("span");
+      text.className = "select-text";
+      const title = document.createElement("b");
+      title.textContent = option.textContent;
+      text.appendChild(title);
+      if (option.dataset.hint) {
+        const hint = document.createElement("small");
+        hint.textContent = option.dataset.hint;
+        text.appendChild(hint);
+      }
+      return [thumb, text];
+    };
     let active = -1;
     const keyTarget = () => filter ?? button;
     const visible = () => Array.from(list.children).filter((item) => !item.hidden);
     const sync = () => {
       const chosen = select.options[select.selectedIndex];
-      shown.textContent = chosen ? chosen.textContent : "";
+      shown.replaceChildren(...(chosen ? label(chosen) : []));
       button.disabled = select.disabled;
     };
     const render = () => {
@@ -167,7 +191,8 @@
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", String(option.selected));
         if (option.lang) item.lang = option.lang;
-        item.textContent = option.textContent;
+        item.replaceChildren(...label(option));
+        if (rich) item.setAttribute("aria-label", option.textContent);
         item.addEventListener("pointerdown", (event) => event.preventDefault());
         item.addEventListener("click", () => choose(index));
         return item;

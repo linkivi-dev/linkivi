@@ -31,11 +31,12 @@ public class HomeTests(RunningLinkivi linkivi)
         await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
         await start.GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await dialog.GetByLabel("Code affiché sur l'écran").FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
         await dialog.GetByLabel("Nom").FillAsync("Hall du siège");
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Accueil");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
 
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" }).GetByRole(AriaRole.Link, new() { Name = "Accueil" }).ClickAsync();
         var online = page.Locator("[data-stat=online]");

@@ -68,7 +68,8 @@ public class ScreenPairingTests(PostgresFixture postgres)
         var valid = await RequestCodeAsync(host);
         var blocked = await TextAsync(await ConnectAsync(owner, valid.Code, "Accueil 2", zone));
 
-        Assert.All(new[] { again, late, wrong }, page => Assert.Contains("Ce code n'est pas valable. Vérifiez-le sur l'écran.", page, StringComparison.Ordinal));
+        Assert.All(new[] { again, late, wrong }, page => Assert.Contains("Ce code n’est pas valable", page, StringComparison.Ordinal));
+        Assert.Contains("le code change toutes les 30 minutes.", wrong, StringComparison.Ordinal);
         Assert.Contains("Trop de codes refusés. Réessayez dans 10 minutes.", tenth, StringComparison.Ordinal);
         Assert.Contains("Trop de codes refusés.", blocked, StringComparison.Ordinal);
         Assert.Equal(1, await InScreensAsync(host, horizon, db => db.Screens.CountAsync(TestContext.Current.CancellationToken)));
