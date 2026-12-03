@@ -3,6 +3,7 @@
 @attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = MediaService.MaxRequestBytes)]
 @inject MediaService Media
 @inject MediaRetouch Retoucher
+@inject MediaUses Uses
 @inject MediaAccess Access
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
@@ -52,7 +53,7 @@
     <ul class="media-grid" aria-label="@T["Title"]">
       @foreach (var card in page.Cards)
       {
-        <MediaCardView Card="card" Href="@Link("open", card.Id)" />
+        <MediaCardView Card="card" Href="@Link("open", card.Id)" Users="@users[card.Id].ToList()" />
       }
     </ul>
     @if (page.More)
@@ -142,6 +143,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private MediaDetails? target;
   private MediaRow? row;
   private IReadOnlyList<string> usedBy = [];
+  private ILookup<Guid, MediaUser> users = Array.Empty<MediaUser>().ToLookup(u => u.MediaId);
   private IReadOnlyList<ImportedFile>? imported;
   private string? importError;
   private string? error;
@@ -185,7 +187,11 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     await LoadAsync();
   }
 
-  private async Task LoadAsync() => page = await Media.ListAsync(MediaFilters.Of(query), Shown);
+  private async Task LoadAsync()
+  {
+    page = await Media.ListAsync(MediaFilters.Of(query), Shown);
+    users = await Uses.ReadAsync();
+  }
 
   private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;
 

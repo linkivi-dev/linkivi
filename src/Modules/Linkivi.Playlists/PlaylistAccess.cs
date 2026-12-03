@@ -14,6 +14,11 @@ internal sealed class PlaylistAccess(ISignedInPerson person)
 
     public Guid AccountId => person.Account?.Id ?? Guid.Empty;
 
+    /// <summary>Whether the person sees the screens of this zone by name (listes.md, rule 17; ecrans.md, « Droits »).</summary>
+    public bool Sees(Guid zoneId) =>
+        person.Organization is { } membership
+        && (membership.AllZones || membership.Role.ManagesOrganization() || (membership.ZoneIds ?? []).Contains(zoneId));
+
     public void DemandView()
     {
         if (!CanView)

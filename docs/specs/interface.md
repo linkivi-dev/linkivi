@@ -26,6 +26,9 @@ Quand le serveur ne répond plus, la personne voit un écran Linkivi calme qui r
 
 Groupes de chaque page : voir la règle 6 de `medias.md`, la règle 5 de `listes.md` et la règle 8 de `ecrans.md`. Un groupe de zones n'apparaît que s'il y a plus d'une zone.
 
+### Pastille d'utilisation (Listes, Médias)
+12. Une pastille sous le nom d'une carte dit où l'élément est utilisé : verte avec un point quand il l'est, grise sinon. Verte, c'est un bouton : survolée ou prise au clavier (Tab), et d'un appui sur téléphone, elle ouvre une info-bulle sous elle, qui reste ouverte tant que la souris ou le focus est dessus. L'info-bulle a un titre, une ligne par élément (un point d'état ou une icône, le nom, un mot à droite), cinq lignes au plus puis « et N autres », et une note éventuelle. Chaque ligne est un lien. Grise, la pastille n'ouvre rien.
+
 ## Parcours
 ### P1 — Coupure du serveur
 Page Écrans ouverte → le réseau tombe → écran d'attente → recharger la page → même écran d'attente → le réseau revient → « Reconnecté » → la page Écrans revient.

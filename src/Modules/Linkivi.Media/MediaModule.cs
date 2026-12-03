@@ -19,6 +19,7 @@ public sealed class MediaModule : IModule
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
         services.AddScoped<MediaRetouch>();
+        services.AddScoped<MediaUses>();
         services.AddScoped<IMediaOverview, MediaOverviewReader>();
         switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
         {

@@ -43,7 +43,10 @@ internal sealed class ScreenService(
                         s.Id, s.Name, snapshot.StateOf(s, contact), DeviceOf(contact), snapshot.PlaylistOf(s.PlaylistId)?.Name,
                         s.Shape, s.PlaylistId is { } id ? previews[id] : null, snapshot.IsPending(s),
                         s.ScheduledPublicationId is { } publication ? scheduled.GetValueOrDefault(publication) : null,
-                        ScreenPublishing.IsHeld(s, snapshot, held));
+                        ScreenPublishing.IsHeld(s, snapshot, held))
+                    {
+                        PlaylistIds = new[] { s.PlaylistId, s.PublishedPlaylistId }.OfType<Guid>().Distinct().ToList(),
+                    };
                 })
                 .ToList()))
             .Where(g => g.Screens.Count > 0)

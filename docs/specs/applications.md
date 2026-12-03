@@ -62,6 +62,7 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 11. La fenêtre d'un contenu enregistre avec « Enregistrer » ; un message s'affiche en haut. « Annuler » ferme sans rien changer (décision 10). Un réglage refusé l'est avec sa raison sous le champ, et rien n'est enregistré.
 12. Sous le nom d'un contenu, la liste résume ce qui n'est pas réglé par défaut (Remplir, Zoom avant, extrait, nombre de lectures, son, période).
 13. Lecteur : fenêtre en lecture seule, réglages listés, un seul bouton Fermer.
+14. Ordre des réglages dans la fenêtre, de haut en bas (demande de l'utilisateur du 2026-12-03). Image : image, nom dans la liste, durée, période de diffusion, mouvement, cadrage. Vidéo : vidéo, nom dans la liste, son, extrait (avec début et fin), lire, période de diffusion, cadrage. La fenêtre en lecture seule suit le même ordre.
 
 Les autres applications : à rédiger une fois l'inventaire validé.
 

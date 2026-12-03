@@ -162,6 +162,8 @@ public class MediaManageTests(PostgresFixture postgres)
 
         public Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
 
+        public Task<IReadOnlyList<MediaUser>> UsersAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<MediaUser>>([]);
+
         public Task ReplaceAsync(Guid replaced, Guid replacement, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

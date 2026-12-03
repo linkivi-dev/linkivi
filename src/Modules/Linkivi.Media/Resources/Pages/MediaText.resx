@@ -149,4 +149,11 @@
   <data name="CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
   <data name="RetouchUnreadable" xml:space="preserve"><value>This image could not be retouched. Try again, or import it again.</value></data>
   <data name="NoOriginal" xml:space="preserve"><value>This image has no original to go back to.</value></data>
+  <data name="UsageNone" xml:space="preserve"><value>In no playlist</value></data>
+  <data name="UsageOne" xml:space="preserve"><value>In 1 playlist</value></data>
+  <data name="UsageMany" xml:space="preserve"><value>In {0} playlists</value></data>
+  <data name="UsageScreensNone" xml:space="preserve"><value>on no screen</value></data>
+  <data name="UsageScreensOne" xml:space="preserve"><value>on 1 screen</value></data>
+  <data name="UsageScreensMany" xml:space="preserve"><value>on {0} screens</value></data>
+  <data name="UsageMore" xml:space="preserve"><value>and {0} more</value></data>
 </root>

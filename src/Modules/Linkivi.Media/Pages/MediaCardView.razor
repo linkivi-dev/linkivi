@@ -1,4 +1,5 @@
-@* A tile of the library (rules 6 and 11): a video carries a play badge and its length; while it is converted, its progress, read again by media.js. *@
+@* A tile of the library (rules 6, 11 and 16): a video carries a play badge and its length; while it is converted, its progress, read again
+   by media.js; under its size, the playlists that use it. *@
 @inject IStringLocalizer<MediaText> T
 
 <li class="media-card" data-media-state="@(Card.State == MediaState.Converting ? "converting" : null)" data-id="@Card.Id">
@@ -46,6 +47,12 @@
         break;
     }
   </div>
+  @if (Card.State == MediaState.Ready)
+  {
+    <div class="media-usage">
+      <UsageTag Count="Users.Count" IconName="list" Label="@Label" Title="@Label" Rows="Rows" More="More" />
+    </div>
+  }
 </li>
 
 @code {
@@ -54,6 +61,26 @@
 
   [Parameter, EditorRequired]
   public string Href { get; set; } = "";
+
+  /// <summary>The playlists that use the media, by name (rule 16).</summary>
+  [Parameter]
+  public IReadOnlyList<MediaUser> Users { get; set; } = [];
+
+  private string Label => Users.Count switch
+  {
+    0 => T["UsageNone"],
+    1 => T["UsageOne"],
+    var n => T["UsageMany", n],
+  };
+
+  private IReadOnlyList<UsageRow> Rows => Users.Select(u => new UsageRow(u.Name, u.Href, u.Screens switch
+  {
+    0 => T["UsageScreensNone"],
+    1 => T["UsageScreensOne"],
+    var n => T["UsageScreensMany", n],
+  }) { Faint = u.Screens == 0 }).ToList();
+
+  private RenderFragment<int> More => others => @<text>@T["UsageMore", others]</text>;
 
   private string Meta => (Card.Kind == MediaKind.Video ? Sizes.Clock(Card.Duration ?? 0) + " · " : "") + $"{Card.Width} × {Card.Height} · {Sizes.Format(Card.Size, T)}";
 }

@@ -67,6 +67,9 @@ public sealed record ScreenRow(
     Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId, bool IsPending,
     DateTimeOffset? ScheduledAt = null, bool Held = false)
 {
+    /// <summary>The playlist chosen and the one published, for the filter reached from a playlist's usage bubble (listes.md, rule 17).</summary>
+    public IReadOnlyList<Guid> PlaylistIds { get; init; } = [];
+
     /// <summary>Waits for « Publier » and no publication is scheduled for it.</summary>
     public bool Waits => IsPending && ScheduledAt is null;
 

@@ -15,9 +15,6 @@
   <data name="ContentsOne" xml:space="preserve"><value>1 content</value></data>
   <data name="ContentsMany" xml:space="preserve"><value>{0} contents</value></data>
   <data name="Loop" xml:space="preserve"><value>loop of {0}</value></data>
-  <data name="ScreensNone" xml:space="preserve"><value>no screen</value></data>
-  <data name="ScreensOne" xml:space="preserve"><value>1 screen</value></data>
-  <data name="ScreensMany" xml:space="preserve"><value>{0} screens</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Enter a name.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
   <data name="EmptyMosaic" xml:space="preserve"><value>Empty playlist</value></data>
@@ -205,4 +202,16 @@
   <data name="CountOf" xml:space="preserve"><value>{0} of {1} playlists</value></data>
   <data name="PlaylistNoMatch" xml:space="preserve"><value>No playlist matches « {0} ».</value></data>
   <data name="NoMatchFilters" xml:space="preserve"><value>No playlist matches these filters.</value></data>
+  <data name="UsageNone" xml:space="preserve"><value>On no screen</value></data>
+  <data name="UsageOne" xml:space="preserve"><value>On 1 screen</value></data>
+  <data name="UsageMany" xml:space="preserve"><value>On {0} screens</value></data>
+  <data name="UsageTitleOne" xml:space="preserve"><value>Shown on 1 screen</value></data>
+  <data name="UsageTitleMany" xml:space="preserve"><value>Shown on {0} screens</value></data>
+  <data name="UsageMore" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="UsageSeeScreens" xml:space="preserve"><value>See in Screens</value></data>
+  <data name="UsageHiddenOne" xml:space="preserve"><value>1 other screen outside your zones</value></data>
+  <data name="UsageHiddenMany" xml:space="preserve"><value>{0} other screens outside your zones</value></data>
+  <data name="UsageOnline" xml:space="preserve"><value>Online</value></data>
+  <data name="UsageWaiting" xml:space="preserve"><value>Waiting for “Publish”</value></data>
+  <data name="UsageOffline" xml:space="preserve"><value>Offline</value></data>
 </root>

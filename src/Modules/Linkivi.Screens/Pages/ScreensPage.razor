@@ -41,7 +41,7 @@
   <ScheduleBanners Publications="planned" Zone="zone" OnPublish="PublishScheduledAsync" OnCancel="CancelScheduleAsync" />
   @if (listing.Groups.Count > 0 || query.Search is not null)
   {
-    <FilterBar Action="/screens" Query="query" Groups="ScreenFilters.Groups(query, choices.Zones, T)" SearchId="screen-search" SearchLabel="@T["Search"]"
+    <FilterBar Action="/screens" Query="query" Groups="ScreenFilters.Groups(query, choices.Zones, choices.Playlists, T)" SearchId="screen-search" SearchLabel="@T["Search"]"
                Placeholder="@T["SearchPlaceholder"]" Count="@CountText" Live="@(!Narrowed)" />
     @foreach (var group in shown)
     {

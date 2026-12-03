@@ -1,0 +1,46 @@
+@* The screens that show a playlist (listes.md, rule 17): a tag, and a bubble that names the screens of the person's zones
+   with their state and zone; the others are only counted. *@
+@using Linkivi.Organizations.Contracts
+@using Linkivi.Playlists.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<UsageTag Count="Card.Screens" IconName="monitor" Label="@Label" Title="@Title" Rows="Rows" More="More" Note="@Note" />
+
+@code {
+  [Parameter, EditorRequired]
+  public PlaylistCard Card { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<ZoneSummary> Zones { get; set; } = [];
+
+  private string Label => Card.Screens switch
+  {
+    0 => T["UsageNone"],
+    1 => T["UsageOne"],
+    var n => T["UsageMany", n],
+  };
+
+  private string Title => Card.Screens == 1 ? T["UsageTitleOne"] : T["UsageTitleMany", Card.Screens];
+
+  private IReadOnlyList<UsageRow> Rows => Card.Visible.Select(s => new UsageRow(
+      s.Name, $"/screens?open={s.Id}", Zones.FirstOrDefault(z => z.Id == s.ZoneId)?.Name ?? "", Dot(s.State))
+  {
+    DotLabel = T[s.State switch { PlaylistScreenState.Offline => "UsageOffline", PlaylistScreenState.Waiting => "UsageWaiting", _ => "UsageOnline" }],
+  }).ToList();
+
+  private RenderFragment<int> More => others => @<text>@T["UsageMore", others] · <a href="/screens?playlist=@Card.Id">@T["UsageSeeScreens"]</a></text>;
+
+  private string? Note => (Card.Screens - Card.Visible.Count) switch
+  {
+    <= 0 => null,
+    1 => T["UsageHiddenOne"].Value,
+    var n => T["UsageHiddenMany", n].Value,
+  };
+
+  private static string Dot(PlaylistScreenState state) => state switch
+  {
+    PlaylistScreenState.Offline => "off",
+    PlaylistScreenState.Waiting => "wait",
+    _ => "ok",
+  };
+}
