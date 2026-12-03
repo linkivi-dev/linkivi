@@ -3,7 +3,7 @@
 - **Statut** : Image et Vidéo validées le 2026-12-02 (maquette `applications-image-video.html`) ; les autres applications : inventaire fait (à valider)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (options avancées en Expert)
-- **Maquettes** : `maquettes/applications-image-video.html` (Image et Vidéo, validée le 2026-12-02) ; pour les autres applications, à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
+- **Maquettes** : `maquettes/applications-image-video.html` (Image et Vidéo, validée le 2026-12-02), `maquettes/applications-video-scenes.html` (images de la vidéo dans l'extrait, validée le 2026-12-03) ; pour les autres applications, à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
 
 ## But
 Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page web…) en remplissant un formulaire, sans code.
@@ -52,6 +52,7 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 2. La fenêtre d'ajout choisit un seul média : la coche passe d'une vignette à l'autre, un double-clic ajoute tout de suite. Le contenu est ajouté avec les réglages par défaut ; on le règle ensuite en cliquant dessus (décisions 1 et 2).
 3. Image : durée de 1 s à 60 min, durée par défaut de l'organisation à l'ajout.
 4. Vidéo : pas de durée saisie. Durée = (fin − début de l'extrait) × nombre de lectures, de 1 s à 60 min (décision 5). L'extrait se règle à la seconde, au moins 1 s ; par défaut toute la vidéo, ou ses 60 premières minutes si elle est plus longue. Lire de 1 à 10 fois.
+4 bis. La barre de l'extrait (maquette `applications-video-scenes.html`, validée le 2026-12-03, 9 décisions telles que recommandées) montre 10 images de la vidéo prises à intervalles égaux, sur 56 pixels de haut ; ce qui est hors de l'extrait est assombri. En glissant une poignée, une bulle donne le temps à la seconde et l'aperçu s'arrête sur l'image de cet instant (« Début de l'extrait · 0:12 »). Pendant que l'aperçu joue, un trait blanc suit la position. Un clic dans la barre, hors des poignées, place l'aperçu à cet instant sans changer l'extrait. Sans ces images (vidéo dont elles n'ont pas pu être faites, ou pas encore faites), la barre reste un dégradé, sans message.
 5. Cadrage : « entière » (par défaut) ou « remplir l'écran ». Entière : fond flouté (par défaut pour une image), noir (par défaut pour une vidéo) ou une couleur, parmi huit couleurs de la charte ou un code `#RRGGBB` (décisions 3 et 9). Remplir : un point à garder, choisi d'un clic sur l'image (par défaut le centre), utilisé par tous les formats d'écran.
 6. Mouvement (Image) : aucun (par défaut), zoom avant ou zoom arrière, lent et léger (8 %) sur toute la durée (décision 4).
 7. Son (Vidéo) : coupé par défaut ; volume de 1 à 100 % du volume de l'appareil (décision 6). Le player essaie de jouer le son ; si l'appareil le refuse (navigateur sans clic préalable), la vidéo passe sans son.
@@ -77,7 +78,6 @@ Les autres applications : à rédiger une fois l'inventaire validé.
 - Les dates s'écrivent jour, mois, année (« 1.12.2026 » ; « 1/12/2026 » et « 2026-12-01 » sont acceptés).
 
 ## Écarts avec la maquette
-- La bande de l'extrait montre l'extrait sur la longueur de la vidéo, sans les images de la vidéo (la médiathèque ne garde qu'une vignette).
 - Le flou d'une vidéo est fait d'une image de la vidéo, prise au début de l'extrait, et non de la vidéo qui défile.
 - Le réglage du son par écran n'existe pas encore : le son d'un contenu est joué partout où l'appareil le permet.
 

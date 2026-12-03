@@ -18,6 +18,9 @@ internal interface IMediaStorage
     Stream? OpenRead(string key);
 
     void Delete(string key);
+
+    /// <summary>The path of the file on this server, for a program such as ffmpeg to read it; null when it does not exist.</summary>
+    string? LocalFile(string key);
 }
 
 internal static class StorageKeys
@@ -25,4 +28,7 @@ internal static class StorageKeys
     public static string File(Guid organizationId, Guid mediaId, string extension) => $"{organizationId:N}/{mediaId:N}{extension}";
 
     public static string Thumbnail(Guid organizationId, Guid mediaId) => $"{organizationId:N}/{mediaId:N}.thumb.jpg";
+
+    /// <summary>The images of a video side by side, for the bar of the clip (ADR 0018).</summary>
+    public static string Film(Guid organizationId, Guid mediaId) => $"{organizationId:N}/{mediaId:N}.film.jpg";
 }

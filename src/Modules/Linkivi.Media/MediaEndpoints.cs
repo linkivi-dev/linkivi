@@ -9,7 +9,7 @@ namespace Linkivi.Media;
 
 /// <summary>
 /// The files of the media, to the members of their organization only (spec medias.md, rule 7). A video is read in pieces, as browsers do;
-/// « ?download » saves the file under the media's name (rule 13).
+/// « ?download » saves the file under the media's name (rule 13); « /film » is the images of a video for the clip bar (ADR 0018).
 /// The browser keeps them but asks again each time, so that a removed member reads nothing more (ADR 0009).
 /// </summary>
 internal static class MediaEndpoints
@@ -17,9 +17,11 @@ internal static class MediaEndpoints
     public static void Map(IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/media/{id:guid}", (Guid id, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken) =>
-            ServeAsync(id, thumbnail: false, db, storage, http, cancellationToken));
+            ServeAsync(id, Part.File, db, storage, http, cancellationToken));
         endpoints.MapGet("/media/{id:guid}/thumbnail", (Guid id, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken) =>
-            ServeAsync(id, thumbnail: true, db, storage, http, cancellationToken));
+            ServeAsync(id, Part.Thumbnail, db, storage, http, cancellationToken));
+        endpoints.MapGet("/media/{id:guid}/film", (Guid id, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken) =>
+            ServeAsync(id, Part.Film, db, storage, http, cancellationToken));
         endpoints.MapGet("/media/{id:guid}/state", async (Guid id, MediaDbContext db, CancellationToken cancellationToken) =>
             await db.Items.Where(i => i.Id == id).Select(i => new { state = i.State.ToString().ToLowerInvariant(), progress = i.Progress })
                 .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } state
@@ -27,24 +29,37 @@ internal static class MediaEndpoints
                 : Results.NotFound());
     }
 
-    private static async Task<IResult> ServeAsync(Guid id, bool thumbnail, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken)
+    private enum Part
     {
+        File,
+        Thumbnail,
+        Film,
+    }
+
+    private static async Task<IResult> ServeAsync(Guid id, Part part, MediaDbContext db, IMediaStorage storage, HttpContext http, CancellationToken cancellationToken)
+    {
+        var picture = part != Part.File;
         var item = await db.Items.Where(i => i.Id == id)
             .Select(i => new { i.OrganizationId, i.Name, i.Extension, i.ContentType, i.State })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        if (item is null || (!thumbnail && item.State != MediaState.Ready))
+        if (item is null || (part != Part.Thumbnail && item.State != MediaState.Ready))
         {
             return Results.NotFound();
         }
 
         http.Response.Headers.CacheControl = "private, no-cache";
         http.Response.Headers.XContentTypeOptions = "nosniff";
-        var tag = new EntityTagHeaderValue($"\"{id:N}{(thumbnail ? "t" : "")}\"");
-        var key = thumbnail ? StorageKeys.Thumbnail(item.OrganizationId, id) : StorageKeys.File(item.OrganizationId, id, item.Extension);
+        var tag = new EntityTagHeaderValue($"\"{id:N}{part switch { Part.Thumbnail => "t", Part.Film => "f", _ => "" }}\"");
+        var key = part switch
+        {
+            Part.Thumbnail => StorageKeys.Thumbnail(item.OrganizationId, id),
+            Part.Film => StorageKeys.Film(item.OrganizationId, id),
+            _ => StorageKeys.File(item.OrganizationId, id, item.Extension),
+        };
         var file = storage.OpenRead(key);
-        var download = !thumbnail && http.Request.Query.ContainsKey("download") ? item.Name + item.Extension : null;
+        var download = !picture && http.Request.Query.ContainsKey("download") ? item.Name + item.Extension : null;
         return file is null
             ? Results.NotFound()
-            : Results.Stream(file, thumbnail ? "image/jpeg" : item.ContentType, fileDownloadName: download, entityTag: tag, enableRangeProcessing: !thumbnail);
+            : Results.Stream(file, picture ? "image/jpeg" : item.ContentType, fileDownloadName: download, entityTag: tag, enableRangeProcessing: !picture);
     }
 }

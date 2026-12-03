@@ -7,7 +7,8 @@ namespace Linkivi.Media.Videos;
 /// <summary>
 /// The converter of the tests (Media:Converter = Fake): no ffmpeg. A file is described by a line of text
 /// after its first bytes, such as « fake-video duration=42 width=1080 height=1920 sound=0 »; « unreadable »
-/// makes it unreadable and « broken » makes its conversion fail. The converted file is a copy.
+/// makes it unreadable, « broken » makes its conversion fail and « nofilm » gives only the thumbnail's picture (at 1 s).
+/// The converted file is a copy.
 /// </summary>
 internal sealed class FakeVideoConverter : IVideoConverter
 {
@@ -47,8 +48,13 @@ internal sealed class FakeVideoConverter : IVideoConverter
         progress.Report(1);
     }
 
-    public Task<byte[]> FrameAsync(string path, double seconds, CancellationToken cancellationToken)
+    public async Task<byte[]> FrameAsync(string path, double seconds, CancellationToken cancellationToken)
     {
+        if (seconds != 1 && (await DescriptionAsync(path, cancellationToken).ConfigureAwait(false)).Contains("nofilm", StringComparison.Ordinal))
+        {
+            throw new VideoConversionException("The fake video gives no picture there.");
+        }
+
         using var bitmap = new SKBitmap(320, 180);
         using (var canvas = new SKCanvas(bitmap))
         {
@@ -57,7 +63,7 @@ internal sealed class FakeVideoConverter : IVideoConverter
 
         using var image = SKImage.FromBitmap(bitmap);
         using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
-        return Task.FromResult(encoded.ToArray());
+        return encoded.ToArray();
     }
 
     private static async Task<string> DescriptionAsync(string path, CancellationToken cancellationToken)

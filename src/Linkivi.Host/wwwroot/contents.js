@@ -1,5 +1,6 @@
 // Window of an Image or Video content (applications.md, rules 4 to 7): the preview follows the fields, the point to
-// keep is chosen on the image, the clip is set with two handles and gives the length. Without script, the fields work alone.
+// keep is chosen on the image, the clip is set with two handles on the images of the video and gives the length (rule 4 bis).
+// Without script, the fields work alone.
 {
   const form = document.querySelector(".content-window");
   if (form) {
@@ -91,22 +92,62 @@
     };
     if (extract && length) {
       const track = extract.querySelector("[data-trim]");
+      const tip = extract.querySelector(".trim-tip");
+      const rawAt = (e) => {
+        const box = track.getBoundingClientRect();
+        return Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * length;
+      };
+      const timeAt = (e) => Math.round(rawAt(e));
       extract.querySelectorAll("[data-handle]").forEach((handle) => {
         handle.addEventListener("pointerdown", (event) => {
+          event.stopPropagation();
           handle.setPointerCapture(event.pointerId);
+          handle.classList.add("is-active");
+          const first = handle.dataset.handle === "start";
+          // Where the pointer took the handle: a press without a move keeps the time.
+          const grab = rawAt(event) - (first ? clip().start : clip().end);
           const move = (e) => {
-            const box = track.getBoundingClientRect();
-            const at = Math.round(Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * length);
+            const at = Math.round(Math.min(Math.max(rawAt(e) - grab, 0), length));
             const { start, end } = clip();
-            if (handle.dataset.handle === "start") field("Start").value = clock(Math.min(at, end - 1));
-            else field("End").value = clock(Math.max(at, start + 1));
+            const time = first ? Math.min(at, end - 1) : Math.max(at, start + 1);
+            field(first ? "Start" : "End").value = clock(time);
+            tip.textContent = clock(time);
+            tip.style.left = `${(time / length) * 100}%`;
+            tip.hidden = false;
+            showMoment(time, first ? extract.dataset.startAt : extract.dataset.endAt);
             render();
           };
-          const stop = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", stop); };
+          const stop = () => {
+            handle.classList.remove("is-active");
+            tip.hidden = true;
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", stop);
+          };
           handle.addEventListener("pointermove", move);
           handle.addEventListener("pointerup", stop);
+          move(event);
         });
       });
+      // A click in the bar shows that moment in the preview, the clip unchanged (rule 4 bis).
+      track.addEventListener("pointerdown", (event) => { if (video) seek(timeAt(event)); });
+
+      // The images of the video, when the server has made them; the gradient otherwise (ADR 0018).
+      const film = extract.querySelector("[data-film]");
+      if (film) {
+        film.hidden = false;
+        film.classList.add("is-loading");
+        track.classList.add("has-film");
+        const picture = new Image();
+        picture.onload = () => {
+          film.style.setProperty("--film", `url("${film.dataset.film}")`);
+          film.classList.remove("is-loading");
+        };
+        picture.onerror = () => {
+          film.hidden = true;
+          track.classList.remove("has-film");
+        };
+        picture.src = film.dataset.film;
+      }
       extract.querySelector("[data-extract-whole]")?.addEventListener("click", () => {
         field("Start").value = clock(0);
         field("End").value = clock(length);
@@ -116,12 +157,42 @@
 
     // The preview, as the player will show it.
     const video = stage?.querySelector("video");
+    const playhead = extract?.querySelector(".trim-playhead");
+    const moment = video ? Object.assign(document.createElement("span"), { className: "look-moment", hidden: true }) : null;
+    if (moment) stage.append(moment);
+    const follow = () => {
+      if (!playhead || !length) return;
+      playhead.style.left = `${(Math.min(video.currentTime, length) / length) * 100}%`;
+      if (!video.paused) requestAnimationFrame(follow);
+    };
+    // The preview stops on the moment of a handle or of a click in the bar.
+    let sought = false;
+    function seek(time) {
+      sought = true;
+      moment.hidden = true;
+      video.pause();
+      video.currentTime = time;
+      if (playhead) playhead.hidden = false;
+      follow();
+    }
+    function showMoment(time, text) {
+      if (!video) return;
+      seek(time);
+      if (playhead) playhead.hidden = true;
+      moment.textContent = (text || "{0}").replace("{0}", clock(time));
+      moment.hidden = false;
+    }
     if (video) {
       video.addEventListener("timeupdate", () => {
         const { start, end, valid } = clip();
-        if (valid && (video.currentTime >= end || video.currentTime < start - 0.5)) video.currentTime = start;
+        if (!video.paused && valid && (video.currentTime >= end || video.currentTime < start - 0.5)) video.currentTime = start;
       });
-      video.addEventListener("loadedmetadata", () => { video.currentTime = clip().start; });
+      video.addEventListener("play", () => {
+        moment.hidden = true;
+        if (playhead) playhead.hidden = false;
+        follow();
+      });
+      video.addEventListener("loadedmetadata", () => { if (!sought) video.currentTime = clip().start; });
     }
     const render = () => {
       if (stage) {

@@ -10,10 +10,11 @@ namespace Linkivi.Media.Videos;
 /// <summary>
 /// Converts the imported videos in the background (spec medias.md, rule 11): progress saved as it goes,
 /// thumbnail at the first second, dimensions and duration read again on the result. Videos left
-/// half-converted by a restart start again.
+/// half-converted by a restart start again. The film of the clip bar is made too; without it the video stays usable (ADR 0018).
 /// </summary>
 internal sealed partial class VideoWorker(
-    VideoQueue queue, IVideoConverter converter, IMediaStorage storage, IServiceScopeFactory scopes, ILogger<VideoWorker> logger) : BackgroundService
+    VideoQueue queue, IVideoConverter converter, IMediaStorage storage, VideoFilm films, IServiceScopeFactory scopes, ILogger<VideoWorker> logger)
+    : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -118,6 +119,15 @@ internal sealed partial class VideoWorker(
         var size = new FileInfo(target).Length;
 
         await storage.WriteAsync(StorageKeys.Thumbnail(organization, id), new MemoryStream(thumbnail), cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await films.MakeAsync(organization, id, target, result.Duration, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            LogFilmFailed(error, id);
+        }
+
         storage.MoveIn(StorageKeys.File(organization, id, ".mp4"), target);
         File.Delete(source);
         var updated = await SetAsync(
@@ -131,6 +141,7 @@ internal sealed partial class VideoWorker(
         {
             storage.Delete(StorageKeys.File(organization, id, ".mp4"));
             storage.Delete(StorageKeys.Thumbnail(organization, id));
+            storage.Delete(StorageKeys.Film(organization, id));
         }
     }
 
@@ -159,6 +170,9 @@ internal sealed partial class VideoWorker(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The conversion of video {MediaId} failed.")]
     private partial void LogFailed(Exception error, Guid mediaId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The film of video {MediaId} could not be made.")]
+    private partial void LogFilmFailed(Exception error, Guid mediaId);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The videos waiting for their conversion could not be found again.")]
     private partial void LogResumeFailed(Exception error);

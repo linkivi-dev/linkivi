@@ -91,3 +91,24 @@
   .content-window { max-height: none; }
   .content-window .modal-body.settings, .content-window .preview { overflow: visible; }
 }
+
+/* Images of the video in the bar of the clip (maquettes/applications-video-scenes.html, validée le 2026-12-03; ADR 0018). */
+.trim-track.has-film { height: 56px; background: #0b1f3a; }
+.trim-film { position: absolute; inset: 0; display: flex; border-radius: var(--r); overflow: hidden; }
+.trim-frame { flex: 1 1 0; min-width: 0; background-image: var(--film); background-size: 1000% 100%; border-right: 1px solid rgba(0, 0, 0, 0.25); }
+.trim-frame:last-child { border-right: 0; }
+.trim-film.is-loading .trim-frame { background: linear-gradient(90deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%); background-size: 300% 100%; animation: film-wait 1.4s ease-in-out infinite; border-right-color: var(--surface); }
+@keyframes film-wait { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .trim-film.is-loading .trim-frame { animation: none; } }
+.has-film .trim-out { background: rgba(11, 31, 58, 0.62); }
+.has-film .trim-sel { border-width: 3px 0; border-radius: 0; }
+.has-film .trim-handle { width: 14px; z-index: 2; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.has-film .trim-handle[data-handle="start"] { border-radius: var(--r) 2px 2px var(--r); margin-left: -12px; }
+.has-film .trim-handle[data-handle="end"] { border-radius: 2px var(--r) var(--r) 2px; margin-left: -2px; }
+.trim-handle.is-active { background: #ffb938; box-shadow: 0 0 0 3px rgba(242, 168, 29, 0.35); }
+.trim-tip { position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 3px 8px; border-radius: var(--r-sm); background: var(--text); color: var(--surface); font: 500 12px "JetBrains Mono", monospace; white-space: nowrap; z-index: 3; pointer-events: none; }
+.trim-tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--text); }
+.trim-playhead { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.45); border-radius: 1px; z-index: 1; pointer-events: none; }
+.trim-track { cursor: pointer; }
+.look-moment { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 4px 10px; border-radius: var(--r-sm); background: rgba(11, 31, 58, 0.8); color: #fff; font-size: 12px; pointer-events: none; }
+.trim-film[hidden], .trim-tip[hidden], .trim-playhead[hidden], .look-moment[hidden] { display: none; }

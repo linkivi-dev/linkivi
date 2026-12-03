@@ -76,5 +76,7 @@ public class MediaStorageFailureTests(PostgresFixture postgres)
         public Stream? OpenRead(string key) => null;
 
         public void Delete(string key) => Deleted.Add(key);
+
+        public string? LocalFile(string key) => null;
     }
 }

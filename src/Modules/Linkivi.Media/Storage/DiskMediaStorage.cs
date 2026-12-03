@@ -37,7 +37,7 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
                 await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
             }
 
-            File.Move(temporary, path);
+            File.Move(temporary, path, overwrite: true);
         }
         catch
         {
@@ -67,6 +67,12 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
         {
             File.Delete(path);
         }
+    }
+
+    public string? LocalFile(string key)
+    {
+        var path = PathOf(key);
+        return File.Exists(path) ? path : null;
     }
 
     /// <summary>Keys are built by the module from ids; a key that would leave the root is a bug.</summary>
