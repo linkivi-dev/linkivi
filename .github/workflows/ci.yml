@@ -47,7 +47,7 @@ jobs:
           npm ci --prefix src/Linkivi.Player --no-audit --no-fund
           npm run build --prefix src/Linkivi.Player
           dotnet build tests/Linkivi.E2E -c Release --nologo -v q
-          ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          ./tests/Linkivi.E2E/bin/Release/net10.0/playwright.ps1 install chromium
 
       - name: Tests E2E
         run: dotnet test --project tests/Linkivi.E2E -c Release --no-build
