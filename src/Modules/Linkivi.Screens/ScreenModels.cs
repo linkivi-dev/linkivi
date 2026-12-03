@@ -49,21 +49,37 @@ internal enum ScreenOutcome
     PlaylistRefused,
     NothingToPublish,
     OutOfScope,
+    NotAllowed,
+    MomentMissing,
+    TooSoon,
+    TooLate,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>
 public sealed record DeviceView(DateTimeOffset? LastSeenAt, string? PlayerType, string? PlayerVersion);
 
-/// <summary>A screen on the Screens page (rule 8, decision 3): <paramref name="PreviewMediaId"/> is the first image or video of its playlist.</summary>
+/// <summary>
+/// A screen on the Screens page (rule 8, decision 3): <paramref name="PreviewMediaId"/> is the first image or video of its playlist;
+/// <paramref name="ScheduledAt"/> the moment of the publication it waits for (rule 23); <paramref name="Held"/> when its playlist
+/// to send goes out with a scheduled screen (rule 25).
+/// </summary>
 public sealed record ScreenRow(
-    Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId, bool IsPending);
+    Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId, bool IsPending,
+    DateTimeOffset? ScheduledAt = null, bool Held = false)
+{
+    /// <summary>Waits for « Publier » and no publication is scheduled for it.</summary>
+    public bool Waits => IsPending && ScheduledAt is null;
+
+    /// <summary>What « Publier maintenant » sends now: waiting, and not held by a scheduled screen (rule 25).</summary>
+    public bool Goes => Waits && !Held;
+}
 
 public sealed record ZoneGroup(ZoneSummary Zone, IReadOnlyList<ScreenRow> Screens);
 
 /// <summary>The screens the person sees, by zone, the default zone first.</summary>
 public sealed record ScreenListing(IReadOnlyList<ZoneGroup> Groups)
 {
-    /// <summary>Whether « Publier » has something to do for the person (rule 17), searched screens aside.</summary>
+    /// <summary>Whether « Publier » has something to do for the person (rules 17 and 25), searched screens aside.</summary>
     public bool HasPending { get; init; }
 
     public IEnumerable<ScreenRow> All => Groups.SelectMany(g => g.Screens);
@@ -81,3 +97,37 @@ public sealed record ScreenLive(Guid Id, ScreenState State, DeviceView Device);
 
 /// <summary>What a screen may be given: the zones the person sees, every playlist (decision 2).</summary>
 public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists);
+
+/// <summary>What « Programmer » changes on a screen, as its window lists it (rule 21).</summary>
+public enum PlannedChange
+{
+    Playlist,
+    PlaylistChanged,
+    Format,
+    Name,
+}
+
+/// <summary>A screen « Programmer » would take, with what changes on it; <paramref name="Playlist"/> is the playlist concerned.</summary>
+public sealed record PlannedScreen(Guid Id, string Name, PlannedChange Change, string? Playlist, bool Portrait)
+{
+    internal static PlannedScreen Of(Screen screen, ScreenDirectory.Snapshot snapshot)
+    {
+        var playlist = snapshot.PlaylistOf(screen.PlaylistId);
+        var change = screen.PlaylistId != screen.PublishedPlaylistId ? PlannedChange.Playlist
+            : playlist?.ToPublish == true ? PlannedChange.PlaylistChanged
+            : screen.Shape.Degrees != screen.PublishedShape.Degrees || screen.Orientation != screen.PublishedOrientation ? PlannedChange.Format
+            : PlannedChange.Name;
+        return new PlannedScreen(screen.Id, screen.Name, change, playlist?.Name, screen.Shape.IsPortrait);
+    }
+}
+
+/// <summary>The screens « Programmer » would take; <paramref name="Outside"/> names a screen out of the person's zones that refuses it (rule 22).</summary>
+public sealed record SchedulePlan(IReadOnlyList<PlannedScreen> Screens, string? Outside);
+
+/// <summary>
+/// A planned or failed publication the person sees (rules 23, 28 and 29): its screens by name, its author (null for
+/// a deleted account), whether the person may move, cancel or send it now.
+/// </summary>
+public sealed record ScheduledPublicationView(
+    Guid Id, DateTimeOffset At, PublicationState State, string? Author, IReadOnlyList<string> Screens, bool CanManage,
+    PublicationFailure? Failure, string? Outside);

@@ -12,13 +12,13 @@
     <div class="stat-value" data-stat="offline">@offline.Count</div>
     <div class="stat-sub">@OfflineText</div>
   </div>
-  <div class="stat @(pending.Count > 0 ? "is-warn" : "is-ok")">
+  <div class="stat @(waiting.Count > 0 ? "is-warn" : "is-ok")">
     <div class="stat-head"><Icon Name="send" Class="i-sm" /><span>@T["StatPending"]</span></div>
-    <div class="stat-value" data-stat="pending">@pending.Count</div>
-    <div class="stat-sub">@(pending.Count > 0 ? HomeFormat.Names(pending.Select(s => s.Name)) : T["AllPublished"])</div>
+    <div class="stat-value" data-stat="pending">@waiting.Count</div>
+    <div class="stat-sub">@PendingText</div>
     @if (screens.CanPublish)
     {
-      <PublishButton />
+      <PublishSplit Small="true" Count="@screens.Pending.Count(s => s.Goes)" />
     }
   </div>
   <div class="stat">
@@ -36,7 +36,13 @@
 
   private IReadOnlyList<Linkivi.Screens.ZonedScreen> offline => View.Screens.Offline;
 
-  private IReadOnlyList<Linkivi.Screens.ScreenRow> pending => View.Screens.Pending;
+  private IReadOnlyList<Linkivi.Screens.ScreenRow> waiting => View.Screens.Waiting;
+
+  /// <summary>The names of the waiting screens, or « programmés le 24 déc. à 08:00 » when they all wait for one publication.</summary>
+  private string PendingText => waiting.Count == 0 ? T["AllPublished"]
+    : screens.Pending.Count == 0 && waiting.Select(s => s.ScheduledAt).Distinct().ToList() is [{ } at]
+      ? (waiting.Count == 1 ? T["ScheduledForOne", HomeFormat.Moment(at, View.Zone, T, brief: true)] : T["ScheduledForMany", HomeFormat.Moment(at, View.Zone, T, brief: true)])
+      : HomeFormat.Names(waiting.Select(s => s.Name));
 
   private Linkivi.Media.MediaOverview media => View.Media;
 

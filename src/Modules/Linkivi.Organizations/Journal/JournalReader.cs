@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Organizations.Journal;
 
 /// <summary>A journal line ready to show: the time in the organization's zone, the names of now.</summary>
-internal sealed record JournalLine(DateTime LocalAt, Guid ActorId, JournalAction Action, Guid? TargetId, JournalDetails Details);
+internal sealed record JournalLine(DateTime LocalAt, Guid ActorId, JournalAction Action, Guid? TargetId, JournalDetails Details, DateTime? LocalWhen = null);
 
 internal sealed record JournalView(
     IReadOnlyList<JournalLine> Lines, bool HasMore, string TimeZone, DateTime LocalNow, IReadOnlyDictionary<Guid, AccountSummary> People);
@@ -32,7 +32,9 @@ internal sealed class JournalReader(OrganizationsDbContext db, OrganizationAcces
             .Concat(shown.SelectMany(e => e.Details.Accounts ?? []));
         var people = await accounts.FindAsync(ids, cancellationToken).ConfigureAwait(false);
         return new JournalView(
-            shown.Select(e => new JournalLine(TimeZoneInfo.ConvertTime(e.At, zone).DateTime, e.ActorId, e.Action, e.TargetId, e.Details)).ToList(),
+            shown.Select(e => new JournalLine(
+                TimeZoneInfo.ConvertTime(e.At, zone).DateTime, e.ActorId, e.Action, e.TargetId, e.Details,
+                e.Details.When is { } when ? TimeZoneInfo.ConvertTime(when, zone).DateTime : null)).ToList(),
             entries.Count > count,
             zone == TimeZoneInfo.Utc ? TimeZones.Utc : timeZone,
             TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime,

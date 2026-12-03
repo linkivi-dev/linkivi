@@ -9,7 +9,7 @@
 .stat-value { font-size: 28px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-value small { font-size: 14px; font-weight: 400; color: var(--text-2); }
 .stat-sub { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.stat .btn { position: absolute; right: 14px; top: 14px; }
+.stat > .btn-split { position: absolute; right: 14px; top: 14px; }
 .stat.is-off { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .stat.is-off .stat-value, .stat.is-off .stat-head { color: var(--danger-text); }
 .stat.is-warn .stat-value, .stat.is-warn .stat-head { color: var(--warn-text); }
@@ -34,7 +34,6 @@
 .todo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .todo-text b, .act-text b, .step-text b { font-weight: 500; }
 .todo-text small, .act-text small, .step-text small { font-size: 12px; color: var(--text-2); }
-.publish-form { display: contents; }
 .home-screens { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .act { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .act:first-child { border-top: 0; padding-top: 0; }
@@ -68,10 +67,10 @@
   .stat-row { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat { padding: 12px; }
   .stat-value { font-size: 22px; }
-  .stat .btn { position: static; align-self: flex-start; }
+  .stat > .btn-split { position: static; align-self: flex-start; }
   .home-card { padding: 14px; }
   .todo { flex-wrap: wrap; }
   .todo-text { flex-basis: calc(100% - 44px); }
-  .todo .btn { margin-left: 44px; }
+  .todo > .btn, .todo > .btn-split { margin-left: 44px; }
   .home-screens { grid-template-columns: 1fr; }
 }

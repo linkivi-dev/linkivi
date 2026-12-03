@@ -14,6 +14,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
 
     public DbSet<PairingRequest> PairingRequests => Set<PairingRequest>();
 
+    public DbSet<ScheduledPublication> Publications => Set<ScheduledPublication>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Screen>(screen =>
@@ -31,6 +33,16 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });
+            screen.HasOne<ScheduledPublication>().WithMany().HasForeignKey(s => s.ScheduledPublicationId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<ScheduledPublication>(publication =>
+        {
+            publication.ToTable("scheduled_publications");
+            publication.Property(p => p.State).HasConversion<string>().HasMaxLength(16);
+            publication.Property(p => p.Failure).HasConversion<string>().HasMaxLength(16);
+            publication.Property(p => p.Outside).HasMaxLength(Screen.NameMaxLength);
+            publication.Property(p => p.Version).IsRowVersion();
+            publication.HasIndex(p => new { p.State, p.At });
         });
         modelBuilder.Entity<ScreenContact>(contact =>
         {

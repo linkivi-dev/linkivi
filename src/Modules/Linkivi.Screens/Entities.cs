@@ -44,6 +44,9 @@ internal sealed class Screen : IOrganizationOwned
     public void Publish() =>
         (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation) = (Name, PlaylistId, Orientation, Rotation);
 
+    /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>
+    public Guid? ScheduledPublicationId { get; set; }
+
     public required string TokenHash { get; set; }
 
     public DateTimeOffset PairedAt { get; set; }

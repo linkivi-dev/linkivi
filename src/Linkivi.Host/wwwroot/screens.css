@@ -59,3 +59,43 @@
 }
 
 .wordmark.on-dark .wm-last .wm-dot { background: #f2a81d; }
+
+/* Publication programmée (spec ecrans.md, rules 20 to 26) */
+.btn-split { display: inline-flex; position: relative; }
+.btn-split > form, .btn-split .publish-form { display: contents; }
+.btn-split > form .btn, .btn-split > .publish-form .btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.publish-more { position: static; }
+.btn-split .btn-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 0 8px; margin-left: 1px; height: 100%; }
+.publish-more[open] .btn-caret { filter: brightness(.92); }
+.publish-menu { min-width: 260px; }
+.publish-menu a, .publish-menu button { align-items: flex-start !important; text-align: left; padding-top: 8px; padding-bottom: 8px; }
+.publish-menu span { display: flex; flex-direction: column; gap: 2px; }
+.publish-menu small { font-size: 12px; color: var(--text-2); font-weight: 400; }
+.publish-menu .i { margin-top: 2px; }
+.screen-pending.is-scheduled { gap: 4px; background: var(--info-text); color: var(--surface); }
+.screen-pending.is-scheduled .i { width: 12px; height: 12px; }
+.schedule-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-lg); background: var(--info-bg); color: var(--info-text); flex-wrap: wrap; }
+.schedule-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.schedule-text b { font-weight: 500; }
+.schedule-text small { font-size: 12px; opacity: .9; overflow-wrap: anywhere; }
+.schedule-bar .row-actions { flex-wrap: wrap; }
+.schedule-bar form { display: contents; }
+.schedule-bar .btn-ghost { color: var(--info-text); }
+.schedule-bar .btn-danger-ghost { color: var(--danger-text); }
+.schedule-modal { max-width: 560px; }
+.schedule-modal .modal-body { display: flex; flex-direction: column; gap: 16px; }
+.schedule-modal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.schedule-modal .row2 .field { margin: 0; }
+.hint-line { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-2); margin: -4px 0 0; }
+.hint-line .i { flex: none; margin-top: 2px; }
+.sched-list { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--border); border-radius: var(--r); max-height: 260px; overflow: auto; }
+.sched-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 14px; }
+.sched-list li:first-child { border-top: 0; }
+.sched-list li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sched-list b { font-weight: 500; }
+.sched-list small { font-size: 12px; color: var(--text-2); }
+.sched-list .i { flex: none; margin-top: 2px; color: var(--text-2); }
+@media (max-width: 640px) {
+  .schedule-modal .row2 { grid-template-columns: 1fr; }
+  .schedule-bar .row-actions { width: 100%; }
+}

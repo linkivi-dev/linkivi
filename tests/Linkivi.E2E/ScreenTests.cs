@@ -124,7 +124,7 @@ public class ScreenTests(RunningLinkivi linkivi)
     /// <summary>The orange « Publier » of the Screens page, left of « Connecter un écran ».</summary>
     internal static async Task PublishScreensAsync(IPage page, string done)
     {
-        var publish = page.Locator(".page-head .btn-publish");
+        var publish = page.Locator(".page-head").GetByRole(AriaRole.Button, new() { Name = "Publier", Exact = true });
         var connect = page.Locator(".page-head").GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" });
         Assert.True((await publish.BoundingBoxAsync())!.X < (await connect.BoundingBoxAsync())!.X);
         await publish.ClickAsync();

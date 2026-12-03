@@ -20,7 +20,6 @@
   <data name="OfflineSince" xml:space="preserve"><value>{0}, for {1}</value></data>
   <data name="StatPending" xml:space="preserve"><value>To publish</value></data>
   <data name="AllPublished" xml:space="preserve"><value>The screens show the latest version</value></data>
-  <data name="Publish" xml:space="preserve"><value>Publish</value></data>
   <data name="StatMedia" xml:space="preserve"><value>Media space</value></data>
   <data name="MediaCount" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="MediaNone" xml:space="preserve"><value>No media yet</value></data>
@@ -103,4 +102,23 @@
   <data name="ImagesMany" xml:space="preserve"><value>{0} images</value></data>
   <data name="VideosOne" xml:space="preserve"><value>1 video</value></data>
   <data name="VideosMany" xml:space="preserve"><value>{0} videos</value></data>
+  <data name="Act_PublicationScheduled" xml:space="preserve"><value>scheduled the publishing of {0} for {1}</value></data>
+  <data name="Act_PublicationMoved" xml:space="preserve"><value>moved the scheduled publishing of {0} to {1}</value></data>
+  <data name="Act_PublicationCancelled" xml:space="preserve"><value>cancelled the scheduled publishing of {0}</value></data>
+  <data name="Act_ScheduledPublished" xml:space="preserve"><value>published {0} (scheduled)</value></data>
+  <data name="Act_PublicationFailed" xml:space="preserve"><value>could not publish {0} (scheduled)</value></data>
+  <data name="ActScreensOne" xml:space="preserve"><value>the screen “{0}”</value></data>
+  <data name="ActScreensMany" xml:space="preserve"><value>{0} screens</value></data>
+  <data name="MomentFormat" xml:space="preserve"><value>MMMM d 'at' HH:mm</value></data>
+  <data name="MomentLong" xml:space="preserve"><value>dddd, MMMM d 'at' HH:mm</value></data>
+  <data name="MomentBrief" xml:space="preserve"><value>MMM d 'at' HH:mm</value></data>
+  <data name="ScheduledForOne" xml:space="preserve"><value>scheduled for {0}</value></data>
+  <data name="ScheduledForMany" xml:space="preserve"><value>scheduled for {0}</value></data>
+  <data name="ScheduleFailed" xml:space="preserve"><value>The publishing scheduled for {0} could not go out</value></data>
+  <data name="FailedOutOfScope" xml:space="preserve"><value>“{0}” also shows one of these playlists and is outside the zones of {1}: an administrator must publish.</value></data>
+  <data name="FailedNotAllowed" xml:space="preserve"><value>{0} can no longer publish these screens.</value></data>
+  <data name="ScheduledOne" xml:space="preserve"><value>will be published {0}</value></data>
+  <data name="ScheduledMany" xml:space="preserve"><value>will be published {0}</value></data>
+  <data name="ScheduledScreens" xml:space="preserve"><value>{0} · scheduled by {1}</value></data>
+  <data name="ChangeSchedule" xml:space="preserve"><value>Change</value></data>
 </root>

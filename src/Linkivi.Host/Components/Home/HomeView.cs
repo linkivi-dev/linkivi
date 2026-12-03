@@ -29,7 +29,8 @@ public sealed record HomeView(
     public bool CanEdit => Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
 
     /// <summary>Whether « À faire » has something: otherwise « Tout tourne » (rule 9).</summary>
-    public bool HasTodo => Screens.Offline.Count > 0 || Screens.Pending.Count > 0 || Media.Failed.Count > 0 || Playlists.Ending.Count > 0;
+    public bool HasTodo => Screens.Offline.Count > 0 || Screens.Pending.Count > 0 || Screens.Publications.Count > 0 || Media.Failed.Count > 0
+        || Playlists.Ending.Count > 0;
 }
 
 /// <summary>Reads the home page of the signed-in person, limited to their zones.</summary>

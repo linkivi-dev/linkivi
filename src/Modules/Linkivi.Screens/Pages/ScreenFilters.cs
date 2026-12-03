@@ -59,7 +59,7 @@ internal static class ScreenFilters
             "online" => screen.State != ScreenState.Offline,
             "offline" => screen.State == ScreenState.Offline && screen.Device.LastSeenAt is not null,
             "never" => screen.Device.LastSeenAt is null,
-            "pending" => screen.IsPending,
+            "pending" => screen.IsPending || screen.ScheduledAt is not null,
             _ => true,
         })
         && (query["format"] switch

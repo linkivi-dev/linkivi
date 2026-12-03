@@ -1,0 +1,41 @@
+@* The planned publications on the Screens page (rules 23, 25 and 26): moment, screens, author; « Modifier », « Publier maintenant » and « Annuler » for who may. *@
+@inject IStringLocalizer<ScreenText> T
+
+@foreach (var publication in Publications)
+{
+  <div class="schedule-bar" data-publication="@publication.Id">
+    <Icon Name="clock" Class="i-sm" />
+    <span class="schedule-text">
+      <b>@T["ScheduledTitle", ScheduleMoment.Long(publication.At, Zone, T)]</b>
+      <small>@T["ScheduledBy", string.Join(", ", publication.Screens), publication.Author ?? T["DeletedAccount"]]</small>
+    </span>
+    @if (publication.CanManage)
+    {
+      <span class="row-actions">
+        <a class="btn btn-ghost btn-small" href="/screens?schedule=@publication.Id">@T["Change"]</a>
+        <form method="post" @formname="@($"publish-now-{publication.Id:N}")" @onsubmit="() => OnPublish.InvokeAsync(publication.Id)">
+          <AntiforgeryToken />
+          <button class="btn btn-ghost btn-small" type="submit">@T["PublishNow"]</button>
+        </form>
+        <form method="post" @formname="@($"cancel-publication-{publication.Id:N}")" @onsubmit="() => OnCancel.InvokeAsync(publication.Id)">
+          <AntiforgeryToken />
+          <button class="btn btn-danger-ghost btn-small" type="submit">@T["CancelSchedule"]</button>
+        </form>
+      </span>
+    }
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScheduledPublicationView> Publications { get; set; } = [];
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public EventCallback<Guid> OnPublish { get; set; }
+
+  [Parameter]
+  public EventCallback<Guid> OnCancel { get; set; }
+}

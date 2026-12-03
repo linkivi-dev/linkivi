@@ -43,6 +43,17 @@ else
           <a class="btn btn-secondary btn-small" href="/screens">@T["SeeScreens"]</a>
         </li>
       }
+      @foreach (var failed in View.Screens.Failed)
+      {
+        <li class="todo is-off" data-publication="@failed.Id">
+          <span class="todo-icon"><Icon Name="alert" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span>@T["ScheduleFailed", HomeFormat.Moment(failed.At, View.Zone, T)]</span>
+            <small>@FailureText(failed)</small>
+          </span>
+          <a class="btn btn-secondary btn-small" href="/screens">@T["SeeScreens"]</a>
+        </li>
+      }
       @if (View.Screens.Pending is { Count: > 0 } pending)
       {
         <li class="todo is-warn">
@@ -53,7 +64,7 @@ else
           </span>
           @if (View.Screens.CanPublish)
           {
-            <PublishButton />
+            <PublishSplit Small="true" Count="@pending.Count(s => s.Goes)" />
           }
           else
           {
@@ -70,6 +81,24 @@ else
             <small>@T["FailedImported", HomeFormat.At(media.CreatedAt, View.Now, View.Zone, T)]</small>
           </span>
           <a class="btn btn-ghost btn-small" href="/media?open=@media.Id">@T["SeeMedia"]</a>
+        </li>
+      }
+      @foreach (var publication in View.Screens.Planned)
+      {
+        <li class="todo is-info" data-publication="@publication.Id">
+          <span class="todo-icon"><Icon Name="clock" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span><b>@(publication.Screens.Count == 1 ? publication.Screens[0] : T["PendingMany", publication.Screens.Count])</b> @(publication.Screens.Count == 1 ? T["ScheduledOne", HomeFormat.Moment(publication.At, View.Zone, T)] : T["ScheduledMany", HomeFormat.Moment(publication.At, View.Zone, T)])</span>
+            <small>@T["ScheduledScreens", HomeFormat.Names(publication.Screens), publication.Author ?? T["DeletedAccount"]]</small>
+          </span>
+          @if (publication.CanManage)
+          {
+            <a class="btn btn-ghost btn-small" href="/screens?schedule=@publication.Id">@T["ChangeSchedule"]</a>
+          }
+          else
+          {
+            <a class="btn btn-ghost btn-small" href="/screens">@T["SeeScreens"]</a>
+          }
         </li>
       }
       @foreach (var content in View.Playlists.Ending)
@@ -94,5 +123,14 @@ else
   [Parameter, EditorRequired]
   public HomeView View { get; set; } = null!;
 
-  private int Count => Math.Min(View.Screens.Offline.Count, MaxOffline + 1) + (View.Screens.Pending.Count > 0 ? 1 : 0) + View.Media.Failed.Count + View.Playlists.Ending.Count;
+  private int Count => Math.Min(View.Screens.Offline.Count, MaxOffline + 1) + (View.Screens.Pending.Count > 0 ? 1 : 0) + View.Screens.Publications.Count
+    + View.Media.Failed.Count + View.Playlists.Ending.Count;
+
+  private string FailureText(Linkivi.Screens.ScheduledPublicationView failed)
+  {
+    var author = failed.Author ?? T["DeletedAccount"];
+    var reason = failed.Failure == Linkivi.Screens.PublicationFailure.OutOfScope && failed.Outside is { } outside
+      ? T["FailedOutOfScope", outside, author] : T["FailedNotAllowed", author];
+    return failed.Screens.Count == 0 ? reason : $"{HomeFormat.Names(failed.Screens)} · {reason}";
+  }
 }

@@ -97,4 +97,45 @@
   <data name="SortContact" xml:space="preserve"><value>Dernier contact</value></data>
   <data name="CountOf" xml:space="preserve"><value>{0} sur {1} écrans</value></data>
   <data name="NoMatchFilters" xml:space="preserve"><value>Aucun écran ne correspond à ces filtres.</value></data>
+  <data name="MorePublish" xml:space="preserve"><value>Autres façons de publier</value></data>
+  <data name="PublishNow" xml:space="preserve"><value>Publier maintenant</value></data>
+  <data name="PublishNowOne" xml:space="preserve"><value>1 écran, tout de suite</value></data>
+  <data name="PublishNowMany" xml:space="preserve"><value>{0} écrans, tout de suite</value></data>
+  <data name="Schedule" xml:space="preserve"><value>Programmer la publication…</value></data>
+  <data name="ScheduleHint" xml:space="preserve"><value>Choisir le jour et l'heure</value></data>
+  <data name="ScheduleTitle" xml:space="preserve"><value>Programmer la publication</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Modifier la publication programmée</value></data>
+  <data name="Day" xml:space="preserve"><value>Jour</value></data>
+  <data name="Hour" xml:space="preserve"><value>Heure</value></data>
+  <data name="ScheduleZone" xml:space="preserve"><value>Heure de l'entreprise ({0}). Les écrans hors ligne à ce moment-là la recevront à leur retour.</value></data>
+  <data name="ScheduleScreensOne" xml:space="preserve"><value>Ce qui partira · 1 écran</value></data>
+  <data name="ScheduleScreensMany" xml:space="preserve"><value>Ce qui partira · {0} écrans</value></data>
+  <data name="ScheduleOnly" xml:space="preserve"><value>Seuls ces écrans sont concernés. Les modifications faites sur eux et leurs listes d'ici là partiront aussi.</value></data>
+  <data name="ScheduleButton" xml:space="preserve"><value>Programmer</value></data>
+  <data name="PlannedPlaylist" xml:space="preserve"><value>Diffusera la liste « {0} »</value></data>
+  <data name="PlannedNoPlaylist" xml:space="preserve"><value>N'aura plus de liste</value></data>
+  <data name="PlannedPlaylistChanged" xml:space="preserve"><value>Liste « {0} » modifiée</value></data>
+  <data name="PlannedPortrait" xml:space="preserve"><value>Passe en portrait</value></data>
+  <data name="PlannedLandscape" xml:space="preserve"><value>Passe en paysage</value></data>
+  <data name="PlannedName" xml:space="preserve"><value>Renommé</value></data>
+  <data name="ScheduledTitle" xml:space="preserve"><value>Publication programmée {0}</value></data>
+  <data name="ScheduledBy" xml:space="preserve"><value>{0} · par {1} · les modifications faites d'ici là partiront aussi</value></data>
+  <data name="ScheduledPill" xml:space="preserve"><value>Publication programmée</value></data>
+  <data name="DeletedAccount" xml:space="preserve"><value>Compte supprimé</value></data>
+  <data name="Change" xml:space="preserve"><value>Modifier</value></data>
+  <data name="CancelSchedule" xml:space="preserve"><value>Annuler</value></data>
+  <data name="MomentFormat" xml:space="preserve"><value>dddd d MMMM 'à' HH:mm</value></data>
+  <data name="PillFormat" xml:space="preserve"><value>ddd d MMM HH:mm</value></data>
+  <data name="DoneScheduledOne" xml:space="preserve"><value>Publication programmée {0} sur 1 écran.</value></data>
+  <data name="DoneScheduledMany" xml:space="preserve"><value>Publication programmée {0} sur {1} écrans.</value></data>
+  <data name="DoneMoved" xml:space="preserve"><value>La publication programmée partira {0}.</value></data>
+  <data name="DoneCancelled" xml:space="preserve"><value>La publication programmée est annulée : les écrans attendent de nouveau « Publier ».</value></data>
+  <data name="SkippedOne" xml:space="preserve"><value>1 écran attend sa publication programmée.</value></data>
+  <data name="SkippedMany" xml:space="preserve"><value>{0} écrans attendent leur publication programmée.</value></data>
+  <data name="AllHeld" xml:space="preserve"><value>Les écrans en attente diffusent une liste qui part avec une publication programmée.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Vous ne pouvez pas publier tous les écrans de cette publication programmée.</value></data>
+  <data name="ScheduleGone" xml:space="preserve"><value>Cette publication programmée n'existe plus ou est déjà partie.</value></data>
+  <data name="MomentMissing" xml:space="preserve"><value>Choisissez un jour et une heure.</value></data>
+  <data name="TooSoon" xml:space="preserve"><value>Choisissez un moment au moins 5 minutes plus tard.</value></data>
+  <data name="TooLate" xml:space="preserve"><value>Choisissez un moment dans les 90 prochains jours.</value></data>
 </root>

@@ -27,6 +27,10 @@ public static class HomeFormat
             : t["OnDateAt", local.ToString("d", CultureInfo.CurrentCulture), time];
     }
 
+    /// <summary>« mercredi 24 décembre à 08:00 » (long) or « 24 déc. à 08:00 »: the moment of a scheduled publication.</summary>
+    public static string Moment(DateTimeOffset moment, TimeZoneInfo zone, IStringLocalizer<HomeText> t, bool brief = false) =>
+        TimeZoneInfo.ConvertTime(moment, zone).ToString(t[brief ? "MomentBrief" : "MomentLong"], CultureInfo.CurrentCulture);
+
     /// <summary>« à l'instant », « il y a 12 min », « il y a 3 h », then « hier à 17:40 », « lundi à 09:05 », « le 21/11/2026 à 09:05 » (rule 13).</summary>
     public static string Ago(DateTimeOffset moment, DateTimeOffset now, TimeZoneInfo zone, IStringLocalizer<HomeText> t)
     {

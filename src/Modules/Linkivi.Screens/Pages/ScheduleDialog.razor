@@ -1,0 +1,86 @@
+@* « Programmer la publication » (rules 21 and 22): day and hour in the company's time zone, and the screens concerned only. The same window moves a planned publication (rule 26). *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  <form class="modal schedule-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="schedule-title" @formname="schedule-publication" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="schedule-title">@(Moving is null ? T["ScheduleTitle"] : T["MoveTitle"])</h2>
+      <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Alert is not null)
+      {
+        <div class="alert alert-error" role="alert">@Alert</div>
+      }
+      <div class="row2">
+        <div class="field">
+          <label for="schedule-day">@T["Day"]</label>
+          <input id="schedule-day" type="date" name="Input.Day" value="@Day" min="@Min" max="@Max" required />
+        </div>
+        <div class="field">
+          <label for="schedule-time">@T["Hour"]</label>
+          <input id="schedule-time" type="time" name="Input.Time" value="@Time" required />
+        </div>
+      </div>
+      <p class="hint-line"><Icon Name="info" Class="i-sm" /><span>@T["ScheduleZone", ZoneName]</span></p>
+      <div class="field">
+        <span class="field-label">@(Lines.Count == 1 ? T["ScheduleScreensOne"] : T["ScheduleScreensMany", Lines.Count])</span>
+        <ul class="sched-list">
+          @foreach (var (name, change) in Lines)
+          {
+            <li><Icon Name="monitor" Class="i-sm" /><span><b>@name</b>@if (change is not null) {<small>@change</small>}</span></li>
+          }
+        </ul>
+        <span class="hint">@T["ScheduleOnly"]</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/screens">@T["Cancel"]</a>
+      <button class="btn btn-publish" type="submit"><Icon Name="clock" Class="i-sm" />@(Moving is null ? T["ScheduleButton"] : T["Save"])</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  /// <summary>The screens a new publication takes; null when moving one.</summary>
+  [Parameter]
+  public SchedulePlan? Plan { get; set; }
+
+  /// <summary>The planned publication moved.</summary>
+  [Parameter]
+  public ScheduledPublicationView? Moving { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Day { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Time { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Min { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Max { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string ZoneName { get; set; } = "";
+
+  [Parameter]
+  public string? Alert { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private IReadOnlyList<(string Name, string? Change)> Lines =>
+    Plan is { } plan ? plan.Screens.Select(s => (s.Name, (string?)Change(s))).ToList() : (Moving?.Screens ?? []).Select(n => (n, (string?)null)).ToList();
+
+  private string Change(PlannedScreen screen) => screen.Change switch
+  {
+    PlannedChange.Playlist when screen.Playlist is { } playlist => T["PlannedPlaylist", playlist],
+    PlannedChange.Playlist => T["PlannedNoPlaylist"],
+    PlannedChange.PlaylistChanged => T["PlannedPlaylistChanged", screen.Playlist ?? ""],
+    PlannedChange.Format => screen.Portrait ? T["PlannedPortrait"] : T["PlannedLandscape"],
+    _ => T["PlannedName"],
+  };
+}

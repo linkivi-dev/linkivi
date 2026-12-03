@@ -68,10 +68,16 @@
     JournalAction.ZoneRenamed => T["Journal_ZoneRenamed", line.Details.Name ?? "", line.Details.NewName ?? ""],
     JournalAction.InvitationAccepted => T["Journal_InvitationAccepted"],
     JournalAction.MemberRemoved => T["Journal_MemberRemoved", line.Details.Name ?? Name(line.TargetId)],
+    JournalAction.PublicationScheduled or JournalAction.PublicationMoved =>
+      T["Journal_" + line.Action, Screens(line), line.LocalWhen?.ToString(T["JournalMomentFormat"], CultureInfo.CurrentCulture) ?? ""],
+    >= JournalAction.PublicationCancelled => T["Journal_" + line.Action, Screens(line)],
     JournalAction.MediaImported or JournalAction.ScreensPublished when line.Details.Count > 1 => T[$"Journal_{line.Action}Many", line.Details.Count ?? 0],
     >= JournalAction.MediaImported => T["Journal_" + line.Action, line.Details.Name ?? ""],
     _ => T["Journal_" + line.Action, Name(line.TargetId)],
   };
+
+  private string Screens(JournalLine line) =>
+    line.Details.Count > 1 ? T["JournalScreensMany", line.Details.Count ?? 0] : T["JournalScreensOne", line.Details.Name ?? ""];
 
   private string? Detail(JournalLine line)
   {
