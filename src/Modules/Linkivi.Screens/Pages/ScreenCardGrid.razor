@@ -28,7 +28,14 @@
         </span>
         <span class="screen-card-body" id="screen-@screen.Id">
           <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)" data-live-state>@ScreenFormat.Label(screen.State, T)</span></span>
-          <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.PlaylistName is { } playlist)
+          <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.Agenda is { } agenda)
+            {
+              <span><b class="sched-now @(agenda.Current.Programmed ? "is-programmed" : "")">@(agenda.Current.Playlist ?? T["Neutral"])</b>@if (agenda.Until is { } until)
+                {
+                  @(" " + T["NowUntil", ScheduleText.Time(until)])
+                }</span>
+            }
+            else if (screen.PlaylistName is { } playlist)
             {
               <span>@playlist</span>
             }
@@ -36,6 +43,10 @@
             {
               <span class="none">@T["NoPlaylist"]</span>
             }</span>
+          @if (screen.Agenda is { } next && next.Next.Any())
+          {
+            <span class="screen-card-line screen-next"><Icon Name="right" /><span>@Next(next)</span></span>
+          }
           <span class="screen-card-line screen-contact"><Icon Name="clock" /><span data-live-contact>@ScreenFormat.Line(screen.Device, Now, Zone, T)</span></span>
         </span>
       </a>
@@ -44,6 +55,12 @@
 </ul>
 
 @code {
+  /// <summary>« Puis Bienvenue · Hors horaires à 20:00 » (ecrans.md, rule 37).</summary>
+  private string Next(ScheduleNow agenda) =>
+    string.Join(" · ", agenda.Next.Take(3).Select((change, i) => i == 0
+      ? T["ThenPlaylist", change.Playlist ?? T["Neutral"]].Value
+      : T["ThenAt", change.Playlist ?? T["Neutral"], ScheduleText.Time(change.At)].Value));
+
   [Parameter, EditorRequired]
   public IReadOnlyList<ScreenRow> Screens { get; set; } = [];
 

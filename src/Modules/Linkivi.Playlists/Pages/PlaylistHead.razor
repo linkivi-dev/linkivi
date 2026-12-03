@@ -9,6 +9,7 @@
   @if (CanEdit)
   {
     <div class="row-actions">
+        <a class="btn btn-secondary" href="/schedules?new=true&playlist=@View.Id"><Icon Name="clock" Class="i-sm" />@T["SchedulePlaylist"]</a>
         <details class="row-menu">
           <summary class="btn btn-secondary"><Icon Name="more" Class="i-sm" />@T["More"]</summary>
           <nav class="menu" aria-label="@T["More"]">

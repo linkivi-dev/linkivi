@@ -95,6 +95,19 @@ export class Playback {
     }
   }
 
+  /** Keeps the files of the programmed playlists ahead of their time, so that a slot starts without network too (ADR 0020). */
+  async keep(urls: readonly string[]): Promise<void> {
+    for (const url of urls) {
+      try {
+        if (!(await keptImage(url))) {
+          await keepImage(url, await download(this.token, url, () => undefined));
+        }
+      } catch {
+        // Tried again with the next state.
+      }
+    }
+  }
+
   stop(): void {
     this.generation++;
     window.clearTimeout(this.timer);

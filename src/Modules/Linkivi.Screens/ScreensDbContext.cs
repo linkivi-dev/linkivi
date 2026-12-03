@@ -16,6 +16,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
 
     public DbSet<ScheduledPublication> Publications => Set<ScheduledPublication>();
 
+    public DbSet<Schedules.PlaylistSchedule> Schedules => Set<Schedules.PlaylistSchedule>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Screen>(screen =>
@@ -30,6 +32,7 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.Property(s => s.PublishedOrientation).HasConversion<string>().HasMaxLength(16);
             screen.Property(s => s.PublishedRotation).HasConversion<string>().HasMaxLength(16);
             screen.Ignore(s => s.PublishedShape);
+            screen.Property(s => s.PublishedAgenda).HasDefaultValue("");
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });
@@ -43,6 +46,13 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             publication.Property(p => p.Outside).HasMaxLength(Screen.NameMaxLength);
             publication.Property(p => p.Version).IsRowVersion();
             publication.HasIndex(p => new { p.State, p.At });
+        });
+        modelBuilder.Entity<Schedules.PlaylistSchedule>(schedule =>
+        {
+            schedule.ToTable("schedules");
+            schedule.Property(s => s.Target).HasConversion<string>().HasMaxLength(16);
+            schedule.Ignore(s => s.Slot);
+            schedule.HasIndex(s => new { s.OrganizationId, s.Rank });
         });
         modelBuilder.Entity<ScreenContact>(contact =>
         {

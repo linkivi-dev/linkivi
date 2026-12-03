@@ -1,0 +1,124 @@
+@* The week of one screen (ecrans.md, rules 33 and 35): its own playlist in hatching, the schedules in colour, the
+   highest first where two meet, the current time in red. On a phone, three days as an agenda. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="wk @(Compact ? "wk-compact" : "")">
+  <div class="wk-heads" aria-hidden="true">
+    <span></span>
+    @for (var d = 0; d < 7; d++)
+    {
+      var day = WeekStart.AddDays(d);
+      <span class="wk-head @(day == Today ? "is-today" : "")">@ScheduleText.Day(d)[..3]. <small>@day.Day</small></span>
+    }
+  </div>
+  <div class="wk-body" role="img" aria-label="@T["WeekOf", Screen]">
+    <div class="wk-hours">
+      @for (var h = 0; h < 24; h += 3)
+      {
+        <span class="wk-hour" style="top:@Percent(h * 60)">@($"{h:00}:00")</span>
+      }
+    </div>
+    @for (var d = 0; d < 7; d++)
+    {
+      var day = WeekStart.AddDays(d);
+      <div class="wk-day @(day == Today ? "is-today" : "")">
+        <div class="wk-default"><span>@(Default ?? T["Neutral"])</span></div>
+        @foreach (var block in Blocks(day))
+        {
+          var item = Items[block.Index];
+          <span class="sched-block" style="top:@Percent(block.Start);height:@Percent(block.End - block.Start);--c:@item.Color" title="@item.Playlist">
+            <b>@item.Playlist</b>@if (block.End - block.Start >= 120)
+            {
+              <small>@Span(block.Start, block.End)</small>
+            }
+          </span>
+        }
+        @if (day == Today)
+        {
+          <span class="wk-now" style="top:@Percent((Now.Hour * 60) + Now.Minute)"></span>
+        }
+      </div>
+    }
+  </div>
+</div>
+@if (!Compact)
+{
+  <div class="wk-agenda">
+    @for (var d = 0; d < 3; d++)
+    {
+      var day = Today.AddDays(d);
+      var blocks = Blocks(day).ToList();
+      <h3 class="ag-day">@(d == 2 ? ScheduleText.Capital(ScheduleText.Day(Agenda.DayIndex(day))) : T[d == 0 ? "AgendaToday" : "AgendaTomorrow", ScheduleText.Day(Agenda.DayIndex(day))])</h3>
+      @if (blocks.Count == 0)
+      {
+        <p class="muted ag-none">@T["AgendaNone", Default ?? T["Neutral"]]</p>
+      }
+      else
+      {
+        <ul class="sched-rows">
+          @foreach (var block in blocks)
+          {
+            var item = Items[block.Index];
+            <li class="ag-row"><span class="sched-color" style="--c:@item.Color"></span><span class="sched-main"><b>@item.Playlist</b><small>@Span(block.Start, block.End)</small></span></li>
+          }
+        </ul>
+      }
+    }
+  </div>
+}
+
+@code {
+  /// <summary>A schedule drawn in the week: its slot, colour and playlist, by priority.</summary>
+  public sealed record Item(AgendaSlot Slot, string Color, string Playlist);
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<Item> Items { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Screen { get; set; } = "";
+
+  /// <summary>The screen's own playlist; null for the neutral screen.</summary>
+  [Parameter]
+  public string? Default { get; set; }
+
+  [Parameter, EditorRequired]
+  public DateOnly WeekStart { get; set; }
+
+  [Parameter, EditorRequired]
+  public DateTime Now { get; set; }
+
+  [Parameter]
+  public bool Compact { get; set; }
+
+  private DateOnly Today => DateOnly.FromDateTime(Now);
+
+  private const int Step = 1;
+
+  /// <summary>A part of the day, ending at « 24:00 » rather than « 00:00 » when it runs to midnight.</summary>
+  private static string Span(int start, int end) =>
+    $"{ScheduleText.Time(start)}–{(end == AgendaSlot.DayMinutes ? "24:00" : ScheduleText.Time(end))}";
+
+  private static string Percent(int minutes) => FormattableString.Invariant($"{minutes * 100.0 / AgendaSlot.DayMinutes:0.###}%");
+
+  /// <summary>The parts of the day where a schedule applies, the first that applies winning (rule 34), minute by minute.</summary>
+  private IEnumerable<(int Start, int End, int Index)> Blocks(DateOnly day)
+  {
+    var midnight = day.ToDateTime(TimeOnly.MinValue);
+    var items = Items.ToList();
+    (int Start, int Index)? open = null;
+    for (var minute = 0; minute <= AgendaSlot.DayMinutes; minute += Step)
+    {
+      var index = minute == AgendaSlot.DayMinutes ? -1 : items.FindIndex(i => i.Slot.AppliesAt(midnight.AddMinutes(minute)));
+      if (open is { } current && current.Index != index)
+      {
+        yield return (current.Start, minute, current.Index);
+        open = null;
+      }
+
+      if (open is null && index >= 0)
+      {
+        open = (minute, index);
+      }
+    }
+  }
+}

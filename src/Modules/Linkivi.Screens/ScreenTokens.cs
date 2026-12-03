@@ -31,8 +31,15 @@ internal static class ScreenTokens
 /// </summary>
 internal static class ScreenRevision
 {
-    /// <summary>A landscape screen keeps the revision it had before screens had a format.</summary>
-    public static string Of(string name, Guid? playlistId, int? publishedRevision, ScreenShape shape) =>
+    /// <summary>
+    /// A landscape screen keeps the revision it had before screens had a format, and a screen without schedules the one it had
+    /// before them; with schedules, the agenda and the published revision of each programmed playlist count (ADR 0020).
+    /// </summary>
+    public static string Of(string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}")))[..16];
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{AgendaPart(agenda, revisions)}")))[..16];
+
+    private static string AgendaPart(string agenda, Func<Guid, int?>? revisions) =>
+        agenda.Length == 0 ? ""
+            : $"\n{agenda}\n{string.Join(',', Schedules.Agenda.Read(agenda).Select(s => s.Playlist).Distinct().Select(p => $"{p:N}:{revisions?.Invoke(p)}"))}";
 }

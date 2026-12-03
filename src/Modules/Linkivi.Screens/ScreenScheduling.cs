@@ -149,12 +149,11 @@ internal sealed class ScreenScheduling(
 
     private SchedulePlan Plan(List<Screen> screens, ScreenDirectory.Snapshot snapshot)
     {
-        var held = ScreenPublishing.Held(screens);
+        var held = ScreenPublishing.Held(screens, snapshot);
         var waiting = screens.Where(s => s.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s)
             && !ScreenPublishing.IsHeld(s, snapshot, held)).ToList();
-        var playlists = waiting.Select(s => snapshot.PlaylistOf(s.PlaylistId)).Where(p => p?.ToPublish == true).Select(p => p!.Id).ToHashSet();
-        var outside = screens.FirstOrDefault(s => !access.Sees(snapshot.ZoneOf(s))
-            && (playlists.Contains(s.PlaylistId ?? Guid.Empty) || playlists.Contains(s.PublishedPlaylistId ?? Guid.Empty)))?.Name;
+        var playlists = waiting.SelectMany(snapshot.ToSend).ToHashSet();
+        var outside = screens.FirstOrDefault(s => !access.Sees(snapshot.ZoneOf(s)) && snapshot.Shows(s).Overlaps(playlists))?.Name;
         var planned = waiting.Select(s => PlannedScreen.Of(s, snapshot)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         return new SchedulePlan(planned, outside);
     }

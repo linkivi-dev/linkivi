@@ -62,6 +62,9 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 ### Où la liste est diffusée (maquette `listes-medias-utilisation.html`, validée le 2026-12-03, 9 décisions telles que recommandées)
 17. Sous le nom de chaque carte de la page Listes, une pastille dit sur combien d'écrans la liste passe : verte « Sur 3 écrans », grise « Sur aucun écran » (elle remplace « · 3 écrans » de la ligne grise). Un écran compte dès qu'il a la liste choisie ou publiée. Au survol, au clavier ou d'un appui sur téléphone, une info-bulle nomme les écrans par ordre alphabétique, avec leur zone et un point d'état : vert en ligne, orange attend « Publier », rouge hors ligne. Cinq noms au plus, puis « et N autres · Voir sur Écrans » (la page Écrans filtrée sur cette liste). Un nom ouvre la fenêtre de l'écran. Un Éditeur ou un Lecteur ne voit nommés que les écrans de ses zones ; les autres sont comptés (« 3 autres écrans hors de vos zones »). Sans écran, pas d'info-bulle (règle 12 d'`interface.md`).
 
+### Programmation
+18. Bouton « Programmer » sur la page d'une liste, une liste programmée compte comme diffusée et ne se supprime pas tant qu'elle est programmée : `ecrans.md`, règles 31 à 40.
+
 ### Après la tranche
 13. Les autres applications (diaporamas, page web, YouTube, RSS…), avec leur fenêtre standard ; Image et Vidéo ont leurs réglages complets (`applications.md`).
 14. Période de diffusion d'un contenu (du… au…) : faite pour Image et Vidéo (règle 8 d'`applications.md`).

@@ -1,0 +1,146 @@
+@* « Programmer une liste » (ecrans.md, rules 32 and 35): settings on the left, the week of a screen on the right. Each choice
+   shows its details only when « some » is chosen (CSS :has, no script). *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  <form class="modal modal-preview sched-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="schedule-title"
+        @formname="schedule" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="schedule-title">@Title</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body sched-body">
+      <div class="sched-form">
+        @if (Error is not null)
+        {
+          <div class="alert alert-error" role="alert">@Error</div>
+        }
+        <div class="field">
+          <label for="schedule-playlist">@T["SchedulePlaylist"]</label>
+          <select id="schedule-playlist" name="playlist">
+            @foreach (var playlist in Playlists)
+            {
+              <option value="@playlist.Id" selected="@(playlist.Id.ToString() == Form.Playlist)">@playlist.Name</option>
+            }
+          </select>
+        </div>
+        <fieldset class="sched-choice">
+          <legend>@T["ScheduleOn"]</legend>
+          <span class="seg">
+            @if (CanAll)
+            {
+              <label class="seg-opt"><input type="radio" name="target" value="all" checked="@(Form.Target == "all")" />@T["AllScreens"]</label>
+            }
+            <label class="seg-opt"><input type="radio" name="target" value="zones" checked="@(Form.Target == "zones")" />@T["SomeZones"]</label>
+            <label class="seg-opt"><input type="radio" name="target" value="screens" checked="@(Form.Target == "screens")" />@T["SomeScreens"]</label>
+          </span>
+          <div class="sched-sub" data-when="zones">
+            @foreach (var zone in Zones)
+            {
+              <label class="check"><input type="checkbox" name="zone" value="@zone.Id" checked="@Form.Zones.Contains(zone.Id)" />@zone.Name</label>
+            }
+          </div>
+          <div class="sched-sub" data-when="screens">
+            @foreach (var screen in Screens)
+            {
+              <label class="check"><input type="checkbox" name="screen" value="@screen.Id" checked="@Form.Screens.Contains(screen.Id)" />@screen.Name</label>
+            }
+          </div>
+        </fieldset>
+        <fieldset class="sched-choice">
+          <legend>@T["ScheduleDays"]</legend>
+          <span class="seg">
+            <label class="seg-opt"><input type="radio" name="days-mode" value="all" checked="@(Form.DaysMode == ScheduleForm.All)" />@T["EveryDay"]</label>
+            <label class="seg-opt"><input type="radio" name="days-mode" value="some" checked="@(Form.DaysMode == ScheduleForm.Some)" />@T["SomeDays"]</label>
+          </span>
+          <div class="sched-sub day-pills" data-when="some">
+            @for (var d = 0; d < 7; d++)
+            {
+              <label class="day-pill" title="@ScheduleText.Day(d)"><input class="sr-only" type="checkbox" name="day" value="@d" checked="@Form.Days.Contains(d)" /><span aria-hidden="true">@ScheduleText.DayLetter(d)</span><span class="sr-only">@ScheduleText.Day(d)</span></label>
+            }
+          </div>
+        </fieldset>
+        <fieldset class="sched-choice">
+          <legend>@T["ScheduleHours"]</legend>
+          <span class="seg">
+            <label class="seg-opt"><input type="radio" name="hours-mode" value="all" checked="@(Form.HoursMode == ScheduleForm.All)" />@T["AllDay"]</label>
+            <label class="seg-opt"><input type="radio" name="hours-mode" value="some" checked="@(Form.HoursMode == ScheduleForm.Some)" />@T["FromToChoice"]</label>
+          </span>
+          <div class="sched-sub" data-when="some">
+            <span class="time-row">
+              <label class="sr-only" for="schedule-start">@T["StartTime"]</label><input id="schedule-start" class="input" type="time" name="start" value="@Form.Start" />
+              <span class="muted">@T["To"]</span>
+              <label class="sr-only" for="schedule-end">@T["EndTime"]</label><input id="schedule-end" class="input" type="time" name="end" value="@Form.End" />
+            </span>
+            <span class="hint">@T["PastMidnightHint"]</span>
+          </div>
+        </fieldset>
+        <fieldset class="sched-choice">
+          <legend>@T["SchedulePeriod"]</legend>
+          <span class="seg">
+            <label class="seg-opt"><input type="radio" name="period-mode" value="none" checked="@(Form.PeriodMode != ScheduleForm.Some)" />@T["NoEnd"]</label>
+            <label class="seg-opt"><input type="radio" name="period-mode" value="some" checked="@(Form.PeriodMode == ScheduleForm.Some)" />@T["FromToDays"]</label>
+          </span>
+          <div class="sched-sub" data-when="some">
+            <span class="time-row">
+              <label class="sr-only" for="schedule-from">@T["FromDate"]</label><input id="schedule-from" class="input" type="date" name="from" value="@Form.From" />
+              <span class="muted">@T["To"]</span>
+              <label class="sr-only" for="schedule-to">@T["ToDate"]</label><input id="schedule-to" class="input" type="date" name="to" value="@Form.To" />
+            </span>
+          </div>
+        </fieldset>
+        @if (Summary is not null)
+        {
+          <p class="sched-sum"><Icon Name="clock" Class="i-sm" /><span>@Summary</span></p>
+        }
+      </div>
+      <div class="sched-side">
+        @Preview
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note muted">@T["SchedulePublishNote"]</span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@T[IsNew ? "ScheduleButton" : "Save"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScheduleForm Form { get; set; } = new();
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<PlaylistSummary> Playlists { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ZoneSummary> Zones { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenOption> Screens { get; set; } = [];
+
+  [Parameter]
+  public bool CanAll { get; set; }
+
+  [Parameter]
+  public bool IsNew { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public string? Summary { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public RenderFragment? Preview { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

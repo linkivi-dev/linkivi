@@ -1,4 +1,5 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
+import { activeSlot, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import type { Config } from "./config.ts";
 import { isOffline } from "./offline.ts";
@@ -22,6 +23,8 @@ export class Session {
   private shown: string | null = null;
   private stopped = false;
   private lastAnswer = Date.now();
+  private latest: PlayerState | null = null;
+  private slot = -1;
 
   constructor(root: HTMLElement, token: string, config: Config, onFirstShown: () => void, onLost: () => void) {
     this.token = token;
@@ -38,7 +41,7 @@ export class Session {
     if (kept) {
       this.current = kept.revision;
       void this.announceLocalCopy(kept);
-      this.playback.play(kept);
+      this.show(kept);
     } else {
       this.stage.status(this.config.texts.Loading);
     }
@@ -46,6 +49,7 @@ export class Session {
     this.timers.push(window.setInterval(() => this.watch(), Math.min(1000, this.config.offlineAfterMs)));
     this.timers.push(window.setInterval(() => void this.beat(), this.config.heartbeatMs));
     this.timers.push(window.setInterval(() => void this.load(), this.config.statePollMs));
+    this.timers.push(window.setInterval(() => this.followAgenda(), 20_000));
     void this.listen();
   }
 
@@ -69,10 +73,27 @@ export class Session {
         this.current = next.revision;
         saveState(next);
         void purge(next);
-        this.playback.play(next);
+        this.show(next);
       }
     } catch (error) {
       this.fail(error);
+    }
+  }
+
+  /** Plays the images of the slot that applies now, or the screen's own playlist (ecrans.md, rules 31 and 36). */
+  private show(next: PlayerState): void {
+    this.latest = next;
+    this.slot = activeSlot(next.slots, localTime(new Date(), next.timeZone));
+    const slots = next.slots ?? [];
+    this.playback.play(this.slot < 0 ? next : { ...next, images: slots[this.slot].images });
+    void this.playback.keep(slots.flatMap((slot) => slot.images.map((image) => image.url)));
+  }
+
+  /** At the minute a slot starts or ends, without network too, the other playlist takes over. */
+  private followAgenda(): void {
+    const latest = this.latest;
+    if (!this.stopped && latest && activeSlot(latest.slots, localTime(new Date(), latest.timeZone)) !== this.slot) {
+      this.show(latest);
     }
   }
 

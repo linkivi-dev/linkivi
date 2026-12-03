@@ -284,4 +284,5 @@
   <data name="CatImageHint" xml:space="preserve"><value>Une photo ou une image.</value></data>
   <data name="CatVideo" xml:space="preserve"><value>Vidéo</value></data>
   <data name="CatVideoHint" xml:space="preserve"><value>Une vidéo ou un extrait.</value></data>
+  <data name="SchedulePlaylist" xml:space="preserve"><value>Programmer</value></data>
 </root>

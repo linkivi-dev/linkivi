@@ -128,7 +128,7 @@ public class ScreenRulesTests
 
     private static Screen Published(Screen screen)
     {
-        screen.Publish();
+        screen.Publish("");
         return screen;
     }
 

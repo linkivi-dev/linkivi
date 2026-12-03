@@ -70,6 +70,9 @@ public sealed record ScreenRow(
     /// <summary>The playlist chosen and the one published, for the filter reached from a playlist's usage bubble (listes.md, rule 17).</summary>
     public IReadOnlyList<Guid> PlaylistIds { get; init; } = [];
 
+    /// <summary>What it shows now and next when it has schedules (ecrans.md, rule 37).</summary>
+    public Schedules.ScheduleNow? Agenda { get; init; }
+
     /// <summary>Waits for « Publier » and no publication is scheduled for it.</summary>
     public bool Waits => IsPending && ScheduledAt is null;
 
@@ -93,7 +96,14 @@ public sealed record ScreenListing(IReadOnlyList<ZoneGroup> Groups)
 /// <summary>A screen in its window (decision 4).</summary>
 public sealed record ScreenDetails(
     Guid Id, string Name, Guid ZoneId, Guid? PlaylistId, string? PlaylistName, ScreenState State, DeviceView Device,
-    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, bool IsPending, uint Version);
+    DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, bool IsPending, uint Version)
+{
+    /// <summary>Today on the screen, change by change, from its published agenda (ecrans.md, rule 37).</summary>
+    public IReadOnlyList<Schedules.AgendaChange> Today { get; init; } = [];
+
+    /// <summary>How many active schedules aim at it.</summary>
+    public int Schedules { get; init; }
+}
 
 /// <summary>A screen as the Screens page refreshes it while open (rule 8): state, last contact, device.</summary>
 public sealed record ScreenLive(Guid Id, ScreenState State, DeviceView Device);

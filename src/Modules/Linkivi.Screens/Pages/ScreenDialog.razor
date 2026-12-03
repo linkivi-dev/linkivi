@@ -30,6 +30,12 @@
   [Parameter, EditorRequired]
   public ScreenDetails Screen { get; set; } = null!;
 
+  private static string SegmentStyle(int start, int end) =>
+    FormattableString.Invariant($"left:{start * 100.0 / 1440:0.###}%;width:{(end - start) * 100.0 / 1440:0.###}%");
+
+  private string DayLabel() =>
+    string.Join(", ", Screen.Today.Select(c => $"{ScheduleText.Time(c.At)} {c.Playlist ?? T["Neutral"]}"));
+
   [Parameter, EditorRequired]
   public ScreenChoices Choices { get; set; } = null!;
 
@@ -90,7 +96,27 @@
             <span class="counter" id="screen-name-counter">@((Name ?? Screen.Name).Length) / @Linkivi.Screens.Screen.NameMaxLength</span>
           </div>
         </div>
-        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@T["PlaylistHintScreen"]" Disabled="!editable" />
+        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" Disabled="!editable" />
+        @if (Screen.Today.Count > 0 || Screen.Schedules > 0)
+        {
+          <div class="field">
+            <span class="field-label">@T["TodayOnScreen"]</span>
+            @if (Screen.Today.Count > 0)
+            {
+              <div class="day-line" role="img" aria-label="@DayLabel()">
+                @for (var i = 0; i < Screen.Today.Count; i++)
+                {
+                  var change = Screen.Today[i];
+                  var start = (change.At.Hour * 60) + change.At.Minute;
+                  var end = i + 1 < Screen.Today.Count ? (Screen.Today[i + 1].At.Hour * 60) + Screen.Today[i + 1].At.Minute : 1440;
+                  <span class="day-seg @(change.Programmed ? "" : "is-default")" style="@SegmentStyle(start, end)" title="@($"{ScheduleText.Time(start)}–{ScheduleText.Time(end)} {change.Playlist}")">@(end - start >= 180 ? change.Playlist ?? T["Neutral"] : "")</span>
+                }
+              </div>
+              <div class="day-ticks" aria-hidden="true"><span style="left:0">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span></div>
+            }
+            <span class="hint">@(Screen.Schedules == 1 ? T["SchedulesOnScreenOne"] : T["SchedulesOnScreenMany", Screen.Schedules]) <a class="link" href="/schedules?screen=@Screen.Id">@T["SeeScheduling"]</a></span>
+          </div>
+        }
         <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         <dl class="facts">
           <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
