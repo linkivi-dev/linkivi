@@ -13,7 +13,7 @@ namespace Linkivi.Media.Videos;
 /// </summary>
 internal sealed class VideoFilm(IVideoConverter converter, IMediaStorage storage)
 {
-    public const int Frames = 10;
+    public const int Frames = Linkivi.Media.Contracts.VideoFilmFormat.Frames;
     public const int Width = 60;
     public const int Height = 100;
 
@@ -97,6 +97,11 @@ internal sealed partial class VideoFilmCatchUp(IServiceScopeFactory scopes, IMed
             try
             {
                 await films.MakeAsync(organization, id, path, duration, stoppingToken).ConfigureAwait(false);
+                if (storage.LocalFile(StorageKeys.File(organization, id, extension)) is null)
+                {
+                    // Deleted while its film was being made.
+                    storage.Delete(StorageKeys.Film(organization, id));
+                }
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {

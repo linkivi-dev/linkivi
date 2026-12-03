@@ -93,19 +93,22 @@
     if (extract && length) {
       const track = extract.querySelector("[data-trim]");
       const tip = extract.querySelector(".trim-tip");
-      const timeAt = (e) => {
+      const rawAt = (e) => {
         const box = track.getBoundingClientRect();
-        return Math.round(Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * length);
+        return Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * length;
       };
+      const timeAt = (e) => Math.round(rawAt(e));
       extract.querySelectorAll("[data-handle]").forEach((handle) => {
         handle.addEventListener("pointerdown", (event) => {
           event.stopPropagation();
           handle.setPointerCapture(event.pointerId);
           handle.classList.add("is-active");
+          const first = handle.dataset.handle === "start";
+          // Where the pointer took the handle: a press without a move keeps the time.
+          const grab = rawAt(event) - (first ? clip().start : clip().end);
           const move = (e) => {
-            const at = timeAt(e);
+            const at = Math.round(Math.min(Math.max(rawAt(e) - grab, 0), length));
             const { start, end } = clip();
-            const first = handle.dataset.handle === "start";
             const time = first ? Math.min(at, end - 1) : Math.max(at, start + 1);
             field(first ? "Start" : "End").value = clock(time);
             tip.textContent = clock(time);
@@ -163,7 +166,10 @@
       if (!video.paused) requestAnimationFrame(follow);
     };
     // The preview stops on the moment of a handle or of a click in the bar.
+    let sought = false;
     function seek(time) {
+      sought = true;
+      moment.hidden = true;
       video.pause();
       video.currentTime = time;
       if (playhead) playhead.hidden = false;
@@ -186,7 +192,7 @@
         if (playhead) playhead.hidden = false;
         follow();
       });
-      video.addEventListener("loadedmetadata", () => { video.currentTime = clip().start; });
+      video.addEventListener("loadedmetadata", () => { if (!sought) video.currentTime = clip().start; });
     }
     const render = () => {
       if (stage) {

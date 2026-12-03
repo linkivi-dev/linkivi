@@ -37,7 +37,7 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
                 await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
             }
 
-            File.Move(temporary, path);
+            File.Move(temporary, path, overwrite: true);
         }
         catch
         {

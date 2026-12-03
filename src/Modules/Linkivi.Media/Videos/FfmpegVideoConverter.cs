@@ -56,7 +56,7 @@ internal sealed class FfmpegVideoConverter(IOptions<MediaOptions> options) : IVi
 
     public async Task<byte[]> FrameAsync(string path, double seconds, CancellationToken cancellationToken)
     {
-        var frame = path + ".frame.png";
+        var frame = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.frame.png");
         try
         {
             var (code, _, errors) = await RunAsync(

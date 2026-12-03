@@ -80,6 +80,13 @@ public class VideoTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "listes-contenu-video-scenes");
         await page.Mouse.UpAsync();
         await Assertions.Expect(dialog.Locator(".trim-tip")).ToBeHiddenAsync();
+        var end = await dialog.GetByLabel("Fin", new() { Exact = true }).InputValueAsync();
+        await page.Mouse.ClickAsync(track.X + track.Width / 4, track.Y + track.Height / 2);
+        await Assertions.Expect(dialog.Locator(".look-moment")).ToBeHiddenAsync();
+        await Assertions.Expect(dialog.Locator(".trim-playhead")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.GetByLabel("Début")).ToHaveValueAsync("0:00");
+        await Assertions.Expect(dialog.GetByLabel("Fin", new() { Exact = true })).ToHaveValueAsync(end);
+        Assert.InRange(await dialog.Locator("video").EvaluateAsync<double>("v => v.currentTime"), 2.5, 4.5);
         await dialog.GetByLabel("Début").FillAsync("0:01");
         await dialog.GetByLabel("Fin", new() { Exact = true }).FillAsync("0:04");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Une fois de plus" }).ClickAsync();

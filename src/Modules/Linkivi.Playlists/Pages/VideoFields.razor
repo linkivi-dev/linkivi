@@ -60,8 +60,7 @@
 <PeriodFields Content="Content" Values="Values" Errors="Errors" />
 
 @code {
-  /// <summary>The images of the film served by the media module (ADR 0018).</summary>
-  private const int FilmFrames = 10;
+  private const int FilmFrames = Linkivi.Media.Contracts.VideoFilmFormat.Frames;
 
   [Parameter, EditorRequired]
   public ContentView Content { get; set; } = null!;
