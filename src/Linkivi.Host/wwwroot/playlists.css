@@ -122,7 +122,7 @@
 /* Réglages > Applications and Widgets (applications.md, rules 15 to 19) */
 .page-lead { margin: 0; max-width: 760px; }
 .app-group-title { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 8px 0 -8px; }
-.app-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); max-width: 880px; }
+.app-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .app-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 14px 20px; }
 .app-row + .app-row { border-top: 1px solid var(--border); }
 .app-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
