@@ -64,7 +64,7 @@ else
           </span>
           @if (View.Screens.CanPublish)
           {
-            <PublishSplit Small="true" Count="@pending.Count" />
+            <PublishSplit Small="true" Count="@pending.Count(s => s.Goes)" />
           }
           else
           {

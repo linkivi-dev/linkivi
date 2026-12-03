@@ -25,7 +25,10 @@ public class ScheduleMomentTests
     [InlineData("2026-12-24", null)]
     [InlineData("24.12.2026", "08:00")]
     [InlineData("2026-12-24", "8h")]
-    [InlineData("2027-03-28", "02:30")]
-    public void A_missing_unreadable_or_skipped_moment_is_refused(string? day, string? time) =>
+    public void A_missing_or_unreadable_moment_is_refused(string? day, string? time) =>
         Assert.Null(ScheduleMoment.Parse(day, time, Zurich));
+
+    [Fact]
+    public void An_hour_skipped_by_the_clock_change_becomes_the_first_hour_after_it() =>
+        Assert.Equal(new DateTimeOffset(2027, 3, 28, 1, 0, 0, TimeSpan.Zero), ScheduleMoment.Parse("2027-03-28", "02:30", Zurich));
 }

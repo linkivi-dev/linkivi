@@ -12,7 +12,8 @@ internal sealed class ScreenScheduling(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IAccountDirectory accounts, IActivityJournal journal, TimeProvider clock)
 {
     /// <summary>
-    /// What « Programmer » would take: the waiting screens of the person's zones not scheduled yet (rule 21). Outside names
+    /// What « Programmer » would take: the waiting screens of the person's zones not scheduled yet, nor held by a scheduled
+    /// screen that shows their playlist (rules 21 and 25). Outside names
     /// a screen out of the person's zones that shows a playlist to send: the publication is refused (rule 22).
     /// </summary>
     public async Task<SchedulePlan> PlanAsync(CancellationToken cancellationToken = default)
@@ -112,12 +113,13 @@ internal sealed class ScreenScheduling(
     }
 
     /// <summary>
-    /// The publication failed at its moment (rule 28): nothing was published, its screens wait for « Publier » again.
-    /// Done by the background service, as the author when they still exist.
+    /// The publication failed at its moment <paramref name="due"/> (rule 28): nothing was published, its screens wait for
+    /// « Publier » again. Done by the background service; the journal line is the author's, even when they no longer exist.
     /// </summary>
-    public async Task FailAsync(Guid id, PublicationFailure failure, string? outside, CancellationToken cancellationToken = default)
+    public async Task FailAsync(Guid id, PublicationFailure failure, string? outside, DateTimeOffset due, CancellationToken cancellationToken = default)
     {
-        if (await db.Publications.SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { State: PublicationState.Planned } publication)
+        if (await db.Publications.SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { State: PublicationState.Planned } publication
+            || publication.At > due)
         {
             return;
         }
@@ -128,7 +130,7 @@ internal sealed class ScreenScheduling(
         targets.ForEach(s => s.ScheduledPublicationId = null);
         if (await SaveAsync(cancellationToken).ConfigureAwait(false) && targets.Count > 0)
         {
-            await RecordAsync(ActivityKind.PublicationFailed, publication, targets, snapshot, cancellationToken).ConfigureAwait(false);
+            await RecordAsync(ActivityKind.PublicationFailed, publication, targets, snapshot, cancellationToken, publication.CreatedBy).ConfigureAwait(false);
         }
     }
 
@@ -147,7 +149,9 @@ internal sealed class ScreenScheduling(
 
     private SchedulePlan Plan(List<Screen> screens, ScreenDirectory.Snapshot snapshot)
     {
-        var waiting = screens.Where(s => s.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s)).ToList();
+        var held = ScreenPublishing.Held(screens);
+        var waiting = screens.Where(s => s.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s)
+            && !ScreenPublishing.IsHeld(s, snapshot, held)).ToList();
         var playlists = waiting.Select(s => snapshot.PlaylistOf(s.PlaylistId)).Where(p => p?.ToPublish == true).Select(p => p!.Id).ToHashSet();
         var outside = screens.FirstOrDefault(s => !access.Sees(snapshot.ZoneOf(s))
             && (playlists.Contains(s.PlaylistId ?? Guid.Empty) || playlists.Contains(s.PublishedPlaylistId ?? Guid.Empty)))?.Name;
@@ -213,8 +217,9 @@ internal sealed class ScreenScheduling(
     }
 
     private Task RecordAsync(
-        ActivityKind kind, ScheduledPublication publication, List<Screen> targets, ScreenDirectory.Snapshot snapshot, CancellationToken cancellationToken) =>
+        ActivityKind kind, ScheduledPublication publication, List<Screen> targets, ScreenDirectory.Snapshot snapshot, CancellationToken cancellationToken,
+        Guid? actor = null) =>
         targets.Count == 0 ? Task.CompletedTask : journal.RecordAsync(
-            new Activity(kind, targets[0].Name, publication.Id, Zones: targets.Select(snapshot.ZoneOf).ToList(), Count: targets.Count, When: publication.At),
+            new Activity(kind, targets[0].Name, publication.Id, Zones: targets.Select(snapshot.ZoneOf).ToList(), Count: targets.Count, When: publication.At, Actor: actor),
             cancellationToken);
 }

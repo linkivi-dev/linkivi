@@ -17,7 +17,7 @@
     <div class="row-actions">
       @if (Access.CanEdit && listing.HasPending)
       {
-        <PublishSplit Count="@listing.All.Count(s => s.Waits)">
+        <PublishSplit Count="@listing.All.Count(s => s.Goes)">
           <form method="post" @formname="publish-screens" @onsubmit="PublishAsync">
             <AntiforgeryToken />
             <button class="btn btn-publish" type="submit"><Icon Name="send" Class="i-sm" />@T["Publish"]</button>

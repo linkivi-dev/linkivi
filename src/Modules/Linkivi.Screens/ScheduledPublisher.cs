@@ -48,7 +48,7 @@ internal sealed partial class ScheduledPublisher(IServiceScopeFactory scopes, Ti
         {
             try
             {
-                await RunAsync(publication, cancellationToken).ConfigureAwait(false);
+                await RunAsync(publication, now, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
@@ -59,7 +59,7 @@ internal sealed partial class ScheduledPublisher(IServiceScopeFactory scopes, Ti
         return due.Count;
     }
 
-    private async Task RunAsync(Due due, CancellationToken cancellationToken)
+    private async Task RunAsync(Due due, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -67,18 +67,18 @@ internal sealed partial class ScheduledPublisher(IServiceScopeFactory scopes, Ti
         if (!await services.GetRequiredService<IActingPerson>().EnterAsync(due.Author, due.Organization, cancellationToken).ConfigureAwait(false))
         {
             services.GetRequiredService<CurrentOrganization>().Enter(due.Organization);
-            await scheduling.FailAsync(due.Id, PublicationFailure.NotAllowed, null, cancellationToken).ConfigureAwait(false);
+            await scheduling.FailAsync(due.Id, PublicationFailure.NotAllowed, null, now, cancellationToken).ConfigureAwait(false);
             return;
         }
 
-        var result = await services.GetRequiredService<ScreenPublishing>().PublishScheduledAsync(due.Id, onTime: true, cancellationToken).ConfigureAwait(false);
+        var result = await services.GetRequiredService<ScreenPublishing>().PublishScheduledAsync(due.Id, now, cancellationToken).ConfigureAwait(false);
         switch (result.Outcome)
         {
             case ScreenOutcome.NotAllowed:
-                await scheduling.FailAsync(due.Id, PublicationFailure.NotAllowed, null, cancellationToken).ConfigureAwait(false);
+                await scheduling.FailAsync(due.Id, PublicationFailure.NotAllowed, null, now, cancellationToken).ConfigureAwait(false);
                 break;
             case ScreenOutcome.OutOfScope:
-                await scheduling.FailAsync(due.Id, PublicationFailure.OutOfScope, result.Outside, cancellationToken).ConfigureAwait(false);
+                await scheduling.FailAsync(due.Id, PublicationFailure.OutOfScope, result.Outside, now, cancellationToken).ConfigureAwait(false);
                 break;
         }
     }

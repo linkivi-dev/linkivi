@@ -1,4 +1,5 @@
 using Linkivi.Accounts.Contracts;
+using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +9,8 @@ namespace Linkivi.Organizations.Journal;
 /// The activity on media, lists and screens, written by their modules into the journal (spec accueil.md, rules 11
 /// to 13). Unlike the lines about members, a line is saved after the change it describes, by a context of its own.
 /// </summary>
-internal sealed class ActivityJournal(OrganizationsDbContext db, ISignedInPerson person, IAccountDirectory accounts, TimeProvider clock) : IActivityJournal
+internal sealed class ActivityJournal(
+    OrganizationsDbContext db, ISignedInPerson person, ICurrentOrganization organization, IAccountDirectory accounts, TimeProvider clock) : IActivityJournal
 {
     /// <summary>The most media an import line keeps as thumbnails.</summary>
     public const int MaxThumbnails = 4;
@@ -18,14 +20,14 @@ internal sealed class ActivityJournal(OrganizationsDbContext db, ISignedInPerson
     public async Task RecordAsync(Activity activity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(activity);
-        if (person.Account is not { } actor || person.Organization is null)
+        if ((person.Organization is not null ? person.Account?.Id : activity.Actor) is not { } actor || organization.OrganizationId is null)
         {
             return;
         }
 
         var now = clock.GetUtcNow();
         if (activity.Kind is ActivityKind.MediaImported or ActivityKind.PlaylistChanged
-            && await LatestAsync(actor.Id, now, cancellationToken).ConfigureAwait(false) is { } latest
+            && await LatestAsync(actor, now, cancellationToken).ConfigureAwait(false) is { } latest
             && Merge(latest, activity, now))
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -36,7 +38,7 @@ internal sealed class ActivityJournal(OrganizationsDbContext db, ISignedInPerson
         {
             Id = Guid.CreateVersion7(),
             At = now,
-            ActorId = actor.Id,
+            ActorId = actor,
             Action = Action(activity.Kind),
             Details = new JournalDetails
             {

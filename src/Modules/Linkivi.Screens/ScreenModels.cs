@@ -60,14 +60,18 @@ public sealed record DeviceView(DateTimeOffset? LastSeenAt, string? PlayerType, 
 
 /// <summary>
 /// A screen on the Screens page (rule 8, decision 3): <paramref name="PreviewMediaId"/> is the first image or video of its playlist;
-/// <paramref name="ScheduledAt"/> the moment of the publication it waits for (rule 23).
+/// <paramref name="ScheduledAt"/> the moment of the publication it waits for (rule 23); <paramref name="Held"/> when its playlist
+/// to send goes out with a scheduled screen (rule 25).
 /// </summary>
 public sealed record ScreenRow(
     Guid Id, string Name, ScreenState State, DeviceView Device, string? PlaylistName, ScreenShape Shape, Guid? PreviewMediaId, bool IsPending,
-    DateTimeOffset? ScheduledAt = null)
+    DateTimeOffset? ScheduledAt = null, bool Held = false)
 {
     /// <summary>Waits for « Publier » and no publication is scheduled for it.</summary>
     public bool Waits => IsPending && ScheduledAt is null;
+
+    /// <summary>What « Publier maintenant » sends now: waiting, and not held by a scheduled screen (rule 25).</summary>
+    public bool Goes => Waits && !Held;
 }
 
 public sealed record ZoneGroup(ZoneSummary Zone, IReadOnlyList<ScreenRow> Screens);

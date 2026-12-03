@@ -48,10 +48,9 @@ internal sealed class ScreenPublishing(
         access.DemandEdit();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.ToListAsync(cancellationToken).ConfigureAwait(false);
-        var held = screens.Where(s => s.ScheduledPublicationId is not null)
-            .SelectMany(s => new[] { s.PlaylistId, s.PublishedPlaylistId }).OfType<Guid>().ToHashSet();
+        var held = Held(screens);
         var waiting = screens.Where(s => Waits(s, snapshot)).ToList();
-        var pending = waiting.Where(s => !(ToSend(s, snapshot) is { } playlist && held.Contains(playlist))).ToList();
+        var pending = waiting.Where(s => !IsHeld(s, snapshot, held)).ToList();
         if (pending.Count == 0)
         {
             return new(ScreenOutcome.NothingToPublish, Skipped: waiting.Count);
@@ -62,12 +61,13 @@ internal sealed class ScreenPublishing(
     }
 
     /// <summary>
-    /// A scheduled publication as a whole, now or at its moment (<paramref name="onTime"/>). All or nothing: NotAllowed
-    /// when the person cannot publish one of its screens (rules 26 to 28).
+    /// A scheduled publication as a whole: now, or at its moment when <paramref name="due"/> is given (NotFound if it was
+    /// moved past it meanwhile). All or nothing: NotAllowed when the person cannot publish one of its screens (rules 26 to 28).
     /// </summary>
-    public async Task<PublishResult> PublishScheduledAsync(Guid publicationId, bool onTime, CancellationToken cancellationToken = default)
+    public async Task<PublishResult> PublishScheduledAsync(Guid publicationId, DateTimeOffset? due, CancellationToken cancellationToken = default)
     {
-        if (await db.Publications.SingleOrDefaultAsync(p => p.Id == publicationId, cancellationToken).ConfigureAwait(false) is not { State: PublicationState.Planned } publication)
+        if (await db.Publications.SingleOrDefaultAsync(p => p.Id == publicationId, cancellationToken).ConfigureAwait(false) is not { State: PublicationState.Planned } publication
+            || publication.At > due)
         {
             return new(ScreenOutcome.NotFound);
         }
@@ -83,11 +83,10 @@ internal sealed class ScreenPublishing(
         if (targets.Count == 0)
         {
             publication.State = PublicationState.Done;
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            return new(ScreenOutcome.NothingToPublish);
+            return await SaveAsync(cancellationToken).ConfigureAwait(false) ? new(ScreenOutcome.NothingToPublish) : new(ScreenOutcome.Changed);
         }
 
-        var kind = onTime ? ActivityKind.ScheduledPublished : ActivityKind.ScreensPublished;
+        var kind = due is not null ? ActivityKind.ScheduledPublished : ActivityKind.ScreensPublished;
         return await SendAsync(screens, targets, snapshot, publication, kind, cancellationToken).ConfigureAwait(false);
     }
 
@@ -114,6 +113,29 @@ internal sealed class ScreenPublishing(
     private static Guid? ToSend(Screen screen, ScreenDirectory.Snapshot snapshot) =>
         snapshot.PlaylistOf(screen.PlaylistId) is { ToPublish: true } playlist ? playlist.Id : null;
 
+    /// <summary>The playlists shown by a scheduled screen, now or after its publication: they go out at that moment (rule 25).</summary>
+    public static HashSet<Guid> Held(IEnumerable<Screen> screens) =>
+        screens.Where(s => s.ScheduledPublicationId is not null)
+            .SelectMany(s => new[] { s.PlaylistId, s.PublishedPlaylistId }).OfType<Guid>().ToHashSet();
+
+    /// <summary>A screen whose playlist to send is held by a scheduled screen: neither « Publier » nor another schedule takes it.</summary>
+    public static bool IsHeld(Screen screen, ScreenDirectory.Snapshot snapshot, HashSet<Guid> held) =>
+        ToSend(screen, snapshot) is { } playlist && held.Contains(playlist);
+
+    private async Task<bool> SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+            return false;
+        }
+    }
+
     private async Task<PublishResult> SendAsync(
         List<Screen> screens, List<Screen> targets, ScreenDirectory.Snapshot snapshot, ScheduledPublication? publication, ActivityKind kind,
         CancellationToken cancellationToken)
@@ -133,15 +155,11 @@ internal sealed class ScreenPublishing(
         }
 
         publication?.State = PublicationState.Done;
-        await db.Publications.Where(p => p.State == PublicationState.Failed)
-            .ForEachAsync(p => p.State = PublicationState.Closed, cancellationToken).ConfigureAwait(false);
-        try
+        var sent = targets.Select(s => s.Id).ToHashSet();
+        var failed = await db.Publications.Where(p => p.State == PublicationState.Failed).ToListAsync(cancellationToken).ConfigureAwait(false);
+        failed.Where(p => p.ScreenIds.Any(sent.Contains)).ToList().ForEach(p => p.State = PublicationState.Closed);
+        if (!await SaveAsync(cancellationToken).ConfigureAwait(false))
         {
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            db.ChangeTracker.Clear();
             return new(ScreenOutcome.Changed);
         }
 

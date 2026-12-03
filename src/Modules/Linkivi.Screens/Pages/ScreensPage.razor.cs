@@ -117,7 +117,7 @@ public sealed partial class ScreensPage
             return;
         }
 
-        await AfterPublishAsync(await Publishing.PublishScheduledAsync(id, onTime: false));
+        await AfterPublishAsync(await Publishing.PublishScheduledAsync(id, due: null));
     }
 
     private async Task CancelScheduleAsync(Guid id)
