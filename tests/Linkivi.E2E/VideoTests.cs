@@ -8,7 +8,7 @@ namespace Linkivi.E2E;
 /// <summary>
 /// Videos (medias.md, rule 11; listes.md, rules 2 and 3), with the fake converter: a video is imported with
 /// its progress, added to a playlist for its whole length, cut to an extract played twice with its sound
-/// (applications.md, parcours P2), and played by the web player from the start of the extract, again from the
+/// (applications.md, parcours P2) on the images of the video (rule 4 bis), and played by the web player from the start of the extract, again from the
 /// copy kept on the device after a reload (players.md, rule 14).
 /// The browser of the tests reads no H.264, so the video played here is a WebM made by ffmpeg.
 /// </summary>
@@ -69,6 +69,17 @@ public class VideoTests(RunningLinkivi linkivi)
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Visite des locaux" }).ClickAsync();
         await Assertions.Expect(dialog.GetByLabel("Durée")).ToHaveCountAsync(0);
+        await Assertions.Expect(dialog.Locator(".trim-track.has-film .trim-film:not(.is-loading)")).ToBeVisibleAsync();
+        var track = await dialog.Locator(".trim-track").BoundingBoxAsync() ?? throw new InvalidOperationException("No clip bar.");
+        await page.Mouse.MoveAsync(track.X + track.Width - 2, track.Y + track.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(track.X + track.Width / 2, track.Y + track.Height / 2, new() { Steps = 5 });
+        await Assertions.Expect(dialog.Locator(".trim-tip")).ToHaveTextAsync(new Regex(@"^0:0\d$"));
+        await Assertions.Expect(dialog.Locator(".look-moment")).ToHaveTextAsync(new Regex(@"^Fin de l’extrait · 0:0\d$|^Fin de l'extrait · 0:0\d$"));
+        Assert.True(await dialog.Locator("video").EvaluateAsync<bool>("v => v.paused"));
+        await RunningLinkivi.CaptureAsync(page, "listes-contenu-video-scenes");
+        await page.Mouse.UpAsync();
+        await Assertions.Expect(dialog.Locator(".trim-tip")).ToBeHiddenAsync();
         await dialog.GetByLabel("Début").FillAsync("0:01");
         await dialog.GetByLabel("Fin", new() { Exact = true }).FillAsync("0:04");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Une fois de plus" }).ClickAsync();

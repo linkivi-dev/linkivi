@@ -69,6 +69,12 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
         }
     }
 
+    public string? LocalFile(string key)
+    {
+        var path = PathOf(key);
+        return File.Exists(path) ? path : null;
+    }
+
     /// <summary>Keys are built by the module from ids; a key that would leave the root is a bug.</summary>
     private string PathOf(string key)
     {

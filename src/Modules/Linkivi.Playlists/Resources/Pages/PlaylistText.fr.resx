@@ -146,6 +146,8 @@
   <data name="WholeVideo" xml:space="preserve"><value>Toute la vidéo</value></data>
   <data name="Start" xml:space="preserve"><value>Début</value></data>
   <data name="End" xml:space="preserve"><value>Fin</value></data>
+  <data name="ExtractStartAt" xml:space="preserve"><value>Début de l'extrait · {0}</value></data>
+  <data name="ExtractEndAt" xml:space="preserve"><value>Fin de l'extrait · {0}</value></data>
   <data name="ExtractHint" xml:space="preserve"><value>Glissez les poignées, ou tapez les temps (« 1:30 »). La vidéo commence et s'arrête là.</value></data>
   <data name="Plays" xml:space="preserve"><value>Lire</value></data>
   <data name="PlaysUnit" xml:space="preserve"><value>fois</value></data>

@@ -34,7 +34,9 @@ public sealed class MediaModule : IModule
 
         services.AddSingleton<VideoQueue>();
         services.AddScoped<VideoImporter>();
+        services.AddSingleton<VideoFilm>();
         services.AddHostedService<VideoWorker>();
+        services.AddHostedService<VideoFilmCatchUp>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaLibrary, MediaLibrary>();
     }
 
