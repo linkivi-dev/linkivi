@@ -165,7 +165,11 @@ Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'a
 - Zone supprimée : l'écran s'affiche dans « Défaut » dès la suppression ; sa zone enregistrée est corrigée à sa prochaine modification.
 - Les messages de confirmation (« L'écran a été enregistré. ») s'affichent en haut de la page et partent seuls après 5 secondes (8 pour une erreur) ; un message qui contient un lien ou un bouton reste jusqu'à ce qu'on le ferme. Pas de maquette pour ces retouches du 2026-12-01 : la charte les décrit.
 
+- Veille sur téléphone : la page Programmation garde l'agenda de 3 jours (déjà codé pour les listes, veille en gris foncé) au lieu de la journée en une ligne de la maquette `ecrans-veille.html`.
+- Veille : l'aperçu de la semaine dans la fenêtre « Programmer » montre les programmations enregistrées, pas encore celle qu'on est en train de régler (comme pour les listes).
+
 ## Vérifications réelles
+- Veille sur un vrai téléviseur branché à un navigateur : écran noir, signe de vie toutes les 5 minutes, réveil à l'heure sans réseau, « Rallumer » immédiat
 - Écran portrait sur une vraie télévision posée de côté : sens de l'image, lisibilité de la pastille et de la note de chargement
 - Appairage sur un vrai boîtier Android TV
 - Passage Hors ligne puis En ligne après une vraie coupure réseau
