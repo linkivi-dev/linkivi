@@ -1,10 +1,20 @@
 namespace Linkivi.Playlists.Pages;
 
-/// <summary>A tile of the catalogue: its text keys (Cat{Key}, Cat{Key}Hint), its icon and colour (charte, « Icônes d'applications »).</summary>
-public sealed record CatalogueItem(string Key, string Icon, string Color, string? Letters = null, string? Installed = null);
+/// <summary>
+/// A tile of the Store: its text keys (Cat{Key}, Cat{Key}Hint, Cat{Key}Long), its icon and colour (charte, « Icônes d'applications »),
+/// the miniature of what it shows (<see cref="Preview"/>, a class of store.css), its short hints and the settings it offers.
+/// </summary>
+public sealed record CatalogueItem(string Key, string Icon, string Color, string Preview, string? Letters = null, string? Installed = null)
+{
+    /// <summary>Icon and text key of each hint (« Hors ligne », « Compte Google »…).</summary>
+    public IReadOnlyList<(string Icon, string Text)> Hints { get; init; } = [];
 
-/// <summary>A group of the catalogue, under its title key.</summary>
-public sealed record CatalogueGroup(string Title, IReadOnlyList<CatalogueItem> Items);
+    /// <summary>Text keys of the settings it offers, shown on its sheet.</summary>
+    public IReadOnlyList<string> Settings { get; init; } = [];
+}
+
+/// <summary>A group of the Store, under its title key, with the icon of its entry in the rail.</summary>
+public sealed record CatalogueGroup(string Title, string Icon, IReadOnlyList<CatalogueItem> Items);
 
 /// <summary>
 /// What Linkivi has and plans (applications.md, rules 18 and 19): the installed applications, then those to come, shown « Bientôt »
@@ -12,23 +22,65 @@ public sealed record CatalogueGroup(string Title, IReadOnlyList<CatalogueItem> I
 /// </summary>
 internal static class Catalogue
 {
+    private static readonly (string, string) Offline = ("wifi-off", "HintOffline");
+    private static readonly (string, string) Sound = ("volume", "HintSound");
+    private static readonly (string, string) Shapes = ("portrait", "HintShapes");
+    private static readonly (string, string) Address = ("link", "HintAddress");
+    private static readonly (string, string) Hourly = ("rotate-cw", "HintHourly");
+    private static readonly (string, string) Live = ("rotate-cw", "HintLive");
+
+    /// <summary>The application at the top of « Toutes » (decision 3), changed with each novelty.</summary>
+    public const string Featured = "Rss";
+
     public static readonly IReadOnlyList<CatalogueGroup> Applications =
     [
-        new("GroupMedia",
+        new("GroupMedia", "image",
         [
-            new("Image", "image", "#F0A92E", Installed: Playlists.Applications.Image),
-            new("Video", "play", "#7B5CC4", Installed: Playlists.Applications.Video),
-            new("ImageSlides", "image", "#F0A92E"),
-            new("VideoSlides", "play", "#7B5CC4"),
+            new("Image", "image", "#F0A92E", "pv-photo", Installed: Playlists.Applications.Image)
+            {
+                Hints = [Offline, Shapes], Settings = ["Duration", "Period", "Motion", "Framing", "ContentName"],
+            },
+            new("Video", "play", "#7B5CC4", "pv-video", Installed: Playlists.Applications.Video)
+            {
+                Hints = [Offline, Sound], Settings = ["Sound", "Clip", "Plays", "Period", "Framing", "ContentName"],
+            },
+            new("ImageSlides", "image", "#F0A92E", "pv-stack") { Hints = [Offline, Shapes] },
+            new("VideoSlides", "play", "#7B5CC4", "pv-film") { Hints = [Offline, Sound] },
         ]),
-        new("GroupSocial", [new("LinkedIn", "user", "#0A66C2", "in"), new("Instagram", "eye", "#D6266B")]),
-        new("GroupDocuments", [new("GoogleDocs", "journal", "#1A73E8"), new("GoogleSlides", "landscape", "#F4B400")]),
-        new("GroupWeb", [new("WebPage", "globe", "#3A9399"), new("YouTube", "play", "#E3261D"), new("Rss", "link", "#F2541B")]),
+        new("GroupSocial", "users",
+        [
+            new("LinkedIn", "user", "#0A66C2", "pv-li", "in") { Hints = [("lock", "HintLinkedIn"), Hourly] },
+            new("Instagram", "eye", "#D6266B", "pv-ig") { Hints = [("lock", "HintInstagram"), Hourly] },
+        ]),
+        new("GroupDocuments", "journal",
+        [
+            new("GoogleDocs", "journal", "#1A73E8", "pv-doc") { Hints = [("lock", "HintGoogle"), Live] },
+            new("GoogleSlides", "landscape", "#F4B400", "pv-slide") { Hints = [("lock", "HintGoogle"), Live] },
+        ]),
+        new("GroupWeb", "globe",
+        [
+            new("WebPage", "globe", "#3A9399", "pv-web") { Hints = [Address, Live] },
+            new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address, Sound] },
+            new("Rss", "rss", "#F2541B", "pv-rss") { Hints = [Address, ("rotate-cw", "HintQuarter")] },
+        ]),
     ];
 
     public static readonly IReadOnlyList<CatalogueGroup> Widgets =
     [
-        new("GroupInfo", [new("Clock", "clock", "#0B1F3A"), new("Weather", "sun", "#3D63F2")]),
-        new("GroupMessages", [new("Ticker", "edit", "#4F6BED", "Aa"), new("QrCode", "copy", "#5A6B80")]),
+        new("GroupInfo", "clock", [new("Clock", "clock", "#0B1F3A", "pv-clock"), new("Weather", "sun", "#3D63F2", "pv-weather")]),
+        new("GroupMessages", "edit", [new("Ticker", "edit", "#4F6BED", "pv-ticker", "Aa"), new("QrCode", "copy", "#5A6B80", "pv-qr")]),
     ];
+}
+
+/// <summary>Where an application stands in the Store (rule 18).</summary>
+public enum StoreState
+{
+    /// <summary>On for the company: says where it serves.</summary>
+    Installed,
+
+    /// <summary>Exists but is off for the company: « Installer ».</summary>
+    Available,
+
+    /// <summary>Planned, not there yet: no button.</summary>
+    Soon,
 }

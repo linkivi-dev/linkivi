@@ -1,0 +1,25 @@
+@* The featured application at the top of « Toutes » (rule 18, decision 3). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<section class="store-feature">
+  <span class="store-shot"><StorePreview Kind="@Item.Preview" /></span>
+  <div class="store-feature-text">
+    <span class="eyebrow"><Icon Name="star" Class="i-sm" />@T[Item.Installed is null ? "FeaturedSoon" : "Featured"]</span>
+    <h3><StoreDot Item="Item" /><a href="@Href">@T["Cat" + Item.Key]</a></h3>
+    <p>@T["Cat" + Item.Key + "Long"]</p>
+    <ul>
+      @foreach (var (_, text) in Item.Hints)
+      {
+        <li><Icon Name="check" Class="i-sm" />@T[text]</li>
+      }
+    </ul>
+  </div>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+}

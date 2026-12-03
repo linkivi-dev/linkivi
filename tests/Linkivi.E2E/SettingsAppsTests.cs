@@ -55,13 +55,29 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
 
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
+        var store = page.GetByRole(AriaRole.Dialog);
+        await Assertions.Expect(store.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToContainTextAsync("Store");
         var tiles = page.Locator(".cat-tile");
         await Assertions.Expect(tiles.Filter(new() { HasText = "LinkedIn" })).ToContainTextAsync("Bientôt");
         await Assertions.Expect(tiles.Filter(new() { HasText = "Vidéo" }).First).ToContainTextAsync("Installée");
+        await Assertions.Expect(page.Locator(".store-feature")).ToContainTextAsync("Flux RSS");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
+
+        await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
+        await Assertions.Expect(tiles).ToHaveCountAsync(3);
+        await store.Locator(".store-name", new() { HasText = "Flux RSS" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Bientôt");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-fiche");
+
+        await store.GetByRole(AriaRole.Link, new() { Name = "Toutes" }).ClickAsync();
         await page.Locator("[data-app-filter]").FillAsync("google");
         await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(2);
+        await Assertions.Expect(page.Locator(".store-feature")).ToBeHiddenAsync();
+        await page.Locator("[data-app-filter]").FillAsync("horloge murale");
+        await Assertions.Expect(page.Locator("[data-store-empty]")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Voir les widgets" })).ToBeVisibleAsync();
 
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.GetByText("Aucun widget pour l’instant")).ToBeVisibleAsync();
@@ -71,5 +87,8 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/apps");
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "reglages-applications-telephone");
+        await page.GotoAsync("/settings/apps?add=true");
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
+        await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-telephone");
     }
 }

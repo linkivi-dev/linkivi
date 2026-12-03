@@ -1,0 +1,77 @@
+@* The sheet of an application, on the right of the Store (rule 18, decision 5): big preview, what it shows, hints, settings. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<aside class="store-sheet" aria-labelledby="sheet-title">
+  <div class="store-sheet-head">
+    <StoreDot Item="Item" />
+    <b id="sheet-title">@T["Cat" + Item.Key]</b>
+    <StoreStatus State="State" />
+    <a class="icon-btn" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
+  </div>
+  <div class="store-sheet-body">
+    <span class="store-shot"><StorePreview Kind="@Item.Preview" /></span>
+    <div>
+      <h4>@T[State == StoreState.Soon ? "SheetWillShow" : "SheetShows"]</h4>
+      <p>@T["Cat" + Item.Key + "Long"]</p>
+    </div>
+    @if (Item.Hints.Count > 0 || Use is not null)
+    {
+      <ul class="store-facts">
+        @foreach (var (icon, text) in Item.Hints)
+        {
+          <li><Icon Name="@icon" Class="i-sm" />@T[text]</li>
+        }
+        @if (Use is not null)
+        {
+          <li><Icon Name="list" Class="i-sm" />@Use</li>
+        }
+      </ul>
+    }
+    @if (Item.Settings.Count > 0)
+    {
+      <div>
+        <h4>@T["SheetSettings"]</h4>
+        <ul class="store-settings">
+          @foreach (var setting in Item.Settings)
+          {
+            <li>@T["Set" + setting]</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+  <div class="store-sheet-foot">
+    @if (State == StoreState.Installed && Manage is not null)
+    {
+      <a class="btn btn-secondary" href="@Manage"><Icon Name="sliders" Class="i-sm" />@T["ManageInSettings"]</a>
+    }
+    else if (State == StoreState.Available && CanInstall)
+    {
+      <button class="btn btn-primary" type="submit" name="app" value="@Item.Installed"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
+    }
+    else if (State == StoreState.Soon)
+    {
+      <span class="muted">@T["SoonShort"]</span>
+    }
+  </div>
+</aside>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public StoreState State { get; set; }
+
+  [Parameter]
+  public string? Use { get; set; }
+
+  [Parameter]
+  public bool CanInstall { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter]
+  public string? Manage { get; set; }
+}

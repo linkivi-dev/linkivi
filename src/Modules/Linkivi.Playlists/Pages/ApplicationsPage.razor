@@ -48,7 +48,8 @@
 
 @if (Add)
 {
-  <CatalogueDialog Title="@T["AddApplication"]" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Disabled="disabled" />
+  <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
+               Featured="@Catalogue.Featured" WidgetsHref="/settings/widgets" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
 }
 else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
 {
@@ -81,6 +82,9 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "add")]
   private bool Add { get; set; }
 
+  [SupplyParameterFromQuery(Name = "cat")]
+  private string? Cat { get; set; }
+
   [SupplyParameterFromQuery(Name = "disable")]
   private string? Disable { get; set; }
 
@@ -92,6 +96,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   private IReadOnlyList<ApplicationUse> apps = [];
   private IReadOnlySet<string> disabled = new HashSet<string>();
+  private Dictionary<string, string> uses = [];
 
   protected override async Task OnInitializedAsync()
   {
@@ -103,6 +108,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
     apps = await Apps.ListAsync();
     disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
+    uses = apps.ToDictionary(a => a.Application, Use);
   }
 
   /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
@@ -122,6 +128,25 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     }
 
     await SetAsync(app, enable);
+  }
+
+  /// <summary>« Installer » in the Store: the application is turned on for the company (rule 18).</summary>
+  private async Task InstallAsync()
+  {
+    if (Access.CanManage && Form("app") is { } app && Known(app))
+    {
+      await SetAsync(app, true);
+    }
+  }
+
+  private string StoreSub
+  {
+    get
+    {
+      var total = Catalogue.Applications.Sum(g => g.Items.Count);
+      var installed = apps.Count(a => a.Enabled);
+      return T["StoreCount", total, installed == 1 ? T["InstalledOne"] : T["InstalledMany", installed]];
+    }
   }
 
   private async Task DisableAsync()

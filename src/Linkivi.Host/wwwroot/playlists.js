@@ -228,6 +228,11 @@
       document.querySelectorAll(".cat-group").forEach((group) => {
         group.hidden = !group.querySelector(".cat-tile:not([hidden])");
       });
+      // The Store: the featured application steps aside while searching, and a search without result offers the widgets.
+      document.querySelectorAll(".store-feature").forEach((feature) => { feature.hidden = text !== ""; });
+      document.querySelectorAll("[data-store-empty]").forEach((empty) => {
+        empty.hidden = !!document.querySelector(".cat-tile:not([hidden])");
+      });
     });
   });
 
