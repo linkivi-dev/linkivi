@@ -15,9 +15,6 @@
   <data name="ContentsOne" xml:space="preserve"><value>1 contenu</value></data>
   <data name="ContentsMany" xml:space="preserve"><value>{0} contenus</value></data>
   <data name="Loop" xml:space="preserve"><value>boucle de {0}</value></data>
-  <data name="ScreensNone" xml:space="preserve"><value>aucun écran</value></data>
-  <data name="ScreensOne" xml:space="preserve"><value>1 écran</value></data>
-  <data name="ScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Indiquez un nom.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
   <data name="EmptyMosaic" xml:space="preserve"><value>Liste vide</value></data>
@@ -205,4 +202,16 @@
   <data name="CountOf" xml:space="preserve"><value>{0} sur {1} listes</value></data>
   <data name="PlaylistNoMatch" xml:space="preserve"><value>Aucune liste ne correspond à « {0} ».</value></data>
   <data name="NoMatchFilters" xml:space="preserve"><value>Aucune liste ne correspond à ces filtres.</value></data>
+  <data name="UsageNone" xml:space="preserve"><value>Sur aucun écran</value></data>
+  <data name="UsageOne" xml:space="preserve"><value>Sur 1 écran</value></data>
+  <data name="UsageMany" xml:space="preserve"><value>Sur {0} écrans</value></data>
+  <data name="UsageTitleOne" xml:space="preserve"><value>Diffusée sur 1 écran</value></data>
+  <data name="UsageTitleMany" xml:space="preserve"><value>Diffusée sur {0} écrans</value></data>
+  <data name="UsageMore" xml:space="preserve"><value>et {0} autres</value></data>
+  <data name="UsageSeeScreens" xml:space="preserve"><value>Voir sur Écrans</value></data>
+  <data name="UsageHiddenOne" xml:space="preserve"><value>1 autre écran hors de vos zones</value></data>
+  <data name="UsageHiddenMany" xml:space="preserve"><value>{0} autres écrans hors de vos zones</value></data>
+  <data name="UsageOnline" xml:space="preserve"><value>En ligne</value></data>
+  <data name="UsageWaiting" xml:space="preserve"><value>Attend « Publier »</value></data>
+  <data name="UsageOffline" xml:space="preserve"><value>Hors ligne</value></data>
 </root>

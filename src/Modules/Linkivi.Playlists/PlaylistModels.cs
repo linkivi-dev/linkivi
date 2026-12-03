@@ -15,11 +15,14 @@ internal enum PlaylistOutcome
 
 /// <summary>
 /// A playlist on the Playlists page (rule 5): the media of its first four images make the mosaic; the zones of its screens,
-/// its videos and its last change serve the « Filtres » panel.
+/// its videos and its last change serve the « Filtres » panel; its screens fill the usage tag (rule 17).
 /// </summary>
 public sealed record PlaylistCard(Guid Id, string Name, int Contents, int LoopSeconds, int Screens, IReadOnlyList<Guid> Mosaic)
 {
     public IReadOnlyList<Guid> Zones { get; init; } = [];
+
+    /// <summary>The screens of the zones the person sees, by name; the others are only counted (listes.md, rule 17).</summary>
+    public IReadOnlyList<PlaylistScreen> Visible { get; init; } = [];
 
     public bool HasVideo { get; init; }
 

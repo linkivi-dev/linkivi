@@ -1,7 +1,12 @@
 /* Playlists: the Playlists page, the page of a playlist and its windows (maquettes/listes-lecture.html). */
 .playlist-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.playlist-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; color: var(--text); text-decoration: none; height: 100%; }
-.playlist-card:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.playlist-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; color: var(--text); height: 100%; }
+.playlist-open { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
+.playlist-open::after { content: ""; position: absolute; inset: -1px; border-radius: var(--r-lg); }
+.playlist-open:focus-visible { outline: none; }
+.playlist-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
+.playlist-open .mosaic { border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
+.playlist-usage { display: flex; padding: 0 12px 12px; margin-top: -4px; }
 .mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; aspect-ratio: 16 / 10; background: var(--border); border-bottom: 1px solid var(--border); overflow: hidden; }
 .mosaic img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--surface-2); min-height: 0; }
 .mosaic-one { grid-template-columns: 1fr; grid-template-rows: 1fr; }

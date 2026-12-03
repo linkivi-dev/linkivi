@@ -38,7 +38,8 @@ public class PlaylistPublishTests(PostgresFixture postgres)
         Assert.DoesNotContain(">Publier<", draft, StringComparison.Ordinal);
         Assert.Contains("2 contenus · boucle de 30 s · diffusée sur aucun écran", draft, StringComparison.Ordinal);
         Assert.Contains("dès 0:10", draft, StringComparison.Ordinal);
-        Assert.Contains("2 contenus · boucle de 30 s · aucun écran", list, StringComparison.Ordinal);
+        Assert.Contains("2 contenus · boucle de 30 s</span>", list, StringComparison.Ordinal);
+        Assert.Contains("Sur aucun écran", list, StringComparison.Ordinal);
         Assert.Contains($"/media/{facade}/thumbnail", list, StringComparison.Ordinal);
         Assert.Equal([(facade, 10), (hall, 20)], Applications.Deserialize(playlist.PublishedContent).Select(p => (Applications.MediaOf(p.Application, p.Settings)!.Value, p.DurationSeconds)));
         Assert.NotNull(playlist.PublishedAt);

@@ -113,7 +113,8 @@ public class PlaylistTests(RunningLinkivi linkivi)
         var cards = page.Locator(".playlist-card");
         await Assertions.Expect(cards).ToHaveCountAsync(2);
         await Assertions.Expect(cards.First).ToContainTextAsync("Nouveautés");
-        await Assertions.Expect(cards.Nth(1)).ToContainTextAsync("3 contenus · boucle de 40 s · aucun écran");
+        await Assertions.Expect(cards.Nth(1)).ToContainTextAsync("3 contenus · boucle de 40 s");
+        await Assertions.Expect(cards.Nth(1).Locator(".usage-tag")).ToHaveTextAsync("Sur aucun écran");
         await Assertions.Expect(cards.Nth(1).Locator(".mosaic img")).ToHaveCountAsync(3);
         await RunningLinkivi.CaptureAsync(page, "listes");
 

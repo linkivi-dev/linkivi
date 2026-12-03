@@ -149,4 +149,11 @@
   <data name="CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
   <data name="RetouchUnreadable" xml:space="preserve"><value>Cette image n'a pas pu être retouchée. Réessayez, ou importez-la à nouveau.</value></data>
   <data name="NoOriginal" xml:space="preserve"><value>Cette image n'a pas d'original à rétablir.</value></data>
+  <data name="UsageNone" xml:space="preserve"><value>Dans aucune liste</value></data>
+  <data name="UsageOne" xml:space="preserve"><value>Dans 1 liste</value></data>
+  <data name="UsageMany" xml:space="preserve"><value>Dans {0} listes</value></data>
+  <data name="UsageScreensNone" xml:space="preserve"><value>sur aucun écran</value></data>
+  <data name="UsageScreensOne" xml:space="preserve"><value>sur 1 écran</value></data>
+  <data name="UsageScreensMany" xml:space="preserve"><value>sur {0} écrans</value></data>
+  <data name="UsageMore" xml:space="preserve"><value>et {0} autres</value></data>
 </root>

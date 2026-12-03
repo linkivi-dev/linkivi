@@ -16,15 +16,17 @@ internal sealed class PlaylistService(
         access.DemandView();
         var playlists = await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
         var items = (await db.Items.OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(i => i.PlaylistId);
+        var showings = (await ShowingsAsync(cancellationToken).ConfigureAwait(false)).ToLookup(s => s.PlaylistId, s => s.Screen);
         var cards = new List<PlaylistCard>();
         foreach (var playlist in playlists)
         {
             var contents = items[playlist.Id].ToList();
             var mosaic = contents.Select(i => Applications.MediaOf(i.Application, i.Settings)).OfType<Guid>().Take(4).ToList();
-            var screens = await ScreensAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
+            var screens = showings[playlist.Id].DistinctBy(s => s.Id).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             cards.Add(new PlaylistCard(playlist.Id, playlist.Name, contents.Count, contents.Sum(i => i.DurationSeconds), screens.Count, mosaic)
             {
                 Zones = screens.Select(s => s.ZoneId).Distinct().ToList(),
+                Visible = screens.Where(s => access.Sees(s.ZoneId)).ToList(),
                 HasVideo = contents.Any(i => i.Application == Applications.Video),
                 UpdatedAt = playlist.UpdatedAt,
             });
@@ -121,6 +123,18 @@ internal sealed class PlaylistService(
         }
 
         return screens.DistinctBy(s => s.Id).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>Every screen that shows a playlist, once per playlist (listes.md, rule 17).</summary>
+    public async Task<IReadOnlyList<PlaylistShowing>> ShowingsAsync(CancellationToken cancellationToken = default)
+    {
+        var showings = new List<PlaylistShowing>();
+        foreach (var usage in usages)
+        {
+            showings.AddRange(await usage.ShowingsAsync(cancellationToken).ConfigureAwait(false));
+        }
+
+        return showings;
     }
 
     private static PlaylistOutcome? Check(string? name, out string trimmed)

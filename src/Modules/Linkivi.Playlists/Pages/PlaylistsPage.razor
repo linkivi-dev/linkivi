@@ -31,13 +31,16 @@
       @foreach (var card in shown)
       {
         <li>
-          <a class="playlist-card" href="/playlists/@card.Id">
-            <PlaylistMosaic MediaIds="card.Mosaic" />
-            <span class="playlist-body">
-              <span class="playlist-name">@card.Name</span>
-              <span class="playlist-meta">@Meta(card)</span>
-            </span>
-          </a>
+          <div class="playlist-card">
+            <a class="playlist-open" href="/playlists/@card.Id">
+              <PlaylistMosaic MediaIds="card.Mosaic" />
+              <span class="playlist-body">
+                <span class="playlist-name">@card.Name</span>
+                <span class="playlist-meta">@Meta(card)</span>
+              </span>
+            </a>
+            <div class="playlist-usage"><PlaylistUsage Card="card" Zones="zones" /></div>
+          </div>
         </li>
       }
     </ul>
@@ -111,13 +114,7 @@
       var n => T["ContentsMany", n].Value,
     };
     var loop = card.Contents == 0 ? null : T["Loop", Durations.Long(card.LoopSeconds, T)].Value;
-    var screens = card.Screens switch
-    {
-      0 => T["ScreensNone"].Value,
-      1 => T["ScreensOne"].Value,
-      var n => T["ScreensMany", n].Value,
-    };
-    return string.Join(" · ", new[] { contents, loop, screens }.OfType<string>());
+    return string.Join(" · ", new[] { contents, loop }.OfType<string>());
   }
 
   private async Task CreateAsync()

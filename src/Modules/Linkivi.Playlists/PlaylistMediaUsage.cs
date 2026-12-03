@@ -1,11 +1,32 @@
 using Linkivi.Media.Contracts;
+using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
 /// <summary>A media used by a playlist, in its draft or its published version, cannot be deleted (spec medias.md, rule 9).</summary>
-internal sealed class PlaylistMediaUsage(PlaylistsDbContext db, PlaylistChanges changes, TimeProvider clock) : IMediaUsage
+internal sealed class PlaylistMediaUsage(PlaylistsDbContext db, PlaylistChanges changes, IEnumerable<IPlaylistUsage> usages, TimeProvider clock)
+    : IMediaUsage
 {
+    public async Task<IReadOnlyList<MediaUser>> UsersAsync(CancellationToken cancellationToken = default)
+    {
+        var links = await db.MediaLinks.Join(db.Playlists, l => l.PlaylistId, p => p.Id, (l, p) => new { l.MediaId, p.Id, p.Name })
+            .Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (links.Count == 0)
+        {
+            return [];
+        }
+
+        var screens = new List<PlaylistShowing>();
+        foreach (var usage in usages)
+        {
+            screens.AddRange(await usage.ShowingsAsync(cancellationToken).ConfigureAwait(false));
+        }
+
+        var counts = screens.GroupBy(s => s.PlaylistId).ToDictionary(g => g.Key, g => g.Select(s => s.Screen.Id).Distinct().Count());
+        return links.Select(l => new MediaUser(l.MediaId, l.Name, $"/playlists/{l.Id}", counts.GetValueOrDefault(l.Id))).ToList();
+    }
+
     public async Task<IReadOnlyList<string>> UsedByAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
         await db.MediaLinks.Where(l => l.MediaId == mediaId)
             .Join(db.Playlists, l => l.PlaylistId, p => p.Id, (_, p) => p.Name)

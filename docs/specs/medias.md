@@ -72,6 +72,9 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
     - « Enregistrer une copie » ajoute un média « Façade (copie) » et ne change rien d'autre.
 15. Les vidéos ne se retouchent pas : la visionneuse dit que l'extrait se règle dans l'application Vidéo d'une liste.
 
+### Où le média est utilisé (maquette `listes-medias-utilisation.html`, validée le 2026-12-03)
+16. Sous les dimensions de chaque carte prête de la page Médias, une pastille dit dans combien de listes le média est : verte « Dans 2 listes », grise « Dans aucune liste ». Une liste compte dès que son brouillon ou sa version publiée contient le média (comme la règle 9). L'info-bulle nomme les listes par ordre alphabétique, chacune avec son nombre d'écrans (« sur 3 écrans », « sur aucun écran » en plus pâle) ; un nom ouvre la liste. Cinq noms au plus, puis « et N autres ». Règle 12 d'`interface.md`.
+
 ### Plus tard
 12. Import par adresse web, téléchargé par le serveur (2 Go au plus, jamais vers le réseau interne).
 

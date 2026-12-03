@@ -1,3 +1,4 @@
+using Linkivi.Playlists.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Ui;
 using Microsoft.Extensions.Localization;
@@ -37,17 +38,22 @@ internal static class ScreenFilters
         return [new ZoneGroup(groups[0].Zone, sorted.ToList())];
     }
 
-    public static IReadOnlyList<FilterGroup> Groups(FilterQuery query, IReadOnlyList<ZoneSummary> zones, IStringLocalizer<ScreenText> t)
+    /// <summary>A playlist chosen from its usage bubble (listes.md, rule 17) shows as a chip of the Playlist group, with its name.</summary>
+    public static IReadOnlyList<FilterGroup> Groups(
+        FilterQuery query, IReadOnlyList<ZoneSummary> zones, IReadOnlyList<PlaylistSummary> playlists, IStringLocalizer<ScreenText> t)
     {
         ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(playlists);
         ArgumentNullException.ThrowIfNull(t);
+        var chosen = Guid.TryParse(query["playlist"], out var id) ? playlists.FirstOrDefault(p => p.Id == id) : null;
         return
         [
             new(t["GroupState"], [query.Option("state", "online", t["StateOnline"]), query.Option("state", "offline", t["StateOffline"]),
                 query.Option("state", "never", t["StateNever"]), query.Option("state", "pending", t["StatePending"])]),
             new(t["GroupZone"], zones.Count > 1 ? zones.Select(z => query.Option("zone", z.Id.ToString(), z.Name)).ToList() : []),
             new(t["GroupFormat"], [query.Option("format", "landscape", t["FormatLandscape"]), query.Option("format", "portrait", t["FormatPortrait"])]),
-            new(t["GroupPlaylist"], [query.Option("playlist", "yes", t["WithPlaylist"]), query.Option("playlist", "no", t["WithoutPlaylist"])]),
+            new(t["GroupPlaylist"], [query.Option("playlist", "yes", t["WithPlaylist"]), query.Option("playlist", "no", t["WithoutPlaylist"]),
+                .. chosen is null ? Array.Empty<FilterOption>() : [query.Option("playlist", chosen.Id.ToString(), chosen.Name)]]),
             FilterGroup.Sorting(query.Sort(null, t["SortZone"]), query.Sort("name", t["SortName"]), query.Sort("contact", t["SortContact"])),
         ];
     }
@@ -72,6 +78,7 @@ internal static class ScreenFilters
         {
             "yes" => screen.PlaylistName is not null,
             "no" => screen.PlaylistName is null,
+            var id when Guid.TryParse(id, out var playlist) => screen.PlaylistIds.Contains(playlist),
             _ => true,
         });
 }
