@@ -52,6 +52,6 @@ public sealed partial class ScreensPage
         Explain(outcome);
     }
 
-    private string ConnectAgain(ScreenDetails screen) =>
+    private static string ConnectAgain(ScreenDetails screen) =>
         $"/screens?connect=true&keep-zone={screen.ZoneId}" + (screen.PlaylistId is { } playlist ? $"&keep-playlist={playlist}" : "") + (screen.Shape.IsPortrait ? "&keep-portrait=true" : "");
 }
