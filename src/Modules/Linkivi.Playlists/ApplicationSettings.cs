@@ -32,8 +32,12 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     public async Task<IReadOnlySet<string>> DisabledAsync(CancellationToken cancellationToken = default) =>
         (await db.DisabledApplications.Select(d => d.Application).ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
 
-    public async Task<bool> IsEnabledAsync(string application, CancellationToken cancellationToken = default) =>
-        !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
+    /// <summary>The installed applications that are on, in the order of the playlists' column.</summary>
+    public async Task<IReadOnlyList<string>> EnabledAsync(CancellationToken cancellationToken = default)
+    {
+        var disabled = await DisabledAsync(cancellationToken).ConfigureAwait(false);
+        return Installed.Where(a => !disabled.Contains(a)).ToList();
+    }
 
     /// <summary>Turns an installed application on or off for the whole organization (rule 16); false for an unknown one.</summary>
     public async Task<bool> SetAsync(string application, bool enabled, CancellationToken cancellationToken = default)

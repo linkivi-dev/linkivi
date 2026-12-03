@@ -1,7 +1,6 @@
 @* The applications the company has on, at the right of a playlist (rule 3; applications.md, rule 16): + adds at the end,
    dragging adds where it is dropped. *@
 @inject IStringLocalizer<PlaylistText> T
-@inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 
 <aside class="app-panel" id="apps" aria-labelledby="apps-title">
@@ -13,11 +12,11 @@
       <input id="app-search" type="search" placeholder="@T["SearchApps"]" data-app-filter />
     </div>
   </div>
-  @if (enabled.Count > 0)
+  @if (Enabled.Count > 0)
   {
     <div class="app-group">@T["GroupMedia"]</div>
     <ul class="app-list">
-      @foreach (var app in enabled)
+      @foreach (var app in Enabled)
       {
         var name = T[app == Applications.Video ? "AppVideo" : "AppImage"];
         <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
@@ -42,15 +41,11 @@
   [Parameter, EditorRequired]
   public string Back { get; set; } = "";
 
-  private IReadOnlyList<string> enabled = [];
+  /// <summary>The applications the company has on, read by the page with its other queries: one context, one query at a time.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<string> Enabled { get; set; } = [];
 
-  protected override async Task OnInitializedAsync()
-  {
-    var disabled = await Apps.DisabledAsync();
-    enabled = ApplicationSettings.Installed.Where(a => !disabled.Contains(a)).ToList();
-  }
-
-  private string Installed => enabled.Count switch
+  private string Installed => Enabled.Count switch
   {
     0 => T["InstalledNone"],
     1 => T["InstalledOne"],

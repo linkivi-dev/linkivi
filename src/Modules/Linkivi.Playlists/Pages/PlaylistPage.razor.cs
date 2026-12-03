@@ -73,6 +73,8 @@ public partial class PlaylistPage
 
     private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
 
+    private IReadOnlyList<string> enabledApps = [];
+
     protected override async Task OnInitializedAsync()
     {
         if (!Access.CanView)
@@ -88,7 +90,8 @@ public partial class PlaylistPage
         }
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
-        if (Add && !await Apps.IsEnabledAsync(AddApp!))
+        enabledApps = await Apps.EnabledAsync();
+        if (Add && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;
         }
