@@ -37,20 +37,28 @@
           }
         </span>
         <span class="sched-where"><Icon Name="monitor" Class="i-sm" />@Where(view)</span>
-        @if (view.CanChange && !view.Ended)
+        @if (view.CanChange)
         {
           <span class="sched-acts">
-            <button class="app-switch" type="submit" role="switch" name="act" value="@($"{(s.Paused ? "resume" : "pause")}:{s.Id}")"
-                    aria-checked="@(s.Paused ? "false" : "true")" aria-label="@T["ScheduleActive", view.Playlist]"><span class="track" aria-hidden="true"></span></button>
-            <a class="icon-btn" href="@Path?edit=@s.Id" aria-label="@T["EditSchedule", view.Playlist]" title="@T["Edit"]"><Icon Name="edit" Class="i-sm" /></a>
-            <button class="icon-btn" type="submit" name="act" value="@($"up:{s.Id}")" aria-label="@T["MoveUp", view.Playlist]" title="@T["MoveUpShort"]"><Icon Name="chevron-up" Class="i-sm" /></button>
-            <button class="icon-btn" type="submit" name="act" value="@($"down:{s.Id}")" aria-label="@T["MoveDown", view.Playlist]" title="@T["MoveDownShort"]"><Icon Name="down" Class="i-sm" /></button>
-            <a class="icon-btn danger" href="@Path?delete=@s.Id" aria-label="@T["DeleteSchedule", view.Playlist]" title="@T["Delete"]"><Icon Name="trash" Class="i-sm" /></a>
+            @if (!view.Ended)
+            {
+              <button class="app-switch" type="submit" role="switch" name="act" value="@($"{(s.Paused ? "resume" : "pause")}:{s.Id}")"
+                      aria-checked="@(s.Paused ? "false" : "true")" aria-label="@T["ScheduleActive", view.Playlist]"><span class="track" aria-hidden="true"></span></button>
+            }
+            <details class="row-menu">
+              <summary class="icon-btn" aria-label="@T["ScheduleMore", view.Playlist]" title="@T["ScheduleMoreShort"]"><Icon Name="more" Class="i-sm" /></summary>
+              <nav class="menu">
+                @if (!view.Ended)
+                {
+                  <a href="@Path?edit=@s.Id" aria-label="@T["EditSchedule", view.Playlist]"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
+                  <button type="submit" name="act" value="@($"up:{s.Id}")" aria-label="@T["MoveUp", view.Playlist]"><Icon Name="chevron-up" Class="i-sm" />@T["MoveUpShort"]</button>
+                  <button type="submit" name="act" value="@($"down:{s.Id}")" aria-label="@T["MoveDown", view.Playlist]"><Icon Name="down" Class="i-sm" />@T["MoveDownShort"]</button>
+                  <div class="sep"></div>
+                }
+                <a class="danger" href="@Path?delete=@s.Id" aria-label="@T["DeleteSchedule", view.Playlist]"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+              </nav>
+            </details>
           </span>
-        }
-        else if (view.CanChange)
-        {
-          <span class="sched-acts"><a class="icon-btn danger" href="@Path?delete=@s.Id" aria-label="@T["DeleteSchedule", view.Playlist]" title="@T["Delete"]"><Icon Name="trash" Class="i-sm" /></a></span>
         }
       </li>
     }

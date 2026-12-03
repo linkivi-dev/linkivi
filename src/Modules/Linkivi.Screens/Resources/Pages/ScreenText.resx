@@ -243,4 +243,6 @@
   <data name="SleepWebHint" xml:space="preserve"><value>This browser shows black; also set the TV's own standby.</value></data>
   <data name="PreviewAsleep" xml:space="preserve"><value>On standby: the screen shows nothing.</value></data>
   <data name="DoneWoken" xml:space="preserve"><value>« {0} » is switched back on for 2 hours.</value></data>
+  <data name="ScheduleMore" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="ScheduleMoreShort" xml:space="preserve"><value>More actions</value></data>
 </root>

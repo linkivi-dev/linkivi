@@ -59,6 +59,12 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "programmation");
         Assert.Equal(own, await ColorAsync(player));
+        await row.GetByLabel("Autres actions pour Promo").ClickAsync();
+        await Assertions.Expect(row.GetByRole(AriaRole.Button, new() { Name = "Monter Promo" })).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "programmation-menu");
+        await row.GetByRole(AriaRole.Link, new() { Name = "Modifier la programmation de Promo" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("Modifier la programmation");
+        await page.GotoAsync("/schedules");
 
         await page.GotoAsync("/screens");
         await Assertions.Expect(page.Locator(".screen-pending")).ToHaveTextAsync("À publier");
