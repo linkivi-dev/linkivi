@@ -124,6 +124,73 @@ namespace Linkivi.Screens.Migrations
                     b.ToTable("scheduled_publications", "screens");
                 });
 
+            modelBuilder.Entity("Linkivi.Screens.Schedules.PlaylistSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("days");
+
+                    b.Property<int>("End")
+                        .HasColumnType("integer")
+                        .HasColumnName("end");
+
+                    b.Property<DateOnly?>("From")
+                        .HasColumnType("date")
+                        .HasColumnName("from");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<bool>("Paused")
+                        .HasColumnType("boolean")
+                        .HasColumnName("paused");
+
+                    b.Property<Guid>("PlaylistId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("playlist_id");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<int>("Start")
+                        .HasColumnType("integer")
+                        .HasColumnName("start");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("target");
+
+                    b.PrimitiveCollection<Guid[]>("Targets")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("targets");
+
+                    b.Property<DateOnly?>("To")
+                        .HasColumnType("date")
+                        .HasColumnName("to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_schedules");
+
+                    b.HasIndex("OrganizationId", "Rank")
+                        .HasDatabaseName("ix_schedules_organization_id_rank");
+
+                    b.ToTable("schedules", "screens");
+                });
+
             modelBuilder.Entity("Linkivi.Screens.Screen", b =>
                 {
                     b.Property<Guid>("Id")
@@ -158,6 +225,13 @@ namespace Linkivi.Screens.Migrations
                     b.Property<Guid?>("PlaylistId")
                         .HasColumnType("uuid")
                         .HasColumnName("playlist_id");
+
+                    b.Property<string>("PublishedAgenda")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("published_agenda");
 
                     b.Property<string>("PublishedName")
                         .IsRequired()

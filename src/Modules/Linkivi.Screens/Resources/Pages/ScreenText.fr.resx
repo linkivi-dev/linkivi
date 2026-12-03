@@ -138,4 +138,87 @@
   <data name="MomentMissing" xml:space="preserve"><value>Choisissez un jour et une heure.</value></data>
   <data name="TooSoon" xml:space="preserve"><value>Choisissez un moment au moins 5 minutes plus tard.</value></data>
   <data name="TooLate" xml:space="preserve"><value>Choisissez un moment dans les 90 prochains jours.</value></data>
+  <data name="SchedulesTitle" xml:space="preserve"><value>Programmation</value></data>
+  <data name="ScheduleAList" xml:space="preserve"><value>Programmer une liste</value></data>
+  <data name="EditScheduleTitle" xml:space="preserve"><value>Modifier la programmation</value></data>
+  <data name="SchedulesLead" xml:space="preserve"><value>Une liste programmée remplace la liste diffusée d’un écran aux jours et aux heures choisis. Le reste du temps, l’écran revient à sa liste.</value></data>
+  <data name="NoSchedules" xml:space="preserve"><value>Aucune programmation</value></data>
+  <data name="NoSchedulesText" xml:space="preserve"><value>Chaque écran diffuse sa liste en continu. Programmez une autre liste pour certains jours ou certaines heures : une offre le midi, un message le lundi matin, un écran calme la nuit.</value></data>
+  <data name="WeekScreen" xml:space="preserve"><value>Écran montré dans la semaine</value></data>
+  <data name="Show" xml:space="preserve"><value>Voir</value></data>
+  <data name="RestOfTheTime" xml:space="preserve"><value>Le reste du temps : &lt;b&gt;{0}&lt;/b&gt;, la liste diffusée de l’écran</value></data>
+  <data name="RestOfTheTimeNeutral" xml:space="preserve"><value>Le reste du temps : l’écran neutre, sans liste</value></data>
+  <data name="WeekOf" xml:space="preserve"><value>Semaine de {0}</value></data>
+  <data name="Neutral" xml:space="preserve"><value>Écran neutre</value></data>
+  <data name="AgendaToday" xml:space="preserve"><value>Aujourd’hui, {0}</value></data>
+  <data name="AgendaTomorrow" xml:space="preserve"><value>Demain, {0}</value></data>
+  <data name="AgendaNone" xml:space="preserve"><value>{0} toute la journée</value></data>
+  <data name="EveryDay" xml:space="preserve"><value>Tous les jours</value></data>
+  <data name="Weekdays" xml:space="preserve"><value>Du lundi au vendredi</value></data>
+  <data name="Weekend" xml:space="preserve"><value>Samedi et dimanche</value></data>
+  <data name="AllDayLower" xml:space="preserve"><value>toute la journée</value></data>
+  <data name="FromTo" xml:space="preserve"><value>de {0} à {1}</value></data>
+  <data name="FromToNextDay" xml:space="preserve"><value>de {0} à {1} le lendemain</value></data>
+  <data name="NoEnd" xml:space="preserve"><value>Sans fin</value></data>
+  <data name="OnDay" xml:space="preserve"><value>Le {0}</value></data>
+  <data name="FromDayToDay" xml:space="preserve"><value>Du {0} au {1}</value></data>
+  <data name="FromDay" xml:space="preserve"><value>À partir du {0}</value></data>
+  <data name="UntilDay" xml:space="preserve"><value>Jusqu’au {0}</value></data>
+  <data name="SchedulePlaylist" xml:space="preserve"><value>Liste</value></data>
+  <data name="ScheduleOn" xml:space="preserve"><value>Sur</value></data>
+  <data name="AllScreens" xml:space="preserve"><value>Tous les écrans</value></data>
+  <data name="SomeZones" xml:space="preserve"><value>Des zones</value></data>
+  <data name="SomeScreens" xml:space="preserve"><value>Des écrans</value></data>
+  <data name="ScheduleDays" xml:space="preserve"><value>Jours</value></data>
+  <data name="SomeDays" xml:space="preserve"><value>Certains jours</value></data>
+  <data name="ScheduleHours" xml:space="preserve"><value>Heures</value></data>
+  <data name="AllDay" xml:space="preserve"><value>Toute la journée</value></data>
+  <data name="FromToChoice" xml:space="preserve"><value>De … à …</value></data>
+  <data name="StartTime" xml:space="preserve"><value>Début</value></data>
+  <data name="EndTime" xml:space="preserve"><value>Fin</value></data>
+  <data name="To" xml:space="preserve"><value>à</value></data>
+  <data name="PastMidnightHint" xml:space="preserve"><value>Une fin plus tôt que le début passe minuit (20:00 à 07:00).</value></data>
+  <data name="SchedulePeriod" xml:space="preserve"><value>Période</value></data>
+  <data name="FromToDays" xml:space="preserve"><value>Du … au …</value></data>
+  <data name="FromDate" xml:space="preserve"><value>Premier jour</value></data>
+  <data name="ToDate" xml:space="preserve"><value>Dernier jour</value></data>
+  <data name="SchedulePublishNote" xml:space="preserve"><value>Comme toute modification d’un écran, elle part au prochain « Publier ».</value></data>
+  <data name="WeekPreview" xml:space="preserve"><value>Aperçu de la semaine</value></data>
+  <data name="ScheduleEnded" xml:space="preserve"><value>Terminée</value></data>
+  <data name="SchedulePaused" xml:space="preserve"><value>En pause</value></data>
+  <data name="RunningUntil" xml:space="preserve"><value>En cours jusqu’à {0}</value></data>
+  <data name="OverlapBefore" xml:space="preserve"><value>Chevauche « {0} », qui passe avant.</value></data>
+  <data name="ScheduleActive" xml:space="preserve"><value>{0} active</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="EditSchedule" xml:space="preserve"><value>Modifier la programmation de {0}</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Monter {0}</value></data>
+  <data name="MoveUpShort" xml:space="preserve"><value>Monter</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Descendre {0}</value></data>
+  <data name="MoveDownShort" xml:space="preserve"><value>Descendre</value></data>
+  <data name="DeleteSchedule" xml:space="preserve"><value>Supprimer la programmation de {0}</value></data>
+  <data name="NoScreenYet" xml:space="preserve"><value>Aucun écran pour l’instant</value></data>
+  <data name="ScreensAndMore" xml:space="preserve"><value>{0} et {1} autres</value></data>
+  <data name="DeleteScheduleTitle" xml:space="preserve"><value>Supprimer la programmation de « {0} » ?</value></data>
+  <data name="DeleteScheduleText" xml:space="preserve"><value>Ses écrans reviendront à leur liste après le prochain « Publier ». La liste elle-même reste.</value></data>
+  <data name="ScheduleNotFound" xml:space="preserve"><value>Cette programmation n’existe plus.</value></data>
+  <data name="ScheduleNotAllowed" xml:space="preserve"><value>Vous ne pouvez programmer que sur les écrans de vos zones.</value></data>
+  <data name="SchedulePlaylistMissing" xml:space="preserve"><value>Choisissez une liste.</value></data>
+  <data name="ScheduleTargetsMissing" xml:space="preserve"><value>Choisissez au moins une zone ou un écran.</value></data>
+  <data name="ScheduleDaysMissing" xml:space="preserve"><value>Choisissez au moins un jour.</value></data>
+  <data name="ScheduleHoursInvalid" xml:space="preserve"><value>Choisissez un début et une fin différents.</value></data>
+  <data name="SchedulePeriodInvalid" xml:space="preserve"><value>Choisissez un dernier jour égal ou postérieur au premier.</value></data>
+  <data name="DoneScheduleSaved" xml:space="preserve"><value>Programmation enregistrée. Publiez pour l’envoyer aux écrans.</value></data>
+  <data name="DoneScheduleOverlap" xml:space="preserve"><value>Elle chevauche « {0} » : la plus haute dans la liste passe en premier.</value></data>
+  <data name="DoneSchedulePaused" xml:space="preserve"><value>Programmation en pause. Publiez pour l’envoyer aux écrans.</value></data>
+  <data name="DoneScheduleResumed" xml:space="preserve"><value>Programmation reprise. Publiez pour l’envoyer aux écrans.</value></data>
+  <data name="DoneScheduleMoved" xml:space="preserve"><value>Ordre changé. Publiez pour l’envoyer aux écrans.</value></data>
+  <data name="DoneScheduleDeleted" xml:space="preserve"><value>Programmation supprimée. Publiez pour l’envoyer aux écrans.</value></data>
+  <data name="NowUntil" xml:space="preserve"><value>jusqu’à {0}</value></data>
+  <data name="ThenPlaylist" xml:space="preserve"><value>Puis {0}</value></data>
+  <data name="ThenAt" xml:space="preserve"><value>{0} à {1}</value></data>
+  <data name="DialogRestOfTheTime" xml:space="preserve"><value>Le reste du temps, hors programmation.</value></data>
+  <data name="TodayOnScreen" xml:space="preserve"><value>Aujourd’hui sur cet écran</value></data>
+  <data name="SchedulesOnScreenOne" xml:space="preserve"><value>1 programmation touche cet écran.</value></data>
+  <data name="SchedulesOnScreenMany" xml:space="preserve"><value>{0} programmations touchent cet écran.</value></data>
+  <data name="SeeScheduling" xml:space="preserve"><value>Voir la programmation</value></data>
 </root>

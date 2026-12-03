@@ -11,8 +11,13 @@ public sealed record PairingStatus(bool Paired);
 /// <paramref name="Orientation"/> is « landscape » or « portrait »; <paramref name="Rotation"/> is how many
 /// degrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one
 /// (players.md, rule 15). A player that does not know them shows everything in landscape.
+/// <paramref name="Slots"/> are the schedules of the screen, the first that applies wins, at the time of
+/// <paramref name="TimeZone"/> (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows
+/// <paramref name="Images"/>. A player that does not know them always shows <paramref name="Images"/>.
 /// </summary>
-public sealed record PlayerState(string Name, string Revision, IReadOnlyList<PlayerImage> Images, string Orientation, int Rotation)
+public sealed record PlayerState(
+    string Name, string Revision, IReadOnlyList<PlayerImage> Images, string Orientation, int Rotation, string? TimeZone = null,
+    IReadOnlyList<PlayerSlot>? Slots = null)
 {
     public const string Landscape = "landscape";
 
@@ -32,6 +37,13 @@ public sealed record PlayerState(string Name, string Revision, IReadOnlyList<Pla
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
     string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null);
+
+/// <summary>
+/// A schedule slot: its images on the <paramref name="Days"/> (bit 0 Monday to bit 6 Sunday), from <paramref name="Start"/> to
+/// <paramref name="End"/> minutes after midnight (0 and 1440: all day; an end before the start goes past midnight, into the
+/// next day), on the days from <paramref name="From"/> to <paramref name="To"/>, both included, counted on the day the slot starts.
+/// </summary>
+public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images);
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);

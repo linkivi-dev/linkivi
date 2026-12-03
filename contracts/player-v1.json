@@ -292,6 +292,52 @@
         },
         "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day."
       },
+      "PlayerSlot": {
+        "required": [
+          "days",
+          "start",
+          "end",
+          "from",
+          "to",
+          "images"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "end": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerImage"
+            }
+          }
+        },
+        "description": "A schedule slot: its images on the Days (bit 0 Monday to bit 6 Sunday), from Start to\nEnd minutes after midnight (0 and 1440: all day; an end before the start goes past midnight, into the\nnext day), on the days from From to To, both included, counted on the day the slot starts."
+      },
       "PlayerState": {
         "required": [
           "name",
@@ -320,9 +366,24 @@
           "rotation": {
             "type": "integer",
             "format": "int32"
+          },
+          "timeZone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "slots": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlayerSlot"
+            }
           }
         },
-        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape."
+        "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images."
       },
       "Stream": {
         "type": "string",

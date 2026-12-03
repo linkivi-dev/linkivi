@@ -1,13 +1,17 @@
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Pages;
+using Linkivi.Screens.Schedules;
+using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
 
 /// <summary>
-/// What a screen is read against: the zones of the organization and the published playlists. A
-/// screen whose zone was deleted stands in the default zone (organisations.md, rule 21).
+/// What a screen is read against: the zones of the organization, the published playlists and the schedules, in the
+/// company's time zone. A screen whose zone was deleted stands in the default zone (organisations.md, rule 21).
 /// </summary>
-internal sealed class ScreenDirectory(IOrganizationDirectory organizations, IPublishedPlaylists playlists, TimeProvider clock)
+internal sealed class ScreenDirectory(
+    IOrganizationDirectory organizations, IPublishedPlaylists playlists, ScreensDbContext db, TimeProvider clock)
 {
     public static readonly TimeSpan OnlineFor = TimeSpan.FromSeconds(90);
 
@@ -15,28 +19,59 @@ internal sealed class ScreenDirectory(IOrganizationDirectory organizations, IPub
     {
         var zones = await organizations.ZonesAsync(cancellationToken).ConfigureAwait(false);
         var published = await playlists.ListAsync(cancellationToken).ConfigureAwait(false);
-        return new Snapshot(zones, published, clock.GetUtcNow());
+        var schedules = await db.Schedules.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)
     {
+        public IReadOnlyList<PlaylistSchedule> Schedules { get; init; } = [];
+
+        public TimeZoneInfo TimeZone { get; init; } = TimeZoneInfo.Utc;
+
+        /// <summary>The company's local time now.</summary>
+        public DateTime Local => TimeZoneInfo.ConvertTime(Now, TimeZone).DateTime;
+
+        public DateOnly Today => DateOnly.FromDateTime(Local);
+
         public Guid ZoneOf(Screen screen) =>
             Zones.Any(z => z.Id == screen.ZoneId) ? screen.ZoneId : Zones.FirstOrDefault(z => z.IsDefault)?.Id ?? screen.ZoneId;
 
         public PlaylistSummary? PlaylistOf(Guid? playlistId) => Playlists.FirstOrDefault(p => p.Id == playlistId);
 
-        /// <summary>What the device must show: the published name, playlist and format, and the playlist's published revision.</summary>
+        /// <summary>The slots the screen would get from « Publier » (rule 36).</summary>
+        public IReadOnlyList<AgendaSlot> AgendaOf(Screen screen) =>
+            PlaylistSchedule.AgendaOf(Schedules.Where(s => PlaylistOf(s.PlaylistId) is not null), screen.Id, ZoneOf(screen), Today);
+
+        public string AgendaTextOf(Screen screen) => Agenda.Write(AgendaOf(screen));
+
+        /// <summary>What the device must show: the published name, playlist, format and agenda, and the playlists' published revisions.</summary>
         public string RevisionOf(Screen screen) =>
-            ScreenRevision.Of(screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape);
+            ScreenRevision.Of(
+                screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
+                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision);
 
         /// <summary>
-        /// Whether « Publier » would change what the screen shows (rule 17): its name, playlist or format,
-        /// or the contents of its playlist, changed since the last publication.
+        /// Whether « Publier » would change what the screen shows (rules 17 and 36): its name, playlist, format or agenda, or the
+        /// contents of a playlist it shows, changed since the last publication. A slot whose period is over does not count.
         /// </summary>
         public bool IsPending(Screen screen) =>
             screen.Name != screen.PublishedName || screen.PlaylistId != screen.PublishedPlaylistId
             || screen.Orientation != screen.PublishedOrientation || screen.Shape.Degrees != screen.PublishedShape.Degrees
-            || PlaylistOf(screen.PlaylistId)?.ToPublish == true;
+            || ToSend(screen).Count > 0
+            || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today);
+
+        /// <summary>The playlists « Publier » would publish for this screen: its own and the programmed ones, when they changed.</summary>
+        public HashSet<Guid> ToSend(Screen screen) =>
+            new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => (Guid?)s.Playlist))
+                .Where(p => PlaylistOf(p)?.ToPublish == true).OfType<Guid>().ToHashSet();
+
+        /// <summary>Every playlist the screen shows or will show once published, programmed ones included.</summary>
+        public HashSet<Guid> Shows(Screen screen) =>
+            new[] { screen.PlaylistId, screen.PublishedPlaylistId }.OfType<Guid>()
+                .Concat(AgendaOf(screen).Select(s => s.Playlist)).Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist))
+                .ToHashSet();
 
         public ScreenState StateOf(Screen screen, ScreenContact? contact) =>
             contact?.LastSeenAt is not { } seen || Now - seen >= OnlineFor ? ScreenState.Offline

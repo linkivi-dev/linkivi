@@ -1,0 +1,70 @@
+@* The schedules, the highest first (ecrans.md, rules 33, 34, 39 and 40): colour, playlist, when, where, pause switch and
+   actions for those the person may change; ended ones in grey. *@
+@inject IStringLocalizer<ScreenText> T
+
+<form method="post" @formname="schedule-act" @onsubmit="OnAct">
+  <AntiforgeryToken />
+  <ul class="sched-rows" aria-label="@T["SchedulesTitle"]">
+    @foreach (var view in Views)
+    {
+      var s = view.Schedule;
+      var off = s.Paused || view.Ended;
+      <li class="sched-row @(off ? "is-off" : "")" data-schedule="@s.Id">
+        <span class="sched-color" style="--c:@ScheduleText.Color(view.Color)"></span>
+        <span class="sched-main">
+          <b>@view.Playlist
+            @if (view.Ended)
+            {
+              <span class="tag">@T["ScheduleEnded"]</span>
+            }
+            else if (s.Paused)
+            {
+              <span class="tag">@T["SchedulePaused"]</span>
+            }
+            else if (view.RunningUntil is { } until)
+            {
+              <span class="tag tag-ok">@T["RunningUntil", ScheduleText.Time(until)]</span>
+            }
+          </b>
+          <small>@ScheduleText.When(s, T)</small>
+          @if (view.Before is { } before && !off)
+          {
+            <small class="sched-overlap"><Icon Name="info" Class="i-sm" />@T["OverlapBefore", before]</small>
+          }
+        </span>
+        <span class="sched-where"><Icon Name="monitor" Class="i-sm" />@Where(view)</span>
+        @if (view.CanChange && !view.Ended)
+        {
+          <span class="sched-acts">
+            <button class="app-switch" type="submit" role="switch" name="act" value="@($"{(s.Paused ? "resume" : "pause")}:{s.Id}")"
+                    aria-checked="@(s.Paused ? "false" : "true")" aria-label="@T["ScheduleActive", view.Playlist]"><span class="track" aria-hidden="true"></span></button>
+            <a class="icon-btn" href="@Path?edit=@s.Id" aria-label="@T["EditSchedule", view.Playlist]" title="@T["Edit"]"><Icon Name="edit" Class="i-sm" /></a>
+            <button class="icon-btn" type="submit" name="act" value="@($"up:{s.Id}")" aria-label="@T["MoveUp", view.Playlist]" title="@T["MoveUpShort"]"><Icon Name="chevron-up" Class="i-sm" /></button>
+            <button class="icon-btn" type="submit" name="act" value="@($"down:{s.Id}")" aria-label="@T["MoveDown", view.Playlist]" title="@T["MoveDownShort"]"><Icon Name="down" Class="i-sm" /></button>
+            <a class="icon-btn danger" href="@Path?delete=@s.Id" aria-label="@T["DeleteSchedule", view.Playlist]" title="@T["Delete"]"><Icon Name="trash" Class="i-sm" /></a>
+          </span>
+        }
+        else if (view.CanChange)
+        {
+          <span class="sched-acts"><a class="icon-btn danger" href="@Path?delete=@s.Id" aria-label="@T["DeleteSchedule", view.Playlist]" title="@T["Delete"]"><Icon Name="trash" Class="i-sm" /></a></span>
+        }
+      </li>
+    }
+  </ul>
+</form>
+
+@code {
+  public const string Path = "/schedules";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScheduleView> Views { get; set; } = [];
+
+  [Parameter]
+  public EventCallback OnAct { get; set; }
+
+  private string Where(ScheduleView view) =>
+    view.Schedule.Target == ScheduleTarget.All ? T["AllScreens"]
+    : view.Screens.Count == 0 ? T["NoScreenYet"]
+    : view.Screens.Count <= 3 ? string.Join(", ", view.Screens)
+    : T["ScreensAndMore", string.Join(", ", view.Screens.Take(2)), view.Screens.Count - 2];
+}

@@ -41,4 +41,5 @@
   <data name="Role_Admin" xml:space="preserve"><value>Administrator</value></data>
   <data name="Role_Editor" xml:space="preserve"><value>Editor</value></data>
   <data name="Role_Viewer" xml:space="preserve"><value>Viewer</value></data>
+  <data name="Schedules" xml:space="preserve"><value>Scheduling</value></data>
 </root>

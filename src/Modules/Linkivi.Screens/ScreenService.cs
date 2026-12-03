@@ -23,7 +23,7 @@ internal sealed class ScreenService(
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var hasPending = screens.Any(s => s.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s));
-        var held = ScreenPublishing.Held(screens);
+        var held = ScreenPublishing.Held(screens, snapshot);
         var scheduled = await db.Publications.AsNoTracking().Where(p => p.State == PublicationState.Planned)
             .ToDictionaryAsync(p => p.Id, p => p.At, cancellationToken).ConfigureAwait(false);
         var contacts = await db.Contacts.AsNoTracking().ToDictionaryAsync(c => c.ScreenId, cancellationToken).ConfigureAwait(false);
@@ -46,6 +46,7 @@ internal sealed class ScreenService(
                         ScreenPublishing.IsHeld(s, snapshot, held))
                     {
                         PlaylistIds = new[] { s.PlaylistId, s.PublishedPlaylistId }.OfType<Guid>().Distinct().ToList(),
+                        Agenda = Schedules.ScheduleNow.Of(s, snapshot),
                     };
                 })
                 .ToList()))
@@ -70,7 +71,11 @@ internal sealed class ScreenService(
         return new ScreenDetails(
             screen.Id, screen.Name, snapshot.ZoneOf(screen), screen.PlaylistId, snapshot.PlaylistOf(screen.PlaylistId)?.Name,
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
-            preview, screen.Shape, snapshot.IsPending(screen), screen.Version);
+            preview, screen.Shape, snapshot.IsPending(screen), screen.Version)
+        {
+            Today = Schedules.ScheduleNow.Today(screen, snapshot),
+            Schedules = snapshot.AgendaOf(screen).Count,
+        };
     }
 
     /// <summary>

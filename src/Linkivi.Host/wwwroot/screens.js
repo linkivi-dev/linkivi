@@ -29,3 +29,7 @@
     document.addEventListener("visibilitychange", refresh);
   }
 }
+
+document.querySelectorAll("select[data-submit-on-change]").forEach((select) => {
+  select.addEventListener("change", () => select.form?.requestSubmit());
+});

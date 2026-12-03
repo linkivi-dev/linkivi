@@ -40,9 +40,14 @@ internal sealed class Screen : IOrganizationOwned
 
     public ScreenShape PublishedShape => new(PublishedOrientation, PublishedRotation);
 
-    /// <summary>What the window set becomes what the device shows.</summary>
-    public void Publish() =>
-        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation) = (Name, PlaylistId, Orientation, Rotation);
+    /// <summary>
+    /// The slots of the schedules as last published, in JSON (ecrans.md, rule 36; ADR 0020); empty without any.
+    /// </summary>
+    public string PublishedAgenda { get; set; } = "";
+
+    /// <summary>What the window set, and the screen's agenda, become what the device shows.</summary>
+    public void Publish(string agenda) =>
+        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda) = (Name, PlaylistId, Orientation, Rotation, agenda);
 
     /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>
     public Guid? ScheduledPublicationId { get; set; }

@@ -27,7 +27,8 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Store | `Store` | Catalogue des applications qu'on peut ajouter. |
 | Compte connecté | `ConnectedAccount` | Accès à un service externe (Microsoft, Google, Dropbox…), un par fournisseur. |
 | Source de données | `DataSource` | Données externes (fichier, base, API) utilisées dans les compositions. |
-| Programmation | `Schedule` | Règle qui dit quoi diffuser, où et quand (créneaux, veille, luminosité). |
+| Programmation | `Schedule` | Une liste qui remplace la liste diffusée de certains écrans, certains jours, à certaines heures, pendant une période. |
+| Agenda d'un écran | `Agenda` | Sa liste diffusée et les créneaux de ses programmations, envoyés ensemble à la publication. |
 | Borne interactive | `Kiosk` | Écran tactile avec des listes interactives. |
 | Alerte d'urgence | `Emergency` | Message prioritaire envoyé à des écrans, au-dessus de tout. |
 | Approbation | `Approval` | Validation d'une publication avant diffusion (plan Pro). |

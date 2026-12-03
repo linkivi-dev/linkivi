@@ -52,7 +52,8 @@ export async function purge(state: PlayerState): Promise<void> {
     return;
   }
   const kept = (await cache.keys()).map((request) => request.url);
-  await Promise.all(staleImages(kept, state.images.map((item) => item.url)).map((url) => cache.delete(url)));
+  const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
+  await Promise.all(staleImages(kept, shown.map((item) => item.url)).map((url) => cache.delete(url)));
 }
 
 /** The screen was deleted or paired again: nothing of the previous one stays. */

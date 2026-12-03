@@ -1,25 +1,35 @@
 using Linkivi.Media.Contracts;
+using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Schedules;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens.Player;
 
 /// <summary>What a paired device reads and tells, within its screen's organization (ADR 0010).</summary>
-internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, TimeProvider clock)
+internal sealed class PlayerService(
+    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, TimeProvider clock)
 {
+    /// <summary>The published name, format, playlist and agenda: the programmed playlists come with their images (ADR 0020).</summary>
     public async Task<PlayerState> StateAsync(Screen screen, CancellationToken cancellationToken = default)
     {
-        var playlist = await PlaylistAsync(screen, cancellationToken).ConfigureAwait(false);
-        var images = playlist?.Contents
-            .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
-            .Select(c => new PlayerImage(
-                $"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
-                c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
-            .ToList() ?? [];
+        var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
+        var own = screen.PublishedPlaylistId is { } id ? shown.GetValueOrDefault(id) : null;
+        var agenda = Agenda.Read(screen.PublishedAgenda);
         var shape = screen.PublishedShape;
-        return new PlayerState(
-            screen.PublishedName, ScreenRevision.Of(screen.PublishedName, screen.PublishedPlaylistId, playlist?.Revision, shape), images,
-            shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
+        var revision = ScreenRevision.Of(screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision);
+        var state = new PlayerState(screen.PublishedName, revision, Images(own), shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees);
+        if (agenda.Count == 0)
+        {
+            return state;
+        }
+
+        var zone = (await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone ?? "UTC";
+        return state with
+        {
+            TimeZone = zone,
+            Slots = agenda.Select(s => new PlayerSlot(s.Days, s.Start, s.End, s.From, s.To, Images(shown.GetValueOrDefault(s.Playlist)))).ToList(),
+        };
     }
 
     public async Task<string> RevisionAsync(Screen screen, CancellationToken cancellationToken = default) =>
@@ -39,17 +49,38 @@ internal sealed class PlayerService(ScreensDbContext db, IPublishedPlaylists pla
             cancellationToken);
     }
 
-    /// <summary>An image or a video of the playlist the screen shows, and nothing else.</summary>
+    /// <summary>An image or a video of a playlist the screen shows, its own or a programmed one, and nothing else.</summary>
     public async Task<MediaFile?> MediaAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default)
     {
-        var playlist = await PlaylistAsync(screen, cancellationToken).ConfigureAwait(false);
-        return playlist?.Contents.Any(c => c.MediaId == mediaId) == true
+        var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
+        return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId))
             ? await library.OpenAsync(mediaId, cancellationToken).ConfigureAwait(false)
             : null;
     }
 
-    private async Task<PublishedPlaylist?> PlaylistAsync(Screen screen, CancellationToken cancellationToken) =>
-        screen.PublishedPlaylistId is { } id ? await playlists.FindAsync(id, cancellationToken).ConfigureAwait(false) : null;
+    private static List<PlayerImage> Images(PublishedPlaylist? playlist) =>
+        playlist?.Contents
+            .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
+            .Select(c => new PlayerImage(
+                $"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
+                c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
+            .ToList() ?? [];
+
+    /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
+    private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)
+    {
+        var ids = new[] { screen.PublishedPlaylistId }.OfType<Guid>().Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist)).Distinct();
+        var shown = new Dictionary<Guid, PublishedPlaylist>();
+        foreach (var id in ids)
+        {
+            if (await playlists.FindAsync(id, cancellationToken).ConfigureAwait(false) is { } playlist)
+            {
+                shown[id] = playlist;
+            }
+        }
+
+        return shown;
+    }
 
     private static string? Cut(string? text) =>
         string.IsNullOrWhiteSpace(text) ? null : text.Trim()[..Math.Min(text.Trim().Length, ScreenContact.TextMaxLength)];

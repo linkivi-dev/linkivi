@@ -48,7 +48,7 @@ internal sealed class ScreenPublishing(
         access.DemandEdit();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.ToListAsync(cancellationToken).ConfigureAwait(false);
-        var held = Held(screens);
+        var held = Held(screens, snapshot);
         var waiting = screens.Where(s => Waits(s, snapshot)).ToList();
         var pending = waiting.Where(s => !IsHeld(s, snapshot, held)).ToList();
         if (pending.Count == 0)
@@ -110,17 +110,17 @@ internal sealed class ScreenPublishing(
     private bool Waits(Screen screen, ScreenDirectory.Snapshot snapshot) =>
         screen.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(screen)) && snapshot.IsPending(screen);
 
-    private static Guid? ToSend(Screen screen, ScreenDirectory.Snapshot snapshot) =>
-        snapshot.PlaylistOf(screen.PlaylistId) is { ToPublish: true } playlist ? playlist.Id : null;
-
     /// <summary>The playlists shown by a scheduled screen, now or after its publication: they go out at that moment (rule 25).</summary>
-    public static HashSet<Guid> Held(IEnumerable<Screen> screens) =>
-        screens.Where(s => s.ScheduledPublicationId is not null)
-            .SelectMany(s => new[] { s.PlaylistId, s.PublishedPlaylistId }).OfType<Guid>().ToHashSet();
+    public static HashSet<Guid> Held(IEnumerable<Screen> screens, ScreenDirectory.Snapshot snapshot) =>
+        screens.Where(s => s.ScheduledPublicationId is not null).SelectMany(snapshot.Shows).ToHashSet();
 
     /// <summary>A screen whose playlist to send is held by a scheduled screen: neither « Publier » nor another schedule takes it.</summary>
     public static bool IsHeld(Screen screen, ScreenDirectory.Snapshot snapshot, HashSet<Guid> held) =>
-        ToSend(screen, snapshot) is { } playlist && held.Contains(playlist);
+        snapshot.ToSend(screen).Overlaps(held);
+
+    /// <summary>A screen outside the person's zones that shows one of these playlists (rule 19).</summary>
+    public Screen? Outside(IEnumerable<Screen> screens, ScreenDirectory.Snapshot snapshot, HashSet<Guid> playlists) =>
+        screens.FirstOrDefault(s => !access.Sees(snapshot.ZoneOf(s)) && snapshot.Shows(s).Overlaps(playlists));
 
     private async Task<bool> SaveAsync(CancellationToken cancellationToken)
     {
@@ -140,9 +140,8 @@ internal sealed class ScreenPublishing(
         List<Screen> screens, List<Screen> targets, ScreenDirectory.Snapshot snapshot, ScheduledPublication? publication, ActivityKind kind,
         CancellationToken cancellationToken)
     {
-        var playlists = targets.Select(s => ToSend(s, snapshot)).OfType<Guid>().ToHashSet();
-        if (screens.FirstOrDefault(s => !access.Sees(snapshot.ZoneOf(s))
-            && (playlists.Contains(s.PlaylistId ?? Guid.Empty) || playlists.Contains(s.PublishedPlaylistId ?? Guid.Empty))) is { } outside)
+        var playlists = targets.SelectMany(snapshot.ToSend).ToHashSet();
+        if (Outside(screens, snapshot, playlists) is { } outside)
         {
             return new(ScreenOutcome.OutOfScope, Outside: outside.Name);
         }
@@ -150,7 +149,7 @@ internal sealed class ScreenPublishing(
         var before = screens.ToDictionary(s => s.Id, snapshot.RevisionOf);
         foreach (var screen in targets)
         {
-            screen.Publish();
+            screen.Publish(snapshot.AgendaTextOf(screen));
             screen.ScheduledPublicationId = null;
         }
 
