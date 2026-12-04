@@ -236,7 +236,7 @@ export class Stage {
 
   /**
    * Shows this layer alone, with its backdrop; the videos no longer shown stop. `transition` is how it comes in (applications.md,
-   * rule 34): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
+   * rule 39): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
    * (the new one pushes the old one to the left).
    */
   private reveal(layer: HTMLElement | null, transition?: string | null): void {

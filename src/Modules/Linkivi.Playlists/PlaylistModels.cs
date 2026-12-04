@@ -42,7 +42,7 @@ public sealed record ContentView(
 
     public bool IsComposition => Application == Applications.Composition;
 
-    /// <summary>A Diaporama images or Diaporama vidéos content (applications.md, rules 28 to 38).</summary>
+    /// <summary>A Diaporama images or Diaporama vidéos content (applications.md, rules 33 to 43).</summary>
     public bool IsSlideshow => Applications.IsSlideshow(Application);
 
     /// <summary>The settings of a slideshow; null for another content.</summary>

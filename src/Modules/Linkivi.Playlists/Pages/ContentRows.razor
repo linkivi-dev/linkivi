@@ -25,7 +25,7 @@
             <span class="badge">@badge</span>
           }</small></a>
       <span class="content-time">
-        @if (CanEdit && !content.IsVideo)
+        @if (CanEdit && !content.IsVideo && !content.IsSlideshow)
         {
           <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
                    Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"

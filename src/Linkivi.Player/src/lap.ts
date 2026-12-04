@@ -1,4 +1,4 @@
-// The order of a lap of the loop (applications.md, rule 33): the entries in sequence, except those of a slideshow in random order,
+// The order of a lap of the loop (applications.md, rule 38): the entries in sequence, except those of a slideshow in random order,
 // which are mixed among themselves at each lap. Pure logic, tested with node --test.
 import { nextIndex } from "./schedule.ts";
 
@@ -9,7 +9,7 @@ export interface Shuffled {
 
 /**
  * The indexes of one lap: consecutive entries with the same `shuffle` name are mixed, the others stay where they are.
- * A mixed run never starts with `previous`, the index shown last at the end of the lap before (rule 33).
+ * A mixed run never starts with `previous`, the index shown last at the end of the lap before (rule 38).
  */
 export function lapOrder(items: readonly Shuffled[], random: () => number, previous: number | null): number[] {
   const order: number[] = [];

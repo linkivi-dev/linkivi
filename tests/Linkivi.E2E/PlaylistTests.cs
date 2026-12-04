@@ -86,7 +86,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Mouse.UpAsync();
         await Assertions.Expect(rows.First).ToContainTextAsync("Façade");
 
-        var app = await apps.Locator(".app-item", new() { HasText = "Image" }).BoundingBoxAsync();
+        var app = await apps.Locator(".app-item[data-app=\"image\"]").BoundingBoxAsync();
         var second = await rows.Nth(1).BoundingBoxAsync();
         await page.Mouse.MoveAsync(app!.X + 60, app.Y + (app.Height / 2));
         await page.Mouse.DownAsync();

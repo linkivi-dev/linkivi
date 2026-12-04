@@ -41,7 +41,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];
     }
 
-    /// <summary>One content per media of a slideshow, in order, the way an Image or a Video content of the same settings is published (applications.md, rule 38).</summary>
+    /// <summary>One content per media of a slideshow, in order, the way an Image or a Video content of the same settings is published (applications.md, rule 43).</summary>
     private static IEnumerable<PublishedContent> Slides(string application, SlideshowSettings slides, int index)
     {
         var video = application == Applications.VideoSlides;

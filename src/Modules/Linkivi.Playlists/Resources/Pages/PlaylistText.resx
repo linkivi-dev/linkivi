@@ -329,4 +329,56 @@
   <data name="NothingChosenComposition" xml:space="preserve">
     <value>Choose a composition.</value>
   </data>
+  <data name="AppImageSlides" xml:space="preserve"><value>Image slideshow</value></data>
+  <data name="AppImageSlidesHint" xml:space="preserve"><value>Several images in a row</value></data>
+  <data name="AppImageSlidesAbout" xml:space="preserve"><value>Several images in a row, with one duration, one transition and one framing.</value></data>
+  <data name="AppVideoSlides" xml:space="preserve"><value>Video slideshow</value></data>
+  <data name="AppVideoSlidesHint" xml:space="preserve"><value>Several videos in a row</value></data>
+  <data name="AppVideoSlidesAbout" xml:space="preserve"><value>Several videos in a row, whole or as extracts, with a common sound.</value></data>
+  <data name="SetOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="SetTransition" xml:space="preserve"><value>Transition</value></data>
+  <data name="SlidesImages" xml:space="preserve"><value>Images</value></data>
+  <data name="SlidesVideos" xml:space="preserve"><value>Videos</value></data>
+  <data name="SlidesAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="SlideRemove" xml:space="preserve"><value>Remove {0} from the slideshow</value></data>
+  <data name="SlideMove" xml:space="preserve"><value>Move {0}</value></data>
+  <data name="SlideEarlier" xml:space="preserve"><value>Move {0} earlier</value></data>
+  <data name="SlideLater" xml:space="preserve"><value>Move {0} later</value></data>
+  <data name="SlideExtract" xml:space="preserve"><value>Extract of {0}</value></data>
+  <data name="SlidePrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="SlideNext" xml:space="preserve"><value>Next</value></data>
+  <data name="SlideFocusHint" xml:space="preserve"><value>Click the preview to choose the point to keep.</value></data>
+  <data name="SlidesSecondsEach" xml:space="preserve"><value>Duration per image</value></data>
+  <data name="SlidesOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="SlidesOrderSequence" xml:space="preserve"><value>In order</value></data>
+  <data name="SlidesOrderRandom" xml:space="preserve"><value>Random</value></data>
+  <data name="SlidesTransition" xml:space="preserve"><value>Transition</value></data>
+  <data name="TransitionFade" xml:space="preserve"><value>Fade</value></data>
+  <data name="TransitionSlide" xml:space="preserve"><value>Slide</value></data>
+  <data name="TransitionNone" xml:space="preserve"><value>None</value></data>
+  <data name="TransitionFadeBlack" xml:space="preserve"><value>Fade to black</value></data>
+  <data name="MotionAlternate" xml:space="preserve"><value>Alternate</value></data>
+  <data name="SlidesTotal" xml:space="preserve"><value>Total length</value></data>
+  <data name="SlidesTotalImages" xml:space="preserve"><value>{0} images</value></data>
+  <data name="SlidesTotalVideos" xml:space="preserve"><value>{0} videos</value></data>
+  <data name="SlidesOne" xml:space="preserve"><value>1 media</value></data>
+  <data name="ErrorNoMedia" xml:space="preserve"><value>Keep at least one media.</value></data>
+  <data name="ErrorTooManyMedia" xml:space="preserve"><value>100 media at most.</value></data>
+  <data name="ErrorSlideshowTooLong" xml:space="preserve"><value>The slideshow lasts more than 60 minutes.</value></data>
+  <data name="ErrorSlideExtract" xml:space="preserve"><value>An extract is empty or goes past the end of its video.</value></data>
+  <data name="SlideshowTooLongRefused" xml:space="preserve"><value>The slideshow would last more than 60 minutes or hold more than 100 media.</value></data>
+  <data name="SlideshowDefaultName" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="PickImages" xml:space="preserve"><value>Choose images for the slideshow</value></data>
+  <data name="PickVideos" xml:space="preserve"><value>Choose videos for the slideshow</value></data>
+  <data name="AddToSlideshow" xml:space="preserve"><value>Add to the slideshow</value></data>
+  <data name="CreateSlideshow" xml:space="preserve"><value>Create the slideshow</value></data>
+  <data name="PickedImages" xml:space="preserve"><value>{0} selected · {1} s each · {2}</value></data>
+  <data name="PickedVideos" xml:space="preserve"><value>{0} selected · {1}</value></data>
+  <data name="PickedNone" xml:space="preserve"><value>Click to choose, in the order you want.</value></data>
+  <data name="PickedAtEnd" xml:space="preserve"><value>It goes at the end of the list.</value></data>
+  <data name="PickedAt" xml:space="preserve"><value>It goes at position {0}.</value></data>
+  <data name="BadgeImages" xml:space="preserve"><value>{0} images</value></data>
+  <data name="BadgeVideos" xml:space="preserve"><value>{0} videos</value></data>
+  <data name="BadgeEachImage" xml:space="preserve"><value>{0} s each</value></data>
+  <data name="BadgeRandom" xml:space="preserve"><value>Random</value></data>
 </root>

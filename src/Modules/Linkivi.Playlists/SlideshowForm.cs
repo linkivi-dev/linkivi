@@ -4,7 +4,7 @@ using Linkivi.Ui;
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// Reads the window of a Diaporama images or Diaporama vidéos content: the settings, the length they give (computed, rules 31 and 32)
+/// Reads the window of a Diaporama images or Diaporama vidéos content: the settings, the length they give (computed, rules 36 and 37)
 /// and the settings refused (rule 11). Field names: Media (once per media, in order), Start.{id}, End.{id}, FocusX.{id}, FocusY.{id}, Seconds,
 /// Order, Transition, Motion, Fit, Background, Color, Sound, Volume, Period, From, To, Name.
 /// </summary>
@@ -70,8 +70,8 @@ internal static class SlideshowForm
     }
 
     /// <summary>
-    /// The media of the form that exist, in the order posted, each once (rule 29). An extract of a video is told wrong under
-    /// « Extract.{id} » when it is empty or goes past the end of the video (rule 32).
+    /// The media of the form that exist, in the order posted, each once (rule 34). An extract of a video is told wrong under
+    /// « Extract.{id} » when it is empty or goes past the end of the video (rule 37).
     /// </summary>
     private static List<SlideshowMedia> MediaOf(
         Func<string, string?> field, Func<string, IReadOnlyList<string>> many, bool video, IReadOnlyDictionary<Guid, int> lengths, Dictionary<string, ContentError> errors)

@@ -27,22 +27,22 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await Assertions.Expect(rows.Filter(new() { Has = page.Locator("b", new() { HasTextRegex = new Regex("^Image$") }) })).ToContainTextAsync("Dans 1 contenu · 1 liste");
         await RunningLinkivi.CaptureAsync(page, "reglages-applications");
 
-        await page.GetByRole(AriaRole.Switch, new() { Name = "Image" }).ClickAsync();
+        await page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Image ") }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
         await Assertions.Expect(dialog).ToContainTextAsync("Désactiver « Image » ?");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-desactiver");
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { Name = "Image" })).ToHaveAttributeAsync("aria-checked", "true");
+        await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Image ") })).ToHaveAttributeAsync("aria-checked", "true");
 
-        await page.GetByRole(AriaRole.Switch, new() { Name = "Vidéo" }).ClickAsync();
+        await page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Vidéo ") }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("« Vidéo » est désactivée.");
-        await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { Name = "Vidéo" })).ToHaveAttributeAsync("aria-checked", "false");
+        await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Vidéo ") })).ToHaveAttributeAsync("aria-checked", "false");
 
         await page.GotoAsync(playlist);
         var column = page.Locator(".app-panel");
-        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(2);
-        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Composition"]);
+        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(4);
+        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Diaporama d’images", "Diaporama de vidéos", "Composition"]);
         await column.GetByRole(AriaRole.Link, new() { Name = "Gérer les applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
     }

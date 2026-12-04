@@ -241,6 +241,43 @@
   if (picker) {
     const chosenText = document.querySelector("[data-picker-chosen]");
     const radios = Array.from(picker.querySelectorAll("input[type=radio]"));
+    const boxes = Array.from(picker.querySelectorAll("input[type=checkbox]"));
+    const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    // Several media (slideshows): the order of the clicks is the order posted, and numbers the tiles (applications.md, rule 34).
+    const order = [];
+    const renderMany = () => {
+      picker.querySelectorAll("input[data-order]").forEach((input) => input.remove());
+      order.forEach((box, index) => {
+        box.closest(".tile").querySelector(".check").dataset.n = String(index + 1);
+        const hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = "MediaId";
+        hidden.value = box.value;
+        hidden.dataset.order = "";
+        picker.append(hidden);
+      });
+      boxes.forEach((box) => {
+        box.removeAttribute("name");
+        if (!box.checked) delete box.closest(".tile").querySelector(".check").dataset.n;
+      });
+      if (!order.length) {
+        chosenText.textContent = chosenText.dataset.none;
+        return;
+      }
+      const seconds = order.reduce((sum, box) => sum + Number(box.closest(".tile").dataset.seconds), 0);
+      const each = Number(chosenText.dataset.each);
+      const total = seconds > 0 ? seconds : order.length * each;
+      chosenText.textContent = chosenText.dataset.format.replace("{0}", order.length).replace("{1}", seconds > 0 ? clock(total) : each).replace("{2}", clock(total));
+    };
+    boxes.forEach((box) => {
+      if (box.checked) order.push(box);
+      box.addEventListener("change", () => {
+        const at = order.indexOf(box);
+        if (box.checked && at < 0) order.push(box);
+        if (!box.checked && at >= 0) order.splice(at, 1);
+        renderMany();
+      });
+    });
     const render = () => {
       const chosen = radios.find((radio) => radio.checked);
       chosenText.textContent = chosen ? chosen.closest(".tile").dataset.name : chosenText.dataset.none;
@@ -255,7 +292,8 @@
     document.querySelector("[data-picker-import]")?.addEventListener("change", (event) => {
       if (event.target.files.length) event.target.form.submit();
     });
-    render();
+    if (boxes.length) renderMany();
+    else render();
   }
 }
 

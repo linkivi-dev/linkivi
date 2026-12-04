@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
-/// <summary>The slideshows of a playlist's draft: add one with its media, add media to it, set it (spec applications.md, rules 28 to 38).</summary>
+/// <summary>The slideshows of a playlist's draft: add one with its media, add media to it, set it (spec applications.md, rules 33 to 43).</summary>
 internal sealed class SlideshowEditor(PlaylistsDbContext db, PlaylistChanges changes, IMediaLibrary library, IOrganizationDirectory organizations)
 {
     /// <summary>
-    /// The media chosen, in the order of the clicks, become a Diaporama images or Diaporama vidéos content with the default settings (rules 28 to 31):
+    /// The media chosen, in the order of the clicks, become a Diaporama images or Diaporama vidéos content with the default settings (rules 33 to 36):
     /// each image lasts the organization's default duration, each video is played whole. It goes at <paramref name="position"/> (from 0),
     /// or at the end. An application the organization turned off adds nothing (rule 17).
     /// </summary>
@@ -57,7 +57,7 @@ internal sealed class SlideshowEditor(PlaylistsDbContext db, PlaylistChanges cha
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>« Ajouter » in the window of a slideshow: the media not already in it join at its end, whole (rule 29).</summary>
+    /// <summary>« Ajouter » in the window of a slideshow: the media not already in it join at its end, whole (rule 34).</summary>
     public async Task<PlaylistOutcome> AppendAsync(Guid id, Guid itemId, uint version, IReadOnlyList<Guid> mediaIds, CancellationToken cancellationToken = default) =>
         await changes.ApplyAsync(id, version, async (_, items) =>
         {

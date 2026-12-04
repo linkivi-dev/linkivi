@@ -48,7 +48,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 
 ### Supprimer
 8. Supprimer un média demande une confirmation et efface le fichier.
-9. Un média utilisé dans une liste (brouillon ou version publiée) ne peut pas être supprimé : la fenêtre nomme les listes qui l'utilisent.
+9. Un média utilisé dans une liste (brouillon ou version publiée, y compris dans un diaporama) ne peut pas être supprimé : la fenêtre nomme les listes qui l'utilisent.
 10. La médiathèque compte dans le quota de stockage de l'organisation : sans quota dans la tranche (question ouverte 1).
 
 ### Vidéos

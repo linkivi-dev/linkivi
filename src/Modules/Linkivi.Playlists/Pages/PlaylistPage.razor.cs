@@ -49,6 +49,10 @@ public partial class PlaylistPage
     [SupplyParameterFromQuery(Name = "change")]
     private bool Change { get; set; }
 
+    /// <summary>With <see cref="Content"/>: the add window adds media to that slideshow (applications.md, rule 34).</summary>
+    [SupplyParameterFromQuery(Name = "append")]
+    private bool Append { get; set; }
+
     [SupplyParameterFromQuery(Name = "rename")]
     private bool Rename { get; set; }
 
@@ -64,7 +68,13 @@ public partial class PlaylistPage
     /// <summary>The content whose media is being changed.</summary>
     private ContentView? Changed => Change ? Opened : null;
 
-    private MediaType AddType => (Changed?.Application ?? AddApp) == Applications.Video ? MediaType.Video : MediaType.Image;
+    /// <summary>The slideshow that gets more media.</summary>
+    private ContentView? Appended => Append && Opened is { IsSlideshow: true } slideshow ? slideshow : null;
+
+    private MediaType AddType => (Changed?.Application ?? Appended?.Application ?? AddApp) is Applications.Video or Applications.VideoSlides ? MediaType.Video : MediaType.Image;
+
+    /// <summary>A slideshow takes several media, in the order they are chosen.</summary>
+    private bool Several => Appended is not null || Applications.IsSlideshow(AddApp ?? "");
 
     private bool Add
     {
@@ -119,7 +129,7 @@ public partial class PlaylistPage
         {
             compositions = await Compositions.ListAsync();
         }
-        else if (Add || Changed is not null)
+        else if (Add || Changed is not null || Appended is not null)
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Changed?.MediaId;
@@ -129,6 +139,9 @@ public partial class PlaylistPage
     private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 
     private string? PostedField(string key) => Form(key);
+
+    private IReadOnlyList<string> Many(string key) =>
+        Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var values) ? values.OfType<string>().ToList() : [];
 
     private async Task ActAsync(Guid contentId)
     {
@@ -165,6 +178,12 @@ public partial class PlaylistPage
     /// <summary>The media chosen is added as a new content, or becomes the media of the content being changed (rules 2 and 10).</summary>
     private async Task PickAsync()
     {
+        if (Several)
+        {
+            await PickManyAsync();
+            return;
+        }
+
         chosen = Guid.TryParse(Form("MediaId"), out var mediaId) ? mediaId : null;
         if (Changed is { } content)
         {
@@ -173,6 +192,20 @@ public partial class PlaylistPage
         }
 
         await AfterAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, chosen, Position - 1), "?done=Added");
+    }
+
+    /// <summary>The media chosen, in the order of the clicks, make a new slideshow or join the one being set (applications.md, rule 34).</summary>
+    private async Task PickManyAsync()
+    {
+        var ids = Many("MediaId").Select(text => Guid.TryParse(text, out var id) ? id : (Guid?)null).OfType<Guid>().ToList();
+        if (Appended is { } slideshow)
+        {
+            await AfterAsync(await Slideshows.AppendAsync(Id, slideshow.Id, PostedVersion, ids), $"?content={slideshow.Id}");
+            return;
+        }
+
+        var name = T["SlideshowDefaultName", T[AppNames.Name(AddApp!)].Value, ContentForm.DateText(DateOnly.FromDateTime(DateTime.UtcNow))].Value;
+        await AfterAsync(await Slideshows.AddAsync(Id, PostedVersion, AddType, ids, name, Position - 1), "?done=Added");
     }
 
     /// <summary>The composition chosen joins the list, where the application was dropped or at the end (compositions.md, rule 1 quinquies).</summary>
@@ -219,6 +252,12 @@ public partial class PlaylistPage
             return;
         }
 
+        if (content.IsSlideshow)
+        {
+            await SaveSlideshowAsync(content);
+            return;
+        }
+
         var read = ContentForm.Read(Form, content.Application, content.Settings, content.VideoLength);
         if (read.Errors.Count > 0)
         {
@@ -227,6 +266,34 @@ public partial class PlaylistPage
         }
 
         await AfterAsync(await Editor.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.DurationSeconds), "?done=Saved");
+    }
+
+    /// <summary>The slideshow's settings and slides, saved only when none is refused; « Ajouter » then opens the add window (rules 34 to 37).</summary>
+    private async Task SaveSlideshowAsync(ContentView content)
+    {
+        var type = content.Application == Applications.VideoSlides ? MediaType.Video : MediaType.Image;
+        var lengths = await Slideshows.UsableAsync(Many("Media").Select(text => Guid.TryParse(text, out var id) ? id : Guid.Empty), type);
+        var read = SlideshowForm.Read(Form, Many, content.Application, lengths, content.Slides ?? new SlideshowSettings());
+        if (read.Errors.Count > 0)
+        {
+            contentErrors = read.Errors;
+            return;
+        }
+
+        var outcome = await Slideshows.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.TotalSeconds);
+        await AfterAsync(outcome, Form("act") == "addmore" ? $"?content={content.Id}&append=true" : "?done=Saved");
+    }
+
+    /// <summary>The slides of a slideshow window: as posted when a setting was refused, so that the order set is not lost.</summary>
+    private IReadOnlyList<SlideClip> SlidesOf(ContentView content)
+    {
+        if (contentErrors.Count == 0)
+        {
+            return content.Clips;
+        }
+
+        var known = content.Clips.ToDictionary(c => c.Media.MediaId);
+        return Many("Media").Select(text => Guid.TryParse(text, out var id) && known.TryGetValue(id, out var clip) ? clip : null).OfType<SlideClip>().ToList();
     }
 
     private async Task RenameAsync() => await AfterAsync(await Playlists.RenameAsync(Id, Form("Input.Name"), PostedVersion), "");
@@ -257,17 +324,18 @@ public partial class PlaylistPage
             PlaylistOutcome.NameMissing => T["NameMissing"].Value,
             PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
             PlaylistOutcome.NothingChosen => T["NothingChosen"].Value,
+            PlaylistOutcome.TooLong => T["SlideshowTooLongRefused"].Value,
             PlaylistOutcome.InUse => T["InUseRefused"].Value,
             PlaylistOutcome.NotFound when view is null => T["GoneText"].Value,
             _ => T["Changed"].Value,
         };
-        if (outcome is PlaylistOutcome.NameMissing or PlaylistOutcome.NameTooLong or PlaylistOutcome.NothingChosen)
+        if (outcome is PlaylistOutcome.NameMissing or PlaylistOutcome.NameTooLong or PlaylistOutcome.NothingChosen or PlaylistOutcome.TooLong)
         {
             dialogError = text;
             return;
         }
 
-        (Add, Content, Change, Rename, Delete) = (false, null, false, false, false);
+        (Add, Content, Change, Append, Rename, Delete) = (false, null, false, false, false, false);
         stale = outcome is PlaylistOutcome.Changed or PlaylistOutcome.NotFound;
         error = text;
         view = await Playlists.FindAsync(Id);

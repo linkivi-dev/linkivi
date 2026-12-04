@@ -5,7 +5,7 @@
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="modal-head">
-      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@(Changing ? Text("ChangeImage", "ChangeVideo") : Text("PickImage", "PickVideo"))</h2>
+      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@(Multiple ? Text("PickImages", "PickVideos") : Changing ? Text("ChangeImage", "ChangeVideo") : Text("PickImage", "PickVideo"))</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="picker-bar">
@@ -14,6 +14,11 @@
         {
           <input type="hidden" name="content" value="@ContentId" />
           <input type="hidden" name="change" value="true" />
+        }
+        else if (Appending)
+        {
+          <input type="hidden" name="content" value="@ContentId" />
+          <input type="hidden" name="append" value="true" />
         }
         else
         {
@@ -37,7 +42,7 @@
         <noscript><button class="btn btn-secondary btn-small" type="submit">@T["Add"]</button></noscript>
       </form>
     </div>
-    <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker>
+    <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker data-multiple="@(Multiple ? "true" : null)">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
       @if (Error is not null)
@@ -56,8 +61,8 @@
         @foreach (var image in Media)
         {
           <li>
-            <label class="tile" data-name="@image.Name">
-              <input class="sr-only" type="radio" name="MediaId" value="@image.Id" checked="@(image.Id == Chosen)" aria-label="@image.Name" />
+            <label class="tile" data-name="@image.Name" data-seconds="@(image.Duration is { } length ? (int)Math.Ceiling(length) : 0)">
+              <input class="sr-only" type="@(Multiple ? "checkbox" : "radio")" name="MediaId" value="@image.Id" checked="@(image.Id == Chosen)" aria-label="@image.Name" />
               <img class="tile-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
               <span class="check" aria-hidden="true"></span>
               @if (image.Duration is { } seconds)
@@ -73,11 +78,18 @@
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")">@(Media.FirstOrDefault(m => m.Id == Chosen)?.Name ?? Text("ChosenNone", "VideosChosenNone"))</b>
+        @if (Multiple)
+        {
+          <b data-picker-chosen data-none="@T["PickedNone"]" data-each="@DefaultSeconds" data-format="@T[Type == MediaType.Video ? "PickedVideos" : "PickedImages", "{0}", "{1}", "{2}"]">@T["PickedNone"]</b>
+        }
+        else
+        {
+          <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")">@(Media.FirstOrDefault(m => m.Id == Chosen)?.Name ?? Text("ChosenNone", "VideosChosenNone"))</b>
+        }
         @Note
       </span>
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add>@(Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
+      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add>@(Appending ? T["AddToSlideshow"] : Multiple ? T["CreateSlideshow"] : Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
     </div>
   </div>
 </div>
@@ -128,9 +140,19 @@
 
   private string App => Type == MediaType.Video ? "video" : "image";
 
-  private bool Changing => ContentId is not null;
+  /// <summary>Several media at once, for a slideshow: the order of the clicks is the order of the slideshow (applications.md, rule 34).</summary>
+  [Parameter]
+  public bool Multiple { get; set; }
 
-  private string Note => Changing
+  /// <summary>With <see cref="ContentId"/>: the media chosen join that slideshow instead of replacing a media.</summary>
+  [Parameter]
+  public bool Appending { get; set; }
+
+  private bool Changing => ContentId is not null && !Appending;
+
+  private string Note => Multiple
+    ? (Position is { } slot ? T["PickedAt", slot] : T["PickedAtEnd"])
+    : Changing
     ? Text("ChangeKeeps", "ChangeKeepsVideo")
     : Type == MediaType.Video
       ? (Position is { } v ? T["VideosAddedAt", v] : T["VideosAddedAtEnd"])

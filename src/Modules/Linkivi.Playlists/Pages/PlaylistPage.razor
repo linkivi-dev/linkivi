@@ -5,6 +5,7 @@
 @using Linkivi.Organizations.Contracts
 @inject PlaylistService Playlists
 @inject PlaylistEditor Editor
+@inject SlideshowEditor Slideshows
 @inject Linkivi.Playlists.Compositions.CompositionLibrary Compositions
 @inject PlaylistAccess Access
 @inject ApplicationSettings Apps
@@ -80,11 +81,17 @@
   <CompositionPicker Back="@Back" ListId="view.Id" ListName="@view.Name" Cards="compositions" Position="Position" Search="@Search" Format="@PickFormat" Error="@dialogError"
                      OnSubmit="PickCompositionAsync" />
 }
-else if (view is not null && Access.CanEdit && (Add || Changed is not null))
+else if (view is not null && Access.CanEdit && (Add || Changed is not null || Appended is not null))
 {
-  <MediaPicker Back="@(Changed is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
-               ContentId="Changed?.Id" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
+  <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
+               ContentId="(Changed ?? Appended)?.Id" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
                OnSubmit="PickAsync" OnImport="ImportAsync" />
+}
+else if (view is not null && Opened is { IsSlideshow: true } slideshow)
+{
+  <SlideshowDialog Content="slideshow" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Clips="SlidesOf(slideshow)"
+                   Values="@(contentErrors.Count > 0 ? SlideshowValues.Posted(PostedField, slideshow) : SlideshowValues.Of(slideshow))" Errors="contentErrors"
+                   OnSubmit="() => SaveContentAsync(slideshow)" />
 }
 else if (view is not null && Opened is { } content)
 {

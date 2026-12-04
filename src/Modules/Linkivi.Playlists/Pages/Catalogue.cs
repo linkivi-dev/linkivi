@@ -44,8 +44,14 @@ internal static class Catalogue
             {
                 Hints = [Offline, Sound], Settings = ["Sound", "Clip", "Plays", "Period", "Framing", "ContentName"],
             },
-            new("ImageSlides", "image", "#F0A92E", "pv-stack") { Hints = [Offline, Shapes] },
-            new("VideoSlides", "play", "#7B5CC4", "pv-film") { Hints = [Offline, Sound] },
+            new("ImageSlides", "image", "#F0A92E", "pv-stack", Installed: Playlists.Applications.ImageSlides)
+            {
+                Hints = [Offline, Shapes], Settings = ["Duration", "Order", "Transition", "Motion", "Framing", "Period", "ContentName"],
+            },
+            new("VideoSlides", "play", "#7B5CC4", "pv-film", Installed: Playlists.Applications.VideoSlides)
+            {
+                Hints = [Offline, Sound], Settings = ["Order", "Transition", "Sound", "Clip", "Framing", "Period", "ContentName"],
+            },
         ]),
         new("GroupCreate", "apps",
         [
