@@ -49,7 +49,7 @@
 @if (Add)
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
-               Featured="@Catalogue.Featured" WidgetsHref="/settings/widgets" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
+               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
 }
 else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
 {

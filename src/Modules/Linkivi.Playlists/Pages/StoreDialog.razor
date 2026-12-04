@@ -28,11 +28,6 @@
           {
             <a class="store-cat" href="@Link(group.Title)" aria-current="@Current(group.Title)"><Icon Name="@group.Icon" Class="i-sm" />@T[group.Title]<span class="n">@group.Items.Count</span></a>
           }
-          @if (WidgetsHref is not null)
-          {
-            <span class="store-rail-title">@T["StoreAlso"]</span>
-            <a class="store-cat" href="@WidgetsHref"><Icon Name="clock" Class="i-sm" />@T["WidgetsTitle"]<Icon Name="chevron-right" Class="i-sm n" /></a>
-          }
         </nav>
       </aside>
       <div class="store-main">
@@ -55,11 +50,6 @@
         <div class="store-empty" data-store-empty hidden>
           <span class="empty-icon"><Icon Name="search" /></span>
           <b>@T["StoreNothing"]</b>
-          @if (WidgetsHref is not null)
-          {
-            <span>@T["StoreTryWidgets"]</span>
-            <a class="btn btn-secondary" href="@WidgetsHref?add=true"><Icon Name="clock" Class="i-sm" />@T["SeeWidgets"]</a>
-          }
         </div>
       </div>
       @if (All.FirstOrDefault(i => i.Key == Opened) is { } sheet)
@@ -68,7 +58,7 @@
       }
     </div>
     <div class="modal-foot">
-      <span class="modal-note muted">@T[WidgetsHref is null ? "SoonNote" : "StoreNote"]</span>
+      <span class="modal-note muted">@T["StoreNote"]</span>
       <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
     </div>
   </form>
@@ -98,10 +88,6 @@
 
   [Parameter]
   public string? Featured { get; set; }
-
-  /// <summary>The widgets tab, from the applications' Store.</summary>
-  [Parameter]
-  public string? WidgetsHref { get; set; }
 
   /// <summary>Where an installed application is managed (« Gérer dans Réglages »).</summary>
   [Parameter]

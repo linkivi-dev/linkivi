@@ -24,6 +24,10 @@ public sealed partial class WidgetsPage
     [SupplyParameterFromQuery(Name = "add")]
     private bool Add { get; set; }
 
+    /// <summary>The rubric of the Store: « ready » or a rubric's title key.</summary>
+    [SupplyParameterFromQuery(Name = "cat")]
+    private string? Cat { get; set; }
+
     /// <summary>« clock », « ticker » or « message »: the window of a new widget.</summary>
     [SupplyParameterFromQuery(Name = "new")]
     private string? New { get; set; }

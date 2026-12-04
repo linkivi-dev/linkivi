@@ -137,3 +137,25 @@
 .widget-rows .row-link { color: inherit; text-decoration: none; }
 .widget-rows .row-link:hover { text-decoration: underline; }
 .widget-body textarea { height: auto; min-height: 96px; resize: vertical; }
+
+/* The widgets' Store (applications.md, rule 19): the cards of the applications' Store, each widget drawn on a small screen. */
+.widget-store .store-shot.wd-stage { display: block; }
+.wd-scene { background: linear-gradient(180deg, #8fb6d9 0%, #cfe0ee 55%, #5b6f86 56%, #2a3a4f 100%); }
+.wd-scene i { position: absolute; display: block; }
+.wd-scene .sun { left: 80%; top: 30%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: #f6d58a; }
+.wd-scene .b1, .wd-scene .b2, .wd-scene .b3 { bottom: 44%; background: #3b4d63; }
+.wd-scene .b1 { left: 10%; width: 18%; height: 38%; }
+.wd-scene .b2 { left: 30%; width: 26%; height: 44%; background: #2f4157; }
+.wd-scene .b3 { left: 60%; width: 14%; height: 30%; }
+.store-card.is-soon .wd-stage > * { filter: saturate(0.35) brightness(0.85); }
+.store-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.store-foot .store-use { margin: 0; padding: 0; }
+.store-foot .store-install { margin: 0; }
+.wd-qr { display: block; width: 1.8em; height: 1.8em; background-color: #0b1f3a;
+  -webkit-mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 25% 25%;
+  mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 25% 25%; }
+.widget-store .wd-stage { --u: 1.7cqmin; }
+@media (max-width: 760px) { .widget-store .store-sub { display: none; } }
+.widget-store .store-body { padding-top: 14px; }
+.widget-store .store-body > .app-dot { position: static; width: 32px; height: 32px; box-shadow: none; margin-bottom: 6px; }
+.widget-store .store-body > .app-dot .i { width: 16px; height: 16px; }

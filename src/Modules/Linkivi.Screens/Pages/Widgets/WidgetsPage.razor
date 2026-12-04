@@ -90,33 +90,7 @@
 
 @if (Add && Access.CanManage)
 {
-  <div class="overlay">
-    <div class="modal modal-wide widget-add" role="dialog" aria-modal="true" aria-labelledby="add-title">
-      <div class="modal-head">
-        <h2 id="add-title">@T["AddWidget"]</h2>
-        <a class="modal-close" href="@Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
-      </div>
-      <div class="modal-body">
-        <ul class="cat-grid">
-          @foreach (var tile in WidgetCatalogue.Tiles)
-          {
-            <li class="cat-tile @(tile.Kind is null ? "is-soon" : "")">
-              <WidgetDot Tile="tile" />
-              <span class="cat-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
-              @if (tile.Kind is { } kind)
-              {
-                <a class="btn btn-secondary btn-small" href="@Path?new=@kind.ToString().ToLowerInvariant()" aria-label="@T["AddLabel", T["Widget" + tile.Key]]"><Icon Name="plus" Class="i-sm" />@T["AddShort"]</a>
-              }
-              else
-              {
-                <span class="tag">@T["Soon"]</span>
-              }
-            </li>
-          }
-        </ul>
-      </div>
-    </div>
-  </div>
+  <WidgetStore Back="@Path" Category="@Cat" Counts="@listing.Rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count())" Local="local" />
 }
 else if (window is not null && Kind is { } editing)
 {

@@ -126,4 +126,33 @@
   <data name="ScreenWidgetsHint" xml:space="preserve"><value>Switch one off to remove it from this screen only. It changes with « Publish ».</value></data>
   <data name="ScreenNoWidget" xml:space="preserve"><value>No widget on this screen.</value></data>
   <data name="ScreenWidgetLabel" xml:space="preserve"><value>« {0} » on this screen</value></data>
+  <data name="StoreSub" xml:space="preserve"><value>{0} widgets · {1} available</value></data>
+  <data name="StoreSearch" xml:space="preserve"><value>Search a widget</value></data>
+  <data name="StoreRubrics" xml:space="preserve"><value>Rubrics</value></data>
+  <data name="StoreAll" xml:space="preserve"><value>All</value></data>
+  <data name="StoreReady" xml:space="preserve"><value>Available</value></data>
+  <data name="GroupTime" xml:space="preserve"><value>Time and dates</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Messages</value></data>
+  <data name="GroupInfo" xml:space="preserve"><value>News and weather</value></data>
+  <data name="GroupBrand" xml:space="preserve"><value>Brand</value></data>
+  <data name="StoreAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="StoreNothing" xml:space="preserve"><value>No widget matches this search.</value></data>
+  <data name="StoreNote" xml:space="preserve"><value>« Soon »: planned, not yet available. A widget is set once and appears on the screens you choose.</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>Already 1 on your screens</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>Already {0} on your screens</value></data>
+  <data name="HintOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="HintCornerOrBand" xml:space="preserve"><value>Corner or band</value></data>
+  <data name="HintBand" xml:space="preserve"><value>Band</value></data>
+  <data name="HintCorner" xml:space="preserve"><value>Corner</value></data>
+  <data name="HintHourly" xml:space="preserve"><value>Updated every hour</value></data>
+  <data name="SampleCountdown" xml:space="preserve"><value>In 12 days</value></data>
+  <data name="SampleClock" xml:space="preserve"><value></value></data>
+  <data name="SampleTicker" xml:space="preserve"><value>Welcome to Horizon SA   •   Team meeting at 2 pm</value></data>
+  <data name="SampleLabelTicker" xml:space="preserve"><value>News</value></data>
+  <data name="SampleMessage" xml:space="preserve"><value>Welcome to the reception</value></data>
+  <data name="SampleWeather" xml:space="preserve"><value>18° · Geneva</value></data>
+  <data name="SampleNews" xml:space="preserve"><value>The headlines of the day scroll here</value></data>
+  <data name="SampleLabelNews" xml:space="preserve"><value>News</value></data>
+  <data name="SampleLogo" xml:space="preserve"><value>Horizon SA</value></data>
+  <data name="SampleQrCode" xml:space="preserve"><value></value></data>
 </root>

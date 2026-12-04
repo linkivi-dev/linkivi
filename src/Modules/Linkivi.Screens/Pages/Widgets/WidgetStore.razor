@@ -1,0 +1,130 @@
+@* The widgets' Store (applications.md, rule 19), drawn like the applications' Store: rubrics on the left, one card per widget with
+   how it sits on a screen, « Ajouter » for those that exist and « Bientôt » for the others. The search filters the cards (playlists.js). *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="overlay">
+  <div class="modal modal-picker store-modal widget-store" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title">@T["AddWidget"]<span class="store-sub">@T["StoreSub", All.Count(), All.Count(t => t.Kind is not null)]</span></h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="store">
+      <aside class="store-rail">
+        <div class="field search">
+          <label for="widget-search" class="sr-only">@T["StoreSearch"]</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="widget-search" type="search" placeholder="@T["StoreSearch"]" data-app-filter />
+        </div>
+        <nav class="store-cats" aria-label="@T["StoreRubrics"]">
+          <a class="store-cat" href="@Link(null)" aria-current="@Current(null)"><Icon Name="apps" Class="i-sm" />@T["StoreAll"]<span class="n">@All.Count()</span></a>
+          <a class="store-cat" href="@Link(Ready)" aria-current="@Current(Ready)"><Icon Name="check-circle" Class="i-sm" />@T["StoreReady"]<span class="n">@All.Count(t => t.Kind is not null)</span></a>
+          <span class="store-rail-title">@T["StoreRubrics"]</span>
+          @foreach (var group in WidgetCatalogue.Groups)
+          {
+            <a class="store-cat" href="@Link(group.Title)" aria-current="@Current(group.Title)"><Icon Name="@group.Icon" Class="i-sm" />@T[group.Title]<span class="n">@group.Tiles.Count</span></a>
+          }
+        </nav>
+      </aside>
+      <div class="store-main">
+        @foreach (var group in Shown)
+        {
+          <section class="cat-group store-group">
+            <h3>@T[group.Title]</h3>
+            <ul class="store-grid">
+              @foreach (var tile in group.Tiles)
+              {
+                var name = T["Widget" + tile.Key];
+                <li class="cat-tile store-card @(tile.Kind is null ? "is-soon" : "is-ready")">
+                  <span class="store-shot wd-stage" aria-hidden="true">
+                    <span class="wd-content wd-scene"><i class="sun"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i></span>
+                    <span class="wd-layer"><WidgetMark Widget="SampleOf(tile)" Local="Local" /></span>
+                  </span>
+                  <span class="tag store-status @(tile.Kind is null ? "" : "tag-info")">@T[tile.Kind is null ? "Soon" : "StoreAvailable"]</span>
+                  <span class="store-body">
+                    <WidgetDot Tile="tile" />
+                    @if (tile.Kind is { } kind)
+                    {
+                      <a class="store-name" href="@Back?new=@kind.ToString().ToLowerInvariant()">@name</a>
+                    }
+                    else
+                    {
+                      <b class="store-name">@name</b>
+                    }
+                    <small>@T["Widget" + tile.Key + "Hint"]</small>
+                    <span class="store-hints">
+                      @foreach (var (icon, text) in tile.Hints)
+                      {
+                        <span><Icon Name="@icon" Class="i-sm" />@T[text]</span>
+                      }
+                    </span>
+                    @if (tile.Kind is { } adds)
+                    {
+                      <span class="store-foot">
+                        <span class="store-use">@Used(adds)</span>
+                        <a class="btn btn-primary btn-small store-install" href="@Back?new=@adds.ToString().ToLowerInvariant()" aria-label="@T["AddLabel", name]"><Icon Name="plus" Class="i-sm" />@T["AddShort"]</a>
+                      </span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        <div class="store-empty" data-store-empty hidden>
+          <span class="empty-icon"><Icon Name="search" /></span>
+          <b>@T["StoreNothing"]</b>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note muted">@T["StoreNote"]</span>
+      <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+    </div>
+  </div>
+</div>
+
+@code {
+  private const string Ready = "ready";
+
+  /// <summary>The page of the widgets; the window closes back to it.</summary>
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  /// <summary>« ready », a rubric's title key, or null for all.</summary>
+  [Parameter]
+  public string? Category { get; set; }
+
+  /// <summary>How many widgets of each kind the company already has.</summary>
+  [Parameter]
+  public IReadOnlyDictionary<WidgetKind, int> Counts { get; set; } = new Dictionary<WidgetKind, int>();
+
+  /// <summary>Now, in the company's time, for the clock of the cards.</summary>
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  private static IEnumerable<WidgetTile> All => WidgetCatalogue.Tiles;
+
+  private IEnumerable<WidgetGroup> Shown => Category switch
+  {
+    null => WidgetCatalogue.Groups,
+    Ready => WidgetCatalogue.Groups.Select(g => g with { Tiles = g.Tiles.Where(t => t.Kind is not null).ToList() }).Where(g => g.Tiles.Count > 0),
+    var title => WidgetCatalogue.Groups.Where(g => g.Title == title),
+  };
+
+  private PlayerWidget SampleOf(WidgetTile tile) => tile.Sample with
+  {
+    Text = T["Sample" + tile.Key].Value,
+    Label = tile.Sample.Kind == "ticker" ? T["SampleLabel" + tile.Key].Value : null,
+  };
+
+  private string Used(WidgetKind kind) => Counts.GetValueOrDefault(kind) switch
+  {
+    0 => "",
+    1 => T["UsedOne"].Value,
+    var n => T["UsedMany", n].Value,
+  };
+
+  private string? Current(string? category) => category == Category ? "page" : null;
+
+  private string Link(string? category) => $"{Back}?add=true" + (category is null ? "" : $"&cat={category}");
+}
