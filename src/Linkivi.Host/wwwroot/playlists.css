@@ -143,7 +143,7 @@
 .cat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .cat-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px 12px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .cat-tile[hidden] { display: none; }
-.cat-tile > .tag { grid-column: 2; justify-self: start; }
+.cat-tile > .tag, .cat-tile > .btn { grid-column: 2; justify-self: start; }
 .cat-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cat-text b { font-weight: 500; }
 .cat-text small { font-size: 13px; color: var(--text-2); }
