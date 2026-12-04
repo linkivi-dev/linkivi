@@ -68,7 +68,7 @@
 .start-screen figcaption { font-size: 12px; color: var(--text-3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .start-wait .wordmark { color: #e8eef5; font-size: 34px; }
-.start-wait .wordmark .wm-last .wm-dot { background: #f2a81d; }
+.start-wait .wordmark .wm-dot.wm-last { fill: #f2a81d; }
 .start-wait small { color: #9aaabd; font-size: 11px; }
 .start-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .start-step { display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); min-width: 0; }

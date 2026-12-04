@@ -18,7 +18,10 @@ public class InterfaceTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/screens");
         await page.WaitForFunctionAsync("navigator.serviceWorker.controller !== null");
-        await Assertions.Expect(page.Locator(".side-nav .wordmark .wm-last .wm-dot")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".side-nav .wordmark .wm-dot.wm-last")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".side-nav .wordmark .wm-l")).ToHaveCountAsync(7);
+        Assert.True((await page.APIRequest.GetAsync("/app-icons/favicon.svg")).Ok);
+        await Assertions.Expect(page.Locator("link[rel=icon][type='image/svg+xml']")).ToHaveAttributeAsync("href", "/app-icons/favicon.svg");
 
         await page.Context.SetOfflineAsync(true);
         var waiting = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Connexion au serveur perdue" });

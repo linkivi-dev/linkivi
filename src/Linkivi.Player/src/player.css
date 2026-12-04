@@ -2,24 +2,23 @@
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
 #player { position: fixed; inset: 0; }
-.wordmark { display: inline-flex; align-items: baseline; font-weight: 500; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
-.wordmark .wm-l { display: inline-block; }
-.wordmark .wm-i { position: relative; }
-.wordmark .wm-dot { position: absolute; left: 50%; top: 0.06em; width: 0.13em; height: 0.13em; margin-left: -0.065em; background: currentColor; }
-.wordmark .wm-last .wm-dot { background: #f2a81d; }
+.wordmark { display: inline-flex; align-items: center; line-height: 1; }
+.wordmark svg { display: block; height: 0.74em; width: auto; overflow: visible; }
+.wordmark .wm-l, .wordmark .wm-dot { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+.wordmark .wm-dot.wm-last { fill: #f2a81d; }
 
 /* Démarrage (maquettes/attente-filtres-logo.html, chapitre 3) : les lettres montent, le point orange tombe sur le dernier i. */
 .boot-screen { position: fixed; inset: 0; z-index: 100; background: #0b1f3a; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
 .boot-screen.out { opacity: 0; pointer-events: none; }
 .boot-screen .wordmark { font-size: 14vmin; }
-.boot-screen .wm-l { opacity: 0; transform: translateY(0.12em); animation: boot-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.boot-screen .wm-l { opacity: 0; transform: translateY(24px); animation: boot-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
 .boot-screen .wm-l:nth-child(2) { animation-delay: 0.06s; }
 .boot-screen .wm-l:nth-child(3) { animation-delay: 0.12s; }
 .boot-screen .wm-l:nth-child(4) { animation-delay: 0.18s; }
 .boot-screen .wm-l:nth-child(5) { animation-delay: 0.24s; }
 .boot-screen .wm-l:nth-child(6) { animation-delay: 0.3s; }
 .boot-screen .wm-l:nth-child(7) { animation-delay: 0.36s; }
-.boot-screen .wm-last .wm-dot { opacity: 0; transform: translateY(-1.2em); animation: boot-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.95s forwards; }
+.boot-screen .wm-dot.wm-last { opacity: 0; transform: translateY(-240px); animation: boot-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.95s forwards; }
 .boot-screen .boot-bar { margin-top: 7vmin; width: 22vmin; height: 0.5vmin; background: #23395a; border-radius: 1px; overflow: hidden; position: relative; opacity: 0; animation: boot-fade 0.4s 1.2s forwards; }
 .boot-screen .boot-bar::before { content: ""; position: absolute; top: 0; bottom: 0; left: -35%; width: 35%; background: #9aaabd; animation: boot-slide 1.4s ease-in-out infinite; }
 .boot-screen .boot-msg { margin-top: 2.6vmin; font-size: 2.6vmin; color: #9aaabd; min-height: 1.3em; opacity: 0; animation: boot-fade 0.4s 1.2s forwards; }
@@ -28,7 +27,7 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 @keyframes boot-drop { to { opacity: 1; transform: none; } }
 @keyframes boot-fade { to { opacity: 1; } }
 @keyframes boot-slide { from { left: -35%; } to { left: 100%; } }
-@media (prefers-reduced-motion: reduce) { .boot-screen .wm-l, .boot-screen .wm-last .wm-dot, .boot-screen .boot-bar, .boot-screen .boot-msg { animation-duration: 0.01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .boot-screen .wm-l, .boot-screen .wm-dot.wm-last, .boot-screen .boot-bar, .boot-screen .boot-msg { animation-duration: 0.01s; animation-delay: 0s; } }
 
 .code-screen { position: absolute; inset: 0; background: #0b1f3a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; text-align: center; padding: 4vh 4vw; box-sizing: border-box; }
 .code-screen .wordmark { font-size: 5vh; }

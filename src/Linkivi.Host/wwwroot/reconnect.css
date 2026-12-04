@@ -10,9 +10,10 @@
 .wait-note { margin-top: 14px; padding: 9px 12px; border-radius: 8px; font-size: 13px; background: var(--ok-bg); color: var(--ok-text); }
 .wait-box .btn { margin-top: 16px; }
 .wordmark.waiting .wm-dot { animation: wm-float 2.4s ease-in-out infinite; }
-.wordmark.waiting .wm-i:nth-child(5) .wm-dot { animation-delay: 0.4s; }
-.wordmark.waiting .wm-last .wm-dot { animation-delay: 0.8s; }
-@keyframes wm-float { 0%, 100% { transform: translateY(-0.35em); opacity: 0.35; } 45% { transform: translateY(-0.7em); opacity: 1; } }
+.wordmark.waiting .wm-dot:nth-of-type(2) { animation-delay: 0.4s; }
+.wordmark.waiting .wm-dot.wm-last { animation-delay: 0.8s; }
+/* In units of the logo's drawing (149 high): the dots are circles of an SVG. */
+@keyframes wm-float { 0%, 100% { transform: translateY(-70px); opacity: 0.35; } 45% { transform: translateY(-140px); opacity: 1; } }
 .wait-box.is-back .wm-dot { animation: none; opacity: 1; transform: none; transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
 .wait-box.is-back h2 { color: var(--ok-text); }
 .wait-box.is-back .wait-bar i { width: 100% !important; background: var(--ok-text); }

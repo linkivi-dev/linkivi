@@ -57,7 +57,7 @@
   .screen-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 
-.wordmark.on-dark .wm-last .wm-dot { background: #f2a81d; }
+.wordmark.on-dark .wm-dot.wm-last { fill: #f2a81d; }
 
 /* Publication programmée (spec ecrans.md, rules 20 to 26) */
 .btn-split { display: inline-flex; position: relative; }

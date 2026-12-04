@@ -54,6 +54,7 @@ public sealed class WaitingScreen
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
           <meta name="color-scheme" content="light dark" />
           <title>Linkivi</title>
+          <link rel="icon" href="/app-icons/favicon.svg" type="image/svg+xml" />
           <link rel="stylesheet" href="/fonts.css" />
           <link rel="stylesheet" href="/app.css" />
           <link rel="stylesheet" href="/reconnect.css" />
