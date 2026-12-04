@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists;
-using Linkivi.Playlists.Compositions;
 using Linkivi.Media.Contracts;
 using Linkivi.Modularity;
 using Microsoft.EntityFrameworkCore;
