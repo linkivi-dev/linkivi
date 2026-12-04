@@ -6,12 +6,22 @@ namespace Linkivi.Playlists.Contracts;
 /// </summary>
 public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool ToPublish);
 
-/// <summary>A published content: the application, its duration, for an image or a video the media it shows, and how it is shown.</summary>
+/// <summary>
+/// A published content: the application, its duration, for an image or a video the media it shows, and how it is shown.
+/// A composition has its page instead (<see cref="Page"/>, JSON of the document, ADR 0022); <see cref="Media"/> are all the
+/// media the content shows, its own or those of its page.
+/// </summary>
 public sealed record PublishedContent(string Application, int DurationSeconds, Guid? MediaId, ContentLook Look)
 {
     public const string Image = "image";
 
     public const string Video = "video";
+
+    public const string Composition = "composition";
+
+    public string? Page { get; init; }
+
+    public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
 
 /// <summary>

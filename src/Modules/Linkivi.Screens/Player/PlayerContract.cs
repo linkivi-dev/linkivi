@@ -54,10 +54,14 @@ public sealed record PlayerState(
 /// <paramref name="Start"/> to <paramref name="End"/> seconds (null: its end), played again until the duration ends, and
 /// <paramref name="Volume"/> (0: without sound, up to 100). Shown only from <paramref name="From"/> to <paramref name="To"/>,
 /// both included, on the device's date. A player that does not know these shows it whole, without sound, every day.
+/// A composition (compositions.md, rule 27; ADR 0022) has an empty <paramref name="Url"/> and its page in <paramref name="Composition"/>
+/// (JSON, each media of the page with its address in « src », the background's in « bgSrc »); <paramref name="Media"/> are these
+/// addresses, kept to play without network. A player that does not know compositions skips them.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
-    string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null);
+    string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null,
+    string? Composition = null, IReadOnlyList<string>? Media = null);
 
 /// <summary>
 /// A schedule slot: its images on the <paramref name="Days"/> (bit 0 Monday to bit 6 Sunday), from <paramref name="Start"/> to

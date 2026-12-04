@@ -136,7 +136,7 @@ public partial class PlaylistPage
             return null;
         }
 
-        return await Editor.SaveAsync(Id, contentId, PostedVersion, content.Settings, seconds);
+        return await Editor.SetDurationAsync(Id, contentId, PostedVersion, seconds);
     }
 
     /// <summary>The media chosen is added as a new content, or becomes the media of the content being changed (rules 2 and 10).</summary>

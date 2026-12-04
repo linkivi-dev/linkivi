@@ -1,6 +1,6 @@
 // What the device keeps to play without network (players.md, rule 10): the last state and its images.
 import type { PlayerState } from "./api.ts";
-import { staleImages } from "./offline.ts";
+import { filesOf, staleImages } from "./offline.ts";
 
 const stateKey = "linkivi.screen-state";
 const mediaCache = "linkivi-media";
@@ -53,7 +53,7 @@ export async function purge(state: PlayerState): Promise<void> {
   }
   const kept = (await cache.keys()).map((request) => request.url);
   const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
-  await Promise.all(staleImages(kept, shown.map((item) => item.url)).map((url) => cache.delete(url)));
+  await Promise.all(staleImages(kept, shown.flatMap(filesOf)).map((url) => cache.delete(url)));
 }
 
 /** The screen was deleted or paired again: nothing of the previous one stays. */

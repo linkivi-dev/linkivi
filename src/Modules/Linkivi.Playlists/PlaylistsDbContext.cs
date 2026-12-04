@@ -16,6 +16,8 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
 
     public DbSet<DisabledApplication> DisabledApplications => Set<DisabledApplication>();
 
+    public DbSet<Compositions.CompositionTemplate> Templates => Set<Compositions.CompositionTemplate>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Playlist>(playlist =>
@@ -46,6 +48,13 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
             disabled.ToTable("disabled_applications");
             disabled.HasKey(d => new { d.OrganizationId, d.Application });
             disabled.Property(d => d.Application).HasMaxLength(32);
+        });
+        modelBuilder.Entity<Compositions.CompositionTemplate>(template =>
+        {
+            template.ToTable("composition_templates");
+            template.Property(t => t.Name).HasMaxLength(Compositions.CompositionTypes.NameMaxLength);
+            template.Property(t => t.Document).HasColumnType("jsonb");
+            template.HasIndex(t => new { t.OrganizationId, t.Name });
         });
     }
 }

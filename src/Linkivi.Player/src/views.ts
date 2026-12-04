@@ -6,6 +6,8 @@ import { logoLetters } from "./boot.ts";
 import { formatCode } from "./schedule.ts";
 import { turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
+import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
+import { fontsOf, type Page } from "./composition/page.ts";
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -60,6 +62,7 @@ export class Stage {
   private readonly stage: HTMLElement;
   private readonly images: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
+  private readonly pages: HTMLElement[];
   private readonly backdrops = new Map<HTMLElement, HTMLElement>();
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
@@ -69,6 +72,7 @@ export class Stage {
   private readonly widgets: WidgetLayer;
   private frontImage = 0;
   private frontVideo = 0;
+  private frontPage = 0;
 
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
@@ -94,6 +98,11 @@ export class Stage {
       loopClip(video);
       return video;
     });
+    this.pages = [0, 1].map(() => {
+      const page = element("div", "layer page-layer");
+      stage.append(page);
+      return page;
+    });
     this.neutral = element("div", "neutral-screen");
     this.name = element("span", "name");
     this.neutral.append(wordmark(), this.name);
@@ -118,6 +127,21 @@ export class Stage {
     dress(back, this.backdrops.get(back)!, look, source);
     move(back, motionOf(look), seconds);
     this.frontImage = 1 - this.frontImage;
+    this.reveal(back);
+  }
+
+  /**
+   * Draws a composition (compositions.md, rule 27; ADR 0022) in a hidden layer with the engine of the composer, its media from
+   * `sources` (kept files), once its fonts are there; then fades it in.
+   */
+  async showComposition(page: Page, sources: ReadonlyMap<string, string>): Promise<void> {
+    const back = this.pages[1 - this.frontPage];
+    await fontsReady(fontsOf(page));
+    const drawn = drawPage(page, { source: (_media, src) => (src ? sources.get(src) ?? null : null) });
+    back.replaceChildren(drawn);
+    fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight);
+    await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
+    this.frontPage = 1 - this.frontPage;
     this.reveal(back);
   }
 
@@ -212,7 +236,7 @@ export class Stage {
 
   /** Shows this layer alone, with its backdrop; the videos no longer shown stop. */
   private reveal(layer: HTMLElement | null): void {
-    [...this.images, ...this.videos].forEach((other) => {
+    [...this.images, ...this.videos, ...this.pages].forEach((other) => {
       if (other !== layer) other.classList.remove("visible");
     });
     this.backdrops.forEach((backdrop, owner) => backdrop.classList.toggle("visible", owner === layer && backdrop.dataset.kind !== "none"));
@@ -224,6 +248,9 @@ export class Stage {
     window.setTimeout(() => {
       this.videos.forEach((video) => {
         if (video !== layer && !video.paused) video.pause();
+      });
+      this.pages.forEach((page) => {
+        if (page !== layer) page.replaceChildren();
       });
     }, 800);
   }

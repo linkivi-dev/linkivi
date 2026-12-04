@@ -6,6 +6,7 @@ import { localDay, skipped } from "./look.ts";
 import { nextIndex } from "./schedule.ts";
 import { keepImage, keptImage } from "./store.ts";
 import type { Stage } from "./views.ts";
+import { sourcesOf, type Page } from "./composition/page.ts";
 
 export class Playback {
   private readonly stage: Stage;
@@ -60,10 +61,17 @@ export class Playback {
       }
       try {
         const item = state.images[index];
-        const source = await this.source(item.url);
-        await (item.video
-          ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item)
-          : this.stage.showImage(source, item, item.durationSeconds));
+        if (item.composition) {
+          const page = JSON.parse(item.composition) as Page;
+          const sources = new Map<string, string>();
+          for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
+          await this.stage.showComposition(page, sources);
+        } else {
+          const source = await this.source(item.url);
+          await (item.video
+            ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item)
+            : this.stage.showImage(source, item, item.durationSeconds));
+        }
         this.loaded();
       } catch (error) {
         this.loaded();

@@ -1,0 +1,119 @@
+using System.Text.Json.Nodes;
+using Linkivi.Media.Contracts;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+
+namespace Linkivi.Playlists.Compositions;
+
+/// <summary>A save of the composer: the version of the playlist it was opened on, the name, the page and, for a new one, where it goes (from 0).</summary>
+public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, int? At);
+
+/// <summary>« Enregistrer comme modèle… »: the name and the page.</summary>
+public sealed record TemplateSave(string? Name, JsonNode? Doc);
+
+/// <summary>
+/// The calls of the composer (compositions.md, rules 18 to 21; ADR 0022), with the antiforgery token in the header. A save is a PUT:
+/// the limit on form posts does not count the automatic saves.
+/// </summary>
+internal static class CompositionEndpoints
+{
+    public const string New = "new";
+
+    public static string Path(Guid playlistId, Guid? contentId) => $"/playlists/{playlistId}/compositions/{(contentId is { } id ? id.ToString() : New)}";
+
+    public static void Map(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapPut("/playlists/{id:guid}/compositions/{content}", async (
+            Guid id, string content, CompositionSave save, CompositionService compositions, PlaylistAccess access, IAntiforgery antiforgery,
+            HttpContext http, CancellationToken cancellationToken) =>
+        {
+            if (await RefusedAsync(access, antiforgery, http).ConfigureAwait(false) is { } refused)
+            {
+                return refused;
+            }
+
+            Guid? contentId = content == New ? null : Guid.TryParse(content, out var known) ? known : Guid.Empty;
+            if (contentId == Guid.Empty)
+            {
+                return Results.NotFound();
+            }
+
+            var saved = await compositions.SaveAsync(id, contentId, save.Version, save.Name, save.Doc, save.At, cancellationToken).ConfigureAwait(false);
+            return saved.Outcome switch
+            {
+                PlaylistOutcome.Done => Results.Json(new { contentId = saved.ContentId, version = saved.Version }),
+                PlaylistOutcome.Changed => Results.Conflict(new { reason = "changed" }),
+                PlaylistOutcome.NotFound => Results.NotFound(new { reason = "gone" }),
+                PlaylistOutcome.NameMissing => Results.BadRequest(new { reason = "name" }),
+                _ => Results.BadRequest(new { reason = "page" }),
+            };
+        }).ExcludeFromDescription();
+
+        endpoints.MapPut("/playlists/compositions/templates", async (
+            TemplateSave save, CompositionService compositions, PlaylistAccess access, IAntiforgery antiforgery, HttpContext http,
+            CancellationToken cancellationToken) =>
+        {
+            if (await RefusedAsync(access, antiforgery, http).ConfigureAwait(false) is { } refused)
+            {
+                return refused;
+            }
+
+            var (outcome, template) = await compositions.SaveTemplateAsync(save.Name, save.Doc, cancellationToken).ConfigureAwait(false);
+            return outcome == PlaylistOutcome.Done
+                ? Results.Json(new { id = template!.Id, name = template.Name, doc = template.Doc })
+                : Results.BadRequest(new { reason = outcome == PlaylistOutcome.NameMissing ? "name" : "page" });
+        }).ExcludeFromDescription();
+
+        endpoints.MapPost("/playlists/compositions/media", async (
+            [FromForm] IFormFileCollection files, IMediaLibrary library, PlaylistAccess access, CancellationToken cancellationToken) =>
+        {
+            if (!access.CanEdit)
+            {
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            var sent = files.Where(f => f.Length > 0).ToList();
+            if (sent.Count is 0 or > ImportLimits.MaxFiles)
+            {
+                return Results.BadRequest(new { reason = sent.Count == 0 ? "none" : "many" });
+            }
+
+            var results = await library.ImportAsync(sent.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList(), cancellationToken)
+                .ConfigureAwait(false);
+            var found = await library.FindAsync(results.Select(r => r.Id).OfType<Guid>(), cancellationToken).ConfigureAwait(false);
+            return Results.Json(new
+            {
+                media = found.Values.Where(m => m.Ready).Select(Media),
+                refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName),
+                converting = found.Values.Where(m => !m.Ready).Select(m => m.Name),
+            });
+        })
+            .WithMetadata(new RequestSizeLimitAttribute(ImportLimits.MaxRequestBytes))
+            .WithMetadata(new RequestFormLimitsAttribute { MultipartBodyLengthLimit = ImportLimits.MaxRequestBytes })
+            .ExcludeFromDescription();
+    }
+
+    /// <summary>A media of the library as the composer lists it.</summary>
+    public static object Media(MediaSummary media) => new
+    {
+        id = media.Id,
+        name = media.Name,
+        w = media.Width,
+        h = media.Height,
+        video = media.Type == MediaType.Video,
+        duration = media.Duration,
+    };
+
+    private static async Task<IResult?> RefusedAsync(PlaylistAccess access, IAntiforgery antiforgery, HttpContext http)
+    {
+        if (!access.CanEdit)
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        return await antiforgery.IsRequestValidAsync(http).ConfigureAwait(false) ? null : Results.BadRequest(new { reason = "token" });
+    }
+}

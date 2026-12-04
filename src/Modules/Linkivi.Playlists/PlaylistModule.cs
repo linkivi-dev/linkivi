@@ -19,6 +19,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistService>();
         services.AddScoped<PlaylistEditor>();
         services.AddScoped<ApplicationSettings>();
+        services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
         services.AddScoped<PublishedPlaylists>();
@@ -26,7 +27,5 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints)
-    {
-    }
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => Compositions.CompositionEndpoints.Map(endpoints);
 }

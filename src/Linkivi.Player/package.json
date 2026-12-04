@@ -3,11 +3,13 @@
   "private": true,
   "description": "Le player web de Linkivi, servi à /player (ADR 0010).",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "contract": "openapi-typescript ../../contracts/player-v1.json --output src/contract.ts",
     "check": "tsc --noEmit",
-    "build": "npm run contract && npm run check && esbuild src/main.ts --bundle --target=es2017 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/player/player.js && esbuild src/sw.ts --bundle --target=es2017 --minify --outfile=../Linkivi.Host/wwwroot/player-sw.js",
+    "build": "npm run contract && npm run check && esbuild src/main.ts --bundle --target=es2017 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/player/player.js && esbuild src/sw.ts --bundle --target=es2017 --minify --outfile=../Linkivi.Host/wwwroot/player-sw.js && esbuild src/composer/main.ts --bundle --target=es2019 --minify --sourcemap --outfile=../Linkivi.Host/wwwroot/composer/composer.js",
     "test": "node --test \"test/*.test.ts\""
   },
   "devDependencies": {
@@ -15,5 +17,8 @@
     "esbuild": "0.28.2",
     "openapi-typescript": "7.13.0",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
   }
 }

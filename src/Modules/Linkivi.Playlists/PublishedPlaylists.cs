@@ -21,8 +21,22 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         return playlist is null
             ? null
             : new PublishedPlaylist(id, playlist.Name, playlist.Revision, Applications.Deserialize(playlist.PublishedContent)
-                .Select(i => new PublishedContent(i.Application, i.DurationSeconds, Applications.MediaOf(i.Application, i.Settings), LookOf(i)))
+                .Select(Content)
                 .ToList());
+    }
+
+    private static PublishedContent Content(PublishedItem item)
+    {
+        if (Applications.ReadComposition(item.Application, item.Settings) is { } composition)
+        {
+            return new PublishedContent(item.Application, item.DurationSeconds, null, ContentLook.Default)
+            {
+                Page = Applications.Write(composition.Doc),
+                Media = composition.Doc.Media().ToList(),
+            };
+        }
+
+        return new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item));
     }
 
     private static ContentLook LookOf(PublishedItem item)
