@@ -34,7 +34,7 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 
 ### Commencer
 2. Une composition neuve ouvre la fenêtre **« Nouvelle composition »** par-dessus l'outil : à gauche le **format**, Paysage (1920 × 1080) ou Portrait (1080 × 1920), déjà coché d'après les écrans qui diffusent la liste (portrait si la plupart sont en portrait, sinon paysage), et « Autre taille… » (largeur et hauteur de 320 à 7680 px) ; à droite « Commencer par » : **« Page vide » seule sur la première ligne**, puis les modèles à partir de la ligne suivante, filtrés par rubrique (Tous, Information, Accueil, Événement, Promotion, Signalétique, Mes modèles). Un clic sur « Page vide » ou sur un modèle ferme la fenêtre et ouvre la page ; aucun bouton « Suivant ». Fermer la fenêtre (×, Annuler, Échap) garde une page vide au format choisi.
-3. Un modèle se met au format choisi : ses éléments sont replacés en proportion de la page. Tout reste modifiable.
+3. Un modèle se met au format choisi : ses éléments sont replacés en proportion de la page. Tout reste modifiable. Changer de format puis revenir au précédent sans rien toucher entre-temps rend la page telle qu'elle était.
 
 ### La règle de place
 4. **En haut** : retour à la liste (« ← <nom de la liste> »), nom de la composition (modifiable sur place, 60 caractères au plus), état d'enregistrement, Annuler et Rétablir au centre, puis le menu ⋯, « Aperçu » et « Terminé » à droite.
