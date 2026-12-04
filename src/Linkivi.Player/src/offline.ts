@@ -14,3 +14,8 @@ export function staleImages(kept: readonly string[], shown: readonly string[]): 
 function pathOf(url: string): string {
   return new URL(url, "http://player.invalid").pathname;
 }
+
+/** The files a content needs: its image or video, or every media of a composition (compositions.md, rule 27). */
+export function filesOf(item: { url: string; composition?: string | null; media?: readonly string[] | null }): string[] {
+  return item.composition ? [...(item.media ?? [])] : item.url ? [item.url] : [];
+}

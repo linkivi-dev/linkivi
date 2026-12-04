@@ -1,0 +1,63 @@
+// « Nouvelle composition » (compositions.md, rules 2 and 3): the format at the left, already chosen from the screens; « Page vide »
+// alone on the first row, then the templates. One click opens the page; closing keeps a blank page at the format chosen.
+import { blankPage, landscape, portrait, resize, type Page } from "../composition/page.ts";
+import { stepper } from "./controls.ts";
+import { windowOf } from "./dialogs.ts";
+import { h, icon, t } from "./dom.ts";
+import type { Editor } from "./editor.ts";
+import { thumb } from "./left.ts";
+import { templates, topics, type Topic } from "./templates.ts";
+
+export function start(editor: Editor): void {
+  let size: { w: number; h: number } = editor.boot.portrait ? { ...portrait } : { ...landscape };
+  let topic: Topic | "all" | "mine" = "all";
+  const left = h("div", { class: "ce-start-left" });
+  const right = h("div", { class: "ce-start-right" });
+  const close = (page: Page) => {
+    veil.remove();
+    editor.store.replace(page);
+  };
+  const choice = (on: boolean, shape: string, words: string, hint: string, run: () => void) =>
+    h("button", { type: "button", class: `ce-choice${on ? " on" : ""}`, "aria-pressed": String(on), onclick: run }, h("span", { class: shape }), h("span", {}, words, h("small", {}, hint)));
+
+  const drawLeft = () => {
+    const isLand = size.w === landscape.w && size.h === landscape.h;
+    const isPort = size.w === portrait.w && size.h === portrait.h;
+    const custom = h("div", { class: "ce-custom", hidden: isLand || isPort },
+      stepper(t("Width"), size.w, 320, 7680, 10, "px", (w) => { size = { ...size, w }; drawLeft(); drawRight(); }), h("span", {}, "×"),
+      stepper(t("Height"), size.h, 320, 7680, 10, "px", (hh) => { size = { ...size, h: hh }; drawLeft(); drawRight(); }));
+    left.replaceChildren(
+      h("b", {}, t("Format")),
+      choice(isLand, "shape-l", t("Landscape"), t("LandscapeHint"), () => { size = { ...landscape }; drawLeft(); drawRight(); }),
+      choice(isPort, "shape-p", t("Portrait"), t("PortraitHint"), () => { size = { ...portrait }; drawLeft(); drawRight(); }),
+      h("button", { type: "button", class: "link-button", onclick: () => (custom.hidden = !custom.hidden) }, t("OtherSize")),
+      custom,
+      h("p", { class: "ce-help push" }, t("FormatFromScreens")));
+  };
+
+  const drawRight = () => {
+    const chip = (key: typeof topic, words: string) => h("button", { type: "button", class: `chip${topic === key ? " on" : ""}`, onclick: () => { topic = key; drawRight(); } }, words);
+    const blank = h("button", { type: "button", class: "ce-tthumb blank-tile", "data-blank": true, onclick: () => close(blankPage(size.w, size.h)) },
+      h("span", { class: `blank${size.h > size.w ? " port" : ""}` }, icon("plus")), h("b", {}, t("BlankPage")));
+    const tiles = topic === "mine"
+      ? editor.mine.map((mine) => thumb(mine.doc, mine.name, editor, () => close(mine.doc.w === size.w && mine.doc.h === size.h ? structuredCopy(mine.doc) : resize(structuredCopy(mine.doc), size.w, size.h))))
+      : templates.filter((tpl) => topic === "all" || tpl.topic === topic).map((tpl) => thumb(tpl.make(size.w, size.h, t), t(`Tpl${tpl.key}`), editor, () => close(tpl.make(size.w, size.h, t))));
+    right.replaceChildren(...[
+      h("div", { class: "ce-start-head" }, h("b", {}, t("StartWith")),
+        h("div", { class: "chips" }, chip("all", t("TopicAll")), ...topics.map((key) => chip(key, t(`Topic_${key}`))), chip("mine", t("Mine", editor.mine.length)))),
+      h("div", { class: "ce-bigrid" }, blank, h("span", { class: "ce-break", "aria-hidden": "true" }), ...tiles),
+      topic === "mine" && tiles.length === 0 ? h("p", { class: "ce-help" }, t("MineEmpty")) : null].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
+  };
+
+  drawLeft();
+  drawRight();
+  const cancel = () => close(blankPage(size.w, size.h));
+  const veil = windowOf(t("NewComposition"), [h("div", { class: "ce-start" }, left, right)],
+    [h("span", { class: "muted" }, t("StartHint")), h("button", { type: "button", class: "btn btn-secondary", onclick: cancel }, t("Cancel"))], cancel, true);
+  document.querySelector(".ce")?.append(veil);
+  veil.querySelector<HTMLElement>("[data-blank]")?.focus();
+}
+
+function structuredCopy(page: Page): Page {
+  return JSON.parse(JSON.stringify(page)) as Page;
+}

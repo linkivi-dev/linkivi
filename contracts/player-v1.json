@@ -335,9 +335,24 @@
               "string"
             ],
             "format": "date"
+          },
+          "composition": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "media": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         },
-        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day."
+        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day.\nA composition (compositions.md, rule 27; ADR 0022) has an empty Url and its page in Composition\n(JSON, each media of the page with its address in \u00AB src \u00BB, the background\u0027s in \u00AB bgSrc \u00BB); Media are these\naddresses, kept to play without network. A player that does not know compositions skips them."
       },
       "PlayerSlot": {
         "required": [

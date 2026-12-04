@@ -14,18 +14,21 @@
   </div>
   @if (Enabled.Count > 0)
   {
-    <div class="app-group">@T["GroupMedia"]</div>
-    <ul class="app-list">
-      @foreach (var app in Enabled)
-      {
-        var name = T[app == Applications.Video ? "AppVideo" : "AppImage"];
-        <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
-          <AppDot App="@app" />
-          <span><b>@name</b><small>@T[app == Applications.Video ? "AppVideoHint" : "AppImageHint"]</small></span>
-          <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
-        </li>
-      }
-    </ul>
+    @foreach (var (group, apps) in Groups)
+    {
+      <div class="app-group">@T[group]</div>
+      <ul class="app-list">
+        @foreach (var app in apps)
+        {
+          var name = T[AppNames.Name(app)];
+          <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
+            <AppDot App="@app" />
+            <span><b>@name</b><small>@T[AppNames.Hint(app)]</small></span>
+            <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
+          </li>
+        }
+      </ul>
+    }
   }
   else
   {
@@ -52,5 +55,14 @@
     var n => T["InstalledMany", n],
   };
 
-  private string AddUrl(string app) => $"{Back}?add={app}";
+  /// <summary>The media applications, then those that create (compositions.md, rule 1); a group without application is left out.</summary>
+  private IEnumerable<(string Group, IReadOnlyList<string> Apps)> Groups =>
+    new (string Group, IReadOnlyList<string> Apps)[]
+    {
+      ("GroupMedia", Enabled.Where(a => a != Applications.Composition).ToList()),
+      ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
+    }.Where(g => g.Apps.Count > 0);
+
+  /// <summary>A media application opens the add window; Composition opens the composer, full screen.</summary>
+  private string AddUrl(string app) => app == Applications.Composition ? $"{Back}/compositions/new" : $"{Back}?add={app}";
 }

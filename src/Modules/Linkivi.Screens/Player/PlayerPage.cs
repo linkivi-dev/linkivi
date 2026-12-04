@@ -44,6 +44,7 @@ internal static class PlayerPage
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
               <title>Linkivi</title>
               <link rel="stylesheet" href="/fonts.css" />
+              <link rel="stylesheet" href="/composition-fonts.css" />
               <link rel="stylesheet" href="/player/player.css" />
             </head>
             <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-sleep-heartbeat="{options.SleepHeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">

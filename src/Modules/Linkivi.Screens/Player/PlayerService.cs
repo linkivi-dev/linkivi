@@ -64,18 +64,23 @@ internal sealed class PlayerService(
     public async Task<MediaFile?> MediaAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default)
     {
         var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
-        return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId))
+        return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId || c.Media.Contains(mediaId)))
             ? await library.OpenAsync(mediaId, cancellationToken).ConfigureAwait(false)
             : null;
     }
 
     private static List<PlayerImage> Images(PublishedPlaylist? playlist) =>
         playlist?.Contents
-            .Where(c => c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
-            .Select(c => new PlayerImage(
-                $"{PlayerEndpoints.Prefix}/media/{c.MediaId:D}", c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
-                c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
+            .Where(c => (c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
+                || (c.Application == PublishedContent.Composition && c.Page is not null))
+            .Select(c => c.Application == PublishedContent.Composition
+                ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl), Media: c.Media.Select(MediaUrl).ToList())
+                : new PlayerImage(
+                    MediaUrl(c.MediaId!.Value), c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
+                    c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
             .ToList() ?? [];
+
+    private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";
 
     /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
     private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)

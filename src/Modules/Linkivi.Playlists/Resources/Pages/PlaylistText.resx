@@ -314,4 +314,13 @@
   <data name="CatWebPageLong" xml:space="preserve"><value>A page of a website or a dashboard, refreshed regularly.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>A YouTube video or playlist.</value></data>
   <data name="CatRssLong" xml:space="preserve"><value>The headlines of a news site or of your intranet, large or as a scrolling band. They update by themselves; the latest ones stay if the network drops.</value></data>
+  <data name="AppComposition" xml:space="preserve"><value>Composition</value></data>
+  <data name="AppCompositionHint" xml:space="preserve"><value>A poster to compose</value></data>
+  <data name="AppCompositionAbout" xml:space="preserve"><value>A poster composed in Linkivi: texts, images, videos, shapes, QR codes and icons.</value></data>
+  <data name="GroupCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="CatComposition" xml:space="preserve"><value>Composition</value></data>
+  <data name="CatCompositionHint" xml:space="preserve"><value>A poster without another tool.</value></data>
+  <data name="CatCompositionLong" xml:space="preserve"><value>A poster composed right in Linkivi: a title, an image, a QR code, and it is ready. Ready-made templates, full screen on the computer.</value></data>
+  <data name="SetComposer" xml:space="preserve"><value>Full-screen composition tool</value></data>
+  <data name="CompositionReadOnly" xml:space="preserve"><value>Only editors change a composition.</value></data>
 </root>

@@ -24,7 +24,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await tabs.GetByRole(AriaRole.Link, new() { Name = "Applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
         var rows = page.Locator(".app-row");
-        await Assertions.Expect(rows.Filter(new() { HasText = "Image" })).ToContainTextAsync("Dans 1 contenu · 1 liste");
+        await Assertions.Expect(rows.Filter(new() { Has = page.Locator("b", new() { HasTextRegex = new Regex("^Image$") }) })).ToContainTextAsync("Dans 1 contenu · 1 liste");
         await RunningLinkivi.CaptureAsync(page, "reglages-applications");
 
         await page.GetByRole(AriaRole.Switch, new() { Name = "Image" }).ClickAsync();
@@ -41,8 +41,8 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
 
         await page.GotoAsync(playlist);
         var column = page.Locator(".app-panel");
-        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(1);
-        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync("Image");
+        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(2);
+        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Composition"]);
         await column.GetByRole(AriaRole.Link, new() { Name = "Gérer les applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
     }

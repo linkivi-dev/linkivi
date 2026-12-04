@@ -39,6 +39,11 @@ public sealed record ContentView(
 {
     public bool IsVideo => Application == Applications.Video;
 
+    public bool IsComposition => Application == Applications.Composition;
+
+    /// <summary>A composition's page, as JSON, drawn by the composition engine for its thumbnail and preview (ADR 0022).</summary>
+    public string? Page { get; init; }
+
     /// <summary>The length of the video, to the second above.</summary>
     public int VideoLength => Applications.LengthOf(MediaSeconds);
 }

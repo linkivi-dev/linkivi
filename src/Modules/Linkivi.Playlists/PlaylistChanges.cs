@@ -62,9 +62,8 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
     /// <summary>The media of the draft and of the published version, read by <see cref="PlaylistMediaUsage"/>; saved with the next change.</summary>
     public async Task KeepMediaLinksAsync(Playlist playlist, List<PlaylistItem> items, CancellationToken cancellationToken)
     {
-        var used = items.Select(i => Applications.MediaOf(i.Application, i.Settings))
-            .Concat(Applications.Deserialize(playlist.PublishedContent).Select(p => Applications.MediaOf(p.Application, p.Settings)))
-            .OfType<Guid>()
+        var used = items.SelectMany(i => Applications.MediaUsedBy(i.Application, i.Settings))
+            .Concat(Applications.Deserialize(playlist.PublishedContent).SelectMany(p => Applications.MediaUsedBy(p.Application, p.Settings)))
             .ToHashSet();
         var links = await db.MediaLinks.Where(l => l.PlaylistId == playlist.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         db.MediaLinks.RemoveRange(links.Where(l => !used.Contains(l.MediaId)));

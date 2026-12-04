@@ -7,6 +7,11 @@ internal static class ContentBadges
 {
     public static IReadOnlyList<string> Of(ContentView content, IStringLocalizer<PlaylistText> text)
     {
+        if (content.IsComposition)
+        {
+            return [];
+        }
+
         var settings = content.Settings;
         var badges = new List<string>();
         var background = settings.BackgroundFor(content.Application);

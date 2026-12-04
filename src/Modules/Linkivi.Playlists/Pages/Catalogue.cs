@@ -47,6 +47,13 @@ internal static class Catalogue
             new("ImageSlides", "image", "#F0A92E", "pv-stack") { Hints = [Offline, Shapes] },
             new("VideoSlides", "play", "#7B5CC4", "pv-film") { Hints = [Offline, Sound] },
         ]),
+        new("GroupCreate", "apps",
+        [
+            new("Composition", "apps", "#4F6BED", "pv-composition", Installed: Playlists.Applications.Composition)
+            {
+                Hints = [Offline, Shapes], Settings = ["Duration", "Composer"],
+            },
+        ]),
         new("GroupSocial", "users",
         [
             new("LinkedIn", "user", "#0A66C2", "pv-li", "in") { Hints = [("lock", "HintLinkedIn"), Hourly] },

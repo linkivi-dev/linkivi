@@ -93,6 +93,19 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken);
 
+    /// <summary>The duration of an image or a composition changed in its row (listes.md, rule 2).</summary>
+    public Task<PlaylistOutcome> SetDurationAsync(Guid id, Guid itemId, uint version, int seconds, CancellationToken cancellationToken = default) =>
+        changes.ApplyAsync(id, version, (_, items) =>
+        {
+            if (items.Find(i => i.Id == itemId) is not { } item || item.Application == Applications.Video)
+            {
+                return Task.FromResult(PlaylistOutcome.NotFound);
+            }
+
+            item.DurationSeconds = seconds;
+            return Task.FromResult(PlaylistOutcome.Done);
+        }, cancellationToken: cancellationToken);
+
     /// <summary>The content goes to <paramref name="position"/> (from 0, kept within the list) and the others close up (rule 4).</summary>
     public Task<PlaylistOutcome> MoveToAsync(Guid id, Guid itemId, uint version, int position, CancellationToken cancellationToken = default) =>
         changes.ApplyAsync(id, version, (_, items) =>

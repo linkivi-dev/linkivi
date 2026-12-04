@@ -50,6 +50,11 @@ internal sealed class PlaylistMediaUsage(PlaylistsDbContext db, PlaylistChanges 
                     item.Settings = Applications.Write(settings with { MediaId = replacement });
                     changed = true;
                 }
+                else if (Applications.ReadComposition(item.Application, item.Settings) is { } composition && composition.Doc.Media().Contains(replaced))
+                {
+                    item.Settings = Applications.Write(composition with { Doc = composition.Doc.Replace(replaced, replacement) });
+                    changed = true;
+                }
             }
 
             if (changed)

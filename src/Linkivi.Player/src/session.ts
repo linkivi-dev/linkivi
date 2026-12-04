@@ -2,7 +2,7 @@
 import { activeSlot, isAwake, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import type { Config } from "./config.ts";
-import { isOffline } from "./offline.ts";
+import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents } from "./schedule.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
@@ -62,7 +62,8 @@ export class Session {
   /** « Playing the copy kept on this device » for 4 seconds, when the first file is really kept here. */
   private async announceLocalCopy(kept: PlayerState): Promise<void> {
     const text = this.config.texts.LocalCopy;
-    if (kept.images.length === 0 || !(await keptImage(kept.images[0].url))) {
+    const first = kept.images.length === 0 ? undefined : filesOf(kept.images[0])[0];
+    if (first === undefined || !(await keptImage(first))) {
       return;
     }
     this.stage.status(text, false);
@@ -101,7 +102,7 @@ export class Session {
       return;
     }
     this.playback.play(this.slot < 0 ? next : { ...next, images: slots[this.slot].images });
-    void this.playback.keep(slots.flatMap((slot) => slot.images.map((image) => image.url)));
+    void this.playback.keep(slots.flatMap((slot) => slot.images.flatMap(filesOf)));
   }
 
   private slotNow(state: PlayerState): number {

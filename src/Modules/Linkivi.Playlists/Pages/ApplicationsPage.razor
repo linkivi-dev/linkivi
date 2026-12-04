@@ -167,9 +167,9 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   private static bool Known(string? app) => app is not null && ApplicationSettings.Installed.Contains(app);
 
-  private string Name(string app) => T[app == Applications.Video ? "AppVideo" : "AppImage"];
+  private string Name(string app) => T[AppNames.Name(app)];
 
-  private static string About(string app) => app == Applications.Video ? "AppVideoAbout" : "AppImageAbout";
+  private static string About(string app) => AppNames.About(app);
 
   private string Contents(int n) => n == 1 ? T["UseContentsOne"] : T["UseContentsMany", n];
 
