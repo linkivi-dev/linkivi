@@ -61,8 +61,10 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 /* Widgets (players.md, rule 19): 1u is 1 % of the smaller side of the stage, as in the preview of the back-office. */
 .stage { --u: 1vmin; }
 @supports (width: 1cqmin) { .stage { container-type: size; --u: 1cqmin; } }
-.stage.band-top .layer, .stage.band-top .backdrop, .stage.band-top .neutral-screen { top: calc(9 * var(--u)); height: auto; }
-.stage.band-bottom .layer, .stage.band-bottom .backdrop, .stage.band-bottom .neutral-screen { bottom: calc(9 * var(--u)); height: auto; }
+/* An image or a video keeps its own proportions with height: auto, so the height left by the band is written out. */
+.stage.band-top .layer, .stage.band-top .backdrop, .stage.band-top .neutral-screen { top: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
+.stage.band-bottom .layer, .stage.band-bottom .backdrop, .stage.band-bottom .neutral-screen { bottom: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
+.stage.band-top.band-bottom .layer, .stage.band-top.band-bottom .backdrop, .stage.band-top.band-bottom .neutral-screen { height: calc(100% - 18 * var(--u)); }
 .widgets { position: absolute; inset: 0; pointer-events: none; }
 .stage.asleep .widgets { display: none; }
 .widgets .wd-corner, .widgets .wd-band { position: absolute; display: flex; align-items: center; overflow: hidden; color: #fff; background: rgba(10, 16, 24, 0.72); line-height: 1.1; }

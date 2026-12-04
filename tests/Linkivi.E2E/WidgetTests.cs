@@ -87,6 +87,9 @@ public class WidgetTests(RunningLinkivi linkivi)
         await Assertions.Expect(player.Locator(".widgets .wd-band-bottom .wd-label")).ToHaveTextAsync("Infos");
         await Assertions.Expect(player.Locator(".stage")).ToHaveClassAsync(new Regex(@"\bband-bottom\b"));
         await Assertions.Expect(player.Locator(".layer.visible")).ToHaveCSSAsync("bottom", new Regex(@"^[1-9]"));
+        var heights = await player.EvaluateAsync<double[]>(
+            "() => ['.layer.visible', '.stage', '.wd-band-bottom'].map(s => document.querySelector(s).getBoundingClientRect().height)");
+        Assert.Equal(heights[1] - heights[2], heights[0], 0.5);
         await player.WaitForTimeoutAsync(1500);
         await RunningLinkivi.CaptureAsync(player, "player-widgets");
 
