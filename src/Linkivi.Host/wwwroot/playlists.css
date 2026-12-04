@@ -55,7 +55,7 @@
 .list-drop { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
 .list-drop.over { border-color: var(--focus); background: var(--selected); }
 .app-panel { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border); }
-.app-panel .app-list { flex: 1; }
+.app-panel .app-list:last-of-type { flex: 1; }
 .app-panel-head { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border); }
 .app-panel-head h2 { font-size: 15px; font-weight: 500; margin: 0; display: flex; justify-content: space-between; align-items: baseline; }
 .app-panel-head h2 small { font-size: 12px; font-weight: 400; color: var(--text-3); }

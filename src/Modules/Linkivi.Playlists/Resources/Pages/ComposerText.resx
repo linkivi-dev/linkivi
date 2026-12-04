@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="AlignBottom" xml:space="preserve"><value>Bottom</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="AlignMiddle" xml:space="preserve"><value>Middle</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="AlignTogether" xml:space="preserve"><value>Align together</value></data>
+  <data name="AlignTop" xml:space="preserve"><value>Top</value></data>
+  <data name="Alignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Back to the list</value></data>
+  <data name="Background" xml:space="preserve"><value>Background</value></data>
+  <data name="BackgroundImage" xml:space="preserve"><value>Background image…</value></data>
+  <data name="BlankPage" xml:space="preserve"><value>Blank page</value></data>
+  <data name="Bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChangeBackgroundImage" xml:space="preserve"><value>Change the background image…</value></data>
+  <data name="ChangedElsewhere" xml:space="preserve"><value>This list changed elsewhere (another person or another tab). Your last changes are not saved: reload to start from the current version.</value></data>
+  <data name="ChoosingBackground" xml:space="preserve"><value>Choose the background image.</value></data>
+  <data name="ChoosingReplacement" xml:space="preserve"><value>Choose the media that replaces the one on the page.</value></data>
+  <data name="Chosen" xml:space="preserve"><value>{0} elements chosen</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ClosePreview" xml:space="preserve"><value>Close the preview (Esc)</value></data>
+  <data name="Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="CopyPaste" xml:space="preserve"><value>Copy, paste</value></data>
+  <data name="Corners" xml:space="preserve"><value>Corners</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Deselect" xml:space="preserve"><value>Choose nothing</value></data>
+  <data name="Distribute" xml:space="preserve"><value>Distribute</value></data>
+  <data name="DistributeH" xml:space="preserve"><value>Distribute horizontally</value></data>
+  <data name="DistributeV" xml:space="preserve"><value>Distribute vertically</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Elements" xml:space="preserve"><value>Elements</value></data>
+  <data name="EmptyImage" xml:space="preserve"><value>An image</value></data>
+  <data name="EmptyTemplate" xml:space="preserve"><value>A template</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Add a first element from the left, or start from a template.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Your page is empty</value></data>
+  <data name="EmptyTitleButton" xml:space="preserve"><value>A title</value></data>
+  <data name="End" xml:space="preserve"><value>End</value></data>
+  <data name="FillPage" xml:space="preserve"><value>Fill the page</value></data>
+  <data name="Fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="FitFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="FitWhole" xml:space="preserve"><value>Whole image</value></data>
+  <data name="Font" xml:space="preserve"><value>Font</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="FormatFromScreens" xml:space="preserve"><value>The format is already chosen from the screens that show this list. You can change it later in the page settings.</value></data>
+  <data name="FormatHelp" xml:space="preserve"><value>Elements are moved in proportion.</value></data>
+  <data name="Framing" xml:space="preserve"><value>Framing</value></data>
+  <data name="Full" xml:space="preserve"><value>The page is full: 200 elements at most.</value></data>
+  <data name="Gap" xml:space="preserve"><value>Gap</value></data>
+  <data name="Gone" xml:space="preserve"><value>This composition no longer exists.</value></data>
+  <data name="Grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="Guides" xml:space="preserve"><value>Alignment guides</value></data>
+  <data name="GuidesHelp" xml:space="preserve"><value>Elements snap to the edges, the centre and each other.</value></data>
+  <data name="Height" xml:space="preserve"><value>Height</value></data>
+  <data name="Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="IconHelp" xml:space="preserve"><value>For another icon, add it from Elements.</value></data>
+  <data name="Icons" xml:space="preserve"><value>Icons</value></data>
+  <data name="Images" xml:space="preserve"><value>Images · {0}</value></data>
+  <data name="Import" xml:space="preserve"><value>Import…</value></data>
+  <data name="ImportConverting" xml:space="preserve"><value>Converting, available soon: {0}.</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>The import failed. Try again.</value></data>
+  <data name="ImportRefused" xml:space="preserve"><value>Refused: {0}.</value></data>
+  <data name="Imported" xml:space="preserve"><value>Imported.</value></data>
+  <data name="Importing" xml:space="preserve"><value>Importing…</value></data>
+  <data name="Italic" xml:space="preserve"><value>Italic</value></data>
+  <data name="KindIcon" xml:space="preserve"><value>Icon</value></data>
+  <data name="KindImage" xml:space="preserve"><value>Image</value></data>
+  <data name="KindQr" xml:space="preserve"><value>QR code</value></data>
+  <data name="KindShape" xml:space="preserve"><value>Shape</value></data>
+  <data name="KindText" xml:space="preserve"><value>Text</value></data>
+  <data name="KindVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="LandscapeHint" xml:space="preserve"><value>Wider than tall · 1920 × 1080</value></data>
+  <data name="Layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="LayersHelp" xml:space="preserve"><value>At the top, what is in front. Drag to change the order.</value></data>
+  <data name="Less" xml:space="preserve"><value>{0}: less</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="LinkToFix" xml:space="preserve"><value>Link to fix: it must start with https:// or http://.</value></data>
+  <data name="Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Look" xml:space="preserve"><value>Look</value></data>
+  <data name="Media" xml:space="preserve"><value>Media</value></data>
+  <data name="Mine" xml:space="preserve"><value>My templates · {0}</value></data>
+  <data name="MineEmpty" xml:space="preserve"><value>No template yet. Menu ⋯ &gt; “Save as template…” in a composition.</value></data>
+  <data name="More" xml:space="preserve"><value>More actions</value></data>
+  <data name="MoreOf" xml:space="preserve"><value>{0}: more</value></data>
+  <data name="MultiHelp" xml:space="preserve"><value>Shift + click adds or removes an element. Drag to move them together.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name of the composition</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Give a name.</value></data>
+  <data name="NameOf" xml:space="preserve"><value>Composition {0}</value></data>
+  <data name="Narrow" xml:space="preserve"><value>The composition tool is used on a computer.</value></data>
+  <data name="NewComposition" xml:space="preserve"><value>New composition</value></data>
+  <data name="NewTitle" xml:space="preserve"><value>Your title</value></data>
+  <data name="NoMedia" xml:space="preserve"><value>No media</value></data>
+  <data name="NoMediaYet" xml:space="preserve"><value>The library is empty. Import an image or a video.</value></data>
+  <data name="Normal" xml:space="preserve"><value>Regular</value></data>
+  <data name="NormalSpacing" xml:space="preserve"><value>Normal</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>Not saved</value></data>
+  <data name="Nudge" xml:space="preserve"><value>Move by 1 px (Shift: 10 px)</value></data>
+  <data name="OnPage" xml:space="preserve"><value>On the page</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="OtherColour" xml:space="preserve"><value>Another colour</value></data>
+  <data name="OtherSize" xml:space="preserve"><value>Other size…</value></data>
+  <data name="Outline" xml:space="preserve"><value>Outline</value></data>
+  <data name="Page" xml:space="preserve"><value>Page</value></data>
+  <data name="PageBackground" xml:space="preserve"><value>Page background</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="PortraitHint" xml:space="preserve"><value>Taller than wide · 1080 × 1920</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="QrBack" xml:space="preserve"><value>Background</value></data>
+  <data name="QrHelp" xml:space="preserve"><value>Test it with your phone in the preview.</value></data>
+  <data name="QrHint" xml:space="preserve"><value>A link to scan with a phone</value></data>
+  <data name="QuickActions" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="RemoveBackgroundImage" xml:space="preserve"><value>Remove the image</value></data>
+  <data name="Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Revert" xml:space="preserve"><value>Back to how it was opened</value></data>
+  <data name="RevertText" xml:space="preserve"><value>The page goes back to how it was when the tool opened. Undo can still bring it back.</value></data>
+  <data name="RevertTitle" xml:space="preserve"><value>Back to how it was opened?</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rotate (Shift: by 15°)</value></data>
+  <data name="Rotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="SameHeight" xml:space="preserve"><value>Same height</value></data>
+  <data name="SameWidth" xml:space="preserve"><value>Same width</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveAsTemplate" xml:space="preserve"><value>Save as template…</value></data>
+  <data name="SaveAsTemplateTitle" xml:space="preserve"><value>Save as template</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="SearchIcon" xml:space="preserve"><value>Search: wifi, parking…</value></data>
+  <data name="SearchImage" xml:space="preserve"><value>Search an image</value></data>
+  <data name="SearchMedia" xml:space="preserve"><value>Search a media</value></data>
+  <data name="SearchVideo" xml:space="preserve"><value>Search a video</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Choose all</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Shape_arrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="Shape_ellipse" xml:space="preserve"><value>Circle</value></data>
+  <data name="Shape_frame" xml:space="preserve"><value>Frame</value></data>
+  <data name="Shape_line" xml:space="preserve"><value>Line</value></data>
+  <data name="Shape_pill" xml:space="preserve"><value>Pill</value></data>
+  <data name="Shape_rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="Shape_rounded" xml:space="preserve"><value>Rounded rectangle</value></data>
+  <data name="ShapesArrows" xml:space="preserve"><value>Shapes and arrows</value></data>
+  <data name="ShiftHelp" xml:space="preserve"><value>While dragging: straight; while resizing: keep proportions</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Space" xml:space="preserve"><value>Space</value></data>
+  <data name="Spacing" xml:space="preserve"><value>Spacing</value></data>
+  <data name="Start" xml:space="preserve"><value>Start</value></data>
+  <data name="StartHint" xml:space="preserve"><value>One click on a template opens the tool. Everything stays editable.</value></data>
+  <data name="StartWith" xml:space="preserve"><value>Start with</value></data>
+  <data name="Style" xml:space="preserve"><value>Style</value></data>
+  <data name="TemplateFailed" xml:space="preserve"><value>The template was not saved. Try again.</value></data>
+  <data name="TemplateHelp" xml:space="preserve"><value>A template replaces the page; Undo goes back.</value></data>
+  <data name="TemplateName" xml:space="preserve"><value>Template name</value></data>
+  <data name="TemplateSaved" xml:space="preserve"><value>“{0}” is in My templates.</value></data>
+  <data name="Templates" xml:space="preserve"><value>Templates</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="TextBody" xml:space="preserve"><value>Body text</value></data>
+  <data name="TextCenter" xml:space="preserve"><value>Centred</value></data>
+  <data name="TextHelp" xml:space="preserve"><value>Click to place it in the middle, or drag it onto the page. Double-click a text to write it.</value></data>
+  <data name="TextLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="TextRight" xml:space="preserve"><value>Right</value></data>
+  <data name="TextSubtitle" xml:space="preserve"><value>Subtitle</value></data>
+  <data name="TextTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="Thickness" xml:space="preserve"><value>Thickness</value></data>
+  <data name="Tight" xml:space="preserve"><value>Tight</value></data>
+  <data name="Title" xml:space="preserve"><value>Composition</value></data>
+  <data name="ToBack" xml:space="preserve"><value>Send to back</value></data>
+  <data name="ToFront" xml:space="preserve"><value>Bring to front</value></data>
+  <data name="TopicAll" xml:space="preserve"><value>All</value></data>
+  <data name="Topic_event" xml:space="preserve"><value>Event</value></data>
+  <data name="Topic_info" xml:space="preserve"><value>Information</value></data>
+  <data name="Topic_promo" xml:space="preserve"><value>Promotion</value></data>
+  <data name="Topic_signs" xml:space="preserve"><value>Signs</value></data>
+  <data name="Topic_welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="TplEvent" xml:space="preserve"><value>Event</value></data>
+  <data name="TplEventDate" xml:space="preserve"><value>12 March</value></data>
+  <data name="TplEventPlace" xml:space="preserve"><value>From 10:00 to 17:00, at the Head office</value></data>
+  <data name="TplEventTitle" xml:space="preserve"><value>Open day</value></data>
+  <data name="TplHeadline" xml:space="preserve"><value>Headline</value></data>
+  <data name="TplInfoBand" xml:space="preserve"><value>Information</value></data>
+  <data name="TplInfoText" xml:space="preserve"><value>The reception will be closed on Friday from 12:00 to 14:00. Thank you for your understanding.</value></data>
+  <data name="TplInfoTitle" xml:space="preserve"><value>Exceptional closing</value></data>
+  <data name="TplInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="TplNewText" xml:space="preserve"><value>Who joins the Reception team this Monday.</value></data>
+  <data name="TplNewTitle" xml:space="preserve"><value>Welcome to Camille</value></data>
+  <data name="TplNewcomer" xml:space="preserve"><value>Newcomer</value></data>
+  <data name="TplNewsText" xml:space="preserve"><value>Discover the new spaces of the Head office.</value></data>
+  <data name="TplNewsTitle" xml:space="preserve"><value>Our new site is open</value></data>
+  <data name="TplOffer" xml:space="preserve"><value>Current offer</value></data>
+  <data name="TplOfferText" xml:space="preserve"><value>On the whole current selection, until Sunday.</value></data>
+  <data name="TplOfferTitle" xml:space="preserve"><value>−20% this week</value></data>
+  <data name="TplProgItem1" xml:space="preserve"><value>Welcome coffee</value></data>
+  <data name="TplProgItem2" xml:space="preserve"><value>Results presentation</value></data>
+  <data name="TplProgItem3" xml:space="preserve"><value>Team workshops</value></data>
+  <data name="TplProgItem4" xml:space="preserve"><value>Closing and drinks</value></data>
+  <data name="TplProgTitle" xml:space="preserve"><value>Today's programme</value></data>
+  <data name="TplProgramme" xml:space="preserve"><value>Today's programme</value></data>
+  <data name="TplScan" xml:space="preserve"><value>Scan for the map and the Wi-Fi</value></data>
+  <data name="TplWayOne" xml:space="preserve"><value>Reception</value></data>
+  <data name="TplWayThree" xml:space="preserve"><value>Lifts and floors</value></data>
+  <data name="TplWayTwo" xml:space="preserve"><value>Meeting rooms</value></data>
+  <data name="TplWayfinding" xml:space="preserve"><value>Wayfinding</value></data>
+  <data name="TplWelcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="TplWelcomeText" xml:space="preserve"><value>Team meeting at 14:00, Head office room</value></data>
+  <data name="TplWelcomeTitle" xml:space="preserve"><value>Welcome to Horizon SA</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>The Composition application is turned off for the company.</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="VideoHelp" xml:space="preserve"><value>The video plays muted, in a loop. Start and end at 0: the whole video.</value></data>
+  <data name="Videos" xml:space="preserve"><value>Videos · {0}</value></data>
+  <data name="Wide" xml:space="preserve"><value>Wide</value></data>
+  <data name="Width" xml:space="preserve"><value>Width</value></data>
+  <data name="WriteText" xml:space="preserve"><value>Write the text</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+</root>

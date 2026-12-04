@@ -314,4 +314,13 @@
   <data name="CatWebPageLong" xml:space="preserve"><value>Une page d’un site ou un tableau de bord, rafraîchie régulièrement.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>Une vidéo ou une playlist YouTube.</value></data>
   <data name="CatRssLong" xml:space="preserve"><value>Les titres d’un site d’actualités ou de votre intranet, en grand ou en bandeau défilant. Ils se mettent à jour seuls ; les derniers restent si le réseau tombe.</value></data>
+  <data name="AppComposition" xml:space="preserve"><value>Composition</value></data>
+  <data name="AppCompositionHint" xml:space="preserve"><value>Une affiche à composer</value></data>
+  <data name="AppCompositionAbout" xml:space="preserve"><value>Une affiche composée dans Linkivi : textes, images, vidéos, formes, QR codes et icônes.</value></data>
+  <data name="GroupCreate" xml:space="preserve"><value>Créer</value></data>
+  <data name="CatComposition" xml:space="preserve"><value>Composition</value></data>
+  <data name="CatCompositionHint" xml:space="preserve"><value>Une affiche sans outil externe.</value></data>
+  <data name="CatCompositionLong" xml:space="preserve"><value>Une affiche composée directement dans Linkivi : un titre, une image, un QR code, et c'est prêt. Modèles prêts à l'emploi, plein écran sur l'ordinateur.</value></data>
+  <data name="SetComposer" xml:space="preserve"><value>Outil de composition plein écran</value></data>
+  <data name="CompositionReadOnly" xml:space="preserve"><value>Seuls les éditeurs modifient une composition.</value></data>
 </root>

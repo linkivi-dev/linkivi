@@ -21,7 +21,13 @@ export class Store {
   constructor(page: Page | null) {
     this.page = page ?? blankPage();
     this.last = JSON.stringify(this.page);
-    this.counter = this.page.els.reduce((most, el) => Math.max(most, Number(el.id.replace(/\D/g, "")) || 0), 0);
+    this.counter = 0;
+    this.count();
+  }
+
+  /** The next ids never meet one the page already has. */
+  private count(): void {
+    this.counter = this.page.els.reduce((most, el) => Math.max(most, Number(el.id.replace(/\D/g, "")) || 0), this.counter);
   }
 
   on(listener: Listener): void {
@@ -90,6 +96,7 @@ export class Store {
   /** The whole page changes (a template, « Revenir à l'ouverture »); Annuler comes back to the page before. */
   replace(page: Page): void {
     this.page = page;
+    this.count();
     this.selected = [];
     this.commit();
   }
@@ -97,6 +104,7 @@ export class Store {
   private restore(json: string): void {
     this.last = json;
     this.page = JSON.parse(json) as Page;
+    this.count();
     this.selected = this.selected.filter((id) => this.find(id));
     this.emit("page");
   }
@@ -113,6 +121,7 @@ export class Store {
   add(el: Element): boolean {
     if (this.page.els.length >= maxElements) return false;
     this.page.els.push(el);
+    this.count();
     this.selected = [el.id];
     this.commit();
     return true;

@@ -2,7 +2,26 @@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="overlay">
-  @if (CanEdit)
+  @if (Content.IsComposition)
+  {
+    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="content-title">
+      @Head
+      <div class="modal-split-media">
+        <div class="modal-body settings">
+          <div class="set"><dl class="facts"><dt>@T["Duration"]</dt><dd>@Durations.Clock(Content.DurationSeconds)</dd></dl></div>
+          <div class="set"><p class="muted">@T["CompositionReadOnly"]</p></div>
+        </div>
+        <div class="preview">
+          <div class="preview-toolbar"><h3>@T["Preview"]</h3></div>
+          <div class="composition-stage">
+            <div class="composition-drawing" style="aspect-ratio:@Ratio" data-composition="@Content.Page" data-testid="composition-preview"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    </div>
+  }
+  else if (CanEdit)
   {
     <form class="modal modal-preview content-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit">
       <AntiforgeryToken />
@@ -75,6 +94,26 @@
   /// <summary>The formats of the screens that show the playlist; landscape when none does.</summary>
   [Parameter]
   public PreviewFormats Formats { get; set; }
+
+  /// <summary>The proportions of the composition's page, « 1920 / 1080 ».</summary>
+  private string Ratio
+  {
+    get
+    {
+      try
+      {
+        using var page = System.Text.Json.JsonDocument.Parse(Content.Page ?? "{}");
+        var root = page.RootElement;
+        return root.TryGetProperty("w", out var w) && root.TryGetProperty("h", out var h)
+          ? FormattableString.Invariant($"{w.GetDouble()} / {h.GetDouble()}")
+          : "16 / 9";
+      }
+      catch (System.Text.Json.JsonException)
+      {
+        return "16 / 9";
+      }
+    }
+  }
 
   private string ChangeHref => $"{Back}?content={Content.Id}&change=true";
 

@@ -214,7 +214,7 @@
       const url = draggedApp.dataset.addUrl;
       const rows = rowsList ? rowsOf(list).length : 0;
       const index = rowsList && appLayout ? appPlace(event) : rows;
-      window.location.href = index < rows ? `${url}&at=${index + 1}` : url;
+      window.location.href = index < rows ? `${url}${url.includes("?") ? "&" : "?"}at=${index + 1}` : url;
     });
   }
 

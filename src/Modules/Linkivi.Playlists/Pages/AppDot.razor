@@ -1,8 +1,8 @@
 @* The coloured round mark of an application (charte, « Icônes d'applications »). *@
-<span class="@Classes" aria-hidden="true"><Icon Name="@(App == "video" ? "play" : "image")" /></span>
+<span class="@Classes" aria-hidden="true"><Icon Name="@(App switch { "video" => "play", "composition" => "apps", _ => "image" })" /></span>
 
 @code {
-  /// <summary>The application: « image » (and « video » with the videos).</summary>
+  /// <summary>The application: « image », « video » or « composition ».</summary>
   [Parameter, EditorRequired]
   public string App { get; set; } = "";
 

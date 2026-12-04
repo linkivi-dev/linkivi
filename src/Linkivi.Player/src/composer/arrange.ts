@@ -118,8 +118,8 @@ export interface Snap {
  * another box; returns the shift to apply and the guides to draw.
  */
 export function snap(moving: Box, others: readonly Box[], width: number, height: number, reach: number): Snap {
-  const targetsX = [0, width / 2, width, ...others.flatMap((o) => [o.x, o.x + o.w / 2, o.x + o.w])];
-  const targetsY = [0, height / 2, height, ...others.flatMap((o) => [o.y, o.y + o.h / 2, o.y + o.h])];
+  const targetsX = [0, width / 2, width, ...others.reduce<number[]>((all, o) => all.concat([o.x, o.x + o.w / 2, o.x + o.w]), [])];
+  const targetsY = [0, height / 2, height, ...others.reduce<number[]>((all, o) => all.concat([o.y, o.y + o.h / 2, o.y + o.h]), [])];
   const pick = (edges: number[], targets: number[]) => {
     let best: { shift: number; at: number } | null = null;
     for (const edge of edges) {
@@ -161,4 +161,28 @@ export function angle(cx: number, cy: number, px: number, py: number, steps: boo
   if (degrees < -180) degrees += 360;
   if (steps) degrees = Math.round(degrees / 15) * 15;
   return round(degrees === -180 ? 180 : degrees);
+}
+
+/** As `resizeBox`, for a box turned by `rot` degrees: the pointer moves in the box's own axes, and the opposite corner stays where it is. */
+export function resizeTurned(box: Box, rot: number, corner: "nw" | "ne" | "sw" | "se", dx: number, dy: number, keep: boolean, min = 8): Box {
+  if (!rot) return resizeBox(box, corner, dx, dy, keep, min);
+  const r = (rot * Math.PI) / 180;
+  const cos = Math.cos(r);
+  const sin = Math.sin(r);
+  const sized = resizeBox(box, corner, dx * cos + dy * sin, -dx * sin + dy * cos, keep, min);
+  const sx = corner === "nw" || corner === "sw" ? 1 : -1;
+  const sy = corner === "nw" || corner === "ne" ? 1 : -1;
+  const turn = (x: number, y: number) => ({ x: x * cos - y * sin, y: x * sin + y * cos });
+  const before = turn((sx * box.w) / 2, (sy * box.h) / 2);
+  const anchorX = box.x + box.w / 2 + before.x;
+  const anchorY = box.y + box.h / 2 + before.y;
+  const after = turn((sx * sized.w) / 2, (sy * sized.h) / 2);
+  const cx = anchorX - after.x;
+  const cy = anchorY - after.y;
+  return { id: box.id, x: round(cx - sized.w / 2), y: round(cy - sized.h / 2), w: sized.w, h: sized.h };
+}
+
+/** The boxes a frame drawn on the page touches. */
+export function within(boxes: readonly Box[], frame: { x: number; y: number; w: number; h: number }): string[] {
+  return boxes.filter((b) => b.x < frame.x + frame.w && b.x + b.w > frame.x && b.y < frame.y + frame.h && b.y + b.h > frame.y).map((b) => b.id);
 }

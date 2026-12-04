@@ -1,0 +1,89 @@
+@page "/playlists/{Id:guid}/compositions/{Content}"
+@layout ComposerLayout
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@using Linkivi.Playlists.Compositions
+@inject CompositionService Compositions
+@inject PlaylistAccess Access
+@inject ApplicationSettings Apps
+@inject IStringLocalizer<ComposerText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
+
+@if (view is not null)
+{
+  <AntiforgeryToken />
+  <div class="ce" id="composer" data-testid="composer"></div>
+  <script type="application/json" id="composer-data">@((MarkupString)Data)</script>
+  <script type="application/json" id="composer-texts">@((MarkupString)Texts)</script>
+}
+
+@code {
+  private ComposerView? view;
+
+  [Parameter]
+  public Guid Id { get; set; }
+
+  /// <summary>« new », or the content of the composition.</summary>
+  [Parameter]
+  public string Content { get; set; } = "";
+
+  /// <summary>Where a new composition goes, from 1, when the application was dropped into the list.</summary>
+  [SupplyParameterFromQuery(Name = "at")]
+  private int? At { get; set; }
+
+  private string Back => $"/playlists/{Id}";
+
+  protected override async Task OnInitializedAsync()
+  {
+    Guid? contentId = Content == CompositionEndpoints.New ? null : Guid.TryParse(Content, out var id) ? id : Guid.Empty;
+    if (!Access.CanEdit || contentId == Guid.Empty)
+    {
+      // A reader sees the preview in the window of the content (rule 28).
+      Navigation.NavigateTo(Access.CanView && contentId is { } known && known != Guid.Empty ? $"{Back}?content={known}" : Back);
+      return;
+    }
+
+    if (contentId is null && !(await Apps.EnabledAsync()).Contains(Applications.Composition))
+    {
+      Navigation.NavigateTo(Back);
+      return;
+    }
+
+    view = await Compositions.OpenAsync(Id, contentId, n => T["NameOf", n].Value);
+    if (view is null)
+    {
+      Navigation.NavigateTo(Back);
+    }
+  }
+
+  private string Data
+  {
+    get
+    {
+      var data = new JsonObject
+      {
+        ["playlistId"] = view!.PlaylistId,
+        ["playlistName"] = view.PlaylistName,
+        ["version"] = view.Version,
+        ["contentId"] = view.ContentId,
+        ["name"] = view.Name,
+        ["doc"] = view.Doc is { } doc ? JsonNode.Parse(Applications.Write(doc)) : null,
+        ["portrait"] = view.Portrait,
+        ["at"] = At is > 0 ? At - 1 : null,
+        ["sprite"] = Assets["icons.svg"],
+        ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
+        ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject
+        {
+          ["id"] = t.Id,
+          ["name"] = t.Name,
+          ["doc"] = JsonNode.Parse(Applications.Write(t.Doc)),
+        }).ToArray()),
+      };
+      return data.ToJsonString();
+    }
+  }
+
+  private string Texts => JsonSerializer.Serialize(T.GetAllStrings().ToDictionary(s => s.Name, s => s.Value));
+}

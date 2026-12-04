@@ -98,7 +98,7 @@ function text(node: HTMLElement, el: Element): void {
   const font = fonts[el.font ?? "plex"] ?? fonts.plex;
   node.style.height = "auto";
   node.style.minHeight = "1px";
-  const inner = box("div", "cx-text");
+  const inner = box("div", "cx-words");
   inner.style.cssText = `font-family:${font.family};font-size:${num(el.size, 56)}px;font-weight:${font.bold && el.weight === 700 ? 700 : 400};` +
     `font-style:${el.italic ? "italic" : "normal"};text-align:${el.align === "center" || el.align === "right" ? el.align : "left"};letter-spacing:${spacings[el.spacing ?? "normal"] ?? "0"};` +
     `color:${hex(el.color, "#0B1F3A")};line-height:1.15;white-space:pre-wrap;overflow-wrap:break-word;`;
@@ -210,6 +210,6 @@ export function fitInto(root: HTMLElement, page: Page, width: number, height: nu
 /** Waits (2 s at most) for the fonts of the page, so that its texts never show in another font first. */
 export async function fontsReady(families: readonly string[]): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
-  const loads = families.flatMap((family) => [400, 700].map((weight) => document.fonts.load(`${weight} 40px ${family}`).catch(() => [])));
+  const loads = families.reduce<Promise<unknown>[]>((all, family) => all.concat([400, 700].map((weight) => document.fonts.load(`${weight} 40px ${family}`).catch(() => []))), []);
   await Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, 2000))]);
 }

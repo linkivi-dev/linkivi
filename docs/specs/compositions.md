@@ -101,7 +101,9 @@ Publier : le player montre la composition (texte, image, QR code) pendant sa dur
 - Lecteur qui tape l'adresse de l'outil : renvoyé à la liste.
 
 ## Écarts avec la maquette
-- Aucun prévu.
+- Un élément ajouté par un clic se pose au centre de la page ; si un élément occupe déjà cette place, il se pose juste en dessous (ou à côté s'il n'y a plus de place), pour que deux textes ajoutés de suite ne se cachent pas.
+- « Remplacer » une image ou une vidéo garde la place et la taille de l'élément ; le nouveau média s'y cadre selon le réglage Remplir / Image entière.
+- Sous 1100 px de large, l'outil affiche « L'outil de composition s'utilise sur un ordinateur. » et le retour à la liste, au lieu de la page.
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : créent, modifient, enregistrent comme modèle. Lecteur : voit l'aperçu.

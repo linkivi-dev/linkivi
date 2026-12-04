@@ -152,6 +152,11 @@
 .pv-weather .sun { right: 38%; top: 9%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #f6d58a; }
 .pv-ticker { background: linear-gradient(180deg, #8fb6d9, #2a3a4f); }
 .pv-ticker .tick { left: 0; right: 0; bottom: 0; height: 18%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 18%, transparent 18% 22%) 30% 50% / 80% 18% no-repeat, #4f6bed; }
+.pv-composition { background: #0b1f3a; }
+.pv-composition .pic { right: 6%; top: 10%; width: 40%; height: 80%; border-radius: 4px; background: linear-gradient(180deg, #8fb6d9 0%, #cfe0ee 50%, #5b6f86 51%, #2a3a4f 100%); }
+.pv-composition .t1 { left: 6%; top: 28%; width: 40%; height: 10%; border-radius: 2px; background: #fff; }
+.pv-composition .t2 { left: 6%; top: 44%; width: 30%; height: 5%; border-radius: 2px; background: #9aaabd; }
+.pv-composition .qr { left: 6%; bottom: 12%; width: 13%; aspect-ratio: 1; background: #fff; border: 3px solid #fff; background-image: repeating-conic-gradient(#0b1f3a 0 25%, #fff 0 50%); background-size: 25% 25%; }
 .pv-qr { background: linear-gradient(180deg, #8fb6d9, #2a3a4f); }
 .pv-qr .qr { right: 8%; bottom: 12%; width: 22%; aspect-ratio: 1; background: #fff; border: 4px solid #fff; background-image: repeating-conic-gradient(#0b1f3a 0 25%, #fff 0 50%); background-size: 25% 25%; }
 .store-feature .pv-rss .title { height: 12%; }

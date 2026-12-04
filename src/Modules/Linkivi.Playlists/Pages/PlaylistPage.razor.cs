@@ -89,6 +89,12 @@ public partial class PlaylistPage
             return;
         }
 
+        if (Opened is { IsComposition: true } composition)
+        {
+            Navigation.NavigateTo($"{Back}/compositions/{composition.Id}");
+            return;
+        }
+
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
         enabledApps = await Apps.EnabledAsync();
         if (Add && !enabledApps.Contains(AddApp!))
