@@ -44,7 +44,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 **Vérifications réelles ouvertes** (détail dans `verifications-reelles.md`) :
 - E-mails par SMTP Infomaniak ou Brevo ; en attendant, expéditeur sur le domaine personnel `lok-izy.fr`. Identifiants SMTP en variables d'environnement du serveur uniquement.
 - Super-administrateur créé au démarrage sur le serveur (`Platform__SuperAdmin__*`).
-- Staging sur SRVWEB01 : PostgreSQL 19 installé, bases `linkivi_staging` et `linkivi_prod` créées ; déploiement automatique non encore branché. Variables à poser : `ConnectionStrings__Linkivi`, `Platform__PublicUrl`, `Email__Provider=Smtp`, `Email__Smtp__*`, `Platform__SuperAdmin__*`.
+- Production sur SRVWEB01 (192.168.1.249), à côté du POC qui reste intact (service `linkii`, port 5001) : service `linkivi` sur le port 6001, base `linkivi_prod`, réglages dans `/etc/linkivi.env`, publiée en https://app.linkivi.duckdns.org par le Nginx Proxy Manager (192.168.1.120). Déploiement par `scripts/deployer.sh` (clé de déploiement en lecture seule). Reste : SMTP (`Email__Provider=Smtp`, `Email__Smtp__*`).
 - Sessions conservées après un redémarrage du serveur.
 
 **Prochaine étape exacte** :

@@ -1,21 +1,28 @@
 #!/usr/bin/env bash
 # Déploie Linkivi sur le serveur de production (Debian 13), ou le met à jour : relançable sans risque.
-#   sudo bash deployer.sh            -> déploie la branche main
+#   sudo SUPERADMIN_EMAIL=moi@exemple.ch bash deployer.sh   -> première installation (branche main)
+#   sudo bash deployer.sh                                    -> mise à jour
 #   sudo BRANCHE=ma-branche bash deployer.sh
 # Ce qu'il fait : installe ce qui manque pour compiler (git, SDK .NET 10, Node 22), récupère le code dans
 # /opt/linkivi-src, compile et publie dans /opt/linkivi, crée /etc/linkivi.env et /var/lib/linkivi/media
 # s'ils manquent (sans jamais écraser un réglage existant), installe le service systemd « linkivi »,
 # le redémarre et vérifie /health. La version précédente reste dans /opt/linkivi.precedente.
-# PostgreSQL (base linkividb, rôle linkivi) et ffmpeg doivent déjà être installés.
+# PostgreSQL (base linkivi_prod, rôle linkivi_prod) et ffmpeg doivent déjà être installés.
+# Le code est lu avec une clé SSH propre au serveur (/root/.ssh/linkivi_deploy), déclarée en
+# lecture seule dans les clés de déploiement du dépôt GitHub.
+# Le POC (service linkii, port 5001) tourne sur la même machine : rien ici ne le touche.
 set -euo pipefail
 
-DEPOT="github.com/linkivi-dev/linkivi.git"
+DEPOT="git@github.com:linkivi-dev/linkivi.git"
+CLE=/root/.ssh/linkivi_deploy
 BRANCHE="${BRANCHE:-main}"
 SOURCES=/opt/linkivi-src
 APP=/opt/linkivi
 REGLAGES=/etc/linkivi.env
 MEDIAS=/var/lib/linkivi/media
-PORT=5200
+PORT=6001
+BASE=linkivi_prod
+ADRESSE_PUBLIQUE=https://app.linkivi.duckdns.org
 
 etape() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 echec() { printf '\n\033[1;31mÉchec : %s\033[0m\n' "$*" >&2; exit 1; }
@@ -40,10 +47,13 @@ fi
 echo "SDK .NET $(dotnet --version), Node $(node -v), $(git --version)"
 
 etape "Code source ($BRANCHE)"
+if [[ ! -f $CLE ]]; then
+  ssh-keygen -q -t ed25519 -N '' -C "linkivi-deploy@$(hostname)" -f "$CLE"
+  echec "clé créée. Ajoutez-la en lecture seule aux clés de déploiement du dépôt, puis relancez : $(cat "$CLE.pub")"
+fi
+export GIT_SSH_COMMAND="ssh -i $CLE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 if [[ ! -d $SOURCES/.git ]]; then
-  read -r -s -p "Jeton GitHub (lecture du dépôt privé) : " JETON; echo
-  [[ -n $JETON ]] || echec "jeton vide."
-  git clone --quiet --branch "$BRANCHE" "https://x-access-token:${JETON}@${DEPOT}" "$SOURCES"
+  git clone --quiet --branch "$BRANCHE" "$DEPOT" "$SOURCES"
   chmod 700 "$SOURCES"
 fi
 git -C "$SOURCES" fetch --quiet origin "$BRANCHE"
@@ -61,13 +71,20 @@ id linkivi >/dev/null 2>&1 || useradd --system --home-dir /var/lib/linkivi --she
 mkdir -p "$MEDIAS"
 chown -R linkivi:linkivi /var/lib/linkivi
 if [[ ! -f $REGLAGES ]]; then
-  read -r -s -p "Mot de passe PostgreSQL du rôle linkivi : " MDP; echo
-  [[ -n $MDP ]] || echec "mot de passe vide."
+  [[ -n ${SUPERADMIN_EMAIL:-} ]] || echec "première installation : donnez SUPERADMIN_EMAIL=adresse."
+  MDP=$(openssl rand -base64 33 | tr -d '/+=')
+  MDP_ADMIN="$(openssl rand -base64 18 | tr -d '/+=')-Lk7"
+  sudo -u postgres psql -q -c "ALTER ROLE ${BASE} WITH LOGIN PASSWORD '${MDP}'"
   cat > "$REGLAGES" <<FIN
 ASPNETCORE_ENVIRONMENT=Production
-ASPNETCORE_URLS=http://127.0.0.1:${PORT}
-ConnectionStrings__Linkivi=Host=localhost;Port=5432;Database=linkividb;Username=linkivi;Password=${MDP}
+# Le proxy HTTPS est sur une autre machine du réseau : l'app écoute le réseau local et croit ses en-têtes.
+ASPNETCORE_URLS=http://0.0.0.0:${PORT}
+ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+ConnectionStrings__Linkivi=Host=localhost;Port=5432;Database=${BASE};Username=${BASE};Password=${MDP}
 Media__Root=${MEDIAS}
+Platform__PublicUrl=${ADRESSE_PUBLIQUE}
+Platform__SuperAdmin__Email=${SUPERADMIN_EMAIL}
+Platform__SuperAdmin__Password=${MDP_ADMIN}
 # Fake : aucun e-mail ne part. Pour les envoyer : Email__Provider=Smtp et les lignes Email__Smtp__… ci-dessous.
 Email__Provider=Fake
 #Email__From=Linkivi <no-reply@exemple.ch>
@@ -76,7 +93,7 @@ Email__Provider=Fake
 #Email__Smtp__UserName=
 #Email__Smtp__Password=
 FIN
-  echo "Réglages écrits dans $REGLAGES."
+  echo "Réglages écrits dans $REGLAGES (mots de passe de la base et du super-administrateur dedans)."
 else
   echo "$REGLAGES existe déjà : gardé tel quel."
 fi
