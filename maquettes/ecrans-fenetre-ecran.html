@@ -3,7 +3,7 @@
   Statut : proposée le 2026-12-04.
   Demande de l'utilisateur (2026-12-04) : enlever « Première image de … (version publiée) » sous l'aperçu ; réglages dans l'ordre
   Nom, Zone, Format, Liste diffusée, Sens de l'image ; déplacer le bloc État, Dernier contact, Appareil, Connecté le ;
-  frise « Aujourd'hui sur cet écran » dans la colonne aperçu, au-dessus de l'écran, sur toute la largeur.
+  frise « Aujourd'hui sur cet écran » dans la colonne aperçu, sous l'écran, sur toute la largeur (« mets la frise sous l'écran »).
   Changement de spec si validée : ecrans.md (ordre des réglages, place de l'état et de la frise).
 -->
 <!doctype html>
@@ -140,6 +140,7 @@ a { color: var(--accent); text-decoration: none; }
 .now { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--brand); }
 .hours { display: flex; justify-content: space-between; font: 500 11px "JetBrains Mono", monospace; color: var(--text-3); margin-top: 4px; }
 .stage { flex: 1; display: grid; place-items: center; min-height: 420px; }
+.today { margin-top: auto; }
 .screen-l { width: min(100%, 760px); aspect-ratio: 16 / 9; }
 .screen-p { height: 560px; aspect-ratio: 9 / 16; }
 .tv { background: #111; border-radius: 4px; overflow: hidden; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
@@ -258,7 +259,7 @@ a { color: var(--accent); text-decoration: none; }
 <div class="doc">
   <button class="btn btn-sm theme-switch" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'"><svg class="icon"><use href="#moon"/></svg>Clair / sombre</button>
   <h1>Fenêtre d’un écran réorganisée</h1>
-  <p>Réglages dans l’ordre demandé, état de l’écran dans l’en-tête de la fenêtre, frise du jour au-dessus de l’aperçu, plus de phrase sous l’écran.</p>
+  <p>Réglages dans l’ordre demandé, état de l’écran dans l’en-tête de la fenêtre, frise du jour sous l’aperçu, plus de phrase sous l’écran.</p>
 
   <div class="state-title">1. Écran en portrait, en ligne</div>
   <div class="frame"><div class="modal screen-modal">
@@ -286,6 +287,8 @@ a { color: var(--accent); text-decoration: none; }
         <div class="hint"><span>Si l’image est à l’envers sur l’écran, choisissez l’autre sens.</span></div></div>
     </div>
     <div class="screen-preview">
+      <div class="stage"><div class="tv screen-p"><div class="pic"></div>
+      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
       <div class="today">
         <div class="today-head"><b>Aujourd’hui sur cet écran</b><span>3 programmations touchent cet écran. <a href="#">Voir la programmation</a></span></div>
         <div class="frise" style="margin-top:8px">
@@ -298,8 +301,6 @@ a { color: var(--accent); text-decoration: none; }
         </div>
         <div class="hours"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
       </div>
-      <div class="stage"><div class="tv screen-p"><div class="pic"></div>
-      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
     </div>
   </div>
   <div class="modal-foot"><button class="btn btn-ghost danger"><svg class="icon"><use href="#trash"/></svg>Supprimer</button><span><button class="btn">Annuler</button> <button class="btn btn-primary">Enregistrer</button></span></div>
@@ -334,6 +335,8 @@ a { color: var(--accent); text-decoration: none; }
         <div class="hint"><span>Si l’image est à l’envers sur l’écran, choisissez l’autre sens.</span></div></div>
     </div>
     <div class="screen-preview">
+      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
+      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
       <div class="today">
         <div class="today-head"><b>Aujourd’hui sur cet écran</b><span>3 programmations touchent cet écran. <a href="#">Voir la programmation</a></span></div>
         <div class="frise" style="margin-top:8px">
@@ -346,8 +349,6 @@ a { color: var(--accent); text-decoration: none; }
         </div>
         <div class="hours"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
       </div>
-      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
-      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
     </div>
   </div>
   <div class="modal-foot"><button class="btn btn-ghost danger"><svg class="icon"><use href="#trash"/></svg>Supprimer</button><span><button class="btn">Annuler</button> <button class="btn btn-primary">Enregistrer</button></span></div>
@@ -379,6 +380,8 @@ a { color: var(--accent); text-decoration: none; }
         <div class="hint"><span>Si l’image est à l’envers sur l’écran, choisissez l’autre sens.</span></div></div>
     </div>
     <div class="screen-preview">
+      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
+      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
       <div class="today">
         <div class="today-head"><b>Aujourd’hui sur cet écran</b><span>3 programmations touchent cet écran. <a href="#">Voir la programmation</a></span></div>
         <div class="frise" style="margin-top:8px">
@@ -391,14 +394,12 @@ a { color: var(--accent); text-decoration: none; }
         </div>
         <div class="hours"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
       </div>
-      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
-      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
     </div>
   </div>
   <div class="modal-foot"><button class="btn btn-ghost danger"><svg class="icon"><use href="#trash"/></svg>Supprimer</button><span><button class="btn">Annuler</button> <button class="btn btn-primary">Enregistrer</button></span></div>
 </div></div>
 
-  <div class="state-title">4. Largeur téléphone : l’aperçu et la frise passent au-dessus des réglages</div>
+  <div class="state-title">4. Largeur téléphone : l’aperçu puis la frise passent au-dessus des réglages</div>
   <div class="phone"><div class="frame"><div class="modal screen-modal">
   <div class="modal-head">
     <h2>Mon écran</h2>
@@ -424,6 +425,8 @@ a { color: var(--accent); text-decoration: none; }
         <div class="hint"><span>Si l’image est à l’envers sur l’écran, choisissez l’autre sens.</span></div></div>
     </div>
     <div class="screen-preview">
+      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
+      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
       <div class="today">
         <div class="today-head"><b>Aujourd’hui sur cet écran</b><span>3 programmations touchent cet écran. <a href="#">Voir la programmation</a></span></div>
         <div class="frise" style="margin-top:8px">
@@ -436,8 +439,6 @@ a { color: var(--accent); text-decoration: none; }
         </div>
         <div class="hours"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
       </div>
-      <div class="stage"><div class="tv screen-l"><div class="pic"></div>
-      <div class="clock-band"><b>10:13</b>vendredi 4 décembre</div></div></div>
     </div>
   </div>
   <div class="modal-foot"><button class="btn btn-ghost danger"><svg class="icon"><use href="#trash"/></svg>Supprimer</button><span><button class="btn">Annuler</button> <button class="btn btn-primary">Enregistrer</button></span></div>
@@ -446,8 +447,8 @@ a { color: var(--accent); text-decoration: none; }
   <section class="decisions"><h2>Décisions à prendre</h2><ol>
     <li><b>Où va le bloc État ?</b> Dans l’en-tête, à côté du nom : la pastille « En ligne » ou « Hors ligne » et le dernier contact restent visibles d’un coup d’œil. <span class="rec">Recommandé.</span> Autre choix : une ligne discrète sous l’aperçu.</li>
     <li><b>Appareil et Connecté le</b> passent derrière un petit bouton « Appareil » dans l’en-tête (fenêtre flottante, état 2), car on ne les consulte que rarement. <span class="rec">Recommandé.</span></li>
-    <li><b>La frise</b> occupe toute la largeur de la colonne aperçu, avec une graduation toutes les 3 h (00 à 24) et le trait orange de l’heure actuelle ; le lien « Voir la programmation » passe à droite de son titre. <span class="rec">Recommandé.</span></li>
-    <li><b>Sur téléphone</b>, la frise et l’aperçu passent au-dessus des réglages, comme dans les autres fenêtres d’aperçu. <span class="rec">Recommandé.</span></li>
+    <li><b>La frise</b> occupe toute la largeur de la colonne aperçu, sous l’écran, avec une graduation toutes les 3 h (00 à 24) et le trait orange de l’heure actuelle ; le lien « Voir la programmation » passe à droite de son titre. <span class="rec">Recommandé.</span></li>
+    <li><b>Sur téléphone</b>, l’aperçu puis la frise passent au-dessus des réglages, comme dans les autres fenêtres d’aperçu. <span class="rec">Recommandé.</span></li>
     <li><b>Onglet Widgets</b> : même en-tête et même colonne aperçu (frise comprise) ; seul le contenu de gauche change. <span class="rec">Recommandé.</span></li>
   </ol></section>
 </div>
