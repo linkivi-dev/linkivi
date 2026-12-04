@@ -1,0 +1,15 @@
+@* « Étape suivante : … » in a confirmation message while the company has no screen yet (spec accueil.md, rule 15). The page asks
+   IGettingStarted once its own reads are done. A message with a button stays until it is closed (charte « Messages »). *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<NextStep> T
+
+@if (Step is { } next)
+{
+  <a class="btn btn-secondary btn-small next-step" href="@(next == StartStep.CreatePlaylist ? "/playlists?new=true" : "/screens?connect=true")">@T[next.ToString()]<Icon Name="right" Class="i-sm" /></a>
+}
+
+@code {
+  /// <summary>The step to propose; nothing is shown when null.</summary>
+  [Parameter]
+  public StartStep? Step { get; set; }
+}

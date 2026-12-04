@@ -24,7 +24,27 @@
       window.linkiviDown?.();
     }
   }
+  // « Pour commencer » : copier l'adresse du player ; le bouton dit « Adresse copiée » deux secondes (accueil.md, règle 14).
+  async function copy(event) {
+    const button = event.target.closest("[data-copy]");
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+    } catch {
+      return;
+    }
+    const label = button.getAttribute("aria-label");
+    button.setAttribute("aria-label", button.dataset.copied);
+    button.title = button.dataset.copied;
+    button.classList.add("is-copied");
+    window.setTimeout(() => {
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.classList.remove("is-copied");
+    }, 2000);
+  }
   if (home) {
+    home.addEventListener("click", copy);
     window.setInterval(refresh, 10000);
     window.setInterval(tell, 1000);
     document.addEventListener("visibilitychange", refresh);

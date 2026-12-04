@@ -7,6 +7,7 @@
 @inject MediaAccess Access
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
+@inject IGettingStarted Start
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
@@ -23,11 +24,16 @@
     <div class="alert alert-success" role="status">
       @if (Done == "Imported")
       {
-        <b>@T[Imported == 1 ? "ImportedOne" : "ImportedMany", Imported]</b>
-        @if (ImportedVideos)
-        {
-          <span>@(" " + T["VideosConverting"])</span>
-        }
+        <div class="row-inline">
+          <span>
+            <b>@T[Imported == 1 ? "ImportedOne" : "ImportedMany", Imported]</b>
+            @if (ImportedVideos)
+            {
+              <span>@(" " + T["VideosConverting"])</span>
+            }
+          </span>
+          <NextStep Step="next" />
+        </div>
       }
       else
       {
@@ -159,6 +165,8 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     ? T["CountOf", page.Total, page.All].Value
     : T[page.Total == 1 ? "CountOne" : "CountMany", page.Total].Value;
 
+  private StartStep? next;
+
   protected override async Task OnInitializedAsync()
   {
     query = MediaFilters.Query(Navigation.Uri);
@@ -185,6 +193,10 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     }
 
     await LoadAsync();
+    if (Done == "Imported")
+    {
+      next = await Start.NextAsync();
+    }
   }
 
   private async Task LoadAsync()

@@ -84,16 +84,10 @@
   <data name="StartTitle" xml:space="preserve"><value>Pour commencer</value></data>
   <data name="StartProgress" xml:space="preserve"><value>{0} sur 3</value></data>
   <data name="Step1" xml:space="preserve"><value>Importer des médias</value></data>
-  <data name="Step1Text" xml:space="preserve"><value>Images et vidéos : déposez-les dans la page Médias.</value></data>
   <data name="Step1DoneOne" xml:space="preserve"><value>1 média importé</value></data>
   <data name="Step1DoneMany" xml:space="preserve"><value>{0} médias importés</value></data>
   <data name="Step2" xml:space="preserve"><value>Créer une liste</value></data>
-  <data name="Step2Text" xml:space="preserve"><value>Une liste enchaîne des contenus : images, vidéos, et bientôt d'autres applications.</value></data>
-  <data name="Step2DoneOne" xml:space="preserve"><value>1 liste créée</value></data>
-  <data name="Step2DoneMany" xml:space="preserve"><value>{0} listes créées</value></data>
   <data name="Step3" xml:space="preserve"><value>Connecter un écran</value></data>
-  <data name="Step3Text" xml:space="preserve"><value>Ouvrez Linkivi sur l'écran, tapez le code affiché, choisissez la liste.</value></data>
-  <data name="StartNote" xml:space="preserve"><value>L'état des écrans, ce qui est à faire et l'activité apparaissent ici dès le premier écran connecté.</value></data>
   <data name="NoCompany" xml:space="preserve"><value>Rejoignez une entreprise pour voir ses écrans ici.</value></data>
   <data name="DayFormat" xml:space="preserve"><value>d MMMM</value></data>
   <data name="MediaOne" xml:space="preserve"><value>1 média</value></data>
@@ -124,4 +118,25 @@
   <data name="StatAsleep" xml:space="preserve"><value>Économie d’énergie</value></data>
   <data name="NoneAsleep" xml:space="preserve"><value>Aucun écran en veille</value></data>
   <data name="AsleepUntilTile" xml:space="preserve"><value>en veille jusqu’à {0}</value></data>
+  <data name="StartHeading0" xml:space="preserve"><value>Votre premier écran en trois étapes</value></data>
+  <data name="StartHeading1" xml:space="preserve"><value>Plus que deux étapes</value></data>
+  <data name="StartHeading2" xml:space="preserve"><value>Plus qu’une étape</value></data>
+  <data name="StartLead1" xml:space="preserve"><value>Importez vos images, rangez-les dans une liste, puis connectez un écran. Comptez cinq minutes.</value></data>
+  <data name="StartLead1List" xml:space="preserve"><value>Importez des images ou des vidéos, puis ajoutez-les à votre liste.</value></data>
+  <data name="StartLead2" xml:space="preserve"><value>Vos médias sont là. Rangez-les dans une liste.</value></data>
+  <data name="StartLead3" xml:space="preserve"><value>Votre liste est prête. Connectez un écran pour la diffuser.</value></data>
+  <data name="PreviewEmpty" xml:space="preserve"><value>Aperçu de votre écran</value></data>
+  <data name="PreviewWaiting" xml:space="preserve"><value>En attente d’une liste</value></data>
+  <data name="PreviewList" xml:space="preserve"><value>Votre liste « {0} »</value></data>
+  <data name="ContentsOne" xml:space="preserve"><value>1 contenu</value></data>
+  <data name="ContentsMany" xml:space="preserve"><value>{0} contenus</value></data>
+  <data name="Step1Text" xml:space="preserve"><value>Images et vidéos, depuis votre ordinateur ou votre téléphone.</value></data>
+  <data name="Step2Text" xml:space="preserve"><value>L’ordre et la durée de ce qui passe à l’écran.</value></data>
+  <data name="Step3Text" xml:space="preserve"><value>Sur l’écran, ouvrez cette adresse, puis tapez le code qu’il affiche.</value></data>
+  <data name="StepDone" xml:space="preserve"><value>Fait</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="StepSeeMedia" xml:space="preserve"><value>Voir</value></data>
+  <data name="StepOpenPlaylist" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="CopyAddress" xml:space="preserve"><value>Copier l’adresse</value></data>
+  <data name="Copied" xml:space="preserve"><value>Adresse copiée</value></data>
 </root>

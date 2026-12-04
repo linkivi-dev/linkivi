@@ -23,27 +23,40 @@ public class HomeTests(PostgresFixture postgres)
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
 
-        var empty = await PageAsync(owner, "/");
+        var empty = Flat(await PageAsync(owner, "/"));
         var media = await ImagesAsync(host, owner, horizon, "Façade", "Hall");
-        var imported = await PageAsync(owner, "/");
+        var imported = Flat(await PageAsync(owner, "/"));
+        var importedMessage = Flat(await PageAsync(owner, "/media?done=Imported&n=2"));
         var playlist = await CreateAsync(owner, "Bienvenue");
         await AddAsync(owner, playlist, await VersionAsync(host, horizon, playlist), media);
-        var created = await PageAsync(owner, "/");
+        var created = Flat(await PageAsync(owner, "/"));
+        var addedMessage = Flat(await PageAsync(owner, $"/playlists/{playlist}?done=Added"));
         await PairAsync(host, owner, "Hall du siège", (await ZonesAsync(host, horizon))[0], playlist);
-        var connected = await PageAsync(owner, "/");
+        var connected = Flat(await PageAsync(owner, "/"));
+        var laterMessage = Flat(await PageAsync(owner, "/media?done=Imported&n=2"));
 
-        Assert.Contains("Pour commencer", empty, StringComparison.Ordinal);
-        Assert.Contains("0 sur 3", empty, StringComparison.Ordinal);
-        Assert.Contains("Images et vidéos : déposez-les dans la page Médias.", empty, StringComparison.Ordinal);
+        Assert.Contains("Pour commencer · 0 sur 3", empty, StringComparison.Ordinal);
+        Assert.Contains("Votre premier écran en trois étapes", empty, StringComparison.Ordinal);
+        Assert.Contains("En attente d’une liste", empty, StringComparison.Ordinal);
+        Assert.Contains("/player</span>", empty, StringComparison.Ordinal);
+        Assert.Contains("data-copy=", empty, StringComparison.Ordinal);
         Assert.DoesNotContain("Écrans en ligne", empty, StringComparison.Ordinal);
+        Assert.DoesNotContain("apparaissent ici", empty, StringComparison.Ordinal);
         Assert.Contains("1 sur 3", imported, StringComparison.Ordinal);
+        Assert.Contains("Plus que deux étapes", imported, StringComparison.Ordinal);
         Assert.Contains("2 médias importés", imported, StringComparison.Ordinal);
+        Assert.Contains($"src=\"/media/{media[0]}/thumbnail\"", imported, StringComparison.Ordinal);
+        Assert.Contains("Étape suivante : créer une liste", importedMessage, StringComparison.Ordinal);
         Assert.Contains("2 sur 3", created, StringComparison.Ordinal);
-        Assert.Contains("1 liste créée", created, StringComparison.Ordinal);
+        Assert.Contains("Plus qu’une étape", created, StringComparison.Ordinal);
+        Assert.Contains("Votre liste « Bienvenue » · 2 contenus", created, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/playlists/{playlist}\"", created, StringComparison.Ordinal);
+        Assert.Contains("Étape suivante : connecter un écran", addedMessage, StringComparison.Ordinal);
         Assert.DoesNotContain("Pour commencer", connected, StringComparison.Ordinal);
+        Assert.DoesNotContain("Étape suivante", laterMessage, StringComparison.Ordinal);
         Assert.Contains("Écrans en ligne", connected, StringComparison.Ordinal);
         Assert.Contains("Horizon SA · ", connected, StringComparison.Ordinal);
-        Assert.Contains("Hall du siège n'a jamais été connecté", Flat(connected), StringComparison.Ordinal);
+        Assert.Contains("Hall du siège n'a jamais été connecté", connected, StringComparison.Ordinal);
         Assert.Contains("href=\"/screens?connect=true\"", connected, StringComparison.Ordinal);
     }
 

@@ -30,6 +30,7 @@ internal static class HostServices
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddRazorComponents();
         builder.Services.AddScoped<Components.Home.HomeReader>();
+        builder.Services.AddScoped<Ui.IGettingStarted, Components.Home.GettingStarted>();
 
         // The JSON APIs (player contract) read numbers as numbers only: the contract says « integer », not « integer or string ».
         builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);

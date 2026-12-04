@@ -1,36 +1,89 @@
-@* « Pour commencer » of a new company, until its first screen is connected (spec accueil.md, rule 14). *@
+@* « Pour commencer » of a new company, until its first screen is connected (spec accueil.md, rule 14; maquettes/accueil-premier-acces.html). *@
 @inject IStringLocalizer<HomeText> T
+@using Linkivi.Playlists
+@inject NavigationManager Navigation
 
-<section class="card home-card start" aria-labelledby="home-start">
-  <div class="card-head"><h2 id="home-start">@T["StartTitle"]</h2><span class="muted">@T["StartProgress", Done]</span></div>
-  <span class="meter" aria-hidden="true"><span style="width:@(Done * 100 / 3)%"></span></span>
-  <ol class="steps">
-    <li class="step @(media > 0 ? "done" : "")">
-      <span class="step-num">@if (media > 0) { <Icon Name="check" Class="i-sm" /> } else { <text>1</text> }</span>
-      <span class="step-text"><b>@T["Step1"]</b><small>@(media switch { 0 => T["Step1Text"], 1 => T["Step1DoneOne"], _ => T["Step1DoneMany", media] })</small></span>
-      @if (media == 0 && View.CanEdit)
-      {
-        <a class="btn btn-primary btn-small" href="/media?import=true">@T["ImportMedia"]</a>
-      }
+<div class="start" data-start>
+  <section class="start-hero" aria-labelledby="start-title">
+    <div>
+      <p class="start-kicker">@T["StartTitle"] · <b>@T["StartProgress", Done]</b></p>
+      <h2 id="start-title">@T["StartHeading" + Done]</h2>
+      <p class="lead">@Lead</p>
+      <span class="meter-steps" aria-hidden="true">
+        @for (var step = 0; step < 3; step++)
+        {
+          <span class="@(step < Done ? "on" : null)"></span>
+        }
+      </span>
+    </div>
+    <figure class="start-screen">
+      <span class="start-bezel">
+        <span class="start-stage">
+          @if (first?.MediaId is { } shown)
+          {
+            <img src="/media/@shown/thumbnail" alt="" />
+          }
+          else
+          {
+            <span class="start-wait"><Wordmark /><small>@T["PreviewWaiting"]</small></span>
+          }
+        </span>
+      </span>
+      <span class="start-stand" aria-hidden="true"></span>
+      <figcaption>@(first is { MediaId: not null } shownList ? $"{T["PreviewList", shownList.Name]} · {ContentsText(shownList)}" : T["PreviewEmpty"])</figcaption>
+    </figure>
+  </section>
+
+  <ol class="start-steps">
+    <li class="start-step @State(1, media > 0)">
+      <StepTop Number="1" Done="media > 0" Minutes="2" />
+      <h3>@T["Step1"]</h3>
+      <p>@T["Step1Text"]</p>
+      <div class="step-foot">
+        @if (media > 0)
+        {
+          <span class="step-done">
+            <span class="start-thumbs">@foreach (var item in View.Recent) { <img src="/media/@item.Id/thumbnail" alt="" /> }</span>
+            @(media == 1 ? T["Step1DoneOne"] : T["Step1DoneMany", media])
+          </span>
+          <a class="link" href="/media">@T["StepSeeMedia"]</a>
+        }
+        else if (View.CanEdit)
+        {
+          <a class="btn @Button(1)" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["ImportMedia"]</a>
+        }
+      </div>
     </li>
-    <li class="step @(playlists > 0 ? "done" : "")">
-      <span class="step-num">@if (playlists > 0) { <Icon Name="check" Class="i-sm" /> } else { <text>2</text> }</span>
-      <span class="step-text"><b>@T["Step2"]</b><small>@(playlists switch { 0 => T["Step2Text"], 1 => T["Step2DoneOne"], _ => T["Step2DoneMany", playlists] })</small></span>
-      @if (playlists == 0 && View.CanEdit)
-      {
-        <a class="btn @(media > 0 ? "btn-primary" : "btn-secondary") btn-small" href="/playlists?new=true">@T["NewPlaylist"]</a>
-      }
+    <li class="start-step @State(2, first is not null)">
+      <StepTop Number="2" Done="first is not null" Minutes="1" />
+      <h3>@T["Step2"]</h3>
+      <p>@T["Step2Text"]</p>
+      <div class="step-foot">
+        @if (first is { } list)
+        {
+          <span class="step-done"><Icon Name="list" Class="i-sm" />« @list.Name » · @ContentsText(list)</span>
+          <a class="link" href="/playlists/@list.Id">@T["StepOpenPlaylist"]</a>
+        }
+        else if (View.CanEdit)
+        {
+          <a class="btn @Button(2)" href="/playlists?new=true"><Icon Name="plus" Class="i-sm" />@T["NewPlaylist"]</a>
+        }
+      </div>
     </li>
-    <li class="step">
-      <span class="step-num">3</span>
-      <span class="step-text"><b>@T["Step3"]</b><small>@T["Step3Text"]</small></span>
+    <li class="start-step @State(3, false)">
+      <StepTop Number="3" Done="false" Minutes="2" />
+      <h3>@T["Step3"]</h3>
+      <p>@T["Step3Text"]</p>
+      <span class="player-url"><span>@PlayerUrl[(PlayerUrl.IndexOf("//", StringComparison.Ordinal) + 2)..]</span><button type="button" class="icon-btn" data-copy="@PlayerUrl" data-copied="@T["Copied"]" title="@T["CopyAddress"]" aria-label="@T["CopyAddress"]"><Icon Name="copy" Class="i-sm" /></button></span>
       @if (View.CanEdit)
       {
-        <a class="btn @(media > 0 && playlists > 0 ? "btn-primary" : "btn-secondary") btn-small" href="/screens?connect=true">@T["ConnectScreen"]</a>
+        <div class="step-foot">
+          <a class="btn @Button(3)" href="/screens?connect=true"><Icon Name="monitor" Class="i-sm" />@T["ConnectScreen"]</a>
+        </div>
       }
     </li>
   </ol>
-</section>
+</div>
 
 @code {
   [Parameter, EditorRequired]
@@ -38,7 +91,26 @@
 
   private int media => View.Media.Count;
 
-  private int playlists => View.Playlists.Count;
+  private FirstPlaylist? first => View.Playlists.First;
 
-  private int Done => (media > 0 ? 1 : 0) + (playlists > 0 ? 1 : 0);
+  private int Done => (media > 0 ? 1 : 0) + (first is not null ? 1 : 0);
+
+  /// <summary>The first step not done: the only one with the main button.</summary>
+  private int Current => media == 0 ? 1 : first is null ? 2 : 3;
+
+  private string PlayerUrl => Navigation.BaseUri.TrimEnd('/') + "/player";
+
+  private string Lead => Current switch
+  {
+    1 => first is null ? T["StartLead1"] : T["StartLead1List"],
+    2 => T["StartLead2"],
+    _ => T["StartLead3"],
+  };
+
+  private string? State(int step, bool done) => done ? "is-done" : step == Current ? "is-current" : null;
+
+  private string Button(int step) => step == Current ? "btn-primary" : "btn-secondary";
+
+  private string ContentsText(FirstPlaylist list) =>
+    $"{(list.Contents == 1 ? T["ContentsOne"] : T["ContentsMany", list.Contents])} · {DurationText.Format(list.Seconds)}";
 }
