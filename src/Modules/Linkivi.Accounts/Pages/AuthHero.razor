@@ -1,0 +1,76 @@
+@inject IStringLocalizer<AuthText> T
+
+@* The dark panel beside the sign-in pages: sample screens and a strip of screens online. Decorative, hidden on a phone. *@
+<aside class="auth-hero" aria-hidden="true">
+  <div class="hero-text">
+    <p class="hero-live">@T["HeroLive"]</p>
+    <p class="hero-title">@T["HeroTitle"] <em>@T["HeroTitleAccent"]</em></p>
+    <p class="hero-lead">@T["HeroLead"]</p>
+  </div>
+  <div class="hero-wall">
+    <div class="hero-screen hs-event">
+      <span class="hs-tag">@T["HeroEventTag"]</span>
+      <span class="hs-sun"></span>
+      <span class="hs-hill"></span>
+      <strong>@T["HeroEventTitle"]</strong>
+      <span class="hs-small">@T["HeroEventText"]</span>
+    </div>
+    <div class="hero-screen hs-weather">
+      <span class="hs-tag">@T["HeroWeather"]</span>
+      <span class="hs-temp"><Icon Name="sun" /> 18°</span>
+      <span class="hs-days">
+        @foreach (var (day, degrees) in Forecast)
+        {
+          <span>@day @(degrees)°</span>
+        }
+      </span>
+    </div>
+    <div class="hero-screen hs-agenda">
+      <span class="hs-tag">@T["HeroToday"]</span>
+      <strong>@T["HeroAgenda"]</strong>
+      <ol>
+        @for (var i = 0; i < Agenda.Length; i++)
+        {
+          <li><span class="hs-time">@Agenda[i].ToString("t", CultureInfo.CurrentCulture)</span>@T[$"HeroAgenda{i + 1}"]</li>
+        }
+      </ol>
+    </div>
+    <div class="hero-screen hs-goal">
+      <span class="hs-ring"><b>82 %</b></span>
+      <span class="hs-goal-text">
+        <span class="hs-tag">@T["HeroGoalTag"]</span>
+        <strong>@T["HeroGoalTitle"]</strong>
+        <span class="hs-small">@T["HeroGoalText"]</span>
+      </span>
+    </div>
+    <div class="hero-screen hs-room">
+      <span class="hs-tag">@T["HeroRoom"]</span>
+      <strong>@T["HeroRoomFree"]</strong>
+      <span class="hs-small">@T["HeroRoomNext"]</span>
+    </div>
+  </div>
+  <div class="hero-ticker">
+    <div class="hero-ticker-track">
+      @for (var copy = 0; copy < 2; copy++)
+      {
+        @foreach (var screen in T["HeroScreens"].Value.Split(';'))
+        {
+          <span>@screen · @T["HeroOnline"]</span>
+        }
+      }
+    </div>
+  </div>
+</aside>
+
+@code {
+  private static readonly TimeOnly[] Agenda = [new(9, 0), new(11, 30), new(14, 0), new(16, 30), new(18, 0)];
+
+  private static IEnumerable<(string Day, int Degrees)> Forecast
+  {
+    get
+    {
+      var names = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+      return [(names[(int)DayOfWeek.Saturday], 16), (names[(int)DayOfWeek.Sunday], 14), (names[(int)DayOfWeek.Monday], 17)];
+    }
+  }
+}

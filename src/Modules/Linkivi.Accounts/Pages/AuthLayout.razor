@@ -1,6 +1,14 @@
 @inherits LayoutComponentBase
+@inject IStringLocalizer<AuthText> T
 
 <div class="auth-page">
-  <Wordmark />
-  @Body
+  <AuthHero />
+  <main class="auth-panel">
+    <Wordmark Class="auth-logo" />
+    <div class="auth-body">@Body</div>
+    <div class="auth-player">
+      <a class="link" href="/player"><Icon Name="monitor" />@T["OpenPlayer"]</a>
+      <span>@T["OpenPlayerHint"]</span>
+    </div>
+  </main>
 </div>

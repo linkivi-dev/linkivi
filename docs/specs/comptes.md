@@ -22,7 +22,7 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 | Connexion LinkedIn et GitHub | abandonner | Définitif : aucun intérêt pour les clients. |
 | Changement de mot de passe, page Mon compte | garder |  |
 | Création du premier compte plateforme avec mot de passe affiché une fois dans la console | simplifier | Un compte super-administrateur créé par la configuration du serveur ; aucun compte du POC repris. |
-| Page de connexion « mur d'écrans vivant » | simplifier | Garder l'idée visuelle, en image fixe animée légère. |
+| Page de connexion « mur d'écrans vivant » | simplifier | Garder l'idée visuelle, en image fixe animée légère (règle 3 ter). Sans boutons Microsoft ni Google. |
 | Assistant de démarrage « écran en service en moins de 2 minutes » (chronomètre, confettis) | simplifier | La promesse devient un critère mesuré du parcours : importer → connecter l'écran → publier. Un assistant court, pas trois versions. |
 | Premiers pas guidés par l'IA (adresse du site ou phrase → écran prêt) | abandonner | Hors V1, voir `ia.md`. |
 | Conservation puis suppression d'un espace d'essai non converti (30 jours, avertissements) | simplifier | Garder la règle ; les avertissements par e-mail se limitent à J-7 et J-1. |
@@ -41,6 +41,8 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 3. Le compte enregistre le nom affiché de la personne et sa langue. La langue se choisit toujours dans une liste déroulante (en haut à droite des pages de connexion, dans le menu du compte une fois connecté, dans Mon compte ; jamais en bas de page), car d'autres langues viendront (espagnol, italien…) ; en V1 la liste propose anglais et français.
 
 3 bis. Le compte enregistre aussi l'apparence choisie : « Comme mon appareil » (par défaut), « Clair » ou « Sombre ». Elle se choisit dans le menu du compte, s'applique tout de suite à toutes les pages et suit la personne sur un autre navigateur. Avant connexion, le dernier choix fait dans ce navigateur s'applique, sinon celui de l'appareil (décision du 2026-12-01).
+
+3 ter. Les pages avant connexion (connexion, création d'espace, mot de passe oublié, nouveau mot de passe, vérification, invitation) ont la même mise en page (décision du 2026-12-04, reprise de la page de connexion du POC) : à gauche un grand panneau sombre « En direct sur vos écrans · Informez tout le monde, en 30 secondes. » avec des écrans d'exemple inclinés (événement, météo, programme du jour, objectif du mois, salle libre) et un bandeau défilant d'écrans « en ligne » ; à droite, sur fond clair ou sombre selon l'apparence, le logo en grand, le formulaire, puis en bas « Ouvrir le player web » vers `/player`. Le panneau est décoratif (caché aux lecteurs d'écran), immobile si la personne a demandé moins d'animations, et disparaît sous 860 px de large. Les boutons Microsoft et Google et le séparateur « ou avec votre e-mail » du POC ne sont pas repris.
 
 ### Inscription
 4. L'inscription demande : nom de l'organisation, nom de la personne, adresse e-mail, mot de passe. La langue du compte est celle choisie sur la page ; le fuseau horaire de l'organisation est celui du navigateur, modifiable ensuite dans les réglages de l'organisation.
@@ -99,7 +101,7 @@ Toute personne peut créer un espace. Seul le titulaire du compte modifie son mo
 Exposé : identité de la personne connectée, sa langue. Dépend de : `organisations` (création de l'organisation et du propriétaire à l'inscription), `notifications` (envoi des e-mails, avec un faux fournisseur dans les tests), plus tard `facturation` (plan d'essai).
 
 ## Hors périmètre
-- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, connexion Microsoft et Google, console du super-administrateur, page de connexion « mur d'écrans »
+- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, connexion Microsoft et Google, console du super-administrateur
 - Connexion LinkedIn, GitHub
 - Codes d'essai
 - Offre Entreprise
