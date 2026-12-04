@@ -85,4 +85,30 @@
   <data name="SuspendedText" xml:space="preserve"><value>Un administrateur de {0} a suspendu votre accès. Contactez-le pour le retrouver.</value></data>
   <data name="NoOrganizationTitle" xml:space="preserve"><value>Aucun accès</value></data>
   <data name="OtherOrganization" xml:space="preserve"><value>Votre compte appartient déjà à une autre entreprise. Un compte ne peut appartenir qu'à une seule : demandez une invitation à une autre adresse.</value></data>
+  <data name="SignInLead" xml:space="preserve"><value>Accédez à votre espace Linkivi.</value></data>
+  <data name="OpenPlayer" xml:space="preserve"><value>Ouvrir le player web</value></data>
+  <data name="OpenPlayerHint" xml:space="preserve"><value>Dans le navigateur de l'écran</value></data>
+  <data name="HeroLive" xml:space="preserve"><value>En direct sur vos écrans</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Informez tout le monde,</value></data>
+  <data name="HeroTitleAccent" xml:space="preserve"><value>en 30 secondes.</value></data>
+  <data name="HeroLead" xml:space="preserve"><value>Publiez un message et affichez-le en temps réel sur tous vos écrans, des alertes urgentes aux horaires du jour.</value></data>
+  <data name="HeroEventTag" xml:space="preserve"><value>À ne pas manquer</value></data>
+  <data name="HeroEventTitle" xml:space="preserve"><value>Visite guidée</value></data>
+  <data name="HeroEventText" xml:space="preserve"><value>Départ à 14 h devant l'entrée</value></data>
+  <data name="HeroWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="HeroToday" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="HeroAgenda" xml:space="preserve"><value>Au programme</value></data>
+  <data name="HeroAgenda1" xml:space="preserve"><value>Accueil des nouveaux</value></data>
+  <data name="HeroAgenda2" xml:space="preserve"><value>Point d'équipe</value></data>
+  <data name="HeroAgenda3" xml:space="preserve"><value>Visite guidée</value></data>
+  <data name="HeroAgenda4" xml:space="preserve"><value>Atelier ouvert à tous</value></data>
+  <data name="HeroAgenda5" xml:space="preserve"><value>Verre de l'amitié</value></data>
+  <data name="HeroGoalTag" xml:space="preserve"><value>Objectif du mois</value></data>
+  <data name="HeroGoalTitle" xml:space="preserve"><value>Presque !</value></data>
+  <data name="HeroGoalText" xml:space="preserve"><value>Encore 18 % et c'est gagné.</value></data>
+  <data name="HeroRoom" xml:space="preserve"><value>Salle Horizon</value></data>
+  <data name="HeroRoomFree" xml:space="preserve"><value>Libre</value></data>
+  <data name="HeroRoomNext" xml:space="preserve"><value>Ensuite · Comité de projet</value></data>
+  <data name="HeroScreens" xml:space="preserve"><value>Accueil;Salle Horizon;Couloir 2e étage;Entrée nord;Vitrine;Salle de pause;Siège</value></data>
+  <data name="HeroOnline" xml:space="preserve"><value>en ligne</value></data>
 </root>
