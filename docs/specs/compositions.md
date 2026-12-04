@@ -1,52 +1,119 @@
-# Compositions et éditeur
+# Compositions et outil de composition
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : validée le 2026-12-04 (maquette `compositions-editeur.html`, « oui pour tes recommandations, tu peux coder »)
 - **Plan minimum** : Essential
-- **Mode** : Simple et Expert (« Afficher si… » et données en Expert)
-- **Maquettes** : à reprendre du POC : `editeur-compositions-simplifie.html`
+- **Mode** : pas de mode Simple / Expert (décision de l'utilisateur)
+- **Maquettes** : `maquettes/compositions-editeur.html` (validée le 2026-12-04, 10 décisions telles que recommandées)
+- **Décisions techniques** : ADR 0022
 
 ## But
-Créer une affiche ou une page d'information dans Linkivi, sans outil externe, à partir d'un modèle ou d'une page vide.
+Créer une affiche pour les écrans sans être graphiste et sans outil externe : un titre, une image, un QR code, et c'est prêt. L'outil prend tout l'écran du PC ; ce qu'on ajoute est à gauche, la page au centre, ce qu'on règle à droite.
 
 ## Inventaire du POC
 | Fonction du POC | Décision | Remarque |
 |---|---|---|
-| Éditeur : textes, formes, images, QR code, widgets, calques, annuler/rétablir, aimantation | simplifier | Hors V1 ; au retour, un éditeur minimal (texte, image, forme, QR) sur la base de l'éditeur simplifié. |
-| Un seul moteur de rendu pour l'éditeur, l'aperçu et le player | garder | Règle de conception à garder. |
-| Le serveur nettoie le document (taille, types, couleurs, polices en liste fermée) et remplace les images par leur adresse à la publication | garder | Règle de conception à garder. |
-| Formats paysage, portrait, taille libre | garder |  |
-| Polices embarquées en liste fermée | garder |  |
-| Modèles génériques, « Mes modèles », galerie par secteur (20 modèles) | simplifier | Quelques modèles génériques ; pas de galerie par secteur (vocabulaire générique). |
-| Assistant de création en 4 étapes | simplifier | Une fenêtre « Par quoi commencer ? ». |
-| Champs reliés à des données, listes, graphiques, indicateurs, formats de nombres | abandonner | Hors V1 ; voir `connexions.md` (sources de données). |
-| « Afficher si… », formes qui clignotent | abandonner | Hors V1. |
-| Éléments Home Assistant (états, caméras) | abandonner | Hors V1, voir `home-assistant.md`. |
-| Compositions par zone d'un écran découpé | abandonner | Hors V1, suit l'écran découpé. |
-| Création et modification par l'IA | abandonner | Hors V1, voir `ia.md`. |
-| Carte d'une composition « Sur N écrans » | garder |  |
-| Dossiers de compositions | abandonner | Hors V1 (décision du 2026-11-30). |
-
-## Questions ouvertes
-1. Les compositions sont-elles dans la V1 (version minimale) ou juste après ?
+| Éditeur : textes, formes, flèches, images, vidéos, QR code, icônes, calques, annuler/rétablir, aimantation | garder | Rangé par la règle de place (règles 4 à 7). |
+| Un seul moteur de rendu pour l'éditeur, l'aperçu et le player | garder | ADR 0022. |
+| Le serveur nettoie le document (taille, types, couleurs, polices en liste fermée) et remplace les médias par leur adresse pour le player | garder | Règles 25 à 27. |
+| Formats paysage, portrait, taille libre | garder | Règle 2. |
+| Polices embarquées en liste fermée | garder | Cinq polices libres servies par Linkivi (règle 12). |
+| Modèles, « Mes modèles », galerie par secteur | simplifier | Huit modèles génériques par usage, plus « Mes modèles » (règles 3 et 21). |
+| Assistant de création en 4 étapes (écran, découpage, zone, contenu) | simplifier | Une seule fenêtre « Nouvelle composition » (règle 2). |
+| Barre au-dessus de la page et menu « Plus ▾ » | simplifier | Tout est visible dans la colonne de droite (règle 6). |
+| Menu « Enregistrer ▾ » | simplifier | Enregistrement automatique, « Terminé » (règle 18). |
+| Dynamique : date et heure, bandeau, compte à rebours, compteur, applications, graphiques, indicateurs, salles, Home Assistant | abandonner | Plus tard ; date et heure et bandeau existent en widgets d'écran. |
+| Données : champs reliés, listes, « Noms des champs », « Afficher si… », formats de nombres | abandonner | Plus tard. |
+| « Améliorer » le texte par l'IA, forme qui clignote | abandonner | Hors V1. |
+| Compositions par zone d'un écran découpé | abandonner | Suit l'écran découpé. |
+| Dossiers de compositions, page « Compositions » à part | abandonner | Une composition est un contenu de sa liste (règle 1). |
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+
+### Où vit une composition
+1. Une **composition** est un contenu d'une liste, comme une image : application « Composition » de la colonne d'applications (pastille `#4F6BED`, icône grille), avec sa durée sur sa ligne (10 s par défaut, ou la durée par défaut de l'entreprise) et son nom (« Composition 1 », « Composition 2 »… dans la liste). On l'ajoute avec « + » ou en la glissant dans la liste ; l'outil s'ouvre aussitôt en plein écran. Cliquer sur la ligne d'une composition rouvre l'outil. Deux listes n'ont jamais la même composition : pour la réutiliser, on l'enregistre comme modèle (règle 21).
+
+### Commencer
+2. Une composition neuve ouvre la fenêtre **« Nouvelle composition »** par-dessus l'outil : à gauche le **format**, Paysage (1920 × 1080) ou Portrait (1080 × 1920), déjà coché d'après les écrans qui diffusent la liste (portrait si la plupart sont en portrait, sinon paysage), et « Autre taille… » (largeur et hauteur de 320 à 7680 px) ; à droite « Commencer par » : **« Page vide » seule sur la première ligne**, puis les modèles à partir de la ligne suivante, filtrés par rubrique (Tous, Information, Accueil, Événement, Promotion, Signalétique, Mes modèles). Un clic sur « Page vide » ou sur un modèle ferme la fenêtre et ouvre la page ; aucun bouton « Suivant ». Fermer la fenêtre (×, Annuler, Échap) garde une page vide au format choisi.
+3. Un modèle se met au format choisi : ses éléments sont replacés en proportion de la page. Tout reste modifiable.
+
+### La règle de place
+4. **En haut** : retour à la liste (« ← <nom de la liste> »), nom de la composition (modifiable sur place, 60 caractères au plus), état d'enregistrement, Annuler et Rétablir au centre, puis le menu ⋯, « Aperçu » et « Terminé » à droite.
+5. **À gauche, ce qu'on ajoute**, dans un rail de quatre onglets : **Modèles** (rubriques et vignettes ; un modèle remplace la page, Annuler revient en arrière), **Texte** (Titre 96 px, Sous-titre 56 px, Corps de texte 36 px), **Médias** (« Importer… », Images / Vidéos de la médiathèque, recherche par nom ; le média déjà sur la page choisie est cerclé), **Éléments** (formes et flèches : rectangle, rectangle arrondi, cercle, pastille, cadre, ligne, six flèches ; QR code ; icônes avec recherche et rubriques). Un clic pose l'élément au centre et le choisit ; glissé sur la page, il se pose là où on le lâche. Cliquer sur l'onglet ouvert replie le panneau pour agrandir la page.
+6. **À droite, ce qu'on règle**, toujours visible, deux onglets **Réglages** et **Calques**. Rien de choisi : la **page** (format, fond, repères d'alignement). Un élément choisi : ses réglages en blocs tous ouverts, sans menu caché ; ce qui ne s'applique pas à l'élément n'apparaît pas. Plusieurs éléments choisis : aligner, répartir, écart, grille, même taille, dupliquer, supprimer.
+7. **Au centre, la page**, ajustée à la place libre, sur un fond neutre. Au-dessus de l'élément choisi, une petite barre : Dupliquer, Premier plan, Arrière-plan, Verrouiller, Supprimer (rouge). En bas au centre : zoom −, pourcentage, +, « Ajuster », raccourcis clavier. Page vide : « Votre page est vide » avec trois boutons (Un titre, Une image, Un modèle).
+
+### Éléments et réglages
+8. Tous les éléments ont : position et taille (en pixels de la page), rotation (−180° à 180°, poignée ronde sous l'élément, par pas de 15° avec Maj), opacité (0 à 100 %), verrouillé, masqué, ordre. Bloc **Position** : aligner sur la page (gauche, centre, droite, haut, milieu, bas), rotation, verrouiller ; « Remplir la page » pour une image, une vidéo ou une forme.
+9. **Texte** : on l'écrit sur la page par double-clic (2000 caractères au plus, retours à la ligne gardés). Réglages : police, taille (8 à 1000 px), style Normal / Gras, italique, alignement gauche / centre / droite, espacement des lettres Serré / Normal / Large, couleur. Un texte vide quand on le quitte est supprimé.
+10. **Image** et **vidéo** : média de la médiathèque, « Remplacer » (ouvre l'onglet Médias à gauche), cadrage Remplir / Image entière, arrondi des coins (0 à 50 % du petit côté). Une vidéo passe sans son, en boucle, avec un début et une fin en secondes facultatifs.
+11. **Forme** : couleur ; contour pour le cadre ; épaisseur pour une ligne ou une flèche ; arrondi pour un rectangle. **QR code** : lien (http ou https, 500 caractères au plus), couleur et fond ; un lien vide ou faux montre un QR code barré et « Lien à corriger ». **Icône** : une des icônes de Linkivi, couleur.
+12. **Polices** en liste fermée, servies par Linkivi (licence libre) : IBM Plex Sans (par défaut), Montserrat, Merriweather, Bebas Neue, JetBrains Mono.
+13. **Couleurs** : d'abord les couleurs déjà utilisées sur la page, puis une palette courte de la charte, puis « + » pour une couleur au choix. Toute couleur s'écrit « #RRGGBB ».
+14. **Fond de la page** : une couleur ou une image de la médiathèque (qui remplit la page).
+
+### Gestes
+15. Choisir : clic ; ajouter ou retirer de la sélection : Maj + clic ; cadre tracé dans le vide ; Ctrl + A. Déplacer en glissant (Maj : seulement à l'horizontale ou à la verticale), au clavier avec les flèches (1 px, 10 px avec Maj). Redimensionner par les quatre coins (Maj : garder les proportions ; une image et une vidéo les gardent toujours). Un élément verrouillé se choisit (par clic ou dans les calques) mais ne bouge pas.
+16. **Repères d'alignement** (activés par défaut, réglage de la page) : en déplaçant, l'élément s'aimante aux bords et au centre de la page et des autres éléments, à 6 px d'écran près, avec un trait rose.
+17. **Raccourcis** : Ctrl + Z / Ctrl + Y (ou Ctrl + Maj + Z), Ctrl + D dupliquer, Suppr ou Retour arrière supprimer, Ctrl + C / Ctrl + V (dans la même composition), Échap désélectionner. Le clic droit sur un élément ouvre les mêmes actions que la petite barre. Annuler remonte jusqu'à 100 changements, depuis l'ouverture de l'outil.
+18. **Enregistrement automatique** : chaque changement est enregistré 1 seconde après le dernier geste ; l'état dit « Enregistrement… », « Enregistré » ou « Non enregistré » (avec « Réessayer »). « Terminé » enregistre ce qui reste et ramène à la liste. Rien ne part sur les écrans avant « Publier » : la liste passe « À publier » comme pour tout changement de contenu.
+19. Quitter l'outil avec un changement non enregistré (fermeture de l'onglet) demande confirmation au navigateur.
+20. **Deux personnes** sur la même liste : si la liste a changé depuis l'ouverture de l'outil (une autre personne, un autre onglet), l'enregistrement est refusé et un message propose « Recharger » ; rien n'est écrasé.
+21. Menu ⋯ : **« Enregistrer comme modèle… »** (nom de 1 à 60 caractères) ajoute la page à « Mes modèles » de l'entreprise ; **« Revenir à l'ouverture »** (rouge, avec confirmation) remet la page telle qu'elle était à l'ouverture de l'outil.
+22. **Aperçu** : la page en plein écran sur fond noir, telle que l'écran l'affichera ; Échap ou « Fermer l'aperçu » pour sortir.
+23. Le **format** se change dans les réglages de la page : les éléments sont replacés en proportion, comme pour un modèle (règle 3).
+
+### Limites
+24. Une composition a au plus 200 éléments et pèse au plus 256 Ko ; au-delà, ajouter est refusé avec un message.
+
+### Ce que garde le serveur
+25. Le serveur **nettoie** le document à chaque enregistrement : seuls les types, réglages, polices et couleurs connus sont gardés, les nombres sont ramenés dans leurs bornes, les textes coupés à leur longueur ; un média qui n'existe pas dans la médiathèque de l'entreprise est retiré de l'élément (l'élément reste, vide).
+26. Un média posé dans une composition compte comme **utilisé** par la liste (« Dans 2 listes ») : il ne peut pas être supprimé de la médiathèque. Une image retouchée remplace l'originale dans les compositions des brouillons, comme dans les autres contenus.
+27. À la **publication**, la composition part au player avec l'adresse de chacun de ses médias ; le player la dessine avec le même moteur que l'outil, la garde pour passer hors ligne (médias compris) et la montre pendant sa durée.
+
+### Droits
+28. Propriétaire, administrateurs et éditeurs créent et modifient les compositions ; un lecteur qui ouvre la ligne voit l'aperçu de la composition dans la fenêtre du contenu, sans l'outil.
+
+### Ordinateur seulement
+29. L'outil prend tout l'écran (sans le menu latéral). Sous 1 100 px de large, il dit « L'outil de composition s'utilise sur un ordinateur » avec un bouton de retour à la liste.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Créer une composition depuis une page vide
+Liste > « + » sur Composition > « Page vide » > Texte > Titre > double-clic, écrire > couleur > Terminé : la liste montre la composition avec sa durée, « À publier » sur les écrans qui diffusent la liste.
+
+### P2 — Partir d'un modèle et changer l'image
+Liste > « + » Composition > modèle « Bienvenue » > clic sur l'image > Remplacer > choisir une image : la page la montre ; Annuler revient à l'image du modèle.
+
+### P3 — Arranger plusieurs éléments
+Choisir trois textes (Maj + clic) > Aligner à gauche > Répartir verticalement ; Calques : masquer un élément, verrouiller l'image.
+
+### P4 — Réutiliser une composition
+⋯ > Enregistrer comme modèle « Accueil Siège » ; dans une autre liste, « + » Composition > Mes modèles > « Accueil Siège ».
+
+### P5 — Voir la composition sur l'écran
+Publier : le player montre la composition (texte, image, QR code) pendant sa durée, puis le contenu suivant ; sans réseau, il la montre encore.
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Liste supprimée ou composition retirée pendant que l'outil est ouvert : l'enregistrement dit « Cette composition n'existe plus » avec le retour à la liste.
+- Média supprimé de la médiathèque entre deux ouvertures : impossible tant qu'il est utilisé (règle 26).
+- Vidéo pas encore convertie : elle n'apparaît pas dans l'onglet Médias.
+- Réseau coupé pendant l'édition : « Non enregistré · Réessayer » ; le prochain changement réessaie seul.
+- Document envoyé à la main avec des types ou des valeurs inconnus : nettoyé (règle 25), jamais d'erreur 500.
+- Lecteur qui tape l'adresse de l'outil : renvoyé à la liste.
+
+## Écarts avec la maquette
+- Aucun prévu.
 
 ## Droits
-Propriétaire, Administrateur, Éditeur : créent et modifient. Lecteur : voit seulement.
+Propriétaire, Administrateur, Éditeur : créent, modifient, enregistrent comme modèle. Lecteur : voit l'aperçu.
 
 ## Dépendances
-Dépend de : `medias`, `applications` (widgets). Expose : un type de contenu `composition` à `listes`.
+Dépend de : `medias` (médiathèque, import, utilisation des médias), `listes` (le contenu), `ecrans` (format proposé d'après les écrans qui diffusent la liste ; publication). Expose : le type de contenu `composition` au player (contrat `player-v1` étendu, compatible).
 
 ## Hors périmètre
-- Données reliées
-- Galerie par secteur
+- Dynamique (date et heure, bandeau, compte à rebours, compteur, applications, graphiques), Données (champs reliés, listes, conditions).
+- IA, galerie par secteur, dossiers de compositions, compositions par zone.
+- Utilisation sur téléphone ou tablette.
 
 ## Vérifications réelles
-Rien.
+- Rendu d'une composition sur un vrai téléviseur (netteté du texte en 4K, polices, QR code scanné avec un vrai téléphone).
+- Composition avec vidéo sur un vrai boîtier Android TV.

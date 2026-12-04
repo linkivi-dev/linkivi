@@ -1,6 +1,7 @@
 <!--
   Maquette : outil de composition (éditeur d'affiches), version simplifiée sans « Dynamique » ni « Données ».
-  Statut : proposée le 2026-12-04.
+  Statut : validée le 2026-12-04 (« oui pour tes recommandations »), les 10 décisions telles que recommandées,
+  avec une demande : « Page vide » seule sur la première ligne de la fenêtre « Nouvelle composition », les modèles commencent à la ligne suivante.
   Demande de l'utilisateur (2026-12-04) : reprendre l'outil de composition du POC sans Dynamique ni Données ; ultra simple pour des
   non-graphistes, logique et intuitif ; garder toutes les autres fonctions ; travailler les emplacements ; le moins de clics possible ;
   plein écran sur PC, pas besoin de téléphone. Ne rien coder.
@@ -223,6 +224,8 @@ table.map { width: 100%; border-collapse: collapse; background: var(--surface); 
 .choice.on { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
 .choice small { display: block; color: var(--text-3); font-size: 12px; }
 .bigrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.bigrid-label { grid-column: 2 / -1; align-self: end; font-size: 12px; color: var(--text-3); visibility: hidden; }
+.bigrid > .bigrid-label + * { grid-column-start: 1; }
 .bigrid .tthumb b { font-size: 13px; color: var(--text); padding: 7px 10px; }
 .blank { aspect-ratio: 16/9; display: grid; place-items: center; color: var(--text-2); border: 1.5px dashed var(--border-strong); border-radius: var(--r); background: var(--surface); }
 .modal-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 13px; }
@@ -601,7 +604,8 @@ function startModal() {
         <div class="row" style="justify-content:space-between"><b style="font-weight:500">Commencer par</b><div class="chips"><span class="chip on">Tous</span><span class="chip">Information</span><span class="chip">Accueil</span><span class="chip">Événement</span><span class="chip">Promotion</span><span class="chip">Signalétique</span><span class="chip">Mes modèles · 2</span></div></div>
         <div class="bigrid">
           <div class="tthumb"><div class="blank">${I('plus')}</div><b>Page vide</b></div>
-          ${TPLS.slice(0, 7).map(([k, n]) => `<div class="tthumb"><div class="mini">${mini(k)}</div><b>${n}</b></div>`).join('')}
+          <div class="bigrid-label">Modèles</div>
+          ${TPLS.slice(0, 8).map(([k, n]) => `<div class="tthumb"><div class="mini">${mini(k)}</div><b>${n}</b></div>`).join('')}
         </div>
       </div>
     </div>
@@ -611,7 +615,7 @@ function startModal() {
 const preview = () => `<div class="pv"><button class="close-pv">${I('x','icon-sm')}Fermer l’aperçu (Échap)</button><div class="ce-page" style="width:1280px;height:720px">${pageHTML()}</div></div>`;
 
 const STATES = [
-  ['1. Nouvelle composition : une seule fenêtre', 'Depuis une liste, « + » sur l’application Composition. Le format est déjà le bon (d’après les écrans de la liste). Un clic sur un modèle ou sur « Page vide » ouvre l’outil : pas d’étapes, pas de bouton « Suivant ».', { empty: true, panel: 'modeles', side: 'page', overlay: startModal() }],
+  ['1. Nouvelle composition : une seule fenêtre', 'Depuis une liste, « + » sur l’application Composition. Le format est déjà le bon (d’après les écrans de la liste). « Page vide » est seule sur la première ligne, les modèles commencent à la suivante. Un clic sur l’un ou l’autre ouvre l’outil : pas d’étapes, pas de bouton « Suivant ».', { empty: true, panel: 'modeles', side: 'page', overlay: startModal() }],
   ['2. Page vide, rien de choisi : à droite, la page', 'L’outil prend tout l’écran. À gauche le rail « ajouter » ; à droite, quand rien n’est choisi, le format, le fond et les repères. Trois raccourcis au centre pour démarrer.', { empty: true, panel: 'texte', side: 'page' }],
   ['3. Un texte choisi : tous ses réglages à droite, gestes rapides au-dessus', 'Double-clic pour écrire sur la page. À droite, tout est visible (plus de menu « Plus ▾ »). La petite barre au-dessus de l’élément garde les gestes de tous les jours. Le trait rose est un repère d’aimantation.', { panel: 'texte', side: 'text', sel: ['title'], float: 'title', guide: true }],
   ['4. Une image choisie, la médiathèque ouverte à gauche', 'Clic sur une image de gauche : elle se pose au centre ; glissée, elle se pose là où on la lâche. L’image utilisée est cerclée. « Remplacer » ouvre la médiathèque à gauche, sans fenêtre de plus.', { panel: 'medias', side: 'image', sel: ['photo'], float: 'photo' }],
