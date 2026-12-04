@@ -73,7 +73,8 @@
           ? `<b class="wd-label"${value(field(kind, "Label")).trim() ? "" : " hidden"}>${escape(value(field(kind, "Label")).trim())}</b>`
             + `<span class="wd-run"><span>${escape(value(field(kind, "Text")).split("\n").map((l) => l.trim()).filter(Boolean).join("   •   "))}</span></span>`
           : inner(kind);
-        return `<span class="wd-band wd-${kebab(place)} wd-${look}" data-wd="${kind.toLowerCase()}" data-speed="${escape(value(field(kind, "Speed")))}" draggable="true"${hidden}>${body}</span>`;
+        const align = kind === "Ticker" ? "" : ` wd-align-${escape(value(field(kind, "Align")) || "left")}`;
+        return `<span class="wd-band wd-${kebab(place)} wd-${look}${align}" data-wd="${kind.toLowerCase()}" data-speed="${escape(value(field(kind, "Speed")))}" draggable="true"${hidden}>${body}</span>`;
       }
       return `<span class="wd-corner wd-${kebab(place)} wd-${value(field(kind, "Size")).toLowerCase()} wd-${look}" data-wd="${kind.toLowerCase()}" draggable="true"${hidden}>${inner(kind)}</span>`;
     }

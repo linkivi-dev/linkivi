@@ -506,9 +506,15 @@
               "null",
               "string"
             ]
+          },
+          "align": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "A widget (applications.md, rules 22 to 27): Kind \u00AB clock \u00BB, \u00AB ticker \u00BB or \u00AB message \u00BB; Place\n\u00AB top-left \u00BB, \u00AB top-right \u00BB, \u00AB bottom-left \u00BB, \u00AB bottom-right \u00BB, \u00AB band-top \u00BB or \u00AB band-bottom \u00BB; Size \u00AB small \u00BB,\n\u00AB medium \u00BB or \u00AB large \u00BB; Look \u00AB dark \u00BB, \u00AB light \u00BB or \u00AB color \u00BB. A clock has its Face (\u00AB digital \u00BB,\n\u00AB analog \u00BB), its Date (\u00AB none \u00BB, \u00AB short \u00BB, \u00AB long \u00BB) and Hour24; a ticker or a message its\nText (a blank line between two messages of a ticker), a ticker its Label and Speed\n(\u00AB slow \u00BB, \u00AB normal \u00BB, \u00AB fast \u00BB)."
+        "description": "A widget (applications.md, rules 22 to 27): Kind \u00AB clock \u00BB, \u00AB ticker \u00BB or \u00AB message \u00BB; Place\n\u00AB top-left \u00BB, \u00AB top-right \u00BB, \u00AB bottom-left \u00BB, \u00AB bottom-right \u00BB, \u00AB band-top \u00BB or \u00AB band-bottom \u00BB; Size \u00AB small \u00BB,\n\u00AB medium \u00BB or \u00AB large \u00BB; Look \u00AB dark \u00BB, \u00AB light \u00BB or \u00AB color \u00BB. A clock has its Face (\u00AB digital \u00BB,\n\u00AB analog \u00BB), its Date (\u00AB none \u00BB, \u00AB short \u00BB, \u00AB long \u00BB) and Hour24; a ticker or a message its\nText (a blank line between two messages of a ticker), a ticker its Label and Speed\n(\u00AB slow \u00BB, \u00AB normal \u00BB, \u00AB fast \u00BB). A clock or a message in a band has its Align (\u00AB left \u00BB, \u00AB center \u00BB, \u00AB right \u00BB);\nnone means \u00AB left \u00BB."
       },
       "Stream": {
         "type": "string",

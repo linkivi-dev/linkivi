@@ -1,5 +1,5 @@
 @* Under the preview, the settings of the picked widget that are seen rather than written (ecrans.md, rule 49): display, size S, M, L,
-   speed and look. *@
+   speed, alignment in a band and look. *@
 @inject IStringLocalizer<WidgetText> T
 
 @foreach (var widget in Widgets)
@@ -22,6 +22,9 @@
     {
       <span class="wd-bar-group wd-bar-size"><span aria-hidden="true">@T["Size"]</span>
         <Choice Name="@(field + "Size")" Label="@T["Size"]" HideLabel="true" Value="@widget.Size.ToString()" Options="@([("Small", "S"), ("Medium", "M"), ("Large", "L")])" Disabled="!Editable" />
+      </span>
+      <span class="wd-bar-group wd-bar-align"><span aria-hidden="true">@T["Align"]</span>
+        <Choice Name="@(field + "Align")" Label="@T["Align"]" HideLabel="true" Value="@widget.Settings.Align" Options="@([("left", T["AlignLeft"]), ("center", T["AlignCenter"]), ("right", T["AlignRight"])])" Disabled="!Editable" />
       </span>
     }
     <fieldset class="wd-bar-group wd-swatches">

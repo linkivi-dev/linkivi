@@ -72,10 +72,12 @@ internal sealed class PlacedWidget : IOrganizationOwned
 /// <summary>
 /// What a widget of each kind is set to, kept as JSON (rules 25 to 27): the clock's <paramref name="Face"/> (« digital », « analog »),
 /// <paramref name="Date"/> (« none », « short », « long ») and <paramref name="Hour24"/>; the text of a ticker or a message, the ticker's
-/// <paramref name="Label"/> and <paramref name="Speed"/> (« slow », « normal », « fast »).
+/// <paramref name="Label"/> and <paramref name="Speed"/> (« slow », « normal », « fast »); in a band, the clock's or the message's
+/// <paramref name="Align"/> (« left », « center », « right »).
 /// </summary>
 public sealed record WidgetSettings(
-    string Face = "digital", string Date = "short", bool Hour24 = true, string Text = "", string Label = "", string Speed = "normal")
+    string Face = "digital", string Date = "short", bool Hour24 = true, string Text = "", string Label = "", string Speed = "normal",
+    string Align = "left")
 {
     public const int TickerMaxLength = 500;
 
@@ -88,4 +90,6 @@ public sealed record WidgetSettings(
     public static readonly string[] Dates = ["none", "short", "long"];
 
     public static readonly string[] Speeds = ["slow", "normal", "fast"];
+
+    public static readonly string[] Aligns = ["left", "center", "right"];
 }

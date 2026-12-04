@@ -117,8 +117,23 @@
   </text>;
 
   private RenderFragment Body(bool editable) =>@<text>
-    <div class="modal-head">
+    <div class="modal-head screen-head">
       <h2 id="screen-title">@Screen.Name</h2>
+      <span class="screen-status">
+        <span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span>
+        @if (Screen.Device.LastSeenAt is not null)
+        {
+          <span class="muted">@T["ContactShort", Contact]</span>
+        }
+      </span>
+      <details class="device-info">
+        <summary><Icon Name="info" Class="i-sm" />@T["FactDevice"]</summary>
+        <dl class="facts">
+          <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
+          <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
+          <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
+        </dl>
+      </details>
       <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-split-media">
@@ -150,52 +165,10 @@
             <span class="counter" id="screen-name-counter">@((Name ?? Screen.Name).Length) / @Linkivi.Screens.Screen.NameMaxLength</span>
           </div>
         </div>
-        @if (Screen.Agenda is { Current.Sleep: true } sleep)
-        {
-          <div class="wake-box">
-            <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@(sleep.Until is { } until ? T["AsleepUntil", ScheduleText.Time(until)] : T["Asleep"])</b></span>
-            @if (editable)
-            {
-              <button class="btn btn-secondary" type="submit" form="screen-wake"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
-            }
-            @if (Screen.Device.PlayerType == "web")
-            {
-              <span class="hint">@T["SleepWebHint"]</span>
-            }
-          </div>
-        }
-        else if (Screen.Agenda?.AwakeUntil is { } awake)
-        {
-          <div class="wake-box"><span class="wake-text"><Icon Name="power" Class="i-sm" /><b>@T["AwakeUntil", ScheduleText.Time(awake)]</b></span></div>
-        }
-        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" Disabled="!editable" />
-        @if (Screen.Today.Count > 0 || Screen.Schedules > 0)
-        {
-          <div class="field">
-            <span class="field-label">@T["TodayOnScreen"]</span>
-            @if (Screen.Today.Count > 0)
-            {
-              <div class="day-line" role="img" aria-label="@DayLabel()">
-                @for (var i = 0; i < Screen.Today.Count; i++)
-                {
-                  var change = Screen.Today[i];
-                  var start = (change.At.Hour * 60) + change.At.Minute;
-                  var end = i + 1 < Screen.Today.Count ? (Screen.Today[i + 1].At.Hour * 60) + Screen.Today[i + 1].At.Minute : 1440;
-                  <span class="day-seg @(change.Sleep ? "is-sleep" : change.Programmed ? "" : "is-default")" style="@SegmentStyle(start, end)" title="@($"{ScheduleText.Time(start)}–{ScheduleText.Time(end)} {SegmentName(change)}")">@(end - start >= 180 ? SegmentName(change) : "")</span>
-                }
-              </div>
-              <div class="day-ticks" aria-hidden="true"><span style="left:0">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span></div>
-            }
-            <span class="hint">@(Screen.Schedules == 1 ? T["SchedulesOnScreenOne"] : T["SchedulesOnScreenMany", Screen.Schedules]) <a class="link" href="/schedules?screen=@Screen.Id">@T["SeeScheduling"]</a></span>
-          </div>
-        }
-        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
-        <dl class="facts">
-          <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
-          <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
-          <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
-          <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
-        </dl>
+        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" ShowPlaylist="false" Disabled="!editable" />
+        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowTurn="false" Disabled="!editable" />
+        <ScreenChoiceFields Choices="Choices" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" ShowZone="false" Disabled="!editable" />
+        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
@@ -205,11 +178,9 @@
           <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
           <span class="muted">@T["PreviewAsleep"]</span>
         }
-        else if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
+        else if (Screen.PreviewMediaId is { } media)
         {
           <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><FittedImage Src="@($"/media/{media}")" /></span>@Layer(editable)</div>
-          <span class="muted only-landscape">@T["PreviewOf", playlist]</span>
-          <span class="muted only-portrait">@T["PreviewPortrait", playlist]</span>
         }
         else
         {
@@ -217,7 +188,58 @@
           <span class="muted">@T["PreviewNeutral"]</span>
         }
         <WidgetBars Widgets="Widgets" Editable="editable" />
+        @Today(editable)
       </div>
     </div>
+  </text>;
+
+  /// <summary>« Aujourd'hui sur cet écran » under the preview, full width, and the wake box of a sleeping screen (rules 40 and 46).</summary>
+  private RenderFragment Today(bool editable) =>@<text>
+    @if (Screen.Today.Count > 0 || Screen.Schedules > 0)
+    {
+      <div class="screen-today">
+        <div class="screen-today-head">
+          <b>@T["TodayOnScreen"]</b>
+          <span class="hint">@(Screen.Schedules == 1 ? T["SchedulesOnScreenOne"] : T["SchedulesOnScreenMany", Screen.Schedules]) <a class="link" href="/schedules?screen=@Screen.Id">@T["SeeScheduling"]</a></span>
+        </div>
+        @if (Screen.Today.Count > 0)
+        {
+          <div class="day-line" role="img" aria-label="@DayLabel()">
+            @for (var i = 0; i < Screen.Today.Count; i++)
+            {
+              var change = Screen.Today[i];
+              var start = (change.At.Hour * 60) + change.At.Minute;
+              var end = i + 1 < Screen.Today.Count ? (Screen.Today[i + 1].At.Hour * 60) + Screen.Today[i + 1].At.Minute : 1440;
+              <span class="day-seg @(change.Sleep ? "is-sleep" : change.Programmed ? "" : "is-default")" style="@SegmentStyle(start, end)" title="@($"{ScheduleText.Time(start)}–{ScheduleText.Time(end)} {SegmentName(change)}")">@(end - start >= 90 ? SegmentName(change) : "")</span>
+            }
+            <span class="day-now" style="@SegmentStyle((Local.Hour * 60) + Local.Minute, (Local.Hour * 60) + Local.Minute)"></span>
+          </div>
+          <div class="day-ticks" aria-hidden="true">
+            @for (var h = 0; h <= 24; h += 3)
+            {
+              <span style="@FormattableString.Invariant($"left:{h * 100.0 / 24:0.###}%")">@h.ToString("00", System.Globalization.CultureInfo.InvariantCulture)</span>
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (Screen.Agenda is { Current.Sleep: true } sleep)
+    {
+      <div class="wake-box">
+        <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@(sleep.Until is { } until ? T["AsleepUntil", ScheduleText.Time(until)] : T["Asleep"])</b></span>
+        @if (editable)
+        {
+          <button class="btn btn-secondary" type="submit" form="screen-wake"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
+        }
+        @if (Screen.Device.PlayerType == "web")
+        {
+          <span class="hint">@T["SleepWebHint"]</span>
+        }
+      </div>
+    }
+    else if (Screen.Agenda?.AwakeUntil is { } awake)
+    {
+      <div class="wake-box"><span class="wake-text"><Icon Name="power" Class="i-sm" /><b>@T["AwakeUntil", ScheduleText.Time(awake)]</b></span></div>
+    }
   </text>;
 }

@@ -59,7 +59,6 @@
   <data name="FactPaired" xml:space="preserve"><value>Connected on</value></data>
   <data name="PairedOn" xml:space="preserve"><value>{0} by {1}</value></data>
   <data name="Preview" xml:space="preserve"><value>Preview</value></data>
-  <data name="PreviewOf" xml:space="preserve"><value>First image of « {0} » (published version).</value></data>
   <data name="PreviewNeutral" xml:space="preserve"><value>No playlist: the screen shows its name on a dark background.</value></data>
   <data name="Search" xml:space="preserve"><value>Search</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search a screen</value></data>
@@ -73,7 +72,6 @@
   <data name="TurnRight" xml:space="preserve"><value>Turn right</value></data>
   <data name="TurnLeft" xml:space="preserve"><value>Turn left</value></data>
   <data name="TurnHint" xml:space="preserve"><value>If the picture is upside down on the screen, choose the other direction.</value></data>
-  <data name="PreviewPortrait" xml:space="preserve"><value>First image of « {0} » in portrait (published version).</value></data>
   <data name="Publish" xml:space="preserve"><value>Publish</value></data>
   <data name="Pending" xml:space="preserve"><value>To publish</value></data>
   <data name="DonePublishedOne" xml:space="preserve"><value>Published to 1 screen.</value></data>
@@ -275,4 +273,5 @@
   <data name="WidgetPlaceTaken" xml:space="preserve"><value>Two widgets are at the same place: move one of them.</value></data>
   <data name="WidgetNoRoom" xml:space="preserve"><value>No place is left on this screen for this widget: switch off or move another one.</value></data>
   <data name="WidgetRefused" xml:space="preserve"><value>This place does not suit this widget.</value></data>
+  <data name="ContactShort" xml:space="preserve"><value>seen {0}</value></data>
 </root>

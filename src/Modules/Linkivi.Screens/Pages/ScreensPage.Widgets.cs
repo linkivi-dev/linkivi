@@ -68,7 +68,8 @@ public sealed partial class ScreensPage
                 Value("Hour24") is { Length: > 0 } hour ? hour == "true" : had.Settings.Hour24,
                 Form($"Input.W.{kind}.Text") ?? had.Settings.Text,
                 Form($"Input.W.{kind}.Label") ?? had.Settings.Label,
-                Value("Speed") is { Length: > 0 } speed ? speed : had.Settings.Speed);
+                Value("Speed") is { Length: > 0 } speed ? speed : had.Settings.Speed,
+                Value("Align") is { Length: > 0 } align ? align : had.Settings.Align);
             posted.Add(new ScreenWidget(
                 kind, Value("On") == "true", Named<WidgetPlace>($"Input.W.{kind}.Place") ?? had.Place, Named<WidgetSize>($"Input.W.{kind}.Size") ?? had.Size,
                 Named<WidgetLook>($"Input.W.{kind}.Look") ?? had.Look, settings));

@@ -40,7 +40,8 @@ internal static class WidgetRules
             kind != WidgetKind.Clock || settings.Hour24,
             kind == WidgetKind.Clock ? null : settings.Text,
             kind == WidgetKind.Ticker && settings.Label.Length > 0 ? settings.Label : null,
-            kind == WidgetKind.Ticker ? settings.Speed : null);
+            kind == WidgetKind.Ticker ? settings.Speed : null,
+            kind != WidgetKind.Ticker && IsBand(place) ? settings.Align : null);
 
     /// <summary>What « Publier » copies to the screen: the player's widgets in JSON, or nothing without any.</summary>
     public static string Write(IReadOnlyList<PlacedWidget> widgets) =>

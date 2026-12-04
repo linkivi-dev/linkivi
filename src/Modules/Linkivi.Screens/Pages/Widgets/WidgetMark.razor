@@ -3,7 +3,7 @@
 
 @if (Widget.Place.StartsWith("band", StringComparison.Ordinal))
 {
-  <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)" hidden="@Hidden">
+  <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Widget.Align is { } align ? "wd-align-" + align : "") @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)" hidden="@Hidden">
     @if (Widget.Kind == "ticker")
     {
       <b class="wd-label" hidden="@string.IsNullOrEmpty(Widget.Label)">@Widget.Label</b>
