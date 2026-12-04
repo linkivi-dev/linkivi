@@ -97,7 +97,7 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
     public Task<PlaylistOutcome> SetDurationAsync(Guid id, Guid itemId, uint version, int seconds, CancellationToken cancellationToken = default) =>
         changes.ApplyAsync(id, version, (_, items) =>
         {
-            if (items.Find(i => i.Id == itemId) is not { } item || item.Application == Applications.Video)
+            if (items.Find(i => i.Id == itemId) is not { } item || item.Application == Applications.Video || Applications.IsSlideshow(item.Application))
             {
                 return Task.FromResult(PlaylistOutcome.NotFound);
             }

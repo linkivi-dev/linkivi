@@ -3,7 +3,7 @@
 import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
 import { localDay, skipped } from "./look.ts";
-import { nextIndex } from "./schedule.ts";
+import { Lap } from "./lap.ts";
 import { keepImage, keptImage } from "./store.ts";
 import type { Stage } from "./views.ts";
 import { sourcesOf, type Page } from "./composition/page.ts";
@@ -43,13 +43,14 @@ export class Playback {
       }
     };
     const count = state.images.length;
-    const after = (index: number) => nextIndex(index, count, skipped(state.images, failed, localDay(new Date())));
+    const lap = new Lap(state.images);
+    const after = () => lap.next(skipped(state.images, failed, localDay(new Date())));
     const neutral = () => {
       this.stage.showNeutral(state.name);
       shown();
       if (failed.size < count) {
         this.timer = window.setTimeout(() => {
-          const next = after(count - 1);
+          const next = after();
           if (next !== null) void show(next);
           else neutral();
         }, 60_000);
@@ -69,8 +70,8 @@ export class Playback {
         } else {
           const source = await this.source(item.url);
           await (item.video
-            ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item)
-            : this.stage.showImage(source, item, item.durationSeconds));
+            ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item, item.transition)
+            : this.stage.showImage(source, item, item.durationSeconds, item.transition));
         }
         this.loaded();
       } catch (error) {
@@ -82,7 +83,7 @@ export class Playback {
           this.onError(error);
         }
         failed.add(index);
-        const next = after(index);
+        const next = after();
         return next === null ? neutral() : show(next);
       }
       if (generation !== this.generation) {
@@ -90,12 +91,12 @@ export class Playback {
       }
       shown();
       this.timer = window.setTimeout(() => {
-        const next = after(index);
+        const next = after();
         if (next !== null) void show(next);
         else neutral();
       }, state.images[index].durationSeconds * 1000);
     };
-    const start = count === 0 ? null : after(count - 1);
+    const start = count === 0 ? null : after();
     if (start === null) {
       neutral();
     } else {

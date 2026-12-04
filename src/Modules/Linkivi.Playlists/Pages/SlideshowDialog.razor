@@ -1,0 +1,240 @@
+@* The window of a Diaporama images or Diaporama vidéos content: settings on the left, the slides then the settings of the whole slideshow,
+   preview on the right (applications.md, rules 33 to 43). slideshow.js orders, removes, follows the settings and sets the point to keep. *@
+@inject IStringLocalizer<PlaylistText> T
+
+@{
+  var video = Content.Application == Applications.VideoSlides;
+}
+<div class="overlay">
+  @if (CanEdit)
+  {
+    <form class="modal modal-preview slideshow-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="content-settings" @onsubmit="OnSubmit"
+          data-slideshow data-video="@(video ? "true" : null)">
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      @Head
+      <div class="modal-split-media">
+        <div class="modal-body settings">
+          <div class="set field line @(Errors.ContainsKey("Name") ? "invalid" : "")">
+            <label for="content-name">@T["NameInPlaylist"]</label>
+            <input id="content-name" name="Name" value="@Values.Name" placeholder="@Content.Name" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+            @if (Errors.ContainsKey("Name"))
+            {
+              <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
+            }
+          </div>
+          <div class="set">
+            <div class="set-title">
+              <b>@T[video ? "SlidesVideos" : "SlidesImages"] <span class="muted">· <span data-count>@Clips.Count</span> · <span data-total>@Durations.Clock(Content.DurationSeconds)</span></span></b>
+              <button class="btn btn-secondary btn-small" type="submit" name="act" value="addmore"><Icon Name="plus" Class="i-sm" />@T["SlidesAdd"]</button>
+            </div>
+            <ol class="slides" data-slides>
+              @foreach (var clip in Clips)
+              {
+                var id = clip.Media.MediaId.ToString("D");
+                var (start, end) = clip.Media.ExtractOf(clip.Length);
+                <li class="slide" data-id="@id" data-src="@(video ? $"/media/{id}/thumbnail" : $"/media/{id}")" data-length="@clip.Length" draggable="true">
+                  <input type="hidden" name="Media" value="@id" />
+                  <input type="hidden" name="FocusX.@id" value="@clip.Media.FocusX" />
+                  <input type="hidden" name="FocusY.@id" value="@clip.Media.FocusY" />
+                  <button class="grip" type="button" aria-label="@T["SlideMove", clip.Name]"><Icon Name="grip" Class="i-sm" /></button>
+                  <img class="slide-thumb" src="/media/@id/thumbnail" alt="" loading="lazy" draggable="false" />
+                  <span class="slide-name" title="@clip.Name">@clip.Name</span>
+                  @if (video)
+                  {
+                    <span class="slide-extract @(Errors.ContainsKey("Extract." + id) ? "invalid" : "")" aria-label="@T["SlideExtract", clip.Name]">
+                      <input class="mono" name="Start.@id" value="@DurationText.Format(start)" inputmode="numeric" autocomplete="off" aria-label="@T["Start"]" />
+                      <span>–</span>
+                      <input class="mono" name="End.@id" value="@DurationText.Format(end)" inputmode="numeric" autocomplete="off" aria-label="@T["End"]" />
+                    </span>
+                  }
+                  <button class="icon-btn" type="button" data-slide-move="-1" aria-label="@T["SlideEarlier", clip.Name]"><Icon Name="chevron-up" Class="i-sm" /></button>
+                  <button class="icon-btn" type="button" data-slide-move="1" aria-label="@T["SlideLater", clip.Name]"><Icon Name="down" Class="i-sm" /></button>
+                  <button class="icon-btn danger" type="button" data-slide-remove aria-label="@T["SlideRemove", clip.Name]"><Icon Name="trash" Class="i-sm" /></button>
+                </li>
+              }
+            </ol>
+            @if (Errors.ContainsKey("Total"))
+            {
+              <span class="error">@T["ErrorSlideshowTooLong"]</span>
+            }
+            @if (Errors.TryGetValue("Media", out var mediaError))
+            {
+              <span class="error">@T["Error" + mediaError]</span>
+            }
+            @if (Errors.Keys.Any(k => k.StartsWith("Extract.", StringComparison.Ordinal)))
+            {
+              <span class="error">@T["ErrorSlideExtract"]</span>
+            }
+          </div>
+          @if (!video)
+          {
+            <div class="set field line @(Errors.ContainsKey("Seconds") ? "invalid" : "")">
+              <label for="slides-seconds">@T["SlidesSecondsEach"]</label>
+              <Stepper Id="slides-seconds" Name="Seconds" Value="@Values.Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5"
+                       MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" />
+              @if (Errors.ContainsKey("Seconds"))
+              {
+                <span class="error">@T["DurationInvalid"]</span>
+              }
+            </div>
+          }
+          <div class="set line">
+            <span class="line-label">@T["SlidesOrder"]</span>
+            <SegmentedChoice Name="Order" Legend="@T["SlidesOrder"]" LegendClass="sr-only" Value="@Settings.Order"
+                             Options="@([(SlideshowSettings.Sequence, T["SlidesOrderSequence"].Value), (SlideshowSettings.Random, T["SlidesOrderRandom"].Value)])" />
+          </div>
+          <div class="set line">
+            @if (video)
+            {
+              <span class="line-label">@T["SlidesTransition"]</span>
+              <SegmentedChoice Name="Transition" Legend="@T["SlidesTransition"]" LegendClass="sr-only" Value="@Settings.TransitionFor(Content.Application)"
+                               Options="@([(SlideshowSettings.NoTransition, T["TransitionNone"].Value), (SlideshowSettings.FadeBlack, T["TransitionFadeBlack"].Value)])" />
+            }
+            else
+            {
+              <span class="line-label">@T["SlidesTransition"]</span>
+              <SegmentedChoice Name="Transition" Legend="@T["SlidesTransition"]" LegendClass="sr-only" Value="@Settings.TransitionFor(Content.Application)"
+                               Options="@([(SlideshowSettings.Fade, T["TransitionFade"].Value), (SlideshowSettings.Slide, T["TransitionSlide"].Value), (SlideshowSettings.NoTransition, T["TransitionNone"].Value)])" />
+            }
+          </div>
+          @if (!video)
+          {
+            <div class="set line">
+              <span class="line-label">@T["Motion"]</span>
+              <SegmentedChoice Name="Motion" Legend="@T["Motion"]" LegendClass="sr-only" Value="@Values.Motion"
+                               Options="@([(ContentSettings.NoMotion, T["MotionNone"].Value), (ContentSettings.ZoomIn, T["MotionZoomIn"].Value), (ContentSettings.ZoomOut, T["MotionZoomOut"].Value), (SlideshowSettings.Alternate, T["MotionAlternate"].Value)])" />
+            </div>
+          }
+          <div class="set line">
+            <span class="line-label">@T["Fit"]</span>
+            <SegmentedChoice Name="Fit" Legend="@T["Fit"]" LegendClass="sr-only" Value="@Values.Fit"
+                             Options="@([(ContentSettings.Whole, T[video ? "FitWholeVideo" : "FitWhole"].Value), (ContentSettings.Fill, T["FitFill"].Value)])" />
+          </div>
+          <div class="set when-whole line">
+            <span class="line-label">@T[video ? "AroundVideo" : "Around"]</span>
+            <SegmentedChoice Name="Background" Legend="@T[video ? "AroundVideo" : "Around"]" LegendClass="sr-only" Value="@Values.Background"
+                             Options="@([(ContentSettings.Blur, T[video ? "BackgroundBlurVideo" : "BackgroundBlur"].Value), (ContentSettings.Black, T["BackgroundBlack"].Value), (ContentSettings.Color, T["BackgroundColor"].Value)])" />
+            <div class="when-color field @(Errors.ContainsKey("Color") ? "invalid" : "")">
+              <div class="swatches" data-swatches>
+                @foreach (var swatch in ContentSettings.Swatches)
+                {
+                  <button class="swatch@(string.Equals(swatch, Values.Color, StringComparison.OrdinalIgnoreCase) ? " on" : "")" type="button" style="background:@swatch" data-color="@swatch" aria-label="@swatch"></button>
+                }
+                <label class="sr-only" for="content-color">@T["ColorCode"]</label>
+                <input id="content-color" class="swatch-code" name="Color" value="@Values.Color" maxlength="7" spellcheck="false" autocomplete="off" />
+              </div>
+              @if (Errors.TryGetValue("Color", out var colorError))
+              {
+                <span class="error">@T["Error" + colorError]</span>
+              }
+            </div>
+          </div>
+          <div class="set when-fill"><span class="hint">@T["SlideFocusHint"]</span></div>
+          @if (video)
+          {
+            <div class="set line">
+              <label class="switch"><span>@T["Sound"]</span><input class="sr-only" type="checkbox" name="Sound" value="on" checked="@Values.Sound" /><span class="track" aria-hidden="true"></span></label>
+              <div class="volume when-sound">
+                <Icon Name="volume" Class="i-sm" />
+                <label class="sr-only" for="content-volume">@T["Volume"]</label>
+                <input id="content-volume" class="range" type="range" name="Volume" min="1" max="100" value="@Values.Volume" />
+              </div>
+            </div>
+          }
+          <PeriodFields Content="Content" Values="Values" Errors="Errors" />
+        </div>
+        <div class="preview">
+          <div class="preview-toolbar">
+            <h3>@T["Preview"]</h3>
+            <span class="slide-nav">
+              <button class="icon-btn" type="button" data-slide-step="-1" aria-label="@T["SlidePrevious"]"><Icon Name="chevron-left" Class="i-sm" /></button>
+              <span class="muted" data-slide-position></span>
+              <button class="icon-btn" type="button" data-slide-step="1" aria-label="@T["SlideNext"]"><Icon Name="chevron-right" Class="i-sm" /></button>
+            </span>
+          </div>
+          <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-look-stage data-fit="@Values.Fit" data-background="@Values.Background"
+               data-motion="@(video ? ContentSettings.NoMotion : Values.Motion)" style="--look-color:@Values.Color;--look-x:50%;--look-y:50%">
+            <img class="look-backdrop" src="" alt="" aria-hidden="true" />
+            <img class="look-media" src="" alt="" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot split">
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove"><Icon Name="trash" Class="i-sm" />@T["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@T["Save"]</button>
+        </span>
+      </div>
+    </form>
+  }
+  else
+  {
+    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="content-title">
+      @Head
+      <div class="modal-split-media">
+        <div class="modal-body settings">
+          <div class="set">
+            <ol class="slides">
+              @foreach (var clip in Clips)
+              {
+                <li class="slide"><img class="slide-thumb" src="/media/@clip.Media.MediaId/thumbnail" alt="" loading="lazy" /><span class="slide-name">@clip.Name</span></li>
+              }
+            </ol>
+          </div>
+          <div class="set"><div class="total"><span>@T["SlidesTotal"]</span><b>@Durations.Clock(Content.DurationSeconds)</b></div></div>
+          <div class="set"><p class="muted">@T["ReadOnlyNote"]</p></div>
+        </div>
+        <div class="preview">
+          <div class="preview-toolbar"><h3>@T["Preview"]</h3></div>
+          <div class="preview-stage look-stage" data-fit="@Settings.Fit" data-background="@Settings.BackgroundFor(Content.Application)" data-motion="none" style="--look-color:@(Settings.BackgroundColor ?? "#0B1F3A")">
+            <img class="look-backdrop" src="/media/@Content.MediaId/thumbnail" alt="" aria-hidden="true" />
+            <img class="look-media" src="/media/@Content.MediaId/thumbnail" alt="@Content.Name" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>The slides to show, in order: the saved ones, or those posted when a setting was refused.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<SlideClip> Clips { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  private SlideshowSettings Settings => Content.Slides ?? new SlideshowSettings();
+
+  private RenderFragment Head => __builder =>
+  {
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Content.Application" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+  };
+}

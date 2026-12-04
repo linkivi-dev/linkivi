@@ -27,7 +27,7 @@ internal sealed class PlaylistService(
             {
                 Zones = screens.Select(s => s.ZoneId).Distinct().ToList(),
                 Visible = screens.Where(s => access.Sees(s.ZoneId)).ToList(),
-                HasVideo = contents.Any(i => i.Application == Applications.Video),
+                HasVideo = contents.Any(i => i.Application is Applications.Video or Applications.VideoSlides),
                 UpdatedAt = playlist.UpdatedAt,
             });
         }
@@ -44,7 +44,7 @@ internal sealed class PlaylistService(
         }
 
         var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var mediaIds = items.Select(i => Applications.MediaOf(i.Application, i.Settings)).OfType<Guid>();
+        var mediaIds = items.Where(i => i.Application != Applications.Composition).SelectMany(i => Applications.MediaUsedBy(i.Application, i.Settings));
         var media = await library.FindAsync(mediaIds, cancellationToken).ConfigureAwait(false);
         var used = items.Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
         var pages = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
@@ -54,16 +54,20 @@ internal sealed class PlaylistService(
         foreach (var item in items)
         {
             var settings = Applications.Read(item.Application, item.Settings) ?? new ContentSettings();
+            var slides = Applications.ReadSlideshow(item.Application, item.Settings);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
             var mediaName = image?.Name ?? "";
             var compositionId = Applications.CompositionOf(item.Application, item.Settings);
             var composition = compositionId is { } cid ? pages.GetValueOrDefault(cid) : null;
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, composition?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, composition?.Name ?? slides?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
                 CompositionId = compositionId,
+                Slides = slides,
+                Clips = slides is null ? [] : slides.Media.Where(m => media.ContainsKey(m.MediaId))
+                    .Select(m => new SlideClip(m, media[m.MediaId].Name, media[m.MediaId].Width, media[m.MediaId].Height, Applications.LengthOf(media[m.MediaId].Duration))).ToList(),
                 Page = composition?.Document,
                 AlsoIn = compositionId is { } shared ? (uses.GetValueOrDefault(shared) ?? []).Where(l => l.Id != id).Select(l => l.Name).ToList() : [],
             });

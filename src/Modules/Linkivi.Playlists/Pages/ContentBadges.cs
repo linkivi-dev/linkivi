@@ -12,6 +12,11 @@ internal static class ContentBadges
             return content.AlsoIn.Count == 0 ? [] : [text["AlsoIn", string.Join(", ", content.AlsoIn)]];
         }
 
+        if (content.Slides is { } slides)
+        {
+            return Slideshow(content, slides, text);
+        }
+
         var settings = content.Settings;
         var badges = new List<string>();
         var background = settings.BackgroundFor(content.Application);
@@ -56,12 +61,57 @@ internal static class ContentBadges
         return badges;
     }
 
-    /// <summary>« 1.12.2026 – 31.12.2026 », « dès le 1.12.2026 », « jusqu'au 31.12.2026 », or null every day.</summary>
-    public static string? Period(ContentSettings settings, IStringLocalizer<PlaylistText> text) => (settings.From, settings.To) switch
+    private static List<string> Slideshow(ContentView content, SlideshowSettings slides, IStringLocalizer<PlaylistText> text)
     {
-        ({ } from, { } to) => text["BadgePeriod", ContentForm.DateText(from), ContentForm.DateText(to)].Value,
-        ({ } from, null) => text["BadgeFrom", ContentForm.DateText(from)].Value,
-        (null, { } to) => text["BadgeUntil", ContentForm.DateText(to)].Value,
+        var video = content.Application == Applications.VideoSlides;
+        var badges = new List<string> { text[video ? "BadgeVideos" : "BadgeImages", slides.Media.Count].Value };
+        if (!video)
+        {
+            badges.Add(text["BadgeEachImage", slides.SecondsPerImage]);
+        }
+
+        if (slides.Order == SlideshowSettings.Random)
+        {
+            badges.Add(text["BadgeRandom"]);
+        }
+
+        var transition = slides.TransitionFor(content.Application);
+        if (transition != (video ? SlideshowSettings.NoTransition : SlideshowSettings.Fade))
+        {
+            badges.Add(text[transition switch { SlideshowSettings.Slide => "TransitionSlide", SlideshowSettings.NoTransition => "TransitionNone", _ => "TransitionFadeBlack" }]);
+        }
+
+        if (slides.Motion != ContentSettings.NoMotion)
+        {
+            badges.Add(text[slides.Motion switch { ContentSettings.ZoomIn => "MotionZoomIn", ContentSettings.ZoomOut => "MotionZoomOut", _ => "MotionAlternate" }]);
+        }
+
+        if (slides.Fit == ContentSettings.Fill)
+        {
+            badges.Add(text["BadgeFill"]);
+        }
+
+        if (slides.Volume > 0)
+        {
+            badges.Add(text["BadgeSound", slides.Volume]);
+        }
+
+        if (Period(slides.From, slides.To, text) is { } period)
+        {
+            badges.Add(period);
+        }
+
+        return badges;
+    }
+
+    /// <summary>« 1.12.2026 – 31.12.2026 », « dès le 1.12.2026 », « jusqu'au 31.12.2026 », or null every day.</summary>
+    public static string? Period(ContentSettings settings, IStringLocalizer<PlaylistText> text) => Period(settings.From, settings.To, text);
+
+    private static string? Period(DateOnly? from, DateOnly? to, IStringLocalizer<PlaylistText> text) => (from, to) switch
+    {
+        ({ } start, { } end) => text["BadgePeriod", ContentForm.DateText(start), ContentForm.DateText(end)].Value,
+        ({ } start, null) => text["BadgeFrom", ContentForm.DateText(start)].Value,
+        (null, { } end) => text["BadgeUntil", ContentForm.DateText(end)].Value,
         _ => null,
     };
 }

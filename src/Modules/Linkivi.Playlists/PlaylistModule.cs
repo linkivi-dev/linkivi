@@ -18,6 +18,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistChanges>();
         services.AddScoped<PlaylistService>();
         services.AddScoped<PlaylistEditor>();
+        services.AddScoped<SlideshowEditor>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();

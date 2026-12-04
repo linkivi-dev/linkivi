@@ -15,6 +15,9 @@ public enum ContentError
     DateInvalid,
     PeriodInverted,
     NameTooLong,
+    NoMedia,
+    TooManyMedia,
+    SlideshowTooLong,
 }
 
 /// <summary>
@@ -121,9 +124,16 @@ internal static partial class ContentForm
 
     private static ContentSettings PeriodOf(ContentSettings settings, Func<string, string?> field, Dictionary<string, ContentError> errors)
     {
+        var (from, to) = PeriodOf(field, errors);
+        return settings with { From = from, To = to };
+    }
+
+    /// <summary>The days of the « Period » field group (applications.md, rule 8): none when it is off; a refused date is told under « Period ».</summary>
+    public static (DateOnly? From, DateOnly? To) PeriodOf(Func<string, string?> field, Dictionary<string, ContentError> errors)
+    {
         if (field("Period") is not ("on" or "true"))
         {
-            return settings with { From = null, To = null };
+            return (null, null);
         }
 
         DateOnly? from = null;
@@ -151,10 +161,10 @@ internal static partial class ContentForm
             errors["Period"] = ContentError.PeriodInverted;
         }
 
-        return settings with { From = from, To = to };
+        return (from, to);
     }
 
-    private static string? NameOf(string? text, Dictionary<string, ContentError> errors)
+    public static string? NameOf(string? text, Dictionary<string, ContentError> errors)
     {
         var name = text?.Trim();
         if (name?.Length > ContentSettings.NameMaxLength)

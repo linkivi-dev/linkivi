@@ -133,7 +133,7 @@ public class VideoTests(RunningLinkivi linkivi)
     }
 
     /// <summary>The start of an MP4 followed by what the fake converter reads.</summary>
-    private static byte[] FakeVideo(string description) =>
+    internal static byte[] FakeVideo(string description) =>
         [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), 0, 0, 2, 0, .. System.Text.Encoding.ASCII.GetBytes(" fake-video " + description + " ")];
 
     /// <summary>Eight seconds of a test picture in WebM (VP9), which the fake converter keeps as it is.</summary>

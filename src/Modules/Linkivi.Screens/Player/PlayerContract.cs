@@ -57,11 +57,14 @@ public sealed record PlayerState(
 /// A composition (compositions.md, rule 27; ADR 0022) has an empty <paramref name="Url"/> and its page in <paramref name="Composition"/>
 /// (JSON, each media of the page with its address in « src », the background's in « bgSrc »); <paramref name="Media"/> are these
 /// addresses, kept to play without network. A player that does not know compositions skips them.
+/// A slideshow (applications.md, rule 43) arrives as one entry per media, in order: <paramref name="Transition"/> says how each
+/// comes in, « fade », « slide », « fade-black » or « none »; entries with the same <paramref name="Shuffle"/> are one slideshow in random
+/// order, mixed again at each lap of the loop. A player that does not know these fades from one to the next, in order.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
     string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null,
-    string? Composition = null, IReadOnlyList<string>? Media = null);
+    string? Composition = null, IReadOnlyList<string>? Media = null, string Transition = "fade", string? Shuffle = null);
 
 /// <summary>
 /// A schedule slot: its images on the <paramref name="Days"/> (bit 0 Monday to bit 6 Sunday), from <paramref name="Start"/> to

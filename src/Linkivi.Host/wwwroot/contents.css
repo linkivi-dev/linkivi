@@ -1,8 +1,8 @@
 /* Fenêtre d'un contenu Image ou Vidéo (maquettes/applications-image-video.html, validée le 2026-12-02). */
-.content-window { max-height: calc(100vh - 64px); }
-.content-window .modal-split-media { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-.content-window .modal-body.settings { position: relative; padding: 0; gap: 0; min-height: 0; overflow-y: auto; }
-.content-window .preview { min-height: 0; overflow: hidden; }
+.content-window, .slideshow-window { max-height: calc(100vh - 64px); }
+.content-window .modal-split-media, .slideshow-window .modal-split-media { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.content-window .modal-body.settings, .slideshow-window .modal-body.settings { position: relative; padding: 0; gap: 0; min-height: 0; overflow-y: auto; }
+.content-window .preview, .slideshow-window .preview { min-height: 0; overflow: hidden; }
 .set { padding: 18px 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
 .set:first-child { border-top: 0; }
 .set-title { font-size: 13px; color: var(--text-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -68,6 +68,12 @@
 .content-window:not(:has([name="Period"]:checked)) .when-period,
 .content-window:has([name="Period"]:checked) .when-always,
 .content-window:not(:has([name="Sound"]:checked)) .when-sound { display: none; }
+.slideshow-window:has([name="Fit"][value="fill"]:checked) .when-whole,
+.slideshow-window:has([name="Fit"][value="whole"]:checked) .when-fill,
+.slideshow-window:not(:has([name="Background"][value="color"]:checked)) .when-color,
+.slideshow-window:not(:has([name="Period"]:checked)) .when-period,
+.slideshow-window:has([name="Period"]:checked) .when-always,
+.slideshow-window:not(:has([name="Sound"]:checked)) .when-sound { display: none; }
 
 /* Aperçu : comme le player le montrera */
 .look-stage .look-backdrop { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(24px) brightness(0.7); display: none; }
@@ -112,3 +118,26 @@
 .trim-track { cursor: pointer; }
 .look-moment { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 4px 10px; border-radius: var(--r-sm); background: rgba(11, 31, 58, 0.8); color: #fff; font-size: 12px; pointer-events: none; }
 .trim-film[hidden], .trim-tip[hidden], .trim-playhead[hidden], .look-moment[hidden] { display: none; }
+
+/* Diaporamas : les médias en liste, un réglage par ligne (maquettes/applications-diaporamas.html) */
+.set.line { flex-direction: row; align-items: center; gap: 12px; padding: 8px 24px; flex-wrap: wrap; }
+.set.line > label:first-child, .set.line > .line-label { font-size: 13px; color: var(--text-2); width: 104px; flex: none; }
+.set.line > .seg-field { flex: 1; }
+.set.line .stepper { margin-left: auto; }
+.slides { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
+.slide { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.slide.on { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.slide .grip { cursor: grab; border: 0; background: none; color: var(--text-3); padding: 0; }
+.slide-thumb { width: 56px; height: 34px; object-fit: cover; border-radius: var(--r-sm); flex: none; background: var(--surface-2); }
+.slide-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.slide-extract { display: flex; align-items: center; gap: 4px; }
+.slide-extract input { width: 56px; height: var(--h-sm); padding: 0 6px; font-size: 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text); }
+.slide-extract.invalid input { border-color: var(--danger); }
+.slide .icon-btn.danger { color: var(--danger-text); }
+.slide-nav { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+@media (min-width: 721px) {
+  .slideshow-window .modal-split-media { grid-template-columns: 500px minmax(0, 1fr); }
+}
+.set.line .seg { grid-auto-columns: auto; }
+.set.line .seg label { padding: 0 7px; }
+.set.line .switch { width: 100%; }

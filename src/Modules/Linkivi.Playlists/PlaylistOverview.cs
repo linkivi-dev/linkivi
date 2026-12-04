@@ -33,17 +33,17 @@ internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAcce
         var all = await db.Playlists.AsNoTracking().OrderBy(p => p.CreatedAt).Select(p => new { p.Id, p.Name })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var playlists = all.ToDictionary(p => p.Id, p => p.Name);
-        var items = await db.Items.AsNoTracking().Where(i => i.Application == Applications.Image || i.Application == Applications.Video)
+        var items = await db.Items.AsNoTracking().Where(i => i.Application != Applications.Composition)
             .OrderBy(i => i.PlaylistId).ThenBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var ending = items.Select(i => (Item: i, Settings: Applications.Read(i.Application, i.Settings)))
-            .Where(c => c.Settings?.To is { } to && Math.Abs(to.DayNumber - today.DayNumber) <= IPlaylistOverview.Days)
+        var ending = items.Select(i => (Item: i, Period: Applications.PeriodOf(i.Application, i.Settings), Media: Applications.MediaOf(i.Application, i.Settings)))
+            .Where(c => c.Period?.To is { } to && Math.Abs(to.DayNumber - today.DayNumber) <= IPlaylistOverview.Days)
             .ToList();
-        var media = await library.FindAsync(ending.Select(c => c.Settings!.MediaId), cancellationToken).ConfigureAwait(false);
+        var media = await library.FindAsync(ending.Select(c => c.Media).OfType<Guid>(), cancellationToken).ConfigureAwait(false);
         return new PlaylistOverview(
             playlists.Count,
             ending.Select(c => new EndingContent(
                     c.Item.PlaylistId, playlists.GetValueOrDefault(c.Item.PlaylistId) ?? "",
-                    c.Settings!.Name ?? media.GetValueOrDefault(c.Settings.MediaId)?.Name ?? "", c.Settings.To!.Value))
+                    c.Period!.Value.Name ?? (c.Media is { } first ? media.GetValueOrDefault(first)?.Name : null) ?? "", c.Period.Value.To!.Value))
                 .OrderBy(c => c.To).ThenBy(c => c.PlaylistName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList(),
             all.Count == 0 ? null : await FirstAsync(all[0].Id, all[0].Name, cancellationToken).ConfigureAwait(false));
@@ -53,7 +53,7 @@ internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAcce
     {
         var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position)
             .Select(i => new { i.Application, i.Settings, i.DurationSeconds }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var media = items.Where(i => i.Application == Applications.Image || i.Application == Applications.Video)
+        var media = items.Where(i => i.Application != Applications.Composition)
             .Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is not null);
         return new FirstPlaylist(id, name, items.Count, items.Sum(i => i.DurationSeconds), media);
     }

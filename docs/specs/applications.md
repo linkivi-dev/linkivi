@@ -93,6 +93,21 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 31. Droits : propriétaire et administrateurs activent ou coupent les widgets dans Réglages ; éditeurs et lecteurs voient la liste avec « Activé » ou « Coupé », sans interrupteur. Ceux qui peuvent modifier un écran ajoutent et règlent ses widgets, et ne copient que vers les écrans qu'ils peuvent modifier.
 32. Les widgets réglés avant cette version sont repris : chacun est posé, avec ses réglages, sur les écrans qu'il visait et où il n'était pas coupé (le plus ancien garde une place disputée, et un seul de chaque sorte par écran) ; les sortes ainsi posées sont activées.
 
+### Diaporama images et Diaporama vidéos (maquette `applications-diaporamas.html`, validée le 2026-12-04 avec les 13 recommandations)
+33. Deux applications du groupe Médias, **Diaporama images** et **Diaporama vidéos**, activées d'office pour toutes les entreprises comme Image et Vidéo (règle 16) ; pour mélanger images et vidéos, la liste suffit. Un diaporama est **un contenu** de la liste : de 1 à 100 médias, **60 minutes au plus** comme tout contenu ; au-delà, c'est refusé (« Le diaporama dure plus de 60 minutes. »).
+34. **Ajout en choix multiple** : la grande fenêtre d'ajout laisse cocher plusieurs médias ; l'ordre des clics donne l'ordre du diaporama (un numéro sur chaque média, le pied dit « 3 sélectionnées · 10 s chacune · 0:30 »). « Créer le diaporama » le pose aussitôt avec les réglages par défaut (images 10 s ou la durée de l'entreprise, vidéos entières) et le nomme « Diaporama d'images du 4.12.2026 ». Le bouton « Ajouter » de la fenêtre du diaporama rouvre ce choix : les médias déjà présents sont laissés de côté, les autres vont à la fin.
+35. **Ligne dans la liste** : miniature du premier média, nom, étiquettes (« 3 images », « 10 s chacune », « Au hasard », transition, mouvement, « Remplir », son, période) et durée totale ; pas de champ − valeur + dans la ligne, la durée se règle dans la fenêtre.
+36. **Images** : une seule durée pour toutes (de 1 s à 60 min, comme règle 3) ; une image qui doit rester plus longtemps est un contenu Image. Durée du contenu = nombre d'images × durée.
+37. **Vidéos** : un extrait par vidéo (début et fin, 1 s au moins et la fin de la vidéo au plus), pas de « Lire N fois » (la liste boucle déjà). Durée du contenu = somme des extraits. Un extrait vide ou au-delà de la fin est refusé sous la liste, rien n'est enregistré.
+38. **Ordre** : « Dans l'ordre » (par défaut) ou « Au hasard » ; au hasard, les médias du diaporama sont mélangés à chaque tour de la liste, jamais avec le même premier média que la fin du tour d'avant.
+39. **Transition** : images, « Fondu » (par défaut), « Glisser » ou « Aucune » ; vidéos, « Aucune » (par défaut) ou « Fondu au noir ». Pas d'autre transition.
+40. **Cadrage et mouvement** communs : « Image entière » sur un fond (flou, noir, couleur) ou « Remplir l'écran » autour d'un **point à garder par image**, choisi en cliquant sur l'aperçu ; mouvement des images : aucun, zoom avant, zoom arrière ou **alterné** (avant, arrière, avant…).
+41. **Son** des vidéos, commun à tout le diaporama : coupé par défaut, sinon un volume de 1 à 100 %.
+42. **Nom** dans la liste (facultatif, 60 caractères au plus) et **période de diffusion** (règle 8), comme Image et Vidéo ; mêmes règles de refus (règle 11).
+43. **Publication** : un diaporama est publié comme une suite de contenus Image ou Vidéo, un par média et dans l'ordre, que le player lit sans rien savoir du diaporama ; chacun porte la transition de son diaporama, et « au hasard » est dit par un nom de série commun (`shuffle`) que le player mélange (`player-v1`, `transition` et `shuffle`). Le mouvement « alterné » est réglé à la publication (rang pair : zoom avant, impair : zoom arrière).
+44. **Fenêtres compactes** (décision 8) : un réglage par ligne, libellé à gauche, sans phrase d'aide, pour tenir sans défilement sur un écran d'ordinateur ; les fenêtres Image et Vidéo seront reprises ensuite pour leur ressembler.
+45. Un média d'un diaporama compte comme utilisé (`medias.md`, règle 9) ; « Remplacer » un média le change aussi dans les diaporamas.
+
 Les autres applications : à rédiger une fois l'inventaire validé.
 
 ## Parcours
@@ -102,13 +117,18 @@ Les autres applications : à rédiger une fois l'inventaire validé.
 ### P2 — Régler une vidéo
 Éditeur : + de l'application Vidéo → choisir « Visite des locaux » (2:15) → ouvrir → extrait de 0:20 à 1:50, lire 2 fois, son à 70 % → Enregistrer → la durée du contenu est 3:00.
 
+### P3 — Faire un diaporama
+Éditeur : + de l'application Diaporama images → cocher « Salle », « Façade », « Hall » dans cet ordre → Créer le diaporama (30 s, « 3 images ») → ouvrir → avancer « Façade », 5 s par image, transition « Glisser » → Enregistrer → la ligne dit « 3 images », « 5 s chacune » et dure 0:15 ; l'écran montre les images l'une après l'autre. Avec Diaporama vidéos : un extrait par vidéo, la ligne dure la somme.
+
 ## Cas limites et erreurs
 - Durée d'image hors limites, extrait vide ou inversé, durée de vidéo calculée au-delà de 60 min, date de fin avant la date de début, date mal écrite, couleur mal écrite, nom trop long : refusé sous le champ, rien n'est enregistré.
 - Vidéo encore en conversion : visible mais pas proposée dans la fenêtre de choix.
+- Diaporama : aucun média gardé, plus de 100 médias, durée totale au-delà de 60 min, extrait invalide : refusé sous la liste ou dans la fenêtre d'ajout, rien n'est enregistré. Un média supprimé de la médiathèque ne peut pas l'être tant qu'un diaporama l'utilise.
 - Les dates s'écrivent jour, mois, année (« 1.12.2026 » ; « 1/12/2026 » et « 2026-12-01 » sont acceptés).
 
 ## Écarts avec la maquette
 - Le flou d'une vidéo est fait d'une image de la vidéo, prise au début de l'extrait, et non de la vidéo qui défile.
+- Diaporamas : l'extrait d'une vidéo se règle avec deux champs « début » et « fin » par vidéo, sans la bande d'images de la maquette ; la ligne montre la miniature du premier média, sans mosaïque ni nombre sur l'image ; la pastille « Nouveau » de la colonne n'est pas faite.
 - Le réglage du son par écran n'existe pas encore : le son d'un contenu est joué partout où l'appareil le permet.
 
 ## Droits
@@ -125,3 +145,4 @@ Dépend de : `medias`, `connexions` (pour les applications à compte). Expose : 
 ## Vérifications réelles
 - Météo réelle (Open-Meteo) depuis le serveur de prod
 - YouTube : vidéos qui refusent l'intégration
+- Diaporamas : sur un vrai téléviseur et sur Android TV, les transitions « Glisser » et « Fondu au noir » sont fluides ; un diaporama de dix vidéos s'enchaîne sans noir long ni saccade (lecture matérielle) ; hors ligne, toutes les images et vidéos du diaporama sont déjà sur l'appareil
