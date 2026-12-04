@@ -12,12 +12,16 @@ public sealed class HomeText;
 
 /// <summary>
 /// Everything the home page shows (spec accueil.md), read at once: <paramref name="Now"/> in the company's
-/// <paramref name="Zone"/>, and the media of the activity lines that still exist.
+/// <paramref name="Zone"/>, the media of the activity lines that still exist, and the <paramref name="Recent"/> media that
+/// « Pour commencer » shows.
 /// </summary>
 public sealed record HomeView(
     string Company, TimeZoneInfo Zone, DateTimeOffset Now, MemberRole Role, ScreenOverview Screens, PlaylistOverview Playlists, MediaOverview Media,
-    IReadOnlyList<ActivityLine> Activity, IReadOnlyDictionary<Guid, MediaSummary> Thumbnails)
+    IReadOnlyList<ActivityLine> Activity, IReadOnlyDictionary<Guid, MediaSummary> Thumbnails, IReadOnlyList<MediaSummary> Recent)
 {
+    /// <summary>The media thumbnails of the imported step (rule 14).</summary>
+    public const int RecentMedia = 3;
+
     /// <summary>The lines of activity the home page shows (rule 13).</summary>
     public const int ActivityLines = 6;
 
@@ -53,6 +57,9 @@ public sealed class HomeReader(
         var mediaOverview = await media.ReadAsync(cancellationToken).ConfigureAwait(false);
         var activity = await journal.RecentAsync(HomeView.ActivityLines, cancellationToken).ConfigureAwait(false);
         var thumbnails = await library.FindAsync(activity.SelectMany(a => a.Media).Distinct(), cancellationToken).ConfigureAwait(false);
-        return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails);
+        var recent = screenOverview.Total == 0 && mediaOverview.Count > 0
+            ? await library.ListAsync(null, HomeView.RecentMedia, cancellationToken: cancellationToken).ConfigureAwait(false)
+            : [];
+        return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails, recent);
     }
 }

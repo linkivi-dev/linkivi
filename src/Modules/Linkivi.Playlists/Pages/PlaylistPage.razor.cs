@@ -80,6 +80,9 @@ public partial class PlaylistPage
 
     private IReadOnlyList<string> enabledApps = [];
 
+    /// <summary>The step of « Pour commencer » the message proposes after an addition (spec accueil.md, rule 15).</summary>
+    private StartStep? next;
+
     protected override async Task OnInitializedAsync()
     {
         if (!Access.CanView)
@@ -89,6 +92,11 @@ public partial class PlaylistPage
         }
 
         view = await Playlists.FindAsync(Id);
+        if (view is not null && Done == "Added")
+        {
+            next = await Start.NextAsync();
+        }
+
         if (view is null || !Access.CanEdit)
         {
             return;

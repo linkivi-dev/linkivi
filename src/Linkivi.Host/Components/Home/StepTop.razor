@@ -1,0 +1,18 @@
+@* The head of a step of « Pour commencer »: its number, or a check once done, and how long it takes. *@
+@inject IStringLocalizer<HomeText> T
+
+<div class="step-top">
+  <span class="step-num">@if (Done) { <Icon Name="check" Class="i-sm" /> } else { @Number }</span>
+  <span class="step-state">@(Done ? T["StepDone"] : T["StepMinutes", Minutes])</span>
+</div>
+
+@code {
+  [Parameter]
+  public int Number { get; set; }
+
+  [Parameter]
+  public bool Done { get; set; }
+
+  [Parameter]
+  public int Minutes { get; set; }
+}

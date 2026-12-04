@@ -54,6 +54,7 @@ public class UsageTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await PlaylistTests.ImportAsync(page, ("Façade.jpg", SKColors.SteelBlue));
         await ScreenTests.CreatePlaylistAsync(page, "Bienvenue");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fermer le message" }).ClickAsync();
         await page.Locator("a.back").ClickAsync();
 
         await page.GotoAsync("/media");

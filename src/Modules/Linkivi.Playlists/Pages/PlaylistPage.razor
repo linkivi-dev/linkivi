@@ -12,6 +12,7 @@
 @inject IOrganizationDirectory Organizations
 @inject IStringLocalizer<PlaylistText> T
 @inject NavigationManager Navigation
+@inject IGettingStarted Start
 
 <PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
 
@@ -20,7 +21,16 @@
   <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
   @if (Done is "Saved" or "Added" && error is null)
   {
-    <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+    <div class="alert alert-success" role="status">
+      @if (Done == "Added")
+      {
+        <div class="row-inline"><span>@T["DoneAdded"]</span><NextStep Step="next" /></div>
+      }
+      else
+      {
+        @T["Done" + Done]
+      }
+    </div>
   }
   @if (error is not null)
   {

@@ -15,14 +15,19 @@ public class HomeTests(RunningLinkivi linkivi)
         await page.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         var start = page.Locator(".start");
-        await Assertions.Expect(start.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Pour commencer");
-        await Assertions.Expect(start.Locator(".card-head .muted")).ToHaveTextAsync("0 sur 3");
+        await Assertions.Expect(start.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync("Votre premier écran en trois étapes");
+        await Assertions.Expect(start.Locator(".start-kicker b")).ToHaveTextAsync("0 sur 3");
+        await Assertions.Expect(start.Locator(".start-step.is-current")).ToContainTextAsync("Importer des médias");
+        await RunningLinkivi.CaptureAsync(page, "accueil-premier-acces");
 
         await PlaylistTests.ImportAsync(page, ("Façade du siège.jpg", SKColors.SteelBlue), ("Hall.jpg", SKColors.DarkOrange));
+        await Assertions.Expect(page.Locator(".toasts .next-step")).ToHaveTextAsync("Étape suivante : créer une liste");
         await ScreenTests.CreatePlaylistAsync(page, "Accueil");
         await page.GotoAsync("/");
-        await Assertions.Expect(start.Locator(".card-head .muted")).ToHaveTextAsync("2 sur 3");
-        await Assertions.Expect(start.Locator(".step.done")).ToHaveCountAsync(2);
+        await Assertions.Expect(start.Locator(".start-kicker b")).ToHaveTextAsync("2 sur 3");
+        await Assertions.Expect(start.Locator(".start-step.is-done")).ToHaveCountAsync(2);
+        await Assertions.Expect(start.Locator(".start-stage img")).ToBeVisibleAsync();
+        await Assertions.Expect(start.Locator(".start-screen figcaption")).ToContainTextAsync("Votre liste « Accueil »");
         await RunningLinkivi.CaptureAsync(page, "accueil-pour-commencer");
 
         var player = await linkivi.NewPageAsync("fr-CH");

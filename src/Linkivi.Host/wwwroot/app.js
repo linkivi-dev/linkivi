@@ -350,5 +350,14 @@
     alert.addEventListener("focusout", run);
     run();
   }
-  if (toasts) document.querySelectorAll(".page-full > .alert, .page > .alert").forEach(popUp);
+  if (toasts) {
+    const shown = document.querySelectorAll(".page-full > .alert, .page > .alert");
+    shown.forEach(popUp);
+    // A message is said once: the page reloaded later (a video converted…) does not show it again.
+    const address = new URL(window.location.href);
+    if (shown.length && address.searchParams.has("done")) {
+      address.searchParams.delete("done");
+      history.replaceState(history.state, "", address);
+    }
+  }
 }

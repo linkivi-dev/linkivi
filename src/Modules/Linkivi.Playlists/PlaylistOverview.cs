@@ -6,8 +6,14 @@ namespace Linkivi.Playlists;
 /// <summary>A content whose period ends soon or ended lately: <paramref name="To"/> is its last day (spec accueil.md, rule 8).</summary>
 public sealed record EndingContent(Guid PlaylistId, string PlaylistName, string Name, DateOnly To);
 
-/// <summary>The playlists on the home page: how many, and the contents that stop around <c>today</c>.</summary>
-public sealed record PlaylistOverview(int Count, IReadOnlyList<EndingContent> Ending);
+/// <summary>
+/// The first playlist created, as « Pour commencer » shows it (spec accueil.md, rule 14): its <paramref name="Contents"/>,
+/// their <paramref name="Seconds"/> and the media of its first image or video, if any.
+/// </summary>
+public sealed record FirstPlaylist(Guid Id, string Name, int Contents, int Seconds, Guid? MediaId);
+
+/// <summary>The playlists on the home page: how many, the first one created, and the contents that stop around <c>today</c>.</summary>
+public sealed record PlaylistOverview(int Count, IReadOnlyList<EndingContent> Ending, FirstPlaylist? First = null);
 
 /// <summary>What the home page says of the playlists.</summary>
 public interface IPlaylistOverview
@@ -24,7 +30,9 @@ internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAcce
     public async Task<PlaylistOverview> ReadAsync(DateOnly today, CancellationToken cancellationToken = default)
     {
         access.DemandView();
-        var playlists = await db.Playlists.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken).ConfigureAwait(false);
+        var all = await db.Playlists.AsNoTracking().OrderBy(p => p.CreatedAt).Select(p => new { p.Id, p.Name })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var playlists = all.ToDictionary(p => p.Id, p => p.Name);
         var items = await db.Items.AsNoTracking().Where(i => i.Application == Applications.Image || i.Application == Applications.Video)
             .OrderBy(i => i.PlaylistId).ThenBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
         var ending = items.Select(i => (Item: i, Settings: Applications.Read(i.Application, i.Settings)))
@@ -37,6 +45,16 @@ internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAcce
                     c.Item.PlaylistId, playlists.GetValueOrDefault(c.Item.PlaylistId) ?? "",
                     c.Settings!.Name ?? media.GetValueOrDefault(c.Settings.MediaId)?.Name ?? "", c.Settings.To!.Value))
                 .OrderBy(c => c.To).ThenBy(c => c.PlaylistName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList());
+                .ToList(),
+            all.Count == 0 ? null : await FirstAsync(all[0].Id, all[0].Name, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<FirstPlaylist> FirstAsync(Guid id, string name, CancellationToken cancellationToken)
+    {
+        var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position)
+            .Select(i => new { i.Application, i.Settings, i.DurationSeconds }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var media = items.Where(i => i.Application == Applications.Image || i.Application == Applications.Video)
+            .Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is not null);
+        return new FirstPlaylist(id, name, items.Count, items.Sum(i => i.DurationSeconds), media);
     }
 }

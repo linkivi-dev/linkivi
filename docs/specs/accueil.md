@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-12-02 (« oui tu peux coder », 15 décisions de la maquette telles que recommandées)
 - **Plan minimum** : Essential
 - **Mode** : pas de mode Simple / Expert
-- **Maquettes** : `maquettes/accueil-tableau-de-bord.html`
+- **Maquettes** : `maquettes/accueil-tableau-de-bord.html` ; premier accueil : `maquettes/accueil-premier-acces.html` (validée le 2026-12-04, « ok tu peux coder », 7 décisions)
 
 ## But
 La première page après la connexion répond à deux questions : « est-ce que tout tourne ? » et « qu'est-ce que j'ai à faire ? ». Elle résume l'état des écrans, ce qui demande une action, ce que les écrans montrent et ce que l'équipe a fait récemment.
@@ -47,13 +47,20 @@ La première page après la connexion répond à deux questions : « est-ce que 
 13. L'accueil montre les 6 dernières lignes d'activité sur les médias, les listes et les écrans, avec l'auteur, le moment (« il y a 12 min », « hier à 17:40 », « lundi à 09:05 ») et, pour un import ou une retouche, les miniatures des médias encore là (4 au plus). « Tout le journal » ouvre Réglages > Journal, pour le propriétaire et les administrateurs seulement (décision 10).
 
 ### Nouvelle entreprise
-14. Tant qu'aucun écran n'est connecté (parmi ceux que la personne voit), l'accueil montre seulement « Pour commencer » en 3 étapes : « Importer des médias », « Créer une liste », « Connecter un écran ». Une étape faite est cochée et barrée, avec ce qui existe (« 3 médias importés ») ; les autres ont leur bouton. « 1 sur 3 » et une jauge disent où on en est (décision 13).
+14. Tant qu'aucun écran n'est connecté (parmi ceux que la personne voit), l'accueil montre seulement « Pour commencer » (maquette `accueil-premier-acces.html`), sans phrase en dessous ni bouton « Masquer » : le tableau de bord le remplace dès le premier écran connecté.
+   - **Bandeau** : « Pour commencer · 1 sur 3 », un titre selon le nombre d'étapes faites (« Votre premier écran en trois étapes », « Plus que deux étapes », « Plus qu'une étape »), une phrase pour l'étape en cours et une jauge en trois segments, verts une fois faits.
+   - **Aperçu de l'écran**, à droite (dessous sur téléphone) : l'écran d'attente avec le logo et « En attente d'une liste » ; dès que la première liste créée a une image ou une vidéo, la miniature de la première, avec « Votre liste « Accueil » · 3 contenus · 0:30 ».
+   - **Trois cartes** côte à côte (empilées sous 1 100 px) : « Importer des médias » (2 min), « Créer une liste » (1 min), « Connecter un écran » (2 min). La première étape non faite a le bouton principal et un trait en tête ; les autres gardent leur bouton secondaire. Une étape faite est cochée en vert, « Fait », avec ce qui existe : les miniatures des 3 derniers médias et « 2 médias importés » (lien « Voir » vers Médias) ; « « Accueil » · 1 contenu · 0:10 » pour la première liste créée (lien « Ouvrir »).
+   - L'étape 3 affiche l'adresse du player (`…/player`) et un bouton qui la copie ; il dit « Adresse copiée » deux secondes.
+   - Un Lecteur voit les cartes sans boutons.
+
+15. Tant que l'entreprise n'a pas d'écran, le message de confirmation propose l'étape suivante en un bouton, et reste donc jusqu'à ce qu'on le ferme (charte « Messages ») : après un import réussi sur Médias, « Étape suivante : créer une liste » (ou « connecter un écran » s'il existe déjà une liste) ; après un contenu ajouté à une liste, « Étape suivante : connecter un écran ». Rien pour un Lecteur, ni dès qu'un écran est connecté. Comme tout message, il n'est dit qu'une fois : la page rechargée ensuite (vidéo convertie…) ne le remontre pas. L'accueil, qui lit médias, listes et écrans, répond aux modules par `IGettingStarted` (`Linkivi.Ui`).
 
 ## Parcours
 ### P1 — Voir l'état et publier depuis l'accueil
 La personne ouvre Linkivi : elle voit qu'un écran est hors ligne, que deux écrans attendent « Publier » ; elle clique « Publier » dans « À faire » et arrive sur Écrans avec « 2 écrans publiés ».
 ### P2 — Démarrer une entreprise
-Une nouvelle entreprise voit « Pour commencer » ; après un import, l'étape 1 est cochée ; après la connexion d'un écran, l'accueil montre le tableau.
+Une nouvelle entreprise voit « Votre premier écran en trois étapes » ; après un import, le message propose « Étape suivante : créer une liste » ; une fois la liste remplie, l'accueil dit « Plus qu'une étape » et montre sa première image dans l'aperçu ; après la connexion d'un écran, l'accueil montre le tableau.
 ### P3 — Suivre l'activité
 Après un import et la création d'une liste, l'activité récente montre « a importé 2 médias » avec les miniatures et « a créé la liste … », et la page se relit d'elle-même.
 
@@ -90,3 +97,5 @@ Après un import et la création d'une liste, l'activité récente montre « a i
 - La ligne « N écrans attendent « Publier » » donne les noms des écrans, pas ce qui a changé dans leurs listes.
 - « Publier » de l'accueil mène à la page Écrans avec son message (« Publié sur 2 écrans. »), comme le bouton de cette page.
 - L'activité ne met pas de lien sur le nom des listes : une liste supprimée depuis donnerait un lien mort.
+- Premier accueil : le message « Liste « Accueil » créée. Étape suivante : connecter un écran » de la maquette vient après l'ajout d'un contenu (« Contenu ajouté… »), pas à la création : une liste vide n'a rien à diffuser.
+- Premier accueil : la durée de la liste s'écrit « 0:30 », comme dans les listes, et non « 30 s ».
