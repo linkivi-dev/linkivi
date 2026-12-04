@@ -1,4 +1,4 @@
-@page "/playlists/{Id:guid}/compositions/{Content}"
+@page "/compositions/{Target}"
 @layout ComposerLayout
 @using System.Text.Json
 @using System.Text.Json.Nodes
@@ -22,36 +22,37 @@
 @code {
   private ComposerView? view;
 
+  /// <summary>« new », or the composition.</summary>
   [Parameter]
-  public Guid Id { get; set; }
+  public string Target { get; set; } = "";
 
-  /// <summary>« new », or the content of the composition.</summary>
-  [Parameter]
-  public string Content { get; set; } = "";
+  /// <summary>The list it was opened from: « ← » goes back there, and a new composition joins it (rule 1 quinquies).</summary>
+  [SupplyParameterFromQuery(Name = "playlist")]
+  private Guid? Playlist { get; set; }
 
-  /// <summary>Where a new composition goes, from 1, when the application was dropped into the list.</summary>
+  /// <summary>Where a new composition goes in that list, from 1, when the application was dropped into it.</summary>
   [SupplyParameterFromQuery(Name = "at")]
   private int? At { get; set; }
 
-  private string Back => $"/playlists/{Id}";
+  private string Back => Playlist is { } list ? $"/playlists/{list}" : "/compositions";
 
   protected override async Task OnInitializedAsync()
   {
-    Guid? contentId = Content == CompositionEndpoints.New ? null : Guid.TryParse(Content, out var id) ? id : Guid.Empty;
-    if (!Access.CanEdit || contentId == Guid.Empty)
+    Guid? id = Target == CompositionEndpoints.New ? null : Guid.TryParse(Target, out var known) ? known : Guid.Empty;
+    if (!Access.CanEdit || id == Guid.Empty)
     {
-      // A reader sees the preview in the window of the content (rule 28).
-      Navigation.NavigateTo(Access.CanView && contentId is { } known && known != Guid.Empty ? $"{Back}?content={known}" : Back);
+      // A reader sees the preview on the Compositions page (rule 28).
+      Navigation.NavigateTo(Access.CanView && id is { } shown && shown != Guid.Empty ? $"/compositions?preview={shown}" : Back);
       return;
     }
 
-    if (contentId is null && !(await Apps.EnabledAsync()).Contains(Applications.Composition))
+    if (id is null && Playlist is not null && !(await Apps.EnabledAsync()).Contains(Applications.Composition))
     {
       Navigation.NavigateTo(Back);
       return;
     }
 
-    view = await Compositions.OpenAsync(Id, contentId, n => T["NameOf", n].Value);
+    view = await Compositions.OpenAsync(id, Playlist, n => T["NameOf", n].Value, T["Compositions"].Value);
     if (view is null)
     {
       Navigation.NavigateTo(Back);
@@ -64,14 +65,16 @@
     {
       var data = new JsonObject
       {
-        ["playlistId"] = view!.PlaylistId,
-        ["playlistName"] = view.PlaylistName,
+        ["id"] = view!.Id,
         ["version"] = view.Version,
-        ["contentId"] = view.ContentId,
         ["name"] = view.Name,
+        ["playlistId"] = view.PlaylistId,
+        ["back"] = view.Back,
+        ["backLabel"] = view.BackLabel,
+        ["usedIn"] = new JsonArray(view.UsedIn.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()),
         ["doc"] = view.Doc is { } doc ? JsonNode.Parse(Applications.Write(doc)) : null,
         ["portrait"] = view.Portrait,
-        ["at"] = At is > 0 ? At - 1 : null,
+        ["at"] = view.Id is null && At is > 0 ? At - 1 : null,
         ["sprite"] = Assets["icons.svg"],
         ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
         ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject

@@ -74,5 +74,5 @@
 
   /// <summary>A composition opens the composer for whoever edits; the window of the content otherwise.</summary>
   private string OpenHref(ContentView content) =>
-    content.IsComposition && CanEdit ? $"/playlists/{View.Id}/compositions/{content.Id}" : $"/playlists/{View.Id}?content={content.Id}";
+    content.IsComposition && CanEdit ? $"/compositions/{content.CompositionId}?playlist={View.Id}" : $"/playlists/{View.Id}?content={content.Id}";
 }

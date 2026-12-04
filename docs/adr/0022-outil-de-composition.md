@@ -18,10 +18,19 @@ Une composition est une affiche faite dans Linkivi (`compositions.md`). Elle se 
 - **Polices** : IBM Plex Sans (déjà là), Montserrat, Merriweather, Bebas Neue, JetBrains Mono, en woff2 (licence SIL OFL) tirées des paquets `@fontsource` et servies par Linkivi au back-office et au player.
 - **Contrat `player-v1` étendu, compatible** : `PlayerImage.composition` (chaîne JSON du document, médias remplacés par leur adresse `/api/player/v1/media/{id}`) et `PlayerImage.media` (ces adresses, pour les garder hors ligne). L'`url` d'une composition est vide : un player ancien la saute comme un fichier illisible.
 
+## Amendement du 2026-12-04 : bibliothèque de compositions
+L'utilisateur veut créer et faire évoluer les compositions hors des listes, et une même composition dans plusieurs listes (maquette `compositions-bibliotheque.html` validée).
+- **Table `playlists.compositions`** (nom, document `jsonb`, créée par / le, modifiée le, `xmin` pour refuser un enregistrement sur une version dépassée). Le contenu `composition` d'une liste ne garde plus que `compositionId` dans ses réglages ; son nom et sa page sont lus dans la table.
+- **Publier fige la page** : la liste publiée garde le nom et le document au moment de « Publier » (avec `compositionId`), comme avant ; le player et le contrat `player-v1` ne changent pas.
+- **Modifier une composition** lève la révision du brouillon de chaque liste qui l'utilise : ses écrans passent « À publier ».
+- **Médias** : les compositions de la bibliothèque déclarent leurs médias par un second `IMediaUsage` du module (« Composition « … » », lien vers l'outil) ; les listes ne comptent plus que les médias de leur version publiée pour les compositions.
+- **Reprise** : une migration copie chaque composition des listes dans la table (même identifiant) et ne laisse que `compositionId` dans le contenu.
+- L'outil s'ouvre à `/compositions/{id}` (ou `/compositions/new`, avec `?playlist=` et `?at=` depuis une liste) et enregistre par `PUT /compositions/{id|new}`.
+
 ## Options écartées
 - Rendre une image PNG au serveur à la publication : un second moteur (navigateur sans tête au serveur), du texte flou en 4K, pas de vidéo.
 - Outil en Blazor interactif : le back-office est rendu au serveur sans circuit ; le glisser-déposer fin demande du JavaScript de toute façon.
-- Une table `compositions` à part : une composition n'est jamais partagée entre listes (décision 6 de la maquette).
+- Une table `compositions` à part : écartée au départ (une composition par liste), retenue par l'amendement du 2026-12-04.
 - Fabriquer les QR codes au serveur : le player devrait télécharger une image de plus et le QR ne suivrait pas la couleur choisie sans aller-retour.
 
 ## Conséquences

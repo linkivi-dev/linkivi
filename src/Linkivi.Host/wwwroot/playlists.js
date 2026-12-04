@@ -240,7 +240,7 @@
   const picker = document.querySelector("[data-picker]");
   if (picker) {
     const chosenText = document.querySelector("[data-picker-chosen]");
-    const radios = Array.from(picker.querySelectorAll("input[name=MediaId]"));
+    const radios = Array.from(picker.querySelectorAll("input[type=radio]"));
     const render = () => {
       const chosen = radios.find((radio) => radio.checked);
       chosenText.textContent = chosen ? chosen.closest(".tile").dataset.name : chosenText.dataset.none;

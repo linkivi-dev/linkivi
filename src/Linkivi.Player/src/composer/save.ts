@@ -1,5 +1,5 @@
 // Saving by itself (compositions.md, rules 18 to 20): one second after the last change; the state at the top; « Recharger » when the
-// playlist changed elsewhere; the browser asks before leaving with a change not saved.
+// composition changed elsewhere; the browser asks before leaving with a change not saved.
 import { h, icon, t } from "./dom.ts";
 import type { Editor } from "./editor.ts";
 import { savePage } from "./upload.ts";
@@ -13,7 +13,7 @@ export class Saver {
   private running: Promise<void> | null = null;
   private stopped = false;
   private version: number;
-  private contentId: string | null;
+  private id: string | null;
   private at: number | null;
 
   private readonly editor: Editor;
@@ -22,10 +22,10 @@ export class Saver {
     this.editor = editor;
     this.status = h("span", { class: "ce-saved", role: "status", "aria-live": "polite" });
     this.version = editor.boot.version;
-    this.contentId = editor.boot.contentId;
+    this.id = editor.boot.id;
     this.at = editor.boot.at;
-    this.saved = this.contentId ? this.snapshot() : null;
-    this.show(this.contentId ? "saved" : "idle");
+    this.saved = this.id ? this.snapshot() : null;
+    this.show(this.id ? "saved" : "idle");
     editor.store.on((what) => {
       if (what === "page") this.soon();
     });
@@ -42,13 +42,13 @@ export class Saver {
   }
 
   get isNew(): boolean {
-    return this.contentId === null;
+    return this.id === null;
   }
 
-  /** A new composition still blank is not created yet: closing the tool leaves nothing in the list. */
+  /** A new composition still blank is not created yet: closing the tool leaves nothing behind. */
   private get untouched(): boolean {
     const page = this.editor.page;
-    return this.contentId === null && page.els.length === 0 && page.bg.toUpperCase() === "#FFFFFF" && !page.bgMedia;
+    return this.id === null && page.els.length === 0 && page.bg.toUpperCase() === "#FFFFFF" && !page.bgMedia;
   }
 
   private snapshot(): string {
@@ -72,13 +72,14 @@ export class Saver {
     this.running = (async () => {
       const sent = this.snapshot();
       this.show("saving");
-      const answer = await savePage(this.editor.boot.playlistId, this.contentId, this.version, this.editor.name, this.editor.page, this.at);
+      const answer = await savePage(this.id, this.version, this.editor.name, this.editor.page, this.editor.boot.playlistId, this.at);
       switch (answer.kind) {
         case "saved":
           this.version = answer.version;
-          if (this.contentId === null) {
-            this.contentId = answer.contentId;
-            history.replaceState(null, "", `/playlists/${this.editor.boot.playlistId}/compositions/${answer.contentId}`);
+          if (this.id === null) {
+            this.id = answer.id;
+            const from = this.editor.boot.playlistId;
+            history.replaceState(null, "", `/compositions/${answer.id}${from ? `?playlist=${from}` : ""}`);
           }
           this.saved = sent;
           ok = true;
@@ -115,11 +116,11 @@ export class Saver {
   /** Nothing more is saved: a message across the top with the way out (rule 20 and the cases of the spec). */
   private stop(message: string): void {
     this.stopped = true;
-    const back = `/playlists/${this.editor.boot.playlistId}`;
+    const back = this.editor.boot.back;
     document.querySelector(".ce-banner")?.remove();
     document.querySelector(".ce")?.prepend(h("div", { class: "ce-banner", role: "alert" }, icon("alert", true), h("span", {}, message),
       h("a", { class: "btn btn-secondary btn-small", href: location.pathname }, t("Reload")),
-      h("a", { class: "btn btn-ghost btn-small", href: back }, t("BackToList"))));
+      h("a", { class: "btn btn-ghost btn-small", href: back }, this.editor.boot.backLabel)));
     this.status.className = "ce-saved failed";
     this.status.replaceChildren(icon("alert", true), document.createTextNode(t("NotSaved")));
   }

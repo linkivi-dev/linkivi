@@ -13,20 +13,20 @@
   <data name="AlignTogether" xml:space="preserve"><value>Aligner entre eux</value></data>
   <data name="AlignTop" xml:space="preserve"><value>En haut</value></data>
   <data name="Alignment" xml:space="preserve"><value>Alignement</value></data>
-  <data name="BackToList" xml:space="preserve"><value>Retour à la liste</value></data>
   <data name="Background" xml:space="preserve"><value>Fond</value></data>
   <data name="BackgroundImage" xml:space="preserve"><value>Image de fond…</value></data>
   <data name="BlankPage" xml:space="preserve"><value>Page vide</value></data>
   <data name="Bold" xml:space="preserve"><value>Gras</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="ChangeBackgroundImage" xml:space="preserve"><value>Changer l'image de fond…</value></data>
-  <data name="ChangedElsewhere" xml:space="preserve"><value>Cette liste a changé ailleurs (une autre personne ou un autre onglet). Vos derniers changements ne sont pas enregistrés : rechargez pour repartir de la version à jour.</value></data>
+  <data name="ChangedElsewhere" xml:space="preserve"><value>Cette composition a changé ailleurs (une autre personne ou un autre onglet). Vos derniers changements ne sont pas enregistrés : rechargez pour repartir de la version à jour.</value></data>
   <data name="ChoosingBackground" xml:space="preserve"><value>Choisissez l'image de fond.</value></data>
   <data name="ChoosingReplacement" xml:space="preserve"><value>Choisissez le média qui remplace celui de la page.</value></data>
   <data name="Chosen" xml:space="preserve"><value>{0} éléments choisis</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="ClosePreview" xml:space="preserve"><value>Fermer l'aperçu (Échap)</value></data>
   <data name="Colour" xml:space="preserve"><value>Couleur</value></data>
+  <data name="Compositions" xml:space="preserve"><value>Compositions</value></data>
   <data name="CopyPaste" xml:space="preserve"><value>Copier, coller</value></data>
   <data name="Corners" xml:space="preserve"><value>Arrondi</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
@@ -218,6 +218,8 @@
   <data name="Unavailable" xml:space="preserve"><value>L'application Composition est désactivée pour l'entreprise.</value></data>
   <data name="Undo" xml:space="preserve"><value>Annuler (Ctrl+Z)</value></data>
   <data name="Unlock" xml:space="preserve"><value>Déverrouiller</value></data>
+  <data name="UsedInMany" xml:space="preserve"><value>Dans {0} listes : {1} · part au prochain « Publier »</value></data>
+  <data name="UsedInOne" xml:space="preserve"><value>Dans 1 liste : {1} · part au prochain « Publier »</value></data>
   <data name="VideoHelp" xml:space="preserve"><value>La vidéo passe sans son, en boucle. Début et fin à 0 : toute la vidéo.</value></data>
   <data name="Videos" xml:space="preserve"><value>Vidéos · {0}</value></data>
   <data name="Wide" xml:space="preserve"><value>Large</value></data>

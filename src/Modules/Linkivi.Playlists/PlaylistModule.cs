@@ -20,8 +20,11 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistEditor>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
+        services.AddScoped<Compositions.CompositionUses>();
+        services.AddScoped<Compositions.CompositionLibrary>();
         services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
+        services.AddScoped<IMediaUsage, Compositions.CompositionMediaUsage>();
         services.AddScoped<PublishedPlaylists>();
         services.AddScoped<IPublishedPlaylists>(provider => provider.GetRequiredService<PublishedPlaylists>());
         services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());

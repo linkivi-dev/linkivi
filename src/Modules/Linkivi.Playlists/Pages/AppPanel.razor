@@ -63,6 +63,6 @@
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
     }.Where(g => g.Apps.Count > 0);
 
-  /// <summary>A media application opens the add window; Composition opens the composer, full screen.</summary>
-  private string AddUrl(string app) => app == Applications.Composition ? $"{Back}/compositions/new" : $"{Back}?add={app}";
+  /// <summary>Each application opens its add window: media of the library, or compositions (compositions.md, rule 1 quinquies).</summary>
+  private string AddUrl(string app) => $"{Back}?add={app}";
 }

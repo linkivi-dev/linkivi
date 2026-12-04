@@ -33,7 +33,7 @@ function boot(host: HTMLElement): void {
   const side = new Side(editor, canvas);
   const saver = new Saver(editor);
   const main = h("div", { class: "ce-main" }, left.rail, left.panel, canvas.root, side.root);
-  const narrow = h("div", { class: "ce-narrow" }, h("b", {}, t("Narrow")), h("a", { class: "btn btn-secondary", href: `/playlists/${data.playlistId}` }, icon("arrow-left", true), t("BackToList")));
+  const narrow = h("div", { class: "ce-narrow" }, h("b", {}, t("Narrow")), h("a", { class: "btn btn-secondary", href: data.back }, icon("arrow-left", true), data.backLabel));
   host.replaceChildren(topBar(editor, saver), main, narrow);
   wire(editor, canvas);
   keys(editor);
@@ -41,7 +41,7 @@ function boot(host: HTMLElement): void {
   left.render();
   side.render();
   canvas.draw();
-  if (!data.contentId) start(editor);
+  if (!data.id) start(editor);
   canvas.draw();
   if (document.fonts) void document.fonts.ready.then(() => canvas.draw());
 }

@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Linkivi.Playlists.Compositions;
 
-/// <summary>A save of the composer: the version of the playlist it was opened on, the name, the page and, for a new one, where it goes (from 0).</summary>
-public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, int? At);
+/// <summary>A save of the composer: the version it was opened on, the name, the page and, for a new one opened from a list, that list and where it goes (from 0).</summary>
+public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, Guid? PlaylistId, int? At);
 
 /// <summary>« Enregistrer comme modèle… »: the name and the page.</summary>
 public sealed record TemplateSave(string? Name, JsonNode? Doc);
@@ -22,12 +22,10 @@ internal static class CompositionEndpoints
 {
     public const string New = "new";
 
-    public static string Path(Guid playlistId, Guid? contentId) => $"/playlists/{playlistId}/compositions/{(contentId is { } id ? id.ToString() : New)}";
-
     public static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapPut("/playlists/{id:guid}/compositions/{content}", async (
-            Guid id, string content, CompositionSave save, CompositionService compositions, PlaylistAccess access, IAntiforgery antiforgery,
+        endpoints.MapPut("/compositions/{target}", async (
+            string target, CompositionSave save, CompositionLibrary compositions, PlaylistAccess access, IAntiforgery antiforgery,
             HttpContext http, CancellationToken cancellationToken) =>
         {
             if (await RefusedAsync(access, antiforgery, http).ConfigureAwait(false) is { } refused)
@@ -35,16 +33,16 @@ internal static class CompositionEndpoints
                 return refused;
             }
 
-            Guid? contentId = content == New ? null : Guid.TryParse(content, out var known) ? known : Guid.Empty;
-            if (contentId == Guid.Empty)
+            Guid? id = target == New ? null : Guid.TryParse(target, out var known) ? known : Guid.Empty;
+            if (id == Guid.Empty)
             {
                 return Results.NotFound();
             }
 
-            var saved = await compositions.SaveAsync(id, contentId, save.Version, save.Name, save.Doc, save.At, cancellationToken).ConfigureAwait(false);
+            var saved = await compositions.SaveAsync(id, save.Version, save.Name, save.Doc, save.PlaylistId, save.At, cancellationToken).ConfigureAwait(false);
             return saved.Outcome switch
             {
-                PlaylistOutcome.Done => Results.Json(new { contentId = saved.ContentId, version = saved.Version }),
+                PlaylistOutcome.Done => Results.Json(new { id = saved.Id, version = saved.Version }),
                 PlaylistOutcome.Changed => Results.Conflict(new { reason = "changed" }),
                 PlaylistOutcome.NotFound => Results.NotFound(new { reason = "gone" }),
                 PlaylistOutcome.NameMissing => Results.BadRequest(new { reason = "name" }),
@@ -52,7 +50,7 @@ internal static class CompositionEndpoints
             };
         }).ExcludeFromDescription();
 
-        endpoints.MapPut("/playlists/compositions/templates", async (
+        endpoints.MapPut("/compositions/templates", async (
             TemplateSave save, CompositionService compositions, PlaylistAccess access, IAntiforgery antiforgery, HttpContext http,
             CancellationToken cancellationToken) =>
         {
@@ -67,7 +65,7 @@ internal static class CompositionEndpoints
                 : Results.BadRequest(new { reason = outcome == PlaylistOutcome.NameMissing ? "name" : "page" });
         }).ExcludeFromDescription();
 
-        endpoints.MapPost("/playlists/compositions/media", async (
+        endpoints.MapPost("/compositions/media", async (
             [FromForm] IFormFileCollection files, IMediaLibrary library, PlaylistAccess access, CancellationToken cancellationToken) =>
         {
             if (!access.CanEdit)

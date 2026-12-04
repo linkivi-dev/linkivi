@@ -4,7 +4,7 @@ using SkiaSharp;
 
 namespace Linkivi.E2E;
 
-/// <summary>Parcours P1 to P5 of compositions.md: the composer, full screen, from a playlist, and the player that shows its page.</summary>
+/// <summary>Parcours P1 to P6 of compositions.md: the composer, full screen, from a playlist or the Compositions page, and the player that shows its page.</summary>
 [Trait("Category", "E2E")]
 public class CompositionTests(RunningLinkivi linkivi)
 {
@@ -15,7 +15,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await NewPlaylistAsync(page, "Accueil");
 
-        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await NewCompositionFromListAsync(page);
         var start = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle composition" });
         await Assertions.Expect(start).ToBeVisibleAsync();
         await Assertions.Expect(start.Locator(".ce-choice.on")).ToContainTextAsync("Paysage");
@@ -38,7 +38,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         await composer.Locator(".ce-side").GetByRole(AriaRole.Button, new() { Name = "#2F6FAD" }).First.ClickAsync();
         await Assertions.Expect(title.Locator(".cx-words")).ToHaveCSSAsync("color", "rgb(47, 111, 173)");
         await Assertions.Expect(composer.Locator(".ce-saved")).ToHaveTextAsync("Enregistré", new() { Timeout = 10_000 });
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/compositions/[0-9a-f-]{36}$"));
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/compositions/[0-9a-f-]{36}\\?playlist=[0-9a-f-]{36}$"));
         await RunningLinkivi.CaptureAsync(page, "composition-texte");
 
         await composer.Locator(".ce-ttile.subtitle").ClickAsync();
@@ -89,7 +89,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         await PlaylistTests.ImportAsync(page, ("Façade.jpg", SKColors.SteelBlue));
         await NewPlaylistAsync(page, "Siège");
 
-        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await NewCompositionFromListAsync(page);
         var start = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle composition" });
         await start.Locator(".ce-bigrid").GetByRole(AriaRole.Button, new() { Name = "Bienvenue", Exact = true }).ClickAsync();
         var composer = page.Locator(".ce");
@@ -129,7 +129,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         await composer.GetByRole(AriaRole.Button, new() { Name = "Terminé" }).ClickAsync();
 
         await NewPlaylistAsync(page, "Hall");
-        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await NewCompositionFromListAsync(page);
         await start.GetByRole(AriaRole.Button, new() { Name = "Mes modèles · 1" }).ClickAsync();
         await start.GetByRole(AriaRole.Button, new() { Name = "Accueil Siège" }).ClickAsync();
         await Assertions.Expect(composer.Locator(".cx-page .cx-image img")).ToHaveAttributeAsync("src", new Regex("^/media/"));
@@ -148,7 +148,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         var page = await NewComposerPageAsync();
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await NewPlaylistAsync(page, "Accueil");
-        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await NewCompositionFromListAsync(page);
         await page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle composition" }).Locator(".ce-bigrid").GetByRole(AriaRole.Button, new() { Name = "Information", Exact = true }).ClickAsync();
         var composer = page.Locator(".ce");
         await composer.Locator(".ce-rail").GetByRole(AriaRole.Button, new() { Name = "Éléments" }).ClickAsync();
@@ -178,6 +178,13 @@ public class CompositionTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(player, "player-composition");
     }
 
+    /// <summary>« Composition » in the column of applications, then « Nouvelle composition », first of the window.</summary>
+    private static async Task NewCompositionFromListAsync(IPage page)
+    {
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).GetByTestId("new-composition").ClickAsync();
+    }
+
     private async Task<IPage> NewComposerPageAsync()
     {
         var page = await linkivi.NewPageAsync("fr-CH");
@@ -185,7 +192,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         return page;
     }
 
-    private static async Task NewPlaylistAsync(IPage page, string name)
+    internal static async Task NewPlaylistAsync(IPage page, string name)
     {
         await page.GotoAsync("/playlists?new=true");
         var dialog = page.GetByRole(AriaRole.Dialog);

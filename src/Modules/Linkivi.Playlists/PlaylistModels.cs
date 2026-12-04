@@ -41,8 +41,14 @@ public sealed record ContentView(
 
     public bool IsComposition => Application == Applications.Composition;
 
+    /// <summary>The composition of the library a Composition content uses (compositions.md, rule 1).</summary>
+    public Guid? CompositionId { get; init; }
+
     /// <summary>A composition's page, as JSON, drawn by the composition engine for its thumbnail and preview (ADR 0022).</summary>
     public string? Page { get; init; }
+
+    /// <summary>The other lists that use the same composition, by name (rule 1 sexies).</summary>
+    public IReadOnlyList<string> AlsoIn { get; init; } = [];
 
     /// <summary>The length of the video, to the second above.</summary>
     public int VideoLength => Applications.LengthOf(MediaSeconds);

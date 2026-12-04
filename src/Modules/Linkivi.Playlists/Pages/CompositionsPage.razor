@@ -1,0 +1,103 @@
+@page "/compositions"
+@using Linkivi.Playlists.Compositions
+@inject CompositionLibrary Library
+@inject PlaylistService Playlists
+@inject PlaylistAccess Access
+@inject IStringLocalizer<CompositionsText> T
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (Access.CanEdit)
+    {
+      <a class="btn btn-primary" href="/compositions/new"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+    }
+  </div>
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  @if (cards.Count > 0)
+  {
+    <FilterBar Action="/compositions" Query="query" Groups="CompositionWords.Groups(query, T)" SearchId="composition-search" SearchLabel="@T["Search"]"
+               Placeholder="@T["Search"]" Count="@CountText" />
+  }
+  @if (shown.Count > 0)
+  {
+    <ul class="comp-grid" aria-label="@T["Title"]">
+      @foreach (var card in shown)
+      {
+        <li class="comp-card" data-testid="composition-card">
+          <a class="comp-thumb" href="@OpenHref(card)" aria-label="@T["Open", card.Name]">
+            <span class="composition-drawing" style="aspect-ratio:@CompositionWords.Ratio(card)" data-composition="@CompositionWords.Page(card)" data-still="true" aria-hidden="true"></span>
+          </a>
+          <div class="comp-name" title="@card.Name">@card.Name</div>
+          <div class="comp-meta">
+            @CompositionWords.Format(card, T)<span class="sep">·</span>
+            <span class="used @(card.Lists.Count == 0 ? "none" : null)" title="@string.Join(", ", card.Lists.Select(l => l.Name))">@if (card.Lists.Count > 0)
+              {
+                <Icon Name="list" Class="i-sm" />
+              }@CompositionWords.Use(card, T)</span>
+          </div>
+          <div class="comp-meta">@CompositionWords.Updated(card.UpdatedAt, now, T)</div>
+          @if (Access.CanEdit)
+          {
+            <details class="row-menu comp-more">
+              <summary class="icon-btn" title="@T["More", card.Name]" aria-label="@T["More", card.Name]"><Icon Name="more" Class="i-sm" /></summary>
+              <nav class="menu" aria-label="@T["More", card.Name]">
+                <a href="/compositions/@card.Id"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
+                <button type="submit" form="composition-act" name="duplicate" value="@card.Id"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
+                <a href="@Here($"addto={card.Id}")"><Icon Name="list" Class="i-sm" />@T["AddToList"]</a>
+                <a href="@Here($"preview={card.Id}")"><Icon Name="eye" Class="i-sm" />@T["Preview"]</a>
+                <div class="sep"></div>
+                <a class="danger" href="@Here($"delete={card.Id}")"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+              </nav>
+            </details>
+          }
+        </li>
+      }
+    </ul>
+  }
+  else if (cards.Count > 0)
+  {
+    <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
+  }
+  else
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="apps" /></span>
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="/compositions/new"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (Access.CanEdit)
+{
+  <form id="composition-act" method="post" @formname="composition-act" @onsubmit="DuplicateAsync"><AntiforgeryToken /></form>
+}
+
+@if (Find(Preview) is { } previewed)
+{
+  <CompositionPreviewDialog Card="previewed" Back="@Back" CanEdit="Access.CanEdit" />
+}
+else if (Access.CanEdit && Find(Delete) is { } deleted)
+{
+  <CompositionDeleteDialog Card="deleted" Back="@Back" OnSubmit="() => DeleteAsync(deleted)" />
+}
+else if (Access.CanEdit && Find(AddTo) is { } added)
+{
+  <CompositionAddDialog Card="added" Back="@Back" Lists="lists" Error="@dialogError" OnSubmit="() => AddAsync(added)" />
+}

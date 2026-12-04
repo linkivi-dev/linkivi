@@ -243,3 +243,4 @@
 .composition-drawing { position: relative; overflow: hidden; background: var(--surface-2); }
 .composition-stage { flex: 1; display: grid; place-items: center; background: #000; border-radius: var(--r-lg); padding: 16px; min-height: 320px; }
 .composition-stage .composition-drawing { width: 100%; max-height: 100%; max-width: 100%; }
+.ce-used { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--info-bg); color: var(--info-text); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }

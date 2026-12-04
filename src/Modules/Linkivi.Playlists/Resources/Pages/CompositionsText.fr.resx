@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="AddEnd" xml:space="preserve"><value>Elle est ajoutée à la fin de la liste, avec la durée par défaut.</value></data>
+  <data name="AddToList" xml:space="preserve"><value>Ajouter à une liste…</value></data>
+  <data name="AddToListTitle" xml:space="preserve"><value>Ajouter « {0} » à une liste</value></data>
+  <data name="AddedTo" xml:space="preserve"><value>Composition ajoutée à « {0} ».</value></data>
+  <data name="All" xml:space="preserve"><value>Toutes</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ChooseList" xml:space="preserve"><value>Choisir une liste</value></data>
+  <data name="ChosenNone" xml:space="preserve"><value>Aucune composition choisie</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="CopyOf" xml:space="preserve"><value>Copie de {0}</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} compositions</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 composition</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DeleteFinal" xml:space="preserve"><value>Cette action est définitive.</value></data>
+  <data name="DeleteFree" xml:space="preserve"><value>Elle n'est dans aucune liste.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteUsedMany" xml:space="preserve"><value>Elle est dans {0} listes : {1}. Elle en sera retirée, et disparaîtra des écrans au prochain « Publier ».</value></data>
+  <data name="DeleteUsedOne" xml:space="preserve"><value>Elle est dans 1 liste : {0}. Elle en sera retirée, et disparaîtra des écrans au prochain « Publier ».</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Composition supprimée.</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="Duplicated" xml:space="preserve"><value>Composition dupliquée.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Une composition est une affiche faite dans Linkivi : un titre, une image, un QR code. Créez-la ici, puis ajoutez-la à vos listes.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucune composition pour l'instant</value></data>
+  <data name="Gone" xml:space="preserve"><value>Cette composition n'existe plus.</value></data>
+  <data name="GroupFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="GroupUse" xml:space="preserve"><value>Utilisation</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="List" xml:space="preserve"><value>Liste</value></data>
+  <data name="More" xml:space="preserve"><value>Plus d'actions sur « {0} »</value></data>
+  <data name="New" xml:space="preserve"><value>Nouvelle composition</value></data>
+  <data name="NoList" xml:space="preserve"><value>Aucune liste pour l'instant : créez-en une dans Listes.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucune composition ne correspond à « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>Aucune composition ne correspond aux filtres.</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir « {0} »</value></data>
+  <data name="PickEmpty" xml:space="preserve"><value>Aucune composition pour l'instant : commencez par « Nouvelle composition ».</value></data>
+  <data name="PickNewHint" xml:space="preserve"><value>Ouvre l'outil, puis l'ajoute à « {0} »</value></data>
+  <data name="PickNote" xml:space="preserve"><value>double-clic pour ajouter tout de suite</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Ajouter une composition à « {0} »</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="Saved" xml:space="preserve"><value>Composition enregistrée.</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher une composition</value></data>
+  <data name="SortName" xml:space="preserve"><value>Nom</value></data>
+  <data name="SortRecent" xml:space="preserve"><value>Modifiées récemment</value></data>
+  <data name="Title" xml:space="preserve"><value>Compositions</value></data>
+  <data name="UpdatedDays" xml:space="preserve"><value>Modifiée il y a {0} jours</value></data>
+  <data name="UpdatedHours" xml:space="preserve"><value>Modifiée il y a {0} h</value></data>
+  <data name="UpdatedMinutes" xml:space="preserve"><value>Modifiée il y a {0} min</value></data>
+  <data name="UpdatedNow" xml:space="preserve"><value>Modifiée à l'instant</value></data>
+  <data name="UpdatedOn" xml:space="preserve"><value>Modifiée le {0}</value></data>
+  <data name="UpdatedYesterday" xml:space="preserve"><value>Modifiée hier</value></data>
+  <data name="UseNo" xml:space="preserve"><value>Dans aucune liste</value></data>
+  <data name="UseYes" xml:space="preserve"><value>Dans une liste</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>Dans {0} listes</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>Dans aucune liste</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>Dans 1 liste</value></data>
+</root>

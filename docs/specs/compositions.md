@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-12-04 (maquette `compositions-editeur.html`, « oui pour tes recommandations, tu peux coder »)
 - **Plan minimum** : Essential
 - **Mode** : pas de mode Simple / Expert (décision de l'utilisateur)
-- **Maquettes** : `maquettes/compositions-editeur.html` (validée le 2026-12-04, 10 décisions telles que recommandées)
+- **Maquettes** : `maquettes/compositions-editeur.html` (validée le 2026-12-04, 10 décisions telles que recommandées), `maquettes/compositions-bibliotheque.html` (validée le 2026-12-04, 10 décisions telles que recommandées)
 - **Décisions techniques** : ADR 0022
 
 ## But
@@ -30,10 +30,16 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 ## Règles
 
 ### Où vit une composition
-1. Une **composition** est un contenu d'une liste, comme une image : application « Composition » de la colonne d'applications (pastille `#4F6BED`, icône grille), avec sa durée sur sa ligne (10 s par défaut, ou la durée par défaut de l'entreprise) et son nom (« Composition 1 », « Composition 2 »… dans la liste). On l'ajoute avec « + » ou en la glissant dans la liste ; l'outil s'ouvre aussitôt en plein écran. Cliquer sur la ligne d'une composition rouvre l'outil. Deux listes n'ont jamais la même composition : pour la réutiliser, on l'enregistre comme modèle (règle 21).
+1. Une **composition** est une affiche de l'entreprise, rangée dans la page **« Compositions »** du menu de gauche (sous Contenu, entre Médias et Listes, icône des compositions). Elle vit **hors des listes** : on la crée, la modifie et la fait évoluer sans liste. Une liste l'**utilise** comme elle utilise une image : la **même composition** peut servir dans plusieurs listes, et la modifier la change partout, sur les écrans au prochain « Publier » (décision du 2026-12-04).
+1 bis. La page **Compositions** montre les compositions en cartes, comme la médiathèque : aperçu dessiné, nom, format (Paysage, Portrait ou la taille), « Dans 2 listes » ou « Dans aucune liste », « Modifiée il y a … ». Recherche par nom, filtres Format et Utilisation, les plus récemment modifiées d'abord. Page vide : « Aucune composition pour l'instant » avec « Nouvelle composition ».
+1 ter. **« Nouvelle composition »** (en haut de la page) ouvre l'outil tout de suite, sur la fenêtre « Nouvelle composition » (règle 2) ; elle n'existe qu'au premier enregistrement. Un clic sur une carte ouvre l'outil. Le menu ⋯ d'une carte propose **Modifier**, **Dupliquer** (« Copie de … », 60 caractères au plus, ouverte tout de suite), **Ajouter à une liste…** (choix de la liste, ajoutée à la fin avec la durée par défaut), **Aperçu**, **Supprimer** (rouge).
+1 quater. **Supprimer** une composition utilisée demande confirmation en nommant les listes : elle en est retirée (les listes passent « À publier ») et disparaît des écrans au prochain « Publier ». Une composition dans aucune liste demande une confirmation simple.
+1 quinquies. Dans une liste, l'application **« Composition »** (clic ou glisser dans la liste) ouvre une **fenêtre de choix** : « Nouvelle composition » en premier (ouvre l'outil ; la composition est ajoutée à la liste, à l'endroit choisi, à son premier enregistrement), puis les compositions de l'entreprise (recherche, Toutes / Paysage / Portrait) ; un clic choisit, « Ajouter » ou un double-clic ajoute. La durée se règle dans la liste, sur la ligne, comme pour une image : la même composition peut durer 10 s dans une liste et 20 s dans une autre.
+1 sexies. La ligne d'une composition dans une liste montre son aperçu, son nom, « Composition » et les autres listes qui l'utilisent (« aussi dans « Siège » ») ; « Modifier » ou un clic sur la ligne ouvre l'outil, et « ← <liste> » y ramène. Dans l'outil, une pastille dit « Dans 2 listes : Accueil, Siège · part au prochain « Publier » » ; ouverte depuis la page Compositions, l'outil y ramène.
+1 septies. Les compositions faites dans les listes avant la bibliothèque y sont reprises avec leur nom ; rien ne change sur les écrans.
 
 ### Commencer
-2. Une composition neuve ouvre la fenêtre **« Nouvelle composition »** par-dessus l'outil : à gauche le **format**, Paysage (1920 × 1080) ou Portrait (1080 × 1920), déjà coché d'après les écrans qui diffusent la liste (portrait si la plupart sont en portrait, sinon paysage), et « Autre taille… » (largeur et hauteur de 320 à 7680 px) ; à droite « Commencer par » : **« Page vide » seule sur la première ligne**, puis les modèles à partir de la ligne suivante, filtrés par rubrique (Tous, Information, Accueil, Événement, Promotion, Signalétique, Mes modèles). Un clic sur « Page vide » ou sur un modèle ferme la fenêtre et ouvre la page ; aucun bouton « Suivant ». Fermer la fenêtre (×, Annuler, Échap) garde une page vide au format choisi.
+2. Une composition neuve ouvre la fenêtre **« Nouvelle composition »** par-dessus l'outil : à gauche le **format**, Paysage (1920 × 1080) ou Portrait (1080 × 1920), déjà coché d'après les écrans qui diffusent la liste quand on part d'une liste (portrait si la plupart sont en portrait, sinon paysage), Paysage sinon, et « Autre taille… » (largeur et hauteur de 320 à 7680 px) ; à droite « Commencer par » : **« Page vide » seule sur la première ligne**, puis les modèles à partir de la ligne suivante, filtrés par rubrique (Tous, Information, Accueil, Événement, Promotion, Signalétique, Mes modèles). Un clic sur « Page vide » ou sur un modèle ferme la fenêtre et ouvre la page ; aucun bouton « Suivant ». Fermer la fenêtre (×, Annuler, Échap) garde une page vide au format choisi.
 3. Un modèle se met au format choisi : ses éléments sont replacés en proportion de la page. Tout reste modifiable. Changer de format puis revenir au précédent sans rien toucher entre-temps rend la page telle qu'elle était.
 
 ### La règle de place
@@ -57,7 +63,7 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 17. **Raccourcis** : Ctrl + Z / Ctrl + Y (ou Ctrl + Maj + Z), Ctrl + D dupliquer, Suppr ou Retour arrière supprimer, Ctrl + C / Ctrl + V (dans la même composition), Échap désélectionner. Le clic droit sur un élément ouvre les mêmes actions que la petite barre. Annuler remonte jusqu'à 100 changements, depuis l'ouverture de l'outil.
 18. **Enregistrement automatique** : chaque changement est enregistré 1 seconde après le dernier geste ; l'état dit « Enregistrement… », « Enregistré » ou « Non enregistré » (avec « Réessayer »). « Terminé » enregistre ce qui reste et ramène à la liste. Rien ne part sur les écrans avant « Publier » : la liste passe « À publier » comme pour tout changement de contenu.
 19. Quitter l'outil avec un changement non enregistré (fermeture de l'onglet) demande confirmation au navigateur.
-20. **Deux personnes** sur la même liste : si la liste a changé depuis l'ouverture de l'outil (une autre personne, un autre onglet), l'enregistrement est refusé et un message propose « Recharger » ; rien n'est écrasé.
+20. **Deux personnes** sur la même composition : si elle a changé depuis l'ouverture de l'outil (une autre personne, un autre onglet), l'enregistrement est refusé et un message propose « Recharger » ; rien n'est écrasé.
 21. Menu ⋯ : **« Enregistrer comme modèle… »** (nom de 1 à 60 caractères) ajoute la page à « Mes modèles » de l'entreprise ; **« Revenir à l'ouverture »** (rouge, avec confirmation) remet la page telle qu'elle était à l'ouverture de l'outil.
 22. **Aperçu** : la page en plein écran sur fond noir, telle que l'écran l'affichera ; Échap ou « Fermer l'aperçu » pour sortir.
 23. Le **format** se change dans les réglages de la page : les éléments sont replacés en proportion, comme pour un modèle (règle 3).
@@ -67,33 +73,37 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 
 ### Ce que garde le serveur
 25. Le serveur **nettoie** le document à chaque enregistrement : seuls les types, réglages, polices et couleurs connus sont gardés, les nombres sont ramenés dans leurs bornes, les textes coupés à leur longueur ; un média qui n'existe pas dans la médiathèque de l'entreprise est retiré de l'élément (l'élément reste, vide).
-26. Un média posé dans une composition compte comme **utilisé** par la liste (« Dans 2 listes ») : il ne peut pas être supprimé de la médiathèque. Une image retouchée remplace l'originale dans les compositions des brouillons, comme dans les autres contenus.
-27. À la **publication**, la composition part au player avec l'adresse de chacun de ses médias ; le player la dessine avec le même moteur que l'outil, la garde pour passer hors ligne (médias compris) et la montre pendant sa durée.
+26. Un média posé dans une composition compte comme **utilisé** (par la composition, et par les listes publiées qui la montrent) : il ne peut pas être supprimé de la médiathèque. Une image retouchée remplace l'originale dans les compositions ; les listes qui les utilisent passent « À publier ».
+27. À la **publication**, la composition est figée telle qu'elle est dans la liste publiée et part au player avec l'adresse de chacun de ses médias ; le player la dessine avec le même moteur que l'outil, la garde pour passer hors ligne (médias compris) et la montre pendant sa durée.
 
 ### Droits
-28. Propriétaire, administrateurs et éditeurs créent et modifient les compositions ; un lecteur qui ouvre la ligne voit l'aperçu de la composition dans la fenêtre du contenu, sans l'outil.
+28. Propriétaire, administrateurs et éditeurs créent, modifient, dupliquent, ajoutent et suppriment les compositions ; un lecteur voit la page Compositions et l'aperçu, sans l'outil ni le menu ⋯.
 
 ### Ordinateur seulement
-29. L'outil prend tout l'écran (sans le menu latéral). Sous 1 100 px de large, il dit « L'outil de composition s'utilise sur un ordinateur » avec un bouton de retour à la liste.
+29. L'outil prend tout l'écran (sans le menu latéral). Sous 1 100 px de large, il dit « L'outil de composition s'utilise sur un ordinateur » avec un bouton de retour (à la liste ou à la page Compositions).
 
 ## Parcours
 ### P1 — Créer une composition depuis une page vide
-Liste > « + » sur Composition > « Page vide » > Texte > Titre > double-clic, écrire > couleur > Terminé : la liste montre la composition avec sa durée, « À publier » sur les écrans qui diffusent la liste.
+Liste > Composition > « Nouvelle composition » > « Page vide » > Texte > Titre > double-clic, écrire > couleur > Terminé : la liste montre la composition avec sa durée, « À publier » sur les écrans qui diffusent la liste.
 
 ### P2 — Partir d'un modèle et changer l'image
-Liste > « + » Composition > modèle « Bienvenue » > clic sur l'image > Remplacer > choisir une image : la page la montre ; Annuler revient à l'image du modèle.
+Compositions > « Nouvelle composition » > modèle « Bienvenue » > clic sur l'image > Remplacer > choisir une image : la page la montre ; Annuler revient à l'image du modèle.
 
 ### P3 — Arranger plusieurs éléments
 Choisir trois textes (Maj + clic) > Aligner à gauche > Répartir verticalement ; Calques : masquer un élément, verrouiller l'image.
 
 ### P4 — Réutiliser une composition
-⋯ > Enregistrer comme modèle « Accueil Siège » ; dans une autre liste, « + » Composition > Mes modèles > « Accueil Siège ».
+⋯ > Enregistrer comme modèle « Accueil Siège » ; « Nouvelle composition » > Mes modèles > « Accueil Siège ».
 
 ### P5 — Voir la composition sur l'écran
 Publier : le player montre la composition (texte, image, QR code) pendant sa durée, puis le contenu suivant ; sans réseau, il la montre encore.
 
+### P6 — Une composition dans deux listes
+Compositions > ⋯ > Ajouter à une liste… « Accueil », puis dans la liste « Siège » > Composition > choisir la même > Ajouter ; modifier la composition depuis la page Compositions : les deux listes passent « À publier » ; Publier : les deux écrans la montrent à jour. Supprimer la composition : la fenêtre nomme les deux listes ; elle en est retirée.
+
 ## Cas limites et erreurs
-- Liste supprimée ou composition retirée pendant que l'outil est ouvert : l'enregistrement dit « Cette composition n'existe plus » avec le retour à la liste.
+- Composition supprimée pendant que l'outil est ouvert : l'enregistrement dit « Cette composition n'existe plus » avec le retour.
+- Liste supprimée pendant qu'une nouvelle composition est ouverte depuis elle : la composition est enregistrée dans la page Compositions, sans liste.
 - Média supprimé de la médiathèque entre deux ouvertures : impossible tant qu'il est utilisé (règle 26).
 - Vidéo pas encore convertie : elle n'apparaît pas dans l'onglet Médias.
 - Réseau coupé pendant l'édition : « Non enregistré · Réessayer » ; le prochain changement réessaie seul.

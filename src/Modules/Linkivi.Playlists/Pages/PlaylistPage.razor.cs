@@ -10,6 +10,7 @@ public partial class PlaylistPage
 {
     private PlaylistView? view;
     private IReadOnlyList<MediaSummary> library = [];
+    private IReadOnlyList<Compositions.CompositionCard> compositions = [];
 
     /// <summary>After an import the whole library is shown, so that the new file, chosen, can be seen and added.</summary>
     private bool searchCleared;
@@ -36,6 +37,10 @@ public partial class PlaylistPage
 
     [SupplyParameterFromQuery(Name = "q")]
     private string? Search { get; set; }
+
+    /// <summary>In the window of the Composition application: « landscape » or « portrait ».</summary>
+    [SupplyParameterFromQuery(Name = "format")]
+    private string? PickFormat { get; set; }
 
     [SupplyParameterFromQuery(Name = "content")]
     private Guid? Content { get; set; }
@@ -91,7 +96,7 @@ public partial class PlaylistPage
 
         if (Opened is { IsComposition: true } composition)
         {
-            Navigation.NavigateTo($"{Back}/compositions/{composition.Id}");
+            Navigation.NavigateTo($"/compositions/{composition.CompositionId}?playlist={Id}");
             return;
         }
 
@@ -102,7 +107,11 @@ public partial class PlaylistPage
             AddApp = null;
         }
 
-        if (Add || Changed is not null)
+        if (AddApp == Applications.Composition)
+        {
+            compositions = await Compositions.ListAsync();
+        }
+        else if (Add || Changed is not null)
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Changed?.MediaId;
@@ -156,6 +165,19 @@ public partial class PlaylistPage
         }
 
         await AfterAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, chosen, Position - 1), "?done=Added");
+    }
+
+    /// <summary>The composition chosen joins the list, where the application was dropped or at the end (compositions.md, rule 1 quinquies).</summary>
+    private async Task PickCompositionAsync()
+    {
+        if (!Guid.TryParse(Form("CompositionId"), out var composition))
+        {
+            dialogError = T["NothingChosenComposition"].Value;
+            compositions = await Compositions.ListAsync();
+            return;
+        }
+
+        await AfterAsync(await Compositions.AddToPlaylistAsync(composition, Id, Position - 1), "?done=Added");
     }
 
     /// <summary>A file imported from the add window joins the library and becomes the choice.</summary>
