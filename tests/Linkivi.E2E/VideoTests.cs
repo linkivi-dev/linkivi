@@ -33,6 +33,9 @@ public class VideoTests(RunningLinkivi linkivi)
         var status = page.GetByRole(AriaRole.Status);
         await Assertions.Expect(status).ToContainTextAsync("3 fichiers importés. Les vidéos sont converties");
         await Assertions.Expect(status).ToContainTextAsync("Les vidéos sont converties pour les écrans");
+        await Assertions.Expect(status.Locator(".next-step")).ToHaveTextAsync("Étape suivante : créer une liste");
+        await status.GetByRole(AriaRole.Button, new() { Name = "Fermer le message" }).ClickAsync();
+        await Assertions.Expect(status).ToHaveCountAsync(0);
         var presentation = page.Locator(".media-card", new() { HasText = "Présentation Horizon" });
         await Assertions.Expect(presentation).ToContainTextAsync("Pas encore utilisable · conversion en cours");
         await Assertions.Expect(presentation.Locator("[data-progress-label]")).ToHaveTextAsync(new Regex(@"^Conversion… \d+ %$"));

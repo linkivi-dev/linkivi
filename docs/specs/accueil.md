@@ -54,7 +54,7 @@ La première page après la connexion répond à deux questions : « est-ce que 
    - L'étape 3 affiche l'adresse du player (`…/player`) et un bouton qui la copie ; il dit « Adresse copiée » deux secondes.
    - Un Lecteur voit les cartes sans boutons.
 
-15. Tant que l'entreprise n'a pas d'écran, le message de confirmation propose l'étape suivante en un bouton, et reste donc jusqu'à ce qu'on le ferme (charte « Messages ») : après un import réussi sur Médias, « Étape suivante : créer une liste » (ou « connecter un écran » s'il existe déjà une liste) ; après un contenu ajouté à une liste, « Étape suivante : connecter un écran ». Rien pour un Lecteur, ni dès qu'un écran est connecté. L'accueil, qui lit médias, listes et écrans, répond aux modules par `IGettingStarted` (`Linkivi.Ui`).
+15. Tant que l'entreprise n'a pas d'écran, le message de confirmation propose l'étape suivante en un bouton, et reste donc jusqu'à ce qu'on le ferme (charte « Messages ») : après un import réussi sur Médias, « Étape suivante : créer une liste » (ou « connecter un écran » s'il existe déjà une liste) ; après un contenu ajouté à une liste, « Étape suivante : connecter un écran ». Rien pour un Lecteur, ni dès qu'un écran est connecté. Comme tout message, il n'est dit qu'une fois : la page rechargée ensuite (vidéo convertie…) ne le remontre pas. L'accueil, qui lit médias, listes et écrans, répond aux modules par `IGettingStarted` (`Linkivi.Ui`).
 
 ## Parcours
 ### P1 — Voir l'état et publier depuis l'accueil

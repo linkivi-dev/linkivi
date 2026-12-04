@@ -113,13 +113,14 @@ public class ViewerTests(RunningLinkivi linkivi)
     {
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        var count = 0;
         foreach (var (name, width, height, color) in new[] { ("Façade", 1600, 900, SKColors.SteelBlue), ("Hall", 900, 1600, SKColors.DarkOrange), ("Coucher", 1200, 800, SKColors.IndianRed) })
         {
             await page.GotoAsync("/media?import=true");
             await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des fichiers").SetInputFilesAsync(
                 new FilePayload { Name = name + ".jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(width, height, color, SKEncodedImageFormat.Jpeg) });
             await page.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
-            await page.WaitForURLAsync(new Regex("done=Imported"), new() { Timeout = 30_000 });
+            await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(++count, new() { Timeout = 30_000 });
         }
 
         return page;
