@@ -113,7 +113,7 @@
 
   private PlayerWidget SampleOf(WidgetTile tile) => tile.Sample with
   {
-    Text = T["Sample" + tile.Key].Value,
+    Text = tile.Sample.Kind is "message" or "ticker" ? T["Sample" + tile.Key].Value : null,
     Label = tile.Sample.Kind == "ticker" ? T["SampleLabel" + tile.Key].Value : null,
   };
 

@@ -146,7 +146,6 @@
   <data name="HintCorner" xml:space="preserve"><value>Coin</value></data>
   <data name="HintHourly" xml:space="preserve"><value>Mis à jour chaque heure</value></data>
   <data name="SampleCountdown" xml:space="preserve"><value>Dans 12 jours</value></data>
-  <data name="SampleClock" xml:space="preserve"><value></value></data>
   <data name="SampleTicker" xml:space="preserve"><value>Bienvenue chez Horizon SA   •   Réunion d’équipe à 14 h</value></data>
   <data name="SampleLabelTicker" xml:space="preserve"><value>Infos</value></data>
   <data name="SampleMessage" xml:space="preserve"><value>Bienvenue à l’accueil</value></data>
@@ -154,5 +153,4 @@
   <data name="SampleNews" xml:space="preserve"><value>Les titres du jour défilent ici</value></data>
   <data name="SampleLabelNews" xml:space="preserve"><value>Actualités</value></data>
   <data name="SampleLogo" xml:space="preserve"><value>Horizon SA</value></data>
-  <data name="SampleQrCode" xml:space="preserve"><value></value></data>
 </root>
