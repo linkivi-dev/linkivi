@@ -13,20 +13,20 @@
   <data name="AlignTogether" xml:space="preserve"><value>Align together</value></data>
   <data name="AlignTop" xml:space="preserve"><value>Top</value></data>
   <data name="Alignment" xml:space="preserve"><value>Alignment</value></data>
-  <data name="BackToList" xml:space="preserve"><value>Back to the list</value></data>
   <data name="Background" xml:space="preserve"><value>Background</value></data>
   <data name="BackgroundImage" xml:space="preserve"><value>Background image…</value></data>
   <data name="BlankPage" xml:space="preserve"><value>Blank page</value></data>
   <data name="Bold" xml:space="preserve"><value>Bold</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ChangeBackgroundImage" xml:space="preserve"><value>Change the background image…</value></data>
-  <data name="ChangedElsewhere" xml:space="preserve"><value>This list changed elsewhere (another person or another tab). Your last changes are not saved: reload to start from the current version.</value></data>
+  <data name="ChangedElsewhere" xml:space="preserve"><value>This composition changed elsewhere (another person or another tab). Your last changes are not saved: reload to start from the current version.</value></data>
   <data name="ChoosingBackground" xml:space="preserve"><value>Choose the background image.</value></data>
   <data name="ChoosingReplacement" xml:space="preserve"><value>Choose the media that replaces the one on the page.</value></data>
   <data name="Chosen" xml:space="preserve"><value>{0} elements chosen</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="ClosePreview" xml:space="preserve"><value>Close the preview (Esc)</value></data>
   <data name="Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="Compositions" xml:space="preserve"><value>Compositions</value></data>
   <data name="CopyPaste" xml:space="preserve"><value>Copy, paste</value></data>
   <data name="Corners" xml:space="preserve"><value>Corners</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
@@ -218,6 +218,8 @@
   <data name="Unavailable" xml:space="preserve"><value>The Composition application is turned off for the company.</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="UsedInMany" xml:space="preserve"><value>In {0} lists: {1} · goes out at the next « Publish »</value></data>
+  <data name="UsedInOne" xml:space="preserve"><value>In 1 list: {1} · goes out at the next « Publish »</value></data>
   <data name="VideoHelp" xml:space="preserve"><value>The video plays muted, in a loop. Start and end at 0: the whole video.</value></data>
   <data name="Videos" xml:space="preserve"><value>Videos · {0}</value></data>
   <data name="Wide" xml:space="preserve"><value>Wide</value></data>

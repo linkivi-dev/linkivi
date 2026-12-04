@@ -92,10 +92,12 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         var ids = playlists.Select(p => p.Id).ToList();
         var items = (await db.Items.Where(i => ids.Contains(i.PlaylistId)).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false))
             .ToLookup(i => i.PlaylistId);
+        var used = items.SelectMany(g => g).Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
+        var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow();
         foreach (var playlist in playlists)
         {
-            playlist.PublishedContent = Applications.Serialize(items[playlist.Id].Select(i => new PublishedItem(i.Application, i.DurationSeconds, i.Settings)).ToList());
+            playlist.PublishedContent = Applications.Serialize(items[playlist.Id].Select(i => Frozen(i, compositions)).OfType<PublishedItem>().ToList());
             playlist.PublishedRevision = playlist.DraftRevision;
             playlist.PublishedAt = now;
             playlist.PublishedBy = person.Account?.Id;
@@ -103,5 +105,23 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>A content as published: a composition with its name and page as they are now (compositions.md, rule 27); null when it is gone.</summary>
+    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions)
+    {
+        if (Applications.CompositionOf(item.Application, item.Settings) is not { } id)
+        {
+            return new PublishedItem(item.Application, item.DurationSeconds, item.Settings);
+        }
+
+        return compositions.TryGetValue(id, out var composition)
+            ? new PublishedItem(item.Application, item.DurationSeconds, Applications.Write(new Compositions.CompositionSettings
+            {
+                CompositionId = id,
+                Name = composition.Name,
+                Doc = Applications.ReadDocument(composition.Document),
+            }))
+            : null;
     }
 }

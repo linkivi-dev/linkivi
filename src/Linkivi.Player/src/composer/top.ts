@@ -1,4 +1,4 @@
-// The top of the composer (compositions.md, rule 4): back to the list, the name, the saving state, Annuler and Rétablir, the menu ⋯,
+// The top of the composer (compositions.md, rule 4): back to the list or the Compositions page, the lists that use it, the name, the saving state, Annuler and Rétablir, the menu ⋯,
 // « Aperçu » and « Terminé »; and the keys of rule 17.
 import type { Page } from "../composition/page.ts";
 import { duplicate, remove } from "./actions.ts";
@@ -9,7 +9,7 @@ import type { Saver } from "./save.ts";
 import { saveTemplate } from "./upload.ts";
 
 export function topBar(editor: Editor, saver: Saver): HTMLElement {
-  const back = `/playlists/${editor.boot.playlistId}`;
+  const back = editor.boot.back;
   const name = h("input", { class: "ce-name", type: "text", value: editor.name, maxlength: 60, "aria-label": t("Name") });
   name.addEventListener("change", () => {
     const next = name.value.trim();
@@ -44,15 +44,22 @@ export function topBar(editor: Editor, saver: Saver): HTMLElement {
       location.href = back;
       return;
     }
-    if (await saver.now()) location.href = `${back}?done=Saved`;
+    if (await saver.now()) location.href = `${back}${back.includes("?") ? "&" : "?"}done=Saved`;
   };
   return h("header", { class: "ce-top" },
-    h("a", { class: "btn btn-ghost btn-small", href: back }, icon("arrow-left", true), editor.boot.playlistName),
-    h("span", { class: "ce-vsep" }), name, saver.status,
+    h("a", { class: "btn btn-ghost btn-small", href: back }, icon("arrow-left", true), editor.boot.backLabel),
+    h("span", { class: "ce-vsep" }), name, saver.status, usedIn(editor.boot.usedIn),
     h("span", { class: "ce-grow" }), undo, redo, h("span", { class: "ce-grow" }),
     h("span", { class: "ce-more" }, more, menu),
     h("button", { type: "button", class: "btn btn-secondary", onclick: () => preview(editor.page, editor.source) }, icon("eye", true), t("Preview")),
     h("button", { type: "button", class: "btn btn-primary", "data-done": true, onclick: () => void finish() }, icon("check", true), t("Done")));
+}
+
+/** « Dans 2 listes : Accueil, Siège · part au prochain « Publier » » (compositions.md, rule 1 sexies); nothing when no list uses it. */
+function usedIn(lists: string[]): HTMLElement | null {
+  if (lists.length === 0) return null;
+  const words = t(lists.length === 1 ? "UsedInOne" : "UsedInMany", String(lists.length), lists.join(", "));
+  return h("span", { class: "ce-used", title: words }, icon("list", true), words);
 }
 
 async function keepAsTemplate(editor: Editor): Promise<void> {

@@ -1,0 +1,36 @@
+@* « Aperçu » of a composition (compositions.md, rule 1 ter): the page, large, and where it is used. *@
+@using Linkivi.Playlists.Compositions
+@inject IStringLocalizer<CompositionsText> T
+
+<div class="overlay">
+  <div class="modal modal-preview comp-preview" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="modal-head">
+      <h2 id="preview-title">@Card.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="composition-stage">
+        <div class="composition-drawing" style="aspect-ratio:@CompositionWords.Ratio(Card)" data-composition="@CompositionWords.Page(Card)" data-testid="composition-preview"></div>
+      </div>
+      <p class="muted">@CompositionWords.Format(Card, T) · @CompositionWords.Use(Card, T)@(Card.Lists.Count > 0 ? " : " + string.Join(", ", Card.Lists.Select(l => l.Name)) : "")</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      @if (CanEdit)
+      {
+        <a class="btn btn-primary" href="/compositions/@Card.Id"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public CompositionCard Card { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+}

@@ -13,11 +13,17 @@ export interface SavedTemplate {
 
 /** The JSON the page of the composer writes in #composer-data (CompositionPage.razor). */
 export interface Boot {
-  playlistId: string;
-  playlistName: string;
+  /** The composition, null for a new one (created at its first save). */
+  id: string | null;
   version: number;
-  contentId: string | null;
   name: string;
+  /** The list it was opened from: back there, and a new composition joins it at `at`; null from the Compositions page. */
+  playlistId: string | null;
+  /** Where « ← » and « Terminé » go, and the words of the back button. */
+  back: string;
+  backLabel: string;
+  /** The lists that use it, by name (compositions.md, rule 1 sexies). */
+  usedIn: string[];
   doc: Page | null;
   portrait: boolean;
   at: number | null;

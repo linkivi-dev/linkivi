@@ -8,7 +8,7 @@ namespace Linkivi.Playlists;
 /// <summary>The playlists of the current organization: list, create, rename, delete (spec listes.md); they are published from the Screens page.</summary>
 internal sealed class PlaylistService(
     PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages,
-    IActivityJournal journal, TimeProvider clock)
+    Compositions.CompositionLibrary compositions, IActivityJournal journal, TimeProvider clock)
 {
     /// <summary>All the playlists, by name; the page filters and sorts them (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
@@ -46,6 +46,9 @@ internal sealed class PlaylistService(
         var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
         var mediaIds = items.Select(i => Applications.MediaOf(i.Application, i.Settings)).OfType<Guid>();
         var media = await library.FindAsync(mediaIds, cancellationToken).ConfigureAwait(false);
+        var used = items.Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
+        var pages = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
+        var uses = used.Count == 0 ? new Dictionary<Guid, List<Compositions.PlaylistRef>>() : await compositions.UsesAsync(cancellationToken).ConfigureAwait(false);
         var contents = new List<ContentView>();
         var startsAt = 0;
         foreach (var item in items)
@@ -54,12 +57,15 @@ internal sealed class PlaylistService(
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
             var mediaName = image?.Name ?? "";
-            var composition = Applications.ReadComposition(item.Application, item.Settings);
+            var compositionId = Applications.CompositionOf(item.Application, item.Settings);
+            var composition = compositionId is { } cid ? pages.GetValueOrDefault(cid) : null;
             contents.Add(new ContentView(
                 item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, composition?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
-                Page = composition is null ? null : Applications.Write(composition.Doc),
+                CompositionId = compositionId,
+                Page = composition?.Document,
+                AlsoIn = compositionId is { } shared ? (uses.GetValueOrDefault(shared) ?? []).Where(l => l.Id != id).Select(l => l.Name).ToList() : [],
             });
             startsAt += item.DurationSeconds;
         }

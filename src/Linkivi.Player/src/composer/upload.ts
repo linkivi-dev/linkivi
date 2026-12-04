@@ -15,7 +15,7 @@ export async function importFiles(editor: Editor, files: FileList | null): Promi
   Array.from(files).forEach((file) => body.append("files", file));
   editor.toast(t("Importing"));
   try {
-    const answer = await fetch("/playlists/compositions/media", { method: "POST", body, headers: { RequestVerificationToken: token() }, credentials: "same-origin" });
+    const answer = await fetch("/compositions/media", { method: "POST", body, headers: { RequestVerificationToken: token() }, credentials: "same-origin" });
     if (!answer.ok) throw new Error(String(answer.status));
     const result = (await answer.json()) as { media: MediaItem[]; refused: string[]; converting: string[] };
     editor.media.unshift(...result.media);
@@ -31,21 +31,21 @@ export async function importFiles(editor: Editor, files: FileList | null): Promi
   }
 }
 
-export type SaveAnswer = { kind: "saved"; contentId: string; version: number } | { kind: "changed" } | { kind: "gone" } | { kind: "failed" };
+export type SaveAnswer = { kind: "saved"; id: string; version: number } | { kind: "changed" } | { kind: "gone" } | { kind: "failed" };
 
-export async function savePage(playlistId: string, contentId: string | null, version: number, name: string, doc: Page, at: number | null): Promise<SaveAnswer> {
+export async function savePage(id: string | null, version: number, name: string, doc: Page, playlistId: string | null, at: number | null): Promise<SaveAnswer> {
   try {
-    const answer = await fetch(`/playlists/${playlistId}/compositions/${contentId ?? "new"}`, {
+    const answer = await fetch(`/compositions/${id ?? "new"}`, {
       method: "PUT",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", RequestVerificationToken: token() },
-      body: JSON.stringify({ version, name, doc, at }),
+      body: JSON.stringify({ version, name, doc, playlistId, at }),
     });
     if (answer.status === 409) return { kind: "changed" };
     if (answer.status === 404) return { kind: "gone" };
     if (!answer.ok) return { kind: "failed" };
-    const saved = (await answer.json()) as { contentId: string; version: number };
-    return { kind: "saved", contentId: saved.contentId, version: saved.version };
+    const saved = (await answer.json()) as { id: string; version: number };
+    return { kind: "saved", id: saved.id, version: saved.version };
   } catch {
     return { kind: "failed" };
   }
@@ -53,7 +53,7 @@ export async function savePage(playlistId: string, contentId: string | null, ver
 
 export async function saveTemplate(name: string, doc: Page): Promise<SavedTemplate | null> {
   try {
-    const answer = await fetch("/playlists/compositions/templates", {
+    const answer = await fetch("/compositions/templates", {
       method: "PUT",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", RequestVerificationToken: token() },

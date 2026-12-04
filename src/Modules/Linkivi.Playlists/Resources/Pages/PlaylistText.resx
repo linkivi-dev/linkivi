@@ -323,4 +323,10 @@
   <data name="CatCompositionLong" xml:space="preserve"><value>A poster composed right in Linkivi: a title, an image, a QR code, and it is ready. Ready-made templates, full screen on the computer.</value></data>
   <data name="SetComposer" xml:space="preserve"><value>Full-screen composition tool</value></data>
   <data name="CompositionReadOnly" xml:space="preserve"><value>Only editors change a composition.</value></data>
+  <data name="AlsoIn" xml:space="preserve">
+    <value>also in {0}</value>
+  </data>
+  <data name="NothingChosenComposition" xml:space="preserve">
+    <value>Choose a composition.</value>
+  </data>
 </root>

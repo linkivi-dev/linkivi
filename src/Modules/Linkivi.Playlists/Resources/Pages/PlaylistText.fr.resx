@@ -323,4 +323,10 @@
   <data name="CatCompositionLong" xml:space="preserve"><value>Une affiche composée directement dans Linkivi : un titre, une image, un QR code, et c'est prêt. Modèles prêts à l'emploi, plein écran sur l'ordinateur.</value></data>
   <data name="SetComposer" xml:space="preserve"><value>Outil de composition plein écran</value></data>
   <data name="CompositionReadOnly" xml:space="preserve"><value>Seuls les éditeurs modifient une composition.</value></data>
+  <data name="AlsoIn" xml:space="preserve">
+    <value>aussi dans {0}</value>
+  </data>
+  <data name="NothingChosenComposition" xml:space="preserve">
+    <value>Choisissez une composition.</value>
+  </data>
 </root>

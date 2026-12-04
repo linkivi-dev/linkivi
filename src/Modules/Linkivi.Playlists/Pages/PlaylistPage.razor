@@ -5,6 +5,7 @@
 @using Linkivi.Organizations.Contracts
 @inject PlaylistService Playlists
 @inject PlaylistEditor Editor
+@inject Linkivi.Playlists.Compositions.CompositionLibrary Compositions
 @inject PlaylistAccess Access
 @inject ApplicationSettings Apps
 @inject IMediaLibrary Library
@@ -64,7 +65,12 @@
 }
 </div>
 
-@if (view is not null && Access.CanEdit && (Add || Changed is not null))
+@if (view is not null && Access.CanEdit && AddApp == Applications.Composition)
+{
+  <CompositionPicker Back="@Back" ListId="view.Id" ListName="@view.Name" Cards="compositions" Position="Position" Search="@Search" Format="@PickFormat" Error="@dialogError"
+                     OnSubmit="PickCompositionAsync" />
+}
+else if (view is not null && Access.CanEdit && (Add || Changed is not null))
 {
   <MediaPicker Back="@(Changed is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
                ContentId="Changed?.Id" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"

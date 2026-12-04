@@ -9,7 +9,7 @@ internal static class ContentBadges
     {
         if (content.IsComposition)
         {
-            return [];
+            return content.AlsoIn.Count == 0 ? [] : [text["AlsoIn", string.Join(", ", content.AlsoIn)]];
         }
 
         var settings = content.Settings;

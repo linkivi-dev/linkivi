@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="AddEnd" xml:space="preserve"><value>It is added at the end of the list, with the default duration.</value></data>
+  <data name="AddToList" xml:space="preserve"><value>Add to a list…</value></data>
+  <data name="AddToListTitle" xml:space="preserve"><value>Add « {0} » to a list</value></data>
+  <data name="AddedTo" xml:space="preserve"><value>Composition added to « {0} ».</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChooseList" xml:space="preserve"><value>Choose a list</value></data>
+  <data name="ChosenNone" xml:space="preserve"><value>No composition chosen</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CopyOf" xml:space="preserve"><value>Copy of {0}</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} compositions</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 composition</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeleteFinal" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="DeleteFree" xml:space="preserve"><value>It is in no list.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
+  <data name="DeleteUsedMany" xml:space="preserve"><value>It is in {0} lists: {1}. It will be taken out of them, and leave the screens at the next « Publish ».</value></data>
+  <data name="DeleteUsedOne" xml:space="preserve"><value>It is in 1 list: {0}. It will be taken out of it, and leave the screens at the next « Publish ».</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Composition deleted.</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Duplicated" xml:space="preserve"><value>Composition duplicated.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>A composition is a poster made in Linkivi: a title, an image, a QR code. Create it here, then add it to your lists.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No composition yet</value></data>
+  <data name="Gone" xml:space="preserve"><value>This composition no longer exists.</value></data>
+  <data name="GroupFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="GroupUse" xml:space="preserve"><value>Use</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="List" xml:space="preserve"><value>List</value></data>
+  <data name="More" xml:space="preserve"><value>More actions on « {0} »</value></data>
+  <data name="New" xml:space="preserve"><value>New composition</value></data>
+  <data name="NoList" xml:space="preserve"><value>No list yet: create one in Lists.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No composition matches « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>No composition matches the filters.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open « {0} »</value></data>
+  <data name="PickEmpty" xml:space="preserve"><value>No composition yet: start with « New composition ».</value></data>
+  <data name="PickNewHint" xml:space="preserve"><value>Opens the tool, then adds it to « {0} »</value></data>
+  <data name="PickNote" xml:space="preserve"><value>double click to add at once</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Add a composition to « {0} »</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Saved" xml:space="preserve"><value>Composition saved.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search a composition</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="SortRecent" xml:space="preserve"><value>Recently changed</value></data>
+  <data name="Title" xml:space="preserve"><value>Compositions</value></data>
+  <data name="UpdatedDays" xml:space="preserve"><value>Changed {0} days ago</value></data>
+  <data name="UpdatedHours" xml:space="preserve"><value>Changed {0} h ago</value></data>
+  <data name="UpdatedMinutes" xml:space="preserve"><value>Changed {0} min ago</value></data>
+  <data name="UpdatedNow" xml:space="preserve"><value>Changed just now</value></data>
+  <data name="UpdatedOn" xml:space="preserve"><value>Changed on {0}</value></data>
+  <data name="UpdatedYesterday" xml:space="preserve"><value>Changed yesterday</value></data>
+  <data name="UseNo" xml:space="preserve"><value>In no list</value></data>
+  <data name="UseYes" xml:space="preserve"><value>In a list</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>In {0} lists</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>In no list</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>In 1 list</value></data>
+</root>

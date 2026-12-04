@@ -37,6 +37,9 @@ internal static class Applications
     public static CompositionSettings? ReadComposition(string application, string settings) =>
         application == Composition ? JsonSerializer.Deserialize<CompositionSettings>(settings, Json) : null;
 
+    /// <summary>The composition of the library a Composition content uses; null for another application.</summary>
+    public static Guid? CompositionOf(string application, string settings) => ReadComposition(application, settings)?.CompositionId;
+
     public static string Write(CompositionSettings settings) => JsonSerializer.Serialize(settings, Json);
 
     public static string Write(CompositionDocument document) => JsonSerializer.Serialize(document, Json);
