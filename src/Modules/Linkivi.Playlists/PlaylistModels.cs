@@ -11,6 +11,7 @@ internal enum PlaylistOutcome
     NameTooLong,
     NothingChosen,
     InUse,
+    TooLong,
 }
 
 /// <summary>
@@ -41,6 +42,15 @@ public sealed record ContentView(
 
     public bool IsComposition => Application == Applications.Composition;
 
+    /// <summary>A Diaporama images or Diaporama vidéos content (applications.md, rules 28 to 38).</summary>
+    public bool IsSlideshow => Applications.IsSlideshow(Application);
+
+    /// <summary>The settings of a slideshow; null for another content.</summary>
+    public SlideshowSettings? Slides { get; init; }
+
+    /// <summary>The media of a slideshow, in order, with what the window needs to show them.</summary>
+    public IReadOnlyList<SlideClip> Clips { get; init; } = [];
+
     /// <summary>The composition of the library a Composition content uses (compositions.md, rule 1).</summary>
     public Guid? CompositionId { get; init; }
 
@@ -53,6 +63,9 @@ public sealed record ContentView(
     /// <summary>The length of the video, to the second above.</summary>
     public int VideoLength => Applications.LengthOf(MediaSeconds);
 }
+
+/// <summary>A media of a slideshow as the window shows it: its name, its size and, for a video, its length in seconds (0 for an image).</summary>
+public sealed record SlideClip(SlideshowMedia Media, string Name, int Width, int Height, int Length);
 
 public sealed record PlaylistView(
     Guid Id, string Name, uint Version, IReadOnlyList<ContentView> Contents, IReadOnlyList<PlaylistScreen> Screens)

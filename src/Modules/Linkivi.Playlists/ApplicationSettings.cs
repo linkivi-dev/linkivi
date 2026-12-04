@@ -12,7 +12,7 @@ public sealed record ApplicationUse(string Application, bool Enabled, int Conten
 internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access)
 {
     /// <summary>The applications installed in Linkivi, in the order of the playlists' column.</summary>
-    public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.Composition];
+    public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition];
 
     public async Task<IReadOnlyList<ApplicationUse>> ListAsync(CancellationToken cancellationToken = default)
     {

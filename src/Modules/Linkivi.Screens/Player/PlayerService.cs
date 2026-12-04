@@ -77,7 +77,8 @@ internal sealed class PlayerService(
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl), Media: c.Media.Select(MediaUrl).ToList())
                 : new PlayerImage(
                     MediaUrl(c.MediaId!.Value), c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
-                    c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To))
+                    c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To,
+                    Transition: c.Transition, Shuffle: c.Shuffle))
             .ToList() ?? [];
 
     private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";

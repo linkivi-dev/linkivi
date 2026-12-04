@@ -119,15 +119,15 @@ export class Stage {
     root.replaceChildren(stage);
   }
 
-  /** Decodes the image in a hidden layer, dresses it (framing, backdrop, motion over `seconds`), then fades it in. */
-  async showImage(source: string, look: Look, seconds: number): Promise<void> {
+  /** Decodes the image in a hidden layer, dresses it (framing, backdrop, motion over `seconds`), then brings it in with `transition`. */
+  async showImage(source: string, look: Look, seconds: number, transition?: string | null): Promise<void> {
     const back = this.images[1 - this.frontImage];
     back.src = source;
     await back.decode();
     dress(back, this.backdrops.get(back)!, look, source);
     move(back, motionOf(look), seconds);
     this.frontImage = 1 - this.frontImage;
-    this.reveal(back);
+    this.reveal(back, transition);
   }
 
   /**
@@ -161,7 +161,7 @@ export class Stage {
    * Loads the video in a hidden layer from the start of its clip, with its sound when it has some and the device lets
    * it (otherwise without), dresses it, then fades it in; the clip plays again until the content ends (rules 4 and 7).
    */
-  async showVideo(source: string, clip: Clip, look: Look): Promise<void> {
+  async showVideo(source: string, clip: Clip, look: Look, transition?: string | null): Promise<void> {
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
@@ -201,7 +201,7 @@ export class Stage {
     }
     dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
     this.frontVideo = 1 - this.frontVideo;
-    this.reveal(back);
+    this.reveal(back, transition);
   }
 
   /** The note at the bottom of the screen: what is loading (with a spinner when `busy`), or nothing. */
@@ -234,9 +234,25 @@ export class Stage {
     this.reveal(null);
   }
 
-  /** Shows this layer alone, with its backdrop; the videos no longer shown stop. */
-  private reveal(layer: HTMLElement | null): void {
-    [...this.images, ...this.videos, ...this.pages].forEach((other) => {
+  /**
+   * Shows this layer alone, with its backdrop; the videos no longer shown stop. `transition` is how it comes in (applications.md,
+   * rule 34): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
+   * (the new one pushes the old one to the left).
+   */
+  private reveal(layer: HTMLElement | null, transition?: string | null): void {
+    const layers = [...this.images, ...this.videos, ...this.pages];
+    const mode = transition === "slide" || transition === "none" || transition === "fade-black" ? transition : "fade";
+    this.stage.dataset.transition = mode;
+    const leaving = layers.filter((other) => other !== layer && other.classList.contains("visible"));
+    if (layer && mode === "slide") {
+      layer.style.transition = "none";
+      layer.style.translate = "100% 0";
+      void layer.offsetWidth;
+      layer.style.transition = "";
+      layer.style.translate = "0 0";
+      leaving.forEach((other) => (other.style.translate = "-100% 0"));
+    }
+    layers.forEach((other) => {
       if (other !== layer) other.classList.remove("visible");
     });
     this.backdrops.forEach((backdrop, owner) => backdrop.classList.toggle("visible", owner === layer && backdrop.dataset.kind !== "none"));
@@ -246,6 +262,9 @@ export class Stage {
       this.neutral.classList.remove("visible");
     }
     window.setTimeout(() => {
+      layers.forEach((other) => {
+        if (other !== layer) other.style.translate = "";
+      });
       this.videos.forEach((video) => {
         if (video !== layer && !video.paused) video.pause();
       });

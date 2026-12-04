@@ -5,7 +5,10 @@ using Linkivi.Playlists.Compositions;
 
 namespace Linkivi.Playlists;
 
-/// <summary>The applications a content can be: Image and Video, each showing a media of the library (spec applications.md), and Composition (compositions.md).</summary>
+/// <summary>
+/// The applications a content can be: Image and Video, each showing a media of the library, their two Diaporamas, which show several
+/// in a row (spec applications.md), and Composition (compositions.md).
+/// </summary>
 internal static class Applications
 {
     public const string Image = Contracts.PublishedContent.Image;
@@ -13,6 +16,10 @@ internal static class Applications
     public const string Video = Contracts.PublishedContent.Video;
 
     public const string Composition = Contracts.PublishedContent.Composition;
+
+    public const string ImageSlides = "slideshow-images";
+
+    public const string VideoSlides = "slideshow-videos";
 
     public const int MinSeconds = 1;
 
@@ -24,14 +31,35 @@ internal static class Applications
     /// <summary>« image » or « video », the application that shows a media of this type.</summary>
     public static string Of(MediaType type) => type == MediaType.Video ? Video : Image;
 
+    /// <summary>« slideshow-images » or « slideshow-videos », the application that shows several media of this type.</summary>
+    public static string SlidesOf(MediaType type) => type == MediaType.Video ? VideoSlides : ImageSlides;
+
+    public static bool IsSlideshow(string application) => application is ImageSlides or VideoSlides;
+
+    /// <summary>The type of media an application shows: videos for Video and Diaporama vidéos, images otherwise.</summary>
+    public static MediaType TypeOf(string application) => application is Video or VideoSlides ? MediaType.Video : MediaType.Image;
+
     public static string Write(ContentSettings settings) => JsonSerializer.Serialize(settings, Json);
 
     /// <summary>The settings of an Image or Video content; null for another application.</summary>
     public static ContentSettings? Read(string application, string settings) =>
         application is Image or Video ? JsonSerializer.Deserialize<ContentSettings>(settings, Json) : null;
 
-    /// <summary>The media an Image or Video content shows; null for another application.</summary>
-    public static Guid? MediaOf(string application, string settings) => Read(application, settings)?.MediaId;
+    /// <summary>The media an Image or Video content shows, or the first of a slideshow (its thumbnail); null for another application.</summary>
+    public static Guid? MediaOf(string application, string settings) =>
+        IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
+
+    /// <summary>The settings of a slideshow content; null for another application.</summary>
+    public static SlideshowSettings? ReadSlideshow(string application, string settings) =>
+        IsSlideshow(application) ? JsonSerializer.Deserialize<SlideshowSettings>(settings, Json) : null;
+
+    public static string Write(SlideshowSettings settings) => JsonSerializer.Serialize(settings, Json);
+
+    /// <summary>The first and last day, and the name, of a content of the media applications; null for a composition.</summary>
+    public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
+        IsSlideshow(application)
+            ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
+            : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;
 
     /// <summary>The settings of a Composition content; null for another application.</summary>
     public static CompositionSettings? ReadComposition(string application, string settings) =>
@@ -46,11 +74,13 @@ internal static class Applications
 
     public static CompositionDocument ReadDocument(string json) => JsonSerializer.Deserialize<CompositionDocument>(json, Json) ?? new();
 
-    /// <summary>Every media a content shows: the one of an Image or Video, those of a composition (compositions.md, rule 26).</summary>
+    /// <summary>Every media a content shows: the one of an Image or Video, all of a slideshow, those of a composition (compositions.md, rule 26).</summary>
     public static IEnumerable<Guid> MediaUsedBy(string application, string settings) =>
         application == Composition
             ? ReadComposition(application, settings)?.Doc.Media() ?? []
-            : MediaOf(application, settings) is { } media ? [media] : [];
+            : IsSlideshow(application)
+                ? ReadSlideshow(application, settings)?.Media.Select(m => m.MediaId) ?? []
+                : MediaOf(application, settings) is { } media ? [media] : [];
 
     /// <summary>The length of a video, to the second above.</summary>
     public static int LengthOf(double? seconds) =>

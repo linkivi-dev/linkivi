@@ -9,7 +9,9 @@ public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool T
 /// <summary>
 /// A published content: the application, its duration, for an image or a video the media it shows, and how it is shown.
 /// A composition has its page instead (<see cref="Page"/>, JSON of the document, ADR 0022); <see cref="Media"/> are all the
-/// media the content shows, its own or those of its page.
+/// media the content shows, its own or those of its page. A slideshow is published as one content per media, in order
+/// (applications.md, rule 38): <see cref="Transition"/> says how each one comes in, « fade », « slide », « fade-black » or « none »,
+/// and <see cref="Shuffle"/> names the slideshow they belong to when its order is random, so that the player mixes them at each lap.
 /// </summary>
 public sealed record PublishedContent(string Application, int DurationSeconds, Guid? MediaId, ContentLook Look)
 {
@@ -20,6 +22,10 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     public const string Composition = "composition";
 
     public string? Page { get; init; }
+
+    public string Transition { get; init; } = "fade";
+
+    public string? Shuffle { get; init; }
 
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }

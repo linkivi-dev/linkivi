@@ -50,6 +50,11 @@ internal sealed class PlaylistMediaUsage(PlaylistsDbContext db, PlaylistChanges 
                     item.Settings = Applications.Write(settings with { MediaId = replacement });
                     changed = true;
                 }
+                else if (Applications.ReadSlideshow(item.Application, item.Settings) is { } slides && slides.Media.Any(m => m.MediaId == replaced))
+                {
+                    item.Settings = Applications.Write(slides with { Media = slides.Media.Select(m => m.MediaId == replaced ? m with { MediaId = replacement } : m).ToList() });
+                    changed = true;
+                }
             }
 
             if (changed)

@@ -21,22 +21,43 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         return playlist is null
             ? null
             : new PublishedPlaylist(id, playlist.Name, playlist.Revision, Applications.Deserialize(playlist.PublishedContent)
-                .Select(Content)
+                .SelectMany(Content)
                 .ToList());
     }
 
-    private static PublishedContent Content(PublishedItem item)
+    private static IEnumerable<PublishedContent> Content(PublishedItem item, int index)
     {
         if (Applications.ReadComposition(item.Application, item.Settings) is { } composition)
         {
-            return new PublishedContent(item.Application, item.DurationSeconds, null, ContentLook.Default)
+            return [new PublishedContent(item.Application, item.DurationSeconds, null, ContentLook.Default)
             {
                 Page = Applications.Write(composition.Doc),
                 Media = composition.Doc.Media().ToList(),
-            };
+            }];
         }
 
-        return new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item));
+        return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
+            ? Slides(item.Application, slides, index)
+            : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];
+    }
+
+    /// <summary>One content per media of a slideshow, in order, the way an Image or a Video content of the same settings is published (applications.md, rule 38).</summary>
+    private static IEnumerable<PublishedContent> Slides(string application, SlideshowSettings slides, int index)
+    {
+        var video = application == Applications.VideoSlides;
+        var background = slides.BackgroundFor(application);
+        var color = background == ContentSettings.Color ? slides.BackgroundColor ?? ContentSettings.Black : background;
+        return slides.Media.Select((media, position) =>
+        {
+            var motion = slides.Motion == SlideshowSettings.Alternate ? (position % 2 == 0 ? ContentSettings.ZoomIn : ContentSettings.ZoomOut) : slides.Motion;
+            var look = new ContentLook(
+                slides.Fit, color, media.FocusX, media.FocusY, video ? ContentSettings.NoMotion : motion, media.Start ?? 0, media.End, video ? slides.Volume : 0, slides.From, slides.To);
+            return new PublishedContent(video ? PublishedContent.Video : PublishedContent.Image, video ? media.Seconds : slides.SecondsPerImage, media.MediaId, look)
+            {
+                Transition = slides.TransitionFor(application),
+                Shuffle = slides.Order == SlideshowSettings.Random && slides.Media.Count > 1 ? $"slideshow-{index}" : null,
+            };
+        });
     }
 
     private static ContentLook LookOf(PublishedItem item)
