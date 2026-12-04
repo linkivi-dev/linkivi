@@ -48,7 +48,6 @@
   <data name="EnableWidgets" xml:space="preserve"><value>Activer des widgets</value></data>
   <data name="NotOnScreen" xml:space="preserve"><value>Pas sur cet écran</value></data>
   <data name="ScreenWidgetLabel" xml:space="preserve"><value>« {0} » sur cet écran</value></data>
-  <data name="ScreenWidgetsHint" xml:space="preserve"><value>Cliquez un widget, ici ou sur l’aperçu, pour le régler ; glissez-le sur l’aperçu pour le déplacer. Chacun se règle pour cet écran seulement.</value></data>
   <data name="ManageWidgets" xml:space="preserve"><value>Gérer les widgets</value></data>
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DateNone" xml:space="preserve"><value>Sans</value></data>
@@ -88,4 +87,8 @@
   <data name="CopyNoScreen" xml:space="preserve"><value>Il n’y a pas d’autre écran que vous pouvez modifier.</value></data>
   <data name="CopyHas" xml:space="preserve"><value>{0} · l’a déjà</value></data>
   <data name="CopyButton" xml:space="preserve"><value>Copier</value></data>
+  <data name="Align" xml:space="preserve"><value>Alignement</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Gauche</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Droite</value></data>
 </root>

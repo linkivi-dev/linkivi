@@ -65,6 +65,7 @@ internal static class WidgetChecks
                 Face = WidgetSettings.Faces.Contains(posted.Face) ? posted.Face : standard.Face,
                 Date = WidgetSettings.Dates.Contains(posted.Date) ? posted.Date : standard.Date,
                 Hour24 = posted.Hour24,
+                Align = Aligned(posted.Align),
             },
             WidgetKind.Ticker => standard with
             {
@@ -72,9 +73,11 @@ internal static class WidgetChecks
                 Label = posted.Label.Trim(),
                 Speed = WidgetSettings.Speeds.Contains(posted.Speed) ? posted.Speed : standard.Speed,
             },
-            _ => standard with { Text = posted.Text.Trim() },
+            _ => standard with { Text = posted.Text.Trim(), Align = Aligned(posted.Align) },
         };
     }
+
+    private static string Aligned(string align) => WidgetSettings.Aligns.Contains(align) ? align : new WidgetSettings().Align;
 
     private static string Lines(string text) => string.Join('\n', text.Trim().Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Select(l => l.Trim()));
 }

@@ -52,7 +52,6 @@
 .turn-choice .hint { font-size: 12px; color: var(--text-2); }
 .modal:has([data-orientation="landscape"]:checked) .turn-choice { display: none; }
 .modal:has([data-orientation="portrait"]:checked) .screen-stage { width: min(100%, max(200px, (100vh - 300px) * 9 / 16)); aspect-ratio: 9 / 16; }
-.modal:has([data-orientation="portrait"]:checked) .only-landscape, .modal:has([data-orientation="landscape"]:checked) .only-portrait { display: none; }
 
 @media (max-width: 720px) {
   .screen-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -275,4 +274,29 @@
 @media (max-width: 420px) {
   .code-box { width: 38px; height: 50px; font-size: 22px; }
   .connect-where { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Window of a screen (maquette ecrans-fenetre-ecran.html): state in the head, device details behind « Appareil », today's line under the preview. */
+.screen-head { justify-content: flex-start; position: relative; flex-wrap: wrap; row-gap: 6px; }
+.screen-head .modal-close { margin-left: auto; }
+.screen-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.device-info { position: relative; font-size: 13px; }
+.device-info summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: var(--r); color: var(--text-2); cursor: pointer; }
+.device-info summary::-webkit-details-marker { display: none; }
+.device-info summary:hover, .device-info[open] summary { background: var(--hover); color: var(--text); }
+.device-info .facts { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 320px; padding: 14px 16px; gap: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+.screen-today { display: flex; flex-direction: column; gap: 8px; }
+.screen-today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; font-size: 13px; }
+.screen-today-head b { font-weight: 500; }
+.screen-today .day-line { overflow: visible; }
+.screen-today .day-seg:first-child { border-radius: 6px 0 0 6px; }
+.day-now { position: absolute; top: -3px; bottom: -3px; width: 2px !important; margin-left: -1px; background: var(--brand); }
+.screen-today .day-ticks { margin-top: -4px; font-family: "JetBrains Mono", monospace; }
+.screen-today .day-ticks span { transform: translateX(-50%); }
+.screen-today .day-ticks span:first-child { transform: none; }
+.screen-today .day-ticks span:last-child { transform: translateX(-100%); }
+@media (max-width: 760px) {
+  .screen-head .screen-status { order: 3; }
+  .screen-head .device-info { order: 4; margin-left: auto; }
+  .device-info .facts { left: auto; right: 0; width: min(320px, calc(100vw - 48px)); }
 }

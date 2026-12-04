@@ -79,6 +79,8 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .wd-band { left: 0; right: 0; height: calc(9 * var(--u)); font-size: calc(4.4 * var(--u)); white-space: nowrap; }
 .wd-band-top { top: 0; }
 .wd-band-bottom { bottom: 0; }
+.wd-band.wd-align-center { justify-content: center; }
+.wd-band.wd-align-right { justify-content: flex-end; }
 .wd-band > .wd-clock, .wd-band > .wd-text { padding: 0 calc(3 * var(--u)); }
 .wd-band .wd-dial { display: none; }
 .wd-band .wd-col { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); }

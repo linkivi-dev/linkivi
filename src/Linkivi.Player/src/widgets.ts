@@ -120,7 +120,7 @@ export class WidgetLayer {
 
   private draw(widget: Widget): HTMLElement {
     const band = widget.place.startsWith("band");
-    const box = node("div", band ? `wd-band wd-${widget.place} wd-${widget.look}` : `wd-corner wd-${widget.place} wd-${widget.size} wd-${widget.look}`);
+    const box = node("div", band ? `wd-band wd-${widget.place} wd-${widget.look}${widget.align ? ` wd-align-${widget.align}` : ""}` : `wd-corner wd-${widget.place} wd-${widget.size} wd-${widget.look}`);
     box.dataset.wd = widget.kind;
     if (widget.kind === "ticker") {
       const label = (widget.label ?? "").trim();

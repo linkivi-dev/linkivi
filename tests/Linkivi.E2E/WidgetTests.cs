@@ -68,6 +68,13 @@ public class WidgetTests(RunningLinkivi linkivi)
         await Assertions.Expect(taken.Locator(".wd-slot-ban")).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "ecran-widgets");
+        await clock.DragToAsync(dialog.Locator("[data-slots=Clock] .wd-slot[data-place=BandTop]"));
+        await Assertions.Expect(clock).ToHaveClassAsync(new Regex(@"\bwd-band-top\b"));
+        var align = dialog.Locator("[data-bar=Clock] .wd-bar-align");
+        await Assertions.Expect(dialog.Locator("[data-bar=Clock] .wd-bar-size")).ToBeHiddenAsync();
+        await align.GetByText("Centre", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(clock).ToHaveClassAsync(new Regex(@"\bwd-align-center\b"));
+        await RunningLinkivi.CaptureAsync(page, "ecran-widgets-bandeau");
         await clock.DragToAsync(dialog.Locator("[data-slots=Clock] .wd-slot[data-place=TopLeft]"));
         await Assertions.Expect(clock).ToHaveClassAsync(new Regex(@"\bwd-top-left\b"));
         await Assertions.Expect(clockItem.Locator("[data-wg-place]")).ToHaveTextAsync("En haut à gauche");

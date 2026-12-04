@@ -94,6 +94,35 @@ public class WidgetTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_clock_or_a_message_in_a_band_is_aligned_left_centre_or_right_and_the_player_gets_it_only_there()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var zone = (await ZonesAsync(host, horizon))[0];
+        var owner = await host.SignedInClientAsync(Owner);
+        var (hall, token) = await PairAsync(host, owner, "Hall", zone);
+        foreach (var kind in new[] { "Clock", "Message" })
+        {
+            await SwitchAsync(owner, kind, "on");
+        }
+
+        await SaveWidgetsAsync(host, owner, horizon, hall, zone,
+            Widget("Clock", true, "BandTop", ("Align", "center")), Widget("Message", true, "BottomLeft", ("Text", "Bonjour"), ("Align", "right")));
+        await PublishScreensAsync(owner);
+        var first = await StateAsync(Device(host, token));
+        await SaveWidgetsAsync(host, owner, horizon, hall, zone,
+            Widget("Clock", true, "BandTop", ("Align", "diagonal")), Widget("Message", true, "BandBottom", ("Text", "Bonjour")));
+        await PublishScreensAsync(owner);
+        var second = await StateAsync(Device(host, token));
+        var window = await PageAsync(owner, $"/screens?open={hall}");
+
+        Assert.Equal([("clock", "center"), ("message", null)], first.Widgets!.Select(w => (w.Kind, w.Align)).OrderBy(w => w.Kind));
+        Assert.Equal([("clock", "left"), ("message", "right")], second.Widgets!.Select(w => (w.Kind, w.Align)).OrderBy(w => w.Kind));
+        Assert.Matches("wd-band wd-band-bottom wd-[a-z]+ wd-align-right", window);
+        Assert.Contains("Alignement", window, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_widget_turned_off_for_the_company_leaves_its_screens_after_a_confirmation_and_keeps_its_settings()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());

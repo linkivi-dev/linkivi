@@ -51,7 +51,7 @@ public class ScreenPlaybackTests(PostgresFixture postgres)
         Assert.Contains("1 écran · 1 en ligne", confirmed, StringComparison.Ordinal);
         Assert.Contains("Bienvenue", confirmed, StringComparison.Ordinal);
         Assert.Contains($"src=\"/media/{images[0]}\"", window, StringComparison.Ordinal);
-        Assert.Contains("Première image de « Bienvenue » (version publiée).", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Première image", window, StringComparison.Ordinal);
     }
 
     [Fact]
