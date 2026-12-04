@@ -230,7 +230,6 @@
   <data name="AppDisabled" xml:space="preserve"><value>Désactivée</value></data>
   <data name="AppInstalled" xml:space="preserve"><value>Installée</value></data>
   <data name="Soon" xml:space="preserve"><value>Bientôt</value></data>
-  <data name="SoonNote" xml:space="preserve"><value>« Bientôt » : prévue, pas encore disponible.</value></data>
   <data name="SwitchLabel" xml:space="preserve"><value>{0} activée</value></data>
   <data name="DisableTitle" xml:space="preserve"><value>Désactiver « {0} » ?</value></data>
   <data name="DisableText" xml:space="preserve"><value>{0} ne sera plus proposée pour ajouter un contenu dans les listes.</value></data>
@@ -261,8 +260,6 @@
   <data name="CatYouTubeHint" xml:space="preserve"><value>Une vidéo YouTube, sans le son.</value></data>
   <data name="CatRss" xml:space="preserve"><value>Flux RSS</value></data>
   <data name="CatRssHint" xml:space="preserve"><value>Les derniers titres d’un site.</value></data>
-  <data name="WidgetsTitle" xml:space="preserve"><value>Widgets</value></data>
-  <data name="SeeWidgets" xml:space="preserve"><value>Voir les widgets</value></data>
   <data name="ManageApps" xml:space="preserve"><value>Gérer les applications</value></data>
   <data name="NoAppEnabled" xml:space="preserve"><value>Aucune application n’est activée. Le propriétaire ou un administrateur les active dans Réglages.</value></data>
   <data name="InstalledNone" xml:space="preserve"><value>aucune installée</value></data>
@@ -276,9 +273,7 @@
   <data name="StoreRubricsTitle" xml:space="preserve"><value>Rubriques</value></data>
   <data name="StoreAll" xml:space="preserve"><value>Toutes</value></data>
   <data name="StoreInstalled" xml:space="preserve"><value>Installées</value></data>
-  <data name="StoreAlso" xml:space="preserve"><value>Aussi</value></data>
   <data name="StoreNothing" xml:space="preserve"><value>Aucun résultat pour cette recherche</value></data>
-  <data name="StoreTryWidgets" xml:space="preserve"><value>L’heure, la météo ou un QR code sont des widgets : ils se posent par-dessus ce qui passe à l’écran.</value></data>
   <data name="StoreNote" xml:space="preserve"><value>« Bientôt » : prévue, pas encore disponible. Installer l’active pour toute l’entreprise.</value></data>
   <data name="StoreAvailable" xml:space="preserve"><value>Disponible</value></data>
   <data name="Install" xml:space="preserve"><value>Installer</value></data>

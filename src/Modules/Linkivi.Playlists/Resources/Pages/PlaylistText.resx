@@ -230,7 +230,6 @@
   <data name="AppDisabled" xml:space="preserve"><value>Off</value></data>
   <data name="AppInstalled" xml:space="preserve"><value>Installed</value></data>
   <data name="Soon" xml:space="preserve"><value>Soon</value></data>
-  <data name="SoonNote" xml:space="preserve"><value>« Soon »: planned, not available yet.</value></data>
   <data name="SwitchLabel" xml:space="preserve"><value>{0} on</value></data>
   <data name="DisableTitle" xml:space="preserve"><value>Turn off « {0} »?</value></data>
   <data name="DisableText" xml:space="preserve"><value>{0} will no longer be offered to add a content to the playlists.</value></data>
@@ -261,8 +260,6 @@
   <data name="CatYouTubeHint" xml:space="preserve"><value>A YouTube video, without sound.</value></data>
   <data name="CatRss" xml:space="preserve"><value>RSS feed</value></data>
   <data name="CatRssHint" xml:space="preserve"><value>The latest headlines of a website.</value></data>
-  <data name="WidgetsTitle" xml:space="preserve"><value>Widgets</value></data>
-  <data name="SeeWidgets" xml:space="preserve"><value>See the widgets</value></data>
   <data name="ManageApps" xml:space="preserve"><value>Manage the applications</value></data>
   <data name="NoAppEnabled" xml:space="preserve"><value>No application is on. The owner or an administrator turns them on in Settings.</value></data>
   <data name="InstalledNone" xml:space="preserve"><value>none installed</value></data>
@@ -276,9 +273,7 @@
   <data name="StoreRubricsTitle" xml:space="preserve"><value>Rubrics</value></data>
   <data name="StoreAll" xml:space="preserve"><value>All</value></data>
   <data name="StoreInstalled" xml:space="preserve"><value>Installed</value></data>
-  <data name="StoreAlso" xml:space="preserve"><value>Also</value></data>
   <data name="StoreNothing" xml:space="preserve"><value>No result for this search</value></data>
-  <data name="StoreTryWidgets" xml:space="preserve"><value>The time, the weather or a QR code are widgets: they sit on top of what plays on the screen.</value></data>
   <data name="StoreNote" xml:space="preserve"><value>« Bientôt »: planned, not available yet. Installing turns it on for the whole company.</value></data>
   <data name="StoreAvailable" xml:space="preserve"><value>Available</value></data>
   <data name="Install" xml:space="preserve"><value>Install</value></data>

@@ -77,7 +77,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".store-feature")).ToBeHiddenAsync();
         await page.Locator("[data-app-filter]").FillAsync("horloge murale");
         await Assertions.Expect(page.Locator("[data-store-empty]")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Voir les widgets" })).ToBeVisibleAsync();
+        await Assertions.Expect(store.GetByRole(AriaRole.Link, new() { Name = "Widgets" })).ToHaveCountAsync(0);
 
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.GetByText("Aucun widget pour l’instant")).ToBeVisibleAsync();

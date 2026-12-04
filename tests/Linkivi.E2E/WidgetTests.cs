@@ -39,7 +39,17 @@ public class WidgetTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByText("Aucun widget pour l’instant")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter un widget" }).First.ClickAsync();
         await Assertions.Expect(dialog.Locator(".cat-tile.is-soon")).ToHaveCountAsync(5);
-        await RunningLinkivi.CaptureAsync(page, "widgets-ajouter");
+        await Assertions.Expect(dialog.Locator(".store-card.is-ready .store-status")).ToHaveTextAsync(["Disponible", "Disponible", "Disponible"]);
+        await Assertions.Expect(dialog.Locator(".store-card.is-ready .wd-stage .wd-time")).ToHaveTextAsync(new Regex(@"^\d{2}:\d{2}$"));
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await RunningLinkivi.CaptureAsync(page, "widgets-store");
+        await dialog.Locator(".store-main").EvaluateAsync("main => main.scrollTop = main.scrollHeight");
+        await RunningLinkivi.CaptureAsync(page, "widgets-store-bas");
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Messages" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".store-card")).ToHaveCountAsync(2);
+        await page.Locator("[data-app-filter]").FillAsync("horloge murale");
+        await Assertions.Expect(page.Locator("[data-store-empty]")).ToBeVisibleAsync();
+        await page.GotoAsync("/settings/widgets?add=true");
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Ajouter « Date et heure »" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Nouveau widget · Date et heure");
         var edited = dialog.Locator(".wd-stage:not([hidden]) [data-edited]");
@@ -104,6 +114,9 @@ public class WidgetTests(RunningLinkivi linkivi)
         await page.SetViewportSizeAsync(375, 760);
         await page.GotoAsync("/settings/widgets");
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
+        await page.GotoAsync("/settings/widgets?add=true");
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
+        await RunningLinkivi.CaptureAsync(page, "widgets-store-telephone");
         await page.GotoAsync("/settings/widgets?new=message");
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "widgets-message-telephone");
