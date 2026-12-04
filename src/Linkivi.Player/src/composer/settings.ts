@@ -1,12 +1,14 @@
 // The settings of what is chosen (compositions.md, rules 6, 8 to 14 and 23): all visible, in open blocks, nothing hidden in a menu.
-import { fonts, isLink, landscape, portrait, resize, type Element, type FontKey } from "../composition/page.ts";
+import { fonts, isLink, landscape, portrait, type Element, type FontKey, type Page } from "../composition/page.ts";
 import { alignOnPage, alignTogether, distribute, grid, sameSize, spaceBy, type Box, type Side } from "./arrange.ts";
 import type { Canvas } from "./canvas.ts";
 import { button, help, iconBar, row, section, segmented, select, slider, stepper, swatches, toggle } from "./controls.ts";
 import { h, icon, t } from "./dom.ts";
 import type { Editor } from "./editor.ts";
-import { fillPage } from "./factory.ts";
+import { fillPage, reformat, type Reformat } from "./factory.ts";
 import { duplicate, remove } from "./actions.ts";
+
+let lastFormat: Reformat | null = null;
 
 const sides: [Side, string, string][] = [["l", "al-l", "AlignLeft"], ["c", "al-c", "AlignCenter"], ["r", "al-r", "AlignRight"], ["t", "al-t", "AlignTop"], ["m", "al-m", "AlignMiddle"], ["b", "al-b", "AlignBottom"]];
 
@@ -25,7 +27,10 @@ function pageSettings(editor: Editor): HTMLElement[] {
   const page = editor.page;
   const store = editor.store;
   const format = (w: number, hh: number) => {
-    if (w !== page.w || hh !== page.h) store.replace(resize(page, w, hh));
+    if (w === page.w && hh === page.h) return;
+    const before = JSON.parse(JSON.stringify(page)) as Page;
+    store.replace(reformat(page, w, hh, lastFormat));
+    lastFormat = { before, after: JSON.stringify(editor.page) };
   };
   const card = (on: boolean, shape: string, words: string, size: string, run: () => void) =>
     h("button", { type: "button", class: `ce-fmt${on ? " on" : ""}`, "aria-pressed": String(on), onclick: run }, h("span", { class: shape }), h("span", {}, words, h("small", {}, size)));
