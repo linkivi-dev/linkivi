@@ -1,4 +1,3 @@
-using Linkivi.Organizations.Contracts;
 using Linkivi.Screens.Player;
 
 namespace Linkivi.Screens.Widgets;
@@ -7,60 +6,51 @@ public enum WidgetOutcome
 {
     Done,
     NotFound,
-    Changed,
-    NameMissing,
-    NameTooLong,
     TextMissing,
     TextTooLong,
     LabelTooLong,
     PlaceRefused,
     PlaceTaken,
-    ZonesMissing,
+    NoRoom,
 }
 
-/// <summary>What the window of a widget posts.</summary>
-public sealed record WidgetForm(
-    WidgetKind Kind, string Name, WidgetPlace Place, WidgetSize Size, WidgetLook Look, bool AllScreens, IReadOnlyList<Guid> ZoneIds, WidgetSettings Settings);
-
-/// <summary>A line of Réglages > Widgets (rule 29), with the names of its zones and its number of screens.</summary>
-public sealed record WidgetRow(
-    Guid Id, WidgetKind Kind, string Name, WidgetSettings Settings, WidgetPlace Place, bool On, bool AllScreens, IReadOnlyList<string> Zones, int Screens);
+/// <summary>A line of Réglages > Widgets (applications.md, rule 19): the kind, whether it is on, and the screens it is on.</summary>
+public sealed record WidgetRow(WidgetKind Kind, bool Enabled, IReadOnlyList<string> Screens);
 
 public sealed record WidgetListing(IReadOnlyList<WidgetRow> Rows, int ScreenCount, bool CanManage);
 
-/// <summary>A screen the window can preview on: its picture and the other widgets it shows (rule 28).</summary>
-public sealed record WidgetScreen(
-    Guid Id, string Name, Guid ZoneId, bool Portrait, Guid? PreviewMediaId, string? PlaylistName, IReadOnlyList<PlayerWidget> Others);
+/// <summary>
+/// A widget in the window of a screen (ecrans.md, rule 49), and what that window posts for it: on or off on this screen, and its
+/// settings there, the defaults when it was never added (applications.md, rules 23 to 28).
+/// </summary>
+public sealed record ScreenWidget(WidgetKind Kind, bool On, WidgetPlace Place, WidgetSize Size, WidgetLook Look, WidgetSettings Settings)
+{
+    public PlayerWidget Player => WidgetRules.ToPlayer(Kind, Place, Size, Look, Settings);
+}
 
-/// <summary>Another widget that is on: the place it takes, everywhere or in its zones (rule 22).</summary>
-public sealed record WidgetTaker(string Name, WidgetPlace Place, bool AllScreens, IReadOnlyList<Guid> ZoneIds);
+/// <summary>A screen a widget can be copied to (applications.md, rule 29); <paramref name="Has"/> when the widget is on there already.</summary>
+public sealed record CopyTarget(Guid Id, string Name, string Zone, bool Has);
 
-public sealed record WidgetWindow(WidgetView? Widget, IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<WidgetScreen> Screens, IReadOnlyList<WidgetTaker> Takers);
+/// <summary>How many screens got the widget, and those left aside because its place is taken there.</summary>
+public sealed record CopyResult(WidgetOutcome Outcome, int Copied, IReadOnlyList<string> Skipped);
 
-/// <summary>A widget in the window of a screen (ecrans.md, rule 49): <paramref name="Kept"/> is false when it is cut on this screen.</summary>
-public sealed record ScreenWidget(
-    Guid Id, WidgetKind Kind, string Name, WidgetPlace Place, bool AllScreens, IReadOnlyList<string> Zones, bool Kept, PlayerWidget Look);
-
-/// <summary>A widget as its window shows it.</summary>
-public sealed record WidgetView(
-    Guid Id, WidgetKind Kind, string Name, WidgetPlace Place, WidgetSize Size, WidgetLook Look, bool AllScreens, IReadOnlyList<Guid> ZoneIds,
-    WidgetSettings Settings, uint Version);
-
-/// <summary>The rules a widget is checked against before it is kept (applications.md, rules 22 to 27).</summary>
+/// <summary>The rules a widget of a screen is checked against before it is kept (applications.md, rules 23 to 27).</summary>
 internal static class WidgetChecks
 {
-    public static WidgetOutcome? Check(WidgetKind kind, WidgetForm form, IReadOnlyList<Guid> zones)
+    public static WidgetOutcome? Check(ScreenWidget widget)
     {
-        var name = form.Name.Trim();
-        var text = form.Settings.Text.Trim();
-        return name.Length == 0 ? WidgetOutcome.NameMissing
-            : name.Length > Widget.NameMaxLength ? WidgetOutcome.NameTooLong
-            : kind != WidgetKind.Clock && text.Length == 0 ? WidgetOutcome.TextMissing
-            : kind == WidgetKind.Ticker && text.Length > WidgetSettings.TickerMaxLength ? WidgetOutcome.TextTooLong
-            : kind == WidgetKind.Message && text.Length > WidgetSettings.MessageMaxLength ? WidgetOutcome.TextTooLong
-            : kind == WidgetKind.Ticker && form.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
-            : !Enum.IsDefined(form.Place) || !WidgetRules.Fits(kind, form.Place) ? WidgetOutcome.PlaceRefused
-            : !form.AllScreens && zones.Count == 0 ? WidgetOutcome.ZonesMissing
+        if (!widget.On)
+        {
+            return null;
+        }
+
+        var text = widget.Settings.Text.Trim();
+        return widget.Kind != WidgetKind.Clock && text.Length == 0 ? WidgetOutcome.TextMissing
+            : widget.Kind == WidgetKind.Ticker && text.Length > WidgetSettings.TickerMaxLength ? WidgetOutcome.TextTooLong
+            : widget.Kind == WidgetKind.Message && text.Length > WidgetSettings.MessageMaxLength ? WidgetOutcome.TextTooLong
+            : widget.Kind == WidgetKind.Ticker && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
+            : !Enum.IsDefined(widget.Place) || !WidgetRules.Fits(widget.Kind, widget.Place) ? WidgetOutcome.PlaceRefused
+            : !Enum.IsDefined(widget.Size) || !Enum.IsDefined(widget.Look) ? WidgetOutcome.PlaceRefused
             : null;
     }
 
@@ -86,12 +76,5 @@ internal static class WidgetChecks
         };
     }
 
-    /// <summary>Two widgets clash when they take the same place on at least one zone (rule 22).</summary>
-    public static bool Clash(WidgetTaker one, WidgetTaker other) =>
-        one.Place == other.Place && (one.AllScreens || other.AllScreens || one.ZoneIds.Intersect(other.ZoneIds).Any());
-
     private static string Lines(string text) => string.Join('\n', text.Trim().Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Select(l => l.Trim()));
 }
-
-/// <summary>The switches of the window of a screen (ecrans.md, rule 49): the widgets it showed and those left on.</summary>
-public sealed record ScreenWidgetSwitches(IReadOnlyCollection<Guid> Shown, IReadOnlySet<Guid> Kept);

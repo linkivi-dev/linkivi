@@ -1,0 +1,116 @@
+@* The Widgets tab of the window of a screen (ecrans.md, rule 49; applications.md, rules 23 to 29): each widget the company keeps on, with
+   its switch for this screen. A click picks one: what is written stays here, the rest is set on the preview (WidgetBar, WidgetSlots). *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="tab-widgets">
+  @if (Widgets.Count == 0)
+  {
+    <div class="empty screen-widgets-empty">
+      <span class="empty-icon"><Icon Name="apps" /></span>
+      <b>@T["ScreenNoWidget"]</b>
+      <p>@T["ScreenNoWidgetText"]</p>
+      @if (CanManage)
+      {
+        <a class="btn btn-secondary btn-small" href="/settings/widgets">@T["EnableWidgets"]</a>
+      }
+    </div>
+  }
+  else
+  {
+    <div class="wg-list">
+      @foreach (var widget in Widgets)
+      {
+        var kind = widget.Kind;
+        var key = WidgetCatalogue.Of(kind).Key;
+        var name = T["Widget" + key];
+        var field = $"Input.W.{kind}.";
+        <div class="wg-item" data-kind="@kind">
+          <input class="sr-only wg-pick" type="radio" name="widget-selected" id="wsel-@kind" value="@kind" checked="@(kind == Selected)" />
+          @if (Editable)
+          {
+            <input type="hidden" name="Input.W.Shown" value="@kind" />
+          }
+          <div class="wg-head">
+            <label class="wg-name" for="wsel-@kind">
+              <WidgetDot Tile="@WidgetCatalogue.Of(kind)" Small="true" />
+              <span class="app-row-text"><b>@name</b><small data-wg-place data-off="@T["NotOnScreen"]">@(widget.On ? T["Place" + widget.Place] : T["NotOnScreen"])</small></span>
+            </label>
+            <label class="switch">
+              <input class="sr-only" type="checkbox" role="switch" id="won-@kind" name="@(field)On" value="true" checked="@widget.On" disabled="@(!Editable)"
+                     aria-label="@T["ScreenWidgetLabel", name]" />
+              <span class="track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="wg-inline">
+            @if (kind == WidgetKind.Clock)
+            {
+              <div class="two-cols">
+                <div class="field">
+                  <label for="@(field)Date">@T["Date"]</label>
+                  <select id="@(field)Date" name="@(field)Date" disabled="@(!Editable)">
+                    @foreach (var (value, text) in new[] { ("none", "DateNone"), ("short", "DateShort"), ("long", "DateLong") })
+                    {
+                      <option value="@value" selected="@(widget.Settings.Date == value)">@T[text]</option>
+                    }
+                  </select>
+                </div>
+                <Choice Name="@(field + "Hour24")" Label="@T["Hour"]" Value="@(widget.Settings.Hour24 ? "true" : "false")" Options="@([("true", "14:32"), ("false", "2:32 PM")])" Disabled="!Editable" />
+              </div>
+              <span class="hint">@T["ClockHint", Zone]</span>
+            }
+            else if (kind == WidgetKind.Ticker)
+            {
+              <div class="field">
+                <label for="@(field)Text">@T["Text"]</label>
+                <textarea id="@(field)Text" name="@(field)Text" rows="3" maxlength="@WidgetSettings.TickerMaxLength" disabled="@(!Editable)" data-counter="@(field)Count">@widget.Settings.Text</textarea>
+                <div class="meta"><span class="hint">@T["TickerHint"]</span><span class="counter" id="@(field)Count">@widget.Settings.Text.Length / @WidgetSettings.TickerMaxLength</span></div>
+              </div>
+              <div class="field">
+                <label for="@(field)Label">@T["Label"]</label>
+                <input id="@(field)Label" name="@(field)Label" value="@widget.Settings.Label" maxlength="@WidgetSettings.LabelMaxLength" placeholder="@T["LabelPlaceholder"]" disabled="@(!Editable)" />
+              </div>
+            }
+            else
+            {
+              <div class="field">
+                <label for="@(field)Text">@T["Message"]</label>
+                <input id="@(field)Text" name="@(field)Text" value="@widget.Settings.Text" maxlength="@WidgetSettings.MessageMaxLength" disabled="@(!Editable)" data-counter="@(field)Count" />
+                <div class="meta"><span class="hint">@T["MessageHint"]</span><span class="counter" id="@(field)Count">@widget.Settings.Text.Length / @WidgetSettings.MessageMaxLength</span></div>
+              </div>
+            }
+            @if (Editable)
+            {
+              <button class="link wg-copy" type="submit" name="copy" value="@kind"><Icon Name="copy" Class="i-sm" />@T["CopyToScreens"]</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <p class="hint wg-hint">
+      <span>@T["ScreenWidgetsHint"]</span>
+      @if (CanManage)
+      {
+        <a class="link" href="/settings/widgets">@T["ManageWidgets"]</a>
+      }
+    </p>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
+
+  [Parameter]
+  public WidgetKind? Selected { get; set; }
+
+  [Parameter]
+  public bool Editable { get; set; }
+
+  /// <summary>The owner and the administrators turn widgets on for the company (applications.md, rule 31).</summary>
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>The company's time zone, for the clock's hint.</summary>
+  [Parameter]
+  public string Zone { get; set; } = "UTC";
+}

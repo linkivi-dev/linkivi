@@ -1,0 +1,50 @@
+@* « Copier sur d'autres écrans » (applications.md, rule 29): the screens the person may change, those that have the widget already marked. *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="overlay">
+  <form class="modal copy-widget" method="post" role="dialog" aria-modal="true" aria-labelledby="copy-title" @formname="copy-widget" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="copy-title">@T["CopyTitle", Name]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Targets.Count == 0)
+      {
+        <p class="muted">@T["CopyNoScreen"]</p>
+      }
+      else
+      {
+        <p class="muted">@T["CopyText"]</p>
+        <div class="copy-list">
+          @foreach (var target in Targets)
+          {
+            <label class="check"><input type="checkbox" name="Input.Targets" value="@target.Id" /> @target.Name
+              <small>@(target.Has ? T["CopyHas", target.Zone] : target.Zone)</small></label>
+          }
+        </div>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      @if (Targets.Count > 0)
+      {
+        <button class="btn btn-primary" type="submit">@T["CopyButton"]</button>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<CopyTarget> Targets { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "/screens";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

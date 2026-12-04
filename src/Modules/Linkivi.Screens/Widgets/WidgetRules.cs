@@ -3,33 +3,47 @@ using Linkivi.Screens.Player;
 
 namespace Linkivi.Screens.Widgets;
 
-/// <summary>Which widgets a screen gets, and how the player reads them (applications.md, rules 21 and 22; ecrans.md, rule 50).</summary>
+/// <summary>Which widgets a screen gets, and how the player reads them (applications.md, rules 21 to 28; ecrans.md, rule 50).</summary>
 internal static class WidgetRules
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>The widgets on, aimed at the screen's zone and not cut on it; the oldest keeps a place two of them aim at.</summary>
-    public static IReadOnlyList<Widget> On(IEnumerable<Widget> widgets, IEnumerable<WidgetCut> cuts, Guid screenId, Guid zoneId)
-    {
-        var cut = cuts.Where(c => c.ScreenId == screenId).Select(c => c.WidgetId).ToHashSet();
-        return widgets.Where(w => w.On && w.Aims(zoneId) && !cut.Contains(w.Id))
-            .OrderBy(w => w.CreatedAt).ThenBy(w => w.Id)
+    /// <summary>The widgets on for the screen whose kind the company keeps on; a place keeps one widget.</summary>
+    public static IReadOnlyList<PlacedWidget> On(IEnumerable<PlacedWidget> placed, IReadOnlySet<WidgetKind> enabled, Guid screenId) =>
+        placed.Where(w => w.ScreenId == screenId && w.On && enabled.Contains(w.Kind))
+            .OrderBy(w => w.Kind)
             .DistinctBy(w => w.Place)
             .OrderBy(w => w.Place)
             .ToList();
-    }
 
-    public static PlayerWidget ToPlayer(Widget widget) =>
-        new(Kind(widget.Kind), Place(widget.Place), Lower(widget.Size), Lower(widget.Look),
-            widget.Kind == WidgetKind.Clock ? widget.Settings.Face : null,
-            widget.Kind == WidgetKind.Clock ? widget.Settings.Date : null,
-            widget.Kind != WidgetKind.Clock || widget.Settings.Hour24,
-            widget.Kind == WidgetKind.Clock ? null : widget.Settings.Text,
-            widget.Kind == WidgetKind.Ticker && widget.Settings.Label.Length > 0 ? widget.Settings.Label : null,
-            widget.Kind == WidgetKind.Ticker ? widget.Settings.Speed : null);
+    /// <summary>A widget never added to the screen: its usual place, medium, dark (light for a message), default settings (rule 28).</summary>
+    public static ScreenWidget Default(WidgetKind kind) => kind switch
+    {
+        WidgetKind.Clock => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        WidgetKind.Ticker => new(kind, false, WidgetPlace.BandBottom, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        _ => new(kind, false, WidgetPlace.BottomLeft, WidgetSize.Medium, WidgetLook.Light, new WidgetSettings()),
+    };
+
+    /// <summary>The first place free for the kind, the wanted one first (rule 28); null when none is left.</summary>
+    public static WidgetPlace? FirstFree(WidgetKind kind, WidgetPlace wanted, IReadOnlyCollection<WidgetPlace> taken) =>
+        new[] { wanted, Default(kind).Place }.Concat(Enum.GetValues<WidgetPlace>())
+            .Where(p => Fits(kind, p) && !taken.Contains(p)).Cast<WidgetPlace?>().FirstOrDefault();
+
+    public static ScreenWidget View(PlacedWidget widget) => new(widget.Kind, widget.On, widget.Place, widget.Size, widget.Look, widget.Settings);
+
+    public static PlayerWidget ToPlayer(PlacedWidget widget) => ToPlayer(widget.Kind, widget.Place, widget.Size, widget.Look, widget.Settings);
+
+    public static PlayerWidget ToPlayer(WidgetKind kind, WidgetPlace place, WidgetSize size, WidgetLook look, WidgetSettings settings) =>
+        new(Kind(kind), Place(place), Lower(size), Lower(look),
+            kind == WidgetKind.Clock ? settings.Face : null,
+            kind == WidgetKind.Clock ? settings.Date : null,
+            kind != WidgetKind.Clock || settings.Hour24,
+            kind == WidgetKind.Clock ? null : settings.Text,
+            kind == WidgetKind.Ticker && settings.Label.Length > 0 ? settings.Label : null,
+            kind == WidgetKind.Ticker ? settings.Speed : null);
 
     /// <summary>What « Publier » copies to the screen: the player's widgets in JSON, or nothing without any.</summary>
-    public static string Write(IReadOnlyList<Widget> widgets) =>
+    public static string Write(IReadOnlyList<PlacedWidget> widgets) =>
         widgets.Count == 0 ? "" : JsonSerializer.Serialize(widgets.Select(ToPlayer), Json);
 
     public static IReadOnlyList<PlayerWidget> Read(string published) =>

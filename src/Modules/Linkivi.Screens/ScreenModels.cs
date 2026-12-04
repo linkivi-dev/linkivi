@@ -54,6 +54,12 @@ internal enum ScreenOutcome
     MomentMissing,
     TooSoon,
     TooLate,
+    WidgetTextMissing,
+    WidgetTextTooLong,
+    WidgetLabelTooLong,
+    WidgetPlaceTaken,
+    WidgetNoRoom,
+    WidgetRefused,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>

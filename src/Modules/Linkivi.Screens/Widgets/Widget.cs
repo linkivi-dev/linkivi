@@ -2,7 +2,7 @@ using Linkivi.Modularity;
 
 namespace Linkivi.Screens.Widgets;
 
-/// <summary>The widgets that exist (applications.md, rules 25 to 27); weather, logo and QR code come next.</summary>
+/// <summary>The widgets that exist (applications.md, rules 25 to 27), in the order of the lists; weather, logo and QR code come next.</summary>
 public enum WidgetKind
 {
     Clock,
@@ -10,7 +10,7 @@ public enum WidgetKind
     Message,
 }
 
-/// <summary>A corner, over what is shown, or a band that takes its own room (rule 22).</summary>
+/// <summary>A corner, over what is shown, or a band that takes its own room (rule 23).</summary>
 public enum WidgetPlace
 {
     TopLeft,
@@ -28,7 +28,7 @@ public enum WidgetSize
     Large,
 }
 
-/// <summary>Dark or light see-through background, or the Night colour of the charte (rule 23).</summary>
+/// <summary>Dark or light see-through background, or the Night colour of the charte (rule 24).</summary>
 public enum WidgetLook
 {
     Dark,
@@ -36,21 +36,29 @@ public enum WidgetLook
     Color,
 }
 
-/// <summary>
-/// A widget of the company (applications.md, rules 20 to 24): set once, shown on every screen or on the screens of chosen zones,
-/// unless it is off or cut on a screen. What the screens show changes with « Publier » (ecrans.md, rule 50).
-/// </summary>
-internal sealed class Widget : IOrganizationOwned
+/// <summary>A sort of widget the company turned on: it is offered in the window of every screen (applications.md, rules 19 and 21).</summary>
+internal sealed class EnabledWidget : IOrganizationOwned
 {
-    public const int NameMaxLength = 60;
+    public Guid OrganizationId { get; set; }
 
+    public WidgetKind Kind { get; set; }
+}
+
+/// <summary>
+/// A widget on one screen, with its own settings (applications.md, rules 23 to 28; ecrans.md, rule 49): at most one of each kind per
+/// screen. Off, it leaves the screen and keeps its settings. What the screen shows changes with « Publier » (ecrans.md, rule 50).
+/// </summary>
+internal sealed class PlacedWidget : IOrganizationOwned
+{
     public Guid Id { get; set; }
 
     public Guid OrganizationId { get; set; }
 
+    public Guid ScreenId { get; set; }
+
     public WidgetKind Kind { get; set; }
 
-    public required string Name { get; set; }
+    public bool On { get; set; } = true;
 
     public WidgetPlace Place { get; set; }
 
@@ -58,32 +66,7 @@ internal sealed class Widget : IOrganizationOwned
 
     public WidgetLook Look { get; set; }
 
-    /// <summary>Off, it leaves every screen without being lost (rule 29).</summary>
-    public bool On { get; set; } = true;
-
-    /// <summary>Every screen, those added later included; otherwise the screens of <see cref="ZoneIds"/> (rule 21).</summary>
-    public bool AllScreens { get; set; } = true;
-
-    public List<Guid> ZoneIds { get; set; } = [];
-
     public WidgetSettings Settings { get; set; } = new();
-
-    /// <summary>The oldest wins a place two widgets aim at on one screen (rule 22).</summary>
-    public DateTimeOffset CreatedAt { get; set; }
-
-    public uint Version { get; set; }
-
-    public bool Aims(Guid zoneId) => AllScreens || ZoneIds.Contains(zoneId);
-}
-
-/// <summary>A widget switched off on one screen only, in the window of that screen (ecrans.md, rule 49).</summary>
-internal sealed class WidgetCut : IOrganizationOwned
-{
-    public Guid WidgetId { get; set; }
-
-    public Guid ScreenId { get; set; }
-
-    public Guid OrganizationId { get; set; }
 }
 
 /// <summary>

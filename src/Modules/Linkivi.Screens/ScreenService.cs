@@ -110,7 +110,7 @@ internal sealed class ScreenService(
     /// reaches the device with « Publier » (rule 17). The turn of a landscape screen is kept for when it becomes portrait again.
     /// </summary>
     public async Task<ScreenOutcome> UpdateAsync(
-        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, ScreenWidgetSwitches? switches = null,
+        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, IReadOnlyList<ScreenWidget>? widgetsPosted = null,
         CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
@@ -147,9 +147,19 @@ internal sealed class ScreenService(
             screen.Rotation = shape.Rotation;
         }
 
-        if (switches is not null)
+        if (widgetsPosted is not null
+            && await widgets.PlaceAsync(screen.Id, widgetsPosted, cancellationToken).ConfigureAwait(false) is not WidgetOutcome.Done and var widgetRefused)
         {
-            await widgets.CutAsync(screen.Id, switches.Shown, switches.Kept, cancellationToken).ConfigureAwait(false);
+            db.ChangeTracker.Clear();
+            return widgetRefused switch
+            {
+                WidgetOutcome.TextMissing => ScreenOutcome.WidgetTextMissing,
+                WidgetOutcome.TextTooLong => ScreenOutcome.WidgetTextTooLong,
+                WidgetOutcome.LabelTooLong => ScreenOutcome.WidgetLabelTooLong,
+                WidgetOutcome.PlaceTaken => ScreenOutcome.WidgetPlaceTaken,
+                WidgetOutcome.NoRoom => ScreenOutcome.WidgetNoRoom,
+                _ => ScreenOutcome.WidgetRefused,
+            };
         }
 
         try

@@ -111,13 +111,12 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
 
         var apps = await PageAsync(owner, "/settings/apps?add=true");
         var widgets = await PageAsync(owner, "/settings/widgets");
-        var catalogue = await PageAsync(owner, "/settings/widgets?add=true");
 
         Assert.Contains("LinkedIn", apps, StringComparison.Ordinal);
         Assert.Contains("Bientôt", apps, StringComparison.Ordinal);
         Assert.Contains("Installée", apps, StringComparison.Ordinal);
-        Assert.Contains("Aucun widget pour l’instant", widgets, StringComparison.Ordinal);
-        Assert.Contains("Bientôt", catalogue, StringComparison.Ordinal);
+        Assert.Contains("Sur aucun écran", widgets, StringComparison.Ordinal);
+        Assert.Contains("Bientôt", widgets, StringComparison.Ordinal);
     }
 
     [Fact]

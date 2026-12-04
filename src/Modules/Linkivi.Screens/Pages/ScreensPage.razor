@@ -8,6 +8,7 @@
 @inject IOrganizationDirectory Organizations
 @inject TimeProvider Clock
 @inject IStringLocalizer<ScreenText> T
+@inject IStringLocalizer<Linkivi.Screens.Pages.Widgets.WidgetText> Widget
 @inject NavigationManager Navigation
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
@@ -81,12 +82,16 @@ else if (ScheduleOpen && Access.CanEdit && (plan is { Screens.Count: > 0 } || mo
   <ScheduleDialog Plan="plan" Moving="moving" Day="@(Form("Input.Day") ?? ScheduleDay)" Time="@(Form("Input.Time") ?? ScheduleTime)" Min="@ScheduleMoment.Day(now, zone)"
                   Max="@ScheduleMoment.Day(now + ScheduledPublication.Latest, zone)" ZoneName="@zone.Id" Alert="@scheduleError" OnSubmit="ScheduleAsync" />
 }
+else if (selected is not null && OpenId is not null && copyTargets is not null && CopyKind is { } copying)
+{
+  <CopyWidgetDialog Name="@WidgetNames[copying]" Targets="copyTargets" Back="@($"/screens?open={selected.Id}&tab=widgets&w={copying}")" OnSubmit="CopyAsync" />
+}
 else if (selected is not null && OpenId is not null)
 {
   <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
                 Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync"
                 WakeAt="@ScheduleMoment.Time(now.Add(ScreenService.AwakeFor), zone)" OnWake="WakeAsync"
-                Widgets="screenWidgets" CanManage="Access.CanManage" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
+                Widgets="screenWidgets" WidgetsTab="widgetsTab" Selected="SelectedWidget" CanManage="Access.CanManage" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
 }
 else if (selected is not null && DeleteId is not null && Access.CanEdit)
 {
@@ -126,7 +131,6 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   private string? codeError;
   private string? nameError;
   private string? dialogError;
-  private IReadOnlyList<ScreenWidget> screenWidgets = [];
 
   private bool CanConnect => Access.CanEdit && choices.Zones.Count > 0;
 
@@ -141,14 +145,6 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private T? Named<T>(string key) where T : struct, Enum =>
     Enum.TryParse<T>(Form(key), out var value) && Enum.IsDefined(value) && !int.TryParse(Form(key), out _) ? value : null;
-
-  /// <summary>The widget switches of the window (ecrans.md, rule 49); null when the window showed none.</summary>
-  private ScreenWidgetSwitches? PostedWidgets => Http?.Request.HasFormContentType == true && Http.Request.Form["Input.WidgetShown"] is { Count: > 0 } shown
-    ? new(Ids(shown), Ids(Http.Request.Form["Input.WidgetKept"]).ToHashSet())
-    : null;
-
-  private static List<Guid> Ids(Microsoft.Extensions.Primitives.StringValues values) =>
-    values.Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).ToList();
 
   private uint PostedVersion => uint.TryParse(Form("Input.Version"), out var version) ? version : 0;
 
@@ -172,7 +168,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     {
       selected = await Screens.FindAsync(id);
       error = selected is null ? T["Gone"].Value : null;
-      screenWidgets = selected is null || OpenId is null ? [] : await Widgets.OfScreenAsync(selected.Id, selected.ZoneId);
+      await ReadWidgetsAsync();
     }
   }
 
@@ -194,6 +190,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
         return T["DoneSavedPending"];
       case "Deleted":
         return T["DoneDeleted"];
+      case "Copied":
+        return CopiedText();
       case "Woken" when listing.All.FirstOrDefault(s => s.Id == DoneScreen) is { } woken:
         return T["DoneWoken", woken.Name];
       case "Published":
@@ -218,10 +216,18 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
       return;
     }
 
-    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist, PostedShape ?? selected.Shape, PostedWidgets);
+    var posted = PostedWidgets();
+    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist, PostedShape ?? selected.Shape, posted);
     if (outcome == ScreenOutcome.Done)
     {
-      Navigation.NavigateTo((await Screens.FindAsync(selected.Id))?.IsPending == true ? "/screens?done=SavedPending" : "/screens?done=Saved");
+      Navigation.NavigateTo(AfterSave(selected.Id, (await Screens.FindAsync(selected.Id))?.IsPending == true));
+      return;
+    }
+
+    screenWidgets = posted ?? screenWidgets;
+    if (WidgetRefusal(outcome) is { } refusal)
+    {
+      (dialogError, widgetsTab) = (refusal, true);
       return;
     }
 

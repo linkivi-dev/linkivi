@@ -1,114 +1,75 @@
 @page "/settings/widgets"
-@* Réglages > Widgets (applications.md, rules 19 to 31): the company's widgets, their place and their screens. *@
+@* Réglages > Widgets (applications.md, rules 19 to 22; maquettes/widgets-par-ecran.html): the base widgets, each on or off for the company. *@
 @inject WidgetService Widgets
 @inject ScreenAccess Access
-@inject IOrganizationDirectory Organizations
-@inject TimeProvider Clock
 @inject IStringLocalizer<WidgetText> T
 @inject NavigationManager Navigation
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="Access.CanManage">
-    <Action>
-      @if (Access.CanManage)
-      {
-        <a class="btn btn-primary" href="@Path?add=true"><Icon Name="plus" Class="i-sm" />@T["AddWidget"]</a>
-      }
-    </Action>
-  </SettingsTabs>
+  <SettingsTabs ManagesOrganization="Access.CanManage" />
   @if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status">@done</div>
   }
-  @if (error is not null)
-  {
-    <div class="alert alert-error" role="alert">@error</div>
-  }
-  @if (listing.Rows.Count == 0)
-  {
-    <div class="empty">
-      <span class="empty-icon"><Icon Name="apps" /></span>
-      <b>@T["EmptyTitle"]</b>
-      <p>@T["EmptyText"]</p>
-      @if (Access.CanManage)
+  <p class="muted page-lead">@T[Access.CanManage ? "Lead" : "LeadView"]</p>
+  <h2 class="app-group-title">@T["GroupReady"]</h2>
+  <form method="post" @formname="widget-switch" @onsubmit="SwitchAsync">
+    <AntiforgeryToken />
+    <ul class="app-rows widget-rows" aria-label="@T["Title"]">
+      @foreach (var row in listing.Rows)
       {
-        <a class="btn btn-primary" href="@Path?add=true"><Icon Name="plus" Class="i-sm" />@T["AddWidget"]</a>
+        var tile = WidgetCatalogue.Of(row.Kind);
+        <li class="app-row @(row.Enabled ? "" : "is-off")">
+          <WidgetDot Tile="tile" />
+          <span class="app-row-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
+          <span class="app-row-use">@Use(row)</span>
+          @if (Access.CanManage)
+          {
+            <button class="app-switch" type="submit" role="switch" name="act" value="@($"{row.Kind}:{(row.Enabled ? "off" : "on")}")"
+                    aria-checked="@(row.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", T["Widget" + tile.Key]]"><span class="track" aria-hidden="true"></span></button>
+          }
+          else
+          {
+            <span class="tag @(row.Enabled ? "tag-ok" : "")">@T[row.Enabled ? "On" : "Off"]</span>
+          }
+        </li>
       }
-    </div>
-  }
-  else
-  {
-    <p class="muted page-lead">@T["Lead"]</p>
-    <form method="post" @formname="widget-switch" @onsubmit="SwitchAsync">
-      <AntiforgeryToken />
-      <ul class="app-rows widget-rows" aria-label="@T["Title"]">
-        @foreach (var row in listing.Rows)
-        {
-          var tile = WidgetCatalogue.Of(row.Kind);
-          <li class="app-row @(row.On ? "" : "is-off")">
-            <WidgetDot Tile="tile" />
-            <span class="app-row-text">
-              @if (Access.CanManage)
-              {
-                <a class="row-link" href="@Path?open=@row.Id"><b>@row.Name</b></a>
-              }
-              else
-              {
-                <b>@row.Name</b>
-              }
-              <small>@Summary(row)</small>
-            </span>
-            <span class="place-cell"><span class="place-mini"><i class="place-@WidgetRules.Place(row.Place)"></i></span>@T["Place" + row.Place]</span>
-            <span class="app-row-use">@Where(row)</span>
-            @if (Access.CanManage)
-            {
-              <span class="row-end">
-                <button class="app-switch" type="submit" role="switch" name="act" value="@($"{(row.On ? "off" : "on")}:{row.Id}")"
-                        aria-checked="@(row.On ? "true" : "false")" aria-label="@T["SwitchLabel", row.Name]"><span class="track" aria-hidden="true"></span></button>
-                <details class="row-menu">
-                  <summary class="icon-btn" aria-label="@T["More", row.Name]" title="@T["MoreShort"]"><Icon Name="more" Class="i-sm" /></summary>
-                  <nav class="menu">
-                    <a href="@Path?open=@row.Id"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
-                    <div class="sep"></div>
-                    <a class="danger" href="@Path?delete=@row.Id" aria-label="@T["DeleteLabel", row.Name]"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
-                  </nav>
-                </details>
-              </span>
-            }
-            else
-            {
-              <span class="tag @(row.On ? "tag-ok" : "")">@T[row.On ? "On" : "Off"]</span>
-            }
-          </li>
-        }
-      </ul>
-    </form>
-  }
+    </ul>
+  </form>
+  <h2 class="app-group-title">@T["GroupSoon"]</h2>
+  <ul class="app-rows widget-rows" aria-label="@T["GroupSoon"]">
+    @foreach (var tile in WidgetCatalogue.Tiles.Where(t => t.Kind is null))
+    {
+      <li class="app-row is-soon">
+        <WidgetDot Tile="tile" />
+        <span class="app-row-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
+        <span class="app-row-use"></span>
+        <span class="tag">@T["Soon"]</span>
+      </li>
+    }
+  </ul>
 </div>
 
-@if (Add && Access.CanManage)
+@if (Access.CanManage && listing.Rows.FirstOrDefault(r => r.Kind == Off && r.Enabled && r.Screens.Count > 0) is { } target)
 {
-  <WidgetStore Back="@Path" Category="@Cat" Counts="@listing.Rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count())" Local="local" />
-}
-else if (window is not null && Kind is { } editing)
-{
-  <WidgetDialog Window="window" Kind="editing" Form="form!" Alert="@dialogError" Local="local" TimeZone="@timeZone" Zone="@timeZone" OnSubmit="SaveAsync" />
-}
-else if (deleting is not null)
-{
+  var name = T["Widget" + WidgetCatalogue.Of(target.Kind).Key];
   <div class="overlay">
-    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-widget" @onsubmit="DeleteAsync">
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="off-title" @formname="widget-off" @onsubmit="TurnOffAsync">
       <AntiforgeryToken />
+      <input type="hidden" name="kind" value="@target.Kind" />
       <div class="modal-head">
-        <h2 id="delete-title">@T["DeleteTitle", deleting.Name]</h2>
+        <h2 id="off-title">@T["OffTitle", name]</h2>
         <a class="modal-close" href="@Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
       </div>
-      <div class="modal-body"><p>@T["DeleteText"]</p></div>
+      <div class="modal-body">
+        <p>@T[target.Screens.Count == 1 ? "OffTextOne" : "OffTextMany", target.Screens.Count, Names(target.Screens)]</p>
+        <p>@T["OffKeeps"]</p>
+      </div>
       <div class="modal-foot">
         <a class="btn btn-secondary" href="@Path">@T["Cancel"]</a>
-        <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
+        <button class="btn btn-primary" type="submit">@T["OffButton"]</button>
       </div>
     </form>
   </div>

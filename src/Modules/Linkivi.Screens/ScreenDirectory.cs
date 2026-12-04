@@ -24,10 +24,10 @@ internal sealed class ScreenDirectory(
         var zones = await organizations.ZonesAsync(cancellationToken).ConfigureAwait(false);
         var published = await playlists.ListAsync(cancellationToken).ConfigureAwait(false);
         var schedules = await db.Schedules.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        var widgets = await db.Widgets.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        var cuts = await db.WidgetCuts.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var widgets = await db.PlacedWidgets.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var enabled = await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false);
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
-        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Cuts = cuts };
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled.ToHashSet() };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)
@@ -36,12 +36,13 @@ internal sealed class ScreenDirectory(
 
         public TimeZoneInfo TimeZone { get; init; } = TimeZoneInfo.Utc;
 
-        public IReadOnlyList<Widget> Widgets { get; init; } = [];
+        public IReadOnlyList<PlacedWidget> Widgets { get; init; } = [];
 
-        public IReadOnlyList<WidgetCut> Cuts { get; init; } = [];
+        /// <summary>The kinds of widgets the company keeps on (applications.md, rule 21).</summary>
+        public IReadOnlySet<WidgetKind> Enabled { get; init; } = new HashSet<WidgetKind>();
 
         /// <summary>The widgets « Publier » would give the screen (ecrans.md, rule 50).</summary>
-        public IReadOnlyList<Widget> WidgetsOf(Screen screen) => WidgetRules.On(Widgets, Cuts, screen.Id, ZoneOf(screen));
+        public IReadOnlyList<PlacedWidget> WidgetsOf(Screen screen) => WidgetRules.On(Widgets, Enabled, screen.Id);
 
         public string WidgetsTextOf(Screen screen) => WidgetRules.Write(WidgetsOf(screen));
 

@@ -1,0 +1,47 @@
+@* Under the preview, the settings of the picked widget that are seen rather than written (ecrans.md, rule 49): display, size S, M, L,
+   speed and look. *@
+@inject IStringLocalizer<WidgetText> T
+
+@foreach (var widget in Widgets)
+{
+  var kind = widget.Kind;
+  var field = $"Input.W.{kind}.";
+  <div class="wd-bar" data-bar="@kind">
+    <span class="wd-bar-who"><WidgetDot Tile="@WidgetCatalogue.Of(kind)" Small="true" />@T["Widget" + WidgetCatalogue.Of(kind).Key]</span>
+    @if (kind == WidgetKind.Clock)
+    {
+      <Choice Name="@(field + "Face")" Label="@T["Face"]" HideLabel="true" Value="@widget.Settings.Face" Options="@([("digital", T["FaceDigital"]), ("analog", T["FaceAnalog"])])" Disabled="!Editable" />
+    }
+    @if (kind == WidgetKind.Ticker)
+    {
+      <span class="wd-bar-group"><span aria-hidden="true">@T["Speed"]</span>
+        <Choice Name="@(field + "Speed")" Label="@T["Speed"]" HideLabel="true" Value="@widget.Settings.Speed" Options="@([("slow", T["SpeedSlow"]), ("normal", T["SpeedNormal"]), ("fast", T["SpeedFast"])])" Disabled="!Editable" />
+      </span>
+    }
+    else
+    {
+      <span class="wd-bar-group wd-bar-size"><span aria-hidden="true">@T["Size"]</span>
+        <Choice Name="@(field + "Size")" Label="@T["Size"]" HideLabel="true" Value="@widget.Size.ToString()" Options="@([("Small", "S"), ("Medium", "M"), ("Large", "L")])" Disabled="!Editable" />
+      </span>
+    }
+    <fieldset class="wd-bar-group wd-swatches">
+      <legend class="sr-only">@T["Look"]</legend>
+      <span aria-hidden="true">@T["Look"]</span>
+      @foreach (var look in Enum.GetValues<WidgetLook>())
+      {
+        <label class="wd-swatch wd-swatch-@look.ToString().ToLowerInvariant()" title="@T["Look" + look]">
+          <input class="sr-only" type="radio" name="@(field)Look" value="@look" checked="@(widget.Look == look)" disabled="@(!Editable)" />
+          <span class="sr-only">@T["Look" + look]</span>
+        </label>
+      }
+    </fieldset>
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
+
+  [Parameter]
+  public bool Editable { get; set; }
+}

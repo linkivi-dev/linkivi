@@ -3,7 +3,7 @@
 
 @if (Widget.Place.StartsWith("band", StringComparison.Ordinal))
 {
-  <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)">
+  <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)" hidden="@Hidden">
     @if (Widget.Kind == "ticker")
     {
       <b class="wd-label" hidden="@string.IsNullOrEmpty(Widget.Label)">@Widget.Label</b>
@@ -17,7 +17,7 @@
 }
 else
 {
-  <span class="wd-corner wd-@Widget.Place wd-@Widget.Size wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-edited="@(Edited ? "true" : null)">@Inner()</span>
+  <span class="wd-corner wd-@Widget.Place wd-@Widget.Size wd-@Widget.Look @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-edited="@(Edited ? "true" : null)" hidden="@Hidden">@Inner()</span>
 }
 
 @code {
@@ -28,11 +28,15 @@ else
   [Parameter]
   public DateTime Local { get; set; }
 
-  /// <summary>Another widget of the screen, shown paler (rule 28).</summary>
+  /// <summary>Another widget of the screen, shown paler.</summary>
   [Parameter]
   public bool Faint { get; set; }
 
-  /// <summary>The widget of the window, redrawn by widgets.js as its settings change.</summary>
+  /// <summary>A widget off on the screen, drawn hidden so that widgets.js can show it when it is switched on.</summary>
+  [Parameter]
+  public bool Hidden { get; set; }
+
+  /// <summary>The widget being set, redrawn by widgets.js as its settings change.</summary>
   [Parameter]
   public bool Edited { get; set; }
 
