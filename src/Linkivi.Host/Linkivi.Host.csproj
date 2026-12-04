@@ -23,8 +23,11 @@
     <PlayerSource Include="$(PlayerFolder)src\**\*" Exclude="$(PlayerFolder)src\contract.ts" />
     <PlayerSource Include="$(PlayerFolder)package.json;$(PlayerFolder)package-lock.json;$(PlayerFolder)tsconfig.json;$(MSBuildThisFileDirectory)..\..\contracts\player-v1.json" />
   </ItemGroup>
+  <!-- npm writes node_modules/.package-lock.json on each install: older than package-lock.json means a package was added. -->
+  <Target Name="InstallPlayerPackages" BeforeTargets="BuildPlayer" Inputs="$(PlayerFolder)package-lock.json" Outputs="$(PlayerFolder)node_modules\.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(PlayerFolder)" />
+  </Target>
   <Target Name="BuildPlayer" BeforeTargets="BeforeBuild" Inputs="@(PlayerSource)" Outputs="wwwroot\player\player.js;wwwroot\player-sw.js;wwwroot\composer\composer.js">
-    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(PlayerFolder)" Condition="!Exists('$(PlayerFolder)node_modules')" />
     <Exec Command="npm run build" WorkingDirectory="$(PlayerFolder)" />
     <ItemGroup>
       <Content Include="wwwroot\player\player.js;wwwroot\player\player.css;wwwroot\player-sw.js;wwwroot\composer\composer.js" Exclude="@(Content)" />
