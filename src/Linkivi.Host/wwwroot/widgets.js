@@ -1,5 +1,5 @@
-// Widgets (applications.md, rules 22 to 28; ecrans.md, rule 49): the clocks keep the company's time, the scrolling texts run at a
-// steady speed, and the window of a widget redraws its preview as its settings change. Without this script the window is a plain form.
+// Widgets (applications.md, rules 23 to 29; ecrans.md, rule 49): the clocks keep the company's time, the scrolling texts run at a
+// steady speed, and the window of a screen redraws its preview as the settings of its widgets change.
 {
   const lang = document.documentElement.lang || undefined;
   const rates = { slow: 8, normal: 13, fast: 20 };
@@ -47,83 +47,126 @@
   pace();
   window.addEventListener("resize", () => pace());
 
-  const form = document.querySelector("[data-widget-form]");
+  // The Widgets tab of the window of a screen (ecrans.md, rule 49): the preview follows every setting, a widget is picked in the list or
+  // on the preview, and dragged onto a free place; a place another widget takes refuses it. Without this script the tab is a plain form.
+  const form = document.querySelector("form[data-screen-widgets]");
   if (form) {
-    const value = (name) => form.querySelector(`[name="${name}"]:checked`)?.value ?? form.querySelector(`[name="${name}"]`)?.value ?? "";
-    const takers = JSON.parse(form.dataset.takers || "[]");
+    const field = (kind, name) => `Input.W.${kind}.${name}`;
+    const value = (name) => form.querySelector(`[name="${name}"]:checked`)?.value ?? form.querySelector(`[name="${name}"]:not([type=radio])`)?.value ?? "";
+    const kinds = [...form.querySelectorAll(".wg-item[data-kind]")].map((item) => item.dataset.kind);
+    const isOn = (kind) => form.querySelector(`#won-${kind}`)?.checked === true;
+    const placeOf = (kind) => value(field(kind, "Place"));
 
     function inner(kind) {
-      if (kind !== "Clock") return `<span class="wd-text">${escape(value("Input.Text"))}</span>`;
-      return `<span class="wd-clock" data-face="${escape(value("Input.Face"))}" data-date="${escape(value("Input.Date"))}" data-hour24="${escape(value("Input.Hour24"))}">`
+      if (kind !== "Clock") return `<span class="wd-text">${escape(value(field(kind, "Text")))}</span>`;
+      return `<span class="wd-clock" data-face="${escape(value(field(kind, "Face")))}" data-date="${escape(value(field(kind, "Date")))}" data-hour24="${escape(value(field(kind, "Hour24")))}">`
         + `<svg class="wd-dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><line class="h" x1="50" y1="50" x2="50" y2="26" /><line class="m" x1="50" y1="50" x2="50" y2="14" /></svg>`
         + `<span class="wd-col"><b class="wd-time"></b><small class="wd-date"></small></span></span>`;
     }
 
-    function draw() {
-      const kind = value("Input.Kind");
-      const place = value("Input.Place");
-      const look = value("Input.Look").toLowerCase();
-      const band = place.startsWith("Band");
-      let html;
-      if (band) {
+    function mark(kind) {
+      const place = placeOf(kind);
+      const look = value(field(kind, "Look")).toLowerCase();
+      const hidden = isOn(kind) ? "" : " hidden";
+      if (place.startsWith("Band")) {
         const body = kind === "Ticker"
-          ? `<b class="wd-label"${value("Input.Label").trim() ? "" : " hidden"}>${escape(value("Input.Label").trim())}</b>`
-            + `<span class="wd-run"><span>${escape(value("Input.Text").split("\n").map((l) => l.trim()).filter(Boolean).join("   •   "))}</span></span>`
+          ? `<b class="wd-label"${value(field(kind, "Label")).trim() ? "" : " hidden"}>${escape(value(field(kind, "Label")).trim())}</b>`
+            + `<span class="wd-run"><span>${escape(value(field(kind, "Text")).split("\n").map((l) => l.trim()).filter(Boolean).join("   •   "))}</span></span>`
           : inner(kind);
-        html = `<span class="wd-band wd-${kebab(place)} wd-${look}" data-wd="${kind.toLowerCase()}" data-speed="${escape(value("Input.Speed"))}" data-edited="true">${body}</span>`;
-      } else {
-        html = `<span class="wd-corner wd-${kebab(place)} wd-${value("Input.Size").toLowerCase()} wd-${look}" data-wd="${kind.toLowerCase()}" data-edited="true">${inner(kind)}</span>`;
+        return `<span class="wd-band wd-${kebab(place)} wd-${look}" data-wd="${kind.toLowerCase()}" data-speed="${escape(value(field(kind, "Speed")))}" draggable="true"${hidden}>${body}</span>`;
       }
-      form.querySelectorAll(".wd-layer [data-edited]").forEach((old) => {
-        // The other widget of the screen at the same place is hidden behind the one being set.
-        old.parentElement.querySelectorAll(":scope > .is-faint").forEach((other) => {
-          other.hidden = other.classList.contains(`wd-${kebab(place)}`);
+      return `<span class="wd-corner wd-${kebab(place)} wd-${value(field(kind, "Size")).toLowerCase()} wd-${look}" data-wd="${kind.toLowerCase()}" draggable="true"${hidden}>${inner(kind)}</span>`;
+    }
+
+    // A place another widget of the screen takes is red and cannot be chosen.
+    function hatch() {
+      kinds.forEach((kind) => {
+        const taken = kinds.filter((other) => other !== kind && isOn(other)).map(placeOf);
+        form.querySelectorAll(`[data-slots="${kind}"] .wd-slot`).forEach((slot) => {
+          const radio = slot.querySelector("input");
+          const isTaken = taken.includes(slot.dataset.place) && !radio.checked;
+          slot.classList.toggle("is-taken", isTaken);
+          radio.disabled = isTaken;
         });
-        old.outerHTML = html;
       });
-      form.querySelectorAll("[data-place-name]").forEach((name) => { name.hidden = name.dataset.placeName !== place; });
+    }
+
+    function draw() {
+      form.querySelectorAll(".wd-layer").forEach((layer) => {
+        layer.innerHTML = kinds.map(mark).join("");
+      });
+      kinds.forEach((kind) => {
+        const label = form.querySelector(`[data-slots="${kind}"] .wd-slot[data-place="${placeOf(kind)}"]`)?.title;
+        const summary = form.querySelector(`.wg-item[data-kind="${kind}"] [data-wg-place]`);
+        if (summary && label) summary.textContent = isOn(kind) ? label : summary.dataset.off;
+      });
+      form.querySelector("#screen-tab-widgets + label .count")?.replaceChildren(String(kinds.filter(isOn).length));
+      hatch();
       tick(form);
       pace(form);
     }
 
-    // The places other widgets take on the screens aimed at now (rule 22): hatched, and not to be chosen.
-    function hatch() {
-      const all = value("Input.AllScreens") !== "false";
-      const zones = [...form.querySelectorAll('[name="Input.Zones"]:checked')].map((z) => z.value);
-      form.querySelectorAll('[name="Input.Place"]').forEach((radio) => {
-        const taker = takers.find((t) => t.place === radio.dataset.place && (all || t.all || t.zones.some((z) => zones.includes(z))));
-        const label = radio.closest("label");
-        label.classList.toggle("is-taken", !!taker);
-        label.title = taker ? form.dataset.taken.replace("{0}", taker.name) : label.textContent.trim();
-        radio.disabled = radio.dataset.fits === "false" || (!!taker && !radio.checked);
-      });
+    function pick(kind) {
+      const radio = form.querySelector(`#wsel-${kind}`);
+      if (radio && !radio.checked) radio.checked = true;
     }
 
-    // The screen and the format of the preview (rule 28).
-    const picker = form.querySelector("[data-preview-screen]");
-    function show() {
-      const id = picker.value;
-      form.querySelectorAll("[data-stage-of]").forEach((stage) => { stage.hidden = stage.dataset.stageOf !== id; });
-      form.querySelectorAll("[data-caption-of]").forEach((caption) => { caption.hidden = caption.dataset.captionOf !== id; });
-      const portrait = picker.selectedOptions[0]?.dataset.portrait === "true";
-      const format = form.querySelector(`[name="preview-format"][value="${portrait ? "portrait" : "landscape"}"]`);
-      if (format) format.checked = true;
-      pace(form);
+    // Switched on, a widget is picked and moves to a free place if its own is taken (applications.md, rule 28).
+    function switchedOn(kind) {
+      pick(kind);
+      const taken = kinds.filter((other) => other !== kind && isOn(other)).map(placeOf);
+      if (!taken.includes(placeOf(kind))) return;
+      const free = [...form.querySelectorAll(`[data-slots="${kind}"] .wd-slot`)].find((slot) => !taken.includes(slot.dataset.place));
+      if (free) free.querySelector("input").checked = true;
     }
 
-    form.querySelectorAll('[name="Input.Place"]').forEach((radio) => {
-      radio.dataset.fits = radio.disabled && !radio.closest("label").classList.contains("is-taken") ? "false" : "true";
-    });
     form.addEventListener("input", (event) => {
-      if (event.target.name === "preview-format") { pace(form); return; }
-      if (event.target === picker) { show(); return; }
-      if (["Input.AllScreens", "Input.Zones"].includes(event.target.name)) hatch();
-      if (event.target.name?.startsWith("Input.")) draw();
+      const name = event.target.name ?? "";
+      const kind = name.startsWith("Input.W.") ? name.split(".")[2] : null;
+      if (kind && name.endsWith(".On") && event.target.checked) switchedOn(kind);
+      if (kind || name === "widget-selected") draw();
     });
-    form.addEventListener("change", (event) => {
-      if (event.target.name === "preview-format") window.requestAnimationFrame(() => pace(form));
+
+    // A widget on the preview: a click picks it, a drag carries it to a free place.
+    let dragged = null;
+    form.addEventListener("click", (event) => {
+      const widget = event.target.closest(".wd-layer > [data-wd]");
+      const kind = widget && kinds.find((k) => k.toLowerCase() === widget.dataset.wd);
+      if (kind && form.querySelector("#screen-tab-widgets")?.checked) { pick(kind); draw(); }
     });
-    hatch();
-    draw();
+    form.addEventListener("dragstart", (event) => {
+      const widget = event.target.closest?.(".wd-layer > [data-wd]");
+      dragged = widget && kinds.find((k) => k.toLowerCase() === widget.dataset.wd);
+      if (!dragged || !form.querySelector("#screen-tab-widgets")?.checked) { dragged = null; return; }
+      pick(dragged);
+      event.dataTransfer.setData("text/plain", dragged);
+      event.dataTransfer.effectAllowed = "move";
+      form.querySelector(`[data-slots="${dragged}"]`)?.classList.add("is-dragging");
+    });
+    form.addEventListener("dragover", (event) => {
+      const slot = event.target.closest?.(".wd-slot");
+      form.querySelectorAll(".wd-slot.is-over").forEach((over) => over.classList.remove("is-over"));
+      if (!dragged || !slot || slot.closest("[data-slots]").dataset.slots !== dragged) return;
+      if (slot.classList.contains("is-taken")) { event.dataTransfer.dropEffect = "none"; return; }
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      slot.classList.add("is-over");
+    });
+    form.addEventListener("drop", (event) => {
+      const slot = event.target.closest?.(".wd-slot");
+      if (!dragged || !slot || slot.classList.contains("is-taken")) return;
+      event.preventDefault();
+      const radio = slot.querySelector("input");
+      if (!radio.disabled) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    form.addEventListener("dragend", () => {
+      dragged = null;
+      form.querySelectorAll(".wd-slots.is-dragging").forEach((slots) => slots.classList.remove("is-dragging"));
+      form.querySelectorAll(".wd-slot.is-over").forEach((over) => over.classList.remove("is-over"));
+    });
+    if (kinds.length > 0) draw();
   }
 }

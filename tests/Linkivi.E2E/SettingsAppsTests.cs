@@ -80,7 +80,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await Assertions.Expect(store.GetByRole(AriaRole.Link, new() { Name = "Widgets" })).ToHaveCountAsync(0);
 
         await page.GotoAsync("/settings/widgets");
-        await Assertions.Expect(page.GetByText("Aucun widget pour l’instant")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Sur aucun écran")).ToHaveCountAsync(3);
         await RunningLinkivi.CaptureAsync(page, "reglages-widgets");
 
         await page.SetViewportSizeAsync(375, 760);

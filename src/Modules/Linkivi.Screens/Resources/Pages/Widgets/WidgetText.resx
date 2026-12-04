@@ -5,44 +5,51 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Widgets</value></data>
-  <data name="AddWidget" xml:space="preserve"><value>Add a widget</value></data>
-  <data name="AddShort" xml:space="preserve"><value>Add</value></data>
-  <data name="AddLabel" xml:space="preserve"><value>Add « {0} »</value></data>
+  <data name="Lead" xml:space="preserve"><value>Turn on the widgets your company uses; then add them screen by screen, in the window of each screen, on its « Widgets » tab.</value></data>
+  <data name="LeadView" xml:space="preserve"><value>The widgets your company uses. They are added screen by screen, in the window of each screen, on its « Widgets » tab.</value></data>
+  <data name="GroupReady" xml:space="preserve"><value>Available</value></data>
+  <data name="GroupSoon" xml:space="preserve"><value>Soon</value></data>
   <data name="Soon" xml:space="preserve"><value>Soon</value></data>
-  <data name="EmptyTitle" xml:space="preserve"><value>No widget yet</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>The time, a message or a scrolling text, laid on your screens over what they show. Set once, they appear on the screens you choose.</value></data>
-  <data name="Lead" xml:space="preserve"><value>A widget is a small piece of information laid on the screens, over what they show. Set it once and choose the screens it appears on: it follows the playlists, the schedules and the format of each screen.</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="SwitchLabel" xml:space="preserve"><value>« {0} » for the company</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>On no screen</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>On 1 screen of {1}</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>On {0} screens of {1}</value></data>
   <data name="WidgetClock" xml:space="preserve"><value>Date and time</value></data>
-  <data name="WidgetClockHint" xml:space="preserve"><value>The time and the date, digital or with hands.</value></data>
-  <data name="WidgetWeather" xml:space="preserve"><value>Weather</value></data>
-  <data name="WidgetWeatherHint" xml:space="preserve"><value>Now or over 3 days, for a place.</value></data>
+  <data name="WidgetClockHint" xml:space="preserve"><value>The time, and the date if you want. Works without network.</value></data>
   <data name="WidgetTicker" xml:space="preserve"><value>Scrolling text</value></data>
   <data name="WidgetTickerHint" xml:space="preserve"><value>Your messages scrolling in a band.</value></data>
-  <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
-  <data name="WidgetLogoHint" xml:space="preserve"><value>Your logo or a picture, in a corner.</value></data>
-  <data name="WidgetQrCode" xml:space="preserve"><value>QR code</value></data>
-  <data name="WidgetQrCodeHint" xml:space="preserve"><value>A link to open with a phone.</value></data>
   <data name="WidgetMessage" xml:space="preserve"><value>Message</value></data>
-  <data name="WidgetMessageHint" xml:space="preserve"><value>A short sentence that stays.</value></data>
+  <data name="WidgetMessageHint" xml:space="preserve"><value>A short sentence that stays, in a corner or a band.</value></data>
+  <data name="WidgetWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="WidgetWeatherHint" xml:space="preserve"><value>Now or over 3 days, for a place.</value></data>
   <data name="WidgetNews" xml:space="preserve"><value>News</value></data>
   <data name="WidgetNewsHint" xml:space="preserve"><value>The headlines of a news feed.</value></data>
   <data name="WidgetCountdown" xml:space="preserve"><value>Countdown</value></data>
   <data name="WidgetCountdownHint" xml:space="preserve"><value>The days and hours before a date.</value></data>
-  <data name="NewTitle" xml:space="preserve"><value>New widget · {0}</value></data>
-  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
+  <data name="WidgetLogoHint" xml:space="preserve"><value>Your logo or a picture, in a corner.</value></data>
+  <data name="WidgetQrCode" xml:space="preserve"><value>QR code</value></data>
+  <data name="WidgetQrCodeHint" xml:space="preserve"><value>A link to open with a phone.</value></data>
+  <data name="Done_on" xml:space="preserve"><value>« {0} » is on. Add it to a screen in its window, « Widgets » tab.</value></data>
+  <data name="Done_off" xml:space="preserve"><value>« {0} » is off.</value></data>
+  <data name="Done_offUsed" xml:space="preserve"><value>« {0} » is off. Click « Publish » in Screens to send it.</value></data>
+  <data name="OffTitle" xml:space="preserve"><value>Turn off « {0} »?</value></data>
+  <data name="OffTextOne" xml:space="preserve"><value>It is on 1 screen: {1}. It will leave it at the next « Publish ».</value></data>
+  <data name="OffTextMany" xml:space="preserve"><value>It is on {0} screens: {1}. It will leave them at the next « Publish ».</value></data>
+  <data name="OffKeeps" xml:space="preserve"><value>Its settings on each screen are kept: turned on again, it comes back as it was.</value></data>
+  <data name="OffButton" xml:space="preserve"><value>Turn off</value></data>
+  <data name="NamesAnd" xml:space="preserve"><value>{0} and {1}</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Add" xml:space="preserve"><value>Add</value></data>
-  <data name="Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Name" xml:space="preserve"><value>Name</value></data>
-  <data name="NameHint" xml:space="preserve"><value>To find it in the list; it is not shown.</value></data>
-  <data name="Display" xml:space="preserve"><value>Display</value></data>
-  <data name="Content" xml:space="preserve"><value>Content</value></data>
-  <data name="Face" xml:space="preserve"><value>Clock</value></data>
-  <data name="FaceDigital" xml:space="preserve"><value>Digital</value></data>
-  <data name="FaceAnalog" xml:space="preserve"><value>With hands</value></data>
-  <data name="Face_digital" xml:space="preserve"><value>digital</value></data>
-  <data name="Face_analog" xml:space="preserve"><value>with hands</value></data>
-  <data name="WithDate" xml:space="preserve"><value>with the date</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ScreenNoWidget" xml:space="preserve"><value>No widget turned on</value></data>
+  <data name="ScreenNoWidgetText" xml:space="preserve"><value>The time or a scrolling text, over what the screen shows. First turn on your company’s widgets.</value></data>
+  <data name="EnableWidgets" xml:space="preserve"><value>Turn on widgets</value></data>
+  <data name="NotOnScreen" xml:space="preserve"><value>Not on this screen</value></data>
+  <data name="ScreenWidgetLabel" xml:space="preserve"><value>« {0} » on this screen</value></data>
+  <data name="ScreenWidgetsHint" xml:space="preserve"><value>Click a widget, here or on the preview, to set it; drag it on the preview to move it. Each one is set for this screen only.</value></data>
+  <data name="ManageWidgets" xml:space="preserve"><value>Manage the widgets</value></data>
   <data name="Date" xml:space="preserve"><value>Date</value></data>
   <data name="DateNone" xml:space="preserve"><value>None</value></data>
   <data name="DateShort" xml:space="preserve"><value>Short</value></data>
@@ -53,104 +60,32 @@
   <data name="TickerHint" xml:space="preserve"><value>A blank line separates two messages.</value></data>
   <data name="Label" xml:space="preserve"><value>Label</value></data>
   <data name="LabelPlaceholder" xml:space="preserve"><value>News</value></data>
-  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
-  <data name="SpeedSlow" xml:space="preserve"><value>Slow</value></data>
-  <data name="SpeedNormal" xml:space="preserve"><value>Normal</value></data>
-  <data name="SpeedFast" xml:space="preserve"><value>Fast</value></data>
   <data name="Message" xml:space="preserve"><value>Message</value></data>
   <data name="MessageHint" xml:space="preserve"><value>A short sentence, always shown.</value></data>
-  <data name="PlaceAndSize" xml:space="preserve"><value>Place and size</value></data>
+  <data name="CopyToScreens" xml:space="preserve"><value>Copy to other screens</value></data>
   <data name="Place" xml:space="preserve"><value>Place</value></data>
+  <data name="PlaceOf" xml:space="preserve"><value>Place of « {0} »</value></data>
   <data name="PlaceTopLeft" xml:space="preserve"><value>Top left</value></data>
   <data name="PlaceTopRight" xml:space="preserve"><value>Top right</value></data>
   <data name="PlaceBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
   <data name="PlaceBottomRight" xml:space="preserve"><value>Bottom right</value></data>
   <data name="PlaceBandTop" xml:space="preserve"><value>Top band</value></data>
   <data name="PlaceBandBottom" xml:space="preserve"><value>Bottom band</value></data>
-  <data name="PlaceHint" xml:space="preserve"><value>Click a place on the small screen: a corner, or a band at the top or the bottom.</value></data>
-  <data name="PlaceHintBand" xml:space="preserve"><value>The band takes its own room: what is shown shrinks, nothing is hidden.</value></data>
-  <data name="PlaceTakenBy" xml:space="preserve"><value>Taken by « {0} » on these screens.</value></data>
+  <data name="Face" xml:space="preserve"><value>Display</value></data>
+  <data name="FaceDigital" xml:space="preserve"><value>Digital</value></data>
+  <data name="FaceAnalog" xml:space="preserve"><value>Hands</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="SpeedSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="SpeedNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="SpeedFast" xml:space="preserve"><value>Fast</value></data>
   <data name="Size" xml:space="preserve"><value>Size</value></data>
-  <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
-  <data name="SizeMedium" xml:space="preserve"><value>Medium</value></data>
-  <data name="SizeLarge" xml:space="preserve"><value>Large</value></data>
   <data name="Look" xml:space="preserve"><value>Look</value></data>
   <data name="LookDark" xml:space="preserve"><value>Dark</value></data>
   <data name="LookLight" xml:space="preserve"><value>Light</value></data>
   <data name="LookColor" xml:space="preserve"><value>Colour</value></data>
-  <data name="LookHint" xml:space="preserve"><value>« Colour » is the Night blue of Linkivi.</value></data>
-  <data name="Where" xml:space="preserve"><value>On which screens</value></data>
-  <data name="AllScreens" xml:space="preserve"><value>All the screens</value></data>
-  <data name="SomeZones" xml:space="preserve"><value>The screens of chosen zones</value></data>
-  <data name="ScreenOne" xml:space="preserve"><value>1 screen</value></data>
-  <data name="ScreenCount" xml:space="preserve"><value>{0} screens</value></data>
-  <data name="WhereHint" xml:space="preserve"><value>Screens added later to these zones get it too.</value></data>
-  <data name="PublishNote" xml:space="preserve"><value>The screens change after « Publish », like everything on the screens.</value></data>
-  <data name="PreviewOn" xml:space="preserve"><value>Preview on</value></data>
-  <data name="PreviewScreen" xml:space="preserve"><value>Screen of the preview</value></data>
-  <data name="PreviewOnOne" xml:space="preserve"><value>Preview on {0}</value></data>
-  <data name="PreviewNoScreen" xml:space="preserve"><value>No screen connected yet</value></data>
-  <data name="PreviewFormat" xml:space="preserve"><value>Format of the preview</value></data>
-  <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
-  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
-  <data name="PreviewShows" xml:space="preserve"><value>{0} shows « {1} ». Its other widgets are paler.</value></data>
-  <data name="PreviewNeutral" xml:space="preserve"><value>{0} shows the logo and its name. Its other widgets are paler.</value></data>
-  <data name="SwitchLabel" xml:space="preserve"><value>« {0} » on the screens</value></data>
-  <data name="More" xml:space="preserve"><value>More for « {0} »</value></data>
-  <data name="MoreShort" xml:space="preserve"><value>More</value></data>
-  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="DeleteLabel" xml:space="preserve"><value>Delete « {0} »</value></data>
-  <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
-  <data name="DeleteText" xml:space="preserve"><value>It leaves the screens at the next « Publish ». This cannot be undone.</value></data>
-  <data name="On" xml:space="preserve"><value>On</value></data>
-  <data name="Off" xml:space="preserve"><value>Off</value></data>
-  <data name="Gone" xml:space="preserve"><value>This widget no longer exists.</value></data>
-  <data name="Done_added" xml:space="preserve"><value>« {0} » is added. Click « Publish » on Screens to send it.</value></data>
-  <data name="Done_saved" xml:space="preserve"><value>« {0} » is saved. Click « Publish » on Screens to send it.</value></data>
-  <data name="Done_on" xml:space="preserve"><value>« {0} » is back on. Click « Publish » on Screens to send it.</value></data>
-  <data name="Done_off" xml:space="preserve"><value>« {0} » is off. Click « Publish » on Screens to remove it from the screens.</value></data>
-  <data name="Done_deleted" xml:space="preserve"><value>« {0} » is deleted. Click « Publish » on Screens to remove it from the screens.</value></data>
-  <data name="Refused_NotFound" xml:space="preserve"><value>This widget no longer exists.</value></data>
-  <data name="Refused_Changed" xml:space="preserve"><value>Someone changed this widget meanwhile. Open it again.</value></data>
-  <data name="Refused_NameMissing" xml:space="preserve"><value>Give it a name.</value></data>
-  <data name="Refused_NameTooLong" xml:space="preserve"><value>The name is 60 characters at most.</value></data>
-  <data name="Refused_TextMissing" xml:space="preserve"><value>Write the text to show.</value></data>
-  <data name="Refused_TextTooLong" xml:space="preserve"><value>The text is too long: 500 characters at most for a scrolling text, 80 for a message.</value></data>
-  <data name="Refused_LabelTooLong" xml:space="preserve"><value>The label is 20 characters at most.</value></data>
-  <data name="Refused_PlaceRefused" xml:space="preserve"><value>Choose a band for a scrolling text.</value></data>
-  <data name="Refused_PlaceTaken" xml:space="preserve"><value>Another widget takes this place on these screens. Choose another place.</value></data>
-  <data name="Refused_ZonesMissing" xml:space="preserve"><value>Choose at least one zone.</value></data>
-  <data name="ScreenWidgets" xml:space="preserve"><value>Widgets</value></data>
-  <data name="ManageWidgets" xml:space="preserve"><value>Manage the widgets</value></data>
-  <data name="ScreenWidgetsHint" xml:space="preserve"><value>Switch one off to remove it from this screen only. It changes with « Publish ».</value></data>
-  <data name="ScreenNoWidget" xml:space="preserve"><value>No widget on this screen.</value></data>
-  <data name="ScreenWidgetLabel" xml:space="preserve"><value>« {0} » on this screen</value></data>
-  <data name="StoreSub" xml:space="preserve"><value>{0} widgets · {1} available</value></data>
-  <data name="StoreSearch" xml:space="preserve"><value>Search a widget</value></data>
-  <data name="StoreRubrics" xml:space="preserve"><value>Rubrics</value></data>
-  <data name="StoreAll" xml:space="preserve"><value>All</value></data>
-  <data name="StoreReady" xml:space="preserve"><value>Available</value></data>
-  <data name="GroupTime" xml:space="preserve"><value>Time and dates</value></data>
-  <data name="GroupText" xml:space="preserve"><value>Messages</value></data>
-  <data name="GroupInfo" xml:space="preserve"><value>News and weather</value></data>
-  <data name="GroupBrand" xml:space="preserve"><value>Brand</value></data>
-  <data name="StoreAvailable" xml:space="preserve"><value>Available</value></data>
-  <data name="StoreNothing" xml:space="preserve"><value>No widget matches this search.</value></data>
-  <data name="StoreNote" xml:space="preserve"><value>« Soon »: planned, not yet available. A widget is set once and appears on the screens you choose.</value></data>
-  <data name="UsedOne" xml:space="preserve"><value>Already 1 on your screens</value></data>
-  <data name="UsedMany" xml:space="preserve"><value>Already {0} on your screens</value></data>
-  <data name="HintOffline" xml:space="preserve"><value>Offline</value></data>
-  <data name="HintCornerOrBand" xml:space="preserve"><value>Corner or band</value></data>
-  <data name="HintBand" xml:space="preserve"><value>Band</value></data>
-  <data name="HintCorner" xml:space="preserve"><value>Corner</value></data>
-  <data name="HintHourly" xml:space="preserve"><value>Updated every hour</value></data>
-  <data name="SampleCountdown" xml:space="preserve"><value>In 12 days</value></data>
-  <data name="SampleTicker" xml:space="preserve"><value>Welcome to Horizon SA   •   Team meeting at 2 pm</value></data>
-  <data name="SampleLabelTicker" xml:space="preserve"><value>News</value></data>
-  <data name="SampleMessage" xml:space="preserve"><value>Welcome to the reception</value></data>
-  <data name="SampleWeather" xml:space="preserve"><value>18° · Geneva</value></data>
-  <data name="SampleNews" xml:space="preserve"><value>The headlines of the day scroll here</value></data>
-  <data name="SampleLabelNews" xml:space="preserve"><value>News</value></data>
-  <data name="SampleLogo" xml:space="preserve"><value>Horizon SA</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copy « {0} »</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Its settings on this screen (place, size, look, text) are put on the screens you tick. A screen where another widget takes its place is left aside.</value></data>
+  <data name="CopyNoScreen" xml:space="preserve"><value>There is no other screen you can change.</value></data>
+  <data name="CopyHas" xml:space="preserve"><value>{0} · has it already</value></data>
+  <data name="CopyButton" xml:space="preserve"><value>Copy</value></data>
 </root>

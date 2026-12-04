@@ -1,10 +1,10 @@
 @* A short choice drawn as joined buttons (radios underneath). *@
 <fieldset class="seg-field">
-  <legend class="field-label">@Label</legend>
+  <legend class="field-label @(HideLabel ? "sr-only" : "")">@Label</legend>
   <span class="seg">
     @foreach (var (value, text) in Options)
     {
-      <label class="seg-opt"><input type="radio" name="@Name" value="@value" checked="@(value == Value)" />@text</label>
+      <label class="seg-opt"><input type="radio" name="@Name" value="@value" checked="@(value == Value)" disabled="@Disabled" />@text</label>
     }
   </span>
 </fieldset>
@@ -21,4 +21,10 @@
 
   [Parameter, EditorRequired]
   public IReadOnlyList<(string Value, string Text)> Options { get; set; } = [];
+
+  [Parameter]
+  public bool Disabled { get; set; }
+
+  [Parameter]
+  public bool HideLabel { get; set; }
 }

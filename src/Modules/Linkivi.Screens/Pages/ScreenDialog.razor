@@ -1,10 +1,11 @@
-@* The window of a screen (rules 9, 11, 12, 15, 16, decision 4): settings on the left, preview at the screen's format on the right. Read only for a viewer. *@
+@* The window of a screen (rules 9, 11, 12, 15, 16, 49): settings and widgets in two tabs on the left, preview at the screen's format on the right,
+   where the picked widget is placed and set. Read only for a viewer. *@
 @inject IStringLocalizer<ScreenText> T
 
 <div class="overlay">
   @if (CanEdit)
   {
-    <form class="modal modal-preview" method="post" role="dialog" aria-modal="true" aria-labelledby="screen-title" @formname="screen-settings" @onsubmit="OnSubmit">
+    <form class="modal modal-preview screen-modal" method="post" data-screen-widgets role="dialog" aria-modal="true" aria-labelledby="screen-title" @formname="screen-settings" @onsubmit="OnSubmit">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Screen.Version" />
       @Body(true)
@@ -20,7 +21,7 @@
   }
   else
   {
-    <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="screen-title">
+    <div class="modal modal-preview screen-modal" role="dialog" data-screen-widgets aria-modal="true" aria-labelledby="screen-title">
       @Body(false)
       <div class="modal-foot"><a class="btn btn-primary" href="/screens">@T["Close"]</a></div>
     </div>
@@ -80,7 +81,7 @@
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
-  /// <summary>The widgets aimed at the screen, drawn over the preview when left on (ecrans.md, rule 49).</summary>
+  /// <summary>The widgets the company keeps on, as set on this screen, drawn over the preview when on (ecrans.md, rule 49).</summary>
   [Parameter]
   public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
 
@@ -94,12 +95,26 @@
   [Parameter]
   public string TimeZone { get; set; } = "UTC";
 
-  private RenderFragment Layer =>@<span class="wd-layer">
-    @foreach (var widget in Widgets.Where(w => w.Kept))
-    {
-      <WidgetMark Widget="widget.Look" Local="Local" />
-    }
-  </span>;
+  /// <summary>The tab open on the left: « widgets » after a refused widget or a copy (rule 49).</summary>
+  [Parameter]
+  public bool WidgetsTab { get; set; }
+
+  /// <summary>The widget picked in the Widgets tab.</summary>
+  [Parameter]
+  public WidgetKind? Selected { get; set; }
+
+  private WidgetKind? Picked => Selected is { } kind && Widgets.Any(w => w.Kind == kind) ? kind
+    : Widgets.FirstOrDefault(w => w.On)?.Kind ?? Widgets.FirstOrDefault()?.Kind;
+
+  private RenderFragment Layer(bool editable) =>@<text>
+    <span class="wd-layer">
+      @foreach (var widget in Widgets)
+      {
+        <WidgetMark Widget="widget.Player" Local="Local" Hidden="!widget.On" />
+      }
+    </span>
+    <span class="wd-slots-layer"><WidgetSlots Widgets="Widgets" Editable="editable" /></span>
+  </text>;
 
   private RenderFragment Body(bool editable) =>@<text>
     <div class="modal-head">
@@ -107,11 +122,19 @@
       <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-split-media">
-      <div class="modal-body">
+      <div class="modal-body screen-body">
+        <div class="screen-tabs tabs" role="tablist">
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-settings" value="settings" checked="@(!WidgetsTab)" />
+          <label for="screen-tab-settings" role="tab">@T["TabSettings"]</label>
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-widgets" value="widgets" checked="@WidgetsTab" />
+          <label for="screen-tab-widgets" role="tab">@T["TabWidgets"] <span class="count">@Widgets.Count(w => w.On)</span></label>
+        </div>
         @if (Alert is not null)
         {
           <div class="alert alert-error" role="alert">@Alert</div>
         }
+        <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" />
+        <div class="tab-settings">
         <div class="field @(NameError is null ? "" : "invalid")">
           <label for="screen-name">@T["Name"]</label>
           <input id="screen-name" name="Input.Name" value="@(Name ?? Screen.Name)" maxlength="@Linkivi.Screens.Screen.NameMaxLength" disabled="@(!editable)" data-counter="screen-name-counter" />
@@ -166,7 +189,6 @@
             <span class="hint">@(Screen.Schedules == 1 ? T["SchedulesOnScreenOne"] : T["SchedulesOnScreenMany", Screen.Schedules]) <a class="link" href="/schedules?screen=@Screen.Id">@T["SeeScheduling"]</a></span>
           </div>
         }
-        <ScreenWidgetsField Widgets="Widgets" Editable="editable" CanManage="CanManage" />
         <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         <dl class="facts">
           <dt>@T["FactState"]</dt><dd><span class="@ScreenFormat.Class(Screen.State)">@ScreenFormat.Label(Screen.State, T)</span></dd>
@@ -174,6 +196,7 @@
           <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
           <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
         </dl>
+        </div>
       </div>
       <div class="preview">
         <h3>@T["Preview"]</h3>
@@ -184,15 +207,16 @@
         }
         else if (Screen.PreviewMediaId is { } media && Screen.PlaylistName is { } playlist)
         {
-          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><FittedImage Src="@($"/media/{media}")" /></span>@Layer</div>
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><FittedImage Src="@($"/media/{media}")" /></span>@Layer(editable)</div>
           <span class="muted only-landscape">@T["PreviewOf", playlist]</span>
           <span class="muted only-portrait">@T["PreviewPortrait", playlist]</span>
         }
         else
         {
-          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer</div>
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer(editable)</div>
           <span class="muted">@T["PreviewNeutral"]</span>
         }
+        <WidgetBars Widgets="Widgets" Editable="editable" />
       </div>
     </div>
   </text>;
