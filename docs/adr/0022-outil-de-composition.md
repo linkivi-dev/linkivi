@@ -1,8 +1,8 @@
 # ADR 0022 — Outil de composition
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-12-04
-- **Décidé par** : à valider par Ludovic Prieur (la maquette `compositions-editeur.html` est validée : « oui pour tes recommandations, tu peux coder »)
+- **Décidé par** : Ludovic Prieur (« ok », 2026-12-04)
 
 ## Contexte
 Une composition est une affiche faite dans Linkivi (`compositions.md`). Elle se dessine dans un outil plein écran, se montre dans l'aperçu de la liste et sur les écrans. Le POC a tenu deux règles : un seul moteur de rendu, et un document nettoyé par le serveur.

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blankPage, maxElements, type Element } from "../src/composition/page.ts";
+import { blankPage, maxElements, portrait, type Element } from "../src/composition/page.ts";
 import { cascade } from "../src/composer/editor.ts";
-import { inkFor, isDark, makeMedia, makeText, placeAt } from "../src/composer/factory.ts";
+import { inkFor, isDark, makeMedia, makeText, placeAt, reformat } from "../src/composer/factory.ts";
 import { historyLength, Store } from "../src/composer/state.ts";
 import { templates } from "../src/composer/templates.ts";
 
@@ -107,4 +107,16 @@ test("every template fits the page asked, in landscape, portrait or another size
       page.els.forEach((el) => assert.ok(el.x >= -1 && el.y >= -1 && el.x + el.w <= w + 1 && el.y + el.h <= h + 1, `${template.key} ${w}×${h}`));
     }
   }
+});
+
+test("Paysage, Portrait, Paysage gives the page back as it was; a change in between resizes from the page as it is", () => {
+  const page = blankPage();
+  page.els.push(makeMedia("e1", { id: "m", name: "Forêt", w: 1920, h: 1080, video: false, duration: 0 }, page));
+  const original = JSON.stringify(page);
+  const tall = reformat(page, portrait.w, portrait.h, null);
+  const last = { before: JSON.parse(original), after: JSON.stringify(tall) };
+  assert.equal(JSON.stringify(reformat(tall, page.w, page.h, last)), original);
+  const moved = { ...tall, els: tall.els.map((el) => ({ ...el, x: el.x + 10 })) };
+  const back = reformat(moved, page.w, page.h, last);
+  assert.ok(back.els[0]!.w < page.els[0]!.w);
 });

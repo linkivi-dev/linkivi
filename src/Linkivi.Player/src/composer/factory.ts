@@ -1,5 +1,5 @@
 // The elements the left rail adds (compositions.md, rules 5, 9 to 11), at a size that suits the page.
-import { round, type Element, type Page, type ShapeKind } from "../composition/page.ts";
+import { resize, round, type Element, type Page, type ShapeKind } from "../composition/page.ts";
 
 export type TextKind = "title" | "subtitle" | "body";
 
@@ -97,4 +97,18 @@ export function placeAt(el: Element, x: number, y: number, page: Page): Element 
 /** The box that fills the page, for an image kept in its proportions it covers it (rule 8, « Remplir la page »). */
 export function fillPage(page: Page): Pick<Element, "x" | "y" | "w" | "h" | "rot"> {
   return { x: 0, y: 0, w: page.w, h: page.h, rot: 0 };
+}
+
+/** The page before and after the last change of format; going back untouched gives the very page again. */
+export interface Reformat {
+  before: Page;
+  after: string;
+}
+
+/** The page at another format (rule 3); back to the previous format with nothing changed meanwhile, the elements find their own size again. */
+export function reformat(page: Page, w: number, h: number, last: Reformat | null): Page {
+  if (last && last.before.w === w && last.before.h === h && JSON.stringify(page) === last.after) {
+    return JSON.parse(JSON.stringify(last.before)) as Page;
+  }
+  return resize(page, w, h);
 }
