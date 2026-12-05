@@ -190,4 +190,8 @@
   <data name="JournalScreensOne" xml:space="preserve"><value>the screen “{0}”</value></data>
   <data name="JournalScreensMany" xml:space="preserve"><value>{0} screens</value></data>
   <data name="JournalMomentFormat" xml:space="preserve"><value>MMMM d 'at' HH:mm</value></data>
+  <data name="ScreenCode" xml:space="preserve"><value>Screen settings code</value></data>
+  <data name="ScreenCodeText" xml:space="preserve"><value>It opens the hidden settings of the Android TV app: press OK five times on the remote. Screens get a new code at their next contact.</value></data>
+  <data name="ChangeScreenCode" xml:space="preserve"><value>Change the code</value></data>
+  <data name="ScreenCodeChanged" xml:space="preserve"><value>New code saved. Screens get it within a minute.</value></data>
 </root>

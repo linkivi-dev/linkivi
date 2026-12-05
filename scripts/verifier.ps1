@@ -35,6 +35,13 @@ $player = Join-Path $racine 'src/Linkivi.Player'
 Invoke-Etape 'Player : dépendances' { npm ci --prefix $player --no-audit --no-fund }
 Invoke-Etape 'Player : compilation' { npm run build --prefix $player }
 Invoke-Etape 'Player : tests' { npm test --prefix $player }
+$android = Join-Path $racine 'src/Linkivi.AndroidTv'
+if ($env:ANDROID_HOME -or (Test-Path (Join-Path $android 'local.properties'))) {
+    $gradlew = if ($IsWindows -or $env:OS -eq 'Windows_NT') { Join-Path $android 'gradlew.bat' } else { Join-Path $android 'gradlew' }
+    Invoke-Etape 'Android TV : tests' { & $gradlew -p $android --no-daemon -q testDebugUnitTest }
+} else {
+    Write-Host '== Android TV : pas de SDK Android ici (ANDROID_HOME), la CI le vérifie.'
+}
 Invoke-Etape 'Format' { dotnet format $solution.FullName --verify-no-changes --verbosity quiet }
 Invoke-Etape 'Compilation' { dotnet build $solution.FullName -c Release -warnaserror --nologo -v q }
 Invoke-Etape 'Tests (hors E2E)' { dotnet test --solution $solution.FullName -c Release --no-build --filter-not-trait 'Category=E2E' --ignore-exit-code 8 }

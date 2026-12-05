@@ -73,6 +73,20 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 
 19. Le player reçoit les widgets publiés de son écran et le fuseau de l'entreprise. Il pose les widgets en coin par-dessus ce qu'il diffuse et réduit la scène pour laisser la place d'un bandeau ; contenus, écran neutre et programmations suivent. L'heure vient de l'appareil, au fuseau de l'entreprise ; le texte défilant défile sans fin, à vitesse constante quelle que soit sa longueur ; dans un bandeau, l'heure ou le message suit l'alignement reçu (à gauche sans alignement). Sans réseau, il garde les widgets de la dernière version reçue (règle 10). En veille, il n'affiche rien. Un player qui ne connaît pas les widgets les ignore (`applications.md`, règles 20 à 27 ; `ecrans.md`, règles 50 et 51).
 
+### Coquille Android TV (maquette `maquettes/players-android-tv.html`, validée le 2026-12-05 ; ADR 0023)
+20. L'app Android TV « Linkivi » (`com.linkivi.player`, Android 9 ou plus, WebView Chromium 80 ou plus) ouvre `<adresse de Linkivi>/player` en plein écran dans une WebView. Elle se présente au player comme `androidtv`, avec sa version ; elle n'ajoute aucune règle d'affichage. Avec une WebView plus ancienne, elle affiche « Mettez à jour Android System WebView » au lieu du player.
+21. Elle démarre seule à l'allumage de l'appareil, après la mise à jour de l'app et après un plantage ; si Android tue l'affichage, la vue est recréée et le player rechargé. Au premier lancement, elle demande l'autorisation « afficher par-dessus les autres applications », sans laquelle Android 10 et plus ne la laisse pas démarrer seule.
+22. Kiosque : plein écran permanent, l'écran ne s'éteint jamais de lui-même, la touche Retour n'a pas d'effet. Sur un appareil géré (MDM), l'app se verrouille au premier plan ; elle ne le demande jamais.
+23. Les images et les vidéos sont gardées sur le disque de l'app, pas dans le cache de la WebView : le player donne à l'app tous les fichiers de la version reçue (liste et programmations), l'app les télécharge un par un, reprend un téléchargement coupé, réessaie toutes les 30 secondes et efface les fichiers qui ne servent plus. Le player lit un fichier gardé depuis le disque ; un fichier pas encore gardé passe en tête de file et la note « Téléchargement… 42 % » suit l'app (règle 14). Un fichier qui n'arrive pas (plus aucun octet pendant 90 secondes, ou refus du serveur) est sauté, comme une image qui ne se charge pas (règle 12).
+24. Si le player n'a jamais été chargé sur l'appareil et que le serveur ne répond pas, l'app affiche « Pas de connexion à Linkivi » sur fond Nuit, avec un nouvel essai toutes les 10 secondes, « Réessayer » et « Réglages réseau » (ceux d'Android), le nom du réseau et la version de l'app. Une fois le player chargé, c'est lui qui gère l'absence de réseau (règle 10).
+25. Réglages cachés : cinq appuis sur OK en moins de 3 secondes, ou un appui long sur Menu. Une fois l'écran connecté, ils demandent le code des réglages des écrans de l'entreprise (`organisations.md`, règle 4 bis), saisi sur un pavé navigable aux flèches ; l'app garde le dernier code reçu pour fonctionner hors ligne ; trois codes faux bloquent le pavé une minute. Avant la connexion, ils s'ouvrent sans code.
+26. Les réglages cachés tiennent sur une page en plein écran, rubriques à gauche, Retour pour fermer :
+    - **État** : nom de l'écran, connexion (en ligne ou hors ligne, et le réseau), version diffusée, fichiers gardés sur l'appareil (nombre d'images et de vidéos, place prise et place libre), appareil (modèle, version d'Android, taille de l'image), versions de l'app et du player ;
+    - **Actions** : « Recharger le player » (sans effacer les fichiers gardés), « Réglages réseau d'Android », « Quitter vers Android », « Déconnecter cet écran » en rouge, avec confirmation (efface le jeton et les fichiers gardés, affiche un nouveau code) ;
+    - **Autorisations** : « Démarrer à l'allumage », accordée ou non ; une ligne non accordée ouvre la page d'Android qui l'accorde ;
+    - **Serveur** : l'adresse de Linkivi, fixée à la compilation ; la changer déconnecte l'écran.
+27. L'app est distribuée en APK signé, téléchargeable depuis Linkivi à l'adresse `/android` ; Google Play viendra après un essai d'une semaine sur un vrai boîtier.
+
 ## Écarts (tranche verticale, PR « Écrans et player web »)
 - Le player suit la langue du navigateur, avant comme après l'appairage : l'organisation n'a pas encore de langue (règle 13). Après l'appairage, il n'affiche aucun texte.
 - Règle 10 : le hors ligne demande une adresse en https (ou `localhost`), comme tout service worker. Sur une adresse http du réseau local, le player fonctionne mais repart seulement avec le réseau.
@@ -93,6 +107,7 @@ Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer
 - Deux onglets du player sur le même navigateur : ils partagent le même jeton et affichent le même écran.
 - Heure de l'appareil fausse : sans effet dans la tranche (aucune règle ne dépend encore de l'heure de l'appareil).
 - Mémoire de cache pleine : le player garde les images de la version qu'il diffuse et efface les autres. Une image qui ne tient plus dans le cache est téléchargée à chaque démarrage.
+- Serveur arrêté derrière son proxy, qui répond 502 : le player compte cela comme une absence de réseau et repart de sa copie gardée (demande du 2026-12-05, utile surtout à la coquille Android TV).
 - Écran supprimé puis appareil ré-appairé : la version et les images gardées de l'ancien écran sont effacées.
 - Une image change rarement : une image déjà en cache n'est pas téléchargée de nouveau (le fichier d'un média ne change pas après l'import ; une future fonction « remplacer le fichier » devra changer l'adresse de l'image).
 
@@ -103,10 +118,13 @@ Aucun droit côté player : il ne voit que les données de son écran, par son j
 Dépend du contrat exposé par `ecrans`, `listes`, `applications`, `programmations`.
 
 ## Hors périmètre
-- Players Android TV, Raspberry Pi et Windows dans la tranche (ils suivent)
+- Players Raspberry Pi et Windows (ils suivent)
+- Android TV, dans une 2e PR : veille réelle (endormir l'appareil, le téléviseur suit par HDMI-CEC s'il l'accepte), mise à jour de l'app hors Google Play, QR code sur l'écran du code
+- Android TV : Google Play, Fire TV, verrouillage « propriétaire de l'appareil », luminosité, capture du direct
 - Commandes à distance et capture
 
 ## Vérifications réelles
+- Coquille Android TV sur un vrai boîtier : démarrage à l'allumage, vidéos gardées puis lues réseau coupé et après une coupure de courant, réglages cachés à la télécommande
 - Diffusion et redémarrage hors ligne sur un vrai boîtier
 - Démarrage automatique à l'allumage (varie selon le boîtier)
 - Lecture vidéo fluide sur un boîtier d'entrée de gamme

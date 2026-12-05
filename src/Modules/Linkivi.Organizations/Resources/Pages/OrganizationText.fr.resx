@@ -190,4 +190,8 @@
   <data name="JournalScreensOne" xml:space="preserve"><value>l'écran « {0} »</value></data>
   <data name="JournalScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
   <data name="JournalMomentFormat" xml:space="preserve"><value>d MMMM 'à' HH:mm</value></data>
+  <data name="ScreenCode" xml:space="preserve"><value>Code des réglages des écrans</value></data>
+  <data name="ScreenCodeText" xml:space="preserve"><value>Il ouvre les réglages cachés de l'app Android TV : cinq appuis sur OK de la télécommande. Les écrans reçoivent un nouveau code à leur prochain contact.</value></data>
+  <data name="ChangeScreenCode" xml:space="preserve"><value>Changer le code</value></data>
+  <data name="ScreenCodeChanged" xml:space="preserve"><value>Nouveau code enregistré. Les écrans le reçoivent dans la minute.</value></data>
 </root>

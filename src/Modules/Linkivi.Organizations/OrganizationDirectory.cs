@@ -57,7 +57,7 @@ internal sealed class OrganizationDirectory(
 
     public async Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default) =>
         await db.Organizations
-            .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds))
+            .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds, o.ScreenSettingsCode))
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 

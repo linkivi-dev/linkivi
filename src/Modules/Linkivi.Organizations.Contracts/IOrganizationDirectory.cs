@@ -13,8 +13,11 @@ public sealed record NewOrganization(string Name, string TimeZone, Guid OwnerAcc
 public sealed record MembershipSummary(
     Guid OrganizationId, string OrganizationName, MemberRole Role, bool IsActive = true, bool AllZones = true, IReadOnlyList<Guid>? ZoneIds = null);
 
-/// <summary>The current organization as other modules need it: its time zone (IANA name) and default content duration.</summary>
-public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds);
+/// <summary>
+/// The current organization as other modules need it: its time zone (IANA name), default content duration and the code of the
+/// screens' hidden settings (organisations.md, rule 4 bis).
+/// </summary>
+public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds, string? ScreenSettingsCode = null);
 
 /// <summary>A zone of the current organization (spec organisations.md, rules 19 to 21).</summary>
 public sealed record ZoneSummary(Guid Id, string Name, bool IsDefault);

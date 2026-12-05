@@ -34,10 +34,10 @@ function play(token: string): void {
   }).run();
 }
 
-/** The web player and the size of its picture in pixels (ecrans.md, rule 3 bis). */
+/** The web player, or the shell around it, and the size of its picture in pixels (ecrans.md, rule 3 bis; players.md, rule 20). */
 function device(): PairingDevice {
   const ratio = window.devicePixelRatio || 1;
-  return { device: "browser", width: Math.round(window.screen.width * ratio), height: Math.round(window.screen.height * ratio) };
+  return { device: config.type === "web" ? "browser" : config.type, width: Math.round(window.screen.width * ratio), height: Math.round(window.screen.height * ratio) };
 }
 
 /** Asks for a code, then waits until it is typed; a new code when it expires (ecrans.md, rule 1). */

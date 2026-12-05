@@ -247,6 +247,7 @@
   <data name="CodeFound" xml:space="preserve"><value>Screen found</value></data>
   <data name="Device_browser" xml:space="preserve"><value>Browser</value></data>
   <data name="Device_android" xml:space="preserve"><value>Android</value></data>
+  <data name="Device_androidtv" xml:space="preserve"><value>Android TV</value></data>
   <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
   <data name="Device_raspberry" xml:space="preserve"><value>Raspberry Pi</value></data>
   <data name="Detected" xml:space="preserve"><value>detected</value></data>

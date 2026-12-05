@@ -34,7 +34,7 @@ export function readConfig(): Config {
   const data = document.body.dataset;
   const seconds = (value: string | undefined, fallback: number) => (Number(value) > 0 ? Number(value) : fallback) * 1000;
   const texts = JSON.parse(document.getElementById("player-texts")?.textContent ?? "{}") as Texts;
-  const shell = window.LinkiviShell;
+  const shell = window.LinkiviShell ?? shellOfBridge();
   return {
     address: data["address"] ?? location.host,
     pairingPollMs: seconds(data["pairingPoll"], 3),
@@ -46,4 +46,14 @@ export function readConfig(): Config {
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,
   };
+}
+
+/** A shell that cannot set window.LinkiviShell before the page (Android TV, ADR 0023) gives it through its bridge. */
+function shellOfBridge(): { type?: string; version?: string } | undefined {
+  try {
+    const text = window.LinkiviNative?.shell();
+    return text ? (JSON.parse(text) as { type?: string; version?: string }) : undefined;
+  } catch {
+    return undefined;
+  }
 }

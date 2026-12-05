@@ -5,6 +5,7 @@ import type { Texts } from "./config.ts";
 import { localDay, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
 import { keepImage, keptImage } from "./store.ts";
+import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import type { Stage } from "./views.ts";
 import { sourcesOf, type Page } from "./composition/page.ts";
 
@@ -38,7 +39,9 @@ export class Playback {
     const shown = () => {
       if (first) {
         first = false;
-        previous.forEach((source) => URL.revokeObjectURL(source));
+        previous.forEach((source) => {
+          if (source.startsWith("blob:")) URL.revokeObjectURL(source);
+        });
         this.onShown(state.revision);
       }
     };
@@ -104,9 +107,17 @@ export class Playback {
     }
   }
 
-  /** Keeps the files of the programmed playlists ahead of their time, so that a slot starts without network too (ADR 0020). */
-  async keep(urls: readonly string[]): Promise<void> {
-    for (const url of urls) {
+  /**
+   * Keeps the files of the programmed playlists ahead of their time, so that a slot starts without network too (ADR 0020).
+   * A shell keeps every file of the version on its own disk instead (players.md, rule 23).
+   */
+  async keep(planned: readonly string[], all: readonly string[]): Promise<void> {
+    const bridge = nativeBridge();
+    if (bridge) {
+      bridge.keep(this.token, JSON.stringify(uniqueFiles(all)));
+      return;
+    }
+    for (const url of planned) {
       try {
         if (!(await keptImage(url))) {
           await keepImage(url, await download(this.token, url, () => undefined));
@@ -134,9 +145,15 @@ export class Playback {
     if (known !== undefined) {
       return known;
     }
+    const bridge = nativeBridge();
+    if (bridge) {
+      const local = await this.download((onShare) => keptByShell(bridge, url, onShare, (ms) => new Promise((done) => window.setTimeout(done, ms))));
+      this.sources.set(url, local);
+      return local;
+    }
     let blob = await keptImage(url);
     if (!blob) {
-      blob = await this.download(url);
+      blob = await this.download((onShare) => download(this.token, url, onShare));
       void keepImage(url, blob);
     }
     const source = URL.createObjectURL(blob);
@@ -145,7 +162,7 @@ export class Playback {
   }
 
   /** A download that lasts more than a moment shows the loading note with its share, then « Loading… » until the file is shown. */
-  private async download(url: string): Promise<Blob> {
+  private async download<T>(fetching: (onShare: (share: number) => void) => Promise<T>): Promise<T> {
     let share = 0;
     let visible = false;
     const show = () => this.stage.status(this.texts.Downloading.replace("{0}", String(Math.floor(share * 100))));
@@ -154,7 +171,7 @@ export class Playback {
       show();
     }, 400);
     try {
-      return await download(this.token, url, (received) => {
+      return await fetching((received) => {
         share = received;
         if (visible) show();
       });
