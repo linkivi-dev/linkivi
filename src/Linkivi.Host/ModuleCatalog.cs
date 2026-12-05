@@ -1,4 +1,5 @@
 using Linkivi.Accounts;
+using Linkivi.Feeds;
 using Linkivi.Media;
 using Linkivi.Modularity;
 using Linkivi.Notifications;
@@ -16,6 +17,7 @@ internal static class ModuleCatalog
     public static IReadOnlyList<IModule> All { get; } =
     [
         new NotificationsModule(),
+        new FeedsModule(),
         new OrganizationsModule(),
         new MediaModule(),
         new PlaylistModule(),
