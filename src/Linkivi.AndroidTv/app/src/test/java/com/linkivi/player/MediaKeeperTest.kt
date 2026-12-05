@@ -60,7 +60,7 @@ class MediaKeeperTest {
     fun theFilesOfTheVersionAreDownloadedWithTheTokenAndServedFromTheDisk() {
         val keeper = keeper()
         keeper.keep("token", listOf("/api/player/v1/media/1", "/api/player/v1/media/2"))
-        waitFor { keeper.file("/api/player/v1/media/2").isNotEmpty() }
+        waitFor { keeper.stats().bytes == 301_000L }
         val local = keeper.file("/api/player/v1/media/1")
         assertTrue(local.startsWith(Kept.PATH))
         val (file, type) = keeper.open(Kept.keyOfPath(local)!!)!!
