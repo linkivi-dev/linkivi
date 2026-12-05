@@ -1,0 +1,377 @@
+<!--
+  Maquette : coquille Android TV du player.
+  Statut : proposée le 2026-12-05.
+  Demande de l'utilisateur (2026-12-05) : « peux-tu me faire l'analyse et la maquette de la coquille android tv »
+  Base : players.md (règles 1, 2, 5, 10, 16, 18 ; décisions 1 et 2), ADR 0010 (window.LinkiviShell), ADR 0021 (veille réelle par les coquilles),
+  coquille du POC (Linkii.AndroidPlayer 1.3.9 : README, DEV-POC.md §19, §33, constat hors ligne des vidéos).
+  Changements si validée : players.md (section « Coquille Android TV »), ADR « coquille Android TV » (projet Gradle, pont natif, distribution),
+  contrat player-v1 étendu (type androidtv, modèle, version de l'app), verifications-reelles.md, organisations.md (code des réglages de l'écran).
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coquille Android TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE   sobre, institutionnel : une note de conception Linkivi, charte Corporate 2.
+  IDEA    une planche de téléviseurs : chaque écran que verra le client, posé dans son cadre noir.
+  PICTURE les écrans TV en 16:9, dessinés avec les vraies classes du player (code-screen, boot-screen, status-note).
+  COLOUR  Nuit #0B1F3A pour l'appareil, page blanche/Brume, orange seulement sur le point du logo et le focus télécommande.
+  TYPE    IBM Plex Sans 400/500, JetBrains Mono pour codes et versions.
+*/
+:root{color-scheme:light dark;
+  --text:light-dark(#0B1F3A,#E8EEF5);--text-2:light-dark(#5A6B80,#9AAABD);--text-3:light-dark(#8795A7,#6F8199);
+  --border:light-dark(#E3E8EE,#1F3657);--border-strong:light-dark(#C5CED9,#2D4A70);
+  --bg:light-dark(#F5F7FA,#081628);--surface:light-dark(#FFFFFF,#0F2340);--surface-2:light-dark(#F0F3F7,#13294A);
+  --accent:light-dark(#2F6FAD,#6AA8E0);--brand:light-dark(#CC8400,#F2A81D);
+  --ok:#1E8E5A;--ok-bg:light-dark(#E1F0E8,#12382A);--ok-tx:light-dark(#155A38,#8FD4AF);
+  --warn-bg:light-dark(#FBF0DC,#3A2C10);--warn-tx:light-dark(#7A4F12,#F0C77A);
+  --danger:#C8372D;--danger-bg:light-dark(#FBE4E2,#3D1715);--danger-tx:light-dark(#8A231C,#F2A39C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header.top{padding:40px max(5vw,16px) 8px;max-width:1320px;margin:auto}
+h1{font-size:30px;line-height:1.1;font-weight:500;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;font-weight:500;margin:0 0 6px}
+h3{font-size:16px;font-weight:500;margin:0 0 4px}
+p{margin:0 0 10px}
+.lead{color:var(--text-2);max-width:820px;font-size:16px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.nav a{font-size:13px;color:var(--text-2);text-decoration:none;border:1px solid var(--border-strong);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.nav a:hover{color:var(--text)}
+section.band{padding:28px max(5vw,16px);max-width:1320px;margin:auto}
+.sub{color:var(--text-2);margin-bottom:18px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:28px 24px}
+figure{margin:0}
+figcaption{margin-top:10px}
+figcaption b{font-weight:500}
+figcaption span{display:block;color:var(--text-2);font-size:14px}
+/* Téléviseur */
+.tv{background:#05080d;border-radius:10px;padding:10px 10px 14px;box-shadow:0 1px 0 #2a3443 inset,0 14px 28px -18px rgba(5,8,13,.6);position:relative}
+.tv::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;border-radius:50%;background:#1d2a3b;transform:translateX(-50%)}
+.scr{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:#000;color:#fff;container-type:inline-size;font-family:"IBM Plex Sans",sans-serif}
+.scr *{line-height:1.35}
+.u{font-size:1cqw}
+/* Logo */
+.wm{font-weight:500;letter-spacing:-.02em;color:#fff}
+.wm i{font-style:normal;position:relative}
+.wm i::before{content:"";position:absolute;left:50%;top:.02em;width:.17em;height:.17em;border-radius:50%;background:currentColor;transform:translateX(-50%)}
+.wm i.dot::before{background:#F2A81D}
+/* Démarrage */
+.boot-screen{position:absolute;inset:0;background:#0b1f3a;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.boot-screen .wm{font-size:8cqw}
+.boot-bar{margin-top:4cqw;width:12cqw;height:.3cqw;background:#23395a;position:relative;overflow:hidden}
+.boot-bar::before{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:#9aaabd;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{left:-35%}to{left:100%}}
+.boot-msg{margin-top:1.5cqw;font-size:1.5cqw;color:#9aaabd}
+.boot-ver{position:absolute;right:1.4cqw;bottom:1.2cqw;font-size:1.1cqw;color:#5b6e88}
+/* Code */
+.code-screen{position:absolute;inset:0;background:#0b1f3a;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4cqw;padding:5cqw 7cqw}
+.code-screen .left{display:flex;flex-direction:column;gap:1.6cqw}
+.code-screen .wm{font-size:3cqw}
+.digits{font-size:9.5cqw;font-weight:500;letter-spacing:.1em;font-variant-numeric:tabular-nums;line-height:1}
+.instruction{font-size:1.9cqw;color:#c9d3df;max-width:44cqw}
+.address{font-size:1.6cqw;color:#9fb0c3}
+.qr{background:#fff;border-radius:1cqw;padding:1.2cqw;width:19cqw;display:flex;flex-direction:column;align-items:center;gap:.8cqw}
+.qr svg{width:100%;height:auto;display:block}
+.qr small{color:#0b1f3a;font-size:1.2cqw;text-align:center}
+.device-line{position:absolute;left:7cqw;bottom:2.4cqw;font-size:1.2cqw;color:#5b6e88}
+/* Neutre */
+.neutral-screen{position:absolute;inset:0;background:#111821;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw}
+.neutral-screen .wm{font-size:4.2cqw}
+.neutral-screen .name{color:#9fb0c3;font-size:1.9cqw}
+.neutral-screen .hint{color:#6f8199;font-size:1.4cqw}
+/* Contenu d'exemple */
+.content{position:absolute;inset:0;background:linear-gradient(160deg,#1b4f7d 0%,#0e2f52 55%,#0a1c33 100%)}
+.content .sky{position:absolute;inset:0;background:radial-gradient(circle at 78% 30%,rgba(242,168,29,.55),transparent 22%),radial-gradient(circle at 20% 110%,rgba(106,168,224,.45),transparent 45%)}
+.content .ttl{position:absolute;left:7cqw;top:24%;font-size:5.2cqw;font-weight:500;max-width:52cqw;line-height:1.08}
+.content .txt{position:absolute;left:7cqw;top:52%;font-size:2cqw;color:#cfe0f2;max-width:48cqw}
+.status-note{position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);display:flex;align-items:center;gap:1cqw;padding:.7cqw 1.6cqw;border-radius:999px;background:rgba(11,31,58,.85);font-size:1.35cqw;white-space:nowrap}
+.spin{width:1.4cqw;height:1.4cqw;border:.22cqw solid rgba(255,255,255,.3);border-top-color:#F2A81D;border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.offline-badge{position:absolute;right:1.4cqw;bottom:1.4cqw;display:flex;align-items:center;gap:.6cqw;padding:.4cqw 1cqw;border-radius:999px;background:rgba(11,31,58,.8);font-size:1.2cqw}
+.offline-badge::before{content:"";width:.7cqw;height:.7cqw;border-radius:50%;background:#C8372D}
+/* Erreur réseau (page native) */
+.net-error{position:absolute;inset:0;background:#0b1f3a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4cqw}
+.net-error svg{width:6cqw;height:6cqw;color:#9aaabd}
+.net-error h4{margin:0;font-size:3cqw;font-weight:500}
+.net-error p{margin:0;font-size:1.7cqw;color:#c9d3df;max-width:56cqw}
+.net-error .retry{font-size:1.4cqw;color:#9fb0c3}
+.tvbtns{display:flex;gap:1.4cqw;margin-top:1cqw}
+.tvbtn{font:inherit;font-size:1.5cqw;padding:.9cqw 2.2cqw;border-radius:.6cqw;border:.15cqw solid #2d4a70;background:#13294a;color:#e8eef5}
+.tvbtn.focus{background:#E8EEF5;color:#0b1f3a;border-color:#E8EEF5;box-shadow:0 0 0 .35cqw #F2A81D}
+.tvbtn.danger{color:#f2a39c;border-color:#5a2420;background:#2a1414}
+.tvbtn.danger.focus{background:#C8372D;color:#fff;border-color:#C8372D}
+.net-error .foot{position:absolute;left:0;right:0;bottom:2.4cqw;font-size:1.2cqw;color:#5b6e88}
+/* Code des réglages */
+.dim{position:absolute;inset:0;background:rgba(5,10,18,.72)}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0f2340;border:1px solid #1f3657;border-radius:1.2cqw;padding:3cqw 4cqw;display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:42cqw}
+.pin h4{margin:0;font-size:2.2cqw;font-weight:500}
+.pin p{margin:0;font-size:1.3cqw;color:#9aaabd;text-align:center}
+.pin .dots{display:flex;gap:1.4cqw}
+.pin .dots b{width:1.6cqw;height:1.6cqw;border-radius:50%;border:.2cqw solid #6f8199}
+.pin .dots b.on{background:#e8eef5;border-color:#e8eef5}
+.pad{display:grid;grid-template-columns:repeat(3,5.6cqw);gap:.8cqw}
+.pad span{display:flex;align-items:center;justify-content:center;height:4cqw;border-radius:.6cqw;background:#13294a;font-size:1.8cqw;font-family:"JetBrains Mono",monospace}
+.pad span.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.pad span.k{font-family:"IBM Plex Sans";font-size:1.2cqw;color:#9aaabd}
+/* Réglages cachés */
+.settings{position:absolute;inset:0;background:#081628;display:grid;grid-template-columns:30cqw 1fr}
+.settings nav{background:#0b1f3a;padding:3cqw 2cqw;display:flex;flex-direction:column;gap:.5cqw}
+.settings nav .wm{font-size:2.4cqw;margin:0 0 2.4cqw 1cqw}
+.settings nav a{font-size:1.55cqw;padding:1cqw 1.4cqw;border-radius:.6cqw;color:#c9d3df;display:flex;justify-content:space-between}
+.settings nav a.cur{background:#13294a;color:#fff}
+.settings nav a.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.settings nav .back{margin-top:auto;font-size:1.25cqw;color:#6f8199;padding-left:1.4cqw}
+.settings main{padding:3cqw 3.6cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.settings h4{margin:0;font-size:2.3cqw;font-weight:500}
+.rows{display:flex;flex-direction:column;border:1px solid #1f3657;border-radius:1cqw;overflow:hidden}
+.rows div{display:flex;justify-content:space-between;gap:2cqw;padding:.95cqw 1.6cqw;font-size:1.4cqw;border-top:1px solid #1f3657}
+.rows div:first-child{border-top:0}
+.rows dt{color:#9aaabd}
+.rows dd{margin:0;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:.6cqw;padding:.15cqw 1cqw;border-radius:999px;font-size:1.2cqw}
+.pill::before{content:"";width:.6cqw;height:.6cqw;border-radius:50%;background:currentColor}
+.pill.ok{background:#12382a;color:#8fd4af}.pill.warn{background:#3a2c10;color:#f0c77a}.pill.bad{background:#3d1715;color:#f2a39c}
+.act{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:2cqw;padding:1.1cqw 1.6cqw;border-radius:.8cqw;background:#0f2340;font-size:1.45cqw}
+.act small{grid-column:1;color:#9aaabd;font-size:1.15cqw}
+.act .pill{grid-column:2;grid-row:1/3}
+.act.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.act.focus small{color:#5a6b80}
+.act.danger{color:#f2a39c}
+/* Veille */
+.off{position:absolute;inset:0;background:#000}
+.off .led{position:absolute;right:2cqw;bottom:-.6cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:#c8372d;box-shadow:0 0 1cqw #c8372d}
+.off .cap{position:absolute;inset:auto 0 42%;text-align:center;color:#3a4657;font-size:1.5cqw}
+/* Portrait */
+.rot{position:absolute;top:50%;left:50%;width:56.25cqw;height:100cqw;transform:translate(-50%,-50%) rotate(90deg);background:#0b1f3a}
+/* Analyse et décisions */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.card .tag{font-size:12px;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.tag.keep{background:var(--ok-bg);color:var(--ok-tx)}.tag.simp{background:var(--warn-bg);color:var(--warn-tx)}.tag.drop{background:var(--danger-bg);color:var(--danger-tx)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:500;color:var(--text-2);font-size:13px;border-top:0}
+ol.dec{counter-reset:d;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+ol.dec li{counter-increment:d;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px 14px 58px;position:relative}
+ol.dec li::before{content:counter(d);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:6px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:500;font-family:"JetBrains Mono",monospace;font-size:14px}
+ol.dec b{font-weight:500}
+ol.dec .rec{display:block;margin-top:4px;color:var(--text-2)}
+ol.dec .rec::before{content:"Recommandation : ";color:var(--text);font-weight:500}
+.note{font-size:13px;color:var(--text-3)}
+footer{padding:20px max(5vw,16px) 48px;max-width:1320px;margin:auto}
+@media(max-width:600px){h1{font-size:24px}ol.dec li{padding-left:50px}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--text-2)}}
+@media(prefers-reduced-motion:reduce){.boot-bar::before,.spin{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Coquille Android TV : le player web en plein écran, avec ce que le navigateur ne sait pas faire</h1>
+  <p class="lead">L'application Android TV ouvre le player web <span class="mono">/player</span> dans une WebView et n'ajoute aucune règle d'affichage. Elle apporte le démarrage à l'allumage, le plein écran sans issue, les médias gardés sur le disque, la vraie veille, les réglages cachés et sa propre mise à jour. Ci-dessous : ce que voit le téléviseur, l'analyse, puis les décisions à prendre.</p>
+  <nav class="nav"><a href="#ecrans">Écrans du téléviseur</a><a href="#reglages">Réglages cachés</a><a href="#analyse">Analyse</a><a href="#poc">Ce que faisait le POC</a><a href="#decisions">Décisions</a></nav>
+</header>
+
+<section class="band" id="ecrans">
+  <h2>Ce que voit le téléviseur</h2>
+  <p class="sub">Les écrans 1, 2, 3, 4 et 6 sont ceux du player web, déjà codés : la coquille les montre tels quels. Seuls l'erreur réseau (5), le code et les réglages cachés (7, 8) et la veille (9) sont propres à Android TV.</p>
+  <div class="grid">
+
+    <figure><div class="tv"><div class="scr"><div class="boot-screen">
+      <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+      <div class="boot-bar"></div><div class="boot-msg">Démarrage…</div>
+      <div class="boot-ver mono">Android TV · app 1.0 · player 1.0</div>
+    </div></div></div>
+    <figcaption><b>1. Démarrage</b><span>L'app s'ouvre sur le même fond Nuit que l'écran de démarrage du player (règle 18) : aucun éclair blanc ni logo Android entre les deux. Versions de l'app et du player en bas à droite.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="code-screen">
+      <div class="left">
+        <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <div class="digits mono">482 913</div>
+        <p class="instruction" style="margin:0">Saisissez ce code dans Linkivi, Écrans, Connecter un écran.</p>
+        <div class="address">app.linkivi.duckdns.org</div>
+      </div>
+      <div class="qr" id="qr"><small>Ou scannez avec votre téléphone</small></div>
+      <div class="device-line mono">Android TV · Sony BRAVIA · 1920 × 1080</div>
+    </div></div></div>
+    <figcaption><b>2. Appairage par code</b><span>Écran du player web (règle 5), avec le type « Android TV », le modèle et la taille envoyés au back-office pour la coche « Écran trouvé ». Le QR code ouvre « Connecter un écran » avec le code déjà saisi (décision 6).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="neutral-screen">
+      <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+      <div class="name">Hall 2</div>
+    </div></div></div>
+    <figcaption><b>3. Attente</b><span>Écran connecté sans rien à diffuser (pas encore publié, liste vide ou contenus hors période) : l'écran neutre du player, logo et nom de l'écran.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="content"><div class="sky"></div>
+      <div class="ttl">Bienvenue chez Horizon SA</div><div class="txt">Accueil ouvert de 8 h à 18 h</div></div>
+      <div class="status-note"><span class="spin"></span>Téléchargement… 42 %</div>
+    </div></div>
+    <figcaption><b>4. Premier téléchargement</b><span>La note du player (règle 14) suit le téléchargement que fait l'app sur son disque : une vidéo de 300 Mo est entière avant d'être jouée, puis elle reste pour le hors ligne.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="net-error">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.8 5.2A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 4-2.2M15 10.5a10 10 0 0 1 4 2M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".6" fill="currentColor"/><path d="M3 3l18 18"/></svg>
+      <h4>Pas de connexion à Linkivi</h4>
+      <p>Vérifiez le câble réseau ou le Wi-Fi de l'appareil. L'écran reprendra seul dès que la connexion revient.</p>
+      <div class="retry">Nouvel essai dans 8 s</div>
+      <div class="tvbtns"><button class="tvbtn focus">Réessayer</button><button class="tvbtn">Réglages réseau</button></div>
+      <div class="foot mono">Wi-Fi « Horizon-Invités » · aucune adresse IP · app 1.0</div>
+    </div></div></div>
+    <figcaption><b>5. Erreur réseau, rien en mémoire</b><span>Page de l'app, seulement quand le player n'a jamais été chargé sur l'appareil. Nouvel essai toutes les 10 s ; « Réglages réseau » ouvre ceux d'Android. Bouton choisi : contour orange, lisible de loin à la télécommande.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="content"><div class="sky"></div>
+      <div class="ttl">Bienvenue chez Horizon SA</div><div class="txt">Accueil ouvert de 8 h à 18 h</div></div>
+      <div class="offline-badge">Hors ligne</div>
+    </div></div>
+    <figcaption><b>6. Hors ligne avec la copie gardée</b><span>Le cas courant : réseau coupé, l'écran continue avec images et vidéos gardées sur le disque, même après une coupure de courant. Pastille du player (règle 10).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="content"><div class="sky"></div>
+      <div class="ttl">Bienvenue chez Horizon SA</div><div class="txt">Accueil ouvert de 8 h à 18 h</div></div>
+      <div class="dim"></div>
+      <div class="pin"><h4>Code des réglages</h4><p>Le code est dans Linkivi, Réglages, Entreprise.</p>
+        <div class="dots"><b class="on"></b><b class="on"></b><b></b><b></b></div>
+        <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span class="focus">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="k">Effacer</span><span>0</span><span class="k">Fermer</span></div>
+      </div>
+    </div></div>
+    <figcaption><b>7. Entrer dans les réglages cachés</b><span>Cinq appuis sur OK en moins de 3 secondes, ou appui long sur Menu. Pavé navigable aux flèches (les télécommandes n'ont pas toujours de chiffres). Trois codes faux : pavé bloqué 1 minute.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="off"><div class="cap">Téléviseur éteint de 20 h à 7 h</div><div class="led"></div></div></div></div>
+    <figcaption><b>9. Veille</b><span>Pendant une veille programmée, l'app endort le boîtier ; la plupart des téléviseurs s'éteignent alors aussi (HDMI-CEC). Sinon, repli : image noire, rien n'est lu. Réveil à l'heure, même sans réseau (décision 4).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="rot"><div class="content" style="background:linear-gradient(180deg,#1b4f7d,#0a1c33)"><div class="sky"></div>
+      <div class="ttl" style="top:30%;left:8cqw;font-size:4.6cqw;max-width:40cqw">Bienvenue chez Horizon SA</div></div></div>
+    </div></div>
+    <figcaption><b>Écran portrait</b><span>Téléviseur posé de côté : rien à faire dans l'app, le player tourne déjà sa scène (règle 16). L'app reste en paysage pour qu'Android ne tourne rien de son côté.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="reglages">
+  <h2>8. Réglages cachés</h2>
+  <p class="sub">Une seule page en plein écran, pensée pour la télécommande : rubriques à gauche, détail à droite, Retour ferme sans rien changer. Rien de ce qui se règle dans le back-office n'y est répété.</p>
+  <div class="grid">
+    <figure><div class="tv"><div class="scr"><div class="settings">
+      <nav><div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <a class="cur">État</a><a>Actions</a><a>Autorisations</a><a>Serveur</a>
+        <div class="back">Retour pour fermer</div></nav>
+      <main><h4>État de l'écran</h4>
+        <dl class="rows">
+          <div><dt>Écran</dt><dd>Hall 2 · zone Accueil</dd></div>
+          <div><dt>Connexion</dt><dd><span class="pill ok">En ligne</span> Wi-Fi « Horizon-Invités »</dd></div>
+          <div><dt>Diffuse</dt><dd>Liste « Accueil matin » · version 14</dd></div>
+          <div><dt>Gardé sur l'appareil</dt><dd>32 images, 6 vidéos · 1,2 Go sur 9,8 Go libres</dd></div>
+          <div><dt>Veille réelle</dt><dd><span class="pill warn">Image noire seulement</span></dd></div>
+          <div><dt>Appareil</dt><dd class="mono">Sony BRAVIA · Android TV 12 · 1920 × 1080</dd></div>
+          <div><dt>Versions</dt><dd class="mono">app 1.0 · player 1.0</dd></div>
+        </dl></main>
+    </div></div></div>
+    <figcaption><b>État</b><span>Ce qu'un technicien sur place doit savoir en un coup d'œil, sans back-office : connexion, ce qui passe, ce qui est gardé, si la veille éteint vraiment.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="settings">
+      <nav><div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <a>État</a><a class="focus">Actions</a><a>Autorisations</a><a>Serveur</a>
+        <div class="back">Retour pour fermer</div></nav>
+      <main><h4>Actions</h4>
+        <div class="act">Recharger le player<small>Relit tout depuis le serveur, sans effacer la copie gardée</small></div>
+        <div class="act">Réglages réseau d'Android<small>Wi-Fi, câble, proxy</small></div>
+        <div class="act">Mise à jour de l'app<small>Version 1.1 disponible · Installer</small></div>
+        <div class="act">Quitter vers Android<small>L'écran reprend au prochain allumage</small></div>
+        <div class="act danger">Déconnecter cet écran<small>Efface le jeton et la copie gardée, affiche un nouveau code</small></div>
+      </main>
+    </div></div></div>
+    <figcaption><b>Actions</b><span>« Déconnecter » est en rouge et demande une confirmation. « Mise à jour » n'apparaît que pour l'APK installé hors Google Play.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="settings">
+      <nav><div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <a>État</a><a>Actions</a><a class="cur">Autorisations</a><a>Serveur</a>
+        <div class="back">Retour pour fermer</div></nav>
+      <main><h4>Autorisations</h4>
+        <div class="act">Démarrer à l'allumage<small>Accordée</small><span class="pill ok">Oui</span></div>
+        <div class="act focus">Éteindre vraiment pendant la veille<small>Android demande votre accord une fois</small><span class="pill bad" style="background:#f6d6d2;color:#8a231c">Non · Activer</span></div>
+        <div class="act">Réveil à la minute près<small>Alarmes exactes</small><span class="pill ok">Oui</span></div>
+      </main>
+    </div></div></div>
+    <figcaption><b>Autorisations</b><span>Ce qu'Android doit accorder une fois sur l'appareil. Chaque ligne ouvre la bonne page d'Android ; une autorisation manquante se voit aussi dans le back-office (fenêtre de l'écran, « Appareil »).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="settings">
+      <nav><div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <a>État</a><a>Actions</a><a>Autorisations</a><a class="cur">Serveur</a>
+        <div class="back">Retour pour fermer</div></nav>
+      <main><h4>Adresse du serveur</h4>
+        <div class="act focus">app.linkivi.duckdns.org<small>Changer l'adresse déconnecte l'écran</small></div>
+        <p style="font-size:1.3cqw;color:#9aaabd;margin:0">Pour un serveur d'essai ou un revendeur. Un client ne la change jamais.</p>
+      </main>
+    </div></div></div>
+    <figcaption><b>Serveur</b><span>Adresse de Linkivi, fixée à la compilation et modifiable ici seulement. Saisie au clavier de la télécommande.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="analyse">
+  <h2>Analyse</h2>
+  <p class="sub">Principe déjà acté (players.md, règles 1 et 2 ; ADR 0010) : un seul player, la coquille l'enveloppe. Le player sait déjà se dire « coquille » par <span class="mono">window.LinkiviShell</span>. Cible : Android TV 9 et plus, WebView Chromium 80 et plus.</p>
+  <div class="cols">
+    <div class="card"><h3>Démarrage automatique</h3><p>À l'allumage (<span class="mono">BOOT_COMPLETED</span>), après une mise à jour de l'app et après un plantage : l'app se relance seule. Android 10 et plus interdit d'ouvrir une app depuis l'arrière-plan sans l'autorisation « afficher par-dessus » ; l'app la demande au premier lancement. Sur un boîtier dédié, l'app peut aussi être l'écran d'accueil (Google TV le refuse souvent). Le processus de rendu tué par Android recrée la vue au lieu de fermer l'app.</p></div>
+    <div class="card"><h3>Appairage par code</h3><p>Rien de nouveau : c'est l'écran du player. La coquille donne <span class="mono">type: "androidtv"</span>, le modèle et sa version ; le back-office montre « Android TV · Sony BRAVIA · 1920 × 1080 » sous le code (PR 36). Le jeton reste dans le stockage de la WebView, gardé par Android ; l'app est exclue des sauvegardes.</p></div>
+    <div class="card"><h3>Hors ligne et médias</h3><p>Le cache de la WebView (service worker) suffit pour les images, pas pour les vidéos : le POC l'a constaté sur une vraie Android TV (images passées, vidéos perdues, réseau coupé), puis a dû télécharger lui-même les fichiers. La coquille garde donc les médias sur son disque : le player lui donne la liste des fichiers de sa version, l'app les télécharge un par un avec reprise, efface ceux qui ne servent plus et les sert à la WebView, y compris par morceaux pour les vidéos. Dans un navigateur, rien ne change.</p></div>
+    <div class="card"><h3>Vidéos</h3><p>Lues par la balise vidéo de la WebView, qui passe par le décodeur matériel. Le serveur convertit déjà tout en MP4 H.264 (ADR 0012), le format lu par tous les boîtiers. Son autorisé sans geste de l'utilisateur. Pas de lecteur natif (ExoPlayer) tant qu'un vrai boîtier ne montre pas de saccades : il casserait « un seul player ».</p></div>
+    <div class="card"><h3>Mise en veille</h3><p>Le player sait déjà quand dormir (ADR 0021) ; il le dit à l'app, qui programme une alarme au début et à la fin de chaque veille. Début : avec l'accord « administrateur de l'appareil », l'app endort le boîtier, et le téléviseur suit par HDMI-CEC s'il l'accepte. Une app ordinaire ne peut pas envoyer de commande CEC elle-même : c'est réservé au système ou au fabricant. Sans accord : image noire. Fin : l'app rallume l'écran et revient devant. Signe de vie toutes les 5 minutes par l'app pendant que la WebView dort, pour que « Rallumer » arrive.</p></div>
+    <div class="card"><h3>Mises à jour</h3><p>Deux étages. Le player web se met à jour seul à chaque déploiement du serveur (règle « rechargement quand le code change »). L'app change rarement : par Google Play, mise à jour automatique ; en APK direct, l'app vérifie une fois par jour la dernière version sur le serveur Linkivi et propose « Installer » dans les réglages cachés (Android demande une confirmation, sauf appareil géré).</p></div>
+    <div class="card"><h3>Kiosque</h3><p>Plein écran immersif, écran jamais en veille hors programmation, touche Retour sans effet, Accueil ramène l'app au premier plan. Le verrouillage complet (<span class="mono">startLockTask</span>) n'est possible que sur un appareil géré (MDM, « propriétaire de l'appareil ») : l'app s'en sert si elle le peut, sans le demander.</p></div>
+    <div class="card"><h3>Distribution</h3><p>APK signé, téléchargeable depuis Linkivi par une adresse courte, à installer avec l'app « Downloader » ou par ADB : immédiat, sans validation. Google Play pour Android TV ensuite : compte développeur, captures 1920 × 1080, bannière 320 × 180, politique de confidentialité, revue « qualité TV ». Même APK pour Fire TV (Amazon Appstore) plus tard.</p></div>
+    <div class="card"><h3>Dans le dépôt</h3><p>Projet Kotlin sans dépendance dans <span class="mono">src/Linkivi.AndroidTv</span>, compilé par la CI (Gradle, JDK 17) avec ses tests unitaires (veille, téléchargements). Pont natif minimal, décrit à côté du contrat <span class="mono">player-v1</span> et testé côté player (<span class="mono">node --test</span>) avec un faux pont. Essai réel sur émulateur Android TV puis sur un vrai boîtier, notés dans <span class="mono">verifications-reelles.md</span>.</p></div>
+  </div>
+</section>
+
+<section class="band" id="poc">
+  <h2>Ce que faisait le POC</h2>
+  <p class="sub">Linkii.AndroidPlayer 1.3.9 (Kotlin, sans AndroidX, 1 500 lignes). Vérifié sur l'émulateur Android TV et installé sur une vraie Android TV ; veille et vidéos hors ligne jamais vérifiées sur l'appareil.</p>
+  <table class="stack"><thead><tr><th>Fonction du POC</th><th>Proposition</th><th>Pourquoi</th></tr></thead><tbody>
+    <tr><td>WebView plein écran, démarrage à l'allumage, écran d'accueil possible, relance après plantage</td><td><span class="tag keep">garder</span></td><td>Le cœur de la coquille.</td></tr>
+    <tr><td>Page de secours sans réseau, nouvel essai toutes les 10 s</td><td><span class="tag keep">garder</span></td><td>Refaite aux couleurs Linkivi, avec « Réglages réseau ».</td></tr>
+    <tr><td>Téléchargement des médias par l'app, anneau de progression en bas à droite</td><td><span class="tag simp">simplifier</span></td><td>Téléchargement gardé ; la progression passe par la note du player, pas un second indicateur.</td></tr>
+    <tr><td>Mise en veille par alarmes et droit administrateur, repli écran noir, réveil manuel interrogé chaque minute</td><td><span class="tag simp">simplifier</span></td><td>Gardée ; « Rallumer » passe par le signe de vie de 5 minutes et le flux d'événements (ADR 0021).</td></tr>
+    <tr><td>Menu technicien à code (9999 par défaut, code de l'organisation, code par appareil)</td><td><span class="tag simp">simplifier</span></td><td>Un seul code, celui de l'entreprise ; quatre rubriques au lieu de trois niveaux.</td></tr>
+    <tr><td>Luminosité selon l'heure</td><td><span class="tag drop">abandonner</span></td><td>Sans effet sur un téléviseur (le POC l'a constaté) ; hors V1.</td></tr>
+    <tr><td>Aperçu du direct (capture), redémarrage à distance, caméra locale, santé (température)</td><td><span class="tag drop">abandonner</span></td><td>Hors V1 (players.md) ; à reprendre avec les commandes à distance.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="band" id="decisions">
+  <h2>Décisions à prendre</h2>
+  <p class="sub">Répondez « ok » pour toutes les recommandations, ou donnez les numéros à changer.</p>
+  <ol class="dec">
+    <li><b>Une WebView autour du player web, rien de réécrit.</b> L'app ne fait que ce que le navigateur ne peut pas faire.<span class="rec">Oui. App Kotlin sans dépendance, Android 9 minimum (API 28), WebView Chromium 80 minimum ; en dessous, l'app affiche « Mettez à jour Android System WebView ».</span></li>
+    <li><b>Où gardent les vidéos hors ligne.</b> Cache de la WebView (rien à coder) ou disque de l'app (leçon du POC).<span class="rec">Disque de l'app pour tous les médias de la version diffusée, avec reprise et nettoyage. Le contrat player-v1 ne change pas : seul un petit pont natif s'ajoute.</span></li>
+    <li><b>Démarrage automatique.</b> À l'allumage, après mise à jour et après plantage.<span class="rec">Les trois, avec l'autorisation « afficher par-dessus » demandée au premier lancement. « Écran d'accueil » proposé seulement dans la notice d'installation, pas imposé.</span></li>
+    <li><b>Veille réelle.</b> Endormir le boîtier (et le téléviseur par HDMI-CEC quand il suit) ou seulement une image noire.<span class="rec">Endormir quand Android l'accorde, sinon image noire, et l'afficher dans les réglages cachés et la fenêtre de l'écran. Pas de commande CEC directe : impossible sans droits du fabricant.</span></li>
+    <li><b>Accès aux réglages cachés.</b> Geste et protection.<span class="rec">Cinq appuis sur OK ou appui long sur Menu ; code à 4 chiffres de l'entreprise, affiché dans Réglages › Entreprise et gardé par l'app pour le hors ligne ; pas de code par appareil.</span></li>
+    <li><b>QR code sur l'écran de code.</b> Le scanner ouvre « Connecter un écran » avec le code déjà saisi.<span class="rec">Oui, aussi dans le player web : on installe souvent l'écran avec son téléphone à la main. La bibliothèque QR des compositions sert déjà.</span></li>
+    <li><b>Contenu des réglages cachés.</b> État, Actions, Autorisations, Serveur, comme maquetté.<span class="rec">Oui ; pas de réglage de lecture ni de diffusion dans l'app : tout se règle dans le back-office.</span></li>
+    <li><b>Page d'erreur réseau.</b> Seulement si le player n'a jamais été chargé ; sinon le player continue hors ligne.<span class="rec">Oui, nouvel essai toutes les 10 s, boutons « Réessayer » et « Réglages réseau ».</span></li>
+    <li><b>Kiosque.</b> Retour sans effet, plein écran permanent, verrouillage complet si appareil géré.<span class="rec">Oui ; pas de mode « propriétaire de l'appareil » à installer en V1 (il demande une remise à zéro du boîtier).</span></li>
+    <li><b>Distribution.</b> APK direct d'abord, Google Play ensuite.<span class="rec">APK signé servi par Linkivi (adresse courte, lien dans « Connecter un écran ») dès la V1 ; dossier Google Play quand l'app aura tourné une semaine sur un vrai boîtier ; Fire TV après.</span></li>
+    <li><b>Mise à jour de l'app.</b> Google Play la fait seul ; hors Play, l'app vérifie chaque jour.<span class="rec">Oui ; pas d'installation silencieuse (impossible sans appareil géré).</span></li>
+    <li><b>Identifiant de l'app.</b> Définitif une fois sur Google Play.<span class="rec">« com.linkivi.player », nom affiché « Linkivi », icône « li » sur carré Nuit et bannière TV avec le logo.</span></li>
+    <li><b>Découpage.</b> Deux PR.<span class="rec">PR 1 : coquille (démarrage, plein écran, erreur réseau, médias sur disque, réglages cachés, APK en CI). PR 2 : veille réelle, mise à jour hors Play, QR code. Chaque PR avec son essai sur émulateur et la liste des vérifications sur vrai boîtier.</span></li>
+  </ol>
+</section>
+<footer><p class="note">Maquette proposée le 5 décembre 2026. Données d'exemple : Horizon SA, Hall 2, zone Accueil. Les écrans du téléviseur sont toujours sombres, quel que soit le thème du back-office.</p></footer>
+
+<script>
+{
+  const box=document.getElementById('qr');
+  const n=25;let s=12345;const r=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#0B1F3A"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#0B1F3A"/>`;
+  const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+  let cells='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!inF(x,y)&&r()>.52)cells+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#0B1F3A"/>`;
+  box.insertAdjacentHTML('afterbegin',`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="QR code d'exemple">${cells}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`);
+}
+</script>
+</body>
+</html>
