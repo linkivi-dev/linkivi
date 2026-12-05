@@ -5,6 +5,7 @@ import { keptByShell, NotKept, uniqueFiles, type NativeBridge } from "../src/nat
 function shell(shares: number[], localAfter: number): NativeBridge & { asked: number } {
   const bridge = {
     asked: 0,
+    shell: () => "{}",
     keep: () => undefined,
     file: () => (bridge.asked++ >= localAfter ? "/player/kept/abc" : ""),
     share: () => shares.shift() ?? 0,

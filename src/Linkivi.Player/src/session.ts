@@ -1,7 +1,7 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
 import { activeSlot, isAwake, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
-import type { Config } from "./config.ts";
+import { playerVersion, type Config } from "./config.ts";
 import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents } from "./schedule.ts";
@@ -187,6 +187,7 @@ export class Session {
   /** What the hidden settings of a shell show (players.md, rules 25 and 26). */
   private report(shown: PlayerState | null): void {
     const report: ShellReport = {
+      player: playerVersion,
       name: shown?.name ?? null,
       revision: shown?.revision ?? null,
       online: this.wasOffline !== true,

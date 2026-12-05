@@ -2,6 +2,8 @@
 // In a browser there is none: the player keeps its files in the browser's cache (rule 10).
 
 export interface NativeBridge {
+  /** The shell's type and version, as JSON: { "type": "androidtv", "version": "1.0" }. */
+  shell(): string;
   /** Every file of the received version; the shell downloads the missing ones and deletes the others. */
   keep(token: string, urls: string): void;
   /** The local address of a kept file, or "" (the file then goes first in line). */
@@ -55,6 +57,7 @@ export function uniqueFiles(urls: readonly string[]): string[] {
 }
 
 export interface ShellReport {
+  player: string;
   name: string | null;
   revision: string | null;
   online: boolean;

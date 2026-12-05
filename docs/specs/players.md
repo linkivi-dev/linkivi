@@ -107,6 +107,7 @@ Ouvrir `<adresse de Linkivi>/player` sur l'ordinateur relié à l'écran, passer
 - Deux onglets du player sur le même navigateur : ils partagent le même jeton et affichent le même écran.
 - Heure de l'appareil fausse : sans effet dans la tranche (aucune règle ne dépend encore de l'heure de l'appareil).
 - Mémoire de cache pleine : le player garde les images de la version qu'il diffuse et efface les autres. Une image qui ne tient plus dans le cache est téléchargée à chaque démarrage.
+- Serveur arrêté derrière son proxy, qui répond 502 : le player compte cela comme une absence de réseau et repart de sa copie gardée (demande du 2026-12-05, utile surtout à la coquille Android TV).
 - Écran supprimé puis appareil ré-appairé : la version et les images gardées de l'ancien écran sont effacées.
 - Une image change rarement : une image déjà en cache n'est pas téléchargée de nouveau (le fichier d'un média ne change pas après l'import ; une future fonction « remplacer le fichier » devra changer l'adresse de l'image).
 

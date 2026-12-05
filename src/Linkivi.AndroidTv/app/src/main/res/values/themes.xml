@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond Nuit dès le lancement, comme l'écran de démarrage du player : pas d'éclair blanc (règle 18). -->
+    <style name="Theme.Linkivi" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorBackground">@color/night</item>
+    </style>
+</resources>

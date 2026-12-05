@@ -9,18 +9,19 @@ Le player web est le seul player (`players.md`, règles 1 et 2 ; ADR 0010). Andr
 
 ## Décision
 - **Projet** : `src/Linkivi.AndroidTv`, Kotlin, sans aucune bibliothèque (ni AndroidX), Gradle avec le wrapper du dépôt. `minSdk` 28 (Android 9), `targetSdk` celui exigé par Google Play. Identifiant `com.linkivi.player`, nom « Linkivi ». L'adresse du serveur est donnée à la compilation (`-PserverUrl`, `https://app.linkivi.duckdns.org` par défaut).
-- **Une WebView** ouvre `/player`. Avant le chargement, l'app pose `window.LinkiviShell = { type: "androidtv", version }`. Le player envoie `androidtv` comme type d'appareil à la demande du code et dans le signe de vie.
+- **Une WebView** ouvre `/player`. Le player envoie `androidtv` comme type d'appareil à la demande du code et dans le signe de vie.
 - **Pont natif** `window.LinkiviNative`, présent seulement dans l'app ; dans un navigateur, le player garde son cache habituel :
   - `keep(token, urlsJson)` : tous les fichiers de la version reçue ; l'app télécharge ceux qui manquent, un par un, avec l'en-tête `Authorization`, et efface les autres ;
   - `file(url)` : l'adresse locale d'un fichier gardé, ou `""` (le fichier passe alors en tête de file) ;
   - `share(url)` : la part téléchargée, de 0 à 1, ou -1 après un échec ;
   - `report(json)` : nom de l'écran, version diffusée, en ligne ou non, code des réglages, pour les réglages cachés ;
-  - `forget()` : écran supprimé ou ré-appairé, tout est effacé.
+  - `forget()` : écran supprimé ou ré-appairé, tout est effacé ;
+  - `shell()` : `{ "type": "androidtv", "version": "1.0" }`. Une app ne peut pas poser `window.LinkiviShell` avant les scripts de la page sans bibliothèque : le player lit donc aussi son type par le pont.
 - **Fichiers locaux** : servis à la WebView sous `<serveur>/player/kept/<clé>`, interceptés par l'app avant le réseau (`shouldInterceptRequest`, et le client du service worker), y compris les requêtes par morceaux (`Range`, réponse 206) dont les vidéos ont besoin. La clé est l'empreinte SHA-256 de l'adresse du média ; les fichiers sont dans le stockage privé de l'app.
 - **Contrat `player-v1` étendu, compatible** : `PlayerState.settingsCode`, le code des réglages des écrans de l'entreprise (`organisations.md`, règle 4 bis), et le type d'appareil `androidtv` dans `PairingDevice`. Un player ancien ignore le code.
 - **Réglages cachés et erreur réseau** : pages HTML de l'app (`assets/`), dessinées comme la charte, dans une seconde WebView posée par-dessus le player ; navigation à la télécommande par le focus de la WebView.
-- **CI** : une tâche « Android TV » compile l'APK et lance les tests unitaires Kotlin (`./gradlew test assembleRelease`) sur le SDK Android de la machine GitHub. Le pont est testé côté player (`node --test`) et par un test E2E avec un faux pont.
-- **Distribution** : APK signé par une clé gardée hors du dépôt (secrets GitHub `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), déposé sur le serveur et servi à `/android` (`Android__Apk`). Sans clé, la CI signe en debug pour l'essai seulement.
+- **CI** : une tâche « Android TV » compile l'APK et lance les tests unitaires Kotlin (`./gradlew testReleaseUnitTest assembleRelease`) et garde l'APK 30 jours sur le SDK Android de la machine GitHub. Le pont est testé côté player (`node --test`) et par un test E2E avec un faux pont.
+- **Distribution** : APK signé par une clé gardée hors du dépôt (secrets GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), déposé sur le serveur et servi à `/android` (`Android__Apk`). Sans clé, la CI signe en debug pour l'essai seulement.
 
 ## Options écartées
 - Réécrire le player en Kotlin — deux players à tenir à jour, contraire à la règle 1.

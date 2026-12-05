@@ -60,12 +60,13 @@ worker.addEventListener("fetch", (event) => {
   event.respondWith(fromNetwork(event.request, url.pathname).catch(() => fromCache(url.pathname)));
 });
 
+/** A server that answers with an error (a proxy in front of a stopped server: 502) counts as no network. */
 async function fromNetwork(request: Request, path: string): Promise<Response> {
   const response = await fetch(request);
-  if (response.ok) {
-    const copy = response.clone();
-    await (await caches.open(shell)).put(path, copy);
+  if (!response.ok) {
+    return (await (await caches.open(shell)).match(path)) ?? response;
   }
+  await (await caches.open(shell)).put(path, response.clone());
   return response;
 }
 
