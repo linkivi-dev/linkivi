@@ -38,3 +38,12 @@ test("the pictures of the feeds still shown are kept without network (rule 52)",
   assert.deepEqual(feedsOf({ feed: { url: feed } }), [feed]);
   assert.deepEqual(feedsOf({}), []);
 });
+
+test("the window's total reads the duration fields as the server does", async () => {
+  const { secondsOf, totalOf } = await import("../src/composer/feedPreview.ts");
+  assert.equal(secondsOf("90"), 90);
+  assert.equal(secondsOf("1:30"), 90);
+  assert.equal(secondsOf("1:x"), null);
+  assert.equal(totalOf(5, 10), "5 × 10 s = 0:50");
+  assert.equal(totalOf(2, 90), "2 × 1:30 = 3:00");
+});

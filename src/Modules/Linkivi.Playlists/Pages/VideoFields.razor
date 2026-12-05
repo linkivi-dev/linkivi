@@ -57,7 +57,7 @@
   <div class="total"><span>@T["ContentLength"]</span><b data-total>@Durations.Clock(Content.DurationSeconds)</b></div>
   <span class="hint">@T["ContentLengthHint"]</span>
 </div>
-<PeriodFields Content="Content" Values="Values" Errors="Errors" />
+<PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
 <FitFields Content="Content" Values="Values" Errors="Errors" />
 
 @code {

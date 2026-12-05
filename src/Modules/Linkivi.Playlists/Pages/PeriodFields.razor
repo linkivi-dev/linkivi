@@ -2,10 +2,10 @@
 @inject IStringLocalizer<PlaylistText> T
 
 <div class="set field @(Errors.ContainsKey("Period") ? "invalid" : "")">
-  <label class="switch"><span>@T["Period"]</span><input class="sr-only" type="checkbox" name="Period" value="on" checked="@Values.Period" /><span class="track" aria-hidden="true"></span></label>
+  <label class="switch"><span>@T["Period"]</span><input class="sr-only" type="checkbox" name="Period" value="on" checked="@On" /><span class="track" aria-hidden="true"></span></label>
   <div class="when-period row2">
-    <div class="field"><label for="content-from">@T["From"]</label><input id="content-from" name="From" value="@Values.From" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
-    <div class="field"><label for="content-to">@T["To"]</label><input id="content-to" name="To" value="@Values.To" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+    <div class="field"><label for="content-from">@T["From"]</label><input id="content-from" name="From" value="@From" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+    <div class="field"><label for="content-to">@T["To"]</label><input id="content-to" name="To" value="@To" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
   </div>
   @if (Errors.TryGetValue("Period", out var error))
   {
@@ -15,11 +15,15 @@
   <span class="hint when-always">@T["Always"]</span>
 </div>
 @code {
-  [Parameter, EditorRequired]
-  public ContentView Content { get; set; } = null!;
+  /// <summary>Whether the content has days of its own; otherwise it is shown every day.</summary>
+  [Parameter]
+  public bool On { get; set; }
 
-  [Parameter, EditorRequired]
-  public ContentValues Values { get; set; } = null!;
+  [Parameter]
+  public string From { get; set; } = "";
+
+  [Parameter]
+  public string To { get; set; } = "";
 
   [Parameter]
   public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();

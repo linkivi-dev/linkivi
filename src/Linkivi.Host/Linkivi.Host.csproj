@@ -28,10 +28,10 @@
   <Target Name="InstallPlayerPackages" BeforeTargets="BuildPlayer" Inputs="$(PlayerFolder)package-lock.json" Outputs="$(PlayerFolder)node_modules\.package-lock.json">
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(PlayerFolder)" />
   </Target>
-  <Target Name="BuildPlayer" BeforeTargets="BeforeBuild" Inputs="@(PlayerSource)" Outputs="wwwroot\player\player.js;wwwroot\player-sw.js;wwwroot\composer\composer.js">
+  <Target Name="BuildPlayer" BeforeTargets="BeforeBuild" Inputs="@(PlayerSource)" Outputs="wwwroot\player\player.js;wwwroot\player-sw.js;wwwroot\composer\composer.js;wwwroot\composer\composer.css">
     <Exec Command="npm run build" WorkingDirectory="$(PlayerFolder)" />
     <ItemGroup>
-      <Content Include="wwwroot\player\player.js;wwwroot\player\player.css;wwwroot\player-sw.js;wwwroot\composer\composer.js" Exclude="@(Content)" />
+      <Content Include="wwwroot\player\player.js;wwwroot\player\player.css;wwwroot\player-sw.js;wwwroot\composer\composer.js;wwwroot\composer\composer.css" Exclude="@(Content)" />
     </ItemGroup>
   </Target>
 </Project>

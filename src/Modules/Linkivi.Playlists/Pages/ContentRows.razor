@@ -16,6 +16,10 @@
       {
         <span class="content-thumb composition-drawing" data-composition="@content.Page" data-still="true" aria-hidden="true"></span>
       }
+      else if (content.IsRss)
+      {
+        <span class="content-thumb rss-row-thumb" aria-hidden="true"><Icon Name="rss" /></span>
+      }
       else if (content.MediaId is { } media)
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
@@ -23,9 +27,12 @@
       <a class="content-open" href="@OpenHref(content)"><b>@content.Name</b><small class="content-type"><AppDot App="@content.Application" Small />@T[AppNames.Name(content.Application)]@foreach (var badge in ContentBadges.Of(content, T))
           {
             <span class="badge">@badge</span>
+          }@if (DownFor(content) is { } hours)
+          {
+            <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
           }</small></a>
       <span class="content-time">
-        @if (CanEdit && !content.IsVideo && !content.IsSlideshow)
+        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss)
         {
           <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
                    Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"
@@ -63,6 +70,16 @@
 }
 
 @code {
+  /// <summary>Since when each feed of the list fails to answer, by address (applications.md, rule 52).</summary>
+  [Parameter]
+  public IReadOnlyDictionary<string, DateTimeOffset> FeedsDown { get; set; } = new Dictionary<string, DateTimeOffset>();
+
+  /// <summary>The hours a feed has failed, once it fails for an hour or more; null otherwise.</summary>
+  private int? DownFor(ContentView content) =>
+    content.Rss is { } rss && FeedsDown.TryGetValue(rss.Address, out var since) && DateTimeOffset.UtcNow - since >= TimeSpan.FromHours(1)
+      ? (int)(DateTimeOffset.UtcNow - since).TotalHours
+      : null;
+
   [Parameter, EditorRequired]
   public PlaylistView View { get; set; } = null!;
 

@@ -41,8 +41,8 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
 
         await page.GotoAsync(playlist);
         var column = page.Locator(".app-panel");
-        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(4);
-        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Diaporama d’images", "Diaporama de vidéos", "Composition"]);
+        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(5);
+        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Diaporama d’images", "Diaporama de vidéos", "Composition", "Flux RSS"]);
         await column.GetByRole(AriaRole.Link, new() { Name = "Gérer les applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
     }
@@ -60,14 +60,14 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         var tiles = page.Locator(".cat-tile");
         await Assertions.Expect(tiles.Filter(new() { HasText = "LinkedIn" })).ToContainTextAsync("Bientôt");
         await Assertions.Expect(tiles.Filter(new() { HasText = "Vidéo" }).First).ToContainTextAsync("Installée");
-        await Assertions.Expect(page.Locator(".store-feature")).ToContainTextAsync("Flux RSS");
+        await Assertions.Expect(page.Locator(".store-feature")).ToContainTextAsync("Page web");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
         await Assertions.Expect(tiles).ToHaveCountAsync(3);
         await store.Locator(".store-name", new() { HasText = "Flux RSS" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Bientôt");
+        await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Installée");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-fiche");
 

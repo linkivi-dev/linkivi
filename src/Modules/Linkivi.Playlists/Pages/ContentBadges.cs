@@ -12,6 +12,11 @@ internal static class ContentBadges
             return content.AlsoIn.Count == 0 ? [] : [text["AlsoIn", string.Join(", ", content.AlsoIn)]];
         }
 
+        if (content.Rss is { } rss)
+        {
+            return RssBadges.Of(rss, text);
+        }
+
         if (content.Slides is { } slides)
         {
             return Slideshow(content, slides, text);
@@ -107,7 +112,7 @@ internal static class ContentBadges
     /// <summary>« 1.12.2026 – 31.12.2026 », « dès le 1.12.2026 », « jusqu'au 31.12.2026 », or null every day.</summary>
     public static string? Period(ContentSettings settings, IStringLocalizer<PlaylistText> text) => Period(settings.From, settings.To, text);
 
-    private static string? Period(DateOnly? from, DateOnly? to, IStringLocalizer<PlaylistText> text) => (from, to) switch
+    public static string? Period(DateOnly? from, DateOnly? to, IStringLocalizer<PlaylistText> text) => (from, to) switch
     {
         ({ } start, { } end) => text["BadgePeriod", ContentForm.DateText(start), ContentForm.DateText(end)].Value,
         ({ } start, null) => text["BadgeFrom", ContentForm.DateText(start)].Value,

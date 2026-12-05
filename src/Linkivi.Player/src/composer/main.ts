@@ -1,5 +1,5 @@
 // The composer's entry (ADR 0022): the full-screen tool on its page, and the drawings of compositions elsewhere in the back-office
-// (rows of a playlist, preview of a reader).
+// (rows of a playlist, preview of a reader), and the preview of a Flux RSS content.
 import { blankPage, type Page } from "../composition/page.ts";
 import { drawPage, fitInto } from "../composition/render.ts";
 import { Canvas } from "./canvas.ts";
@@ -12,6 +12,8 @@ import { Saver } from "./save.ts";
 import { start } from "./start.ts";
 import { keys, topBar } from "./top.ts";
 import { windowOf } from "./dialogs.ts";
+import { feedPreviews } from "./feedPreview.ts";
+import "../feed/feed.css";
 
 function read<T>(id: string): T | null {
   const node = document.getElementById(id);
@@ -82,6 +84,7 @@ function ready(): void {
     boot(host);
   }
   drawings();
+  feedPreviews();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);

@@ -1,6 +1,7 @@
 using Linkivi.Ui;
 using Linkivi.Media.Contracts;
 using Microsoft.AspNetCore.Components;
+using Linkivi.Feeds.Contracts;
 using Microsoft.AspNetCore.Http;
 
 namespace Linkivi.Playlists.Pages;
@@ -90,6 +91,8 @@ public partial class PlaylistPage
 
     private IReadOnlyList<string> enabledApps = [];
 
+    private IReadOnlyDictionary<string, DateTimeOffset> feedsDown = new Dictionary<string, DateTimeOffset>();
+
     /// <summary>The step of « Pour commencer » the message proposes after an addition (spec accueil.md, rule 15).</summary>
     private StartStep? next;
 
@@ -102,9 +105,15 @@ public partial class PlaylistPage
         }
 
         view = await Playlists.FindAsync(Id);
+        feedsDown = Feeds.Failing(view?.Contents.Select(c => c.Rss?.Address).OfType<string>() ?? []);
         if (view is not null && Done == "Added")
         {
             next = await Start.NextAsync();
+        }
+
+        if (Opened is { IsRss: true, Rss: { } rss } && !HttpMethods.IsPost(Http?.Request.Method ?? ""))
+        {
+            rssCheck = await Feeds.LatestAsync(rss.Address) is { } news ? new FeedCheck(FeedStatus.Found, news) : new FeedCheck(FeedStatus.Unreachable);
         }
 
         if (view is null || !Access.CanEdit)
@@ -129,7 +138,7 @@ public partial class PlaylistPage
         {
             compositions = await Compositions.ListAsync();
         }
-        else if (Add || Changed is not null || Appended is not null)
+        else if (AddApp != Applications.Rss && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Changed?.MediaId;
@@ -161,7 +170,7 @@ public partial class PlaylistPage
     /// <summary>The duration of an image changed in its row (rule 2); null when it is refused, the reason at the top.</summary>
     private async Task<PlaylistOutcome?> DurationAsync(Guid contentId)
     {
-        if (view?.Contents.FirstOrDefault(c => c.Id == contentId) is not { IsVideo: false } content)
+        if (view?.Contents.FirstOrDefault(c => c.Id == contentId) is not { IsVideo: false, IsSlideshow: false, IsRss: false } content)
         {
             return PlaylistOutcome.NotFound;
         }

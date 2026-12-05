@@ -18,7 +18,7 @@
     }
   </div>
 </div>
-<PeriodFields Content="Content" Values="Values" Errors="Errors" />
+<PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
 <div class="set">
   <div class="set-title"><b>@T["Motion"]</b></div>
   <SegmentedChoice Name="Motion" Legend="@T["Motion"]" LegendClass="sr-only" Value="@Values.Motion"

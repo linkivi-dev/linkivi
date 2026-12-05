@@ -1,6 +1,6 @@
 # ADR 0024 — Lecture des flux RSS
 
-- **Statut** : proposée
+- **Statut** : acceptée (2026-12-05, avec la maquette)
 - **Date** : 2026-12-05
 - **Décidé par** : Ludovic Prieur (maquette `applications-flux-rss.html` validée le 2026-12-05 : « Ok tu peux coder ») ; choix techniques ci-dessous proposés par Claude
 

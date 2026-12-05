@@ -9,6 +9,7 @@ internal static class AppNames
         Applications.Composition => "AppComposition",
         Applications.ImageSlides => "AppImageSlides",
         Applications.VideoSlides => "AppVideoSlides",
+        Applications.Rss => "AppRss",
         _ => "AppImage",
     };
 
