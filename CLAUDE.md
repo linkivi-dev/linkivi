@@ -61,6 +61,7 @@ Docker doit tourner : les tests d'intégration et E2E démarrent un PostgreSQL 1
 - Fenêtres de réglages : réglages à gauche, aperçu à droite, retour à la page précédente.
 - Casse de phrase partout ; charte Corporate (`docs/charte.md`).
 - Textes courts et concrets, sans jargon technique pour le client final.
+- **Applications** : le widget ou l'élément de composition d'une application n'est visible et activable que si l'application est installée ; sinon il est masqué (`applications.md`, règle 17 bis).
 
 ## Commits et PR
 - Message en français, à l'impératif ou descriptif, première ligne < 72 caractères, corps qui dit **ce qui change pour l'utilisateur** et ce qui n'est pas vérifié.
