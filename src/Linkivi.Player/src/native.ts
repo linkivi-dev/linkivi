@@ -1,0 +1,62 @@
+// The bridge of a shell that keeps the files on its own disk (players.md, rule 23; ADR 0023).
+// In a browser there is none: the player keeps its files in the browser's cache (rule 10).
+
+export interface NativeBridge {
+  /** Every file of the received version; the shell downloads the missing ones and deletes the others. */
+  keep(token: string, urls: string): void;
+  /** The local address of a kept file, or "" (the file then goes first in line). */
+  file(url: string): string;
+  /** The share downloaded, from 0 to 1, or -1 after a failure. */
+  share(url: string): number;
+  /** What the hidden settings show: name, revision, online, settings code. */
+  report(json: string): void;
+  /** The screen was deleted or paired again. */
+  forget(): void;
+}
+
+declare global {
+  interface Window {
+    LinkiviNative?: NativeBridge;
+  }
+}
+
+export function nativeBridge(): NativeBridge | null {
+  return typeof window === "undefined" ? null : (window.LinkiviNative ?? null);
+}
+
+/** The file failed to arrive: it is skipped like an image that does not load (rule 12). */
+export class NotKept extends Error {}
+
+/** Waits until the shell keeps the file, telling its share meanwhile; its local address. */
+export async function keptByShell(
+  bridge: NativeBridge,
+  url: string,
+  onShare: (share: number) => void,
+  wait: (ms: number) => Promise<void>,
+  pollMs = 500,
+): Promise<string> {
+  for (;;) {
+    const local = bridge.file(url);
+    if (local) {
+      return local;
+    }
+    const share = bridge.share(url);
+    if (share < 0) {
+      throw new NotKept(url);
+    }
+    onShare(share);
+    await wait(pollMs);
+  }
+}
+
+/** The files to keep, once each, in the order they are played. */
+export function uniqueFiles(urls: readonly string[]): string[] {
+  return [...new Set(urls)];
+}
+
+export interface ShellReport {
+  name: string | null;
+  revision: string | null;
+  online: boolean;
+  settingsCode: string | null;
+}

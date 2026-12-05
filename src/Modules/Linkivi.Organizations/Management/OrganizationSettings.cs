@@ -16,6 +16,29 @@ internal sealed class OrganizationSettings(OrganizationsDbContext db, Organizati
             .SingleAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>The code of the screens' hidden settings (rule 4 bis).</summary>
+    public async Task<string> ScreenSettingsCodeAsync(CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        return await db.Organizations.Select(o => o.ScreenSettingsCode).SingleAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Draws a new code, always different from the previous one; the screens get it at their next contact.</summary>
+    public async Task<string> ChangeScreenSettingsCodeAsync(CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        var organization = await db.Organizations.SingleAsync(cancellationToken).ConfigureAwait(false);
+        var code = ScreenSettingsCodes.New();
+        while (code == organization.ScreenSettingsCode)
+        {
+            code = ScreenSettingsCodes.New();
+        }
+
+        organization.ScreenSettingsCode = code;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return code;
+    }
+
     public async Task SaveAsync(SettingsValues values, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(values);

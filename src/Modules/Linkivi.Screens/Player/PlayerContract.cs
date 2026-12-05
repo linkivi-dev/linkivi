@@ -5,7 +5,7 @@ public sealed record PairingCode(string Code, DateTimeOffset ExpiresAt, string S
 
 /// <summary>
 /// What the device says about itself when it asks for a code (ecrans.md, rule 3 bis), all optional: <paramref name="Device"/>
-/// is « browser », « android », « windows » or « raspberry »; <paramref name="Width"/> and <paramref name="Height"/> are the size of its picture in pixels.
+/// is « browser », « android », « androidtv », « windows » or « raspberry »; <paramref name="Width"/> and <paramref name="Height"/> are the size of its picture in pixels.
 /// </summary>
 public sealed record PairingDevice(string? Device, int? Width, int? Height)
 {
@@ -16,7 +16,7 @@ public sealed record PairingDevice(string? Device, int? Width, int? Height)
     /// <summary>What is kept: a known type, sizes between 1 and 20 000 pixels; anything else is dropped.</summary>
     internal (string? Device, int? Width, int? Height) Kept()
     {
-        var device = Device is "browser" or "android" or "windows" or "raspberry" ? Device : null;
+        var device = Device is "browser" or "android" or "androidtv" or "windows" or "raspberry" ? Device : null;
         return Width is > 0 and <= SizeMax && Height is > 0 and <= SizeMax ? (device, Width, Height) : (device, null, null);
     }
 }
@@ -43,6 +43,12 @@ public sealed record PlayerState(
     public const string Landscape = "landscape";
 
     public const string Portrait = "portrait";
+
+    /// <summary>
+    /// The code of the hidden settings of the shells (organisations.md, rule 4 bis; players.md, rule 25), sent with every state
+    /// and outside the revision: a new code reaches the screens without « Publier ». A player without a shell ignores it.
+    /// </summary>
+    public string? SettingsCode { get; init; }
 }
 
 /// <summary>

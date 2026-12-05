@@ -52,6 +52,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 2. Toute donnée d'un module porte l'identifiant de son organisation. Un filtre global ne laisse lire que celles de l'organisation courante ; chaque module a un test qui le prouve avec deux organisations.
 3. Une organisation est créée par l'inscription (spec `comptes.md`), avec sa zone « Défaut » et son propriétaire.
 4. Le propriétaire et les administrateurs modifient le nom, le fuseau et la durée par défaut.
+4 bis. Une organisation a un code des réglages des écrans, 4 chiffres tirés au hasard à la création. Il protège les réglages cachés des coquilles (`players.md`, règle 25). Le propriétaire et les administrateurs le voient dans Réglages › Entreprise et en tirent un nouveau avec « Changer le code » ; les écrans le reçoivent à leur prochain contact, sans « Publier » (demande du 2026-12-05).
 
 ### Membres et invitations
 5. Le propriétaire et les administrateurs invitent une personne par son adresse e-mail, avec un rôle (Administrateur, Éditeur ou Lecteur) et, pour un Éditeur ou un Lecteur, un périmètre.

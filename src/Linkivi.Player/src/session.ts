@@ -5,6 +5,7 @@ import type { Config } from "./config.ts";
 import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents } from "./schedule.ts";
+import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 
@@ -27,6 +28,8 @@ export class Session {
   private slot = -1;
   private asleep = false;
   private lastBeat = 0;
+  private settingsCode: string | null = null;
+  private wasOffline: boolean | null = null;
 
   constructor(root: HTMLElement, token: string, config: Config, onFirstShown: () => void, onLost: () => void) {
     this.token = token;
@@ -63,7 +66,8 @@ export class Session {
   private async announceLocalCopy(kept: PlayerState): Promise<void> {
     const text = this.config.texts.LocalCopy;
     const first = kept.images.length === 0 ? undefined : filesOf(kept.images[0])[0];
-    if (first === undefined || !(await keptImage(first))) {
+    const bridge = nativeBridge();
+    if (first === undefined || !(bridge ? bridge.file(first) : await keptImage(first))) {
       return;
     }
     this.stage.status(text, false);
@@ -76,6 +80,8 @@ export class Session {
     try {
       const next = await state(this.token);
       this.answered();
+      this.settingsCode = next.settingsCode ?? null;
+      this.report(next);
       if (!this.stopped && next.revision !== this.current) {
         this.current = next.revision;
         saveState(next);
@@ -102,7 +108,8 @@ export class Session {
       return;
     }
     this.playback.play(this.slot < 0 ? next : { ...next, images: slots[this.slot].images });
-    void this.playback.keep(slots.flatMap((slot) => slot.images.flatMap(filesOf)));
+    const planned = slots.flatMap((slot) => slot.images.flatMap(filesOf));
+    void this.playback.keep(planned, [...next.images.flatMap(filesOf), ...planned]);
   }
 
   private slotNow(state: PlayerState): number {
@@ -169,7 +176,23 @@ export class Session {
 
   /** The « Offline » badge after a while without any answer from the server (rule 10). */
   private watch(): void {
-    this.stage.offline(isOffline(this.lastAnswer, Date.now(), this.config.offlineAfterMs));
+    const offline = isOffline(this.lastAnswer, Date.now(), this.config.offlineAfterMs);
+    this.stage.offline(offline);
+    if (offline !== this.wasOffline) {
+      this.wasOffline = offline;
+      this.report(this.latest);
+    }
+  }
+
+  /** What the hidden settings of a shell show (players.md, rules 25 and 26). */
+  private report(shown: PlayerState | null): void {
+    const report: ShellReport = {
+      name: shown?.name ?? null,
+      revision: shown?.revision ?? null,
+      online: this.wasOffline !== true,
+      settingsCode: this.settingsCode,
+    };
+    nativeBridge()?.report(JSON.stringify(report));
   }
 
   private fail(error: unknown): void {

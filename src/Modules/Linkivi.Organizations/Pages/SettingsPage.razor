@@ -14,6 +14,10 @@
     {
       <div class="alert alert-success" role="status">@T["SettingsSaved"]</div>
     }
+    @if (CodeChanged)
+    {
+      <div class="alert alert-success" role="status">@T["ScreenCodeChanged"]</div>
+    }
     <form class="section" method="post" novalidate @formname="settings" @onsubmit="SaveAsync">
       <AntiforgeryToken />
       <h2>@T["SettingsTab"]</h2>
@@ -53,6 +57,18 @@
       </div>
       <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
     </form>
+    @if (screenCode is not null)
+    {
+      <form class="section screen-code-section" method="post" @formname="screen-code" @onsubmit="ChangeCodeAsync">
+        <AntiforgeryToken />
+        <h2>@T["ScreenCode"]</h2>
+        <p class="intro">@T["ScreenCodeText"]</p>
+        <div class="screen-code-row">
+          <span class="screen-code" aria-label="@T["ScreenCode"]">@screenCode</span>
+          <button class="btn btn-secondary" type="submit" name="change" value="code">@T["ChangeScreenCode"]</button>
+        </div>
+      </form>
+    }
     @if (loaded)
     {
       <OwnershipSection />
@@ -63,6 +79,12 @@
 @code {
   [SupplyParameterFromQuery]
   private bool Saved { get; set; }
+
+  [SupplyParameterFromQuery(Name = "code")]
+  private bool CodeChanged { get; set; }
+
+  /// <summary>The code of the screens' hidden settings (rule 4 bis).</summary>
+  private string? screenCode;
 
   [SupplyParameterFromForm(FormName = "settings", Name = "Input")]
   private SettingsInput? PostedInput { get; set; }
@@ -78,7 +100,14 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (!Access.CanManage || PostedInput is not null)
+    if (!Access.CanManage)
+    {
+      loaded = true;
+      return;
+    }
+
+    screenCode = await Settings.ScreenSettingsCodeAsync();
+    if (PostedInput is not null)
     {
       loaded = true;
       return;
@@ -108,6 +137,12 @@
 
     await Settings.SaveAsync(new SettingsValues(name, Input.TimeZone!, seconds));
     Navigation.NavigateTo(OrganizationTabs.Settings + "?saved=true");
+  }
+
+  private async Task ChangeCodeAsync()
+  {
+    await Settings.ChangeScreenSettingsCodeAsync();
+    Navigation.NavigateTo(OrganizationTabs.Settings + "?code=true");
   }
 
   private sealed class SettingsInput

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Security.Cryptography;
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
 
@@ -16,7 +18,18 @@ internal sealed class Organization
 
     public int DefaultContentSeconds { get; set; } = 10;
 
+    /// <summary>The code of the screens' hidden settings (rule 4 bis): 4 digits drawn at random.</summary>
+    public string ScreenSettingsCode { get; set; } = ScreenSettingsCodes.New();
+
     public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>The code that opens the hidden settings of the screens' shells (rule 4 bis; players.md, rule 25).</summary>
+internal static class ScreenSettingsCodes
+{
+    public const int Length = 4;
+
+    public static string New() => RandomNumberGenerator.GetInt32(0, 10_000).ToString("D4", CultureInfo.InvariantCulture);
 }
 
 internal sealed class Zone : IOrganizationOwned

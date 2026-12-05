@@ -8,7 +8,12 @@ internal static class ScreenFormat
 {
     public static string Device(DeviceView device, IStringLocalizer<ScreenText> t) =>
         device.LastSeenAt is null ? t["NeverConnected"]
-        : t["DevicePlayer", device.PlayerType == "web" ? t["DeviceWeb"].Value : device.PlayerType ?? "", device.PlayerVersion ?? ""];
+        : t["DevicePlayer", device.PlayerType switch
+        {
+            "web" => t["DeviceWeb"].Value,
+            "androidtv" => t["Device_androidtv"].Value,
+            _ => device.PlayerType ?? "",
+        }, device.PlayerVersion ?? ""];
 
     public static string Contact(DateTimeOffset? lastSeen, DateTimeOffset now, TimeZoneInfo zone, IStringLocalizer<ScreenText> t)
     {

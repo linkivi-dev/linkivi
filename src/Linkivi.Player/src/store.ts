@@ -1,5 +1,6 @@
 // What the device keeps to play without network (players.md, rule 10): the last state and its images.
 import type { PlayerState } from "./api.ts";
+import { nativeBridge } from "./native.ts";
 import { filesOf, staleImages } from "./offline.ts";
 
 const stateKey = "linkivi.screen-state";
@@ -58,6 +59,7 @@ export async function purge(state: PlayerState): Promise<void> {
 
 /** The screen was deleted or paired again: nothing of the previous one stays. */
 export async function forget(): Promise<void> {
+  nativeBridge()?.forget();
   try {
     localStorage.removeItem(stateKey);
   } catch {
