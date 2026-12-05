@@ -45,6 +45,12 @@ public sealed record ContentView(
     /// <summary>A Diaporama images or Diaporama vidéos content (applications.md, rules 33 to 43).</summary>
     public bool IsSlideshow => Applications.IsSlideshow(Application);
 
+    /// <summary>A Flux RSS content (applications.md, rules 46 to 57).</summary>
+    public bool IsRss => Application == Applications.Rss;
+
+    /// <summary>The settings of a Flux RSS content; null for another content.</summary>
+    public RssSettings? Rss { get; init; }
+
     /// <summary>The settings of a slideshow; null for another content.</summary>
     public SlideshowSettings? Slides { get; init; }
 

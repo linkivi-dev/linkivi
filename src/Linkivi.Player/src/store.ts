@@ -1,7 +1,8 @@
 // What the device keeps to play without network (players.md, rule 10): the last state and its images.
 import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
-import { filesOf, staleImages } from "./offline.ts";
+import { feedsOf, filesOf, staleImages } from "./offline.ts";
+import { forgetOtherFeeds } from "./feed/news.ts";
 
 const stateKey = "linkivi.screen-state";
 const mediaCache = "linkivi-media";
@@ -48,18 +49,21 @@ export async function keepImage(url: string, image: Blob): Promise<void> {
 
 /** Drops the images the new state no longer shows, so the cache holds one playlist. */
 export async function purge(state: PlayerState): Promise<void> {
+  const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
+  const feeds = shown.flatMap(feedsOf);
+  forgetOtherFeeds(feeds);
   const cache = await media();
   if (!cache) {
     return;
   }
   const kept = (await cache.keys()).map((request) => request.url);
-  const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
-  await Promise.all(staleImages(kept, shown.flatMap(filesOf)).map((url) => cache.delete(url)));
+  await Promise.all(staleImages(kept, shown.flatMap(filesOf), feeds).map((url) => cache.delete(url)));
 }
 
 /** The screen was deleted or paired again: nothing of the previous one stays. */
 export async function forget(): Promise<void> {
   nativeBridge()?.forget();
+  forgetOtherFeeds([]);
   try {
     localStorage.removeItem(stateKey);
   } catch {

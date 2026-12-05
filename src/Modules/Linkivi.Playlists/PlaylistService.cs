@@ -55,17 +55,19 @@ internal sealed class PlaylistService(
         {
             var settings = Applications.Read(item.Application, item.Settings) ?? new ContentSettings();
             var slides = Applications.ReadSlideshow(item.Application, item.Settings);
+            var rss = Applications.ReadRss(item.Application, item.Settings);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
             var mediaName = image?.Name ?? "";
             var compositionId = Applications.CompositionOf(item.Application, item.Settings);
             var composition = compositionId is { } cid ? pages.GetValueOrDefault(cid) : null;
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, composition?.Name ?? slides?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, composition?.Name ?? rss?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
                 CompositionId = compositionId,
                 Slides = slides,
+                Rss = rss,
                 Clips = slides is null ? [] : slides.Media.Where(m => media.ContainsKey(m.MediaId))
                     .Select(m => new SlideClip(m, media[m.MediaId].Name, media[m.MediaId].Width, media[m.MediaId].Height, Applications.LengthOf(media[m.MediaId].Duration))).ToList(),
                 Page = composition?.Document,

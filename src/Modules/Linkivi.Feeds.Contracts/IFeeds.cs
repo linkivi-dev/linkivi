@@ -15,8 +15,8 @@ public interface IFeeds
     /// </summary>
     Task<FeedNews?> LatestAsync(string address, CancellationToken cancellationToken = default);
 
-    /// <summary>The image of an article of the feed's kept articles, by its <see cref="FeedArticle.Image"/> number; null otherwise.</summary>
-    Task<FeedImage?> ImageAsync(string address, int image, CancellationToken cancellationToken = default);
+    /// <summary>The image of an article of the feed's kept articles, by its <see cref="FeedArticle.Image"/> key; null otherwise.</summary>
+    Task<FeedImage?> ImageAsync(string address, string image, CancellationToken cancellationToken = default);
 
     /// <summary>Since when each of these feeds fails, for those that failed at their last read (rule 52); nothing is read.</summary>
     IReadOnlyDictionary<string, DateTimeOffset> Failing(IEnumerable<string> addresses);

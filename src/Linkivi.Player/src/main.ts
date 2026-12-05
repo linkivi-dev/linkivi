@@ -1,5 +1,6 @@
 // The web player (spec players.md): the code until someone types it, then the screen.
 import "./player.css";
+import "./feed/feed.css";
 import { pairingStatus, requestCode, type PairingDevice } from "./api.ts";
 import { readConfig } from "./config.ts";
 import { startBoot } from "./boot.ts";

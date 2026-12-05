@@ -33,7 +33,8 @@ public class FeedServiceTests
         Assert.Equal(FeedStatus.Found, found.Status);
         Assert.Equal(("Horizon SA — Actualités", 5), (found.News!.Title, found.News.Articles.Count));
         Assert.Equal("Nouveau site de Genève ouvert au public", found.News.Articles[0].Title);
-        Assert.Equal([0, null, 1, 2, null], found.News.Articles.Select(a => a.Image));
+        Assert.Equal([true, false, true, true, false], found.News.Articles.Select(a => a.Image is not null));
+        Assert.Equal(3, found.News.Articles.Select(a => a.Image).OfType<string>().Distinct().Count());
         Assert.Equal((FeedStatus.Found, 0), (empty.Status, empty.News!.Articles.Count));
         Assert.Equal(FeedStatus.NotAFeed, (await feeds.CheckAsync("https://demo.linkivi.test/page.html", Ct)).Status);
         Assert.Equal(FeedStatus.Unreachable, (await feeds.CheckAsync("https://inconnu.test/rss", Ct)).Status);
@@ -85,13 +86,15 @@ public class FeedServiceTests
         var other = For(Guid.NewGuid());
         await horizon.LatestAsync(Demo, Ct);
 
-        var image = await horizon.ImageAsync(Demo, 1, Ct);
+        var key = (await horizon.LatestAsync(Demo, Ct))!.Articles[2].Image!;
+
+        var image = await horizon.ImageAsync(Demo, key, Ct);
 
         Assert.Equal("image/png", image!.ContentType);
         Assert.NotEmpty(image.Content);
-        Assert.Null(await horizon.ImageAsync(Demo, 3, Ct));
-        Assert.Null(await horizon.ImageAsync("https://demo.linkivi.test/atom.xml", 0, Ct));
-        Assert.Null(await other.ImageAsync(Demo, 0, Ct));
+        Assert.Null(await horizon.ImageAsync(Demo, "0123456789abcdef", Ct));
+        Assert.Null(await horizon.ImageAsync("https://demo.linkivi.test/atom.xml", key, Ct));
+        Assert.Null(await other.ImageAsync(Demo, key, Ct));
         Assert.Empty(other.Failing([Demo]));
     }
 

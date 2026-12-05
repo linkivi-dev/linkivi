@@ -45,8 +45,8 @@ internal sealed class FeedEntry
     /// <summary>The last articles the feed gave, kept while it fails (rule 52).</summary>
     public FeedNews? News { get; set; }
 
-    /// <summary>The address of each image, by its number in the articles.</summary>
-    public IReadOnlyList<Uri> Images { get; set; } = [];
+    /// <summary>The address of each image of the articles, by its key.</summary>
+    public IReadOnlyDictionary<string, Uri> Images { get; set; } = new Dictionary<string, Uri>();
 
     public DateTimeOffset? FailingSince { get; set; }
 }

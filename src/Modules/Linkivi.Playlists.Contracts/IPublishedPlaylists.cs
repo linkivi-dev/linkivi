@@ -21,11 +21,16 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
 
     public const string Composition = "composition";
 
+    public const string Rss = "rss";
+
     public string? Page { get; init; }
 
     public string Transition { get; init; } = "fade";
 
     public string? Shuffle { get; init; }
+
+    /// <summary>A Flux RSS content: the feed and how its articles are shown (applications.md, rules 46 to 54); null otherwise.</summary>
+    public FeedShow? Feed { get; init; }
 
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
@@ -43,6 +48,14 @@ public sealed record ContentLook(
 {
     public static readonly ContentLook Default = new("whole", "blur", 50, 50, "none", 0, null, 0, null, null);
 }
+
+/// <summary>
+/// How a Flux RSS content shows its feed (applications.md, rules 53 and 54): <paramref name="Presentation"/> « article », « list » or
+/// « cover »; the <paramref name="Articles"/> most recent, each for <paramref name="SecondsPerArticle"/>; what each article shows; a QR code
+/// to the article; <paramref name="Look"/> « dark », « light » or « color ».
+/// </summary>
+public sealed record FeedShow(
+    string Address, string Presentation, int Articles, int SecondsPerArticle, bool Image, bool Summary, bool Date, bool Source, bool Qr, string Look);
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>
 public sealed record PublishedPlaylist(Guid Id, string Name, int Revision, IReadOnlyList<PublishedContent> Contents);

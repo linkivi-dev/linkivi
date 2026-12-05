@@ -42,14 +42,14 @@ internal sealed class FeedService(FeedCache cache, IFeedSource source, ICurrentO
         return entry.News is { } news ? news with { FailingSince = entry.FailingSince } : null;
     }
 
-    public async Task<FeedImage?> ImageAsync(string address, int image, CancellationToken cancellationToken = default)
+    public async Task<FeedImage?> ImageAsync(string address, string image, CancellationToken cancellationToken = default)
     {
-        if (FeedAddress.Normalize(address) is not { } usable || cache.Find(Organization, usable) is not { } entry || image < 0 || image >= entry.Images.Count)
+        if (FeedAddress.Normalize(address) is not { } usable || cache.Find(Organization, usable) is not { } entry || !entry.Images.TryGetValue(image, out var uri))
         {
             return null;
         }
 
-        var download = await source.GetAsync(entry.Images[image], MaxImageBytes, cancellationToken).ConfigureAwait(false);
+        var download = await source.GetAsync(uri, MaxImageBytes, cancellationToken).ConfigureAwait(false);
         var type = download?.ContentType?.ToLowerInvariant();
         return download is not null && ImageTypes.Contains(type) ? new FeedImage(download.Content, type!) : null;
     }
@@ -89,20 +89,16 @@ internal sealed class FeedService(FeedCache cache, IFeedSource source, ICurrentO
                 return entry;
             }
 
-            var images = new List<Uri>();
+            var images = new Dictionary<string, Uri>(StringComparer.Ordinal);
             var articles = parsed.Articles.Select(a =>
             {
-                int? number = null;
-                if (a.Image is { } image)
+                var key = a.Image is { } image ? FeedAddress.KeyOf(image.AbsoluteUri)[..16] : null;
+                if (key is not null)
                 {
-                    number = images.IndexOf(image) is var known and >= 0 ? known : images.Count;
-                    if (number == images.Count)
-                    {
-                        images.Add(image);
-                    }
+                    images[key] = a.Image!;
                 }
 
-                return new FeedArticle(a.Title, a.Summary, a.PublishedAt, a.Link, number);
+                return new FeedArticle(a.Title, a.Summary, a.PublishedAt, a.Link, key);
             }).ToList();
             entry.News = new FeedNews(parsed.Title, articles, now);
             entry.Images = images;

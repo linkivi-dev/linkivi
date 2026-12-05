@@ -8,6 +8,8 @@ import { turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
 import { fontsOf, type Page } from "./composition/page.ts";
+import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
+import { articleAt, type FeedTexts } from "./feed/when.ts";
 
 function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -73,6 +75,7 @@ export class Stage {
   private frontImage = 0;
   private frontVideo = 0;
   private frontPage = 0;
+  private feedTimer: number | undefined;
 
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
@@ -135,6 +138,7 @@ export class Stage {
    * `sources` (kept files), once its fonts are there; then fades it in.
    */
   async showComposition(page: Page, sources: ReadonlyMap<string, string>): Promise<void> {
+    window.clearInterval(this.feedTimer);
     const back = this.pages[1 - this.frontPage];
     await fontsReady(fontsOf(page));
     const drawn = drawPage(page, { source: (_media, src) => (src ? sources.get(src) ?? null : null) });
@@ -143,6 +147,26 @@ export class Stage {
     await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
     this.frontPage = 1 - this.frontPage;
     this.reveal(back);
+  }
+
+  /**
+   * Draws the articles of a feed (applications.md, rules 53 and 54) in a hidden layer, fades it in, then moves to the next article every
+   * `show.secondsPerArticle`; `source` gives the kept picture of an article.
+   */
+  showFeed(show: FeedShow, title: string, articles: readonly FeedArticle[], source: (article: FeedArticle) => string | null, texts: FeedTexts): void {
+    const back = this.pages[1 - this.frontPage];
+    const started = Date.now();
+    const draw = () => {
+      const width = back.clientWidth || window.innerWidth;
+      const height = back.clientHeight || window.innerHeight;
+      const index = articleAt(Date.now() - started, show.secondsPerArticle, articles.length);
+      back.replaceChildren(drawFeed({ show, title, articles, index, source, texts, lang: document.documentElement.lang, now: new Date(), portrait: height > width }, width));
+    };
+    draw();
+    this.frontPage = 1 - this.frontPage;
+    this.reveal(back);
+    window.clearInterval(this.feedTimer);
+    if (articles.length > 1) this.feedTimer = window.setInterval(draw, show.secondsPerArticle * 1000);
   }
 
   /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
@@ -240,6 +264,7 @@ export class Stage {
    * (the new one pushes the old one to the left).
    */
   private reveal(layer: HTMLElement | null, transition?: string | null): void {
+    if (!layer || !this.pages.includes(layer)) window.clearInterval(this.feedTimer);
     const layers = [...this.images, ...this.videos, ...this.pages];
     const mode = transition === "slide" || transition === "none" || transition === "fade-black" ? transition : "fade";
     this.stage.dataset.transition = mode;

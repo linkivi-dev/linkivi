@@ -12,7 +12,7 @@ public sealed record ApplicationUse(string Application, bool Enabled, int Conten
 internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access)
 {
     /// <summary>The applications installed in Linkivi, in the order of the playlists' column.</summary>
-    public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition];
+    public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
 
     public async Task<IReadOnlyList<ApplicationUse>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -57,8 +57,30 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         {
             db.DisabledApplications.Add(new DisabledApplication { Application = application });
         }
+        else
+        {
+            return true;
+        }
+
+        if (application == Applications.Rss)
+        {
+            await WaitForPublishingAsync(application, cancellationToken).ConfigureAwait(false);
+        }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>
+    /// The playlists that hold the application wait for « Publier », which takes its contents out or brings them back (applications.md, rule 57):
+    /// an exception to rule 17, for the applications whose widget and elements disappear with them.
+    /// </summary>
+    private async Task WaitForPublishingAsync(string application, CancellationToken cancellationToken)
+    {
+        var holding = await db.Items.Where(i => i.Application == application).Select(i => i.PlaylistId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var playlist in await db.Playlists.Where(p => holding.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            playlist.DraftRevision++;
+        }
     }
 }

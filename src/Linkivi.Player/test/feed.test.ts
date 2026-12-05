@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { articleAt, isDue, refreshMs, relativeDate, type FeedTexts } from "../src/feed/when.ts";
+import { feedsOf, staleImages } from "../src/offline.ts";
+
+const texts: FeedTexts = { FeedNow: "à l'instant", FeedMinutes: "il y a {0} min", FeedHours: "il y a {0} h", FeedYesterday: "hier", FeedRead: "Lire l'article" };
+const now = new Date(2026, 11, 5, 15, 0, 0);
+const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
+
+test("dates of articles read relative to now (applications.md, rule 50)", () => {
+  assert.equal(relativeDate(ago(0), now, texts, "fr"), "à l'instant");
+  assert.equal(relativeDate(ago(5), now, texts, "fr"), "il y a 5 min");
+  assert.equal(relativeDate(ago(125), now, texts, "fr"), "il y a 2 h");
+  assert.equal(relativeDate(new Date(2026, 11, 4, 20, 0).toISOString(), now, texts, "fr"), "hier");
+  assert.equal(relativeDate(new Date(2026, 11, 3, 9, 0).toISOString(), now, texts, "fr"), "3 déc.");
+  assert.equal(relativeDate(null, now, texts, "fr"), "");
+  assert.equal(relativeDate("pas une date", now, texts, "fr"), "");
+});
+
+test("a feed is asked again after 15 minutes, or when nothing is kept (rule 51)", () => {
+  assert.equal(isDue(null, 0), true);
+  assert.equal(isDue(1000, 1000 + refreshMs - 1), false);
+  assert.equal(isDue(1000, 1000 + refreshMs), true);
+});
+
+test("each article stays its duration, then the last one stays (rule 54)", () => {
+  assert.equal(articleAt(0, 10, 5), 0);
+  assert.equal(articleAt(9_999, 10, 5), 0);
+  assert.equal(articleAt(10_000, 10, 5), 1);
+  assert.equal(articleAt(500_000, 10, 5), 4);
+  assert.equal(articleAt(5_000, 10, 0), 0);
+});
+
+test("the pictures of the feeds still shown are kept without network (rule 52)", () => {
+  const feed = "/api/player/v1/feeds/abc";
+  const kept = ["http://p/api/player/v1/feeds/abc/images/1", "http://p/api/player/v1/feeds/old/images/1", "http://p/api/player/v1/media/x"];
+  assert.deepEqual(staleImages(kept, ["/api/player/v1/media/x"], [feed]), ["http://p/api/player/v1/feeds/old/images/1"]);
+  assert.deepEqual(feedsOf({ feed: { url: feed } }), [feed]);
+  assert.deepEqual(feedsOf({}), []);
+});

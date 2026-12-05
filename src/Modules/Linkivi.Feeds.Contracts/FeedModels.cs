@@ -29,10 +29,10 @@ public sealed record FeedNews(string Title, IReadOnlyList<FeedArticle> Articles,
 }
 
 /// <summary>
-/// An article (rule 50): its title, its summary as plain text (300 characters at most), its date, its link, and the number of its
-/// image among the feed's images (<see cref="IFeeds.ImageAsync"/>), null without image.
+/// An article (rule 50): its title, its summary as plain text (300 characters at most), its date, its link, and the key of its
+/// image (<see cref="IFeeds.ImageAsync"/>), the same as long as the image's address is, null without image.
 /// </summary>
-public sealed record FeedArticle(string Title, string Summary, DateTimeOffset? PublishedAt, string? Link, int? Image);
+public sealed record FeedArticle(string Title, string Summary, DateTimeOffset? PublishedAt, string? Link, string? Image);
 
 /// <summary>An image of an article, read through the protected outgoing calls.</summary>
 public sealed record FeedImage(byte[] Content, string ContentType);

@@ -66,11 +66,31 @@ public sealed record PlayerState(
 /// A slideshow (applications.md, rule 43) arrives as one entry per media, in order: <paramref name="Transition"/> says how each
 /// comes in, « fade », « slide », « fade-black » or « none »; entries with the same <paramref name="Shuffle"/> are one slideshow in random
 /// order, mixed again at each lap of the loop. A player that does not know these fades from one to the next, in order.
+/// A Flux RSS content (applications.md, rules 46 to 54; ADR 0024) has an empty <paramref name="Url"/> and its <paramref name="Feed"/>;
+/// a player that does not know feeds skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
     string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null,
-    string? Composition = null, IReadOnlyList<string>? Media = null, string Transition = "fade", string? Shuffle = null);
+    string? Composition = null, IReadOnlyList<string>? Media = null, string Transition = "fade", string? Shuffle = null, PlayerFeed? Feed = null);
+
+/// <summary>
+/// A feed shown full screen (applications.md, rules 53 and 54): its articles are at <paramref name="Url"/>, with the token, asked again every
+/// 15 minutes without « Publier » (rule 51). <paramref name="Presentation"/> « article », « list » or « cover »; the <paramref name="Articles"/>
+/// most recent, each for <paramref name="SecondsPerArticle"/>; what each shows; a QR code to the article; <paramref name="Look"/> « dark »,
+/// « light » or « color ». No article, never: the content is skipped (rule 52).
+/// </summary>
+public sealed record PlayerFeed(
+    string Url, string Presentation, int Articles, int SecondsPerArticle, bool Image, bool Summary, bool Date, bool Source, bool Qr, string Look);
+
+/// <summary>The articles of a feed, the most recent first, and its <paramref name="Title"/>, the source of every article.</summary>
+public sealed record PlayerNews(string Title, IReadOnlyList<PlayerArticle> Articles);
+
+/// <summary>
+/// An article: its title, its summary as plain text, its date (shown relative by the player), its link (for the QR code), and the address
+/// of its image, with the token, if it has one.
+/// </summary>
+public sealed record PlayerArticle(string Title, string Summary, DateTimeOffset? Date, string? Link, string? Image);
 
 /// <summary>
 /// A schedule slot: its images on the <paramref name="Days"/> (bit 0 Monday to bit 6 Sunday), from <paramref name="Start"/> to

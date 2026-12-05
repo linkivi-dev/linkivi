@@ -1,3 +1,4 @@
+using Linkivi.Feeds.Contracts;
 using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
@@ -9,7 +10,7 @@ namespace Linkivi.Screens.Player;
 
 /// <summary>What a paired device reads and tells, within its screen's organization (ADR 0010).</summary>
 internal sealed class PlayerService(
-    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, TimeProvider clock)
+    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock)
 {
     /// <summary>The published name, format, playlist and agenda: the programmed playlists come with their images (ADR 0020).</summary>
     public async Task<PlayerState> StateAsync(Screen screen, CancellationToken cancellationToken = default)
@@ -73,12 +74,40 @@ internal sealed class PlayerService(
             : null;
     }
 
+    /// <summary>The latest articles of a feed that a playlist of the screen shows, by its key (ADR 0024); null for any other.</summary>
+    public async Task<PlayerNews?> NewsAsync(Screen screen, string key, CancellationToken cancellationToken = default)
+    {
+        if (await FeedOfAsync(screen, key, cancellationToken).ConfigureAwait(false) is not { } address
+            || await feeds.LatestAsync(address, cancellationToken).ConfigureAwait(false) is not { } news)
+        {
+            return null;
+        }
+
+        return new PlayerNews(news.Title, news.Articles.Select(a => new PlayerArticle(
+            a.Title, a.Summary, a.PublishedAt, a.Link, a.Image is { } image ? $"{FeedUrl(address)}/images/{image}" : null)).ToList());
+    }
+
+    /// <summary>The image of an article of a feed that the screen shows.</summary>
+    public async Task<FeedImage?> FeedImageAsync(Screen screen, string key, string image, CancellationToken cancellationToken = default) =>
+        await FeedOfAsync(screen, key, cancellationToken).ConfigureAwait(false) is { } address
+            ? await feeds.ImageAsync(address, image, cancellationToken).ConfigureAwait(false)
+            : null;
+
+    private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken) =>
+        (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
+            .SelectMany(p => p.Contents).Select(c => c.Feed?.Address).OfType<string>()
+            .FirstOrDefault(a => FeedAddress.KeyOf(a) == key);
+
     private static List<PlayerImage> Images(PublishedPlaylist? playlist) =>
         playlist?.Contents
             .Where(c => (c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
-                || (c.Application == PublishedContent.Composition && c.Page is not null))
+                || (c.Application == PublishedContent.Composition && c.Page is not null)
+                || (c.Application == PublishedContent.Rss && c.Feed is not null))
             .Select(c => c.Application == PublishedContent.Composition
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl), Media: c.Media.Select(MediaUrl).ToList())
+                : c.Feed is { } feed
+                ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(
+                    FeedUrl(feed.Address), feed.Presentation, feed.Articles, feed.SecondsPerArticle, feed.Image, feed.Summary, feed.Date, feed.Source, feed.Qr, feed.Look))
                 : new PlayerImage(
                     MediaUrl(c.MediaId!.Value), c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
                     c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To,
@@ -86,6 +115,8 @@ internal sealed class PlayerService(
             .ToList() ?? [];
 
     private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";
+
+    private static string FeedUrl(string address) => $"{PlayerEndpoints.Prefix}/feeds/{FeedAddress.KeyOf(address)}";
 
     /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
     private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)
