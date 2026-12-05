@@ -12,6 +12,13 @@ export function staleImages(kept: readonly string[], shown: readonly string[], f
   return kept.filter((url) => !paths.has(pathOf(url)) && !images.some((prefix) => pathOf(url).startsWith(prefix)));
 }
 
+/** The kept images of `feed` that none of its latest articles uses any more: a feed keeps the pictures of its last articles only (rule 52). */
+export function oldFeedImages(kept: readonly string[], feed: string, current: readonly string[]): string[] {
+  const prefix = `${pathOf(feed)}/images/`;
+  const used = new Set(current.map(pathOf));
+  return kept.filter((url) => pathOf(url).startsWith(prefix) && !used.has(pathOf(url)));
+}
+
 function pathOf(url: string): string {
   return new URL(url, "http://player.invalid").pathname;
 }

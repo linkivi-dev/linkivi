@@ -178,6 +178,34 @@ public class PlaylistRssTests(PostgresFixture postgres)
         Assert.Single(await ItemsAsync(host, horizon, id));
     }
 
+    [Fact]
+    public async Task A_screen_reads_only_the_feeds_of_its_own_published_list()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Other, "Atlas"));
+        var owner = await host.SignedInClientAsync(Owner);
+        var other = await host.SignedInClientAsync(Other);
+        var news = await CreateAsync(owner, "Actualités");
+        var quiet = await CreateAsync(owner, "Calme");
+        await RssAsync(owner, $"/playlists/{news}?add=rss", await VersionAsync(host, horizon, news), "save", ("Address", Demo));
+        await PublishAsync(host, horizon, news);
+        await PublishAsync(host, horizon, quiet);
+        var (_, reader) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0], news);
+        var (_, neighbour) = await PairAsync(host, owner, "Accueil 2", (await ZonesAsync(host, horizon))[0], quiet);
+        var (_, stranger) = await PairAsync(host, other, "Atlas 1", (await ZonesAsync(host, atlas))[0]);
+        var feed = (await StateAsync(Device(host, reader))).Images.Single().Feed!.Url;
+        var image = (await Device(host, reader).GetFromJsonAsync<PlayerNews>(new Uri(feed, UriKind.Relative), Ct))!.Articles[0].Image!;
+
+        foreach (var token in new[] { neighbour, stranger })
+        {
+            using var articles = await Device(host, token).GetAsync(new Uri(feed, UriKind.Relative), Ct);
+            using var picture = await Device(host, token).GetAsync(new Uri(image, UriKind.Relative), Ct);
+            Assert.Equal(HttpStatusCode.NotFound, articles.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, picture.StatusCode);
+        }
+    }
+
     /// <summary>« Vérifier » (act check) or « Ajouter à la liste » / « Enregistrer » (act save) in the window of a Flux RSS content.</summary>
     private static Task<HttpResponseMessage> RssAsync(HttpClient client, string path, string version, string act, params (string Key, string Value)[] fields)
     {

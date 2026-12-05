@@ -27,7 +27,7 @@ internal sealed class FeedService(FeedCache cache, IFeedSource source, ICurrentO
             return new FeedCheck(FeedStatus.Invalid);
         }
 
-        var entry = await ReadAsync(usable, Checked, cancellationToken).ConfigureAwait(false);
+        var entry = await ReadAsync(usable, Checked, cancellationToken, retryFailure: true).ConfigureAwait(false);
         return entry.LastStatus == FeedStatus.Found ? new FeedCheck(FeedStatus.Found, entry.News) : new FeedCheck(entry.LastStatus ?? FeedStatus.Unreachable);
     }
 
@@ -60,11 +60,14 @@ internal sealed class FeedService(FeedCache cache, IFeedSource source, ICurrentO
             .Where(a => a.Entry?.FailingSince is not null)
             .ToDictionary(a => a.Address, a => a.Entry!.FailingSince!.Value, StringComparer.Ordinal);
 
-    /// <summary>The entry of the feed, read again when its last attempt is older than <paramref name="age"/>; one read at a time per feed.</summary>
-    private async Task<FeedEntry> ReadAsync(string address, TimeSpan age, CancellationToken cancellationToken)
+    /// <summary>
+    /// The entry of the feed, read again when its last attempt is older than <paramref name="age"/>, or failed and <paramref name="retryFailure"/>
+    /// (« Réessayer »); one read at a time per feed. A read cancelled by the caller leaves the entry as it was.
+    /// </summary>
+    private async Task<FeedEntry> ReadAsync(string address, TimeSpan age, CancellationToken cancellationToken, bool retryFailure = false)
     {
         var entry = cache.Entry(Organization, address, clock.GetUtcNow());
-        if (IsRecent(entry, age))
+        if (IsRecent(entry, age) && !(retryFailure && entry.LastStatus != FeedStatus.Found))
         {
             return entry;
         }
@@ -72,7 +75,7 @@ internal sealed class FeedService(FeedCache cache, IFeedSource source, ICurrentO
         await entry.Reading.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (IsRecent(entry, age))
+            if (IsRecent(entry, age) && !(retryFailure && entry.LastStatus != FeedStatus.Found))
             {
                 return entry;
             }

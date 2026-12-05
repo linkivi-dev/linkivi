@@ -59,7 +59,7 @@ internal sealed class WebFeedSource : IFeedSource, IDisposable
 
             return new Download(buffer.ToArray(), response.Content.Headers.ContentType?.MediaType);
         }
-        catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException or SocketException)
+        catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException or SocketException && !cancellationToken.IsCancellationRequested)
         {
             return null;
         }

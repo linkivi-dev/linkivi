@@ -4,7 +4,7 @@ import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
 import { localDay, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
-import { keepImage, keptImage } from "./store.ts";
+import { dropOldFeedImages, keepImage, keptImage } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import type { Stage } from "./views.ts";
 import { sourcesOf, type Page } from "./composition/page.ts";
@@ -149,6 +149,7 @@ export class Playback {
   private async showFeed(feed: NonNullable<PlayerState["images"][number]["feed"]>): Promise<number> {
     const news = await newsOf(this.token, feed.url);
     const articles = (news?.articles ?? []).slice(0, feed.articles);
+    void this.dropOld(feed.url, (news?.articles ?? []).map((a) => a.image).filter((image): image is string => !!image));
     if (!news || articles.length === 0) throw new NoArticle();
     const pictures = new Map<string, string>();
     if (feed.image) {
@@ -164,6 +165,19 @@ export class Playback {
     const source = (article: FeedArticle) => (article.image ? pictures.get(article.image) ?? null : null);
     this.stage.showFeed(feed, news.title, articles, source, this.texts);
     return articles.length * feed.secondsPerArticle;
+  }
+
+  /** The pictures of articles gone from the feed leave the device and the memory. */
+  private async dropOld(feed: string, current: readonly string[]): Promise<void> {
+    const prefix = `${feed}/images/`;
+    const used = new Set(current);
+    for (const [url, source] of [...this.sources]) {
+      if (url.startsWith(prefix) && !used.has(url)) {
+        if (source.startsWith("blob:")) URL.revokeObjectURL(source);
+        this.sources.delete(url);
+      }
+    }
+    await dropOldFeedImages(feed, current).catch(() => []);
   }
 
   stop(): void {

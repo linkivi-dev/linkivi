@@ -1,7 +1,7 @@
 // What the device keeps to play without network (players.md, rule 10): the last state and its images.
 import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
-import { feedsOf, filesOf, staleImages } from "./offline.ts";
+import { feedsOf, filesOf, oldFeedImages, staleImages } from "./offline.ts";
 import { forgetOtherFeeds } from "./feed/news.ts";
 
 const stateKey = "linkivi.screen-state";
@@ -58,6 +58,17 @@ export async function purge(state: PlayerState): Promise<void> {
   }
   const kept = (await cache.keys()).map((request) => request.url);
   await Promise.all(staleImages(kept, shown.flatMap(filesOf), feeds).map((url) => cache.delete(url)));
+}
+
+/** Drops the kept pictures of a feed that its latest articles no longer use; returns their addresses. */
+export async function dropOldFeedImages(feed: string, current: readonly string[]): Promise<string[]> {
+  const cache = await media();
+  if (!cache) {
+    return [];
+  }
+  const old = oldFeedImages((await cache.keys()).map((request) => request.url), feed, current);
+  await Promise.all(old.map((url) => cache.delete(url)));
+  return old;
 }
 
 /** The screen was deleted or paired again: nothing of the previous one stays. */

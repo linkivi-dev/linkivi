@@ -98,6 +98,22 @@ public class FeedServiceTests
         Assert.Empty(other.Failing([Demo]));
     }
 
+    [Fact]
+    public async Task Retrying_reads_a_failed_feed_again_at_once_but_a_found_one_waits_a_minute()
+    {
+        var feeds = For(Guid.NewGuid());
+        const string Late = "https://demo.linkivi.test/plus-tard.xml";
+
+        var down = await feeds.CheckAsync(Late, Ct);
+        source.Serve(Late, """<rss version="2.0"><channel><title>Plus tard</title></channel></rss>""");
+        var back = await feeds.CheckAsync(Late, Ct);
+        await feeds.CheckAsync(Late, Ct);
+
+        Assert.Equal(FeedStatus.Unreachable, down.Status);
+        Assert.Equal(FeedStatus.Found, back.Status);
+        Assert.Equal(2, source.Asked[Late]);
+    }
+
     private sealed class Clock : TimeProvider
     {
         private DateTimeOffset now = new(2026, 12, 5, 12, 0, 0, TimeSpan.Zero);

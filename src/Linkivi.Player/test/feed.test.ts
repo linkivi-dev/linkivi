@@ -47,3 +47,10 @@ test("the window's total reads the duration fields as the server does", async ()
   assert.equal(totalOf(5, 10), "5 × 10 s = 0:50");
   assert.equal(totalOf(2, 90), "2 × 1:30 = 3:00");
 });
+
+test("a feed keeps the pictures of its latest articles only", async () => {
+  const { oldFeedImages } = await import("../src/offline.ts");
+  const feed = "/api/player/v1/feeds/abc";
+  const kept = [`http://h${feed}/images/1`, `http://h${feed}/images/2`, "http://h/api/player/v1/feeds/other/images/1", "http://h/api/player/v1/media/x"];
+  assert.deepEqual(oldFeedImages(kept, feed, [`${feed}/images/2`]), [`http://h${feed}/images/1`]);
+});

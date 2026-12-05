@@ -17,6 +17,11 @@ public partial class PlaylistPage
     /// </summary>
     private async Task SaveRssAsync(ContentView? content)
     {
+        if (!Access.CanEdit)
+        {
+            return;
+        }
+
         if (Form("act") == "remove" && content is not null)
         {
             await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "");
