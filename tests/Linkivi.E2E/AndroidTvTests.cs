@@ -95,6 +95,7 @@ public class AndroidTvTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Nouveau code enregistré. Les écrans le reçoivent dans la minute.");
         await Assertions.Expect(code).ToHaveTextAsync(new Regex(@"^\d{4}$"));
         Assert.NotEqual(first, await code.InnerTextAsync());
+        await Assertions.Expect(page.GetByLabel("Nom de l'entreprise")).Not.ToHaveValueAsync("");
         await RunningLinkivi.CaptureAsync(page, "reglages-code-ecrans");
     }
 }

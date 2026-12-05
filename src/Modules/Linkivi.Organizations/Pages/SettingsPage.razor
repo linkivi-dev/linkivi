@@ -106,8 +106,9 @@
       return;
     }
 
+    var posted = PostedInput is not null;
     screenCode = await Settings.ScreenSettingsCodeAsync();
-    if (PostedInput is not null)
+    if (posted)
     {
       loaded = true;
       return;
