@@ -38,7 +38,7 @@ Invoke-Etape 'Player : tests' { npm test --prefix $player }
 $android = Join-Path $racine 'src/Linkivi.AndroidTv'
 if ($env:ANDROID_HOME -or (Test-Path (Join-Path $android 'local.properties'))) {
     $gradlew = if ($IsWindows -or $env:OS -eq 'Windows_NT') { Join-Path $android 'gradlew.bat' } else { Join-Path $android 'gradlew' }
-    Invoke-Etape 'Android TV : tests' { & $gradlew -p $android --no-daemon -q testReleaseUnitTest }
+    Invoke-Etape 'Android TV : tests' { & $gradlew -p $android --no-daemon -q testDebugUnitTest }
 } else {
     Write-Host '== Android TV : pas de SDK Android ici (ANDROID_HOME), la CI le vérifie.'
 }
