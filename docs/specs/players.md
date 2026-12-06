@@ -85,7 +85,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
     - **Actions** : « Recharger le player » (sans effacer les fichiers gardés), « Réglages réseau d'Android », « Quitter vers Android », « Déconnecter cet écran » en rouge, avec confirmation (efface le jeton et les fichiers gardés, affiche un nouveau code) ;
     - **Autorisations** : « Démarrer à l'allumage », accordée ou non ; une ligne non accordée ouvre la page d'Android qui l'accorde ;
     - **Serveur** : l'adresse de Linkivi, fixée à la compilation ; la changer déconnecte l'écran.
-27. L'app est distribuée en APK signé, téléchargeable depuis Linkivi à l'adresse `/android` ; Google Play viendra après un essai d'une semaine sur un vrai boîtier.
+27. L'app est distribuée en APK signé, téléchargeable depuis Linkivi à l'adresse `/android` ; le lien est en bas des pages de connexion (« Télécharger l'app Android ») et dans Réglages › App Android, onglet ouvert à tous (taille, date de dépôt, adresse à taper sur un boîtier, quatre étapes d'installation ; « pas encore déposée » si le serveur n'a pas d'APK). Demande de l'utilisateur du 2026-12-06, sans maquette, emplacements à revoir. Tant que la clé de signature n'existe pas, l'APK déposé est signé en debug (« Version d'essai ») ; Google Play viendra après un essai d'une semaine sur un vrai boîtier.
 
 ## Écarts (tranche verticale, PR « Écrans et player web »)
 - Le player suit la langue du navigateur, avant comme après l'appairage : l'organisation n'a pas encore de langue (règle 13). Après l'appairage, il n'affiche aucun texte.

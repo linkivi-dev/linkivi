@@ -16,10 +16,14 @@ internal static class AndroidApp
 
     public const string ContentType = "application/vnd.android.package-archive";
 
+    /// <summary>The APK put on the server, or null when there is none yet.</summary>
+    public static FileInfo? Apk(IConfiguration configuration) =>
+        configuration["Android:Apk"] is { Length: > 0 } apk && File.Exists(apk) ? new FileInfo(apk) : null;
+
     public static void Map(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet(Path, (IConfiguration configuration) =>
-            configuration["Android:Apk"] is { Length: > 0 } apk && File.Exists(apk)
-                ? Results.File(apk, ContentType, "Linkivi.apk")
+            Apk(configuration) is { } apk
+                ? Results.File(apk.FullName, ContentType, "Linkivi.apk")
                 : Results.NotFound())
             .AllowAnonymous()
             .WithMetadata(WithoutSignedInPerson.Instance)

@@ -1,0 +1,55 @@
+@page "/settings/android"
+@* Réglages > App Android (players.md, rule 27): the APK of the Android app to download, and how to install it. *@
+@using System.Globalization
+@using Microsoft.Extensions.Configuration
+@inject ScreenAccess Access
+@inject IConfiguration Configuration
+@inject IStringLocalizer<AndroidText> T
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <SettingsTabs ManagesOrganization="Access.CanManage" />
+  <section class="android-app" aria-label="@T["Title"]">
+    <div class="android-head">
+      <span class="android-icon" aria-hidden="true"><Icon Name="monitor" /></span>
+      <span class="android-name">
+        <b>@T["Name"]</b>
+        <small>@(apk is { } file ? T["Details", Size(file.Length), file.LastWriteTime.ToString("d", CultureInfo.CurrentCulture)] : T["Missing"])</small>
+      </span>
+      @if (apk is not null)
+      {
+        <a class="btn btn-primary" href="@AndroidApp.Path" download><Icon Name="download" />@T["Download"]</a>
+      }
+    </div>
+    @if (apk is not null)
+    {
+      <p class="muted">@T["Address"] <span class="mono android-url">@Address</span></p>
+      <ol class="android-steps">
+        <li>@T["Step1"]</li>
+        <li>@T["Step2"]</li>
+        <li>@T["Step3"]</li>
+        <li>@T["Step4"]</li>
+      </ol>
+    }
+  </section>
+</div>
+
+@code {
+  private FileInfo? apk;
+
+  private string Address => Navigation.ToAbsoluteUri(AndroidApp.Path).ToString();
+
+  protected override void OnInitialized()
+  {
+    if (!Access.CanView)
+    {
+      Navigation.NavigateTo("/organizations");
+      return;
+    }
+    apk = AndroidApp.Apk(Configuration);
+  }
+
+  private static string Size(long bytes) => (bytes / 1024d / 1024d).ToString("0.0", CultureInfo.CurrentCulture);
+}

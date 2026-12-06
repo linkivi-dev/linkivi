@@ -33,6 +33,9 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await postgres.StartAsync();
+        Directory.CreateDirectory(mediaRoot);
+        var apk = Path.Combine(mediaRoot, "Linkivi.apk");
+        await File.WriteAllBytesAsync(apk, new byte[2 * 1024 * 1024]);
         host = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(b => b
                 .UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString())
@@ -42,7 +45,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake")
-                .UseSetting("Feeds:Source", "Fake"));
+                .UseSetting("Feeds:Source", "Fake")
+                .UseSetting("Android:Apk", apk));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();

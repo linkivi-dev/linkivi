@@ -15,6 +15,7 @@
 .auth-footer form { margin: 0; }
 .auth-player { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-3); }
 .auth-player a { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.auth-player + .auth-player { margin-top: -22px; }
 
 .auth-hero {
   position: relative; display: flex; flex-direction: column; gap: 40px; min-height: 100vh; padding: 56px 0 0; overflow: hidden; color: #e8eef5;

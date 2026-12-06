@@ -88,6 +88,8 @@
   <data name="SignInLead" xml:space="preserve"><value>Access your Linkivi space.</value></data>
   <data name="OpenPlayer" xml:space="preserve"><value>Open the web player</value></data>
   <data name="OpenPlayerHint" xml:space="preserve"><value>On the screen's browser</value></data>
+  <data name="DownloadAndroid" xml:space="preserve"><value>Download the Android app</value></data>
+  <data name="DownloadAndroidHint" xml:space="preserve"><value>Android TV box or phone</value></data>
   <data name="HeroLive" xml:space="preserve"><value>Live on your screens</value></data>
   <data name="HeroTitle" xml:space="preserve"><value>Inform everyone,</value></data>
   <data name="HeroTitleAccent" xml:space="preserve"><value>in 30 seconds.</value></data>

@@ -36,3 +36,12 @@
 /* Code des réglages des écrans (organisations.md, règle 4 bis). */
 .screen-code-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .screen-code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 28px; font-weight: 500; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; padding: 6px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+
+/* Réglages > App Android. */
+.android-app { max-width: 760px; display: flex; flex-direction: column; gap: 18px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.android-head { display: flex; align-items: center; gap: 16px; }
+.android-icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; background: #3cb37a; }
+.android-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.android-name small { color: var(--text-2); font-size: 13px; }
+.android-url { color: var(--text); user-select: all; word-break: break-all; }
+.android-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

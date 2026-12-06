@@ -12,6 +12,7 @@
   <a href="@Account" aria-current="@Current(Account)">@T["AccountTab"]</a>
   <a href="@Applications" aria-current="@Current(Applications)">@T["ApplicationsTab"]</a>
   <a href="@Widgets" aria-current="@Current(Widgets)">@T["WidgetsTab"]</a>
+  <a href="@Android" aria-current="@Current(Android)">@T["AndroidTab"]</a>
   @if (ManagesOrganization)
   {
     <span class="tabs-sep" aria-hidden="true"></span>
@@ -26,6 +27,7 @@
   public const string Account = "/account";
   public const string Applications = "/settings/apps";
   public const string Widgets = "/settings/widgets";
+  public const string Android = "/settings/android";
   public const string Members = "/organization/members";
   public const string Zones = "/organization/zones";
   public const string Company = "/organization/settings";
