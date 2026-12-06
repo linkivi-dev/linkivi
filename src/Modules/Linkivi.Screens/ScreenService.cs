@@ -158,6 +158,9 @@ internal sealed class ScreenService(
                 WidgetOutcome.LabelTooLong => ScreenOutcome.WidgetLabelTooLong,
                 WidgetOutcome.PlaceTaken => ScreenOutcome.WidgetPlaceTaken,
                 WidgetOutcome.NoRoom => ScreenOutcome.WidgetNoRoom,
+                WidgetOutcome.AddressInvalid => ScreenOutcome.WidgetAddressInvalid,
+                WidgetOutcome.NotAFeed => ScreenOutcome.WidgetNotAFeed,
+                WidgetOutcome.CountInvalid => ScreenOutcome.WidgetCountInvalid,
                 _ => ScreenOutcome.WidgetRefused,
             };
         }

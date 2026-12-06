@@ -58,4 +58,45 @@ public class RssTests(RunningLinkivi linkivi)
         await Assertions.Expect(player.Locator(".boot-screen")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await RunningLinkivi.CaptureAsync(player, "flux-rss-player");
     }
+
+    [Fact]
+    public async Task A_feed_widget_runs_the_titles_of_its_feed_in_a_band_of_the_screen()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(1280, 720);
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
+
+        await page.GotoAsync("/settings/widgets");
+        await page.GetByRole(AriaRole.Switch, new() { Name = "« Flux RSS » pour l’entreprise" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Flux RSS » est activé.");
+        await page.GotoAsync("/screens");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
+        await dialog.Locator("label[for=screen-tab-widgets]").ClickAsync();
+        await dialog.Locator(".wg-item[data-kind=Rss] label.switch").ClickAsync();
+        await dialog.GetByLabel("Adresse du flux").FillAsync(FakeFeedSource.Demo);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
+        await dialog.Locator("label[for=screen-tab-widgets]").ClickAsync();
+        await Assertions.Expect(dialog.Locator(".wg-item[data-kind=Rss]")).ToContainTextAsync("Horizon SA — Actualités · 5 articles");
+        await Assertions.Expect(dialog.Locator(".wd-layer > [data-wd=rss] .wd-run")).ToContainTextAsync("Nouveau site de Genève");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await RunningLinkivi.CaptureAsync(page, "widget-flux-rss");
+        await page.GotoAsync("/screens");
+        await ScreenTests.PublishScreensAsync(page, "Publié sur 1 écran.");
+
+        await Assertions.Expect(player.Locator(".widgets [data-wd=rss] .wd-run")).ToContainTextAsync("Nouveau site de Genève", new() { Timeout = 15_000 });
+        await Assertions.Expect(player.Locator(".boot-screen")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
+        await RunningLinkivi.CaptureAsync(player, "widget-flux-rss-player");
+    }
 }

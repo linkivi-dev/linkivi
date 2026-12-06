@@ -28,7 +28,7 @@
         var key = WidgetCatalogue.Of(kind).Key;
         var name = T["Widget" + key];
         var field = $"Input.W.{kind}.";
-        <div class="wg-item" data-kind="@kind">
+        <div class="wg-item" data-kind="@kind" data-titles="@(kind == WidgetKind.Rss ? Titles : null)">
           <input class="sr-only wg-pick" type="radio" name="widget-selected" id="wsel-@kind" value="@kind" checked="@(kind == Selected)" />
           @if (Editable)
           {
@@ -74,6 +74,29 @@
                 <input id="@(field)Label" name="@(field)Label" value="@widget.Settings.Label" maxlength="@WidgetSettings.LabelMaxLength" placeholder="@T["LabelPlaceholder"]" disabled="@(!Editable)" />
               </div>
             }
+            else if (kind == WidgetKind.Rss)
+            {
+              <div class="field">
+                <label for="@(field)Address">@T["FeedAddress"]</label>
+                <input id="@(field)Address" name="@(field)Address" value="@widget.Settings.Address" placeholder="https://…/rss" maxlength="500" inputmode="url" spellcheck="false" autocomplete="off" disabled="@(!Editable)" />
+                <span class="hint">@FeedLine</span>
+              </div>
+              <div class="two-cols">
+                <div class="field">
+                  <label for="@(field)Label">@T["Label"]</label>
+                  <input id="@(field)Label" name="@(field)Label" value="@widget.Settings.Label" maxlength="@WidgetSettings.LabelMaxLength" placeholder="@T["FeedLabelPlaceholder"]" disabled="@(!Editable)" />
+                </div>
+                <div class="field">
+                  <label for="@(field)Count">@T["FeedCount"]</label>
+                  <Stepper Id="@(field + "Count")" Name="@(field + "Count")" Value="@widget.Settings.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)" Min="1" Max="WidgetSettings.MaxTitles"
+                           MinusLabel="@T["FeedFewer"]" PlusLabel="@T["FeedMore"]" Disabled="!Editable" />
+                </div>
+              </div>
+              <div class="two-cols">
+                <Choice Name="@(field + "Separator")" Label="@T["FeedSeparator"]" Value="@widget.Settings.Separator" Options="@([("dot", "•"), ("dash", "—"), ("bar", "|")])" Disabled="!Editable" />
+                <Choice Name="@(field + "Time")" Label="@T["FeedTime"]" Value="@(widget.Settings.Time ? "true" : "false")" Options="@([("false", T["No"].Value), ("true", T["Yes"].Value)])" Disabled="!Editable" />
+              </div>
+            }
             else
             {
               <div class="field">
@@ -106,6 +129,20 @@
   /// <summary>The owner and the administrators turn widgets on for the company (applications.md, rule 31).</summary>
   [Parameter]
   public bool CanManage { get; set; }
+
+  /// <summary>What the feed of the Flux RSS widget gave, when it has an address.</summary>
+  [Parameter]
+  public Linkivi.Feeds.Contracts.FeedCheck? Feed { get; set; }
+
+  private string Titles => System.Text.Json.JsonSerializer.Serialize(Feed?.News?.Articles.Select(a => a.Title) ?? []);
+
+  private string FeedLine => Feed switch
+  {
+    null => T["FeedHint"],
+    { News: { Articles.Count: > 0 } news } => T["FeedFound", news.Title, news.Articles.Count],
+    { News: { } empty } => T["FeedEmpty", empty.Title],
+    _ => T["FeedUnreachable"],
+  };
 
   /// <summary>The company's time zone, for the clock's hint.</summary>
   [Parameter]

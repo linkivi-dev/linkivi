@@ -5,6 +5,7 @@
 @inject ScreenScheduling Scheduling
 @inject ScreenAccess Access
 @inject WidgetService Widgets
+@inject Linkivi.Feeds.Contracts.IFeeds Feeds
 @inject IOrganizationDirectory Organizations
 @inject TimeProvider Clock
 @inject IStringLocalizer<ScreenText> T
@@ -91,7 +92,7 @@ else if (selected is not null && OpenId is not null)
   <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
                 Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" OnSubmit="SaveAsync"
                 WakeAt="@ScheduleMoment.Time(now.Add(ScreenService.AwakeFor), zone)" OnWake="WakeAsync"
-                Widgets="screenWidgets" WidgetsTab="widgetsTab" Selected="SelectedWidget" CanManage="Access.CanManage" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
+                Widgets="screenWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" CanManage="Access.CanManage" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
 }
 else if (selected is not null && DeleteId is not null && Access.CanEdit)
 {

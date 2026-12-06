@@ -93,10 +93,25 @@ internal sealed class PlayerService(
             ? await feeds.ImageAsync(address, image, cancellationToken).ConfigureAwait(false)
             : null;
 
-    private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken) =>
-        (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
-            .SelectMany(p => p.Contents).Select(c => c.Feed?.Address).OfType<string>()
-            .FirstOrDefault(a => FeedAddress.KeyOf(a) == key);
+    /// <summary>The address of a feed the screen shows by its key: a content of its playlists, or its published feed widget.</summary>
+    private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken)
+    {
+        var contents = (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
+            .SelectMany(p => p.Contents).Select(c => c.Feed?.Address).OfType<string>();
+        if (contents.FirstOrDefault(a => FeedAddress.KeyOf(a) == key) is { } address)
+        {
+            return address;
+        }
+
+        var url = $"{PlayerEndpoints.Prefix}/feeds/{key}";
+        if (!WidgetRules.Read(screen.PublishedWidgets).Any(w => w.Feed == url))
+        {
+            return null;
+        }
+
+        var widgets = await db.PlacedWidgets.AsNoTracking().Where(w => w.ScreenId == screen.Id && w.Kind == WidgetKind.Rss).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return widgets.Select(w => w.Settings.Address).FirstOrDefault(a => FeedAddress.KeyOf(a) == key);
+    }
 
     private static List<PlayerImage> Images(PublishedPlaylist? playlist) =>
         playlist?.Contents
@@ -116,7 +131,7 @@ internal sealed class PlayerService(
 
     private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";
 
-    private static string FeedUrl(string address) => $"{PlayerEndpoints.Prefix}/feeds/{FeedAddress.KeyOf(address)}";
+    private static string FeedUrl(string address) => WidgetRules.FeedUrl(address);
 
     /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
     private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)

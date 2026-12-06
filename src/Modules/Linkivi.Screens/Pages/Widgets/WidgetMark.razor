@@ -4,7 +4,19 @@
 @if (Widget.Place.StartsWith("band", StringComparison.Ordinal))
 {
   <span class="wd-band wd-@Widget.Place wd-@Widget.Look @(Widget.Align is { } align ? "wd-align-" + align : "") @(Faint ? "is-faint" : "")" data-wd="@Widget.Kind" data-speed="@Widget.Speed" data-edited="@(Edited ? "true" : null)" hidden="@Hidden">
-    @if (Widget.Kind == "ticker")
+    @if (Widget.Kind == "rss")
+    {
+      @if (string.IsNullOrEmpty(Widget.Label))
+      {
+        <b class="wd-label wd-rss-badge" aria-hidden="true">RSS</b>
+      }
+      else
+      {
+        <b class="wd-label">@Widget.Label</b>
+      }
+      <span class="wd-run"><span>@string.Join($"   {Separator}   ", Titles.Take(Widget.Count ?? 10))</span></span>
+    }
+    else if (Widget.Kind == "ticker")
     {
       <b class="wd-label" hidden="@string.IsNullOrEmpty(Widget.Label)">@Widget.Label</b>
       <span class="wd-run"><span>@Run</span></span>
@@ -39,6 +51,12 @@ else
   /// <summary>The widget being set, redrawn by widgets.js as its settings change.</summary>
   [Parameter]
   public bool Edited { get; set; }
+
+  /// <summary>The latest titles of the feed of a Flux RSS widget, newest first.</summary>
+  [Parameter]
+  public IReadOnlyList<string> Titles { get; set; } = [];
+
+  private string Separator => Widget.Separator switch { "dash" => "—", "bar" => "|", _ => "•" };
 
   private string Run => string.Join("   •   ", (Widget.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 

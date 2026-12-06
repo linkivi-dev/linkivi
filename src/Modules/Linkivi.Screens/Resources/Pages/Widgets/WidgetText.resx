@@ -24,8 +24,8 @@
   <data name="WidgetMessageHint" xml:space="preserve"><value>A short sentence that stays, in a corner or a band.</value></data>
   <data name="WidgetWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="WidgetWeatherHint" xml:space="preserve"><value>Now or over 3 days, for a place.</value></data>
-  <data name="WidgetNews" xml:space="preserve"><value>News</value></data>
-  <data name="WidgetNewsHint" xml:space="preserve"><value>The headlines of a news feed.</value></data>
+  <data name="WidgetRss" xml:space="preserve"><value>RSS feed</value></data>
+  <data name="WidgetRssHint" xml:space="preserve"><value>The latest titles of a feed, in a band.</value></data>
   <data name="WidgetCountdown" xml:space="preserve"><value>Countdown</value></data>
   <data name="WidgetCountdownHint" xml:space="preserve"><value>The days and hours before a date.</value></data>
   <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
@@ -91,4 +91,17 @@
   <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Centre</value></data>
   <data name="AlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="FeedAddress" xml:space="preserve"><value>Feed address</value></data>
+  <data name="FeedHint" xml:space="preserve"><value>The address of an RSS feed, checked when saved.</value></data>
+  <data name="FeedFound" xml:space="preserve"><value>{0} · {1} articles</value></data>
+  <data name="FeedEmpty" xml:space="preserve"><value>{0} · no article yet</value></data>
+  <data name="FeedUnreachable" xml:space="preserve"><value>Feed unreachable for now: it will be read again.</value></data>
+  <data name="FeedLabelPlaceholder" xml:space="preserve"><value>E.g. News</value></data>
+  <data name="FeedCount" xml:space="preserve"><value>Titles</value></data>
+  <data name="FeedFewer" xml:space="preserve"><value>Fewer titles</value></data>
+  <data name="FeedMore" xml:space="preserve"><value>More titles</value></data>
+  <data name="FeedSeparator" xml:space="preserve"><value>Separator</value></data>
+  <data name="FeedTime" xml:space="preserve"><value>Time of the article</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
 </root>

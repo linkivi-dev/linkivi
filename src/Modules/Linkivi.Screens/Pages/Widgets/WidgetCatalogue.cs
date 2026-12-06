@@ -14,7 +14,7 @@ internal static class WidgetCatalogue
         new("Ticker", "ticker", "#4F6BED", WidgetKind.Ticker),
         new("Message", "message", "#1F8A5B", WidgetKind.Message),
         new("Weather", "cloud-sun", "#3D63F2", null),
-        new("News", "rss", "#C2410C", null),
+        new("Rss", "rss", "#F2541B", WidgetKind.Rss),
         new("Countdown", "timer", "#7C3AED", null),
         new("Logo", "badge", "#E58A00", null),
         new("QrCode", "qr", "#5A6B80", null),

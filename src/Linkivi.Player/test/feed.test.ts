@@ -54,3 +54,11 @@ test("a feed keeps the pictures of its latest articles only", async () => {
   const kept = [`http://h${feed}/images/1`, `http://h${feed}/images/2`, "http://h/api/player/v1/feeds/other/images/1", "http://h/api/player/v1/media/x"];
   assert.deepEqual(oldFeedImages(kept, feed, [`${feed}/images/2`]), [`http://h${feed}/images/1`]);
 });
+
+test("a feed widget runs its latest titles with the separator chosen", async () => {
+  const { feedLine } = await import("../src/widgets.ts");
+  const news = { title: "Horizon", articles: [{ title: "Un", date: "2026-12-05T08:05:00Z" }, { title: "Deux" }, { title: "Trois" }] };
+  assert.equal(feedLine(news, 2, "dash", false), "Un   —   Deux");
+  assert.equal(feedLine(news, 1, "dot", true, "UTC", "fr"), "08:05  Un");
+  assert.equal(feedLine(null, 5, "bar", false), "");
+});

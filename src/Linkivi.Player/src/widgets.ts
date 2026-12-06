@@ -1,6 +1,8 @@
 // The widgets laid over what the screen shows (players.md, rule 19; applications.md, rules 22 to 27): the corners float over the
 // picture, a band takes its own room and the picture shrinks; the clock keeps the company's time without network; hidden in standby.
 import type { components } from "./contract.ts";
+import type { News } from "./feed/news.ts";
+import { refreshMs } from "./feed/when.ts";
 
 export type Widget = components["schemas"]["PlayerWidget"];
 
@@ -14,6 +16,19 @@ export function tickerLine(text: string | null | undefined): string {
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
     .join("   •   ");
+}
+
+/** The latest titles of a feed for a Flux RSS widget (applications.md, rule 59): `count` of them, with the time of each when asked. */
+export function feedLine(news: News | null, count: number | null | undefined, separator: string | null | undefined, time: boolean | null | undefined, zone?: string, lang?: string): string {
+  const mark = separator === "dash" ? "—" : separator === "bar" ? "|" : "•";
+  return (news?.articles ?? [])
+    .slice(0, Math.max(1, count ?? 10))
+    .map((article) => {
+      if (!time || !article.date) return article.title;
+      const at = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone || undefined }).format(new Date(article.date));
+      return `${at}  ${article.title}`;
+    })
+    .join(`   ${mark}   `);
 }
 
 /** The bands the widgets take: the content shrinks by as much (rule 19). */
@@ -90,6 +105,8 @@ export class WidgetLayer {
   private widgets: readonly Widget[] = [];
   private zone: string | undefined;
   private timer: number | undefined;
+  private feedTimer: number | undefined;
+  private news: ((url: string) => Promise<News | null>) | undefined;
 
   constructor(stage: HTMLElement) {
     this.stage = stage;
@@ -99,17 +116,21 @@ export class WidgetLayer {
   }
 
   /** Lays the published widgets; nothing changes when they are the same. */
-  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined): void {
+  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>): void {
     const next = widgets ?? [];
+    this.news = news ?? this.news;
     if (JSON.stringify(next) === JSON.stringify(this.widgets) && (zone ?? undefined) === this.zone) {
       return;
     }
     this.widgets = next;
     this.zone = zone ?? undefined;
-    const bands = bandsOf(next);
-    this.stage.classList.toggle("band-top", bands.top);
-    this.stage.classList.toggle("band-bottom", bands.bottom);
     this.layer.replaceChildren(...next.map((widget) => this.draw(widget)));
+    this.band();
+    window.clearInterval(this.feedTimer);
+    if (next.some((w) => w.kind === "rss")) {
+      void this.feeds();
+      this.feedTimer = window.setInterval(() => void this.feeds(), Math.min(refreshMs, 60_000));
+    }
     window.clearInterval(this.timer);
     if (next.some((w) => w.kind === "clock")) {
       this.tick();
@@ -118,11 +139,45 @@ export class WidgetLayer {
     window.requestAnimationFrame(() => this.pace());
   }
 
+  /** The bands of the widgets shown: a feed without titles leaves its band to the content (rule 52). */
+  private band(): void {
+    const shown = this.widgets.filter((_, i) => !(this.layer.children[i] as HTMLElement | undefined)?.hidden);
+    const bands = bandsOf(shown);
+    this.stage.classList.toggle("band-top", bands.top);
+    this.stage.classList.toggle("band-bottom", bands.bottom);
+  }
+
+  /** The titles of each feed widget, asked again when due (rule 51); hidden while its feed gives none. */
+  private async feeds(): Promise<void> {
+    const lang = document.documentElement.lang || navigator.language;
+    const boxes = [...this.layer.children] as (HTMLElement & { widget?: Widget })[];
+    for (const box of boxes) {
+      const widget = box.widget;
+      if (widget?.kind !== "rss" || !widget.feed || !this.news) continue;
+      const line = feedLine(await this.news(widget.feed), widget.count, widget.separator, widget.time, this.zone, lang);
+      const text = box.querySelector<HTMLElement>(".wd-run > span");
+      if (text && text.textContent !== line) text.textContent = line;
+      box.hidden = line.length === 0;
+    }
+    this.band();
+    this.pace();
+  }
+
   private draw(widget: Widget): HTMLElement {
     const band = widget.place.startsWith("band");
     const box = node("div", band ? `wd-band wd-${widget.place} wd-${widget.look}${widget.align ? ` wd-align-${widget.align}` : ""}` : `wd-corner wd-${widget.place} wd-${widget.size} wd-${widget.look}`);
     box.dataset.wd = widget.kind;
-    if (widget.kind === "ticker") {
+    if (widget.kind === "rss") {
+      const label = (widget.label ?? "").trim();
+      box.append(label ? node("b", "wd-label", label) : node("b", "wd-label wd-rss-badge", "RSS"));
+      const run = node("span", "wd-run");
+      const text = node("span", "");
+      text.dataset.speed = widget.speed ?? "normal";
+      run.append(text);
+      box.append(run);
+      box.hidden = true;
+      (box as HTMLElement & { widget?: Widget }).widget = widget;
+    } else if (widget.kind === "ticker") {
       const label = (widget.label ?? "").trim();
       if (label) box.append(node("b", "wd-label", label));
       const run = node("span", "wd-run");

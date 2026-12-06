@@ -1,3 +1,5 @@
+using Linkivi.Feeds.Contracts;
+using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens.Widgets;
@@ -6,7 +8,7 @@ namespace Linkivi.Screens.Widgets;
 /// The widgets (applications.md, rules 19 to 32): the owner and the administrators turn each kind on or off for the company; whoever
 /// may change a screen adds and sets its widgets. What the screens show changes with « Publier » (ecrans.md, rule 50).
 /// </summary>
-internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, ScreenDirectory directory)
+internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IInstalledApplications applications, IFeeds feeds)
 {
     public async Task<WidgetListing> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -14,7 +16,7 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         var enabled = await EnabledAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().OrderBy(s => s.Name).Select(s => new { s.Id, s.Name }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var on = await db.PlacedWidgets.AsNoTracking().Where(w => w.On).Select(w => new { w.Kind, w.ScreenId }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var rows = Enum.GetValues<WidgetKind>().Select(kind => new WidgetRow(
+        var rows = (await OfferedAsync(cancellationToken).ConfigureAwait(false)).Select(kind => new WidgetRow(
             kind, enabled.Contains(kind), screens.Where(s => on.Any(w => w.Kind == kind && w.ScreenId == s.Id)).Select(s => s.Name).ToList())).ToList();
         return new WidgetListing(rows, screens.Count, access.CanManage);
     }
@@ -23,6 +25,11 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
     public async Task SwitchAsync(WidgetKind kind, bool on, CancellationToken cancellationToken = default)
     {
         access.DemandManage();
+        if (!(await OfferedAsync(cancellationToken).ConfigureAwait(false)).Contains(kind))
+        {
+            return;
+        }
+
         var row = await db.EnabledWidgets.SingleOrDefaultAsync(e => e.Kind == kind, cancellationToken).ConfigureAwait(false);
         if (on && row is null)
         {
@@ -57,6 +64,14 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         if (wanted.Select(WidgetChecks.Check).FirstOrDefault(o => o is not null) is { } refused)
         {
             return refused;
+        }
+
+        foreach (var feed in wanted.Where(w => w.On && w.Kind == WidgetKind.Rss))
+        {
+            if ((await feeds.CheckAsync(feed.Settings.Address, cancellationToken).ConfigureAwait(false)).Status is FeedStatus.NotAFeed or FeedStatus.Invalid)
+            {
+                return WidgetOutcome.NotAFeed;
+            }
         }
 
         bool WasOn(WidgetKind kind) => rows.Any(r => r.Kind == kind && r.On);
@@ -147,6 +162,18 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         return new CopyResult(WidgetOutcome.Done, allowed.Count - skipped.Count, skipped);
     }
 
+    /// <summary>The kinds the company keeps on, the feed only while Flux RSS is installed (rule 17 bis).</summary>
     private async Task<HashSet<WidgetKind>> EnabledAsync(CancellationToken cancellationToken) =>
-        (await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
+        WidgetRules.Usable(
+            await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false),
+            await RssInstalledAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>The kinds Réglages > Widgets lists: the feed is hidden while Flux RSS is not installed (rule 17 bis).</summary>
+    private async Task<IReadOnlyList<WidgetKind>> OfferedAsync(CancellationToken cancellationToken)
+    {
+        var rss = await RssInstalledAsync(cancellationToken).ConfigureAwait(false);
+        return Enum.GetValues<WidgetKind>().Where(k => k != WidgetKind.Rss || rss).ToList();
+    }
+
+    private Task<bool> RssInstalledAsync(CancellationToken cancellationToken) => applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken);
 }
