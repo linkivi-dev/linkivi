@@ -75,12 +75,21 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     }
 
     /// <summary>
-    /// The playlists that hold the application wait for « Publier », which takes its contents out or brings them back (applications.md, rule 57):
+    /// The playlists that hold the application, or a composition with its element, wait for « Publier », which takes its contents out or brings them back (applications.md, rule 57):
     /// an exception to rule 17, for the applications whose widget and elements disappear with them.
     /// </summary>
     private async Task WaitForPublishingAsync(string application, CancellationToken cancellationToken)
     {
         var holding = await db.Items.Where(i => i.Application == application).Select(i => i.PlaylistId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var withFeeds = (await db.Library.Select(c => new { c.Id, c.Document }).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(c => Applications.ReadDocument(c.Document).Els.Any(e => e.Type == Compositions.CompositionTypes.Rss)).Select(c => c.Id).ToList();
+        if (withFeeds.Count > 0)
+        {
+            var compositions = await db.Items.Where(i => i.Application == Applications.Composition).Select(i => new { i.PlaylistId, i.Application, i.Settings })
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            holding.AddRange(compositions.Where(i => Applications.CompositionOf(i.Application, i.Settings) is { } id && withFeeds.Contains(id)).Select(i => i.PlaylistId));
+        }
+
         foreach (var playlist in await db.Playlists.Where(p => holding.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
         {
             playlist.DraftRevision++;

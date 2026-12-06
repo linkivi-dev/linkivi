@@ -1,5 +1,5 @@
 // Centred windows of the composer: a name to give, a choice to confirm, the preview on black (compositions.md, rules 21 and 22).
-import { drawPage, fitInto } from "../composition/render.ts";
+import { drawPage, fitInto, type DrawOptions } from "../composition/render.ts";
 import type { Page } from "../composition/page.ts";
 import { h, icon, t } from "./dom.ts";
 
@@ -66,7 +66,7 @@ export function confirmDanger(title: string, text: string, submit: string): Prom
 }
 
 /** The page full screen on black, as the screen will show it, videos playing; Échap closes. */
-export function preview(page: Page, source: (media: string | null | undefined, src: string | undefined) => string | null): void {
+export function preview(page: Page, options: DrawOptions): void {
   const stage = h("div", { class: "ce-pv-stage" });
   const close = () => {
     veil.remove();
@@ -80,7 +80,7 @@ export function preview(page: Page, source: (media: string | null | undefined, s
   };
   const veil = h("div", { class: "ce-pv", role: "dialog", "aria-modal": "true", "aria-label": t("Preview") },
     h("button", { type: "button", class: "close-pv", onclick: close }, icon("x", true), t("ClosePreview")), stage);
-  const drawn = drawPage(page, { source });
+  const drawn = drawPage(page, options);
   stage.append(drawn);
   const fit = () => fitInto(drawn, page, stage.clientWidth, stage.clientHeight);
   document.body.append(veil);

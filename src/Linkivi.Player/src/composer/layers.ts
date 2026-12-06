@@ -19,10 +19,12 @@ export function layerName(editor: Editor, el: Element): string {
       return el.url ? `${t("KindQr")} · ${el.url.replace(/^https?:\/\//, "")}` : t("KindQr");
     case "icon":
       return t("KindIcon");
+    case "rss":
+      return editor.feedRead(el.url ?? "")?.title || t("KindRss");
   }
 }
 
-const glyphs: Readonly<Record<Element["type"], string>> = { text: "type", image: "image", video: "play", shape: "shapes", qr: "qr", icon: "star" };
+const glyphs: Readonly<Record<Element["type"], string>> = { text: "type", image: "image", video: "play", shape: "shapes", qr: "qr", icon: "star", rss: "rss" };
 
 export class Side {
   readonly root: HTMLElement;

@@ -1,4 +1,5 @@
 // Pure logic of playing without network (players.md, rule 10), tested with node --test.
+import { feedsOfPage, type Page } from "./composition/page.ts";
 
 /** True when the server has not answered for `afterMs` or more. */
 export function isOffline(lastAnswer: number, now: number, afterMs: number): boolean {
@@ -24,8 +25,14 @@ function pathOf(url: string): string {
 }
 
 /** The address of the articles of a Flux RSS content, or nothing. */
-export function feedsOf(item: { feed?: { url: string } | null }): string[] {
-  return item.feed ? [item.feed.url] : [];
+export function feedsOf(item: { feed?: { url: string } | null; composition?: string | null }): string[] {
+  if (item.feed) return [item.feed.url];
+  if (!item.composition) return [];
+  try {
+    return feedsOfPage(JSON.parse(item.composition) as Page);
+  } catch {
+    return [];
+  }
 }
 
 /** The files a content needs: its image or video, or every media of a composition (compositions.md, rule 27). */

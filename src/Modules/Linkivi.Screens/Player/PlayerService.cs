@@ -93,11 +93,12 @@ internal sealed class PlayerService(
             ? await feeds.ImageAsync(address, image, cancellationToken).ConfigureAwait(false)
             : null;
 
-    /// <summary>The address of a feed the screen shows by its key: a content of its playlists, or its published feed widget.</summary>
+    /// <summary>The address of a feed the screen shows by its key: a content or a composition element of its playlists, or its published feed widget.</summary>
     private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken)
     {
         var contents = (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
-            .SelectMany(p => p.Contents).Select(c => c.Feed?.Address).OfType<string>();
+            .SelectMany(p => p.Contents)
+            .SelectMany(c => c.Feed is { } feed ? [feed.Address] : c.Page is { } page ? PlayerPages.Feeds(page) : []);
         if (contents.FirstOrDefault(a => FeedAddress.KeyOf(a) == key) is { } address)
         {
             return address;
@@ -119,7 +120,7 @@ internal sealed class PlayerService(
                 || (c.Application == PublishedContent.Composition && c.Page is not null)
                 || (c.Application == PublishedContent.Rss && c.Feed is not null))
             .Select(c => c.Application == PublishedContent.Composition
-                ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl), Media: c.Media.Select(MediaUrl).ToList())
+                ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl, FeedUrl), Media: c.Media.Select(MediaUrl).ToList())
                 : c.Feed is { } feed
                 ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(
                     FeedUrl(feed.Address), feed.Presentation, feed.Articles, feed.SecondsPerArticle, feed.Image, feed.Summary, feed.Date, feed.Source, feed.Qr, feed.Look))

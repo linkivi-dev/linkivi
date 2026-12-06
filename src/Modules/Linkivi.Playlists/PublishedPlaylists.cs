@@ -132,7 +132,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         {
             playlist.PublishedContent = Applications.Serialize(items[playlist.Id]
                 .Where(i => !(leaves && i.Application == Applications.Rss))
-                .Select(i => Frozen(i, compositions)).OfType<PublishedItem>().ToList());
+                .Select(i => Frozen(i, compositions, leaves)).OfType<PublishedItem>().ToList());
             playlist.PublishedRevision = playlist.DraftRevision;
             playlist.PublishedAt = now;
             playlist.PublishedBy = person.Account?.Id;
@@ -142,8 +142,11 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>A content as published: a composition with its name and page as they are now (compositions.md, rule 27); null when it is gone.</summary>
-    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions)
+    /// <summary>
+    /// A content as published: a composition with its name and page as they are now (compositions.md, rule 27), without its Flux RSS
+    /// elements while that application is off (applications.md, rule 57); null when it is gone.
+    /// </summary>
+    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions, bool withoutFeeds)
     {
         if (Applications.CompositionOf(item.Application, item.Settings) is not { } id)
         {
@@ -155,7 +158,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             {
                 CompositionId = id,
                 Name = composition.Name,
-                Doc = Applications.ReadDocument(composition.Document),
+                Doc = withoutFeeds ? Applications.ReadDocument(composition.Document).WithoutFeeds() : Applications.ReadDocument(composition.Document),
             }))
             : null;
     }

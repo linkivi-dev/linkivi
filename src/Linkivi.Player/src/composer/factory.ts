@@ -75,6 +75,15 @@ export function makeIcon(id: string, name: string, page: Page): Element {
   return { ...base(id, "icon", side, side, page), icon: name, color: inkFor(page) };
 }
 
+/** A Flux RSS element (rule 11 ter): the list of titles, half the page wide, written like a body text in the page's ink. */
+export function makeRss(id: string, page: Page): Element {
+  const u = unitOf(page);
+  const w = Math.min(page.w * 0.9, 900 * u);
+  const h = Math.min(page.h * 0.9, 640 * u);
+  return { ...base(id, "rss", w, h, page), url: "", pres: "list", count: 5, seconds: 10, speed: "normal", showImage: true, showSummary: false, showDate: true, showSource: false,
+    font: "plex", size: round(40 * u), align: "left", color: inkFor(page) };
+}
+
 /** An image or a video of the library, half the page at most, in its own proportions. */
 export function makeMedia(id: string, media: MediaItem, page: Page): Element {
   const ratio = media.w > 0 && media.h > 0 ? media.w / media.h : 16 / 9;

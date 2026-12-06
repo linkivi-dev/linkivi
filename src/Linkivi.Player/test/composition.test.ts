@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blankPage, coloursOf, cornerOf, fontsOf, isLink, resize, sourcesOf, type Element, type Page } from "../src/composition/page.ts";
+import { blankPage, coloursOf, cornerOf, feedsOfPage, fontsOf, isLink, resize, sourcesOf, type Element, type Page } from "../src/composition/page.ts";
 
 const el = (patch: Partial<Element>): Element => ({ id: "e1", type: "shape", x: 0, y: 0, w: 100, h: 100, rot: 0, opacity: 1, ...patch });
 
@@ -44,4 +44,22 @@ test("the player keeps the media of the page and loads only the fonts shown", ()
   assert.deepEqual(sourcesOf(page), ["/m/bg", "/m/a"]);
   assert.equal(fontsOf(page).length, 1);
   assert.match(fontsOf(page)[0]!, /Bebas Neue/);
+});
+
+test("a Flux RSS element reads its feed on the player, once, unless it is hidden", () => {
+  const page: Page = { ...blankPage(), els: [
+    el({ id: "a", type: "rss", feed: "/api/player/v1/feeds/k1" }),
+    el({ id: "b", type: "rss", feed: "/api/player/v1/feeds/k1" }),
+    el({ id: "c", type: "rss", feed: "/api/player/v1/feeds/k2", hidden: true }),
+    el({ id: "d", type: "rss" }),
+  ] };
+  assert.deepEqual(feedsOfPage(page), ["/api/player/v1/feeds/k1"]);
+});
+
+test("a Flux RSS element follows the page's new format and writes with its font", () => {
+  const page: Page = { ...blankPage(), els: [el({ type: "rss", x: 0, y: 0, w: 1920, h: 1080, size: 40, font: "montserrat" })] };
+  const turned = resize(page, 1080, 1920);
+  assert.deepEqual([turned.els[0]!.w, turned.els[0]!.h], [1080, 1920]);
+  assert.equal(turned.els[0]!.size, 22.5);
+  assert.ok(fontsOf(page)[0]!.includes("Montserrat"));
 });
