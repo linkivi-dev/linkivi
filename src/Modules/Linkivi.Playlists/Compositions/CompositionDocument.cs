@@ -33,6 +33,9 @@ public sealed record CompositionDocument
         new[] { BgMedia }.Concat(Els.Select(e => e.Media)).OfType<Guid>().Distinct();
 
     /// <summary>The page with <paramref name="replaced"/> shown as <paramref name="replacement"/> (medias.md, rule 14).</summary>
+    /// <summary>The page without its Flux RSS elements, while the application is off (applications.md, rule 57).</summary>
+    public CompositionDocument WithoutFeeds() => this with { Els = Els.Where(e => e.Type != CompositionTypes.Rss).ToList() };
+
     public CompositionDocument Replace(Guid replaced, Guid replacement) => this with
     {
         BgMedia = BgMedia == replaced ? replacement : BgMedia,
@@ -119,6 +122,26 @@ public sealed record CompositionElement
 
     /// <summary>Icon: the name of a Linkivi icon.</summary>
     public string? Icon { get; init; }
+
+    /// <summary>Flux RSS (rule 11 ter): « list », « article » or « ticker ». Its address is <see cref="Url"/>, its background <see cref="Fill"/> (null: transparent).</summary>
+    public string? Pres { get; init; }
+
+    /// <summary>Flux RSS: how many articles, 1 to 20.</summary>
+    public int? Count { get; init; }
+
+    /// <summary>Flux RSS, one article at a time: seconds per article.</summary>
+    public int? Seconds { get; init; }
+
+    /// <summary>Flux RSS, on one line: « slow », « normal » or « fast ».</summary>
+    public string? Speed { get; init; }
+
+    public bool? ShowImage { get; init; }
+
+    public bool? ShowSummary { get; init; }
+
+    public bool? ShowDate { get; init; }
+
+    public bool? ShowSource { get; init; }
 }
 
 /// <summary>The closed lists of the document (compositions.md, rules 9 to 12).</summary>
@@ -130,8 +153,14 @@ public static class CompositionTypes
     public const string Video = "video";
     public const string Qr = "qr";
     public const string Icon = "icon";
+    public const string Rss = "rss";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon };
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon, Rss };
+
+    public static readonly IReadOnlySet<string> Presentations = new HashSet<string>(StringComparer.Ordinal) { "list", "article", "ticker" };
+
+    public const int MaxArticles = 20;
+    public const int MaxSecondsPerArticle = 3600;
 
     public static readonly IReadOnlySet<string> Fonts = new HashSet<string>(StringComparer.Ordinal) { "plex", "montserrat", "merriweather", "bebas", "mono" };
 

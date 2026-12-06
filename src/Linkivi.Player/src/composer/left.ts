@@ -5,11 +5,11 @@ import { icons } from "../composition/icons.ts";
 import { resize, type Element, type Page } from "../composition/page.ts";
 import { h, icon, t } from "./dom.ts";
 import type { Editor, Panel } from "./editor.ts";
-import { arrows, makeArrow, makeIcon, makeMedia, makeQr, makeShape, makeText, textSizes, type MediaItem, type TextKind } from "./factory.ts";
+import { arrows, makeArrow, makeIcon, makeMedia, makeQr, makeRss, makeShape, makeText, textSizes, type MediaItem, type TextKind } from "./factory.ts";
 import { importFiles } from "./upload.ts";
 import { templates, topics } from "./templates.ts";
 
-const rail: [Panel, string, string][] = [["templates", "template", "Templates"], ["text", "type", "Text"], ["media", "image", "Media"], ["elements", "shapes", "Elements"]];
+const rail: [Panel, string, string][] = [["templates", "template", "Templates"], ["text", "type", "Text"], ["media", "image", "Media"], ["elements", "shapes", "Elements"], ["dynamic", "zap", "Dynamic"]];
 
 export class Left {
   readonly rail: HTMLElement;
@@ -30,7 +30,7 @@ export class Left {
 
   render(): void {
     const ui = this.editor.ui;
-    this.rail.replaceChildren(...rail.map(([key, glyph, words]) =>
+    this.rail.replaceChildren(...rail.filter(([key]) => key !== "dynamic" || this.editor.boot.rss).map(([key, glyph, words]) =>
       h("button", { type: "button", class: ui.panel === key ? "on" : "", "aria-pressed": String(ui.panel === key), onclick: () => this.editor.view({ panel: ui.panel === key ? null : key, replacing: null }) }, icon(glyph), t(words))));
     const key = `${ui.panel}|${ui.mediaKind}|${ui.topic}|${ui.replacing}|${this.editor.mine.length}|${this.editor.media.length}`;
     if (key !== this.shownPanel || ui.panel === "media") {
@@ -50,6 +50,8 @@ export class Left {
         return this.mediaPanel();
       case "elements":
         return this.elements();
+      case "dynamic":
+        return this.dynamic();
       default:
         return [];
     }
@@ -139,6 +141,18 @@ export class Left {
       }
       return this.adder(tile, () => makeMedia(this.id(), media, editor.page));
     });
+  }
+
+  /** Elements that change by themselves on the screen; only Flux RSS for now, there while its application is installed (rule 11 bis). */
+  private dynamic(): (Node | null)[] {
+    if (!this.editor.boot.rss) return [];
+    return [
+      h("div", { class: "ce-ph" }, t("Dynamic")),
+      h("p", { class: "ce-help" }, t("DynamicHelp")),
+      this.adder(h("button", { type: "button", class: "ce-wrow", "data-add": "rss" }, h("span", { class: "pastille is-rss" }, icon("rss", true)), h("span", {}, h("b", {}, t("KindRss")), h("small", {}, t("RssHint")))),
+        () => makeRss(this.id(), this.editor.page)),
+      h("p", { class: "ce-help" }, t("DynamicAddHelp")),
+    ];
   }
 
   private elements(): (Node | null)[] {

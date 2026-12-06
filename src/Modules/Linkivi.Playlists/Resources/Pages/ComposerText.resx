@@ -13,6 +13,7 @@
   <data name="AlignTogether" xml:space="preserve"><value>Align together</value></data>
   <data name="AlignTop" xml:space="preserve"><value>Top</value></data>
   <data name="Alignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="Articles" xml:space="preserve"><value>Articles</value></data>
   <data name="Background" xml:space="preserve"><value>Background</value></data>
   <data name="BackgroundImage" xml:space="preserve"><value>Background image…</value></data>
   <data name="BlankPage" xml:space="preserve"><value>Blank page</value></data>
@@ -20,15 +21,18 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ChangeBackgroundImage" xml:space="preserve"><value>Change the background image…</value></data>
   <data name="ChangedElsewhere" xml:space="preserve"><value>This composition changed elsewhere (another person or another tab). Your last changes are not saved: reload to start from the current version.</value></data>
+  <data name="Check" xml:space="preserve"><value>Check</value></data>
   <data name="ChoosingBackground" xml:space="preserve"><value>Choose the background image.</value></data>
   <data name="ChoosingReplacement" xml:space="preserve"><value>Choose the media that replaces the one on the page.</value></data>
   <data name="Chosen" xml:space="preserve"><value>{0} elements chosen</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="ClosePreview" xml:space="preserve"><value>Close the preview (Esc)</value></data>
   <data name="Colour" xml:space="preserve"><value>Colour</value></data>
+  <data name="ColourFill" xml:space="preserve"><value>Colour</value></data>
   <data name="Compositions" xml:space="preserve"><value>Compositions</value></data>
   <data name="CopyPaste" xml:space="preserve"><value>Copy, paste</value></data>
   <data name="Corners" xml:space="preserve"><value>Corners</value></data>
+  <data name="Count" xml:space="preserve"><value>Number</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Deselect" xml:space="preserve"><value>Choose nothing</value></data>
   <data name="Distribute" xml:space="preserve"><value>Distribute</value></data>
@@ -36,6 +40,10 @@
   <data name="DistributeV" xml:space="preserve"><value>Distribute vertically</value></data>
   <data name="Done" xml:space="preserve"><value>Done</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Dynamic" xml:space="preserve"><value>Dynamic</value></data>
+  <data name="DynamicAddHelp" xml:space="preserve"><value>Click to put it in the middle, or drag it onto the page.</value></data>
+  <data name="DynamicHelp" xml:space="preserve"><value>Elements that update by themselves on the screen.</value></data>
   <data name="Elements" xml:space="preserve"><value>Elements</value></data>
   <data name="EmptyImage" xml:space="preserve"><value>An image</value></data>
   <data name="EmptyTemplate" xml:space="preserve"><value>A template</value></data>
@@ -43,6 +51,20 @@
   <data name="EmptyTitle" xml:space="preserve"><value>Your page is empty</value></data>
   <data name="EmptyTitleButton" xml:space="preserve"><value>A title</value></data>
   <data name="End" xml:space="preserve"><value>End</value></data>
+  <data name="Fast" xml:space="preserve"><value>Fast</value></data>
+  <data name="Feed" xml:space="preserve"><value>Feed</value></data>
+  <data name="FeedAddress" xml:space="preserve"><value>Feed address</value></data>
+  <data name="FeedFound" xml:space="preserve"><value>{0} · {1} articles</value></data>
+  <data name="FeedHelp" xml:space="preserve"><value>Paste the address of an RSS or Atom feed.</value></data>
+  <data name="FeedHours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="FeedInvalid" xml:space="preserve"><value>Fix the feed address.</value></data>
+  <data name="FeedMinutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="FeedNotAFeed" xml:space="preserve"><value>This link is not an RSS feed.</value></data>
+  <data name="FeedNow" xml:space="preserve"><value>just now</value></data>
+  <data name="FeedReading" xml:space="preserve"><value>Reading the feed…</value></data>
+  <data name="FeedToCheck" xml:space="preserve"><value>Feed to check</value></data>
+  <data name="FeedUnreachable" xml:space="preserve"><value>Feed unreachable.</value></data>
+  <data name="FeedYesterday" xml:space="preserve"><value>yesterday</value></data>
   <data name="FillPage" xml:space="preserve"><value>Fill the page</value></data>
   <data name="Fit" xml:space="preserve"><value>Fit</value></data>
   <data name="FitFill" xml:space="preserve"><value>Fill</value></data>
@@ -74,6 +96,7 @@
   <data name="KindIcon" xml:space="preserve"><value>Icon</value></data>
   <data name="KindImage" xml:space="preserve"><value>Image</value></data>
   <data name="KindQr" xml:space="preserve"><value>QR code</value></data>
+  <data name="KindRss" xml:space="preserve"><value>RSS feed</value></data>
   <data name="KindShape" xml:space="preserve"><value>Shape</value></data>
   <data name="KindText" xml:space="preserve"><value>Text</value></data>
   <data name="KindVideo" xml:space="preserve"><value>Video</value></data>
@@ -102,6 +125,7 @@
   <data name="NoMediaYet" xml:space="preserve"><value>The library is empty. Import an image or a video.</value></data>
   <data name="Normal" xml:space="preserve"><value>Regular</value></data>
   <data name="NormalSpacing" xml:space="preserve"><value>Normal</value></data>
+  <data name="NormalSpeed" xml:space="preserve"><value>Normal</value></data>
   <data name="NotSaved" xml:space="preserve"><value>Not saved</value></data>
   <data name="Nudge" xml:space="preserve"><value>Move by 1 px (Shift: 10 px)</value></data>
   <data name="OnPage" xml:space="preserve"><value>On the page</value></data>
@@ -111,9 +135,14 @@
   <data name="Outline" xml:space="preserve"><value>Outline</value></data>
   <data name="Page" xml:space="preserve"><value>Page</value></data>
   <data name="PageBackground" xml:space="preserve"><value>Page background</value></data>
+  <data name="PerArticle" xml:space="preserve"><value>Per article. The composition lasts as long as the playlist gives it; the articles turn within it.</value></data>
   <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
   <data name="PortraitHint" xml:space="preserve"><value>Taller than wide · 1080 × 1920</value></data>
   <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="PresArticle" xml:space="preserve"><value>One article at a time</value></data>
+  <data name="PresList" xml:space="preserve"><value>List of titles</value></data>
+  <data name="PresTicker" xml:space="preserve"><value>Running on one line</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Presentation</value></data>
   <data name="Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="QrBack" xml:space="preserve"><value>Background</value></data>
   <data name="QrHelp" xml:space="preserve"><value>Test it with your phone in the preview.</value></data>
@@ -129,6 +158,7 @@
   <data name="RevertTitle" xml:space="preserve"><value>Back to how it was opened?</value></data>
   <data name="Rotate" xml:space="preserve"><value>Rotate (Shift: by 15°)</value></data>
   <data name="Rotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="RssHint" xml:space="preserve"><value>The latest articles of a site</value></data>
   <data name="SameHeight" xml:space="preserve"><value>Same height</value></data>
   <data name="SameWidth" xml:space="preserve"><value>Same width</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
@@ -153,9 +183,15 @@
   <data name="ShiftHelp" xml:space="preserve"><value>While dragging: straight; while resizing: keep proportions</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="ShowDate" xml:space="preserve"><value>Date</value></data>
+  <data name="ShowImage" xml:space="preserve"><value>Image</value></data>
+  <data name="ShowSource" xml:space="preserve"><value>Source</value></data>
+  <data name="ShowSummary" xml:space="preserve"><value>Summary</value></data>
   <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Slow" xml:space="preserve"><value>Slow</value></data>
   <data name="Space" xml:space="preserve"><value>Space</value></data>
   <data name="Spacing" xml:space="preserve"><value>Spacing</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
   <data name="Start" xml:space="preserve"><value>Start</value></data>
   <data name="StartHint" xml:space="preserve"><value>One click on a template opens the tool. Everything stays editable.</value></data>
   <data name="StartWith" xml:space="preserve"><value>Start with</value></data>
@@ -215,6 +251,7 @@
   <data name="TplWelcome" xml:space="preserve"><value>Welcome</value></data>
   <data name="TplWelcomeText" xml:space="preserve"><value>Team meeting at 14:00, Head office room</value></data>
   <data name="TplWelcomeTitle" xml:space="preserve"><value>Welcome to Horizon SA</value></data>
+  <data name="Transparent" xml:space="preserve"><value>Transparent</value></data>
   <data name="Unavailable" xml:space="preserve"><value>The Composition application is turned off for the company.</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>

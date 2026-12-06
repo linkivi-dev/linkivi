@@ -111,10 +111,13 @@ Compositions > ⋯ > Ajouter à une liste… « Accueil », puis dans la liste �
 - Réseau coupé pendant l'édition : « Non enregistré · Réessayer » ; le prochain changement réessaie seul.
 - Document envoyé à la main avec des types ou des valeurs inconnus : nettoyé (règle 25), jamais d'erreur 500.
 - Lecteur qui tape l'adresse de l'outil : renvoyé à la liste.
+- Flux RSS : adresse vide ou mal écrite, lien qui n'est pas un flux, flux injoignable : l'erreur est sous l'adresse et l'élément est barré avec « Flux à vérifier » dans l'outil ; la composition s'enregistre quand même. Sur l'écran, l'élément reste vide tant que son flux n'a pas d'article.
+- Application Flux RSS coupée : l'onglet « Dynamique » disparaît, l'élément reste dans la page (réglages gardés) mais quitte les écrans au prochain « Publier » ; les listes qui diffusent une composition qui l'a passent « À publier ».
 
 ## Écarts avec la maquette
 - Un élément ajouté par un clic se pose au centre de la page ; si un élément occupe déjà cette place, il se pose juste en dessous (ou à côté s'il n'y a plus de place), pour que deux textes ajoutés de suite ne se cachent pas.
 - « Remplacer » une image ou une vidéo garde la place et la taille de l'élément ; le nouveau média s'y cadre selon le réglage Remplir / Image entière.
+- Flux RSS : en « Liste des titres », les titres ne sont pas mis en avant à tour de rôle (la liste est fixe, comme la planche C4). En « Un article à la fois », le titre est 1,5 fois la taille réglée et le résumé 0,8 fois, pour qu'en pleine page la taille par défaut (40 px) donne un titre de 60 px. Dans l'outil, rien ne bouge (premier article, ligne arrêtée à son début) ; l'Aperçu fait tourner les articles et défiler la ligne. Les vignettes des modèles et les aperçus du back-office montrent l'élément en lignes grises.
 - Sous 1100 px de large, l'outil affiche « L'outil de composition s'utilise sur un ordinateur. » et le retour à la liste, au lieu de la page.
 
 ## Droits
@@ -131,3 +134,4 @@ Dépend de : `medias` (médiathèque, import, utilisation des médias), `listes`
 ## Vérifications réelles
 - Rendu d'une composition sur un vrai téléviseur (netteté du texte en 4K, polices, QR code scanné avec un vrai téléphone).
 - Composition avec vidéo sur un vrai boîtier Android TV.
+- Élément Flux RSS sur un vrai téléviseur avec un vrai flux : lisibilité des trois présentations à 3 m, ligne qui défile sans saccade, nouvel article affiché dans les 15 minutes sans « Publier », articles gardés hors ligne.

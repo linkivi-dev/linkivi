@@ -132,6 +132,7 @@ public static partial class CompositionCleaner
                 Start = type == CompositionTypes.Video ? Optional(node["start"], 0, ImportLimits.MaxVideoSeconds) : null,
                 End = type == CompositionTypes.Video ? Optional(node["end"], 0, ImportLimits.MaxVideoSeconds) : null,
             },
+            CompositionTypes.Rss => Feed(el, node),
             CompositionTypes.Qr => el with
             {
                 Url = Text(node["url"], CompositionTypes.UrlMaxLength) ?? "",
@@ -158,6 +159,25 @@ public static partial class CompositionCleaner
             Radius = kind is "rect" or "frame" ? Number(node["radius"], 0, 50, 0) : null,
         };
     }
+
+    /// <summary>A Flux RSS element (rule 11 ter): its address kept as typed, even wrong (shown « Flux à vérifier »), its settings within bounds.</summary>
+    private static CompositionElement Feed(CompositionElement el, JsonObject node) => el with
+    {
+        Url = Text(node["url"], CompositionTypes.UrlMaxLength)?.Trim() ?? "",
+        Pres = OneOf(node["pres"], CompositionTypes.Presentations, "list"),
+        Count = (int)Math.Round(Number(node["count"], 1, CompositionTypes.MaxArticles, 5)),
+        Seconds = (int)Math.Round(Number(node["seconds"], 1, CompositionTypes.MaxSecondsPerArticle, 10)),
+        Speed = OneOf(node["speed"], ["slow", "normal", "fast"], "normal"),
+        ShowImage = Bool(node["showImage"]) ?? true,
+        ShowSummary = Bool(node["showSummary"]) ?? false,
+        ShowDate = Bool(node["showDate"]) ?? true,
+        ShowSource = Bool(node["showSource"]) ?? false,
+        Font = OneOf(node["font"], CompositionTypes.Fonts, "plex"),
+        Size = Number(node["size"], 8, 1000, 40),
+        Align = OneOf(node["align"], ["left", "center", "right"], "left"),
+        Color = Colour(node["color"]) ?? "#0B1F3A",
+        Fill = Colour(node["fill"]),
+    };
 
     /// <summary>A link a QR code may hold: an http or https address.</summary>
     public static bool IsLink(string? url) =>

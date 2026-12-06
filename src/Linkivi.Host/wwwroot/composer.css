@@ -244,3 +244,17 @@
 .composition-stage { flex: 1; display: grid; place-items: center; background: #000; border-radius: var(--r-lg); padding: 16px; min-height: 320px; }
 .composition-stage .composition-drawing { width: 100%; max-height: 100%; max-width: 100%; }
 .ce-used { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--info-bg); color: var(--info-text); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
+/* Onglet Dynamique et élément Flux RSS (maquette applications-flux-rss.html, C1 à C3). */
+.ce-wrow .pastille.is-rss { background: #f2541b; }
+.ce-kind .k.is-rss { background: #f2541b; color: #fff; border-radius: 50%; }
+.ce-input.is-invalid { border-color: var(--danger); }
+.ce-feed-ok { font-size: 12px; color: var(--ok-text); background: var(--ok-bg); border-radius: var(--r); padding: 5px 8px; display: flex; gap: 6px; align-items: center; margin: 0; }
+.ce-feed-ok, .ce-feed-err { overflow-wrap: anywhere; }
+.ce-feed-err { font-size: 12px; color: var(--danger-text); display: flex; gap: 6px; align-items: flex-start; margin: 0; }
+.ce-pres { display: flex; flex-direction: column; gap: 4px; }
+.ce-pres button { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--r); font: inherit; font-size: 13px; color: var(--text-2); background: var(--surface); text-align: left; cursor: pointer; }
+.ce-pres button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border-strong); flex: none; box-sizing: border-box; }
+.ce-pres button.on { border-color: var(--focus); background: var(--selected); color: var(--text); font-weight: 500; }
+.ce-pres button.on::before { border: 4.5px solid var(--primary); }
+.ce-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 13px; }
+.ce-checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }

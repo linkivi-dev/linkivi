@@ -3,8 +3,8 @@ import { blankPage, maxElements, round, type Element, type Page } from "../compo
 
 export type Listener = (what: Change) => void;
 
-/** « page »: the page changed (draw it again and save); « selection »: only what is chosen; « view »: the panels. */
-export type Change = "page" | "selection" | "view";
+/** « page »: the page changed (draw it again and save); « selection »: only what is chosen; « view »: the panels; « feed »: articles came. */
+export type Change = "page" | "selection" | "view" | "feed";
 
 export const historyLength = 100;
 

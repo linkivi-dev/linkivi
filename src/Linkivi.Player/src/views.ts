@@ -9,6 +9,7 @@ import { turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
 import { fontsOf, type Page } from "./composition/page.ts";
+import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
 
@@ -138,11 +139,17 @@ export class Stage {
    * Draws a composition (compositions.md, rule 27; ADR 0022) in a hidden layer with the engine of the composer, its media from
    * `sources` (kept files), once its fonts are there; then fades it in.
    */
-  async showComposition(page: Page, sources: ReadonlyMap<string, string>): Promise<void> {
+  async showComposition(page: Page, sources: ReadonlyMap<string, string>, feeds: ReadonlyMap<string, FeedState> = new Map(), texts?: FeedTexts): Promise<void> {
     window.clearInterval(this.feedTimer);
     const back = this.pages[1 - this.frontPage];
     await fontsReady(fontsOf(page));
-    const drawn = drawPage(page, { source: (_media, src) => (src ? sources.get(src) ?? null : null) });
+    const empty: FeedState = { status: "empty", title: "", articles: [] };
+    const drawn = drawPage(page, {
+      source: (_media, src) => (src ? sources.get(src) ?? null : null),
+      feed: (el) => (el.feed ? feeds.get(el.feed) ?? empty : empty),
+      ...(texts ? { texts } : {}),
+      lang: document.documentElement.lang,
+    });
     back.replaceChildren(drawn);
     fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight);
     await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));

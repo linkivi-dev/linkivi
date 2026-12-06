@@ -24,6 +24,7 @@ internal static class CompositionEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints)
     {
+        CompositionFeeds.Map(endpoints);
         endpoints.MapPut("/compositions/{target}", async (
             string target, CompositionSave save, CompositionLibrary compositions, PlaylistAccess access, IAntiforgery antiforgery,
             HttpContext http, CancellationToken cancellationToken) =>

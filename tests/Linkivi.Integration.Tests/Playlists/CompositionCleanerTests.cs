@@ -85,4 +85,22 @@ public class CompositionCleanerTests
         Assert.Null(CompositionCleaner.Clean(null, Library));
         Assert.Null(CompositionCleaner.Clean(JsonNode.Parse($$"""{"els":[{"type":"text","text":"{{new string('a', 300_000)}}"}]}"""), Library));
     }
+
+    [Fact]
+    public void A_feed_element_keeps_its_address_as_typed_and_its_settings_within_their_bounds()
+    {
+        var doc = Clean("""
+            {"els":[
+              {"id":"e1","type":"rss","url":" not a feed ","pres":"wall","count":99,"seconds":0,"speed":"warp","showImage":"yes","font":"Comic Sans","size":4,"align":"justify","color":"red","fill":"#12345"},
+              {"id":"e2","type":"rss","url":"https://demo.linkivi.test/actualites.xml","pres":"ticker","count":3.4,"speed":"fast","showSummary":true,"fill":"#0b1f3a"}]}
+            """);
+
+        var wrong = doc.Els[0];
+        Assert.Equal(("not a feed", "list", 20, 1, "normal"), (wrong.Url, wrong.Pres, wrong.Count, wrong.Seconds, wrong.Speed));
+        Assert.Equal((true, false, true, false), (wrong.ShowImage, wrong.ShowSummary, wrong.ShowDate, wrong.ShowSource));
+        Assert.Equal(("plex", 8d, "left", "#0B1F3A", (string?)null), (wrong.Font, wrong.Size, wrong.Align, wrong.Color, wrong.Fill));
+        var ticker = doc.Els[1];
+        Assert.Equal(("ticker", 3, 10, "fast", true, "#0B1F3A"), (ticker.Pres, ticker.Count, ticker.Seconds, ticker.Speed, ticker.ShowSummary, ticker.Fill));
+        Assert.Empty(doc.Media());
+    }
 }

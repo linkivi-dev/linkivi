@@ -51,7 +51,7 @@ export function topBar(editor: Editor, saver: Saver): HTMLElement {
     h("span", { class: "ce-vsep" }), name, saver.status, usedIn(editor.boot.usedIn),
     h("span", { class: "ce-grow" }), undo, redo, h("span", { class: "ce-grow" }),
     h("span", { class: "ce-more" }, more, menu),
-    h("button", { type: "button", class: "btn btn-secondary", onclick: () => preview(editor.page, editor.source) }, icon("eye", true), t("Preview")),
+    h("button", { type: "button", class: "btn btn-secondary", onclick: () => preview(editor.page, editor.preview) }, icon("eye", true), t("Preview")),
     h("button", { type: "button", class: "btn btn-primary", "data-done": true, onclick: () => void finish() }, icon("check", true), t("Done")));
 }
 

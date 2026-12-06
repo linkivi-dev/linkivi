@@ -7,7 +7,8 @@ import { Lap } from "./lap.ts";
 import { dropOldFeedImages, keepImage, keptImage } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import type { Stage } from "./views.ts";
-import { sourcesOf, type Page } from "./composition/page.ts";
+import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
+import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import type { FeedArticle } from "./feed/render.ts";
 
@@ -78,7 +79,7 @@ export class Playback {
           const page = JSON.parse(item.composition) as Page;
           const sources = new Map<string, string>();
           for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
-          await this.stage.showComposition(page, sources);
+          await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts);
         } else {
           const source = await this.source(item.url);
           await (item.video
@@ -165,6 +166,32 @@ export class Playback {
     const source = (article: FeedArticle) => (article.image ? pictures.get(article.image) ?? null : null);
     this.stage.showFeed(feed, news.title, articles, source, this.texts);
     return articles.length * feed.secondsPerArticle;
+  }
+
+  /**
+   * The articles of the Flux RSS elements of a page (compositions.md, rule 11 ter), their pictures kept on the device; a feed without
+   * article leaves its element empty.
+   */
+  private async feedsOf(page: Page): Promise<Map<string, FeedState>> {
+    const feeds = new Map<string, FeedState>();
+    for (const url of feedsOfPage(page)) {
+      const news = await newsOf(this.token, url);
+      const pictured = page.els.some((el) => el.feed === url && el.showImage && el.pres !== "ticker");
+      const articles: FeedArticle[] = [];
+      for (const article of (news?.articles ?? []).slice(0, 20)) {
+        let image: string | null = null;
+        if (pictured && article.image) {
+          try {
+            image = await this.source(article.image);
+          } catch {
+            // Shown without its picture.
+          }
+        }
+        articles.push({ ...article, image });
+      }
+      feeds.set(url, { status: news && articles.length > 0 ? "found" : "empty", title: news?.title ?? "", articles });
+    }
+    return feeds;
   }
 
   /** The pictures of articles gone from the feed leave the device and the memory. */

@@ -3,8 +3,9 @@
 import qrcode from "qrcode-generator";
 import { icons } from "./icons.ts";
 import { cornerOf, fonts, isLink, spacings, type Element, type Page } from "./page.ts";
+import { rss, type RssDrawing } from "./rss.ts";
 
-export interface DrawOptions {
+export interface DrawOptions extends RssDrawing {
   /** The address of a media of the page (an element's or the background's); null when it has none. */
   source?: (media: string | null | undefined, src: string | undefined) => string | null;
   /** Videos show their first image and do not play (composer, thumbnails). */
@@ -86,6 +87,9 @@ export function fill(node: HTMLElement, el: Element, options: DrawOptions = {}):
       break;
     case "qr":
       node.append(qr(el));
+      break;
+    case "rss":
+      rss(node, el, options);
       break;
     case "icon":
       node.append(svg(24, 24, icons[el.icon ?? ""] ?? icons["star"] ?? "", `fill:none;stroke:${hex(el.color, "#0B1F3A")};stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible`));

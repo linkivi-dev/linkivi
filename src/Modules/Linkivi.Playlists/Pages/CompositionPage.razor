@@ -21,6 +21,7 @@
 
 @code {
   private ComposerView? view;
+  private bool rss;
 
   /// <summary>« new », or the composition.</summary>
   [Parameter]
@@ -46,7 +47,9 @@
       return;
     }
 
-    if (id is null && Playlist is not null && !(await Apps.EnabledAsync()).Contains(Applications.Composition))
+    var enabled = await Apps.EnabledAsync();
+    rss = enabled.Contains(Applications.Rss);
+    if (id is null && Playlist is not null && !enabled.Contains(Applications.Composition))
     {
       Navigation.NavigateTo(Back);
       return;
@@ -76,6 +79,7 @@
         ["portrait"] = view.Portrait,
         ["at"] = view.Id is null && At is > 0 ? At - 1 : null,
         ["sprite"] = Assets["icons.svg"],
+        ["rss"] = rss,
         ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
         ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject
         {

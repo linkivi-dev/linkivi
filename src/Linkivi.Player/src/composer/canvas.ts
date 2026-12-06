@@ -51,7 +51,7 @@ export class Canvas {
       this.step(event.deltaY < 0 ? 1 : -1);
     }, { passive: false });
     editor.store.on((what) => {
-      if (what === "page") this.draw();
+      if (what === "page" || what === "feed") this.draw();
       else if (what === "view") this.layout();
       else this.decorate();
     });
@@ -64,7 +64,7 @@ export class Canvas {
   /** The page drawn again, every element at its place; the texts tell their real height. */
   draw(): void {
     const page = this.editor.page;
-    const node = drawPage(page, { source: this.editor.source, still: true });
+    const node = drawPage(page, this.editor.drawing);
     if (this.drawn) this.drawn.replaceWith(node);
     else this.pageBox.append(node);
     this.drawn = node;
@@ -83,7 +83,7 @@ export class Canvas {
     if (el.type !== "text") node.style.height = `${el.h}px`;
     node.style.transform = `rotate(${el.rot}deg)`;
     node.style.opacity = String(el.opacity);
-    if (el.type === "text" || el.type === "shape") fill(node, el, { source: this.editor.source, still: true });
+    if (el.type === "text" || el.type === "shape" || el.type === "rss") fill(node, el, this.editor.drawing);
     this.measure();
     this.decorate();
   }

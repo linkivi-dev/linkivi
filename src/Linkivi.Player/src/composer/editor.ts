@@ -1,5 +1,8 @@
 // What every part of the composer shares: the data it opened with, the store, what the panels show, and a few common actions.
-import type { Element, Page } from "../composition/page.ts";
+import { isLink, type Element, type Page } from "../composition/page.ts";
+import type { FeedState } from "../composition/rss.ts";
+import type { DrawOptions } from "../composition/render.ts";
+import { readFeed, type FeedRead } from "./feeds.ts";
 import { h, t } from "./dom.ts";
 import type { MediaItem } from "./factory.ts";
 import { Store } from "./state.ts";
@@ -30,9 +33,11 @@ export interface Boot {
   sprite: string;
   media: MediaItem[];
   templates: SavedTemplate[];
+  /** The Flux RSS application is installed: the « Dynamique » tab and its element exist (applications.md, rule 17 bis). */
+  rss: boolean;
 }
 
-export type Panel = "templates" | "text" | "media" | "elements";
+export type Panel = "templates" | "text" | "media" | "elements" | "dynamic";
 
 export interface Ui {
   panel: Panel | null;
@@ -85,6 +90,8 @@ export class Editor {
   /** Starts writing a text on the page; set by the gestures. */
   write: (id: string) => void = () => undefined;
   private toastTimer = 0;
+  /** What the server said of each feed address of the page. */
+  private readonly feeds = new Map<string, FeedRead | "loading">();
 
   readonly boot: Boot;
 
@@ -103,6 +110,47 @@ export class Editor {
 
   /** The address of a media of the page for the composer: the library's file. */
   readonly source = (media: string | null | undefined, src: string | undefined): string | null => (media ? `/media/${media}` : src ?? null);
+
+  /** How the composer draws the page: library files, nothing moves, the feeds as the server read them. */
+  get drawing(): DrawOptions {
+    return { source: this.source, still: true, feed: this.feedOf, texts: { FeedNow: t("FeedNow"), FeedMinutes: t("FeedMinutes"), FeedHours: t("FeedHours"), FeedYesterday: t("FeedYesterday"), FeedToCheck: t("FeedToCheck") }, lang: document.documentElement.lang };
+  }
+
+  /** The page as the screen shows it: videos play, articles turn, a feed to check leaves its element empty. */
+  get preview(): DrawOptions {
+    const drawing = this.drawing;
+    return { ...drawing, still: false, feed: (el) => {
+      const state = this.feedOf(el);
+      return state.status === "wrong" ? { ...state, status: "empty" } : state;
+    } };
+  }
+
+  /** The articles of a Flux RSS element as the composer shows them; asks the server the first time an address is seen. */
+  readonly feedOf = (el: Element): FeedState => {
+    const address = (el.url ?? "").trim();
+    if (!isLink(address)) return { status: "wrong", title: "", articles: [] };
+    const known = this.feeds.get(address);
+    if (known === undefined) {
+      void this.readFeed(address, false);
+      return { status: "loading", title: "", articles: [] };
+    }
+    if (known === "loading") return { status: "loading", title: "", articles: [] };
+    return known.status === "found" ? { status: "found", title: known.title, articles: known.articles } : { status: "wrong", title: "", articles: [] };
+  };
+
+  /** What the server last said of the address; undefined while it is read. */
+  feedRead(address: string): FeedRead | undefined {
+    const known = this.feeds.get(address.trim());
+    return known === "loading" ? undefined : known;
+  }
+
+  /** Reads the feed (again with « Vérifier »), then draws the page again. */
+  async readFeed(address: string, check: boolean): Promise<void> {
+    this.feeds.set(address, "loading");
+    if (check) this.store.emit("feed");
+    this.feeds.set(address, await readFeed(address, check));
+    this.store.emit("feed");
+  }
 
   mediaNamed(id: string | null | undefined): MediaItem | undefined {
     return this.media.find((m) => m.id === id);

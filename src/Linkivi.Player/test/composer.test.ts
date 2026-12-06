@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { blankPage, maxElements, portrait, type Element } from "../src/composition/page.ts";
 import { cascade } from "../src/composer/editor.ts";
-import { inkFor, isDark, makeMedia, makeText, placeAt, reformat } from "../src/composer/factory.ts";
+import { inkFor, isDark, makeMedia, makeRss, makeText, placeAt, reformat } from "../src/composer/factory.ts";
 import { historyLength, Store } from "../src/composer/state.ts";
 import { templates } from "../src/composer/templates.ts";
 
@@ -119,4 +119,15 @@ test("Paysage, Portrait, Paysage gives the page back as it was; a change in betw
   const moved = { ...tall, els: tall.els.map((el) => ({ ...el, x: el.x + 10 })) };
   const back = reformat(moved, page.w, page.h, last);
   assert.ok(back.els[0]!.w < page.els[0]!.w);
+});
+
+test("a Flux RSS element starts as the list of five titles, in the middle, in the page's ink, without address", () => {
+  const page = { ...blankPage(), bg: "#0B1F3A" };
+  const el = makeRss("e1", page);
+  assert.equal(el.type, "rss");
+  assert.equal(el.url, "");
+  assert.deepEqual([el.pres, el.count, el.showImage, el.showSummary, el.showDate, el.showSource], ["list", 5, true, false, true, false]);
+  assert.equal(el.color, "#FFFFFF");
+  assert.equal(el.fill, undefined);
+  assert.equal(el.x + el.w / 2, page.w / 2);
 });
