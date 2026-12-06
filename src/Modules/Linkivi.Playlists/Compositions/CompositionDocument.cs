@@ -32,10 +32,10 @@ public sealed record CompositionDocument
     public IEnumerable<Guid> Media() =>
         new[] { BgMedia }.Concat(Els.Select(e => e.Media)).OfType<Guid>().Distinct();
 
-    /// <summary>The page with <paramref name="replaced"/> shown as <paramref name="replacement"/> (medias.md, rule 14).</summary>
     /// <summary>The page without its Flux RSS elements, while the application is off (applications.md, rule 57).</summary>
     public CompositionDocument WithoutFeeds() => this with { Els = Els.Where(e => e.Type != CompositionTypes.Rss).ToList() };
 
+    /// <summary>The page with <paramref name="replaced"/> shown as <paramref name="replacement"/> (medias.md, rule 14).</summary>
     public CompositionDocument Replace(Guid replaced, Guid replacement) => this with
     {
         BgMedia = BgMedia == replaced ? replacement : BgMedia,
