@@ -85,6 +85,10 @@
   [Parameter]
   public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
 
+  /// <summary>What the feed of the Flux RSS widget gave, when it has an address (applications.md, rule 59).</summary>
+  [Parameter]
+  public Linkivi.Feeds.Contracts.FeedCheck? Feed { get; set; }
+
   [Parameter]
   public bool CanManage { get; set; }
 
@@ -110,7 +114,7 @@
     <span class="wd-layer">
       @foreach (var widget in Widgets)
       {
-        <WidgetMark Widget="widget.Player" Local="Local" Hidden="!widget.On" />
+        <WidgetMark Widget="widget.Player" Local="Local" Hidden="!widget.On" Titles="@(Feed?.News?.Articles.Select(a => a.Title).ToList() ?? [])" />
       }
     </span>
     <span class="wd-slots-layer"><WidgetSlots Widgets="Widgets" Editable="editable" /></span>
@@ -148,7 +152,7 @@
         {
           <div class="alert alert-error" role="alert">@Alert</div>
         }
-        <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" />
+        <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" Feed="Feed" />
         <div class="tab-settings">
         <div class="field @(NameError is null ? "" : "invalid")">
           <label for="screen-name">@T["Name"]</label>

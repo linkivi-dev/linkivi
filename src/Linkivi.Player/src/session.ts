@@ -1,4 +1,5 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
+import { newsOf } from "./feed/news.ts";
 import { activeSlot, isAwake, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import { playerVersion, type Config } from "./config.ts";
@@ -102,7 +103,7 @@ export class Session {
     this.slot = this.slotNow(next);
     const slots = next.slots ?? [];
     this.asleep = this.slot >= 0 && slots[this.slot].sleep;
-    this.stage.lay(next.widgets, next.timeZone);
+    this.stage.lay(next.widgets, next.timeZone, (url) => newsOf(this.token, url));
     if (this.asleep) {
       this.playback.sleep(next.revision);
       return;

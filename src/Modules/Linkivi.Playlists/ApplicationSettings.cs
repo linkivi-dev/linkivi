@@ -9,8 +9,11 @@ public sealed record ApplicationUse(string Application, bool Enabled, int Conten
 /// The applications the organization offers in its playlists (applications.md, rules 15 to 17; ADR 0019): all of them unless
 /// the owner or an administrator turned one off. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access)
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access) : Linkivi.Playlists.Contracts.IInstalledApplications
 {
+    public async Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default) =>
+        Installed.Contains(application) && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
+
     /// <summary>The applications installed in Linkivi, in the order of the playlists' column.</summary>
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
 

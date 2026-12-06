@@ -50,7 +50,7 @@ export async function keepImage(url: string, image: Blob): Promise<void> {
 /** Drops the images the new state no longer shows, so the cache holds one playlist. */
 export async function purge(state: PlayerState): Promise<void> {
   const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
-  const feeds = shown.flatMap(feedsOf);
+  const feeds = [...shown.flatMap(feedsOf), ...(state.widgets ?? []).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
   const cache = await media();
   if (!cache) {

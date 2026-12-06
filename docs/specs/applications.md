@@ -150,6 +150,7 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 - Le flou d'une vidéo est fait d'une image de la vidéo, prise au début de l'extrait, et non de la vidéo qui défile.
 - Diaporamas : l'extrait d'une vidéo se règle avec deux champs « début » et « fin » par vidéo, sans la bande d'images de la maquette ; la ligne montre la miniature du premier média, sans mosaïque ni nombre sur l'image ; la pastille « Nouveau » de la colonne n'est pas faite.
 - Flux RSS : la pastille « Nouveau » de la colonne et de Réglages > Widgets n'est pas faite (comme pour les diaporamas).
+- Widget Flux RSS : pas de bouton « Vérifier » séparé dans l'onglet Widgets ; l'adresse est contrôlée à « Enregistrer » (pas un flux ou mal écrite : refusée ; injoignable : acceptée) et la ligne d'état (titre du flux, nombre d'articles) s'affiche après l'enregistrement. La confirmation de Réglages > Applications compte les contenus et les listes mais ne nomme pas encore les écrans qui ont le widget ; ces écrans passent bien « À publier ».
 - Le réglage du son par écran n'existe pas encore : le son d'un contenu est joué partout où l'appareil le permet.
 
 ## Droits

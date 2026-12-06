@@ -1,3 +1,4 @@
+using Linkivi.Feeds.Contracts;
 using Linkivi.Screens.Player;
 
 namespace Linkivi.Screens.Widgets;
@@ -12,6 +13,9 @@ public enum WidgetOutcome
     PlaceRefused,
     PlaceTaken,
     NoRoom,
+    AddressInvalid,
+    NotAFeed,
+    CountInvalid,
 }
 
 /// <summary>A line of Réglages > Widgets (applications.md, rule 19): the kind, whether it is on, and the screens it is on.</summary>
@@ -45,10 +49,12 @@ internal static class WidgetChecks
         }
 
         var text = widget.Settings.Text.Trim();
-        return widget.Kind != WidgetKind.Clock && text.Length == 0 ? WidgetOutcome.TextMissing
+        return widget.Kind == WidgetKind.Rss && FeedAddress.Normalize(widget.Settings.Address) is null ? WidgetOutcome.AddressInvalid
+            : widget.Kind == WidgetKind.Rss && widget.Settings.Count is < 1 or > WidgetSettings.MaxTitles ? WidgetOutcome.CountInvalid
+            : widget.Kind is not (WidgetKind.Clock or WidgetKind.Rss) && text.Length == 0 ? WidgetOutcome.TextMissing
             : widget.Kind == WidgetKind.Ticker && text.Length > WidgetSettings.TickerMaxLength ? WidgetOutcome.TextTooLong
             : widget.Kind == WidgetKind.Message && text.Length > WidgetSettings.MessageMaxLength ? WidgetOutcome.TextTooLong
-            : widget.Kind == WidgetKind.Ticker && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
+            : widget.Kind is WidgetKind.Ticker or WidgetKind.Rss && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
             : !Enum.IsDefined(widget.Place) || !WidgetRules.Fits(widget.Kind, widget.Place) ? WidgetOutcome.PlaceRefused
             : !Enum.IsDefined(widget.Size) || !Enum.IsDefined(widget.Look) ? WidgetOutcome.PlaceRefused
             : null;
@@ -71,6 +77,15 @@ internal static class WidgetChecks
             {
                 Text = Lines(posted.Text),
                 Label = posted.Label.Trim(),
+                Speed = WidgetSettings.Speeds.Contains(posted.Speed) ? posted.Speed : standard.Speed,
+            },
+            WidgetKind.Rss => standard with
+            {
+                Address = FeedAddress.Normalize(posted.Address) ?? posted.Address.Trim(),
+                Label = posted.Label.Trim(),
+                Count = posted.Count,
+                Separator = WidgetSettings.Separators.Contains(posted.Separator) ? posted.Separator : standard.Separator,
+                Time = posted.Time,
                 Speed = WidgetSettings.Speeds.Contains(posted.Speed) ? posted.Speed : standard.Speed,
             },
             _ => standard with { Text = posted.Text.Trim(), Align = Aligned(posted.Align) },

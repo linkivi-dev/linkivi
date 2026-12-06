@@ -24,8 +24,8 @@
   <data name="WidgetMessageHint" xml:space="preserve"><value>Une phrase courte et fixe, dans un coin ou un bandeau.</value></data>
   <data name="WidgetWeather" xml:space="preserve"><value>Météo</value></data>
   <data name="WidgetWeatherHint" xml:space="preserve"><value>Maintenant ou sur 3 jours, pour un lieu.</value></data>
-  <data name="WidgetNews" xml:space="preserve"><value>Actualités</value></data>
-  <data name="WidgetNewsHint" xml:space="preserve"><value>Les titres d’un flux d’actualités.</value></data>
+  <data name="WidgetRss" xml:space="preserve"><value>Flux RSS</value></data>
+  <data name="WidgetRssHint" xml:space="preserve"><value>Les derniers titres d’un flux, en bandeau.</value></data>
   <data name="WidgetCountdown" xml:space="preserve"><value>Compte à rebours</value></data>
   <data name="WidgetCountdownHint" xml:space="preserve"><value>Les jours et heures avant une date.</value></data>
   <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
@@ -91,4 +91,17 @@
   <data name="AlignLeft" xml:space="preserve"><value>Gauche</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Centre</value></data>
   <data name="AlignRight" xml:space="preserve"><value>Droite</value></data>
+  <data name="FeedAddress" xml:space="preserve"><value>Adresse du flux</value></data>
+  <data name="FeedHint" xml:space="preserve"><value>L’adresse d’un flux RSS, vérifiée à l’enregistrement.</value></data>
+  <data name="FeedFound" xml:space="preserve"><value>{0} · {1} articles</value></data>
+  <data name="FeedEmpty" xml:space="preserve"><value>{0} · aucun article pour l’instant</value></data>
+  <data name="FeedUnreachable" xml:space="preserve"><value>Flux injoignable pour l’instant : il sera relu.</value></data>
+  <data name="FeedLabelPlaceholder" xml:space="preserve"><value>Ex. Infos</value></data>
+  <data name="FeedCount" xml:space="preserve"><value>Titres</value></data>
+  <data name="FeedFewer" xml:space="preserve"><value>Moins de titres</value></data>
+  <data name="FeedMore" xml:space="preserve"><value>Plus de titres</value></data>
+  <data name="FeedSeparator" xml:space="preserve"><value>Séparateur</value></data>
+  <data name="FeedTime" xml:space="preserve"><value>Heure de l’article</value></data>
+  <data name="Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="No" xml:space="preserve"><value>Non</value></data>
 </root>

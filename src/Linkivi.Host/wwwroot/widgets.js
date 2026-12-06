@@ -68,6 +68,16 @@
       const place = placeOf(kind);
       const look = value(field(kind, "Look")).toLowerCase();
       const hidden = isOn(kind) ? "" : " hidden";
+      if (place.startsWith("Band") && kind === "Rss") {
+        const item = form.querySelector('.wg-item[data-kind="Rss"]');
+        const titles = JSON.parse(item?.dataset.titles || "[]");
+        const separator = { dot: "•", dash: "—", bar: "|" }[value(field(kind, "Separator"))] ?? "•";
+        const count = Math.max(1, Math.min(20, Number(value(field(kind, "Count"))) || 10));
+        const label = value(field(kind, "Label")).trim();
+        const head = label ? `<b class="wd-label">${escape(label)}</b>` : `<b class="wd-label wd-rss-badge" aria-hidden="true">RSS</b>`;
+        const run = titles.slice(0, count).map((t) => escape(t)).join(`   ${separator}   `);
+        return `<span class="wd-band wd-${kebab(place)} wd-${look}" data-wd="rss" data-speed="${escape(value(field(kind, "Speed")))}" draggable="true"${hidden}>${head}<span class="wd-run"><span>${run}</span></span></span>`;
+      }
       if (place.startsWith("Band")) {
         const body = kind === "Ticker"
           ? `<b class="wd-label"${value(field(kind, "Label")).trim() ? "" : " hidden"}>${escape(value(field(kind, "Label")).trim())}</b>`

@@ -275,4 +275,7 @@
   <data name="WidgetNoRoom" xml:space="preserve"><value>Il ne reste pas de place sur cet écran pour ce widget : coupez-en ou déplacez-en un autre.</value></data>
   <data name="WidgetRefused" xml:space="preserve"><value>Cette place ne convient pas à ce widget.</value></data>
   <data name="ContactShort" xml:space="preserve"><value>contact {0}</value></data>
+  <data name="WidgetAddressInvalid" xml:space="preserve"><value>Adresse du flux à corriger.</value></data>
+  <data name="WidgetNotAFeed" xml:space="preserve"><value>Ce lien n’est pas un flux RSS.</value></data>
+  <data name="WidgetCountInvalid" xml:space="preserve"><value>De 1 à {0} titres.</value></data>
 </root>

@@ -1,4 +1,5 @@
 // What the device shows: the images and videos, the code screen and the neutral screen (decisions 6 and 7 of ecrans.md).
+import type { News } from "./feed/news.ts";
 import type { Texts } from "./config.ts";
 import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
 import { framing, motionOf, type Look } from "./look.ts";
@@ -170,8 +171,8 @@ export class Stage {
   }
 
   /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
-  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined): void {
-    this.widgets.show(widgets, zone);
+  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>): void {
+    this.widgets.show(widgets, zone, news);
   }
 
   /** Turns the stage a quarter turn for a portrait screen (0, 90 or 270 degrees, clockwise); the style sheet turns it only while the window is landscape. */

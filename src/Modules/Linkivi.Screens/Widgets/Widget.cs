@@ -8,6 +8,9 @@ public enum WidgetKind
     Clock,
     Ticker,
     Message,
+
+    /// <summary>The titles of a feed in a band (rules 58 to 60), offered only while the Flux RSS application is installed (rule 17 bis).</summary>
+    Rss,
 }
 
 /// <summary>A corner, over what is shown, or a band that takes its own room (rule 23).</summary>
@@ -73,12 +76,17 @@ internal sealed class PlacedWidget : IOrganizationOwned
 /// What a widget of each kind is set to, kept as JSON (rules 25 to 27): the clock's <paramref name="Face"/> (« digital », « analog »),
 /// <paramref name="Date"/> (« none », « short », « long ») and <paramref name="Hour24"/>; the text of a ticker or a message, the ticker's
 /// <paramref name="Label"/> and <paramref name="Speed"/> (« slow », « normal », « fast »); in a band, the clock's or the message's
-/// <paramref name="Align"/> (« left », « center », « right »).
+/// <paramref name="Align"/> (« left », « center », « right »); the feed's <paramref name="Address"/>, the <paramref name="Count"/> of titles,
+/// their <paramref name="Separator"/> (« dot », « dash », « bar ») and whether each shows its <paramref name="Time"/> (rule 59).
 /// </summary>
 public sealed record WidgetSettings(
     string Face = "digital", string Date = "short", bool Hour24 = true, string Text = "", string Label = "", string Speed = "normal",
-    string Align = "left")
+    string Align = "left", string Address = "", int Count = 10, string Separator = "dot", bool Time = false)
 {
+    public const int MaxTitles = 20;
+
+    public static readonly string[] Separators = ["dot", "dash", "bar"];
+
     public const int TickerMaxLength = 500;
 
     public const int MessageMaxLength = 80;

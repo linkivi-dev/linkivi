@@ -12,7 +12,7 @@ namespace Linkivi.Screens;
 /// company's time zone. A screen whose zone was deleted stands in the default zone (organisations.md, rule 21).
 /// </summary>
 internal sealed class ScreenDirectory(
-    IOrganizationDirectory organizations, IPublishedPlaylists playlists, ScreensDbContext db, TimeProvider clock)
+    IOrganizationDirectory organizations, IPublishedPlaylists playlists, IInstalledApplications applications, ScreensDbContext db, TimeProvider clock)
 {
     public static readonly TimeSpan OnlineFor = TimeSpan.FromSeconds(90);
 
@@ -25,9 +25,10 @@ internal sealed class ScreenDirectory(
         var published = await playlists.ListAsync(cancellationToken).ConfigureAwait(false);
         var schedules = await db.Schedules.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var widgets = await db.PlacedWidgets.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        var enabled = await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var kinds = await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var enabled = WidgetRules.Usable(kinds, await applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken).ConfigureAwait(false));
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
-        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled.ToHashSet() };
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)

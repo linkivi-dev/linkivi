@@ -60,6 +60,9 @@ internal enum ScreenOutcome
     WidgetPlaceTaken,
     WidgetNoRoom,
     WidgetRefused,
+    WidgetAddressInvalid,
+    WidgetNotAFeed,
+    WidgetCountInvalid,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>

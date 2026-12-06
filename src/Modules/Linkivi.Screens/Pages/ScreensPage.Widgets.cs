@@ -1,3 +1,4 @@
+using Linkivi.Feeds.Contracts;
 using Linkivi.Screens.Pages.Widgets;
 using Linkivi.Screens.Widgets;
 using Microsoft.AspNetCore.Components;
@@ -8,6 +9,9 @@ namespace Linkivi.Screens.Pages;
 public sealed partial class ScreensPage
 {
     private IReadOnlyList<ScreenWidget> screenWidgets = [];
+
+    /// <summary>The latest articles of the Flux RSS widget's feed, for its preview and the line under its address (applications.md, rule 59).</summary>
+    private FeedCheck? widgetFeed;
     private IReadOnlyList<CopyTarget>? copyTargets;
     private bool widgetsTab;
 
@@ -40,6 +44,12 @@ public sealed partial class ScreensPage
         }
 
         screenWidgets = await Widgets.OfScreenAsync(selected.Id);
+        var address = Form("Input.W.Rss.Address") ?? screenWidgets.FirstOrDefault(w => w.Kind == WidgetKind.Rss)?.Settings.Address;
+        if (!string.IsNullOrWhiteSpace(address))
+        {
+            widgetFeed = await Feeds.LatestAsync(address) is { } news ? new FeedCheck(FeedStatus.Found, news) : new FeedCheck(FeedStatus.Unreachable);
+        }
+
         if (CopyKind is { } kind && Access.CanEdit && screenWidgets.Any(w => w.Kind == kind && w.On))
         {
             copyTargets = await Widgets.CopyTargetsAsync(selected.Id, kind);
@@ -69,7 +79,11 @@ public sealed partial class ScreensPage
                 Form($"Input.W.{kind}.Text") ?? had.Settings.Text,
                 Form($"Input.W.{kind}.Label") ?? had.Settings.Label,
                 Value("Speed") is { Length: > 0 } speed ? speed : had.Settings.Speed,
-                Value("Align") is { Length: > 0 } align ? align : had.Settings.Align);
+                Value("Align") is { Length: > 0 } align ? align : had.Settings.Align,
+                Form($"Input.W.{kind}.Address") ?? had.Settings.Address,
+                Value("Count") is { Length: > 0 } count ? int.TryParse(count, out var n) ? n : 0 : had.Settings.Count,
+                Value("Separator") is { Length: > 0 } separator ? separator : had.Settings.Separator,
+                Value("Time") is { Length: > 0 } time ? time == "true" : had.Settings.Time);
             posted.Add(new ScreenWidget(
                 kind, Value("On") == "true", Named<WidgetPlace>($"Input.W.{kind}.Place") ?? had.Place, Named<WidgetSize>($"Input.W.{kind}.Size") ?? had.Size,
                 Named<WidgetLook>($"Input.W.{kind}.Look") ?? had.Look, settings));
@@ -112,6 +126,9 @@ public sealed partial class ScreensPage
         ScreenOutcome.WidgetPlaceTaken => T["WidgetPlaceTaken"].Value,
         ScreenOutcome.WidgetNoRoom => T["WidgetNoRoom"].Value,
         ScreenOutcome.WidgetRefused => T["WidgetRefused"].Value,
+        ScreenOutcome.WidgetAddressInvalid => T["WidgetAddressInvalid"].Value,
+        ScreenOutcome.WidgetNotAFeed => T["WidgetNotAFeed"].Value,
+        ScreenOutcome.WidgetCountInvalid => T["WidgetCountInvalid", WidgetSettings.MaxTitles].Value,
         _ => null,
     };
 

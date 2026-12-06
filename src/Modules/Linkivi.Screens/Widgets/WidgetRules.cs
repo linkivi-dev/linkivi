@@ -1,3 +1,4 @@
+using Linkivi.Feeds.Contracts;
 using System.Text.Json;
 using Linkivi.Screens.Player;
 
@@ -20,7 +21,7 @@ internal static class WidgetRules
     public static ScreenWidget Default(WidgetKind kind) => kind switch
     {
         WidgetKind.Clock => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
-        WidgetKind.Ticker => new(kind, false, WidgetPlace.BandBottom, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        WidgetKind.Ticker or WidgetKind.Rss => new(kind, false, WidgetPlace.BandBottom, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         _ => new(kind, false, WidgetPlace.BottomLeft, WidgetSize.Medium, WidgetLook.Light, new WidgetSettings()),
     };
 
@@ -38,10 +39,19 @@ internal static class WidgetRules
             kind == WidgetKind.Clock ? settings.Face : null,
             kind == WidgetKind.Clock ? settings.Date : null,
             kind != WidgetKind.Clock || settings.Hour24,
-            kind == WidgetKind.Clock ? null : settings.Text,
-            kind == WidgetKind.Ticker && settings.Label.Length > 0 ? settings.Label : null,
-            kind == WidgetKind.Ticker ? settings.Speed : null,
-            kind != WidgetKind.Ticker && IsBand(place) ? settings.Align : null);
+            kind is WidgetKind.Clock or WidgetKind.Rss ? null : settings.Text,
+            kind is WidgetKind.Ticker or WidgetKind.Rss && settings.Label.Length > 0 ? settings.Label : null,
+            kind is WidgetKind.Ticker or WidgetKind.Rss ? settings.Speed : null,
+            kind is not (WidgetKind.Ticker or WidgetKind.Rss) && IsBand(place) ? settings.Align : null)
+        {
+            Feed = kind == WidgetKind.Rss ? FeedUrl(settings.Address) : null,
+            Count = kind == WidgetKind.Rss ? settings.Count : null,
+            Separator = kind == WidgetKind.Rss ? settings.Separator : null,
+            Time = kind == WidgetKind.Rss ? settings.Time : null,
+        };
+
+    /// <summary>Where a screen asks for the articles of a feed, by the feed's key (ADR 0024).</summary>
+    public static string FeedUrl(string address) => $"{PlayerEndpoints.Prefix}/feeds/{FeedAddress.KeyOf(address)}";
 
     /// <summary>What « Publier » copies to the screen: the player's widgets in JSON, or nothing without any.</summary>
     public static string Write(IReadOnlyList<PlacedWidget> widgets) =>
@@ -52,8 +62,12 @@ internal static class WidgetRules
 
     public static bool IsBand(WidgetPlace place) => place is WidgetPlace.BandTop or WidgetPlace.BandBottom;
 
-    /// <summary>A ticker runs in a band only (rule 26); the clock and the message go anywhere.</summary>
-    public static bool Fits(WidgetKind kind, WidgetPlace place) => kind != WidgetKind.Ticker || IsBand(place);
+    /// <summary>A ticker and a feed run in a band only (rules 26 and 58); the clock and the message go anywhere.</summary>
+    public static bool Fits(WidgetKind kind, WidgetPlace place) => kind is not (WidgetKind.Ticker or WidgetKind.Rss) || IsBand(place);
+
+    /// <summary>The kinds the company keeps on that it may use: the feed only while the Flux RSS application is installed (rule 17 bis).</summary>
+    public static HashSet<WidgetKind> Usable(IEnumerable<WidgetKind> enabled, bool rssInstalled) =>
+        enabled.Where(k => k != WidgetKind.Rss || rssInstalled).ToHashSet();
 
     public static string Kind(WidgetKind kind) => Lower(kind);
 

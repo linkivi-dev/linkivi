@@ -112,7 +112,20 @@ public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, Da
 /// </summary>
 public sealed record PlayerWidget(
     string Kind, string Place, string Size, string Look, string? Face = null, string? Date = null, bool Hour24 = true, string? Text = null,
-    string? Label = null, string? Speed = null, string? Align = null);
+    string? Label = null, string? Speed = null, string? Align = null)
+{
+    /// <summary>For a feed (« rss »): where to ask its articles, as for a Flux RSS content (applications.md, rules 58 and 59).</summary>
+    public string? Feed { get; init; }
+
+    /// <summary>For a feed: how many of its latest titles run, 1 to 20.</summary>
+    public int? Count { get; init; }
+
+    /// <summary>For a feed: « dot », « dash » or « bar » between two titles.</summary>
+    public string? Separator { get; init; }
+
+    /// <summary>For a feed: whether each title shows the time of its article.</summary>
+    public bool? Time { get; init; }
+}
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);

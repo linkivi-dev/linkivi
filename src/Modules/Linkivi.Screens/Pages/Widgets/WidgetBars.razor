@@ -12,7 +12,7 @@
     {
       <Choice Name="@(field + "Face")" Label="@T["Face"]" HideLabel="true" Value="@widget.Settings.Face" Options="@([("digital", T["FaceDigital"]), ("analog", T["FaceAnalog"])])" Disabled="!Editable" />
     }
-    @if (kind == WidgetKind.Ticker)
+    @if (kind is WidgetKind.Ticker or WidgetKind.Rss)
     {
       <span class="wd-bar-group"><span aria-hidden="true">@T["Speed"]</span>
         <Choice Name="@(field + "Speed")" Label="@T["Speed"]" HideLabel="true" Value="@widget.Settings.Speed" Options="@([("slow", T["SpeedSlow"]), ("normal", T["SpeedNormal"]), ("fast", T["SpeedFast"])])" Disabled="!Editable" />
