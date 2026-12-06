@@ -4,10 +4,15 @@ import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
 import { localDay, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
-import { keepImage, keptImage } from "./store.ts";
+import { dropOldFeedImages, keepImage, keptImage } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import type { Stage } from "./views.ts";
 import { sourcesOf, type Page } from "./composition/page.ts";
+import { newsOf } from "./feed/news.ts";
+import type { FeedArticle } from "./feed/render.ts";
+
+/** A feed without any article: its content is skipped, without counting as broken (applications.md, rule 52). */
+class NoArticle extends Error {}
 
 export class Playback {
   private readonly stage: Stage;
@@ -35,6 +40,7 @@ export class Playback {
     const previous = this.sources;
     this.sources = new Map();
     const failed = new Set<number>();
+    let empty = 0;
     let first = true;
     const shown = () => {
       if (first) {
@@ -63,9 +69,12 @@ export class Playback {
       if (generation !== this.generation) {
         return;
       }
+      let seconds = state.images[index].durationSeconds;
       try {
         const item = state.images[index];
-        if (item.composition) {
+        if (item.feed) {
+          seconds = await this.showFeed(item.feed);
+        } else if (item.composition) {
           const page = JSON.parse(item.composition) as Page;
           const sources = new Map<string, string>();
           for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
@@ -77,10 +86,15 @@ export class Playback {
             : this.stage.showImage(source, item, item.durationSeconds, item.transition));
         }
         this.loaded();
+        empty = 0;
       } catch (error) {
         this.loaded();
         if (generation !== this.generation) {
           return;
+        }
+        if (error instanceof NoArticle) {
+          const next = ++empty < count ? after() : null;
+          return next === null ? neutral() : show(next);
         }
         if (!(error instanceof Error) || error.name !== "EncodingError") {
           this.onError(error);
@@ -97,7 +111,7 @@ export class Playback {
         const next = after();
         if (next !== null) void show(next);
         else neutral();
-      }, state.images[index].durationSeconds * 1000);
+      }, seconds * 1000);
     };
     const start = count === 0 ? null : after();
     if (start === null) {
@@ -126,6 +140,44 @@ export class Playback {
         // Tried again with the next state.
       }
     }
+  }
+
+  /**
+   * The latest articles of a feed, their pictures kept on the device (rule 52), drawn by the stage; returns how long they last: the
+   * articles received times the duration of each (rule 54).
+   */
+  private async showFeed(feed: NonNullable<PlayerState["images"][number]["feed"]>): Promise<number> {
+    const news = await newsOf(this.token, feed.url);
+    const articles = (news?.articles ?? []).slice(0, feed.articles);
+    void this.dropOld(feed.url, (news?.articles ?? []).map((a) => a.image).filter((image): image is string => !!image));
+    if (!news || articles.length === 0) throw new NoArticle();
+    const pictures = new Map<string, string>();
+    if (feed.image) {
+      for (const article of articles) {
+        if (!article.image) continue;
+        try {
+          pictures.set(article.image, await this.source(article.image));
+        } catch {
+          // Shown without its picture.
+        }
+      }
+    }
+    const source = (article: FeedArticle) => (article.image ? pictures.get(article.image) ?? null : null);
+    this.stage.showFeed(feed, news.title, articles, source, this.texts);
+    return articles.length * feed.secondsPerArticle;
+  }
+
+  /** The pictures of articles gone from the feed leave the device and the memory. */
+  private async dropOld(feed: string, current: readonly string[]): Promise<void> {
+    const prefix = `${feed}/images/`;
+    const used = new Set(current);
+    for (const [url, source] of [...this.sources]) {
+      if (url.startsWith(prefix) && !used.has(url)) {
+        if (source.startsWith("blob:")) URL.revokeObjectURL(source);
+        this.sources.delete(url);
+      }
+    }
+    await dropOldFeedImages(feed, current).catch(() => []);
   }
 
   stop(): void {

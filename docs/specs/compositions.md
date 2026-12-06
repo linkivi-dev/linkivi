@@ -21,7 +21,7 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 | Assistant de création en 4 étapes (écran, découpage, zone, contenu) | simplifier | Une seule fenêtre « Nouvelle composition » (règle 2). |
 | Barre au-dessus de la page et menu « Plus ▾ » | simplifier | Tout est visible dans la colonne de droite (règle 6). |
 | Menu « Enregistrer ▾ » | simplifier | Enregistrement automatique, « Terminé » (règle 18). |
-| Dynamique : date et heure, bandeau, compte à rebours, compteur, applications, graphiques, indicateurs, salles, Home Assistant | abandonner | Plus tard ; date et heure et bandeau existent en widgets d'écran. |
+| Dynamique : date et heure, bandeau, compte à rebours, compteur, applications, graphiques, indicateurs, salles, Home Assistant | simplifier | Onglet « Dynamique » avec le seul Flux RSS (2026-12-05) ; le reste plus tard. |
 | Données : champs reliés, listes, « Noms des champs », « Afficher si… », formats de nombres | abandonner | Plus tard. |
 | « Améliorer » le texte par l'IA, forme qui clignote | abandonner | Hors V1. |
 | Compositions par zone d'un écran découpé | abandonner | Suit l'écran découpé. |
@@ -44,7 +44,7 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 
 ### La règle de place
 4. **En haut** : retour à la liste (« ← <nom de la liste> »), nom de la composition (modifiable sur place, 60 caractères au plus), état d'enregistrement, Annuler et Rétablir au centre, puis le menu ⋯, « Aperçu » et « Terminé » à droite.
-5. **À gauche, ce qu'on ajoute**, dans un rail de quatre onglets : **Modèles** (rubriques et vignettes ; un modèle remplace la page, Annuler revient en arrière), **Texte** (Titre 96 px, Sous-titre 56 px, Corps de texte 36 px), **Médias** (« Importer… », Images / Vidéos de la médiathèque, recherche par nom ; le média déjà sur la page choisie est cerclé), **Éléments** (formes et flèches : rectangle, rectangle arrondi, cercle, pastille, cadre, ligne, six flèches ; QR code ; icônes avec recherche et rubriques). Un clic pose l'élément au centre et le choisit ; glissé sur la page, il se pose là où on le lâche. Cliquer sur l'onglet ouvert replie le panneau pour agrandir la page.
+5. **À gauche, ce qu'on ajoute**, dans un rail de quatre onglets, cinq avec **Dynamique** (règle 11 bis) : **Modèles** (rubriques et vignettes ; un modèle remplace la page, Annuler revient en arrière), **Texte** (Titre 96 px, Sous-titre 56 px, Corps de texte 36 px), **Médias** (« Importer… », Images / Vidéos de la médiathèque, recherche par nom ; le média déjà sur la page choisie est cerclé), **Éléments** (formes et flèches : rectangle, rectangle arrondi, cercle, pastille, cadre, ligne, six flèches ; QR code ; icônes avec recherche et rubriques). Un clic pose l'élément au centre et le choisit ; glissé sur la page, il se pose là où on le lâche. Cliquer sur l'onglet ouvert replie le panneau pour agrandir la page.
 6. **À droite, ce qu'on règle**, toujours visible, deux onglets **Réglages** et **Calques**. Rien de choisi : la **page** (format, fond, repères d'alignement). Un élément choisi : ses réglages en blocs tous ouverts, sans menu caché ; ce qui ne s'applique pas à l'élément n'apparaît pas. Plusieurs éléments choisis : aligner, répartir, écart, grille, même taille, dupliquer, supprimer.
 7. **Au centre, la page**, ajustée à la place libre, sur un fond neutre. Au-dessus de l'élément choisi, une petite barre : Dupliquer, Premier plan, Arrière-plan, Verrouiller, Supprimer (rouge). En bas au centre : zoom −, pourcentage, +, « Ajuster », raccourcis clavier. Page vide : « Votre page est vide » avec trois boutons (Un titre, Une image, Un modèle).
 
@@ -53,6 +53,8 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 9. **Texte** : on l'écrit sur la page par double-clic (2000 caractères au plus, retours à la ligne gardés). Réglages : police, taille (8 à 1000 px), style Normal / Gras, italique, alignement gauche / centre / droite, espacement des lettres Serré / Normal / Large, couleur. Un texte vide quand on le quitte est supprimé.
 10. **Image** et **vidéo** : média de la médiathèque, « Remplacer » (ouvre l'onglet Médias à gauche), cadrage Remplir / Image entière, arrondi des coins (0 à 50 % du petit côté). Une vidéo passe sans son, en boucle, avec un début et une fin en secondes facultatifs.
 11. **Forme** : couleur ; contour pour le cadre ; épaisseur pour une ligne ou une flèche ; arrondi pour un rectangle. **QR code** : lien (http ou https, 500 caractères au plus), couleur et fond ; un lien vide ou faux montre un QR code barré et « Lien à corriger ». **Icône** : une des icônes de Linkivi, couleur.
+11 bis. **Dynamique** (maquette `applications-flux-rss.html`, validée le 2026-12-05) : 5ᵉ onglet du rail, icône éclair, pour les éléments qui se mettent à jour seuls sur l'écran. Pour l'instant une seule tuile, **Flux RSS**, visible seulement si l'application Flux RSS est installée (`applications.md`, règle 17 bis) ; sans tuile, l'onglet n'apparaît pas. Date et heure et compte à rebours y viendront plus tard.
+11 ter. **Flux RSS** (`applications.md`, règles 46 à 57) : réglages flux (adresse et « Vérifier »), présentation « Liste des titres » (par défaut), « Un article à la fois » ou « Défilant sur une ligne », nombre d'articles, durée par article (un article à la fois) ou vitesse (défilant), afficher image / résumé / date / source, texte (police, taille, couleur, alignement, comme un texte), fond transparent (par défaut) ou couleur, position ; « Remplir la page » le met en pleine page. Dans l'outil, l'élément montre les vrais articles ; une adresse vide ou fausse le montre barré avec « Flux à vérifier ». Sur l'écran, les articles se mettent à jour sans « Publier » ; un flux en panne laisse l'élément vide.
 12. **Polices** en liste fermée, servies par Linkivi (licence libre) : IBM Plex Sans (par défaut), Montserrat, Merriweather, Bebas Neue, JetBrains Mono.
 13. **Couleurs** : d'abord les couleurs déjà utilisées sur la page, puis une palette courte de la charte, puis « + » pour une couleur au choix. Toute couleur s'écrit « #RRGGBB ».
 14. **Fond de la page** : une couleur ou une image de la médiathèque (qui remplit la page).
@@ -122,7 +124,7 @@ Propriétaire, Administrateur, Éditeur : créent, modifient, enregistrent comme
 Dépend de : `medias` (médiathèque, import, utilisation des médias), `listes` (le contenu), `ecrans` (format proposé d'après les écrans qui diffusent la liste ; publication). Expose : le type de contenu `composition` au player (contrat `player-v1` étendu, compatible).
 
 ## Hors périmètre
-- Dynamique (date et heure, bandeau, compte à rebours, compteur, applications, graphiques), Données (champs reliés, listes, conditions).
+- Dynamique autre que Flux RSS (date et heure, compte à rebours, compteur, graphiques), Données (champs reliés, listes, conditions).
 - IA, galerie par secteur, dossiers de compositions, compositions par zone.
 - Utilisation sur téléphone ou tablette.
 

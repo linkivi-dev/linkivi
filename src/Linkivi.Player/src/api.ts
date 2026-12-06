@@ -6,6 +6,7 @@ export type PlayerState = components["schemas"]["PlayerState"];
 export type PlayerImage = components["schemas"]["PlayerImage"];
 export type PlayerHeartbeat = components["schemas"]["PlayerHeartbeat"];
 export type PairingDevice = components["schemas"]["PairingDevice"];
+export type PlayerFeed = components["schemas"]["PlayerFeed"];
 
 const prefix = "/api/player/v1";
 

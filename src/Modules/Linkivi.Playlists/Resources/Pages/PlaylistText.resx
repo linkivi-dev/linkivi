@@ -381,4 +381,59 @@
   <data name="BadgeVideos" xml:space="preserve"><value>{0} videos</value></data>
   <data name="BadgeEachImage" xml:space="preserve"><value>{0} s each</value></data>
   <data name="BadgeRandom" xml:space="preserve"><value>Random</value></data>
+  <data name="AppRss" xml:space="preserve"><value>RSS feed</value></data>
+  <data name="AppRssHint" xml:space="preserve"><value>The latest articles of a site</value></data>
+  <data name="AppRssAbout" xml:space="preserve"><value>The articles of a news site or of your intranet, full screen. They update by themselves.</value></data>
+  <data name="RssNew" xml:space="preserve"><value>New RSS feed</value></data>
+  <data name="RssFeed" xml:space="preserve"><value>Feed</value></data>
+  <data name="RssFeedHint" xml:space="preserve"><value>the address of an RSS feed</value></data>
+  <data name="RssCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="RssRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="RssPaste" xml:space="preserve"><value>Paste the address of an RSS feed</value></data>
+  <data name="RssPasteHint" xml:space="preserve"><value>It is often at the bottom of the site, behind the word “RSS”.</value></data>
+  <data name="RssFound" xml:space="preserve"><value>{0} articles · updated {1}</value></data>
+  <data name="RssNoArticle" xml:space="preserve"><value>No article yet. It will appear as soon as it is published.</value></data>
+  <data name="RssUnreachable" xml:space="preserve"><value>Feed unreachable.</value></data>
+  <data name="RssUnreachableHint" xml:space="preserve"><value>The site does not answer. Check the address or try again in a few minutes.</value></data>
+  <data name="RssPresentation" xml:space="preserve"><value>Layout</value></data>
+  <data name="RssArticle" xml:space="preserve"><value>One article at a time</value></data>
+  <data name="RssList" xml:space="preserve"><value>List of titles</value></data>
+  <data name="RssCover" xml:space="preserve"><value>Title over image</value></data>
+  <data name="RssArticles" xml:space="preserve"><value>Articles</value></data>
+  <data name="RssNewestFirst" xml:space="preserve"><value>newest first</value></data>
+  <data name="RssFewer" xml:space="preserve"><value>Fewer</value></data>
+  <data name="RssSeconds" xml:space="preserve"><value>Duration</value></data>
+  <data name="RssPerArticle" xml:space="preserve"><value>per article</value></data>
+  <data name="RssTotal" xml:space="preserve"><value>Length of the content: {0}</value></data>
+  <data name="RssShow" xml:space="preserve"><value>Show</value></data>
+  <data name="RssImage" xml:space="preserve"><value>Image</value></data>
+  <data name="RssSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="RssDate" xml:space="preserve"><value>Date</value></data>
+  <data name="RssSource" xml:space="preserve"><value>Source</value></data>
+  <data name="RssQr" xml:space="preserve"><value>QR code</value></data>
+  <data name="RssQrHint" xml:space="preserve"><value>link to the article</value></data>
+  <data name="RssLook" xml:space="preserve"><value>Look</value></data>
+  <data name="LookDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="LookLight" xml:space="preserve"><value>Light</value></data>
+  <data name="LookColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="RssRefreshNote" xml:space="preserve"><value>Updated every 15 min on the screen · the latest articles stay on screen without network.</value></data>
+  <data name="RssWaitEmpty" xml:space="preserve"><value>Paste the address of an RSS feed to see its articles here.</value></data>
+  <data name="RssWaitNoArticle" xml:space="preserve"><value>No article yet. On the screen, this content is skipped.</value></data>
+  <data name="RssWaitError" xml:space="preserve"><value>Preview unavailable</value></data>
+  <data name="RssAdd" xml:space="preserve"><value>Add to the list</value></data>
+  <data name="ErrorAddressInvalid" xml:space="preserve"><value>Address to correct.</value></data>
+  <data name="ErrorNotAFeed" xml:space="preserve"><value>This link is not an RSS feed.</value></data>
+  <data name="ErrorNotAFeedHint" xml:space="preserve"><value>It is a page of the site. Look for the “RSS” link: it often ends with /rss or /feed.</value></data>
+  <data name="ErrorArticlesInvalid" xml:space="preserve"><value>From {0} to {1} articles.</value></data>
+  <data name="ErrorRssTooLong" xml:space="preserve"><value>60 minutes at most in all: fewer articles or a shorter duration.</value></data>
+  <data name="FeedNow" xml:space="preserve"><value>just now</value></data>
+  <data name="FeedMinutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="FeedHours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="FeedYesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="FeedRead" xml:space="preserve"><value>Read the article</value></data>
+  <data name="BadgeArticles" xml:space="preserve"><value>{0} articles</value></data>
+  <data name="BadgeOneArticle" xml:space="preserve"><value>1 article</value></data>
+  <data name="BadgeEachArticle" xml:space="preserve"><value>{0} s each</value></data>
+  <data name="BadgeQr" xml:space="preserve"><value>QR code</value></data>
+  <data name="BadgeFeedDown" xml:space="preserve"><value>Feed unreachable for {0} h</value></data>
 </root>

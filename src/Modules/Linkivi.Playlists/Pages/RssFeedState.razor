@@ -1,0 +1,52 @@
+@* Under the address of a feed: what the check found, or why the address is refused (applications.md, rule 48). *@
+@inject IStringLocalizer<PlaylistText> T
+
+@if (Error is { } error && error != ContentError.NotAFeed && Check?.Status != Linkivi.Feeds.Contracts.FeedStatus.Unreachable)
+{
+  <div class="feed-err" role="alert"><b>@T["Error" + error]</b></div>
+}
+else if (Check is null)
+{
+  <div class="feed-state is-empty"><Icon Name="rss" /><span>@T["RssPaste"]<small>@T["RssPasteHint"]</small></span></div>
+}
+else if (Check is { Status: Linkivi.Feeds.Contracts.FeedStatus.Found, News: { Articles.Count: > 0 } news })
+{
+  <div class="feed-state is-ok" role="status"><Icon Name="check-circle" /><span><b>@news.Title</b><small>@T["RssFound", news.Articles.Count, Ago(news.UpdatedAt)]</small></span></div>
+}
+else if (Check is { Status: Linkivi.Feeds.Contracts.FeedStatus.Found, News: { } empty })
+{
+  <div class="feed-state is-warn" role="status"><Icon Name="alert" /><span><b>@empty.Title</b><small>@T["RssNoArticle"]</small></span></div>
+}
+else if (Check.Status == Linkivi.Feeds.Contracts.FeedStatus.NotAFeed)
+{
+  <div class="feed-err" role="alert"><b>@T["ErrorNotAFeed"]</b><span>@T["ErrorNotAFeedHint"]</span></div>
+}
+else if (Check.Status == Linkivi.Feeds.Contracts.FeedStatus.Invalid)
+{
+  <div class="feed-err" role="alert"><b>@T["ErrorAddressInvalid"]</b></div>
+}
+else
+{
+  <div class="feed-err" role="alert"><b>@T["RssUnreachable"]</b><span>@T["RssUnreachableHint"]</span></div>
+}
+
+@code {
+  [Parameter]
+  public Linkivi.Feeds.Contracts.FeedCheck? Check { get; set; }
+
+  /// <summary>The address refused when saving, if it was.</summary>
+  [Parameter]
+  public ContentError? Error { get; set; }
+
+  /// <summary>« à l'instant », « il y a 8 min », « il y a 2 h », « hier », then the date.</summary>
+  private string Ago(DateTimeOffset when)
+  {
+    var minutes = (DateTimeOffset.UtcNow - when).TotalMinutes;
+    if (minutes >= 48 * 60)
+    {
+      return when.ToLocalTime().ToString("d MMM", System.Globalization.CultureInfo.CurrentUICulture);
+    }
+
+    return minutes >= 24 * 60 ? T["FeedYesterday"] : minutes >= 60 ? T["FeedHours", (int)(minutes / 60)] : minutes >= 1 ? T["FeedMinutes", (int)minutes] : T["FeedNow"];
+  }
+}

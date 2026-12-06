@@ -55,12 +55,13 @@
     var n => T["InstalledMany", n],
   };
 
-  /// <summary>The media applications, then those that create (compositions.md, rule 1); a group without application is left out.</summary>
+  /// <summary>The media applications, those that create (compositions.md, rule 1), then web and news (applications.md, rule 47); a group without application is left out.</summary>
   private IEnumerable<(string Group, IReadOnlyList<string> Apps)> Groups =>
     new (string Group, IReadOnlyList<string> Apps)[]
     {
-      ("GroupMedia", Enabled.Where(a => a != Applications.Composition).ToList()),
+      ("GroupMedia", Enabled.Where(a => a is not (Applications.Composition or Applications.Rss)).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
+      ("GroupWeb", Enabled.Where(a => a == Applications.Rss).ToList()),
     }.Where(g => g.Apps.Count > 0);
 
   /// <summary>Each application opens its add window: media of the library, or compositions (compositions.md, rule 1 quinquies).</summary>

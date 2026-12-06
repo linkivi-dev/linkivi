@@ -112,6 +112,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .app-image, .app-slideshow-images { background: #f0a92e; }
 .app-video, .app-slideshow-videos { background: #7b5cc4; }
 .app-composition { background: #4f6bed; }
+.app-rss { background: #f2541b; }
 .btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }

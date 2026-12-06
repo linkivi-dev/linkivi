@@ -1,0 +1,55 @@
+/* Flux RSS en plein écran (applications.md, règles 53 et 54 ; maquettes/applications-flux-rss.html) : 1 em = 1 % de la largeur, posé par render.ts. */
+.rss { position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.3; text-align: left; }
+.rss.look-dark { background: #0a1018; }
+.rss.look-light { background: #f5f7fa; color: #0b1f3a; }
+.rss.look-brand { background: #0b1f3a; }
+.rss-src { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #f2541b; color: #fff; flex: none; }
+.rss-src svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.rss-meta { display: flex; align-items: center; gap: .7em; font-size: 1.6em; opacity: .8; }
+.rss-meta .rss-src { font-size: .8em; }
+.rss-title { font-size: 3.5em; font-weight: 500; line-height: 1.12; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rss-sum { font-size: 1.85em; line-height: 1.45; opacity: .85; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.rss-img { display: block; background-size: cover; background-position: center; }
+.rss-article { display: grid; grid-template-columns: 52% minmax(0, 1fr); }
+.rss-article .rss-text { padding: 5em 4.5em; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; min-width: 0; }
+.rss-article.no-img { grid-template-columns: minmax(0, 1fr); }
+.rss-article.no-img .rss-text { padding: 6em 9em; }
+.rss-article.no-img .rss-title { font-size: 4.6em; }
+.rss-article.is-portrait { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44% minmax(0, 1fr); }
+.rss-article.is-portrait.no-img { grid-template-rows: minmax(0, 1fr); }
+.rss-article.is-portrait .rss-text { padding: 7em; justify-content: flex-start; gap: 3em; }
+.rss-article.is-portrait .rss-title { font-size: 7.4em; }
+.rss-article.is-portrait .rss-sum { font-size: 3.4em; }
+.rss-article.is-portrait .rss-meta { font-size: 2.8em; }
+.rss-qr-row { display: flex; align-items: center; gap: 1.2em; font-size: 1.3em; opacity: .9; margin-top: .6em; }
+.rss-qr { width: 6.5em; height: 6.5em; flex: none; border-radius: .3em; }
+.is-portrait .rss-qr-row { font-size: 2.8em; }
+.rss-cover .rss-img { position: absolute; inset: 0; }
+.rss-cover .rss-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.6em 5em 3em; background: rgba(10, 16, 24, .78); display: flex; flex-direction: column; gap: 1em; color: #fff; }
+.rss-cover .rss-cap .rss-qr { position: absolute; right: 5em; bottom: 3em; }
+.rss-cover.look-light .rss-cap { background: rgba(255, 255, 255, .9); color: #0b1f3a; }
+.rss-cover.look-brand .rss-cap { background: rgba(11, 31, 58, .9); }
+.rss-cover.is-portrait .rss-cap { padding: 6em 7em 8em; gap: 2.4em; }
+.rss-cover.is-portrait .rss-title { font-size: 7.6em; }
+.rss-cover.is-portrait .rss-meta { font-size: 2.8em; }
+.rss-list { padding: 4.4em 5em; display: flex; flex-direction: column; gap: .4em; }
+.rss-head { display: flex; align-items: center; gap: 1em; font-size: 2.1em; font-weight: 500; padding-bottom: .7em; margin-bottom: .4em; border-bottom: 1px solid rgba(255, 255, 255, .22); }
+.rss.look-light .rss-head { border-bottom-color: rgba(11, 31, 58, .18); }
+.rss-item { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 2em; align-items: center; padding: 1.1em 1.6em; border-left: .35em solid transparent; border-radius: .2em; }
+.rss-item.no-thumb { grid-template-columns: minmax(0, 1fr); }
+.rss-item.is-on { border-left-color: #f2a81d; background: rgba(255, 255, 255, .07); }
+.rss.look-light .rss-item.is-on { background: rgba(11, 31, 58, .06); }
+.rss-item b { font-size: 2.2em; font-weight: 500; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rss-item small { display: block; font-size: 1.3em; opacity: .7; margin-top: .3em; }
+.rss-thumb { display: block; aspect-ratio: 16 / 10; border-radius: .5em; overflow: hidden; background-size: cover; background-position: center; }
+.rss-thumb.is-none { background: rgba(255, 255, 255, .1); display: grid; place-items: center; }
+.rss.look-light .rss-thumb.is-none { background: rgba(11, 31, 58, .08); }
+.rss-thumb.is-none svg { width: 2.4em; height: 2.4em; fill: none; stroke: currentColor; opacity: .55; stroke-width: 2; stroke-linecap: round; }
+.rss-list.is-portrait { padding: 2.6em 1.7em; gap: .9em; }
+.rss-list.is-portrait .rss-item { grid-template-columns: 9em minmax(0, 1fr); padding: 1.6em 1.4em; gap: 1.8em; }
+.rss .stage-steps { position: absolute; left: 2.4em; right: 2.4em; top: 1.6em; display: flex; gap: .6em; z-index: 2; }
+.rss .stage-steps span { flex: 1; height: .35em; border-radius: 1em; background: rgba(255, 255, 255, .28); }
+.rss .stage-steps span.done, .rss .stage-steps span.on { background: rgba(255, 255, 255, .9); }
+.rss.look-light .stage-steps span { background: rgba(11, 31, 58, .18); }
+.rss.look-light .stage-steps span.done, .rss.look-light .stage-steps span.on { background: #0b1f3a; }
+.rss.is-portrait .stage-steps { top: 3em; }

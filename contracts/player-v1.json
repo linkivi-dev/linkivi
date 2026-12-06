@@ -149,6 +149,99 @@
         }
       }
     },
+    "/api/player/v1/feeds/{key}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The latest articles of a feed the screen shows, with the token; ask again every 15 minutes. Not found: the feed never gave anything.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerNews"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/player/v1/feeds/{key}/images/{image}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The image of an article of a feed the screen shows, with the token, read by the server (the screen never reaches the feed\u0027s site).",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "image",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/player/v1/events": {
       "get": {
         "tags": [
@@ -235,6 +328,94 @@
           }
         },
         "description": "Whether someone typed the code: the secret is then the screen\u0027s token."
+      },
+      "PlayerArticle": {
+        "required": [
+          "title",
+          "summary",
+          "date",
+          "link",
+          "image"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "image": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "An article: its title, its summary as plain text, its date (shown relative by the player), its link (for the QR code), and the address\nof its image, with the token, if it has one."
+      },
+      "PlayerFeed": {
+        "required": [
+          "url",
+          "presentation",
+          "articles",
+          "secondsPerArticle",
+          "image",
+          "summary",
+          "date",
+          "source",
+          "qr",
+          "look"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "presentation": {
+            "type": "string"
+          },
+          "articles": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "secondsPerArticle": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "image": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "boolean"
+          },
+          "qr": {
+            "type": "boolean"
+          },
+          "look": {
+            "type": "string"
+          }
+        },
+        "description": "A feed shown full screen (applications.md, rules 53 and 54): its articles are at Url, with the token, asked again every\n15 minutes without \u00AB Publier \u00BB (rule 51). Presentation \u00AB article \u00BB, \u00AB list \u00BB or \u00AB cover \u00BB; the Articles\nmost recent, each for SecondsPerArticle; what each shows; a QR code to the article; Look \u00AB dark \u00BB,\n\u00AB light \u00BB or \u00AB color \u00BB. No article, never: the content is skipped (rule 52)."
       },
       "PlayerHeartbeat": {
         "required": [
@@ -360,9 +541,38 @@
               "null",
               "string"
             ]
+          },
+          "feed": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlayerFeed"
+              }
+            ]
           }
         },
-        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day.\nA composition (compositions.md, rule 27; ADR 0022) has an empty Url and its page in Composition\n(JSON, each media of the page with its address in \u00AB src \u00BB, the background\u0027s in \u00AB bgSrc \u00BB); Media are these\naddresses, kept to play without network. A player that does not know compositions skips them.\nA slideshow (applications.md, rule 43) arrives as one entry per media, in order: Transition says how each\ncomes in, \u00AB fade \u00BB, \u00AB slide \u00BB, \u00AB fade-black \u00BB or \u00AB none \u00BB; entries with the same Shuffle are one slideshow in random\norder, mixed again at each lap of the loop. A player that does not know these fades from one to the next, in order."
+        "description": "An image, or a video when Video is true, to show for DurationSeconds;\nits file is at Url, with the token. A video is an MP4 (H.264). How it is shown (applications.md,\nrules 4 to 8): Fit \u00AB whole \u00BB or \u00AB fill \u00BB; Background around a whole one, \u00AB blur \u00BB,\n\u00AB black \u00BB or \u00AB #RRGGBB \u00BB; FocusX and FocusY the point kept when filling, in percent;\nMotion \u00AB none \u00BB, \u00AB zoom-in \u00BB or \u00AB zoom-out \u00BB for an image; for a video, the extract from\nStart to End seconds (null: its end), played again until the duration ends, and\nVolume (0: without sound, up to 100). Shown only from From to To,\nboth included, on the device\u0027s date. A player that does not know these shows it whole, without sound, every day.\nA composition (compositions.md, rule 27; ADR 0022) has an empty Url and its page in Composition\n(JSON, each media of the page with its address in \u00AB src \u00BB, the background\u0027s in \u00AB bgSrc \u00BB); Media are these\naddresses, kept to play without network. A player that does not know compositions skips them.\nA slideshow (applications.md, rule 43) arrives as one entry per media, in order: Transition says how each\ncomes in, \u00AB fade \u00BB, \u00AB slide \u00BB, \u00AB fade-black \u00BB or \u00AB none \u00BB; entries with the same Shuffle are one slideshow in random\norder, mixed again at each lap of the loop. A player that does not know these fades from one to the next, in order.\nA Flux RSS content (applications.md, rules 46 to 54; ADR 0024) has an empty Url and its Feed;\na player that does not know feeds skips it."
+      },
+      "PlayerNews": {
+        "required": [
+          "title",
+          "articles"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerArticle"
+            }
+          }
+        },
+        "description": "The articles of a feed, the most recent first, and its Title, the source of every article."
       },
       "PlayerSlot": {
         "required": [

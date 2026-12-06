@@ -30,7 +30,7 @@ internal static class Catalogue
     private static readonly (string, string) Live = ("rotate-cw", "HintLive");
 
     /// <summary>The application at the top of « Toutes » (decision 3), changed with each novelty.</summary>
-    public const string Featured = "Rss";
+    public const string Featured = "WebPage";
 
     public static readonly IReadOnlyList<CatalogueGroup> Applications =
     [
@@ -74,7 +74,7 @@ internal static class Catalogue
         [
             new("WebPage", "globe", "#3A9399", "pv-web") { Hints = [Address, Live] },
             new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address, Sound] },
-            new("Rss", "rss", "#F2541B", "pv-rss") { Hints = [Address, ("rotate-cw", "HintQuarter")] },
+            new("Rss", "rss", "#F2541B", "pv-rss", Installed: Playlists.Applications.Rss) { Hints = [Address, ("rotate-cw", "HintQuarter")] },
         ]),
     ];
 }

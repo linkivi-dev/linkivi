@@ -19,7 +19,7 @@ public sealed class PlayerText;
 /// </summary>
 internal static class PlayerPage
 {
-    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting"];
+    private static readonly string[] TextKeys = ["CodeInstruction", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting", "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead"];
 
     public static void Map(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts) =>

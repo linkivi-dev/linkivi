@@ -11,4 +11,9 @@
   <data name="Downloading" xml:space="preserve"><value>Téléchargement… {0} %</value></data>
   <data name="LocalCopy" xml:space="preserve"><value>Lecture de la copie gardée sur l'appareil</value></data>
   <data name="Starting" xml:space="preserve"><value>Démarrage…</value></data>
+  <data name="FeedNow" xml:space="preserve"><value>à l'instant</value></data>
+  <data name="FeedMinutes" xml:space="preserve"><value>il y a {0} min</value></data>
+  <data name="FeedHours" xml:space="preserve"><value>il y a {0} h</value></data>
+  <data name="FeedYesterday" xml:space="preserve"><value>hier</value></data>
+  <data name="FeedRead" xml:space="preserve"><value>Lire l'article</value></data>
 </root>

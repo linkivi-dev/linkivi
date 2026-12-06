@@ -5,14 +5,27 @@ export function isOffline(lastAnswer: number, now: number, afterMs: number): boo
   return now - lastAnswer >= afterMs;
 }
 
-/** The kept images that the state no longer shows, compared by path. */
-export function staleImages(kept: readonly string[], shown: readonly string[]): string[] {
+/** The kept images that the state no longer shows, compared by path; the images of the feeds it shows stay (applications.md, rule 52). */
+export function staleImages(kept: readonly string[], shown: readonly string[], feeds: readonly string[] = []): string[] {
   const paths = new Set(shown.map(pathOf));
-  return kept.filter((url) => !paths.has(pathOf(url)));
+  const images = feeds.map((feed) => `${pathOf(feed)}/images/`);
+  return kept.filter((url) => !paths.has(pathOf(url)) && !images.some((prefix) => pathOf(url).startsWith(prefix)));
+}
+
+/** The kept images of `feed` that none of its latest articles uses any more: a feed keeps the pictures of its last articles only (rule 52). */
+export function oldFeedImages(kept: readonly string[], feed: string, current: readonly string[]): string[] {
+  const prefix = `${pathOf(feed)}/images/`;
+  const used = new Set(current.map(pathOf));
+  return kept.filter((url) => pathOf(url).startsWith(prefix) && !used.has(pathOf(url)));
 }
 
 function pathOf(url: string): string {
   return new URL(url, "http://player.invalid").pathname;
+}
+
+/** The address of the articles of a Flux RSS content, or nothing. */
+export function feedsOf(item: { feed?: { url: string } | null }): string[] {
+  return item.feed ? [item.feed.url] : [];
 }
 
 /** The files a content needs: its image or video, or every media of a composition (compositions.md, rule 27). */

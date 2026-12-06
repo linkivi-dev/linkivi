@@ -6,6 +6,8 @@
 @inject PlaylistService Playlists
 @inject PlaylistEditor Editor
 @inject SlideshowEditor Slideshows
+@inject RssEditor RssContents
+@inject Linkivi.Feeds.Contracts.IFeeds Feeds
 @inject Linkivi.Playlists.Compositions.CompositionLibrary Compositions
 @inject PlaylistAccess Access
 @inject ApplicationSettings Apps
@@ -50,7 +52,7 @@
     <div class="playlist-content">
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -81,6 +83,11 @@
   <CompositionPicker Back="@Back" ListId="view.Id" ListName="@view.Name" Cards="compositions" Position="Position" Search="@Search" Format="@PickFormat" Error="@dialogError"
                      OnSubmit="PickCompositionAsync" />
 }
+else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
+{
+  <RssDialog IsNew CanEdit Title="@T["RssNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Values="@(rssPosted ?? RssValues.Of(new RssSettings()))"
+             Errors="contentErrors" Check="rssCheck" OnSubmit="() => SaveRssAsync(null)" />
+}
 else if (view is not null && Access.CanEdit && (Add || Changed is not null || Appended is not null))
 {
   <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
@@ -92,6 +99,11 @@ else if (view is not null && Opened is { IsSlideshow: true } slideshow)
   <SlideshowDialog Content="slideshow" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Clips="SlidesOf(slideshow)"
                    Values="@(contentErrors.Count > 0 ? SlideshowValues.Posted(PostedField, slideshow) : SlideshowValues.Of(slideshow))" Errors="contentErrors"
                    OnSubmit="() => SaveContentAsync(slideshow)" />
+}
+else if (view is not null && Opened is { IsRss: true } feed)
+{
+  <RssDialog CanEdit="Access.CanEdit" Title="@feed.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Values="@(rssPosted ?? RssValues.Of(feed.Rss!))"
+             Errors="contentErrors" Check="rssCheck" OnSubmit="() => SaveRssAsync(feed)" />
 }
 else if (view is not null && Opened is { } content)
 {

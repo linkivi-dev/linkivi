@@ -62,6 +62,35 @@ internal static class PlayerEndpoints
             })
             .Produces<Stream>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")
             .WithSummary("An image of the playlist the screen shows, with the token.");
+        api.MapGet("/feeds/{key}", async Task<Results<Ok<PlayerNews>, NotFound, UnauthorizedHttpResult>> (string key, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                http.Response.Headers.CacheControl = "no-store";
+                return await player.NewsAsync(screen, key, cancellationToken) is { } news ? TypedResults.Ok(news) : TypedResults.NotFound();
+            })
+            .WithSummary("The latest articles of a feed the screen shows, with the token; ask again every 15 minutes. Not found: the feed never gave anything.");
+        api.MapGet("/feeds/{key}/images/{image}", async Task<Results<FileContentHttpResult, NotFound, UnauthorizedHttpResult>> (string key, string image, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                if (await player.FeedImageAsync(screen, key, image, cancellationToken) is not { } file)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                http.Response.Headers.CacheControl = "private, max-age=86400";
+                http.Response.Headers.XContentTypeOptions = "nosniff";
+                return TypedResults.File(file.Content, file.ContentType);
+            })
+            .Produces<byte[]>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp", "image/gif")
+            .WithSummary("The image of an article of a feed the screen shows, with the token, read by the server (the screen never reaches the feed's site).");
         api.MapGet("/events", async Task<Results<EmptyHttpResult, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenSignals signals, IOptions<PlayerOptions> options, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)

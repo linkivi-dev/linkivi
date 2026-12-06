@@ -1,0 +1,203 @@
+@* The window of a Flux RSS content, new or saved: settings on the left, the feed's real articles on the right (applications.md, rules 48
+   to 54; maquettes/applications-flux-rss.html, A2 and A3). « Vérifier » reads the feed; the composer bundle draws the preview. *@
+@using System.Text.Json
+@using Linkivi.Feeds.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <form class="modal modal-preview rss-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="rss-settings" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.Rss" Small />@Title</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body settings">
+        <fieldset class="rss-fields" disabled="@(!CanEdit)">
+        <div class="set">
+          <div class="set-title"><label for="rss-address"><b>@T["RssFeed"]</b></label><span>@T["RssFeedHint"]</span></div>
+          <div class="feed-field">
+            <input id="rss-address" class="@(Errors.ContainsKey("Address") ? "is-invalid" : "")" name="Address" value="@Values.Address" placeholder="https://…/rss" maxlength="@FeedAddress.MaxLength"
+                   inputmode="url" spellcheck="false" autocomplete="off" />
+            <button class="btn btn-secondary btn-small" type="submit" name="act" value="check" formnovalidate>@T[Check?.Status == FeedStatus.Unreachable ? "RssRetry" : "RssCheck"]</button>
+          </div>
+          <RssFeedState Check="Check" Error="@(Errors.TryGetValue("Address", out var address) ? address : null)" />
+        </div>
+        <div class="set field line @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label for="content-name">@T["NameInPlaylist"]</label>
+          <input id="content-name" name="Name" value="@Values.Name" placeholder="@(Check?.News?.Title ?? T["AppRss"].Value)" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <fieldset class="set rss-looks-field">
+          <legend class="set-title"><b>@T["RssPresentation"]</b></legend>
+          <div class="rss-looks">
+            @foreach (var (value, key) in new[] { (RssSettings.Article, "RssArticle"), (RssSettings.List, "RssList"), (RssSettings.Cover, "RssCover") })
+            {
+              <label class="rss-look"><input class="sr-only" type="radio" name="Presentation" value="@value" checked="@(Values.Presentation == value)" />
+                <span class="rss-look-shot rss-shot-@value" aria-hidden="true"></span>@T[key]</label>
+            }
+          </div>
+        </fieldset>
+        <div class="set line @(Errors.ContainsKey("Articles") ? "invalid" : "")">
+          <label class="line-label" for="rss-articles">@T["RssArticles"]</label>
+          <span class="row-inline"><Stepper Id="rss-articles" Name="Articles" Value="@Values.Articles" Min="RssSettings.MinArticles" Max="RssSettings.MaxArticles"
+                   MinusLabel="@T["RssFewer"]" PlusLabel="@T["More"]" /><span class="muted">@T["RssNewestFirst"]</span></span>
+          @if (Errors.ContainsKey("Articles"))
+          {
+            <span class="error">@T["ErrorArticlesInvalid", RssSettings.MinArticles, RssSettings.MaxArticles]</span>
+          }
+        </div>
+        <div class="set line @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+          <label class="line-label" for="rss-seconds">@T["RssSeconds"]</label>
+          <span class="row-inline"><Stepper Id="rss-seconds" Name="Seconds" Value="@Values.Seconds" Kind="duration" Min="Applications.MinSeconds" Max="Applications.MaxSeconds" Step="5"
+                   MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" /><span class="muted">@T["RssPerArticle"]</span></span>
+          <span class="rss-total muted" data-rss-total data-template="@T["RssTotal", "{0}"]">@T["RssTotal", Total]</span>
+          @if (Errors.ContainsKey("Seconds"))
+          {
+            <span class="error">@T["DurationInvalid"]</span>
+          }
+          @if (Errors.ContainsKey("Total"))
+          {
+            <span class="error">@T["ErrorRssTooLong"]</span>
+          }
+        </div>
+        <div class="set line">
+          <span class="line-label">@T["RssShow"]</span>
+          <span class="checks">
+            <label class="check"><input type="checkbox" name="Image" value="on" checked="@Values.Image" />@T["RssImage"]</label>
+            <span class="when-not-list"><label class="check"><input type="checkbox" name="Summary" value="on" checked="@Values.Summary" />@T["RssSummary"]</label></span>
+            <label class="check"><input type="checkbox" name="Date" value="on" checked="@Values.Date" />@T["RssDate"]</label>
+            <label class="check"><input type="checkbox" name="Source" value="on" checked="@Values.Source" />@T["RssSource"]</label>
+          </span>
+        </div>
+        <div class="set line">
+          <label class="switch"><span>@T["RssQr"] <small class="muted">@T["RssQrHint"]</small></span><input class="sr-only" type="checkbox" name="Qr" value="on" checked="@Values.Qr" /><span class="track" aria-hidden="true"></span></label>
+        </div>
+        <div class="set line">
+          <span class="line-label">@T["RssLook"]</span>
+          <SegmentedChoice Name="Look" Legend="@T["RssLook"]" LegendClass="sr-only" Value="@Values.Look"
+                           Options="@([(RssSettings.Dark, T["LookDark"].Value), (RssSettings.Light, T["LookLight"].Value), (RssSettings.Color, T["LookColor"].Value)])" />
+        </div>
+        <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
+        <div class="set"><p class="refresh-note"><Icon Name="rotate-cw" Class="i-sm" /><span>@T["RssRefreshNote"]</span></p></div>
+        </fieldset>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@T["Preview"]</h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@T["PreviewFormat"]</legend>
+              @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@icon" Class="i-sm" />@T[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-feed-preview>
+          @if (Check?.News is not { Articles.Count: > 0 })
+          {
+            <div class="rss-wait @(Check is { Status: not FeedStatus.Found } ? "is-err" : "")">
+              <Icon Name="rss" />
+              <span>@T[Check switch { null => "RssWaitEmpty", { Status: FeedStatus.Found } => "RssWaitNoArticle", _ => "RssWaitError" }]</span>
+            </div>
+          }
+        </div>
+        @if (Check?.News is { Articles.Count: > 0 } news)
+        {
+          <script type="application/json" data-feed-data>@((MarkupString)FeedData(news))</script>
+        }
+      </div>
+    </div>
+    @if (!CanEdit)
+    {
+      <div class="modal-foot"><span class="muted">@T["ReadOnlyNote"]</span><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    }
+    else
+    {
+    <div class="modal-foot split">
+      @if (IsNew)
+      {
+        <span></span>
+      }
+      else
+      {
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove" formnovalidate><Icon Name="trash" Class="i-sm" />@T["RemoveFromPlaylist"]</button>
+      }
+      <span class="row-actions">
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-primary" type="submit" name="act" value="save">@T[IsNew ? "RssAdd" : "Save"]</button>
+      </span>
+    </div>
+    }
+  </form>
+</div>
+
+@code {
+  private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+  [Parameter]
+  public bool IsNew { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public RssValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>What the last reading of the address gave; null before any address.</summary>
+  [Parameter]
+  public FeedCheck? Check { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  /// <summary>« 5 × 10 s = 0:50 » from the fields; empty while one of them is not a number.</summary>
+  private string Total =>
+    int.TryParse(Values.Articles, out var articles) && DurationText.TryParse(Values.Seconds, out var seconds)
+      ? $"{articles} × {(seconds < 60 ? $"{seconds} s" : DurationText.Format(seconds))} = {Durations.Clock(articles * seconds)}"
+      : "";
+
+  /// <summary>The articles and the words of the preview, as the player gets them; « &lt; » escaped so that the script cannot be closed.</summary>
+  private string FeedData(FeedNews news)
+  {
+    var address = Uri.EscapeDataString(FeedAddress.Normalize(Values.Address) ?? "");
+    var data = new
+    {
+      title = news.Title,
+      lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
+      texts = new[] { "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead" }.ToDictionary(k => k, k => T[k].Value),
+      articles = news.Articles.Select(a => new
+      {
+        title = a.Title,
+        summary = a.Summary,
+        date = a.PublishedAt,
+        link = a.Link,
+        image = a.Image is { } image ? $"/feeds/image?address={address}&image={Uri.EscapeDataString(image)}" : null,
+      }),
+    };
+    return JsonSerializer.Serialize(data, Json).Replace("<", "\\u003c", StringComparison.Ordinal);
+  }
+}

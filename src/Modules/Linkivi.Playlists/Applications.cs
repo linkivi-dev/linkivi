@@ -21,6 +21,9 @@ internal static class Applications
 
     public const string VideoSlides = "slideshow-videos";
 
+    /// <summary>The latest articles of a feed (applications.md, rules 46 to 57).</summary>
+    public const string Rss = "rss";
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -55,9 +58,16 @@ internal static class Applications
 
     public static string Write(SlideshowSettings settings) => JsonSerializer.Serialize(settings, Json);
 
-    /// <summary>The first and last day, and the name, of a content of the media applications; null for a composition.</summary>
+    /// <summary>The settings of a Flux RSS content; null for another application.</summary>
+    public static RssSettings? ReadRss(string application, string settings) =>
+        application == Rss ? JsonSerializer.Deserialize<RssSettings>(settings, Json) : null;
+
+    public static string Write(RssSettings settings) => JsonSerializer.Serialize(settings, Json);
+
+    /// <summary>The first and last day, and the name, of a content of the media applications and of Flux RSS; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
-        IsSlideshow(application)
+        ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
+        : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
             : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;
 

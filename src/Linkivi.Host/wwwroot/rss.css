@@ -1,0 +1,65 @@
+/* Fenêtre d'un contenu Flux RSS (maquettes/applications-flux-rss.html, validée le 2026-12-05). Le dessin des articles : feed.css du player. */
+.rss-window { max-height: calc(100vh - 64px); }
+.rss-window .modal-split-media { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.rss-window .modal-body.settings { position: relative; padding: 0; gap: 0; min-height: 0; overflow-y: auto; }
+.rss-window .preview { min-height: 0; overflow: hidden; }
+.rss-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.rss-fields > .set:first-child { border-top: 0; }
+.rss-fields[disabled] .stepper button { display: none; }
+@media (min-width: 721px) {
+  .rss-window .modal-split-media { grid-template-columns: 460px minmax(0, 1fr); }
+}
+
+.feed-field { display: flex; gap: 8px; align-items: center; }
+.feed-field input { flex: 1; min-width: 0; height: var(--h); border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); }
+.feed-field input::placeholder { color: var(--text-3); }
+.feed-field input.is-invalid { border-color: var(--danger); }
+.feed-field .btn { flex: none; height: var(--h); }
+.feed-state { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); font-size: 13px; line-height: 1.35; }
+.feed-state > span { min-width: 0; }
+.feed-state b { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-state small { display: block; font-size: 12px; }
+.feed-state .i { flex: none; }
+.feed-state.is-ok { background: var(--ok-bg); color: var(--ok-text); }
+.feed-state.is-empty { background: var(--surface-2); color: var(--text-2); }
+.feed-state.is-warn { background: var(--warn-bg); color: var(--warn-text); }
+.feed-err { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--danger-text); }
+.feed-err b { font-weight: 500; }
+.feed-err span { color: var(--text-2); }
+
+.rss-looks-field { border: 0; margin: 0; min-width: 0; }
+.rss-looks-field legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; }
+.rss-looks { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rss-look { border: 1px solid var(--border-strong); border-radius: var(--r); padding: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-2); text-align: center; line-height: 1.25; background: var(--surface); cursor: pointer; }
+.rss-look:has(input:checked) { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); color: var(--text); background: var(--selected); }
+.rss-look:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rss-look-shot { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #0a1018; }
+.rss-look-shot::before, .rss-look-shot::after { content: ""; position: absolute; border-radius: 1px; }
+.rss-shot-article::before { left: 0; top: 0; bottom: 0; width: 46%; background: linear-gradient(135deg, #5b7ea6, #2c4766); }
+.rss-shot-article::after { left: 54%; top: 24%; width: 36%; height: 8%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 10px 0 -1px rgba(255, 255, 255, 0.85), 0 26px 0 -2px rgba(255, 255, 255, 0.45), 0 36px 0 -2px rgba(255, 255, 255, 0.45); }
+.rss-shot-list::before { left: 8%; top: 26%; width: 2%; height: 14%; background: #f2a81d; }
+.rss-shot-list::after { left: 13%; top: 14%; width: 66%; height: 7%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 11px 0 0 rgba(255, 255, 255, 0.85), 0 22px 0 0 rgba(255, 255, 255, 0.45), 0 33px 0 0 rgba(255, 255, 255, 0.45), 0 44px 0 0 rgba(255, 255, 255, 0.45); }
+.rss-shot-cover::before { inset: 0; background: linear-gradient(135deg, #7a6a52, #3d5470); }
+.rss-shot-cover::after { left: 0; right: 0; bottom: 0; height: 34%; background: rgba(10, 16, 24, 0.78); }
+
+.rss-total { flex-basis: 100%; padding-left: 116px; font-size: 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); white-space: nowrap; }
+.rss-window:has([name="Presentation"][value="list"]:checked) .when-not-list,
+.rss-window:not(:has([name="Period"]:checked)) .when-period,
+.rss-window:has([name="Period"]:checked) .when-always { display: none; }
+.refresh-note { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--text-2); line-height: 1.45; }
+.refresh-note .i { margin-top: 1px; color: var(--text-3); flex: none; }
+
+.rss-stage { background: #0a1018; }
+.rss-stage > .rss { position: absolute; inset: 0; }
+.rss-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #9aaabd; font-size: 13px; text-align: center; padding: 0 16px; }
+.rss-wait .i { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: #f2541b; color: #fff; }
+.rss-wait.is-err .i { background: #5a6b80; }
+
+.rss-row-thumb { display: grid; place-items: center; background: #1b2430; color: #f2541b; }
+.rss-row-thumb .i { width: 24px; height: 24px; }
+.content-type .badge.badge-danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); }
+.rss-window .set.line > .row-inline { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.rss-window .set.line > .row-inline .stepper { margin-left: 0; flex: none; }
+.rss-window .set.line > .row-inline .muted { font-size: 13px; }

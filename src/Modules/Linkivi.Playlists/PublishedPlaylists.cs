@@ -36,6 +36,15 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             }];
         }
 
+        if (Applications.ReadRss(item.Application, item.Settings) is { } rss)
+        {
+            return [new PublishedContent(item.Application, rss.TotalSeconds, null, ContentLook.Default with { From = rss.From, To = rss.To })
+            {
+                Feed = new FeedShow(
+                    rss.Address, rss.Presentation, rss.Articles, rss.SecondsPerArticle, rss.ShowImage, rss.ShowSummary, rss.ShowDate, rss.ShowSource, rss.Qr, rss.Look),
+            }];
+        }
+
         return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
             ? Slides(item.Application, slides, index)
             : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];
@@ -82,7 +91,8 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
     }
 
     /// <summary>
-    /// The draft of each playlist that changed becomes its published version; the others stay as they are.
+    /// The draft of each playlist that changed becomes its published version; the Flux RSS contents stay out while the application is off
+    /// (applications.md, rule 57); the others stay as they are.
     /// The screens are already saved when this runs: a draft changed meanwhile is read again and frozen as it now is.
     /// </summary>
     public async Task PublishAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken = default)
@@ -116,9 +126,13 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         var used = items.SelectMany(g => g).Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
         var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow();
+        var disabled = await db.DisabledApplications.Select(d => d.Application).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var leaves = disabled.Contains(Applications.Rss);
         foreach (var playlist in playlists)
         {
-            playlist.PublishedContent = Applications.Serialize(items[playlist.Id].Select(i => Frozen(i, compositions)).OfType<PublishedItem>().ToList());
+            playlist.PublishedContent = Applications.Serialize(items[playlist.Id]
+                .Where(i => !(leaves && i.Application == Applications.Rss))
+                .Select(i => Frozen(i, compositions)).OfType<PublishedItem>().ToList());
             playlist.PublishedRevision = playlist.DraftRevision;
             playlist.PublishedAt = now;
             playlist.PublishedBy = person.Account?.Id;

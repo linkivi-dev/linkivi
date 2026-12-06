@@ -18,6 +18,10 @@ public enum ContentError
     NoMedia,
     TooManyMedia,
     SlideshowTooLong,
+    AddressInvalid,
+    NotAFeed,
+    ArticlesInvalid,
+    RssTooLong,
 }
 
 /// <summary>

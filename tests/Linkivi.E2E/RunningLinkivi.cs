@@ -41,7 +41,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:HeartbeatSeconds", "2")
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
-                .UseSetting("Media:Converter", "Fake"));
+                .UseSetting("Media:Converter", "Fake")
+                .UseSetting("Feeds:Source", "Fake"));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
