@@ -22,6 +22,7 @@ import android.view.WindowManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.FrameLayout
+import android.window.OnBackInvokedDispatcher
 import org.json.JSONObject
 import java.io.File
 
@@ -61,6 +62,12 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
             startPlayer()
         }
         askAutostartOnce()
+        // Android 13 and later send the back gesture of a phone here, not as a key: it closes the settings, and does nothing else (rule 22).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+                if (page == "settings") close()
+            }
+        }
     }
 
     override fun onResume() {

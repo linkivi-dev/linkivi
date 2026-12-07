@@ -15,7 +15,8 @@ nav { background: #0b1f3a; padding: 6vh 3vw; display: flex; flex-direction: colu
 nav .wordmark { font-size: 4.4vh; margin: 0 0 5vh 1.6vw; }
 .tab { text-align: left; font-size: 2.9vh; padding: 1.8vh 1.6vw; border-radius: 1vh; border: 0; background: transparent; color: #c9d3df; }
 .tab.current { background: #13294a; color: #fff; }
-.back { margin-top: auto; padding-left: 1.6vw; font-size: 2.2vh; color: #6f8199; }
+.back { margin-top: auto; text-align: left; font-size: 2.9vh; padding: 1.8vh 1.6vw; border-radius: 1vh; border: 0; background: transparent; color: #c9d3df; }
+.back:focus { outline: none; background: #13294a; color: #fff; }
 main { background: #081628; padding: 6vh 4vw; overflow: hidden; }
 h2 { font-size: 4.2vh; margin-bottom: 3vh; }
 .rows { margin: 0; border: 1px solid #1f3657; border-radius: 1.6vh; overflow: hidden; }
