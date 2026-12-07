@@ -28,7 +28,12 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>Which way a portrait picture is turned on a television laid on its side (rule 16).</summary>
     public ScreenRotation Rotation { get; set; }
 
-    public ScreenShape Shape => new(Orientation, Rotation);
+    /// <summary>Whether the picture is flipped left to right, or top to bottom (rule 16 bis).</summary>
+    public bool MirrorX { get; set; }
+
+    public bool MirrorY { get; set; }
+
+    public ScreenShape Shape => new(Orientation, Rotation, MirrorX, MirrorY);
 
     public required string PublishedName { get; set; }
 
@@ -38,7 +43,11 @@ internal sealed class Screen : IOrganizationOwned
 
     public ScreenRotation PublishedRotation { get; set; }
 
-    public ScreenShape PublishedShape => new(PublishedOrientation, PublishedRotation);
+    public bool PublishedMirrorX { get; set; }
+
+    public bool PublishedMirrorY { get; set; }
+
+    public ScreenShape PublishedShape => new(PublishedOrientation, PublishedRotation, PublishedMirrorX, PublishedMirrorY);
 
     /// <summary>
     /// The slots of the schedules as last published, in JSON (ecrans.md, rule 36; ADR 0020); empty without any.
@@ -55,9 +64,12 @@ internal sealed class Screen : IOrganizationOwned
     public bool PublishedSync { get; set; }
 
     /// <summary>What the window set, and the screen's agenda, widgets and zone synchronization, become what the device shows.</summary>
-    public void Publish(string agenda, string widgets, bool sync) =>
-        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda, PublishedWidgets, PublishedSync) =
-            (Name, PlaylistId, Orientation, Rotation, agenda, widgets, sync);
+    public void Publish(string agenda, string widgets, bool sync)
+    {
+        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedMirrorX, PublishedMirrorY) =
+            (Name, PlaylistId, Orientation, Rotation, MirrorX, MirrorY);
+        (PublishedAgenda, PublishedWidgets, PublishedSync) = (agenda, widgets, sync);
+    }
 
     /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>
     public Guid? ScheduledPublicationId { get; set; }

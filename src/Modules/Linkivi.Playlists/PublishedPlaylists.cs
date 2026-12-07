@@ -25,6 +25,17 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
                 .ToList());
     }
 
+    public async Task<IReadOnlyList<PublishedContent>> DraftAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var used = items.Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
+        var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
+        var leaves = await db.DisabledApplications.AnyAsync(d => d.Application == Applications.Rss, cancellationToken).ConfigureAwait(false);
+        return items.Where(i => !(leaves && i.Application == Applications.Rss))
+            .Select(i => Frozen(i, compositions, leaves)).OfType<PublishedItem>()
+            .SelectMany(Content).ToList();
+    }
+
     private static IEnumerable<PublishedContent> Content(PublishedItem item, int index)
     {
         if (Applications.ReadComposition(item.Application, item.Settings) is { } composition)

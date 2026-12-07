@@ -48,7 +48,7 @@ export class Playback {
   play(state: PlayerState): void {
     const generation = ++this.generation;
     window.clearTimeout(this.timer);
-    this.stage.turn(state.rotation);
+    this.stage.turn(state.rotation, state.mirrorX, state.mirrorY);
     const previous = this.sources;
     this.sources = new Map();
     let first = true;

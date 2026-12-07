@@ -26,8 +26,11 @@ public enum ScreenRotation
     CounterClockwise,
 }
 
-/// <summary>The format of a screen: its orientation, and the turn of a portrait one.</summary>
-public sealed record ScreenShape(ScreenOrientation Orientation, ScreenRotation Rotation)
+/// <summary>
+/// The format of a screen: its orientation, the turn of a portrait one, and whether its picture is flipped left to right
+/// (<paramref name="MirrorX"/>) or top to bottom (<paramref name="MirrorY"/>) (ecrans.md, rule 16 bis).
+/// </summary>
+public sealed record ScreenShape(ScreenOrientation Orientation, ScreenRotation Rotation, bool MirrorX = false, bool MirrorY = false)
 {
     public static readonly ScreenShape Landscape = new(ScreenOrientation.Landscape, ScreenRotation.Clockwise);
 
@@ -35,6 +38,10 @@ public sealed record ScreenShape(ScreenOrientation Orientation, ScreenRotation R
 
     /// <summary>Degrees, clockwise, the player turns its picture: 0 for a landscape screen, 90 or 270 for a portrait one.</summary>
     public int Degrees => !IsPortrait ? 0 : Rotation == ScreenRotation.Clockwise ? 90 : 270;
+
+    /// <summary>Whether the device shows something else than <paramref name="other"/>: the orientation, the turn or a flip.</summary>
+    public bool LooksOtherThan(ScreenShape other) =>
+        Orientation != other.Orientation || Degrees != other.Degrees || MirrorX != other.MirrorX || MirrorY != other.MirrorY;
 }
 
 internal enum ScreenOutcome
@@ -108,6 +115,9 @@ public sealed record ScreenDetails(
     Guid Id, string Name, Guid ZoneId, Guid? PlaylistId, string? PlaylistName, ScreenState State, DeviceView Device,
     DateTimeOffset PairedAt, string PairedBy, Guid? PreviewMediaId, ScreenShape Shape, bool IsPending, uint Version)
 {
+    /// <summary>The contents of its playlist as they would be published now, played in turn in the preview (rule 9 bis).</summary>
+    public IReadOnlyList<PublishedContent> Preview { get; init; } = [];
+
     /// <summary>Today on the screen, change by change, from its published agenda (ecrans.md, rule 37).</summary>
     public IReadOnlyList<Schedules.AgendaChange> Today { get; init; } = [];
 
@@ -141,7 +151,7 @@ public sealed record PlannedScreen(Guid Id, string Name, PlannedChange Change, s
         var playlist = snapshot.PlaylistOf(screen.PlaylistId);
         var change = screen.PlaylistId != screen.PublishedPlaylistId ? PlannedChange.Playlist
             : playlist?.ToPublish == true ? PlannedChange.PlaylistChanged
-            : screen.Shape.Degrees != screen.PublishedShape.Degrees || screen.Orientation != screen.PublishedOrientation ? PlannedChange.Format
+            : screen.Shape.LooksOtherThan(screen.PublishedShape) ? PlannedChange.Format
             : PlannedChange.Name;
         return new PlannedScreen(screen.Id, screen.Name, change, playlist?.Name, screen.Shape.IsPortrait);
     }

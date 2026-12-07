@@ -57,6 +57,15 @@ public sealed record PlayerState(
     /// </summary>
     public bool? Sync { get; init; }
 
+    /// <summary>
+    /// Whether the player flips everything it shows left to right (<see cref="MirrorX"/>) or top to bottom (<see cref="MirrorY"/>),
+    /// in the frame of the picture, before its quarter turn (ecrans.md, rule 16 bis; players.md, rule 16 bis); absent when not.
+    /// A player that does not know them shows the picture as it is.
+    /// </summary>
+    public bool? MirrorX { get; init; }
+
+    public bool? MirrorY { get; init; }
+
     public long? ServerTime { get; init; }
 }
 

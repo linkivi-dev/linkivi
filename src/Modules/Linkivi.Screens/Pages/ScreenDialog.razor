@@ -172,7 +172,7 @@
         <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" ShowPlaylist="false" Disabled="!editable" />
         <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowTurn="false" Disabled="!editable" />
         <ScreenChoiceFields Choices="Choices" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" ShowZone="false" Disabled="!editable" />
-        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" Disabled="!editable" />
+        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" ShowMirror="true" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
@@ -182,9 +182,9 @@
           <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
           <span class="muted">@T["PreviewAsleep"]</span>
         }
-        else if (Screen.PreviewMediaId is { } media)
+        else if (Screen.Preview.Count > 0)
         {
-          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><FittedImage Src="@($"/media/{media}")" /></span>@Layer(editable)</div>
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><ScreenSlides Contents="Screen.Preview" /></span>@Layer(editable)</div>
         }
         else
         {

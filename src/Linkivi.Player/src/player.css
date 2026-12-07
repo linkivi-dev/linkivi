@@ -58,10 +58,15 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 @keyframes look-zoom-in { from { transform: scale(1); } to { transform: scale(1.12); } }
 @keyframes look-zoom-out { from { transform: scale(1.12); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .stage .layer.zoom-in, .stage .layer.zoom-out { animation: none; } }
+/* Flips (players.md, rule 16 bis): in the frame of the picture, so before the quarter turn of a portrait screen. */
+.stage { --mirror-x: 1; --mirror-y: 1; }
+.stage.mirror-x { --mirror-x: -1; }
+.stage.mirror-y { --mirror-y: -1; }
+.stage.mirror-x, .stage.mirror-y { transform: scale(var(--mirror-x), var(--mirror-y)); }
 @media (orientation: landscape) {
   .stage.turn-90, .stage.turn-270 { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; overflow: hidden; }
-  .stage.turn-90 { transform: translate(-50%, -50%) rotate(90deg); }
-  .stage.turn-270 { transform: translate(-50%, -50%) rotate(-90deg); }
+  .stage.turn-90 { transform: translate(-50%, -50%) rotate(90deg) scale(var(--mirror-x), var(--mirror-y)); }
+  .stage.turn-270 { transform: translate(-50%, -50%) rotate(-90deg) scale(var(--mirror-x), var(--mirror-y)); }
 }
 /* Widgets (players.md, rule 19): 1u is 1 % of the smaller side of the stage, as in the preview of the back-office. */
 .stage { --u: 1vmin; }

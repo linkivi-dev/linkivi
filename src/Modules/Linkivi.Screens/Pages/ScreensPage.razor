@@ -141,7 +141,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
 
   private ScreenShape? PostedShape =>
     Named<ScreenOrientation>("Input.Orientation") is { } orientation
-      ? new(orientation, Named<ScreenRotation>("Input.Rotation") ?? selected?.Shape.Rotation ?? ScreenRotation.Clockwise)
+      ? new(orientation, Named<ScreenRotation>("Input.Rotation") ?? selected?.Shape.Rotation ?? ScreenRotation.Clockwise, Form("Input.MirrorX") == "true", Form("Input.MirrorY") == "true")
       : null;
 
   private T? Named<T>(string key) where T : struct, Enum =>

@@ -698,6 +698,19 @@
             ],
             "description": "In a synchronized zone (players.md, rules 28 to 30; ADR 0026): the loop is counted from the same moment on every screen of\nthe zone, on the server\u0027s clock, given in long? PlayerState.ServerTime (milliseconds since 1970, UTC). A player that does not know it\nplays on its own."
           },
+          "mirrorX": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Whether the player flips everything it shows left to right (bool? PlayerState.MirrorX) or top to bottom (bool? PlayerState.MirrorY),\nin the frame of the picture, before its quarter turn (ecrans.md, rule 16 bis; players.md, rule 16 bis); absent when not.\nA player that does not know them shows the picture as it is."
+          },
+          "mirrorY": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
           "serverTime": {
             "type": [
               "null",

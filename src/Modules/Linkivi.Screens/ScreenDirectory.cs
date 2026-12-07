@@ -78,7 +78,7 @@ internal sealed class ScreenDirectory(
         /// </summary>
         public bool IsPending(Screen screen) =>
             screen.Name != screen.PublishedName || screen.PlaylistId != screen.PublishedPlaylistId
-            || screen.Orientation != screen.PublishedOrientation || screen.Shape.Degrees != screen.PublishedShape.Degrees
+            || screen.Shape.LooksOtherThan(screen.PublishedShape)
             || ToSend(screen).Count > 0
             || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today)
             || WidgetsTextOf(screen) != screen.PublishedWidgets
