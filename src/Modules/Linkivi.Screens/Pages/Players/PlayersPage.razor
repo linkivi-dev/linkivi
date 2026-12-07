@@ -1,22 +1,22 @@
-@page "/settings/android"
-@* Réglages > App Android (players.md, rule 27): the APK of the Android app to download, and how to install it. *@
+@page "/settings/players"
+@* Réglages > Players (players.md, rule 27): the players to install on the screens; today the APK of the Android app. *@
 @using System.Globalization
 @using Microsoft.Extensions.Configuration
 @inject ScreenAccess Access
 @inject IConfiguration Configuration
-@inject IStringLocalizer<AndroidText> T
+@inject IStringLocalizer<PlayersText> T
 @inject NavigationManager Navigation
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 <div class="page-full">
   <SettingsTabs ManagesOrganization="Access.CanManage" />
-  <section class="android-app" aria-label="@T["Title"]">
+  <section class="android-app" aria-label="@T["Name"]">
     <div class="android-head">
-      <span class="android-icon" aria-hidden="true"><Icon Name="monitor" /></span>
+      <span class="android-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#3DDC84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" /></svg></span>
       <span class="android-name">
         <b>@T["Name"]</b>
-        <small>@(apk is { } file ? T["Details", Size(file.Length), file.LastWriteTime.ToString("d", CultureInfo.CurrentCulture)] : T["Missing"])</small>
+        <small>@(apk is { } file ? T["Details", Size(file.Length), file.LastWriteTime.ToString("d", CultureInfo.CurrentCulture), T["Hint"]] : T["Missing", T["Hint"]])</small>
       </span>
       @if (apk is not null)
       {

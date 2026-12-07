@@ -8,7 +8,7 @@
   <data name="AccountTab" xml:space="preserve"><value>My account</value></data>
   <data name="ApplicationsTab" xml:space="preserve"><value>Applications</value></data>
   <data name="WidgetsTab" xml:space="preserve"><value>Widgets</value></data>
-  <data name="AndroidTab" xml:space="preserve"><value>Android app</value></data>
+  <data name="PlayersTab" xml:space="preserve"><value>Players</value></data>
   <data name="MembersTab" xml:space="preserve"><value>Members</value></data>
   <data name="ZonesTab" xml:space="preserve"><value>Zones</value></data>
   <data name="CompanyTab" xml:space="preserve"><value>Company</value></data>

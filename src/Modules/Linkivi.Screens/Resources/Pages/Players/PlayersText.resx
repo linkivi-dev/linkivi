@@ -4,14 +4,15 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Title" xml:space="preserve"><value>Android app</value></data>
-  <data name="Name" xml:space="preserve"><value>Linkivi for Android</value></data>
-  <data name="Details" xml:space="preserve"><value>Trial version · {0} MB · uploaded on {1}</value></data>
-  <data name="Missing" xml:space="preserve"><value>The app has not been uploaded to this server yet.</value></data>
+  <data name="Title" xml:space="preserve"><value>Players</value></data>
+  <data name="Name" xml:space="preserve"><value>Android</value></data>
+  <data name="Details" xml:space="preserve"><value>{2} · trial version · {0} MB · uploaded on {1}</value></data>
+  <data name="Missing" xml:space="preserve"><value>{0} · the app has not been uploaded to this server yet.</value></data>
   <data name="Download" xml:space="preserve"><value>Download</value></data>
   <data name="Address" xml:space="preserve"><value>On a box without this menu, type this address in its browser:</value></data>
   <data name="Step1" xml:space="preserve"><value>Download the file on the phone or the Android TV box.</value></data>
   <data name="Step2" xml:space="preserve"><value>Open it. If Android asks, allow installing from this source.</value></data>
   <data name="Step3" xml:space="preserve"><value>Open Linkivi: a 6-digit code appears.</value></data>
   <data name="Step4" xml:space="preserve"><value>Enter this code in Screens, “Connect a screen”.</value></data>
+  <data name="Hint" xml:space="preserve"><value>Phone, tablet or Android TV box</value></data>
 </root>

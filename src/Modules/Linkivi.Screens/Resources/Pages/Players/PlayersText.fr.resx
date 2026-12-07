@@ -4,14 +4,15 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Title" xml:space="preserve"><value>App Android</value></data>
-  <data name="Name" xml:space="preserve"><value>Linkivi pour Android</value></data>
-  <data name="Details" xml:space="preserve"><value>Version d'essai · {0} Mo · déposée le {1}</value></data>
-  <data name="Missing" xml:space="preserve"><value>L'application n'est pas encore déposée sur ce serveur.</value></data>
+  <data name="Title" xml:space="preserve"><value>Players</value></data>
+  <data name="Name" xml:space="preserve"><value>Android</value></data>
+  <data name="Details" xml:space="preserve"><value>{2} · version d'essai · {0} Mo · déposée le {1}</value></data>
+  <data name="Missing" xml:space="preserve"><value>{0} · l'application n'est pas encore déposée sur ce serveur.</value></data>
   <data name="Download" xml:space="preserve"><value>Télécharger</value></data>
   <data name="Address" xml:space="preserve"><value>Sur un boîtier sans ce menu, tapez cette adresse dans son navigateur :</value></data>
   <data name="Step1" xml:space="preserve"><value>Téléchargez le fichier sur le téléphone ou le boîtier Android TV.</value></data>
   <data name="Step2" xml:space="preserve"><value>Ouvrez-le. Si Android le demande, autorisez l'installation depuis cette source.</value></data>
   <data name="Step3" xml:space="preserve"><value>Ouvrez Linkivi : un code à 6 chiffres s'affiche.</value></data>
   <data name="Step4" xml:space="preserve"><value>Saisissez ce code dans Écrans, « Connecter un écran ».</value></data>
+  <data name="Hint" xml:space="preserve"><value>Téléphone, tablette ou boîtier Android TV</value></data>
 </root>

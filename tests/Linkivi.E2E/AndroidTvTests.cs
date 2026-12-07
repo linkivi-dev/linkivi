@@ -108,14 +108,14 @@ public class AndroidTvTests(RunningLinkivi linkivi)
 
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/settings/widgets");
-        await page.GetByRole(AriaRole.Link, new() { Name = "App Android" }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/android$"));
-        await Assertions.Expect(page.GetByText("Linkivi pour Android")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText(new Regex(@"Version d'essai · 2[,.]0 Mo"))).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Players" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/players$"));
+        await Assertions.Expect(page.GetByRole(AriaRole.Region, new() { Name = "Android" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText(new Regex(@"version d'essai · 2[,.]0 Mo"))).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(".android-url")).ToHaveTextAsync(new Regex("/android$"));
 
         var download = await page.RunAndWaitForDownloadAsync(() => page.GetByRole(AriaRole.Link, new() { Name = "Télécharger", Exact = true }).ClickAsync());
         Assert.Equal("Linkivi.apk", download.SuggestedFilename);
-        await RunningLinkivi.CaptureAsync(page, "reglages-app-android");
+        await RunningLinkivi.CaptureAsync(page, "reglages-players");
     }
 }
