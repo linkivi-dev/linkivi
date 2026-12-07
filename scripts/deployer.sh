@@ -5,7 +5,7 @@
 #   sudo BRANCHE=ma-branche bash deployer.sh
 # Ce qu'il fait : installe ce qui manque pour compiler (git, SDK .NET 10, Node 22), récupère le code dans
 # /opt/linkivi-src, compile et publie dans /opt/linkivi, crée /etc/linkivi.env et /var/lib/linkivi/media
-# s'ils manquent (sans jamais écraser un réglage existant), installe le service systemd « linkivi »,
+# s'ils manquent (sans jamais écraser un réglage existant), prépare /var/lib/linkivi/android pour l'APK Android, installe le service systemd « linkivi »,
 # le redémarre et vérifie /health. La version précédente reste dans /opt/linkivi.precedente.
 # PostgreSQL (base linkivi_prod, rôle linkivi_prod) et ffmpeg doivent déjà être installés.
 # Le code est lu avec une clé SSH propre au serveur (/root/.ssh/linkivi_deploy), déclarée en
@@ -20,6 +20,7 @@ SOURCES=/opt/linkivi-src
 APP=/opt/linkivi
 REGLAGES=/etc/linkivi.env
 MEDIAS=/var/lib/linkivi/media
+ANDROID_DIR=/var/lib/linkivi/android
 PORT=6001
 BASE=linkivi_prod
 ADRESSE_PUBLIQUE=https://app.linkivi.duckdns.org
@@ -97,6 +98,11 @@ FIN
 else
   echo "$REGLAGES existe déjà : gardé tel quel."
 fi
+# L'APK de l'app Android, déposé à la main à cet endroit, est servi à /android (players.md, règle 27).
+mkdir -p "$ANDROID_DIR"
+chown linkivi:linkivi "$ANDROID_DIR"
+grep -q '^Android__Apk=' "$REGLAGES" || echo "Android__Apk=${ANDROID_DIR}/Linkivi.apk" >> "$REGLAGES"
+[[ -f $ANDROID_DIR/Linkivi.apk ]] || echo "Pas encore d'APK Android : déposez-le dans $ANDROID_DIR/Linkivi.apk pour qu'il soit servi à /android."
 chown root:linkivi "$REGLAGES"
 chmod 640 "$REGLAGES"
 
