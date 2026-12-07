@@ -25,7 +25,6 @@
     <string name="tab_actions">Actions</string>
     <string name="tab_permissions">Permissions</string>
     <string name="tab_server">Server</string>
-    <string name="back_to_close">Back to close</string>
     <string name="state_title">Screen status</string>
     <string name="row_screen">Screen</string>
     <string name="row_connection">Connection</string>

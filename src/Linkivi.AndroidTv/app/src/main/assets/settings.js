@@ -67,6 +67,9 @@
     element("disconnect").focus();
   });
 
+  // A touch screen has no Back key: the settings close with this button too (players.md, rule 26).
+  element("close-settings").addEventListener("click", function () { app.act("close"); });
+
   element("server-save").addEventListener("click", function () {
     if (app.server(element("server-url").value) !== "ok") element("server-message").textContent = tv.text("server_invalid");
   });
