@@ -690,6 +690,20 @@
               "string"
             ],
             "description": "The code of the hidden settings of the shells (organisations.md, rule 4 bis; players.md, rule 25), sent with every state\nand outside the revision: a new code reaches the screens without \u00AB Publier \u00BB. A player without a shell ignores it."
+          },
+          "sync": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "In a synchronized zone (players.md, rules 28 to 30; ADR 0026): the loop is counted from the same moment on every screen of\nthe zone, on the server\u0027s clock, given in long? PlayerState.ServerTime (milliseconds since 1970, UTC). A player that does not know it\nplays on its own."
+          },
+          "serverTime": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           }
         },
         "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images.\nBefore AwakeUntil, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;\nADR 0021). Widgets are laid over everything the screen shows, at the time of TimeZone\n(players.md, rule 19); a player that does not know them ignores them."

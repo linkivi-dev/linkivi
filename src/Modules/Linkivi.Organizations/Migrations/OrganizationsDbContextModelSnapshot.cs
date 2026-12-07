@@ -276,6 +276,10 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
 
+                    b.Property<bool>("SyncScreens")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sync_screens");
+
                     b.HasKey("Id")
                         .HasName("pk_zones");
 

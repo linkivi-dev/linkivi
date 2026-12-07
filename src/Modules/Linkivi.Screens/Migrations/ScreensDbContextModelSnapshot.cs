@@ -280,6 +280,10 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("published_rotation");
 
+                    b.Property<bool>("PublishedSync")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published_sync");
+
                     b.Property<string>("PublishedWidgets")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

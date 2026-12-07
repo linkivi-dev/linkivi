@@ -2,6 +2,7 @@
 import { newsOf } from "./feed/news.ts";
 import { activeSlot, isAwake, localTime } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
+import { clockOffset } from "./sync.ts";
 import { playerVersion, type Config } from "./config.ts";
 import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
@@ -31,6 +32,8 @@ export class Session {
   private lastBeat = 0;
   private settingsCode: string | null = null;
   private wasOffline: boolean | null = null;
+  /** The server's clock minus the device's, for a synchronized zone (ADR 0026). */
+  private offset = 0;
 
   constructor(root: HTMLElement, token: string, config: Config, onFirstShown: () => void, onLost: () => void) {
     this.token = token;
@@ -38,7 +41,14 @@ export class Session {
     this.onFirstShown = onFirstShown;
     this.onLost = onLost;
     this.stage = new Stage(root, config.texts.Offline);
-    this.playback = new Playback(this.stage, token, config.texts, (revision) => this.confirm(revision), (error) => this.fail(error));
+    this.playback = new Playback(
+      this.stage,
+      token,
+      config.texts,
+      (revision) => this.confirm(revision),
+      (error) => this.fail(error),
+      () => Date.now() + this.offset,
+    );
   }
 
   /** Plays the last state kept on the device at once, then asks the server for news. */
@@ -79,7 +89,9 @@ export class Session {
 
   private async load(): Promise<void> {
     try {
+      const sent = Date.now();
       const next = await state(this.token);
+      if (next.serverTime) this.offset = clockOffset(next.serverTime, sent, Date.now());
       this.answered();
       this.settingsCode = next.settingsCode ?? null;
       this.report(next);

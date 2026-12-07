@@ -46,6 +46,9 @@ internal sealed class Zone : IOrganizationOwned
     public required string NormalizedName { get; set; }
 
     public bool IsDefault { get; set; }
+
+    /// <summary>The screens of the zone play their loop in step (rule 21 bis; players.md, rule 28).</summary>
+    public bool SyncScreens { get; set; }
 }
 
 internal sealed class Membership : IOrganizationOwned

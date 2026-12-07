@@ -55,6 +55,9 @@ internal sealed class ScreenDirectory(
         public Guid ZoneOf(Screen screen) =>
             Zones.Any(z => z.Id == screen.ZoneId) ? screen.ZoneId : Zones.FirstOrDefault(z => z.IsDefault)?.Id ?? screen.ZoneId;
 
+        /// <summary>Whether the zone of the screen plays in step (organisations.md, rule 21 bis).</summary>
+        public bool SyncOf(Screen screen) => Zones.FirstOrDefault(z => z.Id == ZoneOf(screen))?.SyncScreens == true;
+
         public PlaylistSummary? PlaylistOf(Guid? playlistId) => Playlists.FirstOrDefault(p => p.Id == playlistId);
 
         /// <summary>The slots the screen would get from « Publier » (rule 36).</summary>
@@ -67,10 +70,10 @@ internal sealed class ScreenDirectory(
         public string RevisionOf(Screen screen) =>
             ScreenRevision.Of(
                 screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
-                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets);
+                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets, screen.PublishedSync);
 
         /// <summary>
-        /// Whether « Publier » would change what the screen shows (rules 17, 36 and 50): its name, playlist, format, agenda or widgets, or the
+        /// Whether « Publier » would change what the screen shows (rules 17, 36 and 50): its name, playlist, format, agenda, widgets or zone synchronization, or the
         /// contents of a playlist it shows, changed since the last publication. A slot whose period is over does not count.
         /// </summary>
         public bool IsPending(Screen screen) =>
@@ -78,7 +81,8 @@ internal sealed class ScreenDirectory(
             || screen.Orientation != screen.PublishedOrientation || screen.Shape.Degrees != screen.PublishedShape.Degrees
             || ToSend(screen).Count > 0
             || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today)
-            || WidgetsTextOf(screen) != screen.PublishedWidgets;
+            || WidgetsTextOf(screen) != screen.PublishedWidgets
+            || SyncOf(screen) != screen.PublishedSync;
 
         /// <summary>The playlists « Publier » would publish for this screen: its own and the programmed ones, when they changed.</summary>
         public HashSet<Guid> ToSend(Screen screen) =>

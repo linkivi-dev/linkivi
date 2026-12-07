@@ -49,6 +49,15 @@ public sealed record PlayerState(
     /// and outside the revision: a new code reaches the screens without « Publier ». A player without a shell ignores it.
     /// </summary>
     public string? SettingsCode { get; init; }
+
+    /// <summary>
+    /// In a synchronized zone (players.md, rules 28 to 30; ADR 0026): the loop is counted from the same moment on every screen of
+    /// the zone, on the server's clock, given in <see cref="ServerTime"/> (milliseconds since 1970, UTC). A player that does not know it
+    /// plays on its own.
+    /// </summary>
+    public bool? Sync { get; init; }
+
+    public long? ServerTime { get; init; }
 }
 
 /// <summary>

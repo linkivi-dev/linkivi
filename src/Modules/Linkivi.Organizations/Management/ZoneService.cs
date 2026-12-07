@@ -14,7 +14,7 @@ internal enum ZoneOutcome
     DefaultZone,
 }
 
-public sealed record ZoneRow(Guid Id, string Name, bool IsDefault);
+public sealed record ZoneRow(Guid Id, string Name, bool IsDefault, bool SyncScreens = false);
 
 /// <summary>Zones of the current organization (spec organisations.md, rules 19 to 21).</summary>
 internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess access, JournalWriter journal)
@@ -25,7 +25,7 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
         access.Demand();
         return await db.Zones
             .OrderByDescending(z => z.IsDefault).ThenBy(z => z.NormalizedName)
-            .Select(z => new ZoneRow(z.Id, z.Name, z.IsDefault))
+            .Select(z => new ZoneRow(z.Id, z.Name, z.IsDefault, z.SyncScreens))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -33,7 +33,7 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
     {
         access.Demand();
         return await db.Zones.Where(z => z.Id == id)
-            .Select(z => new ZoneRow(z.Id, z.Name, z.IsDefault))
+            .Select(z => new ZoneRow(z.Id, z.Name, z.IsDefault, z.SyncScreens))
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -74,6 +74,20 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
             journal.Add(JournalAction.ZoneRenamed, details: new JournalDetails { Name = former, NewName = zone.Name });
         }
         return await SaveAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Synchronized screens on or off, the default zone too (rule 21 bis): the screens take it at the next « Publier ».</summary>
+    public async Task<ZoneOutcome> SetSyncAsync(Guid id, bool on, CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        if (await db.Zones.SingleOrDefaultAsync(z => z.Id == id, cancellationToken).ConfigureAwait(false) is not { } zone)
+        {
+            return ZoneOutcome.NotFound;
+        }
+
+        zone.SyncScreens = on;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return ZoneOutcome.Done;
     }
 
     /// <summary>The default zone stays (rule 20).</summary>

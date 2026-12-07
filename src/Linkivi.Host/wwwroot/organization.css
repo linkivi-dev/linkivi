@@ -1,5 +1,6 @@
 /* Organisation : zones, membres, invitations, journal (maquettes/organisations-*.html). */
 .zone-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; }
+.zone-sync { display: inline-flex; align-items: center; gap: 8px; margin-right: 8px; font-size: 13px; color: var(--text-2); }
 .zone-name { font-weight: 500; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .member-row { display: grid; grid-template-columns: minmax(180px, 2fr) 1.1fr 1.4fr 110px 150px; grid-template-areas: "id role scope state actions"; gap: 12px; align-items: center; padding: 14px 16px; }
 .member-id { grid-area: id; min-width: 0; }

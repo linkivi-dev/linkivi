@@ -21,11 +21,13 @@ internal sealed class PlayerService(
         var shape = screen.PublishedShape;
         var revision = ScreenRevision.Of(
             screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil,
-            screen.PublishedWidgets);
+            screen.PublishedWidgets, screen.PublishedSync);
         var organization = await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false);
         var state = new PlayerState(screen.PublishedName, revision, Images(own), shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
         {
             SettingsCode = organization?.ScreenSettingsCode,
+            Sync = screen.PublishedSync ? true : null,
+            ServerTime = screen.PublishedSync ? clock.GetUtcNow().ToUnixTimeMilliseconds() : null,
         };
         var widgets = WidgetRules.Read(screen.PublishedWidgets);
         if (agenda.Count == 0 && widgets.Count == 0)

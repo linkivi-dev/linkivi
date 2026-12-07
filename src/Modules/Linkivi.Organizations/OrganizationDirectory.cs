@@ -64,7 +64,7 @@ internal sealed class OrganizationDirectory(
     public async Task<IReadOnlyList<ZoneSummary>> ZonesAsync(CancellationToken cancellationToken = default) =>
         await db.Zones
             .OrderByDescending(z => z.IsDefault).ThenBy(z => z.NormalizedName)
-            .Select(z => new ZoneSummary(z.Id, z.Name, z.IsDefault))
+            .Select(z => new ZoneSummary(z.Id, z.Name, z.IsDefault, z.SyncScreens))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

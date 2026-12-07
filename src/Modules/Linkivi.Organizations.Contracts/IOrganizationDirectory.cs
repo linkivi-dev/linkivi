@@ -19,8 +19,11 @@ public sealed record MembershipSummary(
 /// </summary>
 public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds, string? ScreenSettingsCode = null);
 
-/// <summary>A zone of the current organization (spec organisations.md, rules 19 to 21).</summary>
-public sealed record ZoneSummary(Guid Id, string Name, bool IsDefault);
+/// <summary>
+/// A zone of the current organization (spec organisations.md, rules 19 to 21 bis); <paramref name="SyncScreens"/>: its screens
+/// play their loop in step (players.md, rule 28).
+/// </summary>
+public sealed record ZoneSummary(Guid Id, string Name, bool IsDefault, bool SyncScreens = false);
 
 /// <summary>What other modules may ask about organizations and their members.</summary>
 public interface IOrganizationDirectory

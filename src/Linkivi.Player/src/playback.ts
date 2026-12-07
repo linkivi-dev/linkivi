@@ -10,6 +10,7 @@ import type { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
+import { momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
 
 /** A feed without any article: its content is skipped, without counting as broken (applications.md, rule 52). */
@@ -21,11 +22,21 @@ export class Playback {
   private readonly texts: Texts;
   private readonly onShown: (revision: string) => void;
   private readonly onError: (error: unknown) => void;
+  /** The server's time, in ms since 1970 (ADR 0026). */
+  private readonly clock: () => number;
   private generation = 0;
   private timer: number | undefined;
   private sources = new Map<string, string>();
 
-  constructor(stage: Stage, token: string, texts: Texts, onShown: (revision: string) => void, onError: (error: unknown) => void) {
+  constructor(
+    stage: Stage,
+    token: string,
+    texts: Texts,
+    onShown: (revision: string) => void,
+    onError: (error: unknown) => void,
+    clock: () => number = Date.now,
+  ) {
+    this.clock = clock;
     this.stage = stage;
     this.token = token;
     this.texts = texts;
@@ -40,8 +51,6 @@ export class Playback {
     this.stage.turn(state.rotation);
     const previous = this.sources;
     this.sources = new Map();
-    const failed = new Set<number>();
-    let empty = 0;
     let first = true;
     const shown = () => {
       if (first) {
@@ -52,6 +61,12 @@ export class Playback {
         this.onShown(state.revision);
       }
     };
+    if (state.sync) {
+      this.playInStep(state, generation, shown);
+      return;
+    }
+    const failed = new Set<number>();
+    let empty = 0;
     const count = state.images.length;
     const lap = new Lap(state.images);
     const after = () => lap.next(skipped(state.images, failed, localDay(new Date())));
@@ -72,20 +87,7 @@ export class Playback {
       }
       let seconds = state.images[index].durationSeconds;
       try {
-        const item = state.images[index];
-        if (item.feed) {
-          seconds = await this.showFeed(item.feed);
-        } else if (item.composition) {
-          const page = JSON.parse(item.composition) as Page;
-          const sources = new Map<string, string>();
-          for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
-          await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts);
-        } else {
-          const source = await this.source(item.url);
-          await (item.video
-            ? this.stage.showVideo(source, { start: item.start ?? 0, end: item.end ?? null, volume: item.volume ?? 0 }, item, item.transition)
-            : this.stage.showImage(source, item, item.durationSeconds, item.transition));
-        }
+        seconds = (await this.present(state, index, 0)) ?? seconds;
         this.loaded();
         empty = 0;
       } catch (error) {
@@ -97,9 +99,7 @@ export class Playback {
           const next = ++empty < count ? after() : null;
           return next === null ? neutral() : show(next);
         }
-        if (!(error instanceof Error) || error.name !== "EncodingError") {
-          this.onError(error);
-        }
+        this.report(error);
         failed.add(index);
         const next = after();
         return next === null ? neutral() : show(next);
@@ -119,6 +119,70 @@ export class Playback {
       neutral();
     } else {
       void show(start);
+    }
+  }
+
+  /**
+   * The loop of a synchronized zone (players.md, rules 28 to 30): each entry is shown in its share of the lap counted on the server's
+   * clock, joined where it stands; an entry that fails keeps its share, the previous picture staying meanwhile.
+   */
+  private playInStep(state: PlayerState, generation: number, shown: () => void): void {
+    const tick = async (): Promise<void> => {
+      if (generation !== this.generation) {
+        return;
+      }
+      const now = this.clock();
+      const moment = momentAt(state.images, skipped(state.images, new Set(), localDay(new Date(now))), now);
+      if (moment === null) {
+        this.stage.showNeutral(state.name);
+        shown();
+        this.timer = window.setTimeout(() => void tick(), 60_000);
+        return;
+      }
+      try {
+        await this.present(state, moment.index, moment.elapsedMs / 1000);
+      } catch (error) {
+        if (!(error instanceof NoArticle)) this.report(error);
+      }
+      this.loaded();
+      if (generation !== this.generation) {
+        return;
+      }
+      shown();
+      this.timer = window.setTimeout(() => void tick(), Math.max(0, moment.endsAt - this.clock()));
+    };
+    void tick();
+  }
+
+  /** Shows one entry, `elapsed` seconds into it (a synchronized video joins where it stands); a feed returns how long it lasts. */
+  private async present(state: PlayerState, index: number, elapsed: number): Promise<number | undefined> {
+    const item = state.images[index];
+    if (item.feed) {
+      return this.showFeed(item.feed);
+    }
+    if (item.composition) {
+      const page = JSON.parse(item.composition) as Page;
+      const sources = new Map<string, string>();
+      for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
+      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts);
+      return undefined;
+    }
+    const source = await this.source(item.url);
+    if (item.video) {
+      const start = item.start ?? 0;
+      const end = item.end ?? null;
+      const seek = elapsed <= 0 ? start : start + (end !== null && end > start ? elapsed % (end - start) : elapsed);
+      await this.stage.showVideo(source, { start, end, volume: item.volume ?? 0, seek }, item, item.transition);
+    } else {
+      await this.stage.showImage(source, item, item.durationSeconds, item.transition);
+    }
+    return undefined;
+  }
+
+  /** A file that cannot be read is skipped without alarm; anything else is told. */
+  private report(error: unknown): void {
+    if (!(error instanceof Error) || error.name !== "EncodingError") {
+      this.onError(error);
     }
   }
 
