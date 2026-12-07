@@ -64,11 +64,56 @@ public class ZoneSyncTests(RunningLinkivi linkivi)
         }
     }
 
-    /// <summary>A player connected to the playlist « Accueil » as the screen <paramref name="name"/>, in the default zone.</summary>
-    private async Task<IPage> ConnectAsync(IPage page, string name)
+    [Fact]
+    public async Task A_screen_whose_video_arrives_late_joins_it_where_the_others_stand()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/media?import=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Choisir des fichiers").SetInputFilesAsync(
+            new FilePayload { Name = "Visite.webm", MimeType = "video/webm", Buffer = await VideoTests.WebmAsync() });
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("1 fichier importé");
+        await page.GotoAsync("/playlists?new=true");
+        await dialog.GetByLabel("Nom").FillAsync("Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Vidéo" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Visite" }).ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
+        await page.GotoAsync("/organization/zones");
+        await page.GetByRole(AriaRole.Switch, new() { Name = "Écrans synchronisés dans « Défaut »" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("seront synchronisés");
+
+        var first = await ConnectAsync(page, "Hall 1");
+        var second = await ConnectAsync(page, "Hall 2", lateMedia: true);
+
+        const string Position = "(() => { const v = document.querySelector('video.layer.visible'); return v && !v.paused ? v.currentTime : -1; })()";
+        await Assertions.Expect(second.Locator("video.layer.visible")).ToHaveJSPropertyAsync("paused", false, new() { Timeout = 15_000 });
+        var (one, two) = (await first.EvaluateAsync<double>(Position), await second.EvaluateAsync<double>(Position));
+        Assert.True(one >= 0 && two >= 0, $"Both screens play: {one} and {two}.");
+        var gap = Math.Abs(one - two);
+        Assert.True(Math.Min(gap, 8 - gap) < 0.6, $"The screens play the video at {one} s and {two} s (video of {await first.EvaluateAsync<double>("document.querySelector('video.layer.visible').duration")} s).");
+    }
+
+    /// <summary>
+    /// A player connected to the playlist « Accueil » as the screen <paramref name="name"/>, in the default zone; with
+    /// <paramref name="lateMedia"/>, its files take 3 seconds to arrive (a slow network).
+    /// </summary>
+    private async Task<IPage> ConnectAsync(IPage page, string name, bool lateMedia = false)
     {
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(640, 360);
+        if (lateMedia)
+        {
+            await player.RouteAsync("**/media/**", async route =>
+            {
+                await Task.Delay(3_000);
+                await route.ContinueAsync();
+            });
+        }
+
         await player.GotoAsync("/player");
         var digits = player.Locator(".code-screen .digits");
         await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));

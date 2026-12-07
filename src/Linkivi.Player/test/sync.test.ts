@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clockOffset, momentAt, seeded } from "../src/sync.ts";
+import { clipAt, clockOffset, momentAt, seeded } from "../src/sync.ts";
 
 const items = [{ durationSeconds: 10 }, { durationSeconds: 5 }, { durationSeconds: 15 }];
 
@@ -27,4 +27,11 @@ test("a slideshow in random order is mixed the same way on every screen (rule 30
 
 test("the clock offset counts half the trip to the server", () => {
   assert.equal(clockOffset(10_500, 1_000, 1_200), 9_400);
+});
+
+test("a video joining the loop stands where its clip is now, played again and again", () => {
+  assert.equal(clipAt(2, 12, 0), 2);
+  assert.equal(clipAt(2, 12, 3.5), 5.5);
+  assert.equal(clipAt(2, 12, 23), 5);
+  assert.equal(clipAt(0, null, 40), 40);
 });

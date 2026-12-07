@@ -10,7 +10,7 @@ import type { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
-import { momentAt } from "./sync.ts";
+import { clipAt, momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
 
 /** A feed without any article: its content is skipped, without counting as broken (applications.md, rule 52). */
@@ -87,7 +87,7 @@ export class Playback {
       }
       let seconds = state.images[index].durationSeconds;
       try {
-        seconds = (await this.present(state, index, 0)) ?? seconds;
+        seconds = (await this.present(state, index, null)) ?? seconds;
         this.loaded();
         empty = 0;
       } catch (error) {
@@ -139,8 +139,10 @@ export class Playback {
         this.timer = window.setTimeout(() => void tick(), 60_000);
         return;
       }
+      // A file that never gets ready (a stalled video) must not stop the loop: the next entry comes at its time anyway.
+      const due = new Promise<void>((done) => window.setTimeout(done, Math.max(0, moment.endsAt - this.clock())));
       try {
-        await this.present(state, moment.index, moment.elapsedMs / 1000);
+        await Promise.race([this.present(state, moment.index, now - moment.elapsedMs), due]);
       } catch (error) {
         if (!(error instanceof NoArticle)) this.report(error);
       }
@@ -149,13 +151,18 @@ export class Playback {
         return;
       }
       shown();
+      const next = momentAt(state.images, skipped(state.images, new Set(), localDay(new Date(moment.endsAt))), moment.endsAt);
+      if (next !== null) this.prefetch(state.images[next.index]);
       this.timer = window.setTimeout(() => void tick(), Math.max(0, moment.endsAt - this.clock()));
     };
     void tick();
   }
 
-  /** Shows one entry, `elapsed` seconds into it (a synchronized video joins where it stands); a feed returns how long it lasts. */
-  private async present(state: PlayerState, index: number, elapsed: number): Promise<number | undefined> {
+  /**
+   * Shows one entry; in a synchronized zone, the entry began at `since` (ms, on the clock) and a video joins where it stands
+   * once it is ready (players.md, rule 28); a feed returns how long it lasts.
+   */
+  private async present(state: PlayerState, index: number, since: number | null): Promise<number | undefined> {
     const item = state.images[index];
     if (item.feed) {
       return this.showFeed(item.feed);
@@ -171,8 +178,9 @@ export class Playback {
     if (item.video) {
       const start = item.start ?? 0;
       const end = item.end ?? null;
-      const seek = elapsed <= 0 ? start : start + (end !== null && end > start ? elapsed % (end - start) : elapsed);
-      await this.stage.showVideo(source, { start, end, volume: item.volume ?? 0, seek }, item, item.transition);
+      const clip = { start, end, volume: item.volume ?? 0 };
+      const joined = since === null ? clip : { ...clip, seek: () => clipAt(start, end, (this.clock() - since) / 1000) };
+      await this.stage.showVideo(source, joined, item, item.transition);
     } else {
       await this.stage.showImage(source, item, item.durationSeconds, item.transition);
     }
@@ -281,6 +289,24 @@ export class Playback {
     this.stop();
     this.stage.blank();
     this.onShown(revision);
+  }
+
+  /** The file of the next entry of a synchronized loop, fetched without a note so that it is ready at its time. */
+  private prefetch(item: PlayerState["images"][number]): void {
+    if (item.feed || item.composition || this.sources.has(item.url)) return;
+    const bridge = nativeBridge();
+    if (bridge) {
+      bridge.file(item.url);
+      return;
+    }
+    void (async () => {
+      let blob = await keptImage(item.url);
+      if (!blob) {
+        blob = await download(this.token, item.url, () => undefined);
+        void keepImage(item.url, blob);
+      }
+      if (!this.sources.has(item.url)) this.sources.set(item.url, URL.createObjectURL(blob));
+    })().catch(() => undefined);
   }
 
   private async source(url: string): Promise<string> {

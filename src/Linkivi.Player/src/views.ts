@@ -214,7 +214,7 @@ export class Stage {
       };
       back.addEventListener("canplay", ready);
       back.addEventListener("error", failed);
-      const at = clip.seek ?? clip.start;
+      const at = clip.seek?.() ?? clip.start;
       if (back.src === source) {
         back.currentTime = at;
         if (back.readyState >= 3) ready();
@@ -223,6 +223,11 @@ export class Stage {
         back.currentTime = at;
       }
     });
+    let now = clip.seek?.();
+    if (now !== undefined && clip.end === null && Number.isFinite(back.duration) && back.duration > clip.start) {
+      now = clip.start + ((now - clip.start) % (back.duration - clip.start));
+    }
+    if (now !== undefined && Math.abs(back.currentTime - now) > 0.25) back.currentTime = now;
     back.muted = clip.volume <= 0;
     back.volume = Math.min(1, Math.max(0, clip.volume / 100));
     try {

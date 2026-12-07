@@ -137,7 +137,7 @@ public class VideoTests(RunningLinkivi linkivi)
         [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), 0, 0, 2, 0, .. System.Text.Encoding.ASCII.GetBytes(" fake-video " + description + " ")];
 
     /// <summary>Eight seconds of a test picture in WebM (VP9), which the fake converter keeps as it is.</summary>
-    private static async Task<byte[]> WebmAsync()
+    internal static async Task<byte[]> WebmAsync()
     {
         var path = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.webm");
         var start = new ProcessStartInfo("ffmpeg") { RedirectStandardError = true };
