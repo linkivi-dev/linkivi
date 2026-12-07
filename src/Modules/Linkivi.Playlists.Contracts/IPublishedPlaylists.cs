@@ -71,6 +71,12 @@ public interface IPublishedPlaylists
 
     /// <summary>The published version, or null when the playlist does not exist or was never published.</summary>
     Task<PublishedPlaylist?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The contents the playlist would show if it were published now, as <see cref="FindAsync"/> gives them: the preview of a screen
+    /// (ecrans.md, rule 9 bis). Empty when the playlist does not exist or has no content.
+    /// </summary>
+    Task<IReadOnlyList<PublishedContent>> DraftAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Publishing, done only from the Screens page (spec ecrans.md, rule 17): freezes the contents of these playlists, empty ones too.</summary>

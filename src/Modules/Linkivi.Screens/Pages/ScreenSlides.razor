@@ -1,0 +1,40 @@
+@* The contents of the screen's playlist played in turn in the preview, each for its duration up to 6 s (rule 9 bis); screens.js turns them. Without script, the first one stays. *@
+@inject IStringLocalizer<ScreenText> T
+
+<span class="screen-slides" data-screen-slides>
+  @for (var index = 0; index < Shown.Count; index++)
+  {
+    var content = Shown[index];
+    <span class="screen-slide @(index == 0 ? "is-on" : "")" data-seconds="@Math.Clamp(content.DurationSeconds, 2, MaxSeconds)">
+      @if (content.Page is { } drawing)
+      {
+        <span class="screen-slide-page" data-composition="@drawing"></span>
+      }
+      else if (content.Feed is { } feed)
+      {
+        <span class="screen-slide-feed"><Icon Name="rss" /><b>@T["PreviewFeed"]</b><small>@Host(feed.Address)</small></span>
+      }
+      else if (content.MediaId is { } media && content.Application == PublishedContent.Video)
+      {
+        <video class="screen-slide-video" src="/media/@media" poster="/media/@media/thumbnail" muted playsinline loop preload="none" aria-hidden="true"></video>
+      }
+      else if (content.MediaId is { } image)
+      {
+        <FittedImage Src="@($"/media/{image}")" />
+      }
+    </span>
+  }
+</span>
+
+@code {
+  private const int MaxSeconds = 6;
+
+  private const int MaxContents = 30;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<PublishedContent> Contents { get; set; } = [];
+
+  private IReadOnlyList<PublishedContent> Shown => Contents.Where(c => c.Page is not null || c.Feed is not null || c.MediaId is not null).Take(MaxContents).ToList();
+
+  private static string Host(string address) => Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri.Host : address;
+}

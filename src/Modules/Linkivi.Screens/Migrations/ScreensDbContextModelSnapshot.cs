@@ -223,6 +223,14 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("awake_until");
 
+                    b.Property<bool>("MirrorX")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mirror_x");
+
+                    b.Property<bool>("MirrorY")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mirror_y");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -257,6 +265,14 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("")
                         .HasColumnName("published_agenda");
+
+                    b.Property<bool>("PublishedMirrorX")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published_mirror_x");
+
+                    b.Property<bool>("PublishedMirrorY")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published_mirror_y");
 
                     b.Property<string>("PublishedName")
                         .IsRequired()

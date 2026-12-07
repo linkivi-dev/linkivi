@@ -41,7 +41,9 @@ internal static class ScreenRevision
         string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null, DateTimeOffset? awake = null,
         string widgets = "", bool sync = false) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}")))[..16];
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{Mirror(shape)}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}")))[..16];
+
+    private static string Mirror(ScreenShape shape) => shape.MirrorX || shape.MirrorY ? $"\nmirror:{(shape.MirrorX ? "x" : "")}{(shape.MirrorY ? "y" : "")}" : "";
 
     private static string AgendaPart(string agenda, Func<Guid, int?>? revisions) =>
         agenda.Length == 0 ? ""

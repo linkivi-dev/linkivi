@@ -27,6 +27,8 @@ internal sealed class PlayerService(
         {
             SettingsCode = organization?.ScreenSettingsCode,
             Sync = screen.PublishedSync ? true : null,
+            MirrorX = shape.MirrorX ? true : null,
+            MirrorY = shape.MirrorY ? true : null,
             ServerTime = screen.PublishedSync ? clock.GetUtcNow().ToUnixTimeMilliseconds() : null,
         };
         var widgets = WidgetRules.Read(screen.PublishedWidgets);

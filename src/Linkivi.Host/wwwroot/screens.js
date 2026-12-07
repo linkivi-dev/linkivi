@@ -162,3 +162,26 @@ document.querySelectorAll("select[data-submit-on-change]").forEach((select) => {
     preview();
   }
 }
+
+// Preview of a screen (ecrans.md, rule 9 bis): the contents of its playlist in turn, each for its duration up to 6 s; only the shown video plays.
+document.querySelectorAll("[data-screen-slides]").forEach((box) => {
+  const slides = [...box.querySelectorAll(".screen-slide")];
+  if (slides.length === 0) return;
+  let index = 0;
+  const show = () => {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("is-on", i === index);
+      const video = slide.querySelector("video");
+      if (!video) return;
+      if (i === index) {
+        video.preload = "auto";
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+    if (slides.length > 1) window.setTimeout(() => { index = (index + 1) % slides.length; show(); }, Number(slides[index].dataset.seconds || 5) * 1000);
+  };
+  show();
+});

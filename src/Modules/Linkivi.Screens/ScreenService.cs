@@ -77,6 +77,7 @@ internal sealed class ScreenService(
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
             preview, screen.Shape, snapshot.IsPending(screen), screen.Version)
         {
+            Preview = screen.PlaylistId is { } shown ? await playlists.DraftAsync(shown, cancellationToken).ConfigureAwait(false) : [],
             Today = Schedules.ScheduleNow.Today(screen, snapshot),
             Schedules = snapshot.AgendaOf(screen).Count,
             Agenda = Schedules.ScheduleNow.Of(screen, snapshot),
@@ -142,6 +143,7 @@ internal sealed class ScreenService(
         }
 
         (screen.Name, screen.ZoneId, screen.PlaylistId, screen.Orientation) = (trimmed, zoneId, playlistId, shape.Orientation);
+        (screen.MirrorX, screen.MirrorY) = (shape.MirrorX, shape.MirrorY);
         if (shape.IsPortrait)
         {
             screen.Rotation = shape.Rotation;

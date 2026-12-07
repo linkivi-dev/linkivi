@@ -5,7 +5,7 @@ import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
 import { formatCode } from "./schedule.ts";
-import { turnClass } from "./turn.ts";
+import { mirrorClasses, turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
 import { fontsOf, type Page } from "./composition/page.ts";
@@ -182,11 +182,15 @@ export class Stage {
     this.widgets.show(widgets, zone, news);
   }
 
-  /** Turns the stage a quarter turn for a portrait screen (0, 90 or 270 degrees, clockwise); the style sheet turns it only while the window is landscape. */
-  turn(rotation: number | undefined): void {
-    this.stage.classList.remove("turn-90", "turn-270");
+  /**
+   * Turns the stage a quarter turn for a portrait screen (0, 90 or 270 degrees, clockwise); the style sheet turns it only while the window is landscape.
+   * Then flips it left to right or top to bottom when the screen asks for it (players.md, rule 16 bis).
+   */
+  turn(rotation: number | undefined, mirrorX?: boolean | null, mirrorY?: boolean | null): void {
+    this.stage.classList.remove("turn-90", "turn-270", "mirror-x", "mirror-y");
     const name = turnClass(rotation);
     if (name) this.stage.classList.add(name);
+    this.stage.classList.add(...mirrorClasses(mirrorX, mirrorY));
   }
 
   /**

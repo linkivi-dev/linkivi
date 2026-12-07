@@ -278,4 +278,11 @@
   <data name="WidgetAddressInvalid" xml:space="preserve"><value>Adresse du flux à corriger.</value></data>
   <data name="WidgetNotAFeed" xml:space="preserve"><value>Ce lien n’est pas un flux RSS.</value></data>
   <data name="WidgetCountInvalid" xml:space="preserve"><value>De 1 à {0} titres.</value></data>
+  <data name="PreviewFeed" xml:space="preserve"><value>Flux RSS</value></data>
+  <data name="Mirror" xml:space="preserve"><value>Retourner l'image</value></data>
+  <data name="MirrorX" xml:space="preserve"><value>Gauche ↔ droite</value></data>
+  <data name="MirrorXHint" xml:space="preserve"><value>Effet miroir</value></data>
+  <data name="MirrorY" xml:space="preserve"><value>Haut ↕ bas</value></data>
+  <data name="MirrorYHint" xml:space="preserve"><value>Tête en bas</value></data>
+  <data name="MirrorHint" xml:space="preserve"><value>Pour un écran vu dans un miroir ou fixé à l'envers. Les deux ensemble font un demi-tour.</value></data>
 </root>
