@@ -118,6 +118,9 @@ public sealed record ScreenDetails(
     /// <summary>The contents of its playlist as they would be published now, played in turn in the preview (rule 9 bis).</summary>
     public IReadOnlyList<PublishedContent> Preview { get; init; } = [];
 
+    /// <summary>The contents of the playlist it shows now, as published: what a new device shows at once (rule 10 ter).</summary>
+    public IReadOnlyList<PublishedContent> Shown { get; init; } = [];
+
     /// <summary>Today on the screen, change by change, from its published agenda (ecrans.md, rule 37).</summary>
     public IReadOnlyList<Schedules.AgendaChange> Today { get; init; } = [];
 

@@ -185,3 +185,81 @@ document.querySelectorAll("[data-screen-slides]").forEach((box) => {
   };
   show();
 });
+
+// « Remplacer l'appareil » (ecrans.md, rules 10 bis to 10 quater): the same code in 6 boxes as « Connecter un écran », checked at its 6th digit;
+// once found, the preview shows what the new device will show, and a device of the other format is pointed out.
+{
+  const form = document.querySelector("[data-replace]");
+  if (form) {
+    const input = form.querySelector("[data-code-input]");
+    const field = input.closest(".code-field");
+    const boxes = Array.from(form.querySelectorAll(".code-box"));
+    const echo = Array.from(form.querySelectorAll("[data-code-echo] > span"));
+    const result = form.querySelector("[data-code-result]");
+    const hint = form.querySelector("[data-code-hint]");
+    const caption = form.querySelector("[data-preview-caption]");
+    const codeCaption = caption.textContent;
+    const warning = form.querySelector("[data-format-warning]");
+    const submit = form.querySelector("[data-replace-submit]");
+    let asked = "";
+    const digits = () => input.value.replace(/\D/g, "").slice(0, 6);
+    const draw = () => {
+      const typed = digits();
+      const focused = document.activeElement === input;
+      boxes.forEach((box, index) => {
+        box.textContent = typed[index] ?? "";
+        box.classList.toggle("focus", focused && index === Math.min(typed.length, 5));
+      });
+      echo.forEach((group, index) => {
+        group.textContent = Array.from({ length: 3 }, (_, i) => typed[index * 3 + i] ?? "–").join(" ");
+      });
+    };
+    const show = (answer) => {
+      const state = answer ? (answer.found ? "ok" : "bad") : null;
+      field.classList.toggle("is-ok", state === "ok");
+      field.classList.toggle("is-bad", state === "bad");
+      field.classList.toggle("invalid", state === "bad");
+      result.hidden = !state;
+      hint.hidden = !!state;
+      result.classList.toggle("is-bad", state === "bad");
+      form.querySelector("[data-code-title]").textContent = answer ? (answer.found ? form.dataset.found : answer.title) : "";
+      form.querySelector("[data-code-detail]").textContent = answer?.detail ?? "";
+      const found = state === "ok";
+      form.querySelector("[data-stage-code]").hidden = found;
+      form.querySelector("[data-stage-content]").hidden = !found;
+      form.querySelector("[data-replace-note]").hidden = !found;
+      caption.textContent = found ? caption.dataset.shows : codeCaption;
+      warning.hidden = !(found && typeof answer.portrait === "boolean" && String(answer.portrait) !== form.dataset.portrait);
+      submit.disabled = !found;
+    };
+    const check = async () => {
+      const typed = digits();
+      if (typed.length < 6) {
+        asked = "";
+        show(null);
+        return;
+      }
+      if (typed === asked) return;
+      asked = typed;
+      try {
+        const response = await fetch(`${form.dataset.codeCheck}?value=${typed}`, { cache: "no-store", headers: { Accept: "application/json" } });
+        if (!response.ok || digits() !== typed) return;
+        show(await response.json());
+      } catch {
+        asked = "";
+      }
+    };
+    field.classList.add("is-boxed");
+    input.addEventListener("input", () => { draw(); check(); });
+    input.addEventListener("focus", draw);
+    input.addEventListener("blur", draw);
+    draw();
+    if (field.classList.contains("invalid")) {
+      asked = digits();
+      field.classList.add("is-bad");
+      submit.disabled = true;
+    } else {
+      check();
+    }
+  }
+}

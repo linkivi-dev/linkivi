@@ -77,7 +77,8 @@ internal sealed class ScreenService(
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
             preview, screen.Shape, snapshot.IsPending(screen), screen.Version)
         {
-            Preview = screen.PlaylistId is { } shown ? await playlists.DraftAsync(shown, cancellationToken).ConfigureAwait(false) : [],
+            Preview = screen.PlaylistId is { } chosen ? await playlists.DraftAsync(chosen, cancellationToken).ConfigureAwait(false) : [],
+            Shown = screen.PublishedPlaylistId is { } shown ? (await playlists.FindAsync(shown, cancellationToken).ConfigureAwait(false))?.Contents ?? [] : [],
             Today = Schedules.ScheduleNow.Today(screen, snapshot),
             Schedules = snapshot.AgendaOf(screen).Count,
             Agenda = Schedules.ScheduleNow.Of(screen, snapshot),

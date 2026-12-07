@@ -29,6 +29,7 @@ internal enum JournalAction
     PublicationCancelled,
     ScheduledPublished,
     PublicationFailed,
+    ScreenDeviceReplaced,
 }
 
 /// <summary>Zones as they were named at the time: a zone deleted later keeps its name here.</summary>

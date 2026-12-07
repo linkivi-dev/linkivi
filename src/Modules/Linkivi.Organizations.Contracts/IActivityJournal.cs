@@ -16,6 +16,7 @@ public enum ActivityKind
     PublicationCancelled,
     ScheduledPublished,
     PublicationFailed,
+    ScreenDeviceReplaced,
 }
 
 /// <summary>

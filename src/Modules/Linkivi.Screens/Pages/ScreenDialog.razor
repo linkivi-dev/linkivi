@@ -78,6 +78,10 @@
   [Parameter]
   public string PairedOn { get; set; } = "";
 
+  /// <summary>Offline for more than a day: the details of the device suggest replacing it (rule 10 bis).</summary>
+  [Parameter]
+  public bool ReplaceSuggested { get; set; }
+
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
@@ -132,11 +136,24 @@
       </span>
       <details class="device-info">
         <summary><Icon Name="info" Class="i-sm" />@T["FactDevice"]</summary>
-        <dl class="facts">
-          <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
-          <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
-          <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
-        </dl>
+        <div class="device-pop">
+          <dl class="facts">
+            <dt>@T["FactDevice"]</dt><dd>@ScreenFormat.Device(Screen.Device, T)</dd>
+            <dt>@T["FactPaired"]</dt><dd>@PairedOn</dd>
+            <dt>@T["HeadContact"]</dt><dd>@Contact</dd>
+          </dl>
+          @if (editable)
+          {
+            @if (ReplaceSuggested)
+            {
+              <p class="device-hint"><Icon Name="alert" Class="i-sm" />@T["ReplaceSuggested"]</p>
+            }
+            <div class="device-foot">
+              <a class="btn btn-secondary btn-small" href="/screens?replace=@Screen.Id"><Icon Name="refresh" Class="i-sm" />@T["ReplaceDevice"]</a>
+              <small>@T["ReplaceDeviceHint"]</small>
+            </div>
+          }
+        </div>
       </details>
       <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>

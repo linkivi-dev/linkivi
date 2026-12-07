@@ -52,6 +52,28 @@ public sealed partial class ScreensPage
         Explain(outcome);
     }
 
+    /// <summary>« Remplacer l'appareil » (rules 10 bis to 10 quater): back in the window of the screen, with a message.</summary>
+    private async Task ReplaceAsync()
+    {
+        if (selected is null)
+        {
+            return;
+        }
+
+        var outcome = await Connection.ReplaceAsync(selected.Id, Form("Input.Code"));
+        if (outcome == ScreenOutcome.Done)
+        {
+            Navigation.NavigateTo($"/screens?open={selected.Id}&done=Replaced");
+            return;
+        }
+
+        Explain(outcome);
+    }
+
+    /// <summary>Offline for more than a day: the details of the device suggest replacing it (rule 10 bis).</summary>
+    private bool ReplaceSuggested(ScreenDetails screen) =>
+        screen.State == ScreenState.Offline && screen.Device.LastSeenAt is { } seen && now - seen > TimeSpan.FromDays(1);
+
     private static string ConnectAgain(ScreenDetails screen) =>
         $"/screens?connect=true&keep-zone={screen.ZoneId}" + (screen.PlaylistId is { } playlist ? $"&keep-playlist={playlist}" : "") + (screen.Shape.IsPortrait ? "&keep-portrait=true" : "");
 }
