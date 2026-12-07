@@ -1,11 +1,15 @@
-# Intégration continue : chaque PR et chaque push sur main passent la même vérification qu'en local
-# (scripts/verifier.ps1 : format, compilation sans avertissement, tests, E2E).
-# Les tests E2E tournent à côté du reste, sur une seconde machine, pour rendre le verdict en deux fois moins de temps.
+# Intégration continue, découpée en tâches parallèles pour rendre le verdict en 3 à 4 minutes sur une PR.
+# - Une PR qui ne touche que la doc, les maquettes ou les scripts shell ne lance rien : « Vérifier » passe seul.
+# - Format, compilation et tests (unitaires, intégration en deux moitiés) sur chaque PR qui touche du code.
+# - Les tests E2E tournent sur main, à la demande (Actions › CI › Run workflow) ou sur une PR qui a l'étiquette « e2e ».
+# - L'Android TV ne se construit sur une PR que si son dossier change ; toujours sur main (APK à jour).
+# En local, scripts/verifier.ps1 fait tout d'un bloc, E2E compris.
 # Rendre ce contrôle obligatoire : Settings › Branches › règle sur main › « Require status checks » › « Vérifier ».
 name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,19 +19,85 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rapide:
-    name: Format, compilation et tests
+  # Ce que la PR ou le push change : du code (.NET, player), l'Android TV.
+  changements:
+    name: Changements
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.liste.outputs.code }}
+      android: ${{ steps.liste.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: liste
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          AVANT: ${{ github.event.before }}
+        run: |
+          if [ "$EVENEMENT" = "pull_request" ]; then
+            fichiers=$(git diff --name-only "$BASE"...HEAD)
+          elif [ "$EVENEMENT" = "push" ] && git cat-file -e "$AVANT^{commit}" 2>/dev/null; then
+            fichiers=$(git diff --name-only "$AVANT" HEAD)
+          else
+            fichiers="tout"
+          fi
+          echo "$fichiers"
+          code=false; android=false
+          if echo "$fichiers" | grep -qvE '^(docs/|maquettes/|scripts/.*\.sh$|.*\.md$)'; then code=true; fi
+          if echo "$fichiers" | grep -qE '^(src/Linkivi\.AndroidTv/|\.github/|tout$)'; then android=true; fi
+          if [ "$EVENEMENT" != "pull_request" ]; then android=true; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+
+  format:
+    name: Format et player
+    needs: changements
+    if: needs.changements.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/preparer
-      - name: Vérification hors E2E
-        shell: pwsh
-        run: ./scripts/verifier.ps1 -Rapide
+      - name: Player
+        run: |
+          npm ci --prefix src/Linkivi.Player --no-audit --no-fund
+          npm run build --prefix src/Linkivi.Player
+          npm test --prefix src/Linkivi.Player
+      - name: Format
+        run: dotnet format Linkivi.slnx --verify-no-changes --verbosity quiet
+
+  # Les tests hors E2E en deux moitiés sur deux machines : les tests d'intégration prennent le plus de temps.
+  tests:
+    name: Compilation et tests (${{ matrix.moitie }})
+    needs: changements
+    if: needs.changements.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - moitie: écrans
+            filtre: --project tests/Linkivi.Integration.Tests --filter-namespace "Linkivi.Integration.Tests.Screens*" --filter-namespace "Linkivi.Integration.Tests.Feeds*" --filter-namespace "Linkivi.Integration.Tests.Home*"
+          - moitie: reste
+            filtre: --solution Linkivi.slnx --filter-not-trait "Category=E2E" --filter-not-namespace "Linkivi.Integration.Tests.Screens*" --filter-not-namespace "Linkivi.Integration.Tests.Feeds*" --filter-not-namespace "Linkivi.Integration.Tests.Home*"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/preparer
+      - name: Compilation
+        run: dotnet build Linkivi.slnx -c Release -warnaserror --nologo -v q
+      - name: Tests
+        run: dotnet test ${{ matrix.filtre }} -c Release --no-build --ignore-exit-code 8
 
   e2e:
     name: Tests E2E
+    needs: changements
+    if: >-
+      needs.changements.outputs.code == 'true' && (github.event_name != 'pull_request'
+      || contains(github.event.pull_request.labels.*.name, 'e2e'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -67,6 +137,8 @@ jobs:
   # La coquille Android TV (ADR 0023) : tests unitaires Kotlin et APK, sur le SDK Android de la machine GitHub.
   android:
     name: Android TV
+    needs: changements
+    if: needs.changements.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -102,13 +174,16 @@ jobs:
           path: src/Linkivi.AndroidTv/app/build/outputs/apk/release/*.apk
           retention-days: 30
 
-  # Le contrôle obligatoire sur main : vert seulement si toutes les tâches le sont.
+  # Le contrôle obligatoire sur main : vert si chaque tâche a réussi ou n'avait pas à tourner.
   verifier:
     name: Vérifier
-    needs: [rapide, e2e, android]
+    needs: [changements, format, tests, e2e, android]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verdict
         run: |
-          [ "${{ needs.rapide.result }}" = "success" ] && [ "${{ needs.e2e.result }}" = "success" ] && [ "${{ needs.android.result }}" = "success" ]
+          for resultat in "${{ needs.changements.result }}" "${{ needs.format.result }}" "${{ needs.tests.result }}" "${{ needs.e2e.result }}" "${{ needs.android.result }}"; do
+            case "$resultat" in success|skipped) ;; *) echo "Échec : $resultat"; exit 1 ;; esac
+          done
+          [ "${{ needs.changements.result }}" = "success" ]
