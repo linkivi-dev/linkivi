@@ -82,6 +82,10 @@ public class ZoneSyncTests(RunningLinkivi linkivi)
         await dialog.Locator(".tile", new() { HasText = "Visite" }).ClickAsync();
         await page.Locator("[data-picker-add]").ClickAsync();
         await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Visite" }).ClickAsync();
+        await dialog.GetByLabel("Fin", new() { Exact = true }).FillAsync("0:06");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row")).ToContainTextAsync("0:00 → 0:06");
         await page.GotoAsync("/organization/zones");
         await page.GetByRole(AriaRole.Switch, new() { Name = "Écrans synchronisés dans « Défaut »" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("seront synchronisés");
@@ -94,7 +98,7 @@ public class ZoneSyncTests(RunningLinkivi linkivi)
         var (one, two) = (await first.EvaluateAsync<double>(Position), await second.EvaluateAsync<double>(Position));
         Assert.True(one >= 0 && two >= 0, $"Both screens play: {one} and {two}.");
         var gap = Math.Abs(one - two);
-        Assert.True(Math.Min(gap, 8 - gap) < 0.6, $"The screens play the video at {one} s and {two} s (video of {await first.EvaluateAsync<double>("document.querySelector('video.layer.visible').duration")} s).");
+        Assert.True(Math.Min(gap, 6 - gap) < 0.6, $"The screens play the video at {one} s and {two} s.");
     }
 
     /// <summary>
