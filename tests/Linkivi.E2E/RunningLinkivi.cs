@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.Features;
@@ -35,7 +36,16 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         await postgres.StartAsync();
         Directory.CreateDirectory(mediaRoot);
         var apk = Path.Combine(mediaRoot, "Linkivi.apk");
-        await File.WriteAllBytesAsync(apk, new byte[2 * 1024 * 1024]);
+        await using (var zip = new ZipArchive(File.Create(apk), ZipArchiveMode.Create))
+        {
+            await using (var version = new StreamWriter(zip.CreateEntry("assets/version.txt").Open()))
+            {
+                await version.WriteAsync("1.0.42");
+            }
+
+            await using var filler = zip.CreateEntry("classes.dex", CompressionLevel.NoCompression).Open();
+            await filler.WriteAsync(new byte[2 * 1024 * 1024]);
+        }
         host = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(b => b
                 .UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString())
