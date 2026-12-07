@@ -51,12 +51,29 @@ data class ByteRange(val start: Long, val end: Long) {
     }
 }
 
-/** [length] bytes of [file] from [start]: what a range answer sends. */
+/**
+ * [length] bytes of [file] from [start]: what a range answer sends. The WebView skips [start] bytes of an answered range
+ * itself (Chromium 40739128): those skips are counted, not taken from the file, so the bytes read stay those of the range
+ * whether the WebView skips or not.
+ */
 class RangeStream(file: File, start: Long, private var left: Long) : InputStream() {
     private val source = RandomAccessFile(file, "r").also { it.seek(start) }
+    private var skippable = start
+
+    override fun skip(n: Long): Long {
+        if (n <= 0) return 0
+        val skipped = minOf(n, skippable)
+        skippable -= skipped
+        if (skipped > 0) return skipped
+        val moved = minOf(n, left)
+        source.seek(source.filePointer + moved)
+        left -= moved
+        return moved
+    }
 
     override fun read(): Int {
         if (left <= 0) return -1
+        skippable = 0
         val value = source.read()
         if (value >= 0) left--
         return value
@@ -64,6 +81,7 @@ class RangeStream(file: File, start: Long, private var left: Long) : InputStream
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
         if (left <= 0) return -1
+        skippable = 0
         val count = source.read(buffer, offset, minOf(length.toLong(), left).toInt())
         if (count > 0) left -= count
         return count

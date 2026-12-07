@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -77,6 +78,15 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         player?.destroy()
         overlay.destroy()
         super.onDestroy()
+    }
+
+    /** On a touch screen (phone, tablet), five taps within 3 seconds open the hidden settings too (rule 25). */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (page == null && event.actionMasked == MotionEvent.ACTION_DOWN && taps.tap(event.eventTime)) {
+            show("settings")
+            return true
+        }
+        return super.dispatchTouchEvent(event)
     }
 
     /** Back does nothing (kiosk, rule 22); five OK or a long Menu open the hidden settings (rule 25). */
