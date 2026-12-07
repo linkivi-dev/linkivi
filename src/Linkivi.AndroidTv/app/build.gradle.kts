@@ -13,8 +13,10 @@ android {
         applicationId = "com.linkivi.player"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // Numéro de la construction de la CI : chaque APK a sa version (1.0.123), visible dans les réglages cachés.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        versionCode = 1 + build
+        versionName = "1.0.$build"
 
         // Adresse de Linkivi, modifiable ensuite dans les réglages cachés : ./gradlew assembleRelease -PserverUrl=https://…
         val serverUrl = (project.findProperty("serverUrl") as String?) ?: "https://app.linkivi.duckdns.org"

@@ -47,3 +47,9 @@ export function momentAt(items: readonly Timed[], skip: ReadonlySet<number>, now
 export function clockOffset(serverTime: number, sent: number, received: number): number {
   return serverTime + (received - sent) / 2 - received;
 }
+
+/** Where a clip from `start` to `end` (null: the video's end) stands after `elapsed` seconds, played again and again. */
+export function clipAt(start: number, end: number | null, elapsed: number): number {
+  if (elapsed <= 0) return start;
+  return start + (end !== null && end > start ? elapsed % (end - start) : elapsed);
+}
