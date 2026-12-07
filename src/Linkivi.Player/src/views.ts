@@ -214,12 +214,13 @@ export class Stage {
       };
       back.addEventListener("canplay", ready);
       back.addEventListener("error", failed);
+      const at = clip.seek ?? clip.start;
       if (back.src === source) {
-        back.currentTime = clip.start;
+        back.currentTime = at;
         if (back.readyState >= 3) ready();
       } else {
         back.src = source;
-        back.currentTime = clip.start;
+        back.currentTime = at;
       }
     });
     back.muted = clip.volume <= 0;

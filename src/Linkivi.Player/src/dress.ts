@@ -6,6 +6,8 @@ export interface Clip {
   start: number;
   end: number | null;
   volume: number;
+  /** Where to begin the first time, when not at `start` (a synchronized screen joining the loop). */
+  seek?: number;
 }
 
 /** Framing on the layer; on its backdrop, the blurred `blurSource`, a colour, or nothing (black). */

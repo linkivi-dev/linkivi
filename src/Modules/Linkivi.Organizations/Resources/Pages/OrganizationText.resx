@@ -13,20 +13,20 @@
   <data name="DefaultZoneTag" xml:space="preserve"><value>Default zone</value></data>
   <data name="Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="RenameZoneLabel" xml:space="preserve"><value>Rename “{0}”</value></data>
-  <data name="DeleteZoneLabel" xml:space="preserve"><value>Delete “{0}”</value></data>
+  <data name="RenameZoneLabel" xml:space="preserve"><value>Rename « {0} »</value></data>
+  <data name="DeleteZoneLabel" xml:space="preserve"><value>Delete « {0} »</value></data>
   <data name="OneZoneTitle" xml:space="preserve"><value>Only one zone for now</value></data>
-  <data name="OneZoneText" xml:space="preserve"><value>All your screens are in “{0}”. Create one zone per place (Head office, Reception…) to sort them and to limit what each member sees.</value></data>
+  <data name="OneZoneText" xml:space="preserve"><value>All your screens are in « {0} ». Create one zone per place (Head office, Reception…) to sort them and to limit what each member sees.</value></data>
   <data name="Create" xml:space="preserve"><value>Create</value></data>
   <data name="ZoneNameHint" xml:space="preserve"><value>For example a building, a floor, a room.</value></data>
-  <data name="RenameZoneTitle" xml:space="preserve"><value>Rename “{0}”</value></data>
-  <data name="DeleteZoneTitle" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="RenameZoneTitle" xml:space="preserve"><value>Rename « {0} »</value></data>
+  <data name="DeleteZoneTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
   <data name="DeleteZoneText" xml:space="preserve"><value>It holds no screen and no member is limited to it.</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ZoneNameMissing" xml:space="preserve"><value>Give the zone a name.</value></data>
   <data name="ZoneNameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
-  <data name="ZoneNameTaken" xml:space="preserve"><value>A zone is already called “{0}”.</value></data>
+  <data name="ZoneNameTaken" xml:space="preserve"><value>A zone is already called « {0} ».</value></data>
   <data name="ZoneGone" xml:space="preserve"><value>This zone no longer exists. Reload the page.</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="ReservedTitle" xml:space="preserve"><value>This page is for administrators</value></data>
@@ -134,9 +134,9 @@
   <data name="Journal_MemberReactivated" xml:space="preserve"><value>reactivated {0}</value></data>
   <data name="Journal_MemberRemoved" xml:space="preserve"><value>removed {0}</value></data>
   <data name="Journal_OwnershipTransferred" xml:space="preserve"><value>transferred the ownership to {0}</value></data>
-  <data name="Journal_ZoneCreated" xml:space="preserve"><value>created the zone “{0}”</value></data>
-  <data name="Journal_ZoneRenamed" xml:space="preserve"><value>renamed the zone “{0}” to “{1}”</value></data>
-  <data name="Journal_ZoneDeleted" xml:space="preserve"><value>deleted the zone “{0}”</value></data>
+  <data name="Journal_ZoneCreated" xml:space="preserve"><value>created the zone « {0} »</value></data>
+  <data name="Journal_ZoneRenamed" xml:space="preserve"><value>renamed the zone « {0} » to “{1}”</value></data>
+  <data name="Journal_ZoneDeleted" xml:space="preserve"><value>deleted the zone « {0} »</value></data>
   <data name="JournalRoleChange" xml:space="preserve"><value>Role: {0} → {1}</value></data>
   <data name="JournalScopeChange" xml:space="preserve"><value>Zones: {0} → {1}</value></data>
   <data name="JournalAllZones" xml:space="preserve"><value>the whole company</value></data>
@@ -172,26 +172,31 @@
   </data>
   <data name="HasAccount" xml:space="preserve"><value>This address already has a Linkivi account. An account can belong to one company only: invite another address.</value></data>
   <data name="CompanyName" xml:space="preserve"><value>Company name</value></data>
-  <data name="Journal_MediaImported" xml:space="preserve"><value>imported “{0}”</value></data>
+  <data name="Journal_MediaImported" xml:space="preserve"><value>imported « {0} »</value></data>
   <data name="Journal_MediaImportedMany" xml:space="preserve"><value>imported {0} media</value></data>
-  <data name="Journal_MediaRetouched" xml:space="preserve"><value>retouched “{0}”</value></data>
-  <data name="Journal_MediaDeleted" xml:space="preserve"><value>deleted the media “{0}”</value></data>
-  <data name="Journal_PlaylistCreated" xml:space="preserve"><value>created the playlist “{0}”</value></data>
-  <data name="Journal_PlaylistChanged" xml:space="preserve"><value>changed the playlist “{0}”</value></data>
-  <data name="Journal_PlaylistDeleted" xml:space="preserve"><value>deleted the playlist “{0}”</value></data>
-  <data name="Journal_ScreenConnected" xml:space="preserve"><value>connected the screen “{0}”</value></data>
-  <data name="Journal_ScreensPublished" xml:space="preserve"><value>published the screen “{0}”</value></data>
+  <data name="Journal_MediaRetouched" xml:space="preserve"><value>retouched « {0} »</value></data>
+  <data name="Journal_MediaDeleted" xml:space="preserve"><value>deleted the media « {0} »</value></data>
+  <data name="Journal_PlaylistCreated" xml:space="preserve"><value>created the playlist « {0} »</value></data>
+  <data name="Journal_PlaylistChanged" xml:space="preserve"><value>changed the playlist « {0} »</value></data>
+  <data name="Journal_PlaylistDeleted" xml:space="preserve"><value>deleted the playlist « {0} »</value></data>
+  <data name="Journal_ScreenConnected" xml:space="preserve"><value>connected the screen « {0} »</value></data>
+  <data name="Journal_ScreensPublished" xml:space="preserve"><value>published the screen « {0} »</value></data>
   <data name="Journal_ScreensPublishedMany" xml:space="preserve"><value>published {0} screens</value></data>
   <data name="Journal_PublicationScheduled" xml:space="preserve"><value>scheduled the publishing of {0} for {1}</value></data>
   <data name="Journal_PublicationMoved" xml:space="preserve"><value>moved the scheduled publishing of {0} to {1}</value></data>
   <data name="Journal_PublicationCancelled" xml:space="preserve"><value>cancelled the scheduled publishing of {0}</value></data>
   <data name="Journal_ScheduledPublished" xml:space="preserve"><value>published {0} (scheduled)</value></data>
   <data name="Journal_PublicationFailed" xml:space="preserve"><value>could not publish {0} (scheduled)</value></data>
-  <data name="JournalScreensOne" xml:space="preserve"><value>the screen “{0}”</value></data>
+  <data name="JournalScreensOne" xml:space="preserve"><value>the screen « {0} »</value></data>
   <data name="JournalScreensMany" xml:space="preserve"><value>{0} screens</value></data>
   <data name="JournalMomentFormat" xml:space="preserve"><value>MMMM d 'at' HH:mm</value></data>
   <data name="ScreenCode" xml:space="preserve"><value>Screen settings code</value></data>
   <data name="ScreenCodeText" xml:space="preserve"><value>It opens the hidden settings of the Android TV app: press OK five times on the remote. Screens get a new code at their next contact.</value></data>
   <data name="ChangeScreenCode" xml:space="preserve"><value>Change the code</value></data>
   <data name="ScreenCodeChanged" xml:space="preserve"><value>New code saved. Screens get it within a minute.</value></data>
+  <data name="ZoneSync" xml:space="preserve"><value>Synchronized screens</value></data>
+  <data name="ZoneSyncHint" xml:space="preserve"><value>All the screens of the zone show the same content at the same moment.</value></data>
+  <data name="ZoneSyncLabel" xml:space="preserve"><value>Synchronized screens in « {0} »</value></data>
+  <data name="ZoneSyncOn" xml:space="preserve"><value>The screens of « {0} » will be synchronized at the next « Publish ».</value></data>
+  <data name="ZoneSyncOff" xml:space="preserve"><value>The screens of « {0} » will no longer be synchronized at the next « Publish ».</value></data>
 </root>

@@ -51,10 +51,13 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>The widgets as last published, in the player's JSON (ecrans.md, rule 50); empty without any.</summary>
     public string PublishedWidgets { get; set; } = "";
 
-    /// <summary>What the window set, and the screen's agenda and widgets, become what the device shows.</summary>
-    public void Publish(string agenda, string widgets) =>
-        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda, PublishedWidgets) =
-            (Name, PlaylistId, Orientation, Rotation, agenda, widgets);
+    /// <summary>Whether the screen plays in step with the others of its zone, as last published (players.md, rule 28; ADR 0026).</summary>
+    public bool PublishedSync { get; set; }
+
+    /// <summary>What the window set, and the screen's agenda, widgets and zone synchronization, become what the device shows.</summary>
+    public void Publish(string agenda, string widgets, bool sync) =>
+        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedAgenda, PublishedWidgets, PublishedSync) =
+            (Name, PlaylistId, Orientation, Rotation, agenda, widgets, sync);
 
     /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>
     public Guid? ScheduledPublicationId { get; set; }

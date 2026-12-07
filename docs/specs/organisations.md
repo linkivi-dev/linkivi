@@ -80,6 +80,7 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 19. Une zone a un nom, unique dans l'organisation sans tenir compte des majuscules (60 caractères au plus).
 20. La zone « Défaut » existe toujours : on peut la renommer, pas la supprimer.
 21. Le propriétaire et les administrateurs créent, renomment et suppriment les zones. Supprimer une zone déplace ses écrans dans la zone « Défaut » et la retire des périmètres.
+21 bis. Chaque zone, « Défaut » comprise, a un interrupteur « Écrans synchronisés » sur la page Zones (propriétaire et administrateurs ; demande de l'utilisateur du 2026-12-07, sans maquette). Allumé, les écrans de la zone passent le même contenu au même moment (`players.md`, règles 28 à 30). Comme tout ce qui change ce qu'un écran affiche, il arrive sur les écrans au prochain « Publier » : les écrans de la zone passent « À publier ». Le message « Les écrans de « Hall » seront synchronisés au prochain « Publier ». » le rappelle. Un écran changé de zone suit le réglage de sa nouvelle zone, au « Publier » suivant.
 22. Un Éditeur ou un Lecteur dont le périmètre devient vide ne voit plus aucun écran ; la page Membres le signale pour qu'un administrateur lui en redonne.
 
 ### Journal

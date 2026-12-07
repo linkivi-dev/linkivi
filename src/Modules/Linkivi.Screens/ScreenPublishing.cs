@@ -149,7 +149,7 @@ internal sealed class ScreenPublishing(
         var before = screens.ToDictionary(s => s.Id, snapshot.RevisionOf);
         foreach (var screen in targets)
         {
-            screen.Publish(snapshot.AgendaTextOf(screen), snapshot.WidgetsTextOf(screen));
+            screen.Publish(snapshot.AgendaTextOf(screen), snapshot.WidgetsTextOf(screen), snapshot.SyncOf(screen));
             screen.ScheduledPublicationId = null;
         }
 

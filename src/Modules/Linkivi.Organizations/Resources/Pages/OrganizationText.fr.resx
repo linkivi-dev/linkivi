@@ -194,4 +194,9 @@
   <data name="ScreenCodeText" xml:space="preserve"><value>Il ouvre les réglages cachés de l'app Android TV : cinq appuis sur OK de la télécommande. Les écrans reçoivent un nouveau code à leur prochain contact.</value></data>
   <data name="ChangeScreenCode" xml:space="preserve"><value>Changer le code</value></data>
   <data name="ScreenCodeChanged" xml:space="preserve"><value>Nouveau code enregistré. Les écrans le reçoivent dans la minute.</value></data>
+  <data name="ZoneSync" xml:space="preserve"><value>Écrans synchronisés</value></data>
+  <data name="ZoneSyncHint" xml:space="preserve"><value>Tous les écrans de la zone passent le même contenu au même moment.</value></data>
+  <data name="ZoneSyncLabel" xml:space="preserve"><value>Écrans synchronisés dans « {0} »</value></data>
+  <data name="ZoneSyncOn" xml:space="preserve"><value>Les écrans de « {0} » seront synchronisés au prochain « Publier ».</value></data>
+  <data name="ZoneSyncOff" xml:space="preserve"><value>Les écrans de « {0} » ne seront plus synchronisés au prochain « Publier ».</value></data>
 </root>
