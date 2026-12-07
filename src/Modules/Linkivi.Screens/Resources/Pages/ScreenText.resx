@@ -285,4 +285,24 @@
   <data name="MirrorY" xml:space="preserve"><value>Top ↕ bottom</value></data>
   <data name="MirrorYHint" xml:space="preserve"><value>Upside down</value></data>
   <data name="MirrorHint" xml:space="preserve"><value>For a screen seen in a mirror or mounted upside down. Both together turn the picture half a turn.</value></data>
+  <data name="ReplaceDevice" xml:space="preserve"><value>Replace the device…</value></data>
+  <data name="ReplaceDeviceHint" xml:space="preserve"><value>A new device takes the place of this one. The screen keeps everything.</value></data>
+  <data name="ReplaceSuggested" xml:space="preserve"><value>Device broken or changed? Replace it: the screen keeps its settings.</value></data>
+  <data name="ReplaceTitle" xml:space="preserve"><value>Replace the device of “{0}”</value></data>
+  <data name="ReplaceLead" xml:space="preserve"><value>Plug in the new device, open Linkivi on it and type the code it shows.</value></data>
+  <data name="ReplaceCodeHint" xml:space="preserve"><value>The 6 digits shown on the new device.</value></data>
+  <data name="ReplaceKeeps" xml:space="preserve"><value>The screen keeps</value></data>
+  <data name="ReplaceKeepsName" xml:space="preserve"><value>Its name, zone and format</value></data>
+  <data name="ReplaceKeepsPlaylist" xml:space="preserve"><value>Its playlist and schedules</value></data>
+  <data name="ReplaceKeepsWidgets" xml:space="preserve"><value>Its widgets and sleep</value></data>
+  <data name="ReplaceKeepsJournal" xml:space="preserve"><value>Its history in the journal</value></data>
+  <data name="ReplaceOldDevice" xml:space="preserve"><value>The old device is disconnected: if it is switched on again, it shows a new code.</value></data>
+  <data name="ReplaceFormatPortrait" xml:space="preserve"><value>This device sends an upright picture, the screen is set to Landscape. Change the format in the screen settings if needed.</value></data>
+  <data name="ReplaceFormatLandscape" xml:space="preserve"><value>This device sends a wide picture, the screen is set to Portrait. Change the format in the screen settings if needed.</value></data>
+  <data name="ReplaceCodeCaption" xml:space="preserve"><value>On the new device</value></data>
+  <data name="ReplaceWillShow" xml:space="preserve"><value>What the new device will show</value></data>
+  <data name="ReplaceNow" xml:space="preserve"><value>The new device shows the published version at once.</value></data>
+  <data name="ReplaceButton" xml:space="preserve"><value>Replace</value></data>
+  <data name="DoneReplaced" xml:space="preserve"><value>“{0}” now uses the new device.</value></data>
+  <data name="FoundDevice" xml:space="preserve"><value>Device found</value></data>
 </root>

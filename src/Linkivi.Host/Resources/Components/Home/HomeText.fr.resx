@@ -139,4 +139,5 @@
   <data name="StepOpenPlaylist" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="CopyAddress" xml:space="preserve"><value>Copier l’adresse</value></data>
   <data name="Copied" xml:space="preserve"><value>Adresse copiée</value></data>
+  <data name="Act_ScreenDeviceReplaced" xml:space="preserve"><value>a remplacé l'appareil de {0}</value></data>
 </root>

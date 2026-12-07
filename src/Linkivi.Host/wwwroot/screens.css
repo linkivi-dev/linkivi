@@ -284,7 +284,12 @@
 .device-info summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: var(--r); color: var(--text-2); cursor: pointer; }
 .device-info summary::-webkit-details-marker { display: none; }
 .device-info summary:hover, .device-info[open] summary { background: var(--hover); color: var(--text); }
-.device-info .facts { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 320px; padding: 14px 16px; gap: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+.device-info .device-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 340px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+.device-info .facts { gap: 8px 12px; margin: 0; }
+.device-hint { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 8px 10px; border-radius: var(--r); background: var(--warn-bg); color: var(--warn-text); font-size: 12px; }
+.device-hint .i { flex: none; margin-top: 1px; }
+.device-foot { display: grid; gap: 6px; justify-items: start; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.device-foot small { color: var(--text-2); font-size: 12px; }
 .screen-today { display: flex; flex-direction: column; gap: 8px; }
 .screen-today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; font-size: 13px; }
 .screen-today-head b { font-weight: 500; }
@@ -298,7 +303,7 @@
 @media (max-width: 760px) {
   .screen-head .screen-status { order: 3; }
   .screen-head .device-info { order: 4; margin-left: auto; }
-  .device-info .facts { left: auto; right: 0; width: min(320px, calc(100vw - 48px)); }
+  .device-info .device-pop { left: auto; right: 0; width: min(340px, calc(100vw - 48px)); }
 }
 
 /* Preview of a screen (ecrans.md, rule 9 bis): the contents of its playlist in turn. */
@@ -327,3 +332,14 @@
 .mirror-choice .hint { font-size: 12px; color: var(--text-2); }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorX"]:checked) .screen-stage { --mirror-x: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorY"]:checked) .screen-stage { --mirror-y: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
+
+/* « Remplacer l'appareil » (ecrans.md, rules 10 bis to 10 quater) */
+.replace-lead { margin: 0 0 16px; font-size: 13px; }
+.replace-kept { margin: 4px 0 16px; }
+.replace-kept ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.replace-kept li { display: flex; align-items: center; gap: 8px; }
+.replace-kept li .i { color: var(--ok); }
+.replace-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r); background: var(--surface-2); color: var(--text-2); font-size: 12px; }
+.replace-note .i { flex: none; margin-top: 1px; }
+.replace-note.is-warn { background: var(--warn-bg); color: var(--warn-text); }
+.replace-note[hidden] { display: none; }

@@ -199,4 +199,5 @@
   <data name="ZoneSyncLabel" xml:space="preserve"><value>Écrans synchronisés dans « {0} »</value></data>
   <data name="ZoneSyncOn" xml:space="preserve"><value>Les écrans de « {0} » seront synchronisés au prochain « Publier ».</value></data>
   <data name="ZoneSyncOff" xml:space="preserve"><value>Les écrans de « {0} » ne seront plus synchronisés au prochain « Publier ».</value></data>
+  <data name="Journal_ScreenDeviceReplaced" xml:space="preserve"><value>a remplacé l'appareil de {0}</value></data>
 </root>

@@ -1,0 +1,97 @@
+@* « Remplacer l'appareil » (rules 10 bis to 10 quater; maquette ecrans-remplacer-retourner.html, part B): the code in 6 boxes checked at its 6th digit,
+   what the screen keeps, and on the right the code screen, then what the new device will show. screens.js checks the code; without it, the form still works. *@
+@inject IStringLocalizer<ScreenText> T
+@inject NavigationManager Navigation
+
+<div class="overlay">
+  <form class="modal modal-preview connect-modal replace-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="replace-title" @formname="replace-device" @onsubmit="OnSubmit"
+        data-replace data-code-check="@ScreenCodeEndpoint.Path" data-found="@T["FoundDevice"]" data-portrait="@(Screen.Shape.IsPortrait ? "true" : "false")">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="replace-title">@T["ReplaceTitle", Screen.Name]</h2>
+      <a class="modal-close" href="/screens?open=@Screen.Id" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <p class="muted replace-lead">@T["ReplaceLead"]</p>
+        @if (Alert is not null)
+        {
+          <div class="alert alert-error" role="alert">@Alert</div>
+        }
+        <div class="field code-field @(CodeError is null ? "" : "invalid")">
+          <label for="screen-code">@T["Code"]</label>
+          <div class="code-wrap">
+            <input id="screen-code" class="code-input" name="Input.Code" value="@Code" inputmode="numeric" maxlength="7" autocomplete="off" autofocus data-code-input />
+            <span class="code-boxes" aria-hidden="true">
+              @for (var i = 0; i < 6; i++)
+              {
+                if (i == 3)
+                {
+                  <span class="sep"></span>
+                }
+                <span class="code-box"></span>
+              }
+            </span>
+            <span class="code-mark" aria-hidden="true"><Icon Name="check" Class="is-ok" /><Icon Name="x" Class="is-bad" /></span>
+          </div>
+          <div class="code-result @(CodeError is null ? "" : "is-bad")" role="status" data-code-result hidden="@(CodeError is null)">
+            <Icon Name="check-circle" Class="is-ok" /><Icon Name="alert" Class="is-bad" />
+            <span><b data-code-title>@CodeError</b><small data-code-detail>@(CodeError is null ? "" : T["CodeRefusedHint"])</small></span>
+          </div>
+          <span class="hint" data-code-hint hidden="@(CodeError is not null)">@T["ReplaceCodeHint"]</span>
+        </div>
+        <p class="replace-note is-warn" data-format-warning hidden><Icon Name="alert" Class="i-sm" /><span>@T[Screen.Shape.IsPortrait ? "ReplaceFormatLandscape" : "ReplaceFormatPortrait"]</span></p>
+        <div class="replace-kept">
+          <span class="field-label">@T["ReplaceKeeps"]</span>
+          <ul>
+            @foreach (var key in new[] { "ReplaceKeepsName", "ReplaceKeepsPlaylist", "ReplaceKeepsWidgets", "ReplaceKeepsJournal" })
+            {
+              <li><Icon Name="check" Class="i-sm" />@T[key]</li>
+            }
+          </ul>
+        </div>
+        <p class="replace-note"><Icon Name="info" Class="i-sm" /><span>@T["ReplaceOldDevice"]</span></p>
+      </div>
+      <div class="preview connect-preview">
+        <h3 data-preview-caption data-shows="@T["ReplaceWillShow"]">@T["ReplaceCodeCaption"]</h3>
+        <div class="preview-stage stage-code" data-stage-code>
+          <Wordmark Class="on-dark" />
+          <span class="code-echo" data-code-echo><span>– – –</span><span>– – –</span></span>
+          <small>@Navigation.BaseUri.TrimEnd('/')/player</small>
+        </div>
+        <div class="preview-stage screen-stage wd-stage @(Screen.Shape.IsPortrait ? "is-portrait" : "")" data-stage-content hidden>
+          @if (Screen.Shown.Count > 0)
+          {
+            <span class="wd-content"><ScreenSlides Contents="Screen.Shown" /></span>
+          }
+          else
+          {
+            <span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-note muted" data-replace-note hidden>@T["ReplaceNow"]</span>
+      <a class="btn btn-secondary" href="/screens?open=@Screen.Id">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" data-replace-submit><Icon Name="link" Class="i-sm" />@T["ReplaceButton"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenDetails Screen { get; set; } = null!;
+
+  [Parameter]
+  public string? Code { get; set; }
+
+  [Parameter]
+  public string? CodeError { get; set; }
+
+  [Parameter]
+  public string? Alert { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

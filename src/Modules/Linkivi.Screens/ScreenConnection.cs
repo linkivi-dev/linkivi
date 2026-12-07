@@ -12,7 +12,7 @@ namespace Linkivi.Screens;
 /// </summary>
 internal sealed class ScreenConnection(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, IPublishedPlaylists playlists,
-    CodeAttempts attempts, IActivityJournal journal, TimeProvider clock)
+    CodeAttempts attempts, IActivityJournal journal, ScreenSignals signals, TimeProvider clock)
 {
     /// <summary>
     /// The code at its 6th digit, without taking it (rule 3): found with what the device said about itself, or refused.
@@ -138,6 +138,58 @@ internal sealed class ScreenConnection(
             db.ChangeTracker.Clear();
             return (ScreenOutcome.CodeInvalid, Guid.Empty);
         }
+    }
+
+    /// <summary>
+    /// « Remplacer l'appareil » (rules 10 bis to 10 quater): the device that shows the code takes the place of the screen's own, which is
+    /// disconnected at once. The screen keeps everything else, and the new device shows its published version without « Publier ».
+    /// </summary>
+    public async Task<ScreenOutcome> ReplaceAsync(Guid screenId, string? code, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        if (attempts.IsBlocked(access.AccountId))
+        {
+            return ScreenOutcome.TooManyCodes;
+        }
+
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (await db.Screens.SingleOrDefaultAsync(s => s.Id == screenId, cancellationToken).ConfigureAwait(false) is not { } screen
+            || !access.Sees(snapshot.ZoneOf(screen)))
+        {
+            return ScreenOutcome.NotFound;
+        }
+
+        var now = clock.GetUtcNow();
+        var typed = ScreenTokens.Normalize(code);
+        var request = typed is null ? null
+            : await db.PairingRequests.SingleOrDefaultAsync(r => r.Code == typed && r.ExpiresAt > now, cancellationToken).ConfigureAwait(false);
+        if (request is null)
+        {
+            return Refuse();
+        }
+
+        (screen.TokenHash, screen.PairedAt, screen.PairedBy) = (request.SecretHash, now, access.AccountId);
+        db.PairingRequests.Remove(request);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is DbUpdateConcurrencyException
+            || error is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } })
+        {
+            db.ChangeTracker.Clear();
+            return ScreenOutcome.CodeInvalid;
+        }
+
+        await db.Contacts.Where(c => c.ScreenId == screenId).ExecuteUpdateAsync(
+            set => set.SetProperty(c => c.LastSeenAt, (DateTimeOffset?)null)
+                .SetProperty(c => c.PlayerType, (string?)null)
+                .SetProperty(c => c.PlayerVersion, (string?)null)
+                .SetProperty(c => c.ConfirmedRevision, (string?)null),
+            cancellationToken).ConfigureAwait(false);
+        signals.Close(screenId);
+        await journal.RecordAsync(new Activity(ActivityKind.ScreenDeviceReplaced, screen.Name, screen.Id, Zones: [screen.ZoneId]), cancellationToken).ConfigureAwait(false);
+        return ScreenOutcome.Done;
     }
 
     private ScreenOutcome Refuse() => attempts.Refuse(access.AccountId) ? ScreenOutcome.TooManyCodes : ScreenOutcome.CodeInvalid;
