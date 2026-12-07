@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -105,6 +106,25 @@ public class AndroidTvTests(PostgresFixture postgres)
         Assert.Equal("application/vnd.android.package-archive", found.Content.Headers.ContentType?.MediaType);
         Assert.Equal("Linkivi.apk", found.Content.Headers.ContentDisposition?.FileNameStar ?? found.Content.Headers.ContentDisposition?.FileName);
         Assert.Equal(4, (await found.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)).Length);
+        File.Delete(apk);
+    }
+
+    [Fact]
+    public async Task The_apk_built_by_the_ci_is_downloaded_with_its_version_in_its_name()
+    {
+        var apk = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.apk");
+        await using (var zip = new ZipArchive(File.Create(apk), ZipArchiveMode.Create))
+        {
+            await using var version = new StreamWriter(zip.CreateEntry("assets/version.txt").Open());
+            await version.WriteAsync("1.0.181\n");
+        }
+
+        var database = await postgres.CreateDatabaseAsync();
+        await using var with = new AccountsHost(database, ("Android:Apk", apk));
+
+        var found = await with.CreateClient().GetAsync(new Uri("/android", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal("Linkivi-1.0.181.apk", found.Content.Headers.ContentDisposition?.FileNameStar ?? found.Content.Headers.ContentDisposition?.FileName);
         File.Delete(apk);
     }
 

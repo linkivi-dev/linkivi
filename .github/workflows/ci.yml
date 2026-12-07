@@ -159,6 +159,10 @@ jobs:
             echo "ANDROID_KEYSTORE=$RUNNER_TEMP/linkivi.jks" >> "$GITHUB_ENV"
           fi
 
+      # Le numéro de l'APK, lu par le serveur dans Réglages › Players (players.md, règle 27).
+      - name: Version
+        run: echo "1.0.$GITHUB_RUN_NUMBER" > src/Linkivi.AndroidTv/app/src/main/assets/version.txt
+
       - name: Tests et APK
         working-directory: src/Linkivi.AndroidTv
         env:

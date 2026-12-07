@@ -2,8 +2,11 @@ plugins {
     id("com.android.application")
 }
 
-// Fichiers produits : app/build/outputs/apk/release/Linkivi-<version>-release.apk
-base { archivesName.set("Linkivi-1.0") }
+// Numéro de la construction de la CI : chaque APK a sa version (1.0.123), visible dans les réglages cachés et dans Réglages › Players.
+val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+
+// Fichiers produits : app/build/outputs/apk/release/Linkivi-1.0.<build>-release.apk
+base { archivesName.set("Linkivi-1.0.$build") }
 
 android {
     namespace = "com.linkivi.player"
@@ -13,8 +16,6 @@ android {
         applicationId = "com.linkivi.player"
         minSdk = 28
         targetSdk = 36
-        // Numéro de la construction de la CI : chaque APK a sa version (1.0.123), visible dans les réglages cachés.
-        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 1 + build
         versionName = "1.0.$build"
 

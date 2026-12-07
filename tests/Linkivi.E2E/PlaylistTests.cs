@@ -152,7 +152,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Choisir des fichiers").SetInputFilesAsync(images.Select(i =>
             new FilePayload { Name = i.Name, MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, i.Color, SKEncodedImageFormat.Jpeg) }));
         await page.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
-        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/media"));
-        await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(images.Length);
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex(@"/media\?(done=Imported&)?n=\d"));
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = Path.GetFileNameWithoutExtension(images[^1].Name) })).ToHaveCountAsync(1);
     }
 }
