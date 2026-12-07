@@ -40,7 +40,7 @@ Docker doit tourner : les tests d'intégration et E2E démarrent un PostgreSQL 1
 - [ ] La spec du domaine est à jour (règles, cas limites, ce qui est hors périmètre).
 - [ ] Tests unitaires pour les règles métier, tests d'intégration (vraie base Postgres) pour les accès aux données et les API.
 - [ ] Un test E2E Playwright pour chaque parcours utilisateur de la brique.
-- [ ] `scripts/verifier.ps1` vert en local, CI verte sur la PR. **Zéro test en échec toléré** : pas de liste d'échecs connus.
+- [ ] `scripts/verifier.ps1` vert en local, CI verte sur la PR. **Zéro test en échec toléré** : pas de liste d'échecs connus. La CI d'une PR ne lance pas les E2E (ADR 0025) : étiquette `e2e` sur la PR quand un parcours visible change.
 - [ ] Capture d'écran de l'état final (si visible), vérifiée avec le skill `linkivi-voir-a-l-ecran` ou l'agent `linkivi-verif`.
 - [ ] Ce qui demande un vrai compte ou un vrai appareil est ajouté à `docs/verifications-reelles.md`, jamais passé sous silence.
 - [ ] `docs/etat.md` mis à jour.
