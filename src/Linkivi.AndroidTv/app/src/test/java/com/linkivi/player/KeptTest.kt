@@ -49,6 +49,18 @@ class KeptTest {
     }
 
     @Test
+    fun theWebViewSkippingTheStartOfARangeStillReadsTheRange() {
+        val file = File.createTempFile("range", ".bin").apply { writeBytes(ByteArray(10) { it.toByte() }) }
+        val bytes = RangeStream(file, 3, 4).use { stream ->
+            var skipped = 0L
+            while (skipped < 3) skipped += stream.skip(3 - skipped)
+            stream.readBytes()
+        }
+        assertEquals(listOf<Byte>(3, 4, 5, 6), bytes.toList())
+        file.delete()
+    }
+
+    @Test
     fun fivePressesWithinThreeSecondsOpenTheSettings() {
         val taps = TapCounter()
         assertFalse((0..3).any { taps.tap(it * 500L) })
