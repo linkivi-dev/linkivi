@@ -1,0 +1,24 @@
+@* The playlist of a screen, chosen in the middle of the preview, as in the POC (ecrans.md, rule 9): the published playlists only (decision 2). *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="playlist-pick">
+  <label class="sr-only" for="screen-playlist">@T["Playlist"]</label>
+  <select id="screen-playlist" name="Input.PlaylistId" disabled="@Disabled">
+    <option value="" selected="@(PlaylistId is null)">@T["NoPlaylist"]</option>
+    @foreach (var playlist in Choices.Playlists)
+    {
+      <option value="@playlist.Id" selected="@(playlist.Id == PlaylistId)">@playlist.Name</option>
+    }
+  </select>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenChoices Choices { get; set; } = null!;
+
+  [Parameter]
+  public Guid? PlaylistId { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

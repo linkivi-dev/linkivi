@@ -36,7 +36,7 @@ public class ScreenMirrorTests(RunningLinkivi linkivi)
 
         var stage = dialog.Locator(".screen-stage");
         await Assertions.Expect(stage).ToHaveCSSAsync("transform", "none");
-        await dialog.GetByText("Haut ↕ bas").ClickAsync();
+        await dialog.GetByTitle("Tête en bas").ClickAsync();
         await Assertions.Expect(dialog.Locator("input[data-mirror=MirrorY]")).ToBeCheckedAsync();
         await Assertions.Expect(stage).ToHaveCSSAsync("transform", "matrix(1, 0, 0, -1, 0, 0)");
         await RunningLinkivi.CaptureAsync(page, "ecrans-retourner");

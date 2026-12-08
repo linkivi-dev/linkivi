@@ -287,19 +287,16 @@
 .screen-slide-feed small { color: #9fb0c3; }
 
 /* « Retourner l'image » (ecrans.md, rule 16 bis): two choices that add up; the preview of the Réglages tab flips at once, without script. */
-.mirror-choice { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; }
-.mirror-choice legend { color: var(--text-2); font-size: 13px; margin-bottom: 6px; padding: 0; }
-.mirror-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mirror-option { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; }
-.mirror-option input { position: absolute; opacity: 0; pointer-events: none; }
-.mirror-option .i { width: 20px; height: 20px; color: var(--text-2); flex: none; }
-.mirror-option b { display: block; font-weight: 500; font-size: 13px; }
-.mirror-option small { display: block; font-size: 12px; color: var(--text-2); }
-.mirror-option:has(input:checked) { border-color: var(--accent); background: var(--selected); }
-.mirror-option:has(input:checked) .i { color: var(--accent); }
-.mirror-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.mirror-option:has(input:disabled) { cursor: default; }
-.mirror-choice .hint { font-size: 12px; color: var(--text-2); }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.mirror-tools { display: inline-flex; gap: 2px; }
+.mirror-tool { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r); color: var(--text-3); cursor: pointer; }
+.mirror-tool input { position: absolute; opacity: 0; pointer-events: none; }
+.mirror-tool .i { width: 16px; height: 16px; }
+.mirror-tool:hover { color: var(--text); background: var(--hover); }
+.mirror-tool:has(input:checked) { color: var(--accent); background: var(--selected); }
+.mirror-tool:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mirror-tool:has(input:disabled) { cursor: default; opacity: .6; }
+.screen-modal:has(#screen-tab-widgets:checked) .mirror-tools { visibility: hidden; }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorX"]:checked) .screen-stage { --mirror-x: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorY"]:checked) .screen-stage { --mirror-y: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
 
@@ -313,3 +310,45 @@
 .replace-note .i { flex: none; margin-top: 1px; }
 .replace-note.is-warn { background: var(--warn-bg); color: var(--warn-text); }
 .replace-note[hidden] { display: none; }
+
+/* Same window whatever the format (maquette ecrans-fenetre-refonte.html): fixed size, the screen fits in its area, the settings column scrolls alone. */
+.screen-modal .label-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.screen-modal .label-line .counter { font-size: 12px; color: var(--text-3); }
+.screen-stage-area { position: relative; display: grid; place-items: center; }
+.preview-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.preview-tools .turn-hint { font-size: 12px; color: var(--text-2); }
+.playlist-pick { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(280px, 80%); transform: translate(-50%, -50%); }
+.playlist-pick .select-button { height: 40px; border-radius: 20px; color: #fff; border-color: rgba(255, 255, 255, 0.35); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  background: rgba(11, 31, 58, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 16px no-repeat; }
+.playlist-pick .select-button:hover { border-color: rgba(255, 255, 255, 0.7); }
+.playlist-pick .select-button:disabled { color: #fff; cursor: default; background-image: none; }
+.screen-modal:has(#screen-tab-widgets:checked) .playlist-pick { display: none; }
+.screen-modal .screen-preview-neutral { padding-bottom: 120px; }
+.shape-line { display: flex; flex-direction: column; gap: 6px; }
+.shape-line-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
+.shape-line-row { display: flex; gap: 8px; }
+.shape-line .seg { margin: 0; padding: 0; min-width: 0; flex-wrap: nowrap; }
+.shape-line .seg-opt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 10px; }
+.shape-line .seg-opt:has(input:disabled) { cursor: default; }
+.format-seg { flex: 1; }
+.format-seg .seg-opt { flex: 1; }
+.turn-seg .seg-opt { width: 40px; padding: 0; }
+.shape-mini { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; }
+.shape-mini.land { width: 16px; height: 10px; }
+.shape-mini.port { width: 10px; height: 15px; }
+.screen-modal:has([data-orientation="landscape"]:checked) :is(.turn-seg, .turn-label, .turn-hint) { display: none; }
+.screen-modal:has(#screen-tab-widgets:checked) .turn-hint { display: none; }
+.screen-modal .screen-today .day-line { height: 24px; }
+.screen-modal .screen-today .day-ticks { opacity: 0; transition: opacity 0.15s ease; }
+.screen-modal .screen-today:hover .day-ticks, .screen-modal .screen-today:focus-within .day-ticks { opacity: 1; }
+@media (min-width: 721px) {
+  .screen-modal { height: min(860px, 86vh); }
+  .screen-modal > .modal-split-media { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .screen-modal .screen-body { overflow-y: auto; min-height: 0; }
+  .screen-modal .preview { min-height: 0; overflow: hidden; }
+  .screen-modal .preview > :not(.screen-stage-area) { flex: none; }
+  .screen-stage-area { flex: 1 1 auto; min-height: 120px; container-type: size; }
+  .screen-modal .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+  .screen-modal:has([data-orientation="portrait"]:checked) .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 9 / 16); aspect-ratio: 9 / 16; }
+  .screen-modal:has([data-orientation="portrait"]:checked) .playlist-pick { width: min(280px, 100cqh * 9 / 16 - 24px); }
+}
