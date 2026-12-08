@@ -38,21 +38,8 @@
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="Format" xml:space="preserve"><value>Format</value></data>
   <data name="Layout" xml:space="preserve"><value>Layout</value></data>
-  <data name="Parts" xml:space="preserve"><value>Parts</value></data>
-  <data name="PartWhole" xml:space="preserve"><value>Whole screen</value></data>
-  <data name="PartColumnFirst" xml:space="preserve"><value>Left</value></data>
-  <data name="PartColumnMiddle" xml:space="preserve"><value>Centre</value></data>
-  <data name="PartColumnLast" xml:space="preserve"><value>Right</value></data>
-  <data name="PartRowFirst" xml:space="preserve"><value>Top</value></data>
-  <data name="PartRowMiddle" xml:space="preserve"><value>Middle</value></data>
-  <data name="PartRowLast" xml:space="preserve"><value>Bottom</value></data>
   <data name="PartPlaylist" xml:space="preserve"><value>Playlist of part {0}</value></data>
-  <data name="NoPlaylist" xml:space="preserve"><value>No playlist</value></data>
   <data name="ChoosePlaylist" xml:space="preserve"><value>Choose a playlist</value></data>
-  <data name="Sound" xml:space="preserve"><value>The sound of videos comes from part 1.</value></data>
-  <data name="SplitHint" xml:space="preserve"><value>Install « Screen split » to split the scene in 2 or 3 parts.</value></data>
-  <data name="SplitInstall" xml:space="preserve"><value>Install</value></data>
-  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="ShownBy" xml:space="preserve"><value>Shown by</value></data>
   <data name="ShownByNone" xml:space="preserve"><value>No screen shows it yet.</value></data>
   <data name="ProgrammedOne" xml:space="preserve"><value>and 1 schedule</value></data>
@@ -86,5 +73,4 @@
   <data name="DeleteRefused" xml:space="preserve"><value>« {0} » is shown or programmed: {1}. Choose something else there first.</value></data>
   <data name="UseSchedulesOne" xml:space="preserve"><value>1 schedule</value></data>
   <data name="UseSchedulesMany" xml:space="preserve"><value>{0} schedules</value></data>
-  <data name="Sizes" xml:space="preserve"><value>{0} × {1}</value></data>
 </root>

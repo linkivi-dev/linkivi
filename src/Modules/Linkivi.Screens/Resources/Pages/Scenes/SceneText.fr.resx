@@ -38,21 +38,8 @@
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
   <data name="Format" xml:space="preserve"><value>Format</value></data>
   <data name="Layout" xml:space="preserve"><value>Découpage</value></data>
-  <data name="Parts" xml:space="preserve"><value>Parties</value></data>
-  <data name="PartWhole" xml:space="preserve"><value>Tout l’écran</value></data>
-  <data name="PartColumnFirst" xml:space="preserve"><value>Gauche</value></data>
-  <data name="PartColumnMiddle" xml:space="preserve"><value>Centre</value></data>
-  <data name="PartColumnLast" xml:space="preserve"><value>Droite</value></data>
-  <data name="PartRowFirst" xml:space="preserve"><value>Haut</value></data>
-  <data name="PartRowMiddle" xml:space="preserve"><value>Milieu</value></data>
-  <data name="PartRowLast" xml:space="preserve"><value>Bas</value></data>
   <data name="PartPlaylist" xml:space="preserve"><value>Liste de la partie {0}</value></data>
-  <data name="NoPlaylist" xml:space="preserve"><value>Aucune liste</value></data>
   <data name="ChoosePlaylist" xml:space="preserve"><value>Choisir une liste</value></data>
-  <data name="Sound" xml:space="preserve"><value>Le son des vidéos vient de la partie 1.</value></data>
-  <data name="SplitHint" xml:space="preserve"><value>Installez « Découpage d’écran » pour découper la scène en 2 ou 3 parties.</value></data>
-  <data name="SplitInstall" xml:space="preserve"><value>Installer</value></data>
-  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
   <data name="ShownBy" xml:space="preserve"><value>Diffusée par</value></data>
   <data name="ShownByNone" xml:space="preserve"><value>Aucun écran ne la diffuse encore.</value></data>
   <data name="ProgrammedOne" xml:space="preserve"><value>et 1 programmation</value></data>
@@ -86,5 +73,4 @@
   <data name="DeleteRefused" xml:space="preserve"><value>« {0} » est diffusée ou programmée : {1}. Choisissez d’abord autre chose à ces endroits.</value></data>
   <data name="UseSchedulesOne" xml:space="preserve"><value>1 programmation</value></data>
   <data name="UseSchedulesMany" xml:space="preserve"><value>{0} programmations</value></data>
-  <data name="Sizes" xml:space="preserve"><value>{0} × {1}</value></data>
 </root>

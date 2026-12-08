@@ -1,4 +1,3 @@
-using Linkivi.Screens;
 using Linkivi.Screens.Scenes;
 
 namespace Linkivi.Integration.Tests.Screens;
@@ -13,19 +12,6 @@ public class SceneRulesTests
         Assert.Equal(5, SceneRules.Offered(split: true).Count);
         Assert.Equal(SceneLayout.Full, SceneRules.Default(split: false));
         Assert.Equal(SceneLayout.Halves, SceneRules.Default(split: true));
-    }
-
-    [Theory]
-    [InlineData(SceneLayout.Full, ScreenOrientation.Landscape, 0, "PartWhole", 1920, 1080)]
-    [InlineData(SceneLayout.ThirdTwoThirds, ScreenOrientation.Landscape, 1, "PartColumnLast", 1280, 1080)]
-    [InlineData(SceneLayout.Halves, ScreenOrientation.Landscape, 0, "PartColumnFirst", 960, 1080)]
-    [InlineData(SceneLayout.Thirds, ScreenOrientation.Landscape, 1, "PartColumnMiddle", 640, 1080)]
-    [InlineData(SceneLayout.Thirds, ScreenOrientation.Portrait, 2, "PartRowLast", 1080, 640)]
-    [InlineData(SceneLayout.TwoThirdsThird, ScreenOrientation.Portrait, 0, "PartRowFirst", 1080, 1280)]
-    public void Each_part_has_its_name_and_its_size_in_full_HD(SceneLayout layout, ScreenOrientation orientation, int index, string name, int width, int height)
-    {
-        Assert.Equal(name, SceneRules.PartName(orientation, layout, index));
-        Assert.Equal((width, height), SceneRules.PartSize(orientation, layout, index));
     }
 
     [Fact]

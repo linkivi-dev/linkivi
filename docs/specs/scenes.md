@@ -23,10 +23,10 @@ Un écran diffuse une liste ou une **scène**. Une scène découpe l'écran en 1
 2. **Découpage d'écran** est une application de Réglages › Applications, désactivée tant qu'on ne l'installe pas (Store, groupe « Écrans »). Elle n'apparaît pas dans la colonne des listes.
 3. Le menu **Scènes** est dans le groupe Contenu, après Listes (`/scenes`). Une carte par scène : découpage dessiné, format, nombre de parties et de widgets, écrans qui la diffusent (« Aucun écran » sinon). Recherche par nom. État vide : une phrase et « Nouvelle scène ».
 4. Une scène a un nom (60 caractères au plus, obligatoire, pas forcément unique ; « Scène 1 », « Scène 2 »… proposé), un format (paysage ou portrait), un découpage et une liste par partie (ou aucune).
-5. **Découpages** : Plein (1 partie), 1/3 + 2/3, 1/2 + 1/2, 2/3 + 1/3, Tiers (3 parties). En paysage les parties sont des colonnes (Gauche, Centre, Droite), en portrait des rangées (Haut, Milieu, Bas). Sans « Découpage d'écran », seul Plein est proposé ; une scène déjà découpée garde son découpage.
+5. **Découpages** : Plein (1 partie), 1/3 + 2/3, 1/2 + 1/2, 2/3 + 1/3, Tiers (3 parties). En paysage les parties sont des colonnes (Gauche, Centre, Droite), en portrait des rangées (Haut, Milieu, Bas). Sans « Découpage d'écran », seul Plein est proposé, sans phrase pour inviter à l'installer ; une scène déjà découpée garde son découpage.
 6. Une nouvelle scène : paysage, 1/2 + 1/2 si le découpage est installé (Plein sinon), sans liste.
 7. Changer de découpage garde les listes déjà choisies, dans l'ordre des parties ; celles en trop sont oubliées.
-8. **Fenêtre d'une scène** : même forme que celle d'un écran (taille fixe, réglages à gauche, aperçu à droite). Onglet Réglages : nom, format, découpage (5 choix dessinés), parties avec leur taille en pixels (1920 × 1080 ou 1080 × 1920 découpé) ; la liste de chaque partie se choisit au milieu de la partie, dans l'aperçu. Pied : Supprimer (rouge), Annuler, Enregistrer.
+8. **Fenêtre d'une scène** : même forme que celle d'un écran (taille fixe, réglages à gauche, aperçu à droite). Onglet Réglages : nom, format (deux choix Paysage / Portrait, comme dans la fenêtre d'un écran), découpage (5 choix dessinés). Pas de liste des parties dans la colonne, ni de titre « Aperçu » ni de taille en pixels au-dessus de l'aperçu (utilisateur, 2026-12-08) ; la liste de chaque partie se choisit au milieu de la partie, dans l'aperçu. Pied : Supprimer (rouge), Annuler, Enregistrer.
 9. **Widgets de la scène** : onglet Widgets, comme celui d'un écran (interrupteur, place, taille S/M/L, alignement, apparence). Un widget couvre toute la scène ; un bandeau réduit la hauteur de toutes les parties.
 10. **Diffuser une scène** : dans la fenêtre d'un écran, le bouton au milieu de l'aperçu propose deux onglets, Listes et Scènes. Seules les scènes du format de l'écran sont proposées. Un écran diffuse une liste ou une scène, jamais les deux.
 11. Quand un écran diffuse une scène, **les widgets de la scène remplacent ceux de l'écran** ; ceux de l'écran reviennent quand il diffuse une liste. L'onglet Widgets de l'écran le dit et mène à la scène.
@@ -51,7 +51,7 @@ Avec un widget activé et sans découpage : Scènes › Nouvelle scène (Plein) 
 
 ## Écarts avec la maquette
 - « Dupliquer » une scène (pied de la fenêtre dans la maquette) n'est pas codé : hors des 12 décisions, à demander.
-- Sur téléphone, la liste de chaque partie se choisit toujours au milieu de la partie dans l'aperçu (passé sous les réglages), pas dans une liste déroulante de la colonne ; la colonne rappelle la liste choisie.
+- Sur téléphone, la liste de chaque partie se choisit toujours au milieu de la partie dans l'aperçu (passé sous les réglages), pas dans une liste déroulante de la colonne.
 - La pastille d'utilisation d'une liste ne dit pas encore « Scène : … » ; une liste d'une partie compte bien sur les écrans de la scène.
 - Le menu Scènes est dans le groupe Contenu après Listes (décision de l'utilisateur), pas sous Diffusion.
 

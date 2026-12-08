@@ -37,24 +37,6 @@ internal static class SceneRules
     /// <summary>A new scene: halves when the screen can be split, full otherwise (rule 6).</summary>
     public static SceneLayout Default(bool split) => split ? SceneLayout.Halves : SceneLayout.Full;
 
-    /// <summary>The key of a part's name: Gauche, Centre, Droite in landscape; Haut, Milieu, Bas in portrait (rule 5).</summary>
-    public static string PartName(ScreenOrientation orientation, SceneLayout layout, int index)
-    {
-        var last = PartsOf(layout) - 1;
-        var where = index == 0 ? (last == 0 ? "Whole" : "First") : index == last ? "Last" : "Middle";
-        return where == "Whole" ? "PartWhole" : $"Part{(orientation == ScreenOrientation.Portrait ? "Row" : "Column")}{where}";
-    }
-
-    /// <summary>The size of a part in pixels, on a Full HD picture (rule 8): 1/3 of 1920 is 640, 2/3 is 1280, a half 960.</summary>
-    public static (int Width, int Height) PartSize(ScreenOrientation orientation, SceneLayout layout, int index)
-    {
-        var (width, height) = orientation == ScreenOrientation.Portrait ? (1080, 1920) : (1920, 1080);
-        var weights = Weights(layout);
-        var along = orientation == ScreenOrientation.Portrait ? height : width;
-        var share = along * weights[index] / weights.Sum();
-        return orientation == ScreenOrientation.Portrait ? (width, share) : (share, height);
-    }
-
     public static string Write(IReadOnlyList<FrozenScene> scenes) => scenes.Count == 0 ? "" : JsonSerializer.Serialize(scenes, Json);
 
     public static IReadOnlyList<FrozenScene> Read(string? published) =>

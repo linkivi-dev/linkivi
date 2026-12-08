@@ -28,6 +28,7 @@
 
 /* The window of a scene: the layout chosen shows its parts and their shares, without script. */
 .scene-head-meta { font-size: 13px; }
+.scene-layouts > legend { font-size: 13px; color: var(--text-2); }
 .scene-layout-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .scene-layout { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-size: 12px; color: var(--text-2); }
 .scene-layout-box { display: block; width: 100%; aspect-ratio: 16 / 10; padding: 6px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); }
@@ -39,22 +40,15 @@
 .scene-layout:has(input:checked) .scene-layout-box { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
 .scene-layout:has(input:focus-visible) .scene-layout-box { outline: 2px solid var(--focus); }
 .scene-layout:has(input:disabled) { cursor: default; }
-.scene-parts-field { display: flex; flex-direction: column; gap: 6px; }
-.scene-parts-field > .label { font-size: 13px; color: var(--text-2); }
-.scene-part-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.scene-part-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r); }
-.scene-part-num, .scene-part-badge { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: 12px; font-weight: 600; }
-.scene-part-text { display: flex; flex-direction: column; min-width: 0; }
-.scene-part-text small { color: var(--text-3); font-size: 12px; }
-.scene-part-list { margin-left: auto; font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+.scene-part-badge { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: 12px; font-weight: 600; }
 .scene-part-badge { position: absolute; left: 8px; top: 8px; z-index: 4; }
 .scene-pick { width: min(220px, 84%); }
 .scene-modal .scene-part .playlist-pick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .scene-modal:has(#screen-tab-widgets:checked) .scene-part-badge { display: none; }
-.scene-modal:has([name="Input.Layout"][value="Full"]:checked) :is(.scene-part, .scene-part-row):is([data-part="2"], [data-part="3"]),
-.scene-modal:has([name="Input.Layout"][value="ThirdTwoThirds"]:checked) :is(.scene-part, .scene-part-row)[data-part="3"],
-.scene-modal:has([name="Input.Layout"][value="Halves"]:checked) :is(.scene-part, .scene-part-row)[data-part="3"],
-.scene-modal:has([name="Input.Layout"][value="TwoThirdsThird"]:checked) :is(.scene-part, .scene-part-row)[data-part="3"] { display: none; }
+.scene-modal:has([name="Input.Layout"][value="Full"]:checked) .scene-part:is([data-part="2"], [data-part="3"]),
+.scene-modal:has([name="Input.Layout"][value="ThirdTwoThirds"]:checked) .scene-part[data-part="3"],
+.scene-modal:has([name="Input.Layout"][value="Halves"]:checked) .scene-part[data-part="3"],
+.scene-modal:has([name="Input.Layout"][value="TwoThirdsThird"]:checked) .scene-part[data-part="3"] { display: none; }
 .scene-modal:has([name="Input.Layout"][value="ThirdTwoThirds"]:checked) .scene-part[data-part="2"],
 .scene-modal:has([name="Input.Layout"][value="TwoThirdsThird"]:checked) .scene-part[data-part="1"] { flex: 2; }
 .scene-modal:has([data-orientation="portrait"]:checked) .scene-edit-parts { flex-direction: column; }

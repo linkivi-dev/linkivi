@@ -126,12 +126,10 @@
             }
           </div>
           <SceneFormatField Orientation="Scene.Orientation" Disabled="!editable" />
-          <SceneLayoutField Layout="Scene.Layout" Layouts="Layouts" Portrait="Portrait" Split="Options.Split" CanManage="CanManage" Disabled="!editable" />
-          <ScenePartsField Scene="Scene" Options="Options" Disabled="!editable" />
+          <SceneLayoutField Layout="Scene.Layout" Layouts="Layouts" Portrait="Portrait" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
-        <div class="preview-head"><h3>@T["Preview"]</h3><span class="hint" data-scene-size>@(Portrait ? "1080 × 1920" : "1920 × 1080")</span></div>
         <div class="screen-stage-area">
           <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone">
             <span class="wd-content"><SceneStage Scene="Scene" Options="Options" Disabled="!editable" /></span>

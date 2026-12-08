@@ -1,18 +1,22 @@
-@* The format of a scene: landscape or portrait (scenes.md, rule 4). The preview follows before saving, without script. *@
+@* The format of a scene: landscape or portrait (scenes.md, rule 4), drawn like the format of the screen window (ScreenShapeLine).
+   The preview follows before saving, without script. *@
 @inject IStringLocalizer<SceneText> T
 
-<fieldset class="seg-field scene-format">
-  <legend>@T["Format"]</legend>
-  <div class="seg">
-    @foreach (var (orientation, key, shape) in new[] { (ScreenOrientation.Landscape, "Landscape", "land"), (ScreenOrientation.Portrait, "Portrait", "port") })
-    {
-      <label>
-        <input type="radio" name="Input.Orientation" value="@orientation" checked="@(Orientation == orientation)" disabled="@Disabled" data-orientation="@key.ToLowerInvariant()" />
-        <i class="shape-mini @shape" aria-hidden="true"></i>@T[key]
-      </label>
-    }
+<div class="shape-line scene-format">
+  <div class="shape-line-head" aria-hidden="true"><span>@T["Format"]</span></div>
+  <div class="shape-line-row">
+    <fieldset class="seg format-seg">
+      <legend class="sr-only">@T["Format"]</legend>
+      @foreach (var (orientation, key, shape) in new[] { (ScreenOrientation.Landscape, "Landscape", "land"), (ScreenOrientation.Portrait, "Portrait", "port") })
+      {
+        <label class="seg-opt">
+          <input type="radio" name="Input.Orientation" value="@orientation" checked="@(Orientation == orientation)" disabled="@Disabled" data-orientation="@key.ToLowerInvariant()" />
+          <i class="shape-mini @shape" aria-hidden="true"></i>@T[key]
+        </label>
+      }
+    </fieldset>
   </div>
-</fieldset>
+</div>
 
 @code {
   [Parameter]

@@ -36,7 +36,7 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Contains("href=\"/scenes\"", withWidget, StringComparison.Ordinal);
         Assert.Contains("value=\"Full\"", withWidget, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"Halves\"", withWidget, StringComparison.Ordinal);
-        Assert.Contains("Installez « Découpage d’écran »", withWidget, StringComparison.Ordinal);
+        Assert.DoesNotContain("Installez « Découpage d’écran »", withWidget, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=on&app=screen-split", installed.Headers.Location?.PathAndQuery);
         Assert.Contains("value=\"Thirds\"", withSplit, StringComparison.Ordinal);
         Assert.Contains("value=\"Scène 1\"", withSplit, StringComparison.Ordinal);

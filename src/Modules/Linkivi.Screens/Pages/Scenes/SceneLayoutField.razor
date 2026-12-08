@@ -1,4 +1,4 @@
-@* The layout of a scene, five drawn choices with Découpage d'écran, « Plein » alone otherwise (scenes.md, rule 5). *@
+@* The layout of a scene, five drawn choices with Découpage d'écran, « Plein » alone otherwise, without a word about the application (user, 2026-12-08) (scenes.md, rule 5). *@
 @inject IStringLocalizer<SceneText> T
 
 <fieldset class="seg-field scene-layouts">
@@ -13,13 +13,6 @@
       </label>
     }
   </div>
-  @if (!Split)
-  {
-    <span class="hint">@T["SplitHint"] @if (CanManage)
-      {
-        <a class="link" href="/settings/apps?add=true&app=Split">@T["SplitInstall"]</a>
-      }</span>
-  }
 </fieldset>
 
 @code {
@@ -31,12 +24,6 @@
 
   [Parameter]
   public bool Portrait { get; set; }
-
-  [Parameter]
-  public bool Split { get; set; }
-
-  [Parameter]
-  public bool CanManage { get; set; }
 
   [Parameter]
   public bool Disabled { get; set; }
