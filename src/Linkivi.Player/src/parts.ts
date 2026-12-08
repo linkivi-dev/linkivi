@@ -29,14 +29,19 @@ export function showingOf(state: PlayerState, index: number): Showing {
   };
 }
 
+/** The contents of a loop and those of the parts of the scenes it plays as contents (rule 18). */
+export function withScenes(images: readonly Image[]): Image[] {
+  return images.flatMap((image) => [image, ...(image.scene?.parts ?? []).flatMap((part) => part.images)]);
+}
+
 /** Every content the state may show, the parts of its scenes included: their files are kept for the offline play (rule 15). */
 export function everyImage(state: PlayerState): Image[] {
   const slots = state.slots ?? [];
-  return [
+  return withScenes([
     ...state.images,
     ...(state.parts ?? []).flatMap((part) => part.images),
     ...slots.flatMap((slot) => [...slot.images, ...(slot.parts ?? []).flatMap((part) => part.images)]),
-  ];
+  ]);
 }
 
 /** The widgets of every slot and of the screen: their feeds stay kept too. */

@@ -56,7 +56,7 @@
 
 @if (form is not null && options is not null && DeleteId is null)
 {
-  <SceneDialog Scene="form" Options="options" CanEdit="Access.CanEdit" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync"
+  <SceneDialog Scene="form" Options="options" CanEdit="Access.CanEdit" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync" OnDuplicate="DuplicateAsync"
                Widgets="sceneWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
 }
 else if (form is not null && DeleteId is not null && Access.CanEdit)

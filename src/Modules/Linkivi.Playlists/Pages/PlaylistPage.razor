@@ -9,6 +9,7 @@
 @inject RssEditor RssContents
 @inject Linkivi.Feeds.Contracts.IFeeds Feeds
 @inject Linkivi.Playlists.Compositions.CompositionLibrary Compositions
+@inject SceneContents SceneContents
 @inject PlaylistAccess Access
 @inject ApplicationSettings Apps
 @inject IMediaLibrary Library
@@ -82,6 +83,10 @@
 {
   <CompositionPicker Back="@Back" ListId="view.Id" ListName="@view.Name" Cards="compositions" Position="Position" Search="@Search" Format="@PickFormat" Error="@dialogError"
                      OnSubmit="PickCompositionAsync" />
+}
+else if (view is not null && Access.CanEdit && AddApp == Applications.Scene)
+{
+  <ScenePicker Back="@Back" ListName="@view.Name" Scenes="sceneChoices" Error="@dialogError" OnSubmit="PickSceneAsync" />
 }
 else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
 {

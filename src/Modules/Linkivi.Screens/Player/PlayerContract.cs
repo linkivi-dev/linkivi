@@ -98,11 +98,23 @@ public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 /// order, mixed again at each lap of the loop. A player that does not know these fades from one to the next, in order.
 /// A Flux RSS content (applications.md, rules 46 to 54; ADR 0024) has an empty <paramref name="Url"/> and its <paramref name="Feed"/>;
 /// a player that does not know feeds skips it.
+/// A scene played as a content (scenes.md, rule 18) has an empty <paramref name="Url"/> and its <see cref="Scene"/>; a player that does not
+/// know scenes skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
     string Motion = "none", int Start = 0, int? End = null, int Volume = 0, DateOnly? From = null, DateOnly? To = null,
-    string? Composition = null, IReadOnlyList<string>? Media = null, string Transition = "fade", string? Shuffle = null, PlayerFeed? Feed = null);
+    string? Composition = null, IReadOnlyList<string>? Media = null, string Transition = "fade", string? Shuffle = null, PlayerFeed? Feed = null)
+{
+    /// <summary>A scene played for <see cref="DurationSeconds"/>: its parts, each playing its loop from its start.</summary>
+    public PlayerScene? Scene { get; init; }
+}
+
+/// <summary>
+/// A scene in the middle of a playlist (scenes.md, rule 18): <paramref name="Split"/> « columns » or « rows », as the screen stands, and its
+/// parts, one for a full scene; only the first has sound.
+/// </summary>
+public sealed record PlayerScene(string Split, IReadOnlyList<PlayerPart> Parts);
 
 /// <summary>
 /// A feed shown full screen (applications.md, rules 53 and 54): its articles are at <paramref name="Url"/>, with the token, asked again every

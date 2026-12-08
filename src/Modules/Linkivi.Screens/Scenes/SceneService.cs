@@ -1,3 +1,4 @@
+using Linkivi.Media.Contracts;
 using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Schedules;
 using Linkivi.Screens.Widgets;
@@ -9,7 +10,7 @@ namespace Linkivi.Screens.Scenes;
 /// The scenes of the company (scenes.md): list, read, create, change, delete. What the screens show changes with « Publier » (rule 14).
 /// </summary>
 internal sealed class SceneService(
-    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
+    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists, IMediaLibrary library, ScenePreviews previewer,
     WidgetService widgets, TimeProvider clock)
 {
     public async Task<SceneOptions> OptionsAsync(bool previews = false, CancellationToken cancellationToken = default)
@@ -22,8 +23,12 @@ internal sealed class SceneService(
             shown[playlist.Id] = await playlists.DraftAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
         }
 
-        return new SceneOptions(snapshot.Playlists) { Previews = shown };
+        var media = previews ? await library.ListAsync(null, MediaShown, cancellationToken: cancellationToken).ConfigureAwait(false) : [];
+        return new SceneOptions(snapshot.Playlists) { Previews = shown, Media = media };
     }
+
+    /// <summary>The most recent media a part may show all the time (rule 7 bis).</summary>
+    private const int MediaShown = 200;
 
     /// <summary>The scenes by name (rule 3), with the screens that show them.</summary>
     public async Task<IReadOnlyList<SceneRow>> ListAsync(CancellationToken cancellationToken = default)
@@ -32,9 +37,11 @@ internal sealed class SceneService(
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().Where(s => s.SceneId != null).OrderBy(s => s.Name)
             .Select(s => new { s.SceneId, s.Name }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var media = await previewer.MediaNamesAsync(snapshot.Scenes, cancellationToken).ConfigureAwait(false);
         return snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(s => s.CreatedAt)
             .Select(scene => new SceneRow(
-                scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).ToList(),
+                scene.Id, scene.Name, scene.Orientation, scene.Layout,
+                scene.Parts.Select((p, i) => scene.Fixed[i] is { } m ? media.GetValueOrDefault(m) : snapshot.PlaylistOf(p)?.Name).ToList(),
                 WidgetRules.OnScene(snapshot.Widgets, snapshot.Enabled, scene.Id).Count,
                 screens.Where(s => s.SceneId == scene.Id).Select(s => s.Name).ToList()))
             .ToList();
@@ -62,16 +69,11 @@ internal sealed class SceneService(
             return null;
         }
 
-        var previews = new List<IReadOnlyList<PublishedContent>>();
-        foreach (var part in scene.Parts)
-        {
-            previews.Add(part is { } playlist ? await playlists.DraftAsync(playlist, cancellationToken).ConfigureAwait(false) : []);
-        }
-
+        var previews = await previewer.PartsAsync(scene, cancellationToken).ConfigureAwait(false);
         var use = await UseAsync(id, cancellationToken).ConfigureAwait(false);
         return new SceneDetails(scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts, scene.Version)
         {
-            Previews = previews, Screens = use.Users, Schedules = use.Schedules,
+            Fixed = scene.Fixed, Previews = previews, Screens = use.Users, Schedules = use.Schedules,
         };
     }
 
@@ -113,7 +115,9 @@ internal sealed class SceneService(
         }
 
         (scene.Name, scene.Orientation, scene.Layout) = (draft.Name!.Trim(), draft.Orientation, draft.Layout);
-        scene.SetParts(draft.Parts);
+        scene.SetParts(draft.Parts, draft.Fixed);
+        var media = await library.FindAsync(scene.Fixed.OfType<Guid>(), cancellationToken).ConfigureAwait(false);
+        scene.SetVideos(id => media.TryGetValue(id, out var found) && found.Type == MediaType.Video);
         if (widgetsPosted is not null
             && await widgets.PlaceAsync(WidgetHolder.Scene(scene.Id), widgetsPosted, cancellationToken).ConfigureAwait(false) is not WidgetOutcome.Done and var widgetRefused)
         {
@@ -134,6 +138,36 @@ internal sealed class SceneService(
         return new(ScreenOutcome.Done, scene.Id);
     }
 
+    /// <summary>
+    /// « Dupliquer » (rule 4 bis): a new scene « {name} (copie) » of the same format, layout, playlists, fixed media and widgets, shown by no
+    /// screen and programmed nowhere; null when the scene is gone.
+    /// </summary>
+    public async Task<Guid?> DuplicateAsync(Guid id, Func<string, string> copyName, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        if (await db.Scenes.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } source)
+        {
+            return null;
+        }
+
+        var name = copyName(source.Name);
+        var copy = new Scene
+        {
+            Id = Guid.CreateVersion7(), Name = name.Length > Scene.NameMaxLength ? name[..Scene.NameMaxLength] : name, Orientation = source.Orientation,
+            Layout = source.Layout, CreatedAt = clock.GetUtcNow(),
+        };
+        copy.SetParts(source.Parts, source.Fixed);
+        (copy.FixedVideo1, copy.FixedVideo2, copy.FixedVideo3) = (source.FixedVideo1, source.FixedVideo2, source.FixedVideo3);
+        db.Scenes.Add(copy);
+        var placed = await db.PlacedWidgets.AsNoTracking().Where(w => w.SceneId == id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        db.PlacedWidgets.AddRange(placed.Select(w => new PlacedWidget
+        {
+            Id = Guid.CreateVersion7(), SceneId = copy.Id, Kind = w.Kind, On = w.On, Place = w.Place, Size = w.Size, Look = w.Look, Settings = w.Settings,
+        }));
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return copy.Id;
+    }
+
     /// <summary>Refused while a screen shows it or a schedule programs it, naming them (rule 16); its widgets go with it.</summary>
     public async Task<SceneResult> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
@@ -144,9 +178,10 @@ internal sealed class SceneService(
         }
 
         var use = await UseAsync(id, cancellationToken).ConfigureAwait(false);
-        if (use.Users.Count > 0 || use.Schedules > 0)
+        var lists = (await playlists.ListAsync(cancellationToken).ConfigureAwait(false)).Where(p => p.Scenes.Contains(id)).Select(p => p.Name).ToList();
+        if (use.Users.Count > 0 || use.Schedules > 0 || lists.Count > 0)
         {
-            return use;
+            return use with { Users = [.. use.Users, .. lists] };
         }
 
         db.Scenes.Remove(scene);
@@ -167,8 +202,20 @@ internal sealed class SceneService(
             return new(ScreenOutcome.LayoutRefused);
         }
 
-        var known = (await playlists.ListAsync(cancellationToken).ConfigureAwait(false)).Select(p => p.Id).ToHashSet();
-        if (draft.Parts.Take(SceneRules.PartsOf(draft.Layout)).Any(p => p is { } playlist && !known.Contains(playlist)))
+        var known = (await playlists.ListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(p => p.Id);
+        var chosen = draft.Parts.Take(SceneRules.PartsOf(draft.Layout)).Select((p, i) => i < draft.Fixed.Count && draft.Fixed[i] is not null ? null : p).OfType<Guid>().ToList();
+        if (chosen.Any(p => !known.ContainsKey(p)))
+        {
+            return new(ScreenOutcome.PlaylistRefused);
+        }
+
+        if (chosen.FirstOrDefault(p => known[p].Scenes.Count > 0) is var looping && looping != Guid.Empty)
+        {
+            return new(ScreenOutcome.SceneLoop) { Users = [known[looping].Name] };
+        }
+
+        var media = draft.Fixed.Take(SceneRules.PartsOf(draft.Layout)).OfType<Guid>().ToList();
+        if (media.Count > 0 && (await library.FindAsync(media, cancellationToken).ConfigureAwait(false)).Values.Count(m => m.Ready) != media.Distinct().Count())
         {
             return new(ScreenOutcome.PlaylistRefused);
         }

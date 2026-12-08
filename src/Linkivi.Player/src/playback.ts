@@ -6,7 +6,7 @@ import { localDay, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
 import { dropOldFeedImages, keepImage, keptImage } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
-import type { Stage } from "./views.ts";
+import { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
@@ -27,6 +27,9 @@ export class Playback {
   private generation = 0;
   private timer: number | undefined;
   private sources = new Map<string, string>();
+  /** The parts of a scene played as a content (scenes.md, rule 18), each with its own loop; empty otherwise. */
+  private scene: Playback[] = [];
+  private sceneShown: unknown = null;
 
   constructor(
     stage: Stage,
@@ -164,6 +167,16 @@ export class Playback {
    */
   private async present(state: PlayerState, index: number, since: number | null): Promise<number | undefined> {
     const item = state.images[index];
+    if (item.scene) {
+      this.showScene(state, item.scene);
+      return undefined;
+    }
+    const shown = await this.presentOne(item, since);
+    this.endScene();
+    return shown;
+  }
+
+  private async presentOne(item: PlayerState["images"][number], since: number | null): Promise<number | undefined> {
     if (item.feed) {
       return this.showFeed(item.feed);
     }
@@ -185,6 +198,31 @@ export class Playback {
       await this.stage.showImage(source, item, item.durationSeconds, item.transition);
     }
     return undefined;
+  }
+
+  /**
+   * A scene in the middle of the loop (scenes.md, rule 18): the stage splits, each part plays its own loop from its start until the next
+   * content of the loop; only the first part has sound (the server mutes the others).
+   */
+  private showScene(state: PlayerState, scene: NonNullable<PlayerState["images"][number]["scene"]>): void {
+    if (this.sceneShown === scene) return;
+    this.endScene();
+    this.sceneShown = scene;
+    const roots = this.stage.parts(scene.parts.map((part) => part.weight), scene.split === "rows");
+    this.scene = scene.parts.map((part, index) => {
+      const playback = new Playback(new Stage(roots[index], ""), this.token, this.texts, () => undefined, this.onError, this.clock);
+      playback.play({ ...state, images: part.images, sync: false, rotation: 0, mirrorX: false, mirrorY: false, widgets: null, parts: null, slots: null });
+      return playback;
+    });
+  }
+
+  /** The scene played as a content ends: its parts stop and the stage is whole again. */
+  private endScene(): void {
+    this.sceneShown = null;
+    if (this.scene.length === 0) return;
+    this.scene.forEach((part) => part.dispose());
+    this.scene = [];
+    this.stage.parts(null);
   }
 
   /** A file that cannot be read is skipped without alarm; anything else is told. */
@@ -282,6 +320,7 @@ export class Playback {
   stop(): void {
     this.generation++;
     window.clearTimeout(this.timer);
+    this.endScene();
   }
 
   /** Stops for good, the files it read leaving the memory: a part of a scene that ends. */
@@ -302,7 +341,7 @@ export class Playback {
 
   /** The file of the next entry of a synchronized loop, fetched without a note so that it is ready at its time. */
   private prefetch(item: PlayerState["images"][number]): void {
-    if (item.feed || item.composition || this.sources.has(item.url)) return;
+    if (item.feed || item.composition || item.scene || this.sources.has(item.url)) return;
     const bridge = nativeBridge();
     if (bridge) {
       bridge.file(item.url);

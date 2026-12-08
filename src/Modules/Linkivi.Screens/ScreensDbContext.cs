@@ -95,6 +95,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             scene.Property(s => s.Orientation).HasConversion<string>().HasMaxLength(16);
             scene.Property(s => s.Layout).HasConversion<string>().HasMaxLength(16);
             scene.Ignore(s => s.Parts);
+            scene.Ignore(s => s.Fixed);
+            scene.Ignore(s => s.FixedMedia);
             scene.Property(s => s.Version).IsRowVersion();
             scene.HasIndex(s => new { s.OrganizationId, s.Name });
         });

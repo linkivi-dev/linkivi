@@ -67,7 +67,15 @@
   <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
   <data name="DeleteText" xml:space="preserve"><value>La scène et ses widgets sont supprimés. Les listes restent.</value></data>
   <data name="DeleteButton" xml:space="preserve"><value>Supprimer</value></data>
-  <data name="DeleteRefused" xml:space="preserve"><value>« {0} » est diffusée ou programmée : {1}. Choisissez d’abord autre chose à ces endroits.</value></data>
+  <data name="DeleteRefused" xml:space="preserve"><value>« {0} » est diffusée, programmée ou dans une liste : {1}. Choisissez d’abord autre chose à ces endroits.</value></data>
   <data name="UseSchedulesOne" xml:space="preserve"><value>1 programmation</value></data>
   <data name="UseSchedulesMany" xml:space="preserve"><value>{0} programmations</value></data>
+  <data name="TabPlaylists" xml:space="preserve"><value>Listes</value></data>
+  <data name="TabMedia" xml:space="preserve"><value>Médias</value></data>
+  <data name="FixedImage" xml:space="preserve"><value>Image fixe</value></data>
+  <data name="FixedVideo" xml:space="preserve"><value>Vidéo en boucle</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="DoneDuplicated" xml:space="preserve"><value>Scène dupliquée. La copie n’est diffusée sur aucun écran.</value></data>
+  <data name="SceneLoop" xml:space="preserve"><value>« {0} » contient une scène : elle ne peut pas passer dans une partie.</value></data>
 </root>

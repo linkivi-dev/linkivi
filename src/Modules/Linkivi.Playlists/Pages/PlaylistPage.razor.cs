@@ -127,9 +127,15 @@ public partial class PlaylistPage
             return;
         }
 
+        if (Opened is { IsScene: true } scene)
+        {
+            Navigation.NavigateTo($"/scenes?open={scene.SceneId}");
+            return;
+        }
+
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
         enabledApps = await Apps.EnabledAsync();
-        if (Add && !enabledApps.Contains(AddApp!))
+        if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;
         }
@@ -137,6 +143,10 @@ public partial class PlaylistPage
         if (AddApp == Applications.Composition)
         {
             compositions = await Compositions.ListAsync();
+        }
+        else if (AddApp == Applications.Scene)
+        {
+            sceneChoices = await SceneContents.ListAsync();
         }
         else if (AddApp != Applications.Rss && (Add || Changed is not null || Appended is not null))
         {

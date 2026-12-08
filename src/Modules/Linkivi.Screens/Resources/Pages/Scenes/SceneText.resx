@@ -67,7 +67,15 @@
   <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
   <data name="DeleteText" xml:space="preserve"><value>The scene and its widgets are deleted. The playlists stay.</value></data>
   <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
-  <data name="DeleteRefused" xml:space="preserve"><value>« {0} » is shown or programmed: {1}. Choose something else there first.</value></data>
+  <data name="DeleteRefused" xml:space="preserve"><value>“{0}” is shown, programmed or in a playlist: {1}. Choose something else there first.</value></data>
   <data name="UseSchedulesOne" xml:space="preserve"><value>1 schedule</value></data>
   <data name="UseSchedulesMany" xml:space="preserve"><value>{0} schedules</value></data>
+  <data name="TabPlaylists" xml:space="preserve"><value>Playlists</value></data>
+  <data name="TabMedia" xml:space="preserve"><value>Media</value></data>
+  <data name="FixedImage" xml:space="preserve"><value>Still image</value></data>
+  <data name="FixedVideo" xml:space="preserve"><value>Looping video</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="DoneDuplicated" xml:space="preserve"><value>Scene duplicated. The copy is shown on no screen.</value></data>
+  <data name="SceneLoop" xml:space="preserve"><value>“{0}” holds a scene: it cannot play in a part.</value></data>
 </root>

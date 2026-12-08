@@ -89,6 +89,30 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("Fixed1")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fixed1");
+
+                    b.Property<Guid?>("Fixed2")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fixed2");
+
+                    b.Property<Guid?>("Fixed3")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fixed3");
+
+                    b.Property<bool>("FixedVideo1")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_video1");
+
+                    b.Property<bool>("FixedVideo2")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_video2");
+
+                    b.Property<bool>("FixedVideo3")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_video3");
+
                     b.Property<string>("Layout")
                         .IsRequired()
                         .HasMaxLength(16)

@@ -7,10 +7,15 @@ namespace Linkivi.Playlists;
 /// <summary>The playlists as the screens read and publish them (spec listes.md, rules 6 and 7; ecrans.md, rule 17).</summary>
 internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges changes, ISignedInPerson person, TimeProvider clock) : IPublishedPlaylists, IPlaylistPublisher
 {
-    public async Task<IReadOnlyList<PlaylistSummary>> ListAsync(CancellationToken cancellationToken = default) =>
-        await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
+    public async Task<IReadOnlyList<PlaylistSummary>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        var scenes = (await db.Items.AsNoTracking().Where(i => i.Application == Applications.Scene).Select(i => new { i.PlaylistId, i.Application, i.Settings })
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(i => i.PlaylistId, i => SceneContents.SceneOf(i.Application, i.Settings));
+        return (await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
             .Select(p => new PlaylistSummary(p.Id, p.Name, p.PublishedRevision, p.PublishedRevision != p.DraftRevision))
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
+            .ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Select(p => p with { Scenes = scenes[p.Id].OfType<Guid>().Distinct().ToList() }).ToList();
+    }
 
     public async Task<PublishedPlaylist?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {
@@ -45,6 +50,11 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
                 Page = Applications.Write(composition.Doc),
                 Media = composition.Doc.Media().ToList(),
             }];
+        }
+
+        if (SceneContents.SceneOf(item.Application, item.Settings) is { } scene)
+        {
+            return [new PublishedContent(item.Application, item.DurationSeconds, null, ContentLook.Default) { SceneId = scene }];
         }
 
         if (Applications.ReadRss(item.Application, item.Settings) is { } rss)

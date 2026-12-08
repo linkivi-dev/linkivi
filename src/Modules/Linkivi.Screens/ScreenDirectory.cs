@@ -53,15 +53,22 @@ internal sealed class ScreenDirectory(
 
         public Scene? SceneOf(Guid? sceneId) => sceneId is null ? null : Scenes.FirstOrDefault(s => s.Id == sceneId);
 
-        /// <summary>The scenes « Publier » would give the screen: the one it shows and those it programs (scenes.md, rule 14).</summary>
-        public IReadOnlyList<Scene> ScenesOf(Screen screen) =>
-            new[] { screen.SceneId }.Concat(AgendaOf(screen).Select(s => s.Scene)).OfType<Guid>().Distinct()
-                .Select(id => SceneOf(id)).OfType<Scene>().ToList();
+        /// <summary>
+        /// The scenes « Publier » would give the screen: the one it shows, those it programs (scenes.md, rule 14) and those its playlists play as
+        /// contents (rule 18).
+        /// </summary>
+        public IReadOnlyList<Scene> ScenesOf(Screen screen)
+        {
+            var shown = new[] { screen.SceneId }.Concat(AgendaOf(screen).Select(s => s.Scene)).OfType<Guid>().ToList();
+            var lists = new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => s.Playlist))
+                .Concat(shown.Select(id => SceneOf(id)).OfType<Scene>().SelectMany(s => s.Parts).Cast<Guid?>());
+            return shown.Concat(lists.SelectMany(p => PlaylistOf(p)?.Scenes ?? [])).Distinct().Select(id => SceneOf(id)).OfType<Scene>().ToList();
+        }
 
-        /// <summary>A scene as « Publier » freezes it: its layout, the playlists of its parts that exist, its widgets (ADR 0027).</summary>
+        /// <summary>A scene as « Publier » freezes it: its layout, the playlists of its parts that exist, its fixed media, its widgets (ADR 0027).</summary>
         public FrozenScene Freeze(Scene scene) =>
             new(scene.Id, scene.Layout, scene.Parts.Select(p => PlaylistOf(p) is not null ? p : null).ToList(),
-                WidgetRules.Write(WidgetRules.OnScene(Widgets, Enabled, scene.Id)));
+                WidgetRules.Write(WidgetRules.OnScene(Widgets, Enabled, scene.Id)), scene.Fixed.Any(f => f is not null) ? scene.FixedMedia : null);
 
         public string ScenesTextOf(Screen screen) => SceneRules.Write(ScenesOf(screen).Select(Freeze).ToList());
 

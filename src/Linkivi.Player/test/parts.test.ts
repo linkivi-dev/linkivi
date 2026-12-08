@@ -50,3 +50,9 @@ test("every part of every scene is kept for the play without network", () => {
   assert.deepEqual([...new Set(everyImage(state).map((i) => i.url))].sort(), ["/a", "/b", "/c", "/d"]);
   assert.equal(everyWidget(state).length, 2);
 });
+
+test("a scene played as a content of the loop keeps the files of its parts too", () => {
+  const scene = { ...image(""), scene: { split: "columns", parts: [{ weight: 1, images: [image("/e")] }, { weight: 1, images: [image("/f")] }] } };
+  const state = { ...base, parts: null, split: null, images: [image("/a"), scene] } as unknown as PlayerState;
+  assert.deepEqual(everyImage(state).map((i) => i.url).filter((url) => url).sort(), ["/a", "/e", "/f"]);
+});

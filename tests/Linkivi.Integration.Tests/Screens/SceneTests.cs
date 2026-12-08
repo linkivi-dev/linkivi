@@ -122,7 +122,7 @@ public class SceneTests(PostgresFixture postgres)
 
         Assert.Contains("La scène et l’écran n’ont pas le même format.", portrait, StringComparison.Ordinal);
         Assert.Contains("Le format ne change pas tant que la scène est diffusée ou programmée : Hall.", format, StringComparison.Ordinal);
-        Assert.Contains("« Accueil Siège » est diffusée ou programmée : Hall.", delete, StringComparison.Ordinal);
+        Assert.Contains("« Accueil Siège » est diffusée, programmée ou dans une liste : Hall.", delete, StringComparison.Ordinal);
         Assert.Contains("Donnez un nom à la scène.", name, StringComparison.Ordinal);
         Assert.Equal("/scenes?done=Deleted", deleted.Headers.Location?.PathAndQuery);
         Assert.Equal(0, await InScreensAsync(host, horizon, db => db.Scenes.CountAsync(TestContext.Current.CancellationToken)));

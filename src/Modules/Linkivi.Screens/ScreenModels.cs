@@ -74,13 +74,16 @@ internal enum ScreenOutcome
     /// <summary>A split layout without Découpage d'écran (scenes.md, rule 5).</summary>
     LayoutRefused,
 
-    /// <summary>The scene is gone, or Scènes is hidden (scenes.md, rule 1).</summary>
+    /// <summary>The scene is gone (scenes.md, rule 10).</summary>
     SceneRefused,
+
+    /// <summary>A part would play a playlist that holds a scene (scenes.md, rule 7 ter).</summary>
+    SceneLoop,
 
     /// <summary>The scene and the screen differ in format (scenes.md, rules 10, 12 and 13).</summary>
     SceneFormat,
 
-    /// <summary>The scene is shown or programmed (scenes.md, rules 12 and 16).</summary>
+    /// <summary>The scene is shown, programmed or in a playlist (scenes.md, rules 12 and 16).</summary>
     InUse,
 }
 

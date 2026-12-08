@@ -12,7 +12,10 @@ public sealed record SceneRow(
 /// <summary>A scene in its window (rule 8), with what each part would show if published now, and who shows or programs it.</summary>
 public sealed record SceneDetails(Guid Id, string Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<Guid?> Parts, uint Version)
 {
-    /// <summary>The contents of the playlist of each part, as they would be published now.</summary>
+    /// <summary>The fixed media of each part (rule 7 bis), null for a part with a playlist or left black.</summary>
+    public IReadOnlyList<Guid?> Fixed { get; init; } = [];
+
+    /// <summary>The contents of the playlist of each part, as they would be published now, or its fixed media.</summary>
     public IReadOnlyList<IReadOnlyList<PublishedContent>> Previews { get; init; } = [];
 
     /// <summary>The screens that show it.</summary>
@@ -28,12 +31,19 @@ public sealed record SceneChoice(Guid Id, string Name, ScreenOrientation Orienta
 /// <summary>What a scene may hold: the five layouts (rule 5), every playlist.</summary>
 public sealed record SceneOptions(IReadOnlyList<PlaylistSummary> Playlists)
 {
+    /// <summary>The images and videos a part may show all the time (rule 7 bis), the most recent first.</summary>
+    public IReadOnlyList<Linkivi.Media.Contracts.MediaSummary> Media { get; init; } = [];
+
     /// <summary>What each playlist would show if published now, for the window of a scene (rule 8): shown in a part as soon as it is chosen.</summary>
     public IReadOnlyDictionary<Guid, IReadOnlyList<PublishedContent>> Previews { get; init; } = new Dictionary<Guid, IReadOnlyList<PublishedContent>>();
 }
 
 /// <summary>A scene as its window posts it.</summary>
-public sealed record SceneDraft(string? Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<Guid?> Parts);
+public sealed record SceneDraft(string? Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<Guid?> Parts)
+{
+    /// <summary>The fixed media of each part, in place of its playlist (rule 7 bis).</summary>
+    public IReadOnlyList<Guid?> Fixed { get; init; } = [];
+}
 
 /// <summary>What saving or deleting a scene did; <see cref="Users"/> names the screens that refuse it (rules 12 and 16).</summary>
 internal sealed record SceneResult(ScreenOutcome Outcome, Guid? Id = null)

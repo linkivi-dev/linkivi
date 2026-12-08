@@ -13,7 +13,10 @@
       <div class="modal-foot split">
         @if (Scene.Id is { } id)
         {
-          <a class="btn btn-danger-outline" href="/scenes?delete=@id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+          <span class="actions">
+            <a class="btn btn-danger-outline" href="/scenes?delete=@id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+            <button class="btn btn-secondary" type="submit" form="scene-duplicate"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
+          </span>
         }
         else
         {
@@ -25,6 +28,10 @@
         </span>
       </div>
     </form>
+    @if (Scene.Id is not null)
+    {
+      <form id="scene-duplicate" method="post" @formname="scene-duplicate" @onsubmit="OnDuplicate"><AntiforgeryToken /></form>
+    }
   }
   else
   {
@@ -56,6 +63,10 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  /// <summary>« Dupliquer » (rule 4 bis).</summary>
+  [Parameter]
+  public EventCallback OnDuplicate { get; set; }
 
   /// <summary>The widgets the company keeps on, as set on this scene (rule 9).</summary>
   [Parameter]

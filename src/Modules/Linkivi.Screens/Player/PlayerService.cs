@@ -15,7 +15,8 @@ internal sealed class PlayerService(
 {
     /// <summary>
     /// The published name, format, playlist or scene and agenda: the programmed playlists come with their images (ADR 0020), a scene with the
-    /// loop of each part and its widgets in place of the screen's (scenes.md, rules 11 and 15; ADR 0027).
+    /// loop of each part and its widgets in place of the screen's (scenes.md, rules 11 and 15; ADR 0027); a scene played as a content comes
+    /// with its parts, the widgets staying the screen's (rule 18).
     /// </summary>
     public async Task<PlayerState> StateAsync(Screen screen, CancellationToken cancellationToken = default)
     {
@@ -31,7 +32,10 @@ internal sealed class PlayerService(
         var organization = await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false);
         var screenWidgets = WidgetRules.Read(screen.PublishedWidgets);
         var scene = scenes.FirstOrDefault(s => s.Id == screen.PublishedSceneId);
-        var (images, parts) = scene is null ? (Images(own), null) : Loops(scene, shown);
+        PlayerScene? Played(Guid id) => scenes.FirstOrDefault(f => f.Id == id) is { } frozen && Loops(frozen, shown) is var (first, played)
+            ? new PlayerScene(split, played ?? [new PlayerPart(1, first)])
+            : null;
+        var (images, parts) = scene is null ? (Images(own, Played), null) : Loops(scene, shown);
         var widgets = scene is null ? screenWidgets : WidgetRules.Read(scene.Widgets);
         var state = new PlayerState(screen.PublishedName, revision, images, shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
         {
@@ -64,7 +68,7 @@ internal sealed class PlayerService(
             {
                 var frozen = s.Scene is { } programmed ? scenes.FirstOrDefault(f => f.Id == programmed) : null;
                 var (slotImages, slotParts) = frozen is not null ? Loops(frozen, shown)
-                    : s.Playlist is { } p ? (Images(shown.GetValueOrDefault(p)), null) : ([], null);
+                    : s.Playlist is { } p ? (Images(shown.GetValueOrDefault(p), Played), null) : ([], null);
                 return new PlayerSlot(s.Days, s.Start, s.End, s.From, s.To, slotImages, s.IsSleep)
                 {
                     Parts = slotParts,
@@ -76,10 +80,17 @@ internal sealed class PlayerService(
         };
     }
 
-    /// <summary>The loop of the first part, and the parts of a scene split in 2 or 3 (null for a full scene).</summary>
+    /// <summary>
+    /// The loop of the first part, and the parts of a scene split in 2 or 3 (null for a full scene); a fixed part loops its media alone
+    /// (rule 7 bis).
+    /// </summary>
     private static (List<PlayerImage> Images, IReadOnlyList<PlayerPart>? Parts) Loops(FrozenScene scene, Dictionary<Guid, PublishedPlaylist> shown)
     {
-        var loops = scene.Parts.Select(p => p is { } playlist ? Images(shown.GetValueOrDefault(playlist)) : []).ToList();
+        List<PlayerImage> Loop(int index) =>
+            scene.Fixed is { } fixedParts && index < fixedParts.Count && fixedParts[index] is { } fixedMedia
+                ? Images(SceneRules.FixedContent(fixedMedia)).ToList()
+                : scene.Parts[index] is { } playlist ? Images(shown.GetValueOrDefault(playlist)) : [];
+        var loops = scene.Parts.Select((_, index) => Loop(index)).ToList();
         var first = loops.Count > 0 ? loops[0] : [];
         if (loops.Count < 2)
         {
@@ -115,6 +126,7 @@ internal sealed class PlayerService(
     {
         var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
         return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId || c.Media.Contains(mediaId)))
+            || SceneRules.Read(screen.PublishedScenes).Any(s => s.Media.Contains(mediaId))
             ? await library.OpenAsync(mediaId, cancellationToken).ConfigureAwait(false)
             : null;
     }
@@ -161,8 +173,17 @@ internal sealed class PlayerService(
         return widgets.Select(w => w.Settings.Address).FirstOrDefault(a => FeedAddress.KeyOf(a) == key);
     }
 
-    private static List<PlayerImage> Images(PublishedPlaylist? playlist) =>
-        playlist?.Contents
+    /// <summary>
+    /// The entries of a playlist; a Scene content becomes the scene drawn by <paramref name="scene"/>, and is left out when it gives none (a
+    /// scene gone, or a part's playlist, which plays no scene: rule 7 ter).
+    /// </summary>
+    private static List<PlayerImage> Images(PublishedPlaylist? playlist, Func<Guid, PlayerScene?>? scene = null) =>
+        playlist?.Contents.SelectMany(c => c.Application == PublishedContent.Scene
+            ? c.SceneId is { } id && scene?.Invoke(id) is { } played ? [new PlayerImage("", c.DurationSeconds) { Scene = played }] : []
+            : Images(c)).ToList() ?? [];
+
+    private static IEnumerable<PlayerImage> Images(PublishedContent content) =>
+        new[] { content }
             .Where(c => (c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
                 || (c.Application == PublishedContent.Composition && c.Page is not null)
                 || (c.Application == PublishedContent.Rss && c.Feed is not null))
@@ -174,8 +195,7 @@ internal sealed class PlayerService(
                 : new PlayerImage(
                     MediaUrl(c.MediaId!.Value), c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
                     c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To,
-                    Transition: c.Transition, Shuffle: c.Shuffle))
-            .ToList() ?? [];
+                    Transition: c.Transition, Shuffle: c.Shuffle));
 
     private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";
 

@@ -8,7 +8,7 @@ namespace Linkivi.Screens;
 /// <summary>The screens of the current organization: list, read, change, delete (spec ecrans.md, rules 6 to 12).</summary>
 internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
-    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets)
+    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets, Scenes.ScenePreviews previews)
 {
     /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
     public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
@@ -93,13 +93,7 @@ internal sealed class ScreenService(
     /// <summary>What each part of the scene would show if published now.</summary>
     public async Task<Scenes.ScenePreview> ScenePreviewAsync(Scenes.Scene scene, CancellationToken cancellationToken = default)
     {
-        var parts = new List<IReadOnlyList<PublishedContent>>();
-        foreach (var part in scene.Parts)
-        {
-            parts.Add(part is { } playlist ? await playlists.DraftAsync(playlist, cancellationToken).ConfigureAwait(false) : []);
-        }
-
-        return new Scenes.ScenePreview(scene.Id, scene.Name, scene.Layout, parts);
+        return new Scenes.ScenePreview(scene.Id, scene.Name, scene.Layout, await previews.PartsAsync(scene, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>The playlist whose first picture stands for the screen: its own, or the first part of its scene.</summary>

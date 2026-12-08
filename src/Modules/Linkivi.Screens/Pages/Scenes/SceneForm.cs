@@ -8,6 +8,9 @@ public sealed record SceneForm(Guid? Id, string Name, ScreenOrientation Orientat
     /// <summary>What each part's playlist would show if published now.</summary>
     public IReadOnlyList<IReadOnlyList<Linkivi.Playlists.Contracts.PublishedContent>> Previews { get; init; } = [];
 
+    /// <summary>The fixed media of each part, in place of its playlist (rule 7 bis).</summary>
+    public IReadOnlyList<Guid?> Fixed { get; init; } = [];
+
     public IReadOnlyList<string> Screens { get; init; } = [];
 
     public int Schedules { get; init; }
@@ -15,9 +18,12 @@ public sealed record SceneForm(Guid? Id, string Name, ScreenOrientation Orientat
     /// <summary>The playlist of the part, from 0; null when none.</summary>
     public Guid? Part(int index) => index < Parts.Count ? Parts[index] : null;
 
+    /// <summary>The fixed media of the part, from 0; null when none.</summary>
+    public Guid? FixedAt(int index) => index < Fixed.Count ? Fixed[index] : null;
+
     public static SceneForm Of(SceneDetails scene) =>
         new(scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts, scene.Version)
         {
-            Previews = scene.Previews, Screens = scene.Screens, Schedules = scene.Schedules,
+            Fixed = scene.Fixed, Previews = scene.Previews, Screens = scene.Screens, Schedules = scene.Schedules,
         };
 }

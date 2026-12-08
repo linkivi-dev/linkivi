@@ -44,13 +44,13 @@ public sealed partial class ScenesPage
     [SupplyParameterFromQuery(Name = "w")]
     private string? Picked { get; set; }
 
-    /// <summary>« Saved », « SavedPending », « Created » or « Deleted ».</summary>
+    /// <summary>« Saved », « SavedPending », « Created », « Duplicated » or « Deleted ».</summary>
     [SupplyParameterFromQuery(Name = "done")]
     private string? Done { get; set; }
 
     private WidgetKind? SelectedWidget => WidgetForm.Kind(Form("widget-selected")) ?? WidgetForm.Kind(Picked);
 
-    private string? DoneText => Done is "Saved" or "SavedPending" or "Created" or "Deleted" ? T["Done" + Done].Value : null;
+    private string? DoneText => Done is "Saved" or "SavedPending" or "Created" or "Duplicated" or "Deleted" ? T["Done" + Done].Value : null;
 
     private string CountText => query.Filtered || query.Search is not null
         ? T["CountOf", shown.Count, scenes.Count].Value
@@ -108,7 +108,7 @@ public sealed partial class ScenesPage
 
         var posted = WidgetForm.Posted(Http?.Request, sceneWidgets);
         var draft = new SceneDraft(Form("Input.Name"), Named<ScreenOrientation>("Input.Orientation") ?? form.Orientation, Named<SceneLayout>("Input.Layout") ?? form.Layout,
-            [Part(1), Part(2), Part(3)]);
+            [Part(1), Part(2), Part(3)]) { Fixed = [Fixed(1), Fixed(2), Fixed(3)] };
         var result = await Scenes.SaveAsync(form.Id, uint.TryParse(Form("Input.Version"), out var version) ? version : 0, draft, posted);
         if (result.Outcome == ScreenOutcome.Done)
         {
@@ -116,8 +116,26 @@ public sealed partial class ScenesPage
             return;
         }
 
-        (form, sceneWidgets) = (form with { Name = draft.Name ?? "", Orientation = draft.Orientation, Layout = draft.Layout, Parts = draft.Parts }, posted ?? sceneWidgets);
+        (form, sceneWidgets) = (form with { Name = draft.Name ?? "", Orientation = draft.Orientation, Layout = draft.Layout, Parts = draft.Parts, Fixed = draft.Fixed }, posted ?? sceneWidgets);
         Explain(result);
+    }
+
+    /// <summary>« Dupliquer »: the copy opens in its window (rule 4 bis).</summary>
+    private async Task DuplicateAsync()
+    {
+        if (form?.Id is not { } id)
+        {
+            return;
+        }
+
+        var copy = await Scenes.DuplicateAsync(id, name => T["CopyName", name].Value);
+        if (copy is null)
+        {
+            (form, error) = (null, T["Gone"]);
+            return;
+        }
+
+        Navigation.NavigateTo($"/scenes?open={copy}&done=Duplicated");
     }
 
     private async Task DeleteAsync()
@@ -159,6 +177,9 @@ public sealed partial class ScenesPage
             case ScreenOutcome.PlaylistRefused:
                 dialogError = T["PlaylistRefused"];
                 break;
+            case ScreenOutcome.SceneLoop:
+                dialogError = T["SceneLoop", Users(result)];
+                break;
             case ScreenOutcome.SceneFormat:
                 dialogError = T["FormatInUse", Users(result)];
                 break;
@@ -198,6 +219,11 @@ public sealed partial class ScenesPage
     };
 
     private Guid? Part(int number) => Guid.TryParse(Form($"Input.Part{number}"), out var id) ? id : null;
+
+    /// <summary>A part posted « media:{id} » shows that media all the time (rule 7 bis).</summary>
+    private Guid? Fixed(int number) =>
+        Form($"Input.Part{number}") is { } posted && posted.StartsWith(SceneRules.MediaPrefix, StringComparison.Ordinal)
+        && Guid.TryParse(posted[SceneRules.MediaPrefix.Length..], out var id) ? id : null;
 
     private T? Named<T>(string key) where T : struct, Enum =>
         Enum.TryParse<T>(Form(key), out var value) && Enum.IsDefined(value) && !int.TryParse(Form(key), out _) ? value : null;

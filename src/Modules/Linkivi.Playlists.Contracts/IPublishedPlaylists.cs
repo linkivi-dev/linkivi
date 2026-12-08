@@ -4,7 +4,11 @@ namespace Linkivi.Playlists.Contracts;
 /// A playlist as a screen chooses it: <paramref name="Revision"/> is its published revision, null while it was never
 /// published; <paramref name="ToPublish"/> says its contents changed since (spec listes.md, rule 6; ecrans.md, rule 17).
 /// </summary>
-public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool ToPublish);
+public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool ToPublish)
+{
+    /// <summary>The scenes its draft plays as contents (scenes.md, rule 18): such a playlist may not play in a part of a scene (rule 7 ter).</summary>
+    public IReadOnlyList<Guid> Scenes { get; init; } = [];
+}
 
 /// <summary>
 /// A published content: the application, its duration, for an image or a video the media it shows, and how it is shown.
@@ -22,6 +26,12 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     public const string Composition = "composition";
 
     public const string Rss = "rss";
+
+    /// <summary>A scene played as a content of a playlist, for its duration (scenes.md, rule 18).</summary>
+    public const string Scene = "scene";
+
+    /// <summary>The scene a Scene content plays; null otherwise.</summary>
+    public Guid? SceneId { get; init; }
 
     public string? Page { get; init; }
 
