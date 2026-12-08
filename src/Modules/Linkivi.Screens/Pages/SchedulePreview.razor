@@ -1,0 +1,55 @@
+@* The week in « Programmer » (ecrans.md, rules 35 and 35 bis): one screen aimed at, a list to see another one when there are several
+   (schedules.js shows the chosen week; without script, the first one), and a legend under it. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="sched-side-head">
+  <b>@T["WeekPreview"]</b>
+  @if (Screens.Count > 1)
+  {
+    <label class="sr-only" for="preview-screen">@T["PreviewScreen"]</label>
+    <select id="preview-screen" class="compact" data-week-pick>
+      @foreach (var screen in Screens)
+      {
+        <option value="@screen.Id">@screen.Name</option>
+      }
+    </select>
+  }
+  else
+  {
+    <span class="muted">@Screens[0].Name</span>
+  }
+</div>
+@for (var i = 0; i < Screens.Count; i++)
+{
+  var screen = Screens[i];
+  <div class="sched-week-of" data-week="@screen.Id" hidden="@(i > 0)">
+    <WeekGrid Items="screen.Items" Screen="@screen.Name" Default="@screen.Default" WeekStart="WeekStart" Now="Now" Compact="true" />
+  </div>
+}
+<p class="wk-key" aria-hidden="true">
+  <span><i class="key-own"></i>@T["KeyOwn"]</span>
+  <span><i class="key-list"></i>@T["KeyList"]</span>
+  <span><i class="key-sleep"></i>@T["Sleep"]</span>
+  @if (Editing)
+  {
+    <span><i class="key-focus"></i>@T["KeyThis"]</span>
+  }
+</p>
+
+@code {
+  /// <summary>The week of one screen: its schedules and its own playlist, null for the neutral screen.</summary>
+  public sealed record Week(Guid Id, string Name, IReadOnlyList<WeekGrid.Item> Items, string? Default);
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<Week> Screens { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public DateOnly WeekStart { get; set; }
+
+  [Parameter, EditorRequired]
+  public DateTime Now { get; set; }
+
+  /// <summary>A schedule being changed adds « Celle-ci » to the legend.</summary>
+  [Parameter]
+  public bool Editing { get; set; }
+}

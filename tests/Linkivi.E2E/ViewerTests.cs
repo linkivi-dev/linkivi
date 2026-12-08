@@ -15,6 +15,7 @@ public class ViewerTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
         var count = dialog.Locator(".viewer-count");
 
+        await page.EvaluateAsync("() => { window.samePage = true; }");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir Coucher" }).ClickAsync();
         await page.WaitForURLAsync(new Regex("open="));
         await Assertions.Expect(count).ToHaveTextAsync("1 sur 3");
@@ -32,6 +33,11 @@ public class ViewerTests(RunningLinkivi linkivi)
         await Assertions.Expect(count).ToHaveTextAsync("3 sur 3");
         await PressAsync(page, "ArrowLeft");
         await Assertions.Expect(count).ToHaveTextAsync("2 sur 3");
+        await page.GoBackAsync();
+        await Assertions.Expect(count).ToHaveTextAsync("3 sur 3");
+        await page.GoForwardAsync();
+        await Assertions.Expect(count).ToHaveTextAsync("2 sur 3");
+        Assert.True(await page.EvaluateAsync<bool>("() => window.samePage === true"), "The library was reloaded behind the viewer (rule 13 bis).");
 
         await dialog.GetByLabel("Nom").FillAsync("Vue sur le lac");
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Média suivant" }).ClickAsync();

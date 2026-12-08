@@ -88,9 +88,9 @@
     const whole = Math.floor(seconds || 0);
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
   };
-  document.querySelectorAll("[data-video]").forEach((stage) => {
+  const setUpVideo = (stage) => {
     const video = stage.querySelector("video");
-    if (!video) return;
+    if (!video || stage.querySelector(".video-controls")) return;
     video.controls = false;
     const controls = document.createElement("div");
     controls.className = "video-controls";
@@ -112,5 +112,8 @@
     ["play", "pause", "timeupdate", "loadedmetadata", "seeked"].forEach((name) => video.addEventListener(name, refresh));
     stage.appendChild(controls);
     refresh();
-  });
+  };
+  document.querySelectorAll("[data-video]").forEach(setUpVideo);
+  // The viewer opened without reloading the page (viewer.js) gives its video the same controls.
+  window.linkiviVideoControls = (root) => root.querySelectorAll("[data-video]").forEach(setUpVideo);
 }

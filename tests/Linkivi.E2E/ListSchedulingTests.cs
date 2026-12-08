@@ -45,7 +45,12 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Programmer");
         await Assertions.Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste" })).ToContainTextAsync("Promo");
         await dialog.GetByText("Des écrans", new() { Exact = true }).ClickAsync();
-        await dialog.GetByRole(AriaRole.Checkbox, new() { Name = "Accueil 1" }).CheckAsync();
+        var screens = dialog.Locator(".sched-sub[data-when=screens]");
+        await screens.Locator("summary").ClickAsync();
+        await screens.GetByRole(AriaRole.Checkbox, new() { Name = "Accueil 1" }).CheckAsync();
+        await Assertions.Expect(screens.Locator(".multi-tag:visible")).ToHaveTextAsync("Accueil 1");
+        await dialog.GetByRole(AriaRole.Heading).ClickAsync();
+        await Assertions.Expect(screens.Locator(".multi-pop")).ToBeHiddenAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "programmation-fenetre");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Programmer", Exact = true }).ClickAsync();
@@ -65,6 +70,17 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "programmation-menu");
         await row.GetByRole(AriaRole.Link, new() { Name = "Modifier la programmation de Promo" }).ClickAsync();
         await Assertions.Expect(dialog).ToContainTextAsync("Modifier la programmation");
+        await Assertions.Expect(dialog.Locator(".sched-block.is-focus").First).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".wk-key")).ToContainTextAsync("Celle-ci");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Lun–ven" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Checkbox, new() { Name = "samedi" })).Not.ToBeCheckedAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Checkbox, new() { Name = "lundi" })).ToBeCheckedAsync();
+        await dialog.GetByText("Toute la journée", new() { Exact = true }).ClickAsync();
+        await dialog.GetByLabel("Début", new() { Exact = true }).FillAsync("23:00");
+        await dialog.GetByLabel("Fin", new() { Exact = true }).FillAsync("07:00");
+        await Assertions.Expect(dialog.Locator(".next-day")).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await RunningLinkivi.CaptureAsync(page, "programmation-modifier");
         await page.GotoAsync("/schedules");
 
         await page.GotoAsync("/screens");

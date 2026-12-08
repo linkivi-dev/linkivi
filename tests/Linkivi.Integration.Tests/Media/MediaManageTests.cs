@@ -116,8 +116,9 @@ public class MediaManageTests(PostgresFixture postgres)
         var refused = await editor.SendAsync(removed, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.True(first.Headers.CacheControl is { NoCache: true, MaxAge: null }, $"Cache-Control: {first.Headers.CacheControl}");
+        Assert.True(first.Headers.CacheControl is { Private: true, NoCache: false } cache && cache.MaxAge == TimeSpan.FromDays(30), $"Cache-Control: {first.Headers.CacheControl}");
         Assert.NotNull(first.Headers.ETag);
+        Assert.False(first.Headers.Contains("Set-Cookie"), "A picture does not renew the session cookie, which would forbid caching it.");
         Assert.Equal("image/jpeg", first.Content.Headers.ContentType?.MediaType);
         Assert.Equal(HttpStatusCode.NotModified, unchanged.StatusCode);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);

@@ -77,9 +77,17 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator(".preview-stage img.fit")).ToHaveJSPropertyAsync("naturalWidth", 1920);
         await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre");
 
+        var landscapeWindow = await dialog.BoundingBoxAsync();
         await dialog.GetByText("Portrait", new() { Exact = true }).ClickAsync();
         await Assertions.Expect(dialog.Locator(".preview-stage")).ToHaveCSSAsync("aspect-ratio", "9 / 16");
-        await dialog.GetByText("Tourner à gauche").ClickAsync();
+        var portraitWindow = await dialog.BoundingBoxAsync();
+        Assert.Equal(landscapeWindow!.Width, portraitWindow!.Width, 0.5);
+        Assert.Equal(landscapeWindow.Height, portraitWindow.Height, 0.5);
+        var area = await dialog.Locator(".screen-stage-area").BoundingBoxAsync();
+        var stage = await dialog.Locator(".preview-stage").BoundingBoxAsync();
+        Assert.True(stage!.Y >= area!.Y - 0.5 && stage.Y + stage.Height <= area.Y + area.Height + 0.5, "The portrait preview fits in its area.");
+        await Assertions.Expect(dialog.GetByText("Image à l'envers ? Changez le sens.")).ToBeVisibleAsync();
+        await dialog.GetByTitle("Tourner à gauche").ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "ecrans-fenetre-portrait");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("L'écran a été enregistré. Cliquez sur « Publier » pour l'envoyer à l'écran.");
