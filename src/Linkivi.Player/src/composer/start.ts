@@ -50,14 +50,14 @@ export function start(editor: Editor): void {
   const drawRight = () => {
     const chip = (key: typeof topic, words: string) => h("button", { type: "button", class: `chip${topic === key ? " on" : ""}`, onclick: () => { topic = key; drawRight(); } }, words);
     const blank = h("button", { type: "button", class: "ce-tthumb blank-tile", "data-blank": true, onclick: () => close(blankPage(size.w, size.h)) },
-      h("span", { class: `blank${size.h > size.w ? " port" : ""}` }, icon("plus")), h("b", {}, t("BlankPage")));
+      h("span", { class: "blank", style: `--ratio:${size.w} / ${size.h}` }, icon("plus")), h("b", {}, t("BlankPage")));
     const tiles = topic === "mine"
       ? editor.mine.map((mine) => thumb(mine.doc, mine.name, editor, () => close(mine.doc.w === size.w && mine.doc.h === size.h ? structuredCopy(mine.doc) : resize(structuredCopy(mine.doc), size.w, size.h))))
       : templates.filter((tpl) => topic === "all" || tpl.topic === topic).map((tpl) => thumb(tpl.make(size.w, size.h, t), t(`Tpl${tpl.key}`), editor, () => close(tpl.make(size.w, size.h, t))));
     right.replaceChildren(...[
       h("div", { class: "ce-start-head" }, h("b", {}, t("StartWith")),
         h("div", { class: "chips" }, chip("all", t("TopicAll")), ...topics.map((key) => chip(key, t(`Topic_${key}`))), chip("mine", t("Mine", editor.mine.length)))),
-      h("div", { class: "ce-bigrid" }, blank, h("span", { class: "ce-break", "aria-hidden": "true" }), ...tiles),
+      h("div", { class: "ce-bigrid", style: `--cols:${columns(size.w)}` }, blank, h("span", { class: "ce-break", "aria-hidden": "true" }), ...tiles),
       topic === "mine" && tiles.length === 0 ? h("p", { class: "ce-help" }, t("MineEmpty")) : null].filter((n): n is HTMLDivElement | HTMLParagraphElement => n !== null));
   };
 
@@ -68,6 +68,11 @@ export function start(editor: Editor): void {
     [h("span", { class: "muted" }, t("StartHint")), h("button", { type: "button", class: "btn btn-secondary", onclick: cancel }, t("Cancel"))], cancel, true);
   document.querySelector(".ce")?.append(veil);
   veil.querySelector<HTMLElement>("[data-blank]")?.focus();
+}
+
+/** As many columns as keep every format at the same scale: four landscape pages per row, narrower pages more (eight at most). */
+function columns(width: number): number {
+  return Math.min(8, Math.max(4, Math.round((4 * landscape.w) / width)));
 }
 
 function structuredCopy(page: Page): Page {

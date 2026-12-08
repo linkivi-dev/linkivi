@@ -29,6 +29,11 @@ public class ScenePartCompositionTests(RunningLinkivi linkivi)
         var start = page.GetByRole(AriaRole.Dialog, new() { Name = "Nouvelle composition" });
         await Assertions.Expect(start.Locator(".ce-choice[data-format='col2']")).ToHaveClassAsync(new Regex(@"\bon\b"));
         await RunningLinkivi.CaptureAsync(page, "composition-format-partie");
+        await start.Locator(".ce-choice", new() { HasText = "Paysage" }).ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "composition-format-paysage");
+        await start.Locator(".ce-choice", new() { HasText = "Plus haut que large" }).ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "composition-format-portrait");
+        await start.Locator(".ce-choice[data-format='col2']").ClickAsync();
         await start.Locator(".ce-bigrid").GetByRole(AriaRole.Button, new() { Name = "Bienvenue", Exact = true }).ClickAsync();
         var composer = page.Locator(".ce");
         await Assertions.Expect(composer.Locator(".ce-saved")).ToHaveTextAsync("Enregistré", new() { Timeout = 10_000 });
