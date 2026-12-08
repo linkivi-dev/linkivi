@@ -1,0 +1,20 @@
+@* « Retourner l'image » (rule 16 bis): two quiet icon toggles on the line of « Aperçu ». The preview flips before saving, without script. *@
+@inject IStringLocalizer<ScreenText> T
+
+<span class="mirror-tools" role="group" aria-label="@T["Mirror"]">
+  @foreach (var (name, on, key, icon) in new[] { ("Input.MirrorX", Shape.MirrorX, "MirrorX", "flip-h"), ("Input.MirrorY", Shape.MirrorY, "MirrorY", "flip-v") })
+  {
+    <label class="mirror-tool" title="@T[key + "Tip"]">
+      <input type="checkbox" name="@name" value="true" checked="@on" disabled="@Disabled" data-mirror="@key" aria-label="@T[key + "Tip"]" />
+      <Icon Name="@icon" />
+    </label>
+  }
+</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenShape Shape { get; set; } = ScreenShape.Landscape;
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

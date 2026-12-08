@@ -280,11 +280,8 @@
   <data name="WidgetCountInvalid" xml:space="preserve"><value>From 1 to {0} titles.</value></data>
   <data name="PreviewFeed" xml:space="preserve"><value>RSS feed</value></data>
   <data name="Mirror" xml:space="preserve"><value>Flip the picture</value></data>
-  <data name="MirrorX" xml:space="preserve"><value>Left ↔ right</value></data>
-  <data name="MirrorXHint" xml:space="preserve"><value>Mirror effect</value></data>
-  <data name="MirrorY" xml:space="preserve"><value>Top ↕ bottom</value></data>
-  <data name="MirrorYHint" xml:space="preserve"><value>Upside down</value></data>
-  <data name="MirrorHint" xml:space="preserve"><value>For a screen seen in a mirror or mounted upside down. Both together turn the picture half a turn.</value></data>
+  <data name="MirrorXTip" xml:space="preserve"><value>Mirror effect: left ↔ right</value></data>
+  <data name="MirrorYTip" xml:space="preserve"><value>Upside down: top ↕ bottom</value></data>
   <data name="ReplaceDevice" xml:space="preserve"><value>Replace the device…</value></data>
   <data name="ReplaceDeviceHint" xml:space="preserve"><value>A new device takes the place of this one. The screen keeps everything.</value></data>
   <data name="ReplaceSuggested" xml:space="preserve"><value>Device broken or changed? Replace it: the screen keeps its settings.</value></data>

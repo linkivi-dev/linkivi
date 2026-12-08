@@ -280,11 +280,8 @@
   <data name="WidgetCountInvalid" xml:space="preserve"><value>De 1 à {0} titres.</value></data>
   <data name="PreviewFeed" xml:space="preserve"><value>Flux RSS</value></data>
   <data name="Mirror" xml:space="preserve"><value>Retourner l'image</value></data>
-  <data name="MirrorX" xml:space="preserve"><value>Gauche ↔ droite</value></data>
-  <data name="MirrorXHint" xml:space="preserve"><value>Effet miroir</value></data>
-  <data name="MirrorY" xml:space="preserve"><value>Haut ↕ bas</value></data>
-  <data name="MirrorYHint" xml:space="preserve"><value>Tête en bas</value></data>
-  <data name="MirrorHint" xml:space="preserve"><value>Pour un écran vu dans un miroir ou fixé à l'envers. Les deux ensemble font un demi-tour.</value></data>
+  <data name="MirrorXTip" xml:space="preserve"><value>Effet miroir : gauche ↔ droite</value></data>
+  <data name="MirrorYTip" xml:space="preserve"><value>Tête en bas : haut ↕ bas</value></data>
   <data name="ReplaceDevice" xml:space="preserve"><value>Remplacer l'appareil…</value></data>
   <data name="ReplaceDeviceHint" xml:space="preserve"><value>Un nouvel appareil prend la place de celui-ci. L'écran garde tout.</value></data>
   <data name="ReplaceSuggested" xml:space="preserve"><value>Appareil cassé ou changé ? Remplacez-le : l'écran garde ses réglages.</value></data>

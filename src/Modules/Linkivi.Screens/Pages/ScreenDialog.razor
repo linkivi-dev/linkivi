@@ -189,11 +189,14 @@
         <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" ShowPlaylist="false" Disabled="!editable" />
         <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowTurn="false" Disabled="!editable" />
         <ScreenChoiceFields Choices="Choices" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" ShowZone="false" Disabled="!editable" />
-        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" ShowMirror="true" Disabled="!editable" />
+        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
-        <h3>@T["Preview"]</h3>
+        <div class="preview-head">
+          <h3>@T["Preview"]</h3>
+          <MirrorTools Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
+        </div>
         @if (Screen.Agenda is { Current.Sleep: true })
         {
           <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>

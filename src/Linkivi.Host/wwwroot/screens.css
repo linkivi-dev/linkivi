@@ -317,19 +317,16 @@
 .screen-slide-feed small { color: #9fb0c3; }
 
 /* « Retourner l'image » (ecrans.md, rule 16 bis): two choices that add up; the preview of the Réglages tab flips at once, without script. */
-.mirror-choice { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; }
-.mirror-choice legend { color: var(--text-2); font-size: 13px; margin-bottom: 6px; padding: 0; }
-.mirror-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mirror-option { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; }
-.mirror-option input { position: absolute; opacity: 0; pointer-events: none; }
-.mirror-option .i { width: 20px; height: 20px; color: var(--text-2); flex: none; }
-.mirror-option b { display: block; font-weight: 500; font-size: 13px; }
-.mirror-option small { display: block; font-size: 12px; color: var(--text-2); }
-.mirror-option:has(input:checked) { border-color: var(--accent); background: var(--selected); }
-.mirror-option:has(input:checked) .i { color: var(--accent); }
-.mirror-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.mirror-option:has(input:disabled) { cursor: default; }
-.mirror-choice .hint { font-size: 12px; color: var(--text-2); }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.mirror-tools { display: inline-flex; gap: 2px; }
+.mirror-tool { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r); color: var(--text-3); cursor: pointer; }
+.mirror-tool input { position: absolute; opacity: 0; pointer-events: none; }
+.mirror-tool .i { width: 16px; height: 16px; }
+.mirror-tool:hover { color: var(--text); background: var(--hover); }
+.mirror-tool:has(input:checked) { color: var(--accent); background: var(--selected); }
+.mirror-tool:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mirror-tool:has(input:disabled) { cursor: default; opacity: .6; }
+.screen-modal:has(#screen-tab-widgets:checked) .mirror-tools { visibility: hidden; }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorX"]:checked) .screen-stage { --mirror-x: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
 .modal:has(#screen-tab-settings:checked):has([data-mirror="MirrorY"]:checked) .screen-stage { --mirror-y: -1; transform: scale(var(--mirror-x, 1), var(--mirror-y, 1)); }
 

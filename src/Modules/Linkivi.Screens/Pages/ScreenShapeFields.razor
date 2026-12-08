@@ -1,4 +1,4 @@
-@* Landscape or portrait, the turn of a portrait picture and its flips (rules 15, 16 and 16 bis). The turn and the preview follow the choice before saving, without script. *@
+@* Landscape or portrait, the turn of a portrait picture (rules 15 and 16). The turn and the preview follow the choice before saving, without script. *@
 @inject IStringLocalizer<ScreenText> T
 
 @if (ShowFormat)
@@ -34,24 +34,6 @@
 </fieldset>
 }
 
-@if (ShowMirror)
-{
-<fieldset class="mirror-choice">
-  <legend>@T["Mirror"]</legend>
-  <div class="mirror-options">
-    @foreach (var (name, on, key, icon) in new[] { ("Input.MirrorX", Shape.MirrorX, "MirrorX", "flip-h"), ("Input.MirrorY", Shape.MirrorY, "MirrorY", "flip-v") })
-    {
-      <label class="mirror-option">
-        <input type="checkbox" name="@name" value="true" checked="@on" disabled="@Disabled" data-mirror="@key" />
-        <Icon Name="@icon" />
-        <span><b>@T[key]</b><small>@T[key + "Hint"]</small></span>
-      </label>
-    }
-  </div>
-  <span class="hint">@T["MirrorHint"]</span>
-</fieldset>
-}
-
 @code {
   [Parameter, EditorRequired]
   public ScreenShape Shape { get; set; } = ScreenShape.Landscape;
@@ -64,8 +46,4 @@
 
   [Parameter]
   public bool ShowTurn { get; set; } = true;
-
-  /// <summary>« Retourner l'image » (rule 16 bis), only in the window of a screen.</summary>
-  [Parameter]
-  public bool ShowMirror { get; set; }
 }
