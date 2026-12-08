@@ -452,4 +452,7 @@
   <data name="NothingChosenScene" xml:space="preserve"><value>Choose a scene.</value></data>
   <data name="SceneLoopRefused" xml:space="preserve"><value>This playlist plays in a part of the scene “{0}”: it cannot hold a scene.</value></data>
   <data name="SceneGone" xml:space="preserve"><value>Deleted scene</value></data>
+  <data name="OddShape" xml:space="preserve"><value>Different shape</value></data>
+  <data name="OddShapeIn" xml:space="preserve"><value>Shrunk with bands in part {0} of « {1} »</value></data>
+  <data name="OddShapeCopy" xml:space="preserve"><value>Create a copy at the part’s format</value></data>
 </root>

@@ -4,6 +4,8 @@
 @using System.Text.Json.Nodes
 @using Linkivi.Playlists.Compositions
 @inject CompositionService Compositions
+@inject CompositionLibrary Library
+@inject SceneContents Scenes
 @inject PlaylistAccess Access
 @inject ApplicationSettings Apps
 @inject IStringLocalizer<ComposerText> T
@@ -35,7 +37,27 @@
   [SupplyParameterFromQuery(Name = "at")]
   private int? At { get; set; }
 
-  private string Back => Playlist is { } list ? $"/playlists/{list}" : "/compositions";
+  /// <summary>The scene and its part, from 1, a new composition is made for (rule 2 ter): its format, « ← » back to the scene.</summary>
+  [SupplyParameterFromQuery(Name = "scene")]
+  private Guid? Scene { get; set; }
+
+  [SupplyParameterFromQuery(Name = "part")]
+  private int? Part { get; set; }
+
+  /// <summary>The composition a new one copies at the format <see cref="W"/> × <see cref="H"/>, in its place in the list (rule 2 quater).</summary>
+  [SupplyParameterFromQuery(Name = "from")]
+  private Guid? From { get; set; }
+
+  [SupplyParameterFromQuery(Name = "w")]
+  private int? W { get; set; }
+
+  [SupplyParameterFromQuery(Name = "h")]
+  private int? H { get; set; }
+
+  private (int W, int H)? size;
+  private bool copy;
+
+  private string Back => Scene is { } scene ? $"/scenes?open={scene}" : Playlist is { } list ? $"/playlists/{list}" : "/compositions";
 
   protected override async Task OnInitializedAsync()
   {
@@ -55,11 +77,43 @@
       return;
     }
 
+    var scene = id is null && Scene is { } sceneId ? (await Scenes.ListAsync()).FirstOrDefault(s => s.Id == sceneId) : null;
+    var part = scene is not null && Part is { } n && n >= 1 && n <= scene.Parts ? n - 1 : (int?)null;
+    if (scene is not null && part is { } index)
+    {
+      size = scene.PartSize(index);
+      Playlist ??= scene.PartPlaylists.ElementAtOrDefault(index);
+    }
+    else if (id is null && W is >= 320 and <= 7680 && H is >= 320 and <= 7680)
+    {
+      size = (W.Value, H.Value);
+    }
+
     view = await Compositions.OpenAsync(id, Playlist, n => T["NameOf", n].Value, T["Compositions"].Value);
     if (view is null)
     {
       Navigation.NavigateTo(Back);
+      return;
     }
+
+    if (scene is not null && part is not null)
+    {
+      view = view with { Back = Back, BackLabel = scene.Name };
+    }
+    else
+    {
+      Scene = null;
+    }
+
+    if (id is null && From is { } original && size is { } target && await Library.FindAsync(original) is { } card)
+    {
+      copy = true;
+      var format = CompositionFormats.NearestKey(target.W, target.H) is { } key ? T["Part_" + key].Value : $"{target.W} × {target.H}";
+      var name = T["CopyName", card.Name, format].Value;
+      view = view with { Name = name.Length > CompositionTypes.NameMaxLength ? name[..CompositionTypes.NameMaxLength] : name, Doc = card.Doc };
+    }
+
+    Part = part;
   }
 
   private string Data
@@ -80,6 +134,11 @@
         ["at"] = view.Id is null && At is > 0 ? At - 1 : null,
         ["sprite"] = Assets["icons.svg"],
         ["rss"] = rss,
+        ["size"] = size is { } at ? new JsonObject { ["w"] = at.W, ["h"] = at.H } : null,
+        ["copy"] = copy,
+        ["sceneId"] = Scene,
+        ["part"] = Part,
+        ["replaces"] = copy && view.PlaylistId is not null ? From : null,
         ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
         ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject
         {

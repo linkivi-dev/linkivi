@@ -53,7 +53,7 @@
     <div class="playlist-content">
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" Parts="parts" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>

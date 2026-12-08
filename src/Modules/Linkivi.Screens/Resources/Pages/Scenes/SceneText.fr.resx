@@ -73,4 +73,9 @@
   <data name="CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
   <data name="DoneDuplicated" xml:space="preserve"><value>Scène dupliquée. La copie n’est diffusée sur aucun écran.</value></data>
   <data name="SceneLoop" xml:space="preserve"><value>« {0} » contient une scène : elle ne peut pas passer dans une partie.</value></data>
+  <data name="CreateComposition" xml:space="preserve"><value>Créer une composition</value></data>
+  <data name="AddComposition" xml:space="preserve"><value>Ajouter une composition</value></data>
+  <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
+  <data name="OddShapeText" xml:space="preserve"><value>« {0} » n’a pas la forme de la partie {1} : elle est réduite avec des bandes.</value></data>
+  <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
 </root>

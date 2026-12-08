@@ -152,7 +152,7 @@ export class Stage {
       lang: document.documentElement.lang,
     });
     back.replaceChildren(drawn);
-    fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight);
+    fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight, true);
     await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
     this.frontPage = 1 - this.frontPage;
     this.reveal(back);

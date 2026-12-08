@@ -264,4 +264,18 @@
   <data name="WriteText" xml:space="preserve"><value>Écrire le texte</value></data>
   <data name="ZoomIn" xml:space="preserve"><value>Zoom avant</value></data>
   <data name="ZoomOut" xml:space="preserve"><value>Zoom arrière</value></data>
+  <data name="Part_col1" xml:space="preserve"><value>Colonne étroite</value></data>
+  <data name="Part_col2" xml:space="preserve"><value>Colonne moitié</value></data>
+  <data name="Part_col3" xml:space="preserve"><value>Colonne large</value></data>
+  <data name="Part_row1" xml:space="preserve"><value>Rangée étroite</value></data>
+  <data name="Part_row2" xml:space="preserve"><value>Rangée moitié</value></data>
+  <data name="Part_row3" xml:space="preserve"><value>Rangée large</value></data>
+  <data name="WholeScreen" xml:space="preserve"><value>Écran entier</value></data>
+  <data name="PartsLandscape" xml:space="preserve"><value>Partie d’une scène · paysage</value></data>
+  <data name="PartsPortrait" xml:space="preserve"><value>Partie d’une scène · portrait</value></data>
+  <data name="PartUse1" xml:space="preserve"><value>1/3 + 2/3 et Tiers</value></data>
+  <data name="PartUse2" xml:space="preserve"><value>1/2 + 1/2</value></data>
+  <data name="PartUse3" xml:space="preserve"><value>2/3 + 1/3</value></data>
+  <data name="PartList" xml:space="preserve"><value>{0} · partie {1}</value></data>
+  <data name="CopyName" xml:space="preserve"><value>{0} ({1})</value></data>
 </root>

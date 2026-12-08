@@ -35,6 +35,7 @@ public sealed class ScreensModule : IModule
         services.AddScoped<ScreenPlaylists>();
         services.AddScoped<Scenes.SceneService>();
         services.AddScoped<Scenes.ScenePreviews>();
+        services.AddScoped<Scenes.SceneShapes>();
         services.AddScoped<ISceneCatalog, Scenes.SceneCatalog>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaUsage, Scenes.SceneMediaUsage>();
         services.AddScoped<IScreenOverview, ScreenOverviewReader>();

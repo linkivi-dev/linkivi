@@ -10,6 +10,9 @@ namespace Linkivi.Playlists.Pages;
 public partial class PlaylistPage
 {
     private PlaylistView? view;
+
+    /// <summary>The parts of scenes that play this list (compositions.md, rule 2 quater).</summary>
+    private IReadOnlyList<(string Scene, int Part, int W, int H)> parts = [];
     private IReadOnlyList<MediaSummary> library = [];
     private IReadOnlyList<Compositions.CompositionCard> compositions = [];
 
@@ -106,6 +109,14 @@ public partial class PlaylistPage
 
         view = await Playlists.FindAsync(Id);
         feedsDown = Feeds.Failing(view?.Contents.Select(c => c.Rss?.Address).OfType<string>() ?? []);
+        if (view?.Contents.Any(c => c.IsComposition) == true)
+        {
+            parts = (await SceneContents.ListAsync())
+                .SelectMany(s => s.PartPlaylists.Select((list, index) => (List: list, Scene: s.Name, Part: index + 1, Size: s.PartSize(index))))
+                .Where(p => p.List == Id)
+                .Select(p => (p.Scene, p.Part, p.Size.W, p.Size.H))
+                .ToList();
+        }
         if (view is not null && Done == "Added")
         {
             next = await Start.NextAsync();

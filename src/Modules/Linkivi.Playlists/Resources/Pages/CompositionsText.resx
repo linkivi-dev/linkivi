@@ -63,4 +63,11 @@
   <data name="UsedMany" xml:space="preserve"><value>In {0} lists</value></data>
   <data name="UsedNone" xml:space="preserve"><value>In no list</value></data>
   <data name="UsedOne" xml:space="preserve"><value>In 1 list</value></data>
+  <data name="Part_col1" xml:space="preserve"><value>Narrow column</value></data>
+  <data name="Part_col2" xml:space="preserve"><value>Half column</value></data>
+  <data name="Part_col3" xml:space="preserve"><value>Wide column</value></data>
+  <data name="Part_row1" xml:space="preserve"><value>Narrow row</value></data>
+  <data name="Part_row2" xml:space="preserve"><value>Half row</value></data>
+  <data name="Part_row3" xml:space="preserve"><value>Wide row</value></data>
+  <data name="FilterParts" xml:space="preserve"><value>Scene parts</value></data>
 </root>

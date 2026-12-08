@@ -35,6 +35,14 @@
           }
         </select>
       </span>
+      @if (Scene is { CanCompose: true, Id: { } sceneId } && fixedMedia is null && !Disabled)
+      {
+        <a class="scene-compose" href="/compositions/new?scene=@sceneId&part=@number" data-scene-compose="@number"><Icon Name="plus" Class="i-sm" />@T[chosen is null ? "CreateComposition" : "AddComposition"]</a>
+      }
+      @if (index < Scene.Odd.Count && Scene.Odd[index].Count > 0)
+      {
+        <span class="scene-odd" data-scene-odd="@number"><Icon Name="alert" Class="i-sm" />@T["OddShape"]</span>
+      }
     </span>
   }
 </span>

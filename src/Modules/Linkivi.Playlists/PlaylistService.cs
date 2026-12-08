@@ -65,8 +65,10 @@ internal sealed class PlaylistService(
             var compositionId = Applications.CompositionOf(item.Application, item.Settings);
             var composition = compositionId is { } cid ? pages.GetValueOrDefault(cid) : null;
             var scene = SceneContents.SceneOf(item.Application, item.Settings) is { } sid ? scenes.GetValueOrDefault(sid) : null;
+            var page = composition is null ? null : Applications.ReadDocument(composition.Document);
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName, image?.Width ?? 0, image?.Height ?? 0,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName,
+                image?.Width ?? page?.W ?? 0, image?.Height ?? page?.H ?? 0,
                 image?.Duration, mediaName, settings)
             {
                 CompositionId = compositionId,

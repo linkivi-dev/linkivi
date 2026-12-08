@@ -78,6 +78,14 @@ public sealed partial class ScenesPage
         {
             form = await Scenes.FindAsync(id) is { } scene ? SceneForm.Of(scene) : null;
             error = form is null ? T["Gone"].Value : null;
+            if (form is not null && DeleteId is null)
+            {
+                form = form with
+                {
+                    Odd = await Shapes.OddAsync(form.Orientation, form.Layout, form.Parts),
+                    CanCompose = Access.CanEdit && await Shapes.CanComposeAsync(),
+                };
+            }
         }
         else if (New && Access.CanEdit)
         {

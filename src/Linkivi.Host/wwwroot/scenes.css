@@ -72,3 +72,10 @@
   .scene-grid { grid-template-columns: 1fr; }
   .scene-layout small { display: none; }
 }
+.scene-compose { position: absolute; left: 50%; top: calc(50% + 30px); transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: var(--r); background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); font-size: 12px; white-space: nowrap; text-decoration: none; }
+.scene-compose:hover { background: var(--hover); }
+.scene-odd { position: absolute; left: 36px; top: 8px; z-index: 4; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: var(--warn-bg); color: var(--warn-text); font-size: 12px; font-weight: 500; }
+.scene-odd-list { display: flex; gap: 10px; align-items: flex-start; }
+.scene-odd-list p { margin: 0 0 4px; }
+.scene-odd-list p:last-child { margin-bottom: 0; }
+.scene-modal:has(#screen-tab-widgets:checked) :is(.scene-compose, .scene-odd) { display: none; }

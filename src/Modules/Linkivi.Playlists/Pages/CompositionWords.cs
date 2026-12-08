@@ -13,6 +13,7 @@ internal static class CompositionWords
     public static string Format(CompositionCard card, IStringLocalizer<CompositionsText> t) =>
         card.Doc is { W: 1920, H: 1080 } ? t["Landscape"]
         : card.Doc is { W: 1080, H: 1920 } ? t["Portrait"]
+        : CompositionFormats.PartKey(card.Doc.W, card.Doc.H) is { } part ? t["Part_" + part]
         : $"{card.Doc.W} × {card.Doc.H}";
 
     /// <summary>The page, as the drawings of the back-office read it.</summary>
@@ -52,8 +53,9 @@ internal static class CompositionWords
 
         shown = query["format"] switch
         {
-            "landscape" => shown.Where(c => !c.IsPortrait),
-            "portrait" => shown.Where(c => c.IsPortrait),
+            "landscape" => shown.Where(c => !c.IsPortrait && !IsPart(c)),
+            "portrait" => shown.Where(c => c.IsPortrait && !IsPart(c)),
+            "parts" => shown.Where(IsPart),
             _ => shown,
         };
         shown = query["use"] switch
@@ -65,9 +67,11 @@ internal static class CompositionWords
         return (query[FilterQuery.SortKey] == "name" ? shown.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase) : shown.OrderByDescending(c => c.UpdatedAt)).ToList();
     }
 
+    private static bool IsPart(CompositionCard card) => CompositionFormats.PartKey(card.Doc.W, card.Doc.H) is not null;
+
     public static IReadOnlyList<FilterGroup> Groups(FilterQuery query, IStringLocalizer<CompositionsText> t) =>
     [
-        new(t["GroupFormat"], [query.Option("format", "landscape", t["Landscape"]), query.Option("format", "portrait", t["Portrait"])]),
+        new(t["GroupFormat"], [query.Option("format", "landscape", t["Landscape"]), query.Option("format", "portrait", t["Portrait"]), query.Option("format", "parts", t["FilterParts"])]),
         new(t["GroupUse"], [query.Option("use", "yes", t["UseYes"]), query.Option("use", "no", t["UseNo"])]),
         FilterGroup.Sorting(query.Sort(null, t["SortRecent"]), query.Sort("name", t["SortName"])),
     ];

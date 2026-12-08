@@ -179,6 +179,11 @@
 .ce-fmt small, .ce-choice small { display: block; color: var(--text-3); font-size: 11.5px; }
 .ce-fmt small { font-family: "JetBrains Mono", monospace; white-space: nowrap; font-size: 11px; }
 .ce-fmt { padding: 10px 8px; gap: 8px; }
+.ce-group { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
+.ce-part { flex: none; display: flex; gap: 1px; padding: 1px; width: 28px; height: 17px; border: 2px solid var(--text-2); border-radius: 2px; }
+.ce-part.port { flex-direction: column; width: 17px; height: 28px; margin: 0 5px; }
+.ce-part i { background: var(--border); border-radius: 1px; }
+.ce-part i.me { background: var(--focus); }
 .shape-l { width: 26px; height: 16px; border: 2px solid var(--text-2); border-radius: 2px; flex: none; }
 .shape-p { width: 14px; height: 24px; border: 2px solid var(--text-2); border-radius: 2px; flex: none; margin: 0 6px; }
 .ce-custom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -210,7 +215,7 @@
 .ce-modal .modal-foot .muted { margin-right: auto; color: var(--text-2); font-size: 13px; }
 .ce-modal.wide { width: min(1180px, calc(100vw - 48px)); max-width: none; height: min(760px, calc(100vh - 48px)); }
 .ce-start { display: grid; grid-template-columns: 300px 1fr; min-height: 0; flex: 1; }
-.ce-start-left { padding: 20px 24px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+.ce-start-left { padding: 20px 24px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .ce-start-left .push { margin-top: auto; }
 .ce-start-right { padding: 20px 24px; background: var(--surface-2); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .ce-start-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }

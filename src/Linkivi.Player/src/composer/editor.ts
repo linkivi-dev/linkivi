@@ -35,6 +35,14 @@ export interface Boot {
   templates: SavedTemplate[];
   /** The Flux RSS application is installed: the « Dynamique » tab and its element exist (applications.md, rule 17 bis). */
   rss: boolean;
+  /** The format a new one starts at, for a part of a scene (compositions.md, rule 2 bis); null: from the screens of the list. */
+  size: { w: number; h: number } | null;
+  /** A copy of a composition at the format of a part: the page is the original's, resized, saved at once (rule 2 quater). */
+  copy: boolean;
+  /** The scene and part (from 0) it is made for, or the composition it replaces in its list (rules 2 ter and 2 quater). */
+  sceneId: string | null;
+  part: number | null;
+  replaces: string | null;
 }
 
 export type Panel = "templates" | "text" | "media" | "elements" | "dynamic";

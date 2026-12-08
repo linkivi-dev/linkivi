@@ -452,4 +452,7 @@
   <data name="NothingChosenScene" xml:space="preserve"><value>Choisissez une scène.</value></data>
   <data name="SceneLoopRefused" xml:space="preserve"><value>Cette liste est jouée dans une partie de la scène « {0} » : elle ne peut pas contenir de scène.</value></data>
   <data name="SceneGone" xml:space="preserve"><value>Scène supprimée</value></data>
+  <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
+  <data name="OddShapeIn" xml:space="preserve"><value>Réduite avec des bandes dans la partie {0} de « {1} »</value></data>
+  <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
 </root>
