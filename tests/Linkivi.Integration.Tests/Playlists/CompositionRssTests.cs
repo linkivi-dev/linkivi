@@ -98,7 +98,7 @@ public class CompositionRssTests(PostgresFixture postgres)
         var pending = (await PlaylistAsync(host, horizon, playlist)).PublishedRevision != (await PlaylistAsync(host, horizon, playlist)).DraftRevision;
         await PublishAsync(host, horizon, playlist);
         var gone = await PublishedPageAsync(host, horizon, playlist);
-        await PostAsync(owner, "/settings/apps?add=true&app=Rss", "install-app", ("app", "rss"));
+        await PostAsync(owner, "/settings/apps", "apps", ("app", "rss:on"));
         await PublishAsync(host, horizon, playlist);
         var back = await PublishedPageAsync(host, horizon, playlist);
 

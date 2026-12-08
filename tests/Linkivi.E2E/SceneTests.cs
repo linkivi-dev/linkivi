@@ -20,10 +20,12 @@ public class SceneTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".side-nav").GetByRole(AriaRole.Link, new() { Name = "Scènes" })).ToHaveCountAsync(0);
 
         await page.GotoAsync("/settings/apps");
-        await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Découpage d’écran") })).ToHaveCountAsync(0);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Installer « Découpage d’écran »" }).ClickAsync();
+        await Assertions.Expect(page.GetByText("Découpage d’écran")).ToHaveCountAsync(0);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
+        await page.Locator(".store-name", new() { HasText = "Découpage d’écran" }).ClickAsync();
+        await page.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Découpage d’écran » est installée.");
-        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Désinstaller « Découpage d’écran »" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Désinstaller" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Découpage d’écran") })).ToHaveAttributeAsync("aria-checked", "true");
         await RunningLinkivi.CaptureAsync(page, "applications-decoupage-installee");
 

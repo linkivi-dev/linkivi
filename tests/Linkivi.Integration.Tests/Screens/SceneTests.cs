@@ -32,6 +32,7 @@ public class SceneTests(PostgresFixture postgres)
         var installed = await SplitAsync(owner, true);
         var withSplit = await PageAsync(owner, "/scenes?new=true");
         var apps = await PageAsync(owner, "/settings/apps");
+        var storeSheet = await PageAsync(owner, "/settings/apps?add=true&app=Split");
         var off = await SplitSwitchAsync(owner, false);
         var hiddenWhenOff = await PageAsync(owner, "/scenes");
         await SplitSwitchAsync(owner, true);
@@ -46,14 +47,14 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Contains("value=\"Full\"", withWidget, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"Halves\"", withWidget, StringComparison.Ordinal);
         Assert.DoesNotContain("Installez « Découpage d’écran »", withWidget, StringComparison.Ordinal);
-        Assert.Contains("Installer « Découpage d’écran »", notInstalled, StringComparison.Ordinal);
-        Assert.DoesNotContain("Désinstaller", notInstalled, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=on&app=screen-split", switchedBefore.Headers.Location?.PathAndQuery);
+        Assert.DoesNotContain("Découpage d’écran", notInstalled, StringComparison.Ordinal);
+        Assert.NotEqual(System.Net.HttpStatusCode.Redirect, switchedBefore.StatusCode);
         Assert.Contains("Les scènes apparaissent dès qu’un widget", stillHidden, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=install&app=screen-split", installed.Headers.Location?.PathAndQuery);
         Assert.Contains("value=\"Thirds\"", withSplit, StringComparison.Ordinal);
         Assert.Contains("value=\"Scène 1\"", withSplit, StringComparison.Ordinal);
-        Assert.Contains("Désinstaller « Découpage d’écran »", apps, StringComparison.Ordinal);
+        Assert.DoesNotContain("Désinstaller", apps, StringComparison.Ordinal);
+        Assert.Contains("Désinstaller", storeSheet, StringComparison.Ordinal);
         Assert.Contains("Découpage d’écran activée", apps, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=off&app=screen-split", off.Headers.Location?.PathAndQuery);
         Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenOff, StringComparison.Ordinal);
