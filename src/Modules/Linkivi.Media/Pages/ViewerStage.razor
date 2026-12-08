@@ -6,11 +6,11 @@
     @Arrow(Row.Previous, "prev", "chevron-left", T["Previous"])
     @if (Media.Kind == MediaKind.Image)
     {
-      <div class="preview-stage viewer-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage style="background-image: url('/media/@Media.Id/thumbnail')"><img src="/media/@Media.Id" alt="@Media.Name" fetchpriority="high" /></div>
+      <div class="preview-stage viewer-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage style="@Shape background-image: url('/media/@Media.Id/thumbnail')"><img src="/media/@Media.Id" alt="@Media.Name" fetchpriority="high" /></div>
     }
     else if (Media.State == MediaState.Ready)
     {
-      <div class="preview-stage viewer-stage video-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
+      <div class="preview-stage viewer-stage video-stage @(Media.Height > Media.Width ? "is-portrait" : "")" style="@Shape" data-viewer-stage data-video data-play="@T["Play"]" data-pause="@T["Pause"]">
         <video src="/media/@Media.Id" poster="/media/@Media.Id/thumbnail" controls muted playsinline preload="metadata" aria-label="@Media.Name"></video>
       </div>
     }
@@ -54,7 +54,12 @@
   [Parameter, EditorRequired]
   public Func<Guid, string> Href { get; set; } = null!;
 
-  private RenderFragment Arrow(Guid? to, string side, string icon, string label) => to is { } id
+  /// <summary>The media's own proportions: the stage takes them and fits in the preview area, whose size never changes.</summary>
+  private string Shape => Media.Width > 0 && Media.Height > 0
+    ? FormattableString.Invariant($"--ar: {Media.Width} / {Media.Height}; --arn: {(double)Media.Width / Media.Height:0.#####};")
+    : "";
+
+    private RenderFragment Arrow(Guid? to, string side, string icon, string label) => to is { } id
     ? @<a class="viewer-arrow @side" href="@Href(id)" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>
     : @<span class="viewer-arrow @side" aria-hidden="true" data-off><Icon Name="@icon" /></span>;
 }
