@@ -114,7 +114,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .app-composition { background: #4f6bed; }
 .app-rss { background: #f2541b; }
 .app-scene { background: #2b8a6e; }
-.app-screen-split { background: #2b8a6e; }
 .btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }

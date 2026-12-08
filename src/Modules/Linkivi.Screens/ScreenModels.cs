@@ -71,7 +71,7 @@ internal enum ScreenOutcome
     WidgetNotAFeed,
     WidgetCountInvalid,
 
-    /// <summary>A split layout without Découpage d'écran (scenes.md, rule 5).</summary>
+    /// <summary>A layout or a format that does not exist (scenes.md, rule 5).</summary>
     LayoutRefused,
 
     /// <summary>The scene is gone (scenes.md, rule 10).</summary>

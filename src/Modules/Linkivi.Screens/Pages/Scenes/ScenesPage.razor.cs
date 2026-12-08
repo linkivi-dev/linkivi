@@ -108,7 +108,8 @@ public sealed partial class ScenesPage
 
         var posted = WidgetForm.Posted(Http?.Request, sceneWidgets);
         var draft = new SceneDraft(Form("Input.Name"), Named<ScreenOrientation>("Input.Orientation") ?? form.Orientation, Named<SceneLayout>("Input.Layout") ?? form.Layout,
-            [Part(1), Part(2), Part(3)]) { Fixed = [Fixed(1), Fixed(2), Fixed(3)] };
+            [Part(1), Part(2), Part(3)])
+        { Fixed = [Fixed(1), Fixed(2), Fixed(3)] };
         var result = await Scenes.SaveAsync(form.Id, uint.TryParse(Form("Input.Version"), out var version) ? version : 0, draft, posted);
         if (result.Outcome == ScreenOutcome.Done)
         {

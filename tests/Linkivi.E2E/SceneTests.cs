@@ -71,4 +71,63 @@ public class SceneTests(RunningLinkivi linkivi)
         await player.WaitForTimeoutAsync(1500);
         await RunningLinkivi.CaptureAsync(player, "player-scene");
     }
+
+    [Fact]
+    public async Task A_scene_with_a_fixed_part_is_duplicated_and_plays_in_the_middle_of_a_playlist()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await PlaylistTests.ImportAsync(page, ("Façade.jpg", SKColors.SteelBlue), ("Logo.jpg", SKColors.Orange));
+        await ScreenTests.CreatePlaylistAsync(page, "Infos");
+        await ScreenTests.CreatePlaylistAsync(page, "Bienvenue");
+        var welcome = new Uri(page.Url).AbsolutePath;
+
+        await page.GotoAsync("/scenes?new=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Nom").FillAsync("Partagé");
+        await AccountJourneys.ChooseAsync(dialog, "Liste de la partie 1", "Infos");
+        await dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste de la partie 2" }).And(dialog.Locator(".select-button")).ClickAsync();
+        await dialog.GetByRole(AriaRole.Tab, new() { Name = "Médias" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Option, new() { Name = "Logo" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".scene-part[data-part='2'] .screen-slide")).ToHaveCountAsync(1);
+        await RunningLinkivi.CaptureAsync(page, "scene-partie-fixe");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer la scène" }).ClickAsync();
+        await page.Locator(".scene-card", new() { HasText = "Partagé" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Dupliquer" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Scène dupliquée.");
+        await Assertions.Expect(dialog.GetByLabel("Nom")).ToHaveValueAsync("Partagé (copie)");
+
+        await page.GotoAsync(welcome);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Scène" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Dialog).Locator(".tile")).ToHaveCountAsync(2);
+        await RunningLinkivi.CaptureAsync(page, "liste-choix-scene");
+        await page.GotoAsync(welcome + "?add=scene&at=1");
+        await page.GetByRole(AriaRole.Dialog).Locator(".tile", new() { HasText = "Partagé (copie)" }).ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(2);
+        await Assertions.Expect(page.Locator(".content-row").First).ToContainTextAsync("Partagé (copie)");
+        await RunningLinkivi.CaptureAsync(page, "liste-avec-scene");
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(1280, 720);
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
+        await AccountJourneys.ChooseAsync(dialog, "Liste ou scène", "Bienvenue");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await ScreenTests.PublishScreensAsync(page, "Publié sur 1 écran.");
+
+        await Assertions.Expect(player.Locator(".parts.visible > .part")).ToHaveCountAsync(2);
+        await Assertions.Expect(player.Locator(".parts .part").Nth(1).Locator(".layer.visible")).ToHaveCountAsync(1);
+        await player.WaitForTimeoutAsync(1500);
+        await RunningLinkivi.CaptureAsync(player, "player-scene-dans-liste");
+    }
 }

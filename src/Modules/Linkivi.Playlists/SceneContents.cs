@@ -65,7 +65,11 @@ internal sealed class SceneContents(
         {
             var item = new PlaylistItem
             {
-                Id = Guid.CreateVersion7(), PlaylistId = playlist.Id, Application = Applications.Scene, DurationSeconds = seconds, Settings = Write(new SceneSettings(sceneId)),
+                Id = Guid.CreateVersion7(),
+                PlaylistId = playlist.Id,
+                Application = Applications.Scene,
+                DurationSeconds = seconds,
+                Settings = Write(new SceneSettings(sceneId)),
             };
             db.Items.Add(item);
             items.Insert(Math.Clamp(at ?? items.Count, 0, items.Count), item);

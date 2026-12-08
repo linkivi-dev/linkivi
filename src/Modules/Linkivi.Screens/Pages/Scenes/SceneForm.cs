@@ -24,6 +24,9 @@ public sealed record SceneForm(Guid? Id, string Name, ScreenOrientation Orientat
     public static SceneForm Of(SceneDetails scene) =>
         new(scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts, scene.Version)
         {
-            Fixed = scene.Fixed, Previews = scene.Previews, Screens = scene.Screens, Schedules = scene.Schedules,
+            Fixed = scene.Fixed,
+            Previews = scene.Previews,
+            Screens = scene.Screens,
+            Schedules = scene.Schedules,
         };
 }

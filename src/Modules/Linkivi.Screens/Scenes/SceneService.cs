@@ -73,7 +73,10 @@ internal sealed class SceneService(
         var use = await UseAsync(id, cancellationToken).ConfigureAwait(false);
         return new SceneDetails(scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts, scene.Version)
         {
-            Fixed = scene.Fixed, Previews = previews, Screens = use.Users, Schedules = use.Schedules,
+            Fixed = scene.Fixed,
+            Previews = previews,
+            Screens = use.Users,
+            Schedules = use.Schedules,
         };
     }
 
@@ -81,8 +84,8 @@ internal sealed class SceneService(
     public Task<int> CountAsync(CancellationToken cancellationToken = default) => db.Scenes.CountAsync(cancellationToken);
 
     /// <summary>
-    /// Creates (<paramref name="id"/> null) or changes a scene with its widgets (rules 4 to 9). A split layout needs Découpage d'écran unless
-    /// the scene had it already; the format of a scene shown or programmed stays (rule 12).
+    /// Creates (<paramref name="id"/> null) or changes a scene with its widgets (rules 4 to 9). A part plays a
+    /// playlist without scene or a fixed media (rules 7 bis and 7 ter); the format of a scene shown or programmed stays (rule 12).
     /// </summary>
     public async Task<SceneResult> SaveAsync(
         Guid? id, uint version, SceneDraft draft, IReadOnlyList<ScreenWidget>? widgetsPosted, CancellationToken cancellationToken = default)
@@ -153,8 +156,11 @@ internal sealed class SceneService(
         var name = copyName(source.Name);
         var copy = new Scene
         {
-            Id = Guid.CreateVersion7(), Name = name.Length > Scene.NameMaxLength ? name[..Scene.NameMaxLength] : name, Orientation = source.Orientation,
-            Layout = source.Layout, CreatedAt = clock.GetUtcNow(),
+            Id = Guid.CreateVersion7(),
+            Name = name.Length > Scene.NameMaxLength ? name[..Scene.NameMaxLength] : name,
+            Orientation = source.Orientation,
+            Layout = source.Layout,
+            CreatedAt = clock.GetUtcNow(),
         };
         copy.SetParts(source.Parts, source.Fixed);
         (copy.FixedVideo1, copy.FixedVideo2, copy.FixedVideo3) = (source.FixedVideo1, source.FixedVideo2, source.FixedVideo3);
@@ -162,7 +168,14 @@ internal sealed class SceneService(
         var placed = await db.PlacedWidgets.AsNoTracking().Where(w => w.SceneId == id).ToListAsync(cancellationToken).ConfigureAwait(false);
         db.PlacedWidgets.AddRange(placed.Select(w => new PlacedWidget
         {
-            Id = Guid.CreateVersion7(), SceneId = copy.Id, Kind = w.Kind, On = w.On, Place = w.Place, Size = w.Size, Look = w.Look, Settings = w.Settings,
+            Id = Guid.CreateVersion7(),
+            SceneId = copy.Id,
+            Kind = w.Kind,
+            On = w.On,
+            Place = w.Place,
+            Size = w.Size,
+            Look = w.Look,
+            Settings = w.Settings,
         }));
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return copy.Id;

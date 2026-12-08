@@ -41,8 +41,8 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
 
         await page.GotoAsync(playlist);
         var column = page.Locator(".app-panel");
-        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(5);
-        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Diaporama d’images", "Diaporama de vidéos", "Composition", "Flux RSS"]);
+        await Assertions.Expect(column.Locator(".app-item")).ToHaveCountAsync(6);
+        await Assertions.Expect(column.Locator(".app-item")).ToContainTextAsync(["Image", "Diaporama d’images", "Diaporama de vidéos", "Composition", "Flux RSS", "Scène"]);
         await column.GetByRole(AriaRole.Link, new() { Name = "Gérer les applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
     }
