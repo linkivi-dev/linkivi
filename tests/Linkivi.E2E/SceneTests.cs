@@ -129,5 +129,9 @@ public class SceneTests(RunningLinkivi linkivi)
         await Assertions.Expect(player.Locator(".parts .part").Nth(1).Locator(".layer.visible")).ToHaveCountAsync(1);
         await player.WaitForTimeoutAsync(1500);
         await RunningLinkivi.CaptureAsync(player, "player-scene-dans-liste");
+
+        await page.GotoAsync(welcome);
+        await page.Locator(".app-item", new() { HasText = "Scène" }).DragToAsync(page.Locator(".page-with-panel > .page-full"), new() { TargetPosition = new() { X = 300, Y = 820 } });
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex(@"\?add=scene$"));
     }
 }

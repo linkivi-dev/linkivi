@@ -40,6 +40,7 @@
 
 /* Page of a playlist: the applications column and drag-and-drop (maquettes/listes-applications-videos.html). */
 .page-with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; min-height: 100vh; }
+.page-with-panel > .page-full { align-self: stretch; }
 .playlist-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 150px 120px; }
 .content-open small.content-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
