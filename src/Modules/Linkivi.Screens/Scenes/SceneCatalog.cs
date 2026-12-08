@@ -34,4 +34,23 @@ internal sealed class SceneCatalog(ScreensDbContext db, ScreenAccess access) : I
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
+
+    public async Task<bool> PlaceFixedAsync(Guid sceneId, int part, Guid compositionId, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var scene = await db.Scenes.SingleOrDefaultAsync(s => s.Id == sceneId, cancellationToken).ConfigureAwait(false);
+        if (scene is null || part < 0 || part >= scene.Parts.Count)
+        {
+            return false;
+        }
+
+        var parts = scene.Parts.ToArray();
+        var media = scene.Fixed.ToArray();
+        var kinds = scene.FixedMedia.ToArray();
+        (parts[part], media[part]) = (null, compositionId);
+        scene.SetParts(parts, media);
+        scene.SetKinds(id => kinds.Any(k => k is { Video: true } && k.Id == id), id => id == compositionId || kinds.Any(k => k is { Composition: true } && k.Id == id));
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
 }

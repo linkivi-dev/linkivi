@@ -43,6 +43,8 @@ export interface Boot {
   sceneId: string | null;
   part: number | null;
   replaces: string | null;
+  /** The part shows the new composition all the time, in place of its media (scenes.md, rule 7 bis). */
+  fixedPart: boolean;
 }
 
 export type Panel = "templates" | "text" | "media" | "elements" | "dynamic";

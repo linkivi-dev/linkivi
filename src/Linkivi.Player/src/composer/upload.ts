@@ -38,6 +38,7 @@ export interface SaveTarget {
   sceneId: string | null;
   part: number | null;
   replaces: string | null;
+  fixed: boolean;
 }
 
 export async function savePage(id: string | null, version: number, name: string, doc: Page, playlistId: string | null, at: number | null, target?: SaveTarget): Promise<SaveAnswer> {

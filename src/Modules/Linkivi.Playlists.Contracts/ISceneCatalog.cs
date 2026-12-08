@@ -26,4 +26,10 @@ public interface ISceneCatalog
     /// 2 ter); false when the scene or the part does not exist, or the part already plays something.
     /// </summary>
     Task<bool> PlaceAsync(Guid sceneId, int part, Guid playlistId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The part <paramref name="part"/> (from 0) of the scene shows the composition all the time from now on, in place of what it showed (scenes.md,
+    /// rule 7 bis); false when the scene or the part does not exist.
+    /// </summary>
+    Task<bool> PlaceFixedAsync(Guid sceneId, int part, Guid compositionId, CancellationToken cancellationToken = default);
 }

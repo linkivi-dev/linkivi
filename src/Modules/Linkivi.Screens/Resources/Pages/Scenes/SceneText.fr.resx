@@ -78,4 +78,6 @@
   <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
   <data name="OddShapeText" xml:space="preserve"><value>« {0} » n’a pas la forme de la partie {1} : elle est réduite avec des bandes.</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
+  <data name="TabCompositions" xml:space="preserve"><value>Compositions</value></data>
+  <data name="FixedComposition" xml:space="preserve"><value>Composition fixe</value></data>
 </root>

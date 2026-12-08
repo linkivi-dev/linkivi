@@ -48,6 +48,10 @@
   [SupplyParameterFromQuery(Name = "from")]
   private Guid? From { get; set; }
 
+  /// <summary>The part shows the new composition all the time (scenes.md, rule 7 bis), in place of its media or composition.</summary>
+  [SupplyParameterFromQuery(Name = "fixed")]
+  private bool Fixed { get; set; }
+
   [SupplyParameterFromQuery(Name = "w")]
   private int? W { get; set; }
 
@@ -82,7 +86,10 @@
     if (scene is not null && part is { } index)
     {
       size = scene.PartSize(index);
-      Playlist ??= scene.PartPlaylists.ElementAtOrDefault(index);
+      if (!Fixed)
+      {
+        Playlist ??= scene.PartPlaylists.ElementAtOrDefault(index);
+      }
     }
     else if (id is null && W is >= 320 and <= 7680 && H is >= 320 and <= 7680)
     {
@@ -103,6 +110,7 @@
     else
     {
       Scene = null;
+      Fixed = false;
     }
 
     if (id is null && From is { } original && size is { } target && await Library.FindAsync(original) is { } card)
@@ -139,6 +147,7 @@
         ["sceneId"] = Scene,
         ["part"] = Part,
         ["replaces"] = copy && view.PlaylistId is not null ? From : null,
+        ["fixedPart"] = Fixed,
         ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
         ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject
         {

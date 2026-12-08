@@ -18,16 +18,28 @@
       <span class="scene-part-badge">@number</span>
       <span class="playlist-pick scene-pick">
         <label class="sr-only" for="scene-part-@number">@T["PartPlaylist", number]</label>
-        <select id="scene-part-@number" name="Input.Part@(number)" disabled="@Disabled" data-part-select="@number" class="@(Options.Media.Count > 0 ? "select-tabs" : null)">
-          @if (Options.Media.Count > 0)
+        <select id="scene-part-@number" name="Input.Part@(number)" disabled="@Disabled" data-part-select="@number" class="@(Tabbed ? "select-tabs" : null)">
+          @if (Tabbed)
           {
             <optgroup label="@T["TabPlaylists"]">@Playlists(chosen, fixedMedia)</optgroup>
-            <optgroup label="@T["TabMedia"]">
-              @foreach (var media in Options.Media)
-              {
-                <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]">@media.Name</option>
-              }
-            </optgroup>
+            @if (Options.Media.Count > 0)
+            {
+              <optgroup label="@T["TabMedia"]">
+                @foreach (var media in Options.Media)
+                {
+                  <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]">@media.Name</option>
+                }
+              </optgroup>
+            }
+            @if (Options.Compositions.Count > 0)
+            {
+              <optgroup label="@T["TabCompositions"]">
+                @foreach (var composition in Options.Compositions)
+                {
+                  <option value="@(SceneRules.CompositionPrefix + composition.Id)" selected="@(composition.Id == fixedMedia)" data-hint="@T["FixedComposition"]">@composition.Name</option>
+                }
+              </optgroup>
+            }
           }
           else
           {
@@ -35,9 +47,9 @@
           }
         </select>
       </span>
-      @if (Scene is { CanCompose: true, Id: { } sceneId } && fixedMedia is null && !Disabled)
+      @if (Scene is { CanCompose: true, Id: { } sceneId } && !Disabled)
       {
-        <a class="scene-compose" href="/compositions/new?scene=@sceneId&part=@number" data-scene-compose="@number"><Icon Name="plus" Class="i-sm" />@T[chosen is null ? "CreateComposition" : "AddComposition"]</a>
+        <a class="scene-compose" href="@ComposeHref(sceneId, number, fixedMedia is not null)" data-scene-compose="@number"><Icon Name="plus" Class="i-sm" />@T[chosen is null || fixedMedia is not null ? "CreateComposition" : "AddComposition"]</a>
       }
       @if (index < Scene.Odd.Count && Scene.Odd[index].Count > 0)
       {
@@ -49,6 +61,10 @@
 @foreach (var (playlist, contents) in Options.Previews)
 {
   <template data-preview-of="@playlist"><ScreenSlides Contents="contents" /></template>
+}
+@foreach (var (id, page) in Options.Pages)
+{
+  <template data-preview-of="@(SceneRules.CompositionPrefix + id)"><ScreenSlides Contents="[page]" /></template>
 }
 @foreach (var media in Options.Media)
 {
@@ -64,6 +80,11 @@
 
   [Parameter]
   public bool Disabled { get; set; }
+
+  /// <summary>The composer at the format of the part; for a fixed part, the new composition takes its place (compositions.md, rule 2 ter).</summary>
+  private static string ComposeHref(Guid scene, int part, bool isFixed) => $"/compositions/new?scene={scene}&part={part}{(isFixed ? "&fixed=true" : "")}";
+
+  private bool Tabbed => Options.Media.Count > 0 || Options.Compositions.Count > 0;
 
   /// <summary>The playlists a part may play: not one that holds a scene, which would loop (rule 7 ter).</summary>
   private RenderFragment Playlists(Guid? chosen, Guid? fixedMedia) =>@<text>

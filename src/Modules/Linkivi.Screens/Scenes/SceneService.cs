@@ -11,7 +11,7 @@ namespace Linkivi.Screens.Scenes;
 /// </summary>
 internal sealed class SceneService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists, IMediaLibrary library, ScenePreviews previewer,
-    WidgetService widgets, TimeProvider clock)
+    WidgetService widgets, ICompositionCatalog compositions, TimeProvider clock)
 {
     public async Task<SceneOptions> OptionsAsync(bool previews = false, CancellationToken cancellationToken = default)
     {
@@ -24,7 +24,10 @@ internal sealed class SceneService(
         }
 
         var media = previews ? await library.ListAsync(null, MediaShown, cancellationToken: cancellationToken).ConfigureAwait(false) : [];
-        return new SceneOptions(snapshot.Playlists) { Previews = shown, Media = media };
+        var offered = previews ? await compositions.ListAsync(cancellationToken).ConfigureAwait(false) : [];
+        var pages = previews ? await compositions.ContentsAsync(offered.Select(c => c.Id), SceneRules.FixedSeconds, cancellationToken).ConfigureAwait(false)
+            : new Dictionary<Guid, PublishedContent>();
+        return new SceneOptions(snapshot.Playlists) { Previews = shown, Media = media, Compositions = offered, Pages = pages };
     }
 
     /// <summary>The most recent media a part may show all the time (rule 7 bis).</summary>
@@ -120,7 +123,8 @@ internal sealed class SceneService(
         (scene.Name, scene.Orientation, scene.Layout) = (draft.Name!.Trim(), draft.Orientation, draft.Layout);
         scene.SetParts(draft.Parts, draft.Fixed);
         var media = await library.FindAsync(scene.Fixed.OfType<Guid>(), cancellationToken).ConfigureAwait(false);
-        scene.SetVideos(id => media.TryGetValue(id, out var found) && found.Type == MediaType.Video);
+        var pages = (await compositions.ListAsync(cancellationToken).ConfigureAwait(false)).Select(c => c.Id).ToHashSet();
+        scene.SetKinds(id => media.TryGetValue(id, out var found) && found.Type == MediaType.Video, id => !media.ContainsKey(id) && pages.Contains(id));
         if (widgetsPosted is not null
             && await widgets.PlaceAsync(WidgetHolder.Scene(scene.Id), widgetsPosted, cancellationToken).ConfigureAwait(false) is not WidgetOutcome.Done and var widgetRefused)
         {
@@ -164,6 +168,7 @@ internal sealed class SceneService(
         };
         copy.SetParts(source.Parts, source.Fixed);
         (copy.FixedVideo1, copy.FixedVideo2, copy.FixedVideo3) = (source.FixedVideo1, source.FixedVideo2, source.FixedVideo3);
+        (copy.FixedComposition1, copy.FixedComposition2, copy.FixedComposition3) = (source.FixedComposition1, source.FixedComposition2, source.FixedComposition3);
         db.Scenes.Add(copy);
         var placed = await db.PlacedWidgets.AsNoTracking().Where(w => w.SceneId == id).ToListAsync(cancellationToken).ConfigureAwait(false);
         db.PlacedWidgets.AddRange(placed.Select(w => new PlacedWidget
@@ -227,10 +232,15 @@ internal sealed class SceneService(
             return new(ScreenOutcome.SceneLoop) { Users = [known[looping].Name] };
         }
 
-        var media = draft.Fixed.Take(SceneRules.PartsOf(draft.Layout)).OfType<Guid>().ToList();
-        if (media.Count > 0 && (await library.FindAsync(media, cancellationToken).ConfigureAwait(false)).Values.Count(m => m.Ready) != media.Distinct().Count())
+        var media = draft.Fixed.Take(SceneRules.PartsOf(draft.Layout)).OfType<Guid>().Distinct().ToList();
+        if (media.Count > 0)
         {
-            return new(ScreenOutcome.PlaylistRefused);
+            var ready = (await library.FindAsync(media, cancellationToken).ConfigureAwait(false)).Values.Where(m => m.Ready).Select(m => m.Id);
+            var pages = (await compositions.ListAsync(cancellationToken).ConfigureAwait(false)).Select(c => c.Id);
+            if (media.Except(ready).Except(pages).Any())
+            {
+                return new(ScreenOutcome.PlaylistRefused);
+            }
         }
 
         if (scene is not null && scene.Orientation != draft.Orientation

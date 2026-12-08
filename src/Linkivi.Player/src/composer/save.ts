@@ -73,7 +73,7 @@ export class Saver {
       const sent = this.snapshot();
       this.show("saving");
       const boot = this.editor.boot;
-      const answer = await savePage(this.id, this.version, this.editor.name, this.editor.page, boot.playlistId, this.at, { sceneId: boot.sceneId, part: boot.part, replaces: boot.replaces });
+      const answer = await savePage(this.id, this.version, this.editor.name, this.editor.page, boot.playlistId, this.at, { sceneId: boot.sceneId, part: boot.part, replaces: boot.replaces, fixed: boot.fixedPart });
       switch (answer.kind) {
         case "saved":
           this.version = answer.version;

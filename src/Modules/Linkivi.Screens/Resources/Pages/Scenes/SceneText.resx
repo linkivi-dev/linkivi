@@ -78,4 +78,6 @@
   <data name="OddShape" xml:space="preserve"><value>Different shape</value></data>
   <data name="OddShapeText" xml:space="preserve"><value>« {0} » does not have the shape of part {1}: it is shrunk with bands.</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Create a copy at the part’s format</value></data>
+  <data name="TabCompositions" xml:space="preserve"><value>Compositions</value></data>
+  <data name="FixedComposition" xml:space="preserve"><value>Fixed composition</value></data>
 </root>

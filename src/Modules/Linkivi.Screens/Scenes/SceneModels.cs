@@ -36,6 +36,11 @@ public sealed record SceneOptions(IReadOnlyList<PlaylistSummary> Playlists)
 
     /// <summary>What each playlist would show if published now, for the window of a scene (rule 8): shown in a part as soon as it is chosen.</summary>
     public IReadOnlyDictionary<Guid, IReadOnlyList<PublishedContent>> Previews { get; init; } = new Dictionary<Guid, IReadOnlyList<PublishedContent>>();
+
+    /// <summary>The compositions a part may show all the time (rule 7 bis), the most recent first, with their page.</summary>
+    public IReadOnlyList<CompositionSummary> Compositions { get; init; } = [];
+
+    public IReadOnlyDictionary<Guid, PublishedContent> Pages { get; init; } = new Dictionary<Guid, PublishedContent>();
 }
 
 /// <summary>A scene as its window posts it.</summary>

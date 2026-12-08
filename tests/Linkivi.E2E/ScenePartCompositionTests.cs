@@ -55,5 +55,13 @@ public class ScenePartCompositionTests(RunningLinkivi linkivi)
         await Assertions.Expect(composer.Locator(".ce-saved")).ToHaveTextAsync("Enregistré", new() { Timeout = 10_000 });
         await composer.Locator(".ce-top a").First.ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Dialog).Locator(".scene-odd")).ToHaveCountAsync(0);
+
+        await dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste de la partie 2" }).And(dialog.Locator(".select-button")).ClickAsync();
+        await dialog.GetByRole(AriaRole.Tab, new() { Name = "Compositions" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Option).Filter(new() { Visible = true }).First.ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await page.Locator(".scene-card", new() { HasText = "Accueil" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".scene-part[data-part='2'] .scene-compose")).ToHaveAttributeAsync("href", new Regex("fixed=true"));
+        await RunningLinkivi.CaptureAsync(page, "scene-partie-fixe-composition");
     }
 }

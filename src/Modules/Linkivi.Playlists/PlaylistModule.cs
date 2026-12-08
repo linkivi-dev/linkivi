@@ -26,6 +26,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<Compositions.CompositionLibrary>();
         services.AddScoped<Compositions.CompositionPlacement>();
         services.AddScoped<ICompositionShapes, Compositions.CompositionShapes>();
+        services.AddScoped<ICompositionCatalog, Compositions.CompositionCatalog>();
         services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
         services.AddScoped<IMediaUsage, Compositions.CompositionMediaUsage>();

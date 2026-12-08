@@ -13,7 +13,7 @@
           @T["OddShapeText", composition.Name, part]
           @if (Editable && Scene is { CanCompose: true, Id: { } sceneId })
           {
-            @(" ")<a class="link" href="/compositions/new?from=@composition.Id&scene=@sceneId&part=@part&playlist=@playlist" data-odd-copy="@composition.Id">@T["OddShapeCopy"]</a>
+            @(" ")<a class="link" href="@CopyHref(composition.Id, sceneId, part, playlist)" data-odd-copy="@composition.Id">@T["OddShapeCopy"]</a>
           }
         </p>
       }
@@ -27,6 +27,10 @@
 
   [Parameter]
   public bool Editable { get; set; }
+
+  /// <summary>The copy takes the place of the original in the part's list, or in the fixed part (compositions.md, rule 2 quater).</summary>
+  private static string CopyHref(Guid composition, Guid scene, int part, Guid? playlist) =>
+    $"/compositions/new?from={composition}&scene={scene}&part={part}" + (playlist is { } list ? $"&playlist={list}" : "&fixed=true");
 
   private IReadOnlyList<(int Part, CompositionShape Composition, Guid? Playlist)> Odd =>
     Scene.Odd.SelectMany((list, index) => list.Select(c => (index + 1, c, Scene.Part(index)))).ToList();

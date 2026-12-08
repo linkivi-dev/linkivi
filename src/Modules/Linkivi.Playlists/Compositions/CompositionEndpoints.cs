@@ -19,6 +19,8 @@ public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, 
     public int? Part { get; init; }
 
     public Guid? Replaces { get; init; }
+
+    public bool Fixed { get; init; }
 }
 
 /// <summary>« Enregistrer comme modèle… »: the name and the page.</summary>
@@ -54,7 +56,7 @@ internal static class CompositionEndpoints
             var saved = await compositions.SaveAsync(id, save.Version, save.Name, save.Doc, joins, save.At, cancellationToken).ConfigureAwait(false);
             if (id is null && saved is { Outcome: PlaylistOutcome.Done, Id: { } created })
             {
-                await placement.PlaceAsync(created, save.PlaylistId, new(save.SceneId, save.Part, save.Replaces), (scene, part) => t["PartList", scene, part], cancellationToken).ConfigureAwait(false);
+                await placement.PlaceAsync(created, save.PlaylistId, new(save.SceneId, save.Part, save.Replaces) { Fixed = save.Fixed }, (scene, part) => t["PartList", scene, part], cancellationToken).ConfigureAwait(false);
             }
 
             return saved.Outcome switch

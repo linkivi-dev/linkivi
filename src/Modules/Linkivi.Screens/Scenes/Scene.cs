@@ -51,14 +51,25 @@ internal sealed class Scene : IOrganizationOwned
 
     public bool FixedVideo3 { get; set; }
 
+    /// <summary>Whether the fixed content of the part is a composition of the library rather than a media.</summary>
+    public bool FixedComposition1 { get; set; }
+
+    public bool FixedComposition2 { get; set; }
+
+    public bool FixedComposition3 { get; set; }
+
     /// <summary>The fixed media of each part with its kind, as « Publier » freezes them.</summary>
     public IReadOnlyList<FixedMedia?> FixedMedia =>
-        new[] { (Fixed1, FixedVideo1), (Fixed2, FixedVideo2), (Fixed3, FixedVideo3) }.Take(SceneRules.PartsOf(Layout))
-            .Select(f => f.Item1 is { } id ? new FixedMedia(id, f.Item2) : null).ToList();
+        new[] { (Fixed1, FixedVideo1, FixedComposition1), (Fixed2, FixedVideo2, FixedComposition2), (Fixed3, FixedVideo3, FixedComposition3) }
+            .Take(SceneRules.PartsOf(Layout))
+            .Select(f => f.Item1 is { } id ? new FixedMedia(id, f.Item2) { Composition = f.Item3 } : null).ToList();
 
-    /// <summary>Marks which fixed media are videos.</summary>
-    public void SetVideos(Func<Guid, bool> isVideo) =>
+    /// <summary>Marks which fixed contents are videos, and which are compositions.</summary>
+    public void SetKinds(Func<Guid, bool> isVideo, Func<Guid, bool> isComposition)
+    {
         (FixedVideo1, FixedVideo2, FixedVideo3) = (Fixed1 is { } a && isVideo(a), Fixed2 is { } b && isVideo(b), Fixed3 is { } c && isVideo(c));
+        (FixedComposition1, FixedComposition2, FixedComposition3) = (Fixed1 is { } d && isComposition(d), Fixed2 is { } e && isComposition(e), Fixed3 is { } f && isComposition(f));
+    }
 
     public DateTimeOffset CreatedAt { get; set; }
 

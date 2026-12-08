@@ -101,6 +101,18 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("fixed3");
 
+                    b.Property<bool>("FixedComposition1")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_composition1");
+
+                    b.Property<bool>("FixedComposition2")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_composition2");
+
+                    b.Property<bool>("FixedComposition3")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fixed_composition3");
+
                     b.Property<bool>("FixedVideo1")
                         .HasColumnType("boolean")
                         .HasColumnName("fixed_video1");

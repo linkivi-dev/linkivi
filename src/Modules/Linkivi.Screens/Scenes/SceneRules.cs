@@ -11,12 +11,22 @@ namespace Linkivi.Screens.Scenes;
 /// </summary>
 public sealed record FrozenScene(Guid Id, SceneLayout Layout, IReadOnlyList<Guid?> Parts, string Widgets, IReadOnlyList<FixedMedia?>? Fixed = null)
 {
-    /// <summary>The fixed media of the parts.</summary>
-    public IEnumerable<Guid> Media => Fixed?.OfType<FixedMedia>().Select(f => f.Id) ?? [];
+    /// <summary>The media of the fixed parts: the image or video, or those of the composition.</summary>
+    public IEnumerable<Guid> Media => Fixed?.OfType<FixedMedia>().SelectMany(f => f.Composition ? f.Media ?? [] : [f.Id]) ?? [];
 }
 
-/// <summary>The media a part shows all the time (scenes.md, rule 7 bis), and whether it is a video.</summary>
-public sealed record FixedMedia(Guid Id, bool Video);
+/// <summary>
+/// What a part shows all the time (scenes.md, rule 7 bis): a media, and whether it is a video, or a composition of the library with its page
+/// and media as « Publier » froze them.
+/// </summary>
+public sealed record FixedMedia(Guid Id, bool Video)
+{
+    public bool Composition { get; init; }
+
+    public string? Page { get; init; }
+
+    public IReadOnlyList<Guid>? Media { get; init; }
+}
 
 /// <summary>The layouts of the scenes (scenes.md, rules 5 to 7, 15).</summary>
 internal static class SceneRules
@@ -47,11 +57,17 @@ internal static class SceneRules
     /// <summary>« media:{id} », a fixed media as the part chooser and the window's previews name it (rule 7 bis).</summary>
     public const string MediaPrefix = "media:";
 
-    /// <summary>A fixed media as a content: shown whole on its blurred background, without sound (rules 7 bis and 15).</summary>
-    public static PublishedContent FixedContent(MediaSummary media) => FixedContent(new FixedMedia(media.Id, media.Type == MediaType.Video));
+    /// <summary>« composition:{id} », a fixed composition as the part chooser and the window's previews name it.</summary>
+    public const string CompositionPrefix = "composition:";
 
-    public static PublishedContent FixedContent(FixedMedia media) =>
-        new(media.Video ? PublishedContent.Video : PublishedContent.Image, FixedSeconds, media.Id, ContentLook.Default);
+    /// <summary>A fixed media as a content: shown whole on its blurred background, without sound (rules 7 bis and 15).</summary>
+    public static PublishedContent FixedContent(MediaSummary media) => FixedContent(new FixedMedia(media.Id, media.Type == MediaType.Video))!;
+
+    /// <summary>A fixed media or a frozen composition as a content; nothing for a composition without its page.</summary>
+    public static PublishedContent? FixedContent(FixedMedia media) =>
+        media.Composition
+            ? media.Page is { } page ? new(PublishedContent.Composition, FixedSeconds, null, ContentLook.Default) { Page = page, Media = media.Media ?? [] } : null
+            : new(media.Video ? PublishedContent.Video : PublishedContent.Image, FixedSeconds, media.Id, ContentLook.Default);
 
     /// <summary>A new scene: halves (rule 6).</summary>
     public const SceneLayout Default = SceneLayout.Halves;

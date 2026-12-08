@@ -88,7 +88,7 @@ internal sealed class PlayerService(
     {
         List<PlayerImage> Loop(int index) =>
             scene.Fixed is { } fixedParts && index < fixedParts.Count && fixedParts[index] is { } fixedMedia
-                ? Images(SceneRules.FixedContent(fixedMedia)).ToList()
+                ? SceneRules.FixedContent(fixedMedia) is { } content ? Images(content).ToList() : []
                 : scene.Parts[index] is { } playlist ? Images(shown.GetValueOrDefault(playlist)) : [];
         var loops = scene.Parts.Select((_, index) => Loop(index)).ToList();
         var first = loops.Count > 0 ? loops[0] : [];
@@ -155,7 +155,8 @@ internal sealed class PlayerService(
     {
         var contents = (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
             .SelectMany(p => p.Contents)
-            .SelectMany(c => c.Feed is { } feed ? [feed.Address] : c.Page is { } page ? PlayerPages.Feeds(page) : []);
+            .SelectMany(c => c.Feed is { } feed ? [feed.Address] : c.Page is { } page ? PlayerPages.Feeds(page) : [])
+            .Concat(SceneRules.Read(screen.PublishedScenes).SelectMany(s => s.Fixed ?? []).SelectMany(f => f?.Page is { } page ? PlayerPages.Feeds(page) : []));
         if (contents.FirstOrDefault(a => FeedAddress.KeyOf(a) == key) is { } address)
         {
             return address;

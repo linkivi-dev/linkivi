@@ -82,7 +82,7 @@ public sealed partial class ScenesPage
             {
                 form = form with
                 {
-                    Odd = await Shapes.OddAsync(form.Orientation, form.Layout, form.Parts),
+                    Odd = await Shapes.OddAsync(form.Orientation, form.Layout, form.Parts, form.Fixed),
                     CanCompose = Access.CanEdit && await Shapes.CanComposeAsync(),
                 };
             }
@@ -229,10 +229,11 @@ public sealed partial class ScenesPage
 
     private Guid? Part(int number) => Guid.TryParse(Form($"Input.Part{number}"), out var id) ? id : null;
 
-    /// <summary>A part posted « media:{id} » shows that media all the time (rule 7 bis).</summary>
+    /// <summary>A part posted « media:{id} » or « composition:{id} » shows that media or composition all the time (rule 7 bis).</summary>
     private Guid? Fixed(int number) =>
-        Form($"Input.Part{number}") is { } posted && posted.StartsWith(SceneRules.MediaPrefix, StringComparison.Ordinal)
-        && Guid.TryParse(posted[SceneRules.MediaPrefix.Length..], out var id) ? id : null;
+        Form($"Input.Part{number}") is { } posted
+        && new[] { SceneRules.MediaPrefix, SceneRules.CompositionPrefix }.FirstOrDefault(p => posted.StartsWith(p, StringComparison.Ordinal)) is { } prefix
+        && Guid.TryParse(posted[prefix.Length..], out var id) ? id : null;
 
     private T? Named<T>(string key) where T : struct, Enum =>
         Enum.TryParse<T>(Form(key), out var value) && Enum.IsDefined(value) && !int.TryParse(Form(key), out _) ? value : null;

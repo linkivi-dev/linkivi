@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Playlists.Compositions;
 
 /// <summary>Where a new composition made for a part of a scene goes (compositions.md, rules 2 ter and 2 quater).</summary>
-public sealed record CompositionTarget(Guid? SceneId, int? Part, Guid? Replaces);
+public sealed record CompositionTarget(Guid? SceneId, int? Part, Guid? Replaces)
+{
+    /// <summary>The part shows the composition all the time, in place of what it showed (scenes.md, rule 7 bis).</summary>
+    public bool Fixed { get; init; }
+}
 
 /// <summary>
 /// After the first save of a composition made from a scene: an empty part plays a new list « {scene} · partie {n} » that holds it; a copy at
@@ -15,6 +19,16 @@ internal sealed class CompositionPlacement(PlaylistsDbContext db, CompositionLib
     /// <summary>Done after <paramref name="created"/> is saved, which joined <paramref name="playlistId"/> when given unless it replaces a composition there.</summary>
     public async Task PlaceAsync(Guid created, Guid? playlistId, CompositionTarget target, Func<string, int, string> listName, CancellationToken cancellationToken = default)
     {
+        if (target is { Fixed: true, SceneId: { } fixedScene, Part: { } fixedPart })
+        {
+            foreach (var catalog in catalogs)
+            {
+                await catalog.PlaceFixedAsync(fixedScene, fixedPart, created, cancellationToken).ConfigureAwait(false);
+            }
+
+            return;
+        }
+
         if (target.Replaces is { } original && playlistId is { } list)
         {
             await ReplaceAsync(list, original, created, cancellationToken).ConfigureAwait(false);

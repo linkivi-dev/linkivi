@@ -13,7 +13,8 @@ namespace Linkivi.Screens;
 /// company's time zone. A screen whose zone was deleted stands in the default zone (organisations.md, rule 21).
 /// </summary>
 internal sealed class ScreenDirectory(
-    IOrganizationDirectory organizations, IPublishedPlaylists playlists, IInstalledApplications applications, ScreensDbContext db, TimeProvider clock)
+    IOrganizationDirectory organizations, IPublishedPlaylists playlists, IInstalledApplications applications, ICompositionCatalog compositions, ScreensDbContext db,
+    TimeProvider clock)
 {
     public static readonly TimeSpan OnlineFor = TimeSpan.FromSeconds(90);
 
@@ -30,7 +31,10 @@ internal sealed class ScreenDirectory(
         var enabled = WidgetRules.Usable(kinds, await applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken).ConfigureAwait(false));
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
         var scenes = await db.Scenes.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled, Scenes = scenes };
+        var fixedPages = scenes.SelectMany(s => s.FixedMedia).Where(f => f is { Composition: true }).Select(f => f!.Id).ToList();
+        var pages = fixedPages.Count == 0 ? new Dictionary<Guid, PublishedContent>()
+            : await compositions.ContentsAsync(fixedPages, SceneRules.FixedSeconds, cancellationToken).ConfigureAwait(false);
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled, Scenes = scenes, Pages = pages };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)
@@ -42,6 +46,9 @@ internal sealed class ScreenDirectory(
         public IReadOnlyList<PlacedWidget> Widgets { get; init; } = [];
 
         public IReadOnlyList<Scene> Scenes { get; init; } = [];
+
+        /// <summary>The compositions the fixed parts of the scenes show, as « Publier » freezes them (scenes.md, rule 7 bis).</summary>
+        public IReadOnlyDictionary<Guid, PublishedContent> Pages { get; init; } = new Dictionary<Guid, PublishedContent>();
 
         /// <summary>The kinds of widgets the company keeps on (applications.md, rule 21).</summary>
         public IReadOnlySet<WidgetKind> Enabled { get; init; } = new HashSet<WidgetKind>();
@@ -68,7 +75,11 @@ internal sealed class ScreenDirectory(
         /// <summary>A scene as « Publier » freezes it: its layout, the playlists of its parts that exist, its fixed media, its widgets (ADR 0027).</summary>
         public FrozenScene Freeze(Scene scene) =>
             new(scene.Id, scene.Layout, scene.Parts.Select(p => PlaylistOf(p) is not null ? p : null).ToList(),
-                WidgetRules.Write(WidgetRules.OnScene(Widgets, Enabled, scene.Id)), scene.Fixed.Any(f => f is not null) ? scene.FixedMedia : null);
+                WidgetRules.Write(WidgetRules.OnScene(Widgets, Enabled, scene.Id)), scene.Fixed.Any(f => f is not null) ? scene.FixedMedia.Select(Frozen).ToList() : null);
+
+        /// <summary>A fixed composition with its page and media as they are now; a media as it is.</summary>
+        private FixedMedia? Frozen(FixedMedia? part) =>
+            part is { Composition: true } && Pages.TryGetValue(part.Id, out var page) ? part with { Page = page.Page, Media = page.Media } : part;
 
         public string ScenesTextOf(Screen screen) => SceneRules.Write(ScenesOf(screen).Select(Freeze).ToList());
 
