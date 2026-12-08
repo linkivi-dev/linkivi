@@ -284,6 +284,15 @@ export class Playback {
     window.clearTimeout(this.timer);
   }
 
+  /** Stops for good, the files it read leaving the memory: a part of a scene that ends. */
+  dispose(): void {
+    this.stop();
+    this.sources.forEach((source) => {
+      if (source.startsWith("blob:")) URL.revokeObjectURL(source);
+    });
+    this.sources.clear();
+  }
+
   /** Standby: nothing on the screen until the next state or slot (ecrans.md, rule 44). */
   sleep(revision: string): void {
     this.stop();

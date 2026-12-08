@@ -160,3 +160,6 @@
 .pv-qr { background: linear-gradient(180deg, #8fb6d9, #2a3a4f); }
 .pv-qr .qr { right: 8%; bottom: 12%; width: 22%; aspect-ratio: 1; background: #fff; border: 4px solid #fff; background-image: repeating-conic-gradient(#0b1f3a 0 25%, #fff 0 50%); background-size: 25% 25%; }
 .store-feature .pv-rss .title { height: 12%; }
+.pv-split { background: #111821; }
+.pv-split .a { left: 6%; top: 10%; width: 56%; height: 80%; border-radius: 3px; background: #4f6bed; }
+.pv-split .b { left: 64%; top: 10%; width: 30%; height: 80%; border-radius: 3px; background: #2b8a6e; }

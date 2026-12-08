@@ -13,6 +13,8 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Lecteur | `Viewer` | Rôle : voit les écrans et contenus de son périmètre, sans rien modifier. |
 | Périmètre | `Scope` | Zones auxquelles un Éditeur ou un Lecteur a accès : des zones choisies ou toute l'organisation. |
 | Zone | `Zone` | Regroupement d'écrans (un site, un bâtiment, un étage…). Tout écran est dans une zone ; chaque organisation a une zone **Défaut**. Sert de périmètre aux Éditeurs et Lecteurs. |
+| Scène | `Scene` | Ce qu'un écran peut diffuser à la place d'une liste : un découpage en 1 à 3 **parties** (une liste chacune) et des widgets réglés une seule fois pour tous les écrans qui la diffusent. Visible seulement si un widget ou une application qui en a besoin est activé. |
+| Partie | `Part` (`Part1`…) | Un morceau d'une scène : Gauche, Centre, Droite en paysage ; Haut, Milieu, Bas en portrait. Jamais « zone », qui désigne un groupe d'écrans. |
 | Écran | `Screen` | Un affichage géré par Linkivi, relié à un appareil. |
 | Mur d'écrans | `ScreenWall` | Plusieurs écrans qui affichent ensemble un même contenu. |
 | Appareil / player | `Device` / `Player` | Le logiciel qui tourne sur le boîtier (web, Android, Windows, Raspberry Pi). |

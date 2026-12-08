@@ -7,6 +7,9 @@ public enum ScheduleKind
 {
     List,
     Sleep,
+
+    /// <summary>A scene instead of a playlist (scenes.md, rule 13; ADR 0027).</summary>
+    Scene,
 }
 
 /// <summary>Which screens a schedule aims at (rule 32).</summary>
@@ -29,8 +32,11 @@ public sealed class PlaylistSchedule : IOrganizationOwned
 
     public ScheduleKind Kind { get; set; }
 
-    /// <summary>Null for a sleep.</summary>
+    /// <summary>Null for a sleep or a scene.</summary>
     public Guid? PlaylistId { get; set; }
+
+    /// <summary>The scene shown, for <see cref="ScheduleKind.Scene"/>.</summary>
+    public Guid? SceneId { get; set; }
 
     public ScheduleTarget Target { get; set; }
 
@@ -53,7 +59,7 @@ public sealed class PlaylistSchedule : IOrganizationOwned
 
     public DateTimeOffset CreatedAt { get; set; }
 
-    public AgendaSlot Slot => new(Kind == ScheduleKind.Sleep ? null : PlaylistId, Days, Start, End, From, To);
+    public AgendaSlot Slot => new(Kind == ScheduleKind.List ? PlaylistId : null, Days, Start, End, From, To) { Scene = Kind == ScheduleKind.Scene ? SceneId : null };
 
     /// <summary>Whether it aims at this screen, which stands in <paramref name="zone"/>.</summary>
     public bool Covers(Guid screen, Guid zone) => Target switch

@@ -1,6 +1,7 @@
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Pages;
+using Linkivi.Screens.Scenes;
 using Linkivi.Screens.Schedules;
 using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +29,8 @@ internal sealed class ScreenDirectory(
         var kinds = await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false);
         var enabled = WidgetRules.Usable(kinds, await applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken).ConfigureAwait(false));
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
-        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled };
+        var scenes = await db.Scenes.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new Snapshot(zones, published, clock.GetUtcNow()) { Schedules = schedules, TimeZone = zone, Widgets = widgets, Enabled = enabled, Scenes = scenes };
     }
 
     public sealed record Snapshot(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists, DateTimeOffset Now)
@@ -39,6 +41,8 @@ internal sealed class ScreenDirectory(
 
         public IReadOnlyList<PlacedWidget> Widgets { get; init; } = [];
 
+        public IReadOnlyList<Scene> Scenes { get; init; } = [];
+
         /// <summary>The kinds of widgets the company keeps on (applications.md, rule 21).</summary>
         public IReadOnlySet<WidgetKind> Enabled { get; init; } = new HashSet<WidgetKind>();
 
@@ -47,6 +51,22 @@ internal sealed class ScreenDirectory(
 
         public string WidgetsTextOf(Screen screen) => WidgetRules.Write(WidgetsOf(screen));
 
+        public Scene? SceneOf(Guid? sceneId) => sceneId is null ? null : Scenes.FirstOrDefault(s => s.Id == sceneId);
+
+        /// <summary>The scenes « Publier » would give the screen: the one it shows and those it programs (scenes.md, rule 14).</summary>
+        public IReadOnlyList<Scene> ScenesOf(Screen screen) =>
+            new[] { screen.SceneId }.Concat(AgendaOf(screen).Select(s => s.Scene)).OfType<Guid>().Distinct()
+                .Select(id => SceneOf(id)).OfType<Scene>().ToList();
+
+        /// <summary>A scene as « Publier » freezes it: its layout, the playlists of its parts that exist, its widgets (ADR 0027).</summary>
+        public FrozenScene Freeze(Scene scene) =>
+            new(scene.Id, scene.Layout, scene.Parts.Select(p => PlaylistOf(p) is not null ? p : null).ToList(),
+                WidgetRules.Write(WidgetRules.OnScene(Widgets, Enabled, scene.Id)));
+
+        public string ScenesTextOf(Screen screen) => SceneRules.Write(ScenesOf(screen).Select(Freeze).ToList());
+
+        /// <summary>The playlists of the parts of the scenes the screen would get.</summary>
+        private IEnumerable<Guid> PartsOf(Screen screen) => ScenesOf(screen).SelectMany(s => s.Parts).OfType<Guid>();
         /// <summary>The company's local time now.</summary>
         public DateTime Local => TimeZoneInfo.ConvertTime(Now, TimeZone).DateTime;
 
@@ -62,7 +82,9 @@ internal sealed class ScreenDirectory(
 
         /// <summary>The slots the screen would get from « Publier » (rule 36).</summary>
         public IReadOnlyList<AgendaSlot> AgendaOf(Screen screen) =>
-            PlaylistSchedule.AgendaOf(Schedules.Where(s => s.Kind == ScheduleKind.Sleep || PlaylistOf(s.PlaylistId) is not null), screen.Id, ZoneOf(screen), Today);
+            PlaylistSchedule.AgendaOf(
+                Schedules.Where(s => s.Kind == ScheduleKind.Sleep || PlaylistOf(s.PlaylistId) is not null || (s.Kind == ScheduleKind.Scene && SceneOf(s.SceneId) is not null)),
+                screen.Id, ZoneOf(screen), Today);
 
         public string AgendaTextOf(Screen screen) => Agenda.Write(AgendaOf(screen));
 
@@ -70,7 +92,8 @@ internal sealed class ScreenDirectory(
         public string RevisionOf(Screen screen) =>
             ScreenRevision.Of(
                 screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
-                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets, screen.PublishedSync);
+                screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets, screen.PublishedSync,
+                screen.PublishedSceneId, screen.PublishedScenes);
 
         /// <summary>
         /// Whether « Publier » would change what the screen shows (rules 17, 36 and 50): its name, playlist, format, agenda, widgets or zone synchronization, or the
@@ -78,6 +101,7 @@ internal sealed class ScreenDirectory(
         /// </summary>
         public bool IsPending(Screen screen) =>
             screen.Name != screen.PublishedName || screen.PlaylistId != screen.PublishedPlaylistId
+            || screen.SceneId != screen.PublishedSceneId || ScenesTextOf(screen) != screen.PublishedScenes
             || screen.Shape.LooksOtherThan(screen.PublishedShape)
             || ToSend(screen).Count > 0
             || AgendaTextOf(screen) != Agenda.Live(screen.PublishedAgenda, Today)
@@ -86,13 +110,14 @@ internal sealed class ScreenDirectory(
 
         /// <summary>The playlists « Publier » would publish for this screen: its own and the programmed ones, when they changed.</summary>
         public HashSet<Guid> ToSend(Screen screen) =>
-            new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => s.Playlist))
+            new[] { screen.PlaylistId }.Concat(AgendaOf(screen).Select(s => s.Playlist)).Concat(PartsOf(screen).Cast<Guid?>())
                 .Where(p => PlaylistOf(p)?.ToPublish == true).OfType<Guid>().ToHashSet();
 
         /// <summary>Every playlist the screen shows or will show once published, programmed ones included.</summary>
         public HashSet<Guid> Shows(Screen screen) =>
             new[] { screen.PlaylistId, screen.PublishedPlaylistId }.OfType<Guid>()
                 .Concat(AgendaOf(screen).Select(s => s.Playlist).OfType<Guid>()).Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist).OfType<Guid>())
+                .Concat(PartsOf(screen)).Concat(SceneRules.Read(screen.PublishedScenes).SelectMany(s => s.Parts).OfType<Guid>())
                 .ToHashSet();
 
         /// <summary>The local moment « Rallumer » keeps the screen awake until, if still to come.</summary>

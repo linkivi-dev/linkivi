@@ -3,6 +3,7 @@
 @inject ISignedInPerson Person
 @inject NavigationManager Navigation
 @inject Linkivi.Screens.IScreenPublication Publication
+@inject Linkivi.Screens.Scenes.ISceneVisibility SceneVisibility
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
@@ -19,6 +20,10 @@
       <a class="nav-item" href="/media" aria-current="@Under("/media")"><Icon Name="image" />@L["Media"]</a>
       <a class="nav-item" href="/compositions" aria-current="@Under("/compositions")"><Icon Name="apps" />@L["Compositions"]</a>
       <a class="nav-item" href="/playlists" aria-current="@Under("/playlists")"><Icon Name="list" />@L["Playlists"]</a>
+      @if (scenes)
+      {
+        <a class="nav-item" href="/scenes" aria-current="@Under("/scenes")"><Icon Name="layout" />@L["Scenes"]</a>
+      }
       <div class="nav-group">@L["Broadcast"]</div>
       <a class="nav-item" href="/screens" aria-current="@Under("/screens")"><Icon Name="monitor" />@L["Screens"]@if (pending)
         {
@@ -83,12 +88,16 @@
   /// <summary>Something waits for « Publier » on the Screens page (ecrans.md, rule 18).</summary>
   private bool pending;
 
+  /// <summary>Scènes shows while a widget or an application that needs it is on (scenes.md, rule 1).</summary>
+  private bool scenes;
+
   /// <summary>The page waits for the mark: both read the same database contexts, one at a time.</summary>
   private bool ready;
 
   protected override async Task OnInitializedAsync()
   {
     pending = Person.Organization is not null && await Publication.HasPendingAsync();
+    scenes = Person.Organization is not null && await SceneVisibility.VisibleAsync();
     ready = true;
   }
 

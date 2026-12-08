@@ -67,7 +67,19 @@ public sealed record PlayerState(
     public bool? MirrorY { get; init; }
 
     public long? ServerTime { get; init; }
+
+    /// <summary>
+    /// A scene split in 2 or 3 parts (scenes.md, rule 15; ADR 0027), the first one first: each part plays its own loop. <see cref="Images"/> is
+    /// then the loop of the first part, what a player that does not know parts shows on the whole screen.
+    /// </summary>
+    public IReadOnlyList<PlayerPart>? Parts { get; init; }
+
+    /// <summary>With <see cref="Parts"/>: « columns » (side by side, landscape) or « rows » (one above the other, portrait).</summary>
+    public string? Split { get; init; }
 }
+
+/// <summary>A part of a scene: its share of the screen (<paramref name="Weight"/> 1 or 2, counted against the others) and its loop.</summary>
+public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 
 /// <summary>
 /// An image, or a video when <paramref name="Video"/> is true, to show for <paramref name="DurationSeconds"/>;
@@ -117,7 +129,20 @@ public sealed record PlayerArticle(string Title, string Summary, DateTimeOffset?
 /// A <paramref name="Sleep"/> slot has no images: the screen shows nothing and gives a sign of life every
 /// 5 minutes, the page /player saying how long (ecrans.md, rule 44; ADR 0021).
 /// </summary>
-public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images, bool Sleep = false);
+public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, DateOnly? To, IReadOnlyList<PlayerImage> Images, bool Sleep = false)
+{
+    /// <summary>A programmed scene split in parts, as <see cref="PlayerState.Parts"/>; <see cref="Images"/> is then its first part.</summary>
+    public IReadOnlyList<PlayerPart>? Parts { get; init; }
+
+    /// <summary>With <see cref="Parts"/>, how they are laid, as <see cref="PlayerState.Split"/>.</summary>
+    public string? Split { get; init; }
+
+    /// <summary>
+    /// The widgets during the slot when they are not those of the state: the scene's when the slot shows a scene, the screen's own when it
+    /// shows a playlist while the state shows a scene (scenes.md, rule 11). Null: those of the state.
+    /// </summary>
+    public IReadOnlyList<PlayerWidget>? Widgets { get; init; }
+}
 
 /// <summary>
 /// A widget (applications.md, rules 22 to 27): <paramref name="Kind"/> « clock », « ticker » or « message »; <paramref name="Place"/>

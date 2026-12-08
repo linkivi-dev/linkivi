@@ -72,9 +72,9 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .stage { --u: 1vmin; }
 @supports (width: 1cqmin) { .stage { container-type: size; --u: 1cqmin; } }
 /* An image or a video keeps its own proportions with height: auto, so the height left by the band is written out. */
-.stage.band-top .layer, .stage.band-top .backdrop, .stage.band-top .neutral-screen { top: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
-.stage.band-bottom .layer, .stage.band-bottom .backdrop, .stage.band-bottom .neutral-screen { bottom: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
-.stage.band-top.band-bottom .layer, .stage.band-top.band-bottom .backdrop, .stage.band-top.band-bottom .neutral-screen { height: calc(100% - 18 * var(--u)); }
+.stage.band-top > .layer, .stage.band-top > .backdrop, .stage.band-top > .neutral-screen { top: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
+.stage.band-bottom > .layer, .stage.band-bottom > .backdrop, .stage.band-bottom > .neutral-screen { bottom: calc(9 * var(--u)); height: calc(100% - 9 * var(--u)); }
+.stage.band-top.band-bottom > .layer, .stage.band-top.band-bottom > .backdrop, .stage.band-top.band-bottom > .neutral-screen { height: calc(100% - 18 * var(--u)); }
 .widgets { position: absolute; inset: 0; pointer-events: none; }
 .stage.asleep .widgets { display: none; }
 .widgets .wd-corner, .widgets .wd-band { position: absolute; display: flex; align-items: center; overflow: hidden; color: #fff; background: rgba(10, 16, 24, 0.72); line-height: 1.1; }
@@ -131,3 +131,9 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .status-note.busy .spinner { display: block; }
 @keyframes status-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .status-note .spinner { animation-duration: 3s; } }
+
+/* A scene split in parts (scenes.md, rule 15): a dark line of 4 px in Full HD between them, a band of the widgets shortens them all. */
+.stage .parts { display: flex; gap: calc(0.37 * var(--u)); background: #000; opacity: 1; }
+.stage .parts.rows { flex-direction: column; }
+.stage .parts > .part { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.stage .parts > .part > .stage { position: absolute; inset: 0; }

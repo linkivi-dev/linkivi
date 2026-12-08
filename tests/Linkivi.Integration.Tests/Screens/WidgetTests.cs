@@ -176,7 +176,7 @@ public class WidgetTests(PostgresFixture postgres)
         Assert.Contains("Copier « Date et heure »", choose, StringComparison.Ordinal);
         Assert.DoesNotContain($"value=\"{hall}\"", choose, StringComparison.Ordinal);
         Assert.StartsWith("/screens?done=Copied&count=1&w=Clock&left=Si%C3%A8ge", copied.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
-        Assert.Equal(new[] { hall, accueil }.Order().ToArray(), rows.Select(r => r.ScreenId).Order().ToArray());
+        Assert.Equal(new Guid?[] { hall, accueil }.Order().ToArray(), rows.Select(r => r.ScreenId).Order().ToArray());
         Assert.All(rows, r => Assert.Equal((WidgetPlace.TopLeft, WidgetSize.Small), (r.Place, r.Size)));
     }
 

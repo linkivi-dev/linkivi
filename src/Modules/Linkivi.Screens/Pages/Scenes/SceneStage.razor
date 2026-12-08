@@ -1,0 +1,40 @@
+@* The scene in the preview of its window (scenes.md, rule 8): three parts are drawn, the layout chosen shows those it has; the playlist of each
+   is chosen in its middle. Each plays what its playlist would show if published now. *@
+@inject IStringLocalizer<SceneText> T
+
+<span class="scene-parts scene-edit-parts">
+  @for (var index = 0; index < 3; index++)
+  {
+    var number = index + 1;
+    var contents = index < Scene.Previews.Count ? Scene.Previews[index] : [];
+    var chosen = Scene.Part(index);
+    <span class="scene-part" data-part="@number">
+      @if (contents.Count > 0)
+      {
+        <ScreenSlides Contents="contents" />
+      }
+      <span class="scene-part-badge">@number</span>
+      <span class="playlist-pick scene-pick">
+        <label class="sr-only" for="scene-part-@number">@T["PartPlaylist", number]</label>
+        <select id="scene-part-@number" name="Input.Part@(number)" disabled="@Disabled" data-part-select="@number">
+          <option value="" selected="@(chosen is null)">@T["ChoosePlaylist"]</option>
+          @foreach (var playlist in Options.Playlists)
+          {
+            <option value="@playlist.Id" selected="@(playlist.Id == chosen)">@playlist.Name</option>
+          }
+        </select>
+      </span>
+    </span>
+  }
+</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public SceneForm Scene { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public SceneOptions Options { get; set; } = null!;
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

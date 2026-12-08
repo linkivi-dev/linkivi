@@ -145,6 +145,25 @@
       filter.setAttribute("aria-controls", `${id}-list`);
       pop.appendChild(filter);
     }
+    // A chooser with tabs (select-tabs): one tab per optgroup, such as Listes and Scènes (scenes.md, rule 10).
+    const groups = select.classList.contains("select-tabs") ? Array.from(select.querySelectorAll("optgroup")) : [];
+    let tab = 0;
+    const tabBar = groups.length > 1 ? document.createElement("div") : null;
+    if (tabBar) {
+      tabBar.className = "select-tabs-bar";
+      tabBar.setAttribute("role", "tablist");
+      groups.forEach((group, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("role", "tab");
+        button.textContent = group.label;
+        button.addEventListener("pointerdown", (event) => event.preventDefault());
+        button.addEventListener("click", () => { tab = index; render(); highlight(0); });
+        tabBar.appendChild(button);
+      });
+      pop.appendChild(tabBar);
+    }
+    const inTab = (option) => !tabBar || option.parentElement === groups[tab];
     const list = document.createElement("ul");
     list.id = `${id}-list`;
     list.setAttribute("role", "listbox");
@@ -153,7 +172,17 @@
     wrapper.appendChild(pop);
 
     // A rich list (select-rich) shows each choice with its picture (data-thumb) and a second line (data-hint).
-    const label = (option) => {
+    const label = (option, inList) => {
+      if (!rich && inList && tabBar && option.dataset.hint) {
+        const text = document.createElement("span");
+        text.className = "select-item-text";
+        const title = document.createElement("span");
+        title.textContent = option.textContent;
+        const hint = document.createElement("small");
+        hint.textContent = option.dataset.hint;
+        text.append(title, hint);
+        return [text];
+      }
       if (!rich) return [document.createTextNode(option.textContent)];
       const thumb = document.createElement("span");
       thumb.className = "select-thumb";
@@ -191,12 +220,15 @@
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", String(option.selected));
         if (option.lang) item.lang = option.lang;
-        item.replaceChildren(...label(option));
+        item.replaceChildren(...label(option, true));
         if (rich) item.setAttribute("aria-label", option.textContent);
+        item.hidden = !inTab(option);
+        if (option.disabled) { item.classList.add("is-disabled"); item.setAttribute("aria-disabled", "true"); }
         item.addEventListener("pointerdown", (event) => event.preventDefault());
-        item.addEventListener("click", () => choose(index));
+        item.addEventListener("click", () => { if (!option.disabled) choose(index); });
         return item;
       }));
+      tabBar?.querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-selected", String(index === tab)));
     };
     const highlight = (position) => {
       const items = visible();
@@ -209,6 +241,7 @@
     };
     const open = () => {
       if (select.disabled) return;
+      if (tabBar) tab = Math.max(0, groups.indexOf(select.options[select.selectedIndex]?.parentElement));
       render();
       pop.hidden = false;
       button.setAttribute("aria-expanded", "true");
@@ -230,7 +263,7 @@
       sync();
       close(true);
     };
-    const chooseActive = () => { const item = visible()[active]; if (item) choose(Number(item.dataset.index)); };
+    const chooseActive = () => { const item = visible()[active]; if (item && !select.options[Number(item.dataset.index)].disabled) choose(Number(item.dataset.index)); };
 
     let typed = "", typedAt = 0;
     const onKey = (event) => {
@@ -262,7 +295,9 @@
       filter.addEventListener("keydown", onKey);
       filter.addEventListener("input", () => {
         const words = filter.value.trim().toLowerCase();
-        Array.from(list.children).forEach((item) => { item.hidden = words !== "" && !item.textContent.toLowerCase().includes(words); });
+        Array.from(list.children).forEach((item) => {
+          item.hidden = !inTab(select.options[Number(item.dataset.index)]) || (words !== "" && !item.textContent.toLowerCase().includes(words));
+        });
         highlight(0);
       });
     }

@@ -1,3 +1,4 @@
+using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -9,13 +10,22 @@ public sealed record ApplicationUse(string Application, bool Enabled, int Conten
 /// The applications the organization offers in its playlists (applications.md, rules 15 to 17; ADR 0019): all of them unless
 /// the owner or an administrator turned one off. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access) : Linkivi.Playlists.Contracts.IInstalledApplications
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IEnumerable<IApplicationGuard> guards) : IInstalledApplications
 {
     public async Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default) =>
-        Installed.Contains(application) && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
+        Installed.Contains(application) && (OffUntilInstalled.Contains(application)
+            ? await db.EnabledApplications.AnyAsync(e => e.Application == application, cancellationToken).ConfigureAwait(false)
+            : !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false));
 
-    /// <summary>The applications installed in Linkivi, in the order of the playlists' column.</summary>
-    public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
+    /// <summary>The applications installed in Linkivi, in the order of the playlists' column, then those of the screens.</summary>
+    public static readonly IReadOnlyList<string> Installed =
+        [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss, IInstalledApplications.Split];
+
+    /// <summary>The applications of the screens, not contents: never in the playlists' column (scenes.md, rule 2).</summary>
+    public static readonly IReadOnlyList<string> OfScreens = [IInstalledApplications.Split];
+
+    /// <summary>The applications off until the organization installs them (ADR 0027); the others are on until turned off.</summary>
+    public static readonly IReadOnlyList<string> OffUntilInstalled = [IInstalledApplications.Split];
 
     public async Task<IReadOnlyList<ApplicationUse>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -31,24 +41,59 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         }).ToList();
     }
 
-    /// <summary>The applications turned off; the others are offered (rule 16).</summary>
-    public async Task<IReadOnlySet<string>> DisabledAsync(CancellationToken cancellationToken = default) =>
-        (await db.DisabledApplications.Select(d => d.Application).ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
+    /// <summary>The applications turned off, and those not installed yet; the others are offered (rule 16).</summary>
+    public async Task<IReadOnlySet<string>> DisabledAsync(CancellationToken cancellationToken = default)
+    {
+        var off = await db.DisabledApplications.Select(d => d.Application).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var on = await db.EnabledApplications.Select(e => e.Application).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return off.Where(a => !OffUntilInstalled.Contains(a)).Concat(OffUntilInstalled.Where(a => !on.Contains(a))).ToHashSet();
+    }
 
-    /// <summary>The installed applications that are on, in the order of the playlists' column.</summary>
+    /// <summary>The content applications that are on, in the order of the playlists' column.</summary>
     public async Task<IReadOnlyList<string>> EnabledAsync(CancellationToken cancellationToken = default)
     {
         var disabled = await DisabledAsync(cancellationToken).ConfigureAwait(false);
-        return Installed.Where(a => !disabled.Contains(a)).ToList();
+        return Installed.Where(a => !disabled.Contains(a) && !OfScreens.Contains(a)).ToList();
     }
 
-    /// <summary>Turns an installed application on or off for the whole organization (rule 16); false for an unknown one.</summary>
+    /// <summary>What still needs the application, as other modules say (scenes.md, rule 17): turning it off is then refused.</summary>
+    public async Task<IReadOnlyList<string>> NeedsAsync(string application, CancellationToken cancellationToken = default)
+    {
+        var needs = new List<string>();
+        foreach (var guard in guards)
+        {
+            needs.AddRange(await guard.NeedsAsync(application, cancellationToken).ConfigureAwait(false));
+        }
+
+        return needs;
+    }
+
+    /// <summary>
+    /// Turns an installed application on or off for the whole organization (rule 16); false for an unknown one, or one another module still
+    /// needs (scenes.md, rule 17).
+    /// </summary>
     public async Task<bool> SetAsync(string application, bool enabled, CancellationToken cancellationToken = default)
     {
         access.DemandManage();
-        if (!Installed.Contains(application))
+        if (!Installed.Contains(application) || (!enabled && (await NeedsAsync(application, cancellationToken).ConfigureAwait(false)).Count > 0))
         {
             return false;
+        }
+
+        if (OffUntilInstalled.Contains(application))
+        {
+            var installed = await db.EnabledApplications.SingleOrDefaultAsync(e => e.Application == application, cancellationToken).ConfigureAwait(false);
+            if (enabled && installed is null)
+            {
+                db.EnabledApplications.Add(new EnabledApplication { Application = application });
+            }
+            else if (!enabled && installed is not null)
+            {
+                db.EnabledApplications.Remove(installed);
+            }
+
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
         }
 
         var row = await db.DisabledApplications.SingleOrDefaultAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);

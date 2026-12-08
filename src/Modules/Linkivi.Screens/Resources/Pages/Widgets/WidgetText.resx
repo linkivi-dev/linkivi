@@ -104,4 +104,5 @@
   <data name="FeedTime" xml:space="preserve"><value>Time of the article</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="OffRefusedScenes" xml:space="preserve"><value>« {0} » is the last widget on, and these scenes carry widgets: {1}. Take their widgets off, or install « Screen split », first.</value></data>
 </root>

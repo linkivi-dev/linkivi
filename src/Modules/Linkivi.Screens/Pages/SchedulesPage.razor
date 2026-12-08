@@ -1,6 +1,7 @@
 @page "/schedules"
 @* Programmation (ecrans.md, rules 31 to 43): the week of one screen on the left, every schedule the person sees on the right. *@
 @inject ScheduleService Schedules
+@inject SceneService SceneChoices
 @inject ScreenAccess Access
 @inject IStringLocalizer<ScreenText> T
 @inject NavigationManager Navigation
@@ -70,7 +71,7 @@
 @if (editing is not null)
 {
   var previews = PreviewScreens();
-  <ScheduleEditor Form="editing" Playlists="board.Snapshot.Playlists" Zones="Zones" Screens="ScreenOptions" CanAll="Access.CanManage" IsNew="Edit is null"
+  <ScheduleEditor Form="editing" Playlists="board.Snapshot.Playlists" Scenes="scenes" Zones="Zones" Screens="ScreenOptions" CanAll="Access.CanManage" IsNew="Edit is null"
                   Error="@formError" Summary="@Summary()" SleepSummary="@SleepSummary()" Title="@T[Edit is null ? "ScheduleButton" : "EditScheduleTitle"]" Back="@BackPath" OnSubmit="SaveAsync">
     <Preview>
       @if (previews.Count > 0)

@@ -78,5 +78,15 @@ internal sealed class DisabledApplication : IOrganizationOwned
     public required string Application { get; set; }
 }
 
+/// <summary>
+/// An application off until the organization installs it, such as Découpage d'écran (scenes.md, rule 2; ADR 0027): a row means it is on.
+/// </summary>
+internal sealed class EnabledApplication : IOrganizationOwned
+{
+    public Guid OrganizationId { get; set; }
+
+    public required string Application { get; set; }
+}
+
 /// <summary>A content as published.</summary>
 internal sealed record PublishedItem(string Application, int DurationSeconds, string Settings);

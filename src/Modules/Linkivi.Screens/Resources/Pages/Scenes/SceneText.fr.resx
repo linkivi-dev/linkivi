@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Scènes</value></data>
+  <data name="New" xml:space="preserve"><value>Nouvelle scène</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher une scène</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 scène</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} scènes</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} scènes sur {1}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucune scène</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Une scène partage l’écran entre plusieurs listes et réunit ses widgets.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucune scène ne contient « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>Aucune scène ne correspond aux filtres.</value></data>
+  <data name="FilterFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="FilterUse" xml:space="preserve"><value>Diffusion</value></data>
+  <data name="OnScreens" xml:space="preserve"><value>Sur des écrans</value></data>
+  <data name="OnNoScreen" xml:space="preserve"><value>Sur aucun écran</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="LayoutFull" xml:space="preserve"><value>Plein</value></data>
+  <data name="LayoutThirdTwoThirds" xml:space="preserve"><value>1/3 + 2/3</value></data>
+  <data name="LayoutHalves" xml:space="preserve"><value>1/2 + 1/2</value></data>
+  <data name="LayoutTwoThirdsThird" xml:space="preserve"><value>2/3 + 1/3</value></data>
+  <data name="LayoutThirds" xml:space="preserve"><value>Tiers</value></data>
+  <data name="PartsOne" xml:space="preserve"><value>1 partie</value></data>
+  <data name="PartsMany" xml:space="preserve"><value>{0} parties</value></data>
+  <data name="WidgetsOne" xml:space="preserve"><value>1 widget</value></data>
+  <data name="WidgetsMany" xml:space="preserve"><value>{0} widgets</value></data>
+  <data name="ScreensNone" xml:space="preserve"><value>Aucun écran</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>1 écran</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir « {0} »</value></data>
+  <data name="TabSettings" xml:space="preserve"><value>Réglages</value></data>
+  <data name="TabWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Layout" xml:space="preserve"><value>Découpage</value></data>
+  <data name="Parts" xml:space="preserve"><value>Parties</value></data>
+  <data name="PartWhole" xml:space="preserve"><value>Tout l’écran</value></data>
+  <data name="PartColumnFirst" xml:space="preserve"><value>Gauche</value></data>
+  <data name="PartColumnMiddle" xml:space="preserve"><value>Centre</value></data>
+  <data name="PartColumnLast" xml:space="preserve"><value>Droite</value></data>
+  <data name="PartRowFirst" xml:space="preserve"><value>Haut</value></data>
+  <data name="PartRowMiddle" xml:space="preserve"><value>Milieu</value></data>
+  <data name="PartRowLast" xml:space="preserve"><value>Bas</value></data>
+  <data name="PartPlaylist" xml:space="preserve"><value>Liste de la partie {0}</value></data>
+  <data name="NoPlaylist" xml:space="preserve"><value>Aucune liste</value></data>
+  <data name="ChoosePlaylist" xml:space="preserve"><value>Choisir une liste</value></data>
+  <data name="Sound" xml:space="preserve"><value>Le son des vidéos vient de la partie 1.</value></data>
+  <data name="SplitHint" xml:space="preserve"><value>Installez « Découpage d’écran » pour découper la scène en 2 ou 3 parties.</value></data>
+  <data name="SplitInstall" xml:space="preserve"><value>Installer</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="ShownBy" xml:space="preserve"><value>Diffusée par</value></data>
+  <data name="ShownByNone" xml:space="preserve"><value>Aucun écran ne la diffuse encore.</value></data>
+  <data name="ProgrammedOne" xml:space="preserve"><value>et 1 programmation</value></data>
+  <data name="ProgrammedMany" xml:space="preserve"><value>et {0} programmations</value></data>
+  <data name="SavePending" xml:space="preserve"><value>Enregistrer les rend « À publier »</value></data>
+  <data name="WidgetsShared" xml:space="preserve"><value>Réglés une seule fois : tous les écrans qui diffusent la scène les montrent, sur toute la scène.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Create" xml:space="preserve"><value>Créer la scène</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="DefaultName" xml:space="preserve"><value>Scène {0}</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Donnez un nom à la scène.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
+  <data name="LayoutRefused" xml:space="preserve"><value>Ce découpage demande l’application « Découpage d’écran ».</value></data>
+  <data name="PlaylistRefused" xml:space="preserve"><value>Une des listes n’existe plus. Choisissez-en une autre.</value></data>
+  <data name="FormatInUse" xml:space="preserve"><value>Le format ne change pas tant que la scène est diffusée ou programmée : {0}.</value></data>
+  <data name="Changed" xml:space="preserve"><value>La scène a été modifiée entre-temps. Rechargez la page.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Cette scène n’existe plus.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Les scènes apparaissent dès qu’un widget ou l’application « Découpage d’écran » est activé.</value></data>
+  <data name="HiddenWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="HiddenApps" xml:space="preserve"><value>Applications</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>Scène enregistrée.</value></data>
+  <data name="DoneSavedPending" xml:space="preserve"><value>Scène enregistrée. Cliquez sur « Publier » dans Écrans pour l’envoyer.</value></data>
+  <data name="DoneCreated" xml:space="preserve"><value>Scène créée. Choisissez-la sur un écran pour la diffuser.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>Scène supprimée.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>La scène et ses widgets sont supprimés. Les listes restent.</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DeleteRefused" xml:space="preserve"><value>« {0} » est diffusée ou programmée : {1}. Choisissez d’abord autre chose à ces endroits.</value></data>
+  <data name="UseSchedulesOne" xml:space="preserve"><value>1 programmation</value></data>
+  <data name="UseSchedulesMany" xml:space="preserve"><value>{0} programmations</value></data>
+  <data name="Sizes" xml:space="preserve"><value>{0} × {1}</value></data>
+</root>

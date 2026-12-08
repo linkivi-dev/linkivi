@@ -1,0 +1,80 @@
+@page "/scenes"
+@* Scènes (scenes.md, rules 1 to 9 and 16; maquette scenes-decoupage-widgets.html): a card per scene, the window of a scene, its deletion. *@
+@inject SceneService Scenes
+@inject SceneVisibility Visibility
+@inject ScreenAccess Access
+@inject WidgetService Widgets
+@inject Linkivi.Feeds.Contracts.IFeeds Feeds
+@inject IOrganizationDirectory Organizations
+@inject TimeProvider Clock
+@inject IStringLocalizer<SceneText> T
+@inject IStringLocalizer<ScreenText> S
+@inject NavigationManager Navigation
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (visible && Access.CanEdit)
+    {
+      <a class="btn btn-primary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+    }
+  </div>
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/scenes">@T["Reload"]</a></div></div>
+  }
+  @if (!visible)
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="layout" /></span>
+      <p>@T["Hidden"]</p>
+      @if (Access.CanManage)
+      {
+        <span class="row-inline">
+          <a class="btn btn-secondary" href="/settings/widgets">@T["HiddenWidgets"]</a>
+          <a class="btn btn-secondary" href="/settings/apps">@T["HiddenApps"]</a>
+        </span>
+      }
+    </div>
+  }
+  else if (scenes.Count > 0)
+  {
+    <FilterBar Action="/scenes" Query="query" Groups="SceneFilters.Groups(query, T)" SearchId="scene-search" SearchLabel="@T["Search"]" Placeholder="@T["Search"]" Count="@CountText" />
+    @if (shown.Count > 0)
+    {
+      <SceneCards Scenes="shown" />
+    }
+    else
+    {
+      <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
+    }
+  }
+  else
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="layout" /></span>
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (form is not null && options is not null && DeleteId is null)
+{
+  <SceneDialog Scene="form" Options="options" CanEdit="@(visible && Access.CanEdit)" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync"
+               Widgets="sceneWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
+}
+else if (form is not null && DeleteId is not null && Access.CanEdit)
+{
+  <DeleteSceneDialog Name="@form.Name" Refused="@deleteRefused" OnSubmit="DeleteAsync" />
+}

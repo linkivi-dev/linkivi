@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Scenes</value></data>
+  <data name="New" xml:space="preserve"><value>New scene</value></data>
+  <data name="Search" xml:space="preserve"><value>Search a scene</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 scene</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} scenes</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} scenes of {1}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No scene</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>A scene shares the screen between several playlists and gathers its widgets.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No scene contains « {0} ».</value></data>
+  <data name="NoMatchFilters" xml:space="preserve"><value>No scene matches the filters.</value></data>
+  <data name="FilterFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="FilterUse" xml:space="preserve"><value>Shown</value></data>
+  <data name="OnScreens" xml:space="preserve"><value>On screens</value></data>
+  <data name="OnNoScreen" xml:space="preserve"><value>On no screen</value></data>
+  <data name="Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="LayoutFull" xml:space="preserve"><value>Full</value></data>
+  <data name="LayoutThirdTwoThirds" xml:space="preserve"><value>1/3 + 2/3</value></data>
+  <data name="LayoutHalves" xml:space="preserve"><value>1/2 + 1/2</value></data>
+  <data name="LayoutTwoThirdsThird" xml:space="preserve"><value>2/3 + 1/3</value></data>
+  <data name="LayoutThirds" xml:space="preserve"><value>Thirds</value></data>
+  <data name="PartsOne" xml:space="preserve"><value>1 part</value></data>
+  <data name="PartsMany" xml:space="preserve"><value>{0} parts</value></data>
+  <data name="WidgetsOne" xml:space="preserve"><value>1 widget</value></data>
+  <data name="WidgetsMany" xml:space="preserve"><value>{0} widgets</value></data>
+  <data name="ScreensNone" xml:space="preserve"><value>No screen</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>1 screen</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} screens</value></data>
+  <data name="Open" xml:space="preserve"><value>Open « {0} »</value></data>
+  <data name="TabSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="TabWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Parts" xml:space="preserve"><value>Parts</value></data>
+  <data name="PartWhole" xml:space="preserve"><value>Whole screen</value></data>
+  <data name="PartColumnFirst" xml:space="preserve"><value>Left</value></data>
+  <data name="PartColumnMiddle" xml:space="preserve"><value>Centre</value></data>
+  <data name="PartColumnLast" xml:space="preserve"><value>Right</value></data>
+  <data name="PartRowFirst" xml:space="preserve"><value>Top</value></data>
+  <data name="PartRowMiddle" xml:space="preserve"><value>Middle</value></data>
+  <data name="PartRowLast" xml:space="preserve"><value>Bottom</value></data>
+  <data name="PartPlaylist" xml:space="preserve"><value>Playlist of part {0}</value></data>
+  <data name="NoPlaylist" xml:space="preserve"><value>No playlist</value></data>
+  <data name="ChoosePlaylist" xml:space="preserve"><value>Choose a playlist</value></data>
+  <data name="Sound" xml:space="preserve"><value>The sound of videos comes from part 1.</value></data>
+  <data name="SplitHint" xml:space="preserve"><value>Install « Screen split » to split the scene in 2 or 3 parts.</value></data>
+  <data name="SplitInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="ShownBy" xml:space="preserve"><value>Shown by</value></data>
+  <data name="ShownByNone" xml:space="preserve"><value>No screen shows it yet.</value></data>
+  <data name="ProgrammedOne" xml:space="preserve"><value>and 1 schedule</value></data>
+  <data name="ProgrammedMany" xml:space="preserve"><value>and {0} schedules</value></data>
+  <data name="SavePending" xml:space="preserve"><value>Saving makes them « To publish »</value></data>
+  <data name="WidgetsShared" xml:space="preserve"><value>Set once: every screen that shows the scene shows them, over the whole scene.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Create" xml:space="preserve"><value>Create the scene</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="DefaultName" xml:space="preserve"><value>Scene {0}</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Give the scene a name.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
+  <data name="LayoutRefused" xml:space="preserve"><value>This layout needs the « Screen split » application.</value></data>
+  <data name="PlaylistRefused" xml:space="preserve"><value>A playlist no longer exists. Choose another one.</value></data>
+  <data name="FormatInUse" xml:space="preserve"><value>The format stays while the scene is shown or programmed: {0}.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Someone changed this scene meanwhile. Reload the page.</value></data>
+  <data name="Gone" xml:space="preserve"><value>This scene no longer exists.</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Scenes show as soon as a widget or the « Screen split » application is on.</value></data>
+  <data name="HiddenWidgets" xml:space="preserve"><value>Widgets</value></data>
+  <data name="HiddenApps" xml:space="preserve"><value>Applications</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>Scene saved.</value></data>
+  <data name="DoneSavedPending" xml:space="preserve"><value>Scene saved. Click « Publish » in Screens to send it.</value></data>
+  <data name="DoneCreated" xml:space="preserve"><value>Scene created. Choose it on a screen to show it.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>Scene deleted.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>The scene and its widgets are deleted. The playlists stay.</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeleteRefused" xml:space="preserve"><value>« {0} » is shown or programmed: {1}. Choose something else there first.</value></data>
+  <data name="UseSchedulesOne" xml:space="preserve"><value>1 schedule</value></data>
+  <data name="UseSchedulesMany" xml:space="preserve"><value>{0} schedules</value></data>
+  <data name="Sizes" xml:space="preserve"><value>{0} × {1}</value></data>
+</root>

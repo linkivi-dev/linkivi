@@ -104,4 +104,5 @@
   <data name="FeedTime" xml:space="preserve"><value>Heure de l’article</value></data>
   <data name="Yes" xml:space="preserve"><value>Oui</value></data>
   <data name="No" xml:space="preserve"><value>Non</value></data>
+  <data name="OffRefusedScenes" xml:space="preserve"><value>« {0} » est le dernier widget activé, et ces scènes portent des widgets : {1}. Retirez d’abord leurs widgets, ou installez « Découpage d’écran ».</value></data>
 </root>

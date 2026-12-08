@@ -10,6 +10,7 @@ import { backoffSeconds, readEvents } from "./schedule.ts";
 import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
+import { everyImage, showingOf, type Showing } from "./parts.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -20,6 +21,8 @@ export class Session {
   private readonly onFirstShown: () => void;
   private readonly stage: Stage;
   private readonly playback: Playback;
+  /** The playbacks of the parts of a scene, the first one confirming what is shown (scenes.md, rule 15). */
+  private parts: Playback[] = [];
   private readonly abort = new AbortController();
   private readonly timers: number[] = [];
   private current: string | null = null;
@@ -115,14 +118,44 @@ export class Session {
     this.slot = this.slotNow(next);
     const slots = next.slots ?? [];
     this.asleep = this.slot >= 0 && slots[this.slot].sleep;
-    this.stage.lay(next.widgets, next.timeZone, (url) => newsOf(this.token, url));
+    const showing = showingOf(next, this.slot);
+    this.stage.lay(showing.widgets, next.timeZone, (url) => newsOf(this.token, url));
+    this.parts.forEach((part) => part.dispose());
+    this.parts = [];
     if (this.asleep) {
       this.playback.sleep(next.revision);
       return;
     }
-    this.playback.play(this.slot < 0 ? next : { ...next, images: slots[this.slot].images });
-    const planned = slots.flatMap((slot) => slot.images.flatMap(filesOf));
-    void this.playback.keep(planned, [...next.images.flatMap(filesOf), ...planned]);
+    if (showing.parts) {
+      this.playScene(next, showing.parts, showing.rows);
+    } else {
+      this.stage.parts(null);
+      this.playback.play({ ...next, images: [...showing.images] });
+    }
+    const planned = slots.flatMap((slot) => [...slot.images, ...(slot.parts ?? []).flatMap((part) => part.images)].flatMap(filesOf));
+    void this.playback.keep(planned, everyImage(next).flatMap(filesOf));
+  }
+
+  /**
+   * A scene split in parts (scenes.md, rule 15): each part plays its playlist at its own pace on its own stage; the first one says when
+   * the screen shows the revision. Only the first part has sound: the server mutes the others.
+   */
+  private playScene(next: PlayerState, parts: Showing["parts"] & object, rows: boolean): void {
+    this.playback.stop();
+    this.stage.turn(next.rotation, next.mirrorX, next.mirrorY);
+    const roots = this.stage.parts(parts.map((part) => part.weight), rows);
+    this.parts = parts.map((part, index) => {
+      const playback = new Playback(
+        new Stage(roots[index], this.config.texts.Offline),
+        this.token,
+        this.config.texts,
+        index === 0 ? (revision) => this.confirm(revision) : () => undefined,
+        (error) => this.fail(error),
+        () => Date.now() + this.offset,
+      );
+      playback.play({ ...next, images: part.images, sync: false, rotation: 0, mirrorX: false, mirrorY: false, widgets: null, parts: null });
+      return playback;
+    });
   }
 
   private slotNow(state: PlayerState): number {
@@ -215,6 +248,7 @@ export class Session {
       this.abort.abort();
       this.timers.forEach((timer) => window.clearInterval(timer));
       this.playback.stop();
+      this.parts.forEach((part) => part.dispose());
       this.onLost();
     }
   }

@@ -21,28 +21,35 @@
     <div class="alert alert-success" role="status">@T[Done == "on" ? "DoneEnabled" : "DoneDisabled", Name(App!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
-  <h2 class="app-group-title">@T["GroupMedia"]</h2>
+  @if (Refused is not null && Known(Refused) && !string.IsNullOrEmpty(Names))
+  {
+    <div class="alert alert-error" role="alert">@T["DisableRefusedSplit", Name(Refused), Names]</div>
+  }
   <form method="post" @formname="apps" @onsubmit="SwitchAsync">
     <AntiforgeryToken />
-    <ul class="app-rows" aria-label="@T["AppsTitle"]">
-      @foreach (var app in apps)
-      {
-        <li class="app-row @(app.Enabled ? "" : "is-off")">
-          <AppDot App="@app.Application" />
-          <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
-          <span class="app-row-use">@Use(app)</span>
-          @if (Access.CanManage)
-          {
-            <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
-                    aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
-          }
-          else
-          {
-            <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
-          }
-        </li>
-      }
-    </ul>
+    @foreach (var (title, group) in Groups)
+    {
+      <h2 class="app-group-title">@T[title]</h2>
+      <ul class="app-rows" aria-label="@T[title]">
+        @foreach (var app in group)
+        {
+          <li class="app-row @(app.Enabled ? "" : "is-off")">
+            <AppDot App="@app.Application" />
+            <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
+            <span class="app-row-use">@(ApplicationSettings.OfScreens.Contains(app.Application) ? "" : Use(app))</span>
+            @if (Access.CanManage)
+            {
+              <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
+                      aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
+            }
+            else
+            {
+              <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
+            }
+          </li>
+        }
+      </ul>
+    }
   </form>
 </div>
 
@@ -90,6 +97,13 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
+
+  /// <summary>An application another part of Linkivi still needs (scenes.md, rule 17), and what needs it.</summary>
+  [SupplyParameterFromQuery(Name = "refused")]
+  private string? Refused { get; set; }
+
+  [SupplyParameterFromQuery(Name = "names")]
+  private string? Names { get; set; }
 
   [SupplyParameterFromQuery(Name = "app")]
   private string? App { get; set; }
@@ -157,8 +171,20 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     }
   }
 
+  /// <summary>The applications of the playlists, then those of the screens (scenes.md, rule 2).</summary>
+  private IEnumerable<(string Title, IReadOnlyList<ApplicationUse> Apps)> Groups =>
+    new[] { ("GroupMedia", apps.Where(a => !ApplicationSettings.OfScreens.Contains(a.Application)).ToList()),
+            ("GroupScreenApps", apps.Where(a => ApplicationSettings.OfScreens.Contains(a.Application)).ToList()) }
+      .Where(g => g.Item2.Count > 0).Select(g => (g.Item1, (IReadOnlyList<ApplicationUse>)g.Item2));
+
   private async Task SetAsync(string app, bool enable)
   {
+    if (!enable && await Apps.NeedsAsync(app) is { Count: > 0 } needs)
+    {
+      Navigation.NavigateTo($"{Path}?refused={app}&names={Uri.EscapeDataString(string.Join(", ", needs))}");
+      return;
+    }
+
     await Apps.SetAsync(app, enable);
     Navigation.NavigateTo($"{Path}?done={(enable ? "on" : "off")}&app={app}");
   }

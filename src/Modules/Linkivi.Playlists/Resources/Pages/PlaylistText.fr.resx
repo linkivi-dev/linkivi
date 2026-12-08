@@ -436,4 +436,14 @@
   <data name="BadgeEachArticle" xml:space="preserve"><value>{0} s chacun</value></data>
   <data name="BadgeQr" xml:space="preserve"><value>QR code</value></data>
   <data name="BadgeFeedDown" xml:space="preserve"><value>Flux injoignable depuis {0} h</value></data>
+  <data name="CatSplit" xml:space="preserve"><value>Découpage d’écran</value></data>
+  <data name="CatSplitHint" xml:space="preserve"><value>Deux ou trois listes côte à côte.</value></data>
+  <data name="CatSplitLong" xml:space="preserve"><value>Découpe une scène en 2 ou 3 parties, chacune avec sa liste : en colonnes pour un paysage, en rangées pour un portrait. Les écrans diffusent la scène à la place d’une liste.</value></data>
+  <data name="SetSplitLayouts" xml:space="preserve"><value>Cinq découpages : plein, 1/3 + 2/3, 1/2 + 1/2, 2/3 + 1/3, tiers</value></data>
+  <data name="SetSplitParts" xml:space="preserve"><value>Une liste par partie, le son vient de la partie 1</value></data>
+  <data name="AppSplit" xml:space="preserve"><value>Découpage d’écran</value></data>
+  <data name="AppSplitHint" xml:space="preserve"><value>Deux ou trois listes côte à côte</value></data>
+  <data name="AppSplitAbout" xml:space="preserve"><value>Découpe les scènes en 2 ou 3 parties, chacune avec sa liste (menu Scènes).</value></data>
+  <data name="DisableRefusedSplit" xml:space="preserve"><value>« {0} » reste activée : ces scènes sont découpées en plusieurs parties : {1}. Passez-les d’abord en « Plein ».</value></data>
+  <data name="GroupScreenApps" xml:space="preserve"><value>Écrans</value></data>
 </root>

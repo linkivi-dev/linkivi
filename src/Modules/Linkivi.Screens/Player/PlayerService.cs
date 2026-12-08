@@ -2,6 +2,7 @@ using Linkivi.Feeds.Contracts;
 using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Scenes;
 using Linkivi.Screens.Schedules;
 using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
@@ -12,27 +13,40 @@ namespace Linkivi.Screens.Player;
 internal sealed class PlayerService(
     ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock)
 {
-    /// <summary>The published name, format, playlist and agenda: the programmed playlists come with their images (ADR 0020).</summary>
+    /// <summary>
+    /// The published name, format, playlist or scene and agenda: the programmed playlists come with their images (ADR 0020), a scene with the
+    /// loop of each part and its widgets in place of the screen's (scenes.md, rules 11 and 15; ADR 0027).
+    /// </summary>
     public async Task<PlayerState> StateAsync(Screen screen, CancellationToken cancellationToken = default)
     {
         var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
         var own = screen.PublishedPlaylistId is { } id ? shown.GetValueOrDefault(id) : null;
         var agenda = Agenda.Read(screen.PublishedAgenda);
+        var scenes = SceneRules.Read(screen.PublishedScenes);
         var shape = screen.PublishedShape;
+        var split = SceneRules.Split(shape.Orientation);
         var revision = ScreenRevision.Of(
             screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil,
-            screen.PublishedWidgets, screen.PublishedSync);
+            screen.PublishedWidgets, screen.PublishedSync, screen.PublishedSceneId, screen.PublishedScenes);
         var organization = await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false);
-        var state = new PlayerState(screen.PublishedName, revision, Images(own), shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
+        var screenWidgets = WidgetRules.Read(screen.PublishedWidgets);
+        var scene = scenes.FirstOrDefault(s => s.Id == screen.PublishedSceneId);
+        var (images, parts) = scene is null ? (Images(own), null) : Loops(scene, shown);
+        var widgets = scene is null ? screenWidgets : WidgetRules.Read(scene.Widgets);
+        var state = new PlayerState(screen.PublishedName, revision, images, shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
         {
             SettingsCode = organization?.ScreenSettingsCode,
             Sync = screen.PublishedSync ? true : null,
             MirrorX = shape.MirrorX ? true : null,
             MirrorY = shape.MirrorY ? true : null,
             ServerTime = screen.PublishedSync ? clock.GetUtcNow().ToUnixTimeMilliseconds() : null,
+            Parts = parts,
+            Split = parts is null ? null : split,
         };
-        var widgets = WidgetRules.Read(screen.PublishedWidgets);
-        if (agenda.Count == 0 && widgets.Count == 0)
+        var slotWidgets = agenda.Select(s => s.Scene is { } programmed
+            ? scenes.FirstOrDefault(f => f.Id == programmed) is { } frozen ? WidgetRules.Read(frozen.Widgets) : []
+            : s.IsSleep ? widgets : screenWidgets).ToList();
+        if (agenda.Count == 0 && widgets.Count == 0 && slotWidgets.All(w => w.Count == 0))
         {
             return state;
         }
@@ -46,11 +60,38 @@ internal sealed class PlayerService(
 
         return state with
         {
-            Slots = agenda.Select(s => new PlayerSlot(
-                s.Days, s.Start, s.End, s.From, s.To, s.Playlist is { } p ? Images(shown.GetValueOrDefault(p)) : [], s.IsSleep)).ToList(),
+            Slots = agenda.Select((s, i) =>
+            {
+                var frozen = s.Scene is { } programmed ? scenes.FirstOrDefault(f => f.Id == programmed) : null;
+                var (slotImages, slotParts) = frozen is not null ? Loops(frozen, shown)
+                    : s.Playlist is { } p ? (Images(shown.GetValueOrDefault(p)), null) : ([], null);
+                return new PlayerSlot(s.Days, s.Start, s.End, s.From, s.To, slotImages, s.IsSleep)
+                {
+                    Parts = slotParts,
+                    Split = slotParts is null ? null : split,
+                    Widgets = slotWidgets[i].SequenceEqual(widgets) ? null : slotWidgets[i],
+                };
+            }).ToList(),
             AwakeUntil = screen.AwakeUntil,
         };
     }
+
+    /// <summary>The loop of the first part, and the parts of a scene split in 2 or 3 (null for a full scene).</summary>
+    private static (List<PlayerImage> Images, IReadOnlyList<PlayerPart>? Parts) Loops(FrozenScene scene, Dictionary<Guid, PublishedPlaylist> shown)
+    {
+        var loops = scene.Parts.Select(p => p is { } playlist ? Images(shown.GetValueOrDefault(playlist)) : []).ToList();
+        var first = loops.Count > 0 ? loops[0] : [];
+        if (loops.Count < 2)
+        {
+            return (first, null);
+        }
+
+        var weights = SceneRules.Weights(scene.Layout);
+        return (first, loops.Select((loop, i) => new PlayerPart(i < weights.Count ? weights[i] : 1, i == 0 ? loop : Muted(loop))).ToList());
+    }
+
+    /// <summary>Only the first part of a scene has sound (scenes.md, rule 15).</summary>
+    private static List<PlayerImage> Muted(List<PlayerImage> loop) => loop.Select(i => i.Volume == 0 ? i : i with { Volume = 0 }).ToList();
 
     public async Task<string> RevisionAsync(Screen screen, CancellationToken cancellationToken = default) =>
         (await StateAsync(screen, cancellationToken).ConfigureAwait(false)).Revision;
@@ -109,12 +150,14 @@ internal sealed class PlayerService(
         }
 
         var url = $"{PlayerEndpoints.Prefix}/feeds/{key}";
-        if (!WidgetRules.Read(screen.PublishedWidgets).Any(w => w.Feed == url))
+        var scenes = SceneRules.Read(screen.PublishedScenes).Where(s => WidgetRules.Read(s.Widgets).Any(w => w.Feed == url)).Select(s => (Guid?)s.Id).ToList();
+        if (!WidgetRules.Read(screen.PublishedWidgets).Any(w => w.Feed == url) && scenes.Count == 0)
         {
             return null;
         }
 
-        var widgets = await db.PlacedWidgets.AsNoTracking().Where(w => w.ScreenId == screen.Id && w.Kind == WidgetKind.Rss).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var widgets = await db.PlacedWidgets.AsNoTracking()
+            .Where(w => (w.ScreenId == screen.Id || scenes.Contains(w.SceneId)) && w.Kind == WidgetKind.Rss).ToListAsync(cancellationToken).ConfigureAwait(false);
         return widgets.Select(w => w.Settings.Address).FirstOrDefault(a => FeedAddress.KeyOf(a) == key);
     }
 
@@ -138,10 +181,11 @@ internal sealed class PlayerService(
 
     private static string FeedUrl(string address) => WidgetRules.FeedUrl(address);
 
-    /// <summary>The published playlists the screen shows: its own and those of its agenda.</summary>
+    /// <summary>The published playlists the screen shows: its own, those of its agenda and those of the parts of its scenes.</summary>
     private async Task<Dictionary<Guid, PublishedPlaylist>> PlaylistsAsync(Screen screen, CancellationToken cancellationToken)
     {
-        var ids = new[] { screen.PublishedPlaylistId }.OfType<Guid>().Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist).OfType<Guid>()).Distinct();
+        var ids = new[] { screen.PublishedPlaylistId }.OfType<Guid>().Concat(Agenda.Read(screen.PublishedAgenda).Select(s => s.Playlist).OfType<Guid>())
+            .Concat(SceneRules.Read(screen.PublishedScenes).SelectMany(s => s.Parts).OfType<Guid>()).Distinct();
         var shown = new Dictionary<Guid, PublishedPlaylist>();
         foreach (var id in ids)
         {

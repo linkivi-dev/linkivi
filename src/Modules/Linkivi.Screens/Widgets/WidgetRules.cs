@@ -17,6 +17,14 @@ internal static class WidgetRules
             .OrderBy(w => w.Place)
             .ToList();
 
+    /// <summary>The widgets on for the scene whose kind the company keeps on (scenes.md, rule 9); a place keeps one widget.</summary>
+    public static IReadOnlyList<PlacedWidget> OnScene(IEnumerable<PlacedWidget> placed, IReadOnlySet<WidgetKind> enabled, Guid sceneId) =>
+        placed.Where(w => w.SceneId == sceneId && w.On && enabled.Contains(w.Kind))
+            .OrderBy(w => w.Kind)
+            .DistinctBy(w => w.Place)
+            .OrderBy(w => w.Place)
+            .ToList();
+
     /// <summary>A widget never added to the screen: its usual place, medium, dark (light for a message), default settings (rule 28).</summary>
     public static ScreenWidget Default(WidgetKind kind) => kind switch
     {

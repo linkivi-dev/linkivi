@@ -60,6 +60,13 @@ internal static class Catalogue
                 Hints = [Offline, Shapes], Settings = ["Duration", "Composer"],
             },
         ]),
+        new("GroupScreenApps", "layout",
+        [
+            new("Split", "layout", "#2B8A6E", "pv-split", Installed: Contracts.IInstalledApplications.Split)
+            {
+                Hints = [Offline, Shapes], Settings = ["SplitLayouts", "SplitParts"],
+            },
+        ]),
         new("GroupSocial", "users",
         [
             new("LinkedIn", "user", "#0A66C2", "pv-li", "in") { Hints = [("lock", "HintLinkedIn"), Hourly] },

@@ -1,0 +1,41 @@
+@* « Supprimer » a scene (scenes.md, rule 16): asks first; refused while a screen shows it or a schedule programs it. *@
+@inject IStringLocalizer<SceneText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-scene-title" @formname="scene-delete" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="delete-scene-title">@T["DeleteTitle", Name]</h2>
+      <a class="modal-close" href="/scenes" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Refused is not null)
+      {
+        <div class="alert alert-error" role="alert">@Refused</div>
+      }
+      else
+      {
+        <p>@T["DeleteText"]</p>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/scenes">@T["Cancel"]</a>
+      @if (Refused is null)
+      {
+        <button class="btn btn-danger" type="submit">@T["DeleteButton"]</button>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  /// <summary>Why it cannot be deleted: the screens and schedules that use it.</summary>
+  [Parameter]
+  public string? Refused { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

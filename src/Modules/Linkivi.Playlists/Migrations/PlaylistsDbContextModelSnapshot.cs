@@ -128,6 +128,23 @@ namespace Linkivi.Playlists.Migrations
                     b.ToTable("disabled_applications", "playlists");
                 });
 
+            modelBuilder.Entity("Linkivi.Playlists.EnabledApplication", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Application")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("application");
+
+                    b.HasKey("OrganizationId", "Application")
+                        .HasName("pk_enabled_applications");
+
+                    b.ToTable("enabled_applications", "playlists");
+                });
+
             modelBuilder.Entity("Linkivi.Playlists.Playlist", b =>
                 {
                     b.Property<Guid>("Id")

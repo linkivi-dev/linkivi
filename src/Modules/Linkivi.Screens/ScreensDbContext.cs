@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Screens.Scenes;
 using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +24,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
 
     public DbSet<PlacedWidget> PlacedWidgets => Set<PlacedWidget>();
 
+    public DbSet<Scene> Scenes => Set<Scene>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Screen>(screen =>
@@ -39,6 +42,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             screen.Ignore(s => s.PublishedShape);
             screen.Property(s => s.PublishedAgenda).HasDefaultValue("");
             screen.Property(s => s.PublishedWidgets).HasDefaultValue("");
+            screen.Property(s => s.PublishedScenes).HasDefaultValue("");
+            screen.HasIndex(s => new { s.OrganizationId, s.SceneId });
             screen.Property(s => s.Version).IsRowVersion();
             screen.HasIndex(s => s.TokenHash).IsUnique();
             screen.HasIndex(s => new { s.OrganizationId, s.PlaylistId });
@@ -78,7 +83,20 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
                 settings => System.Text.Json.JsonSerializer.Serialize(settings, (System.Text.Json.JsonSerializerOptions?)null),
                 text => System.Text.Json.JsonSerializer.Deserialize<WidgetSettings>(text, (System.Text.Json.JsonSerializerOptions?)null) ?? new WidgetSettings());
             widget.HasIndex(w => new { w.ScreenId, w.Kind }).IsUnique();
+            widget.HasIndex(w => new { w.SceneId, w.Kind }).IsUnique();
             widget.HasOne<Screen>().WithMany().HasForeignKey(w => w.ScreenId).OnDelete(DeleteBehavior.Cascade);
+            widget.HasOne<Scene>().WithMany().HasForeignKey(w => w.SceneId).OnDelete(DeleteBehavior.Cascade);
+            widget.ToTable(t => t.HasCheckConstraint("ck_screen_widgets_holder", "(screen_id IS NULL) <> (scene_id IS NULL)"));
+        });
+        modelBuilder.Entity<Scene>(scene =>
+        {
+            scene.ToTable("scenes");
+            scene.Property(s => s.Name).HasMaxLength(Scene.NameMaxLength);
+            scene.Property(s => s.Orientation).HasConversion<string>().HasMaxLength(16);
+            scene.Property(s => s.Layout).HasConversion<string>().HasMaxLength(16);
+            scene.Ignore(s => s.Parts);
+            scene.Property(s => s.Version).IsRowVersion();
+            scene.HasIndex(s => new { s.OrganizationId, s.Name });
         });
         modelBuilder.Entity<ScreenContact>(contact =>
         {
