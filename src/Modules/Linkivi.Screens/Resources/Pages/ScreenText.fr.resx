@@ -167,19 +167,14 @@
   <data name="SomeZones" xml:space="preserve"><value>Des zones</value></data>
   <data name="SomeScreens" xml:space="preserve"><value>Des écrans</value></data>
   <data name="ScheduleDays" xml:space="preserve"><value>Jours</value></data>
-  <data name="SomeDays" xml:space="preserve"><value>Certains jours</value></data>
   <data name="ScheduleHours" xml:space="preserve"><value>Heures</value></data>
   <data name="AllDay" xml:space="preserve"><value>Toute la journée</value></data>
-  <data name="FromToChoice" xml:space="preserve"><value>De … à …</value></data>
   <data name="StartTime" xml:space="preserve"><value>Début</value></data>
   <data name="EndTime" xml:space="preserve"><value>Fin</value></data>
   <data name="To" xml:space="preserve"><value>à</value></data>
-  <data name="PastMidnightHint" xml:space="preserve"><value>Une fin plus tôt que le début passe minuit (20:00 à 07:00).</value></data>
   <data name="SchedulePeriod" xml:space="preserve"><value>Période</value></data>
-  <data name="FromToDays" xml:space="preserve"><value>Du … au …</value></data>
   <data name="FromDate" xml:space="preserve"><value>Premier jour</value></data>
   <data name="ToDate" xml:space="preserve"><value>Dernier jour</value></data>
-  <data name="SchedulePublishNote" xml:space="preserve"><value>Comme toute modification d’un écran, elle part au prochain « Publier ».</value></data>
   <data name="WeekPreview" xml:space="preserve"><value>Aperçu de la semaine</value></data>
   <data name="ScheduleEnded" xml:space="preserve"><value>Terminée</value></data>
   <data name="SchedulePaused" xml:space="preserve"><value>En pause</value></data>
@@ -221,9 +216,7 @@
   <data name="Sleep" xml:space="preserve"><value>Veille</value></data>
   <data name="ScheduleWhat" xml:space="preserve"><value>Que faire</value></data>
   <data name="KindList" xml:space="preserve"><value>Afficher une liste</value></data>
-  <data name="KindListHint" xml:space="preserve"><value>Elle remplace la liste de l’écran.</value></data>
   <data name="KindSleep" xml:space="preserve"><value>Mettre en veille</value></data>
-  <data name="KindSleepHint" xml:space="preserve"><value>L’écran s’éteint, puis se rallume seul.</value></data>
   <data name="SleepPresets" xml:space="preserve"><value>Modèles</value></data>
   <data name="Preset_evenings" xml:space="preserve"><value>Soirs et week-end</value></data>
   <data name="Preset_nights" xml:space="preserve"><value>Nuits</value></data>
@@ -305,4 +298,13 @@
   <data name="ReplaceButton" xml:space="preserve"><value>Remplacer</value></data>
   <data name="DoneReplaced" xml:space="preserve"><value>« {0} » utilise maintenant le nouvel appareil.</value></data>
   <data name="FoundDevice" xml:space="preserve"><value>Appareil trouvé</value></data>
+  <data name="DaysAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="DaysWeek" xml:space="preserve"><value>Lun–ven</value></data>
+  <data name="DaysWeekend" xml:space="preserve"><value>Week-end</value></data>
+  <data name="NextDay" xml:space="preserve"><value>le lendemain</value></data>
+  <data name="ChooseTargets" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="PreviewScreen" xml:space="preserve"><value>Écran montré dans l’aperçu</value></data>
+  <data name="KeyOwn" xml:space="preserve"><value>Liste de l’écran</value></data>
+  <data name="KeyList" xml:space="preserve"><value>Liste programmée</value></data>
+  <data name="KeyThis" xml:space="preserve"><value>Celle-ci</value></data>
 </root>

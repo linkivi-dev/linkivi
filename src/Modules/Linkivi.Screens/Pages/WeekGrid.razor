@@ -26,7 +26,7 @@
         @foreach (var block in Blocks(day))
         {
           var item = Items[block.Index];
-          <span class="sched-block @(item.Sleep ? "is-sleep" : "")" style="top:@Percent(block.Start);height:@Percent(block.End - block.Start);--c:@item.Color" title="@item.Playlist">
+          <span class="sched-block @(item.Sleep ? "is-sleep" : "") @(item.Focus ? "is-focus" : Focused ? "is-faded" : "")" style="top:@Percent(block.Start);height:@Percent(block.End - block.Start);--c:@item.Color" title="@item.Playlist">
             <b>@if (item.Sleep)
               {
                 <Icon Name="moon" Class="i-sm" />
@@ -71,8 +71,11 @@
 }
 
 @code {
-  /// <summary>A schedule drawn in the week: its slot, colour and playlist (« Veille » for a sleep, rule 43), by priority.</summary>
-  public sealed record Item(AgendaSlot Slot, string Color, string Playlist, bool Sleep = false);
+  /// <summary>
+  /// A schedule drawn in the week: its slot, colour and playlist (« Veille » for a sleep, rule 43), by priority. The one in focus is
+  /// the one being changed: outlined, the others faded (rule 35 bis).
+  /// </summary>
+  public sealed record Item(AgendaSlot Slot, string Color, string Playlist, bool Sleep = false, bool Focus = false);
 
   [Parameter, EditorRequired]
   public IReadOnlyList<Item> Items { get; set; } = [];
@@ -94,6 +97,8 @@
   public bool Compact { get; set; }
 
   private DateOnly Today => DateOnly.FromDateTime(Now);
+
+  private bool Focused => Items.Any(i => i.Focus);
 
   private const int Step = 1;
 

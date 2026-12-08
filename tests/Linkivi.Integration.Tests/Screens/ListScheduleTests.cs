@@ -155,7 +155,7 @@ public class ListScheduleTests(PostgresFixture postgres)
     private static Task<HttpResponseMessage> ProgramAsync(HttpClient client, Guid playlist, string target, Guid[] targets, params (string Key, string Value)[] fields) =>
         PostAsync(client, "/schedules?new=true", "schedule",
             [("playlist", playlist.ToString()), ("target", target), .. targets.Select(t => (target == "zones" ? "zone" : "screen", t.ToString())),
-             .. fields.Any(f => f.Key == "hours-mode") ? fields : [("hours-mode", "all"), .. fields]]);
+             ("period-mode", "none"), .. fields.Any(f => f.Key == "hours-mode") ? fields : [("hours-mode", "all"), .. fields]]);
 
     /// <summary>The schedules of the organization, by priority.</summary>
     private static Task<List<Guid>> IdsAsync(AccountsHost host, Guid organization) =>

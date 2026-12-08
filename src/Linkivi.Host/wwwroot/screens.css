@@ -146,33 +146,12 @@
 .sched-row.is-off .sched-main > b { color: var(--text-2); }
 .sched-now { font-weight: 500; color: var(--text); }
 .sched-now.is-programmed { padding-left: 6px; border-left: 3px solid var(--accent); }
-.sched-modal { max-width: 1120px; }
-.sched-body { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 28px; }
-.sched-form { display: flex; flex-direction: column; gap: 18px; }
-.sched-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.sched-side-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.sched-choice { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.sched-choice legend { font-size: 13px; color: var(--text-2); padding: 0; margin-bottom: 6px; }
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: var(--r); overflow: hidden; align-self: flex-start; }
 .seg-opt { position: relative; padding: 7px 12px; font-size: 13px; color: var(--text-2); border-right: 1px solid var(--border-strong); cursor: pointer; }
 .seg-opt:last-child { border-right: 0; }
 .seg-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg-opt:has(input:checked) { background: var(--primary); color: var(--primary-text); }
 .seg-opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.sched-sub { display: none; flex-direction: column; gap: 8px; }
-.sched-choice:has(input[value="zones"]:checked) .sched-sub[data-when="zones"],
-.sched-choice:has(input[value="screens"]:checked) .sched-sub[data-when="screens"],
-.sched-choice:has(input[value="some"]:checked) .sched-sub[data-when="some"] { display: flex; }
-.sched-sub .check { display: flex; gap: 10px; align-items: center; font-size: 14px; }
-.sched-sub[data-when="screens"] { max-height: 180px; overflow: auto; }
-.day-pills { flex-direction: row; gap: 6px; }
-.sched-choice:has(input[value="some"]:checked) .day-pills { display: flex; }
-.day-pill { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-2); cursor: pointer; }
-.day-pill:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
-.day-pill:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.time-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.time-row .input { width: auto; min-width: 110px; }
-.sched-sum { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--info-bg); color: var(--info-text); font-size: 13px; }
 .day-line { position: relative; height: 32px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
 .day-seg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 11.5px; white-space: nowrap; overflow: hidden; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-left: 3px solid var(--accent); color: var(--text); }
 .day-seg.is-default { background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, var(--surface) 8px 16px); border-left: 1px solid var(--border); color: var(--text-2); }
@@ -183,8 +162,6 @@
   .wk-agenda { display: block; }
   .sched-row { grid-template-columns: 6px minmax(0, 1fr); }
   .sched-where, .sched-acts { grid-column: 2; }
-  .sched-body { grid-template-columns: minmax(0, 1fr); }
-  .sched-side { display: none; }
 }
 
 /* Veille (ecrans.md, rules 41 to 46): dark grey with a moon, never an alert. */
@@ -200,13 +177,6 @@
 .sched-block.is-sleep .i { width: 11px; height: 11px; flex: none; }
 .sched-color.is-sleep { background: #1f2937; }
 [data-theme="dark"] .sched-color.is-sleep { background: #4b5563; }
-.kind-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.kind-pick .choice-option { align-items: flex-start; }
-.kind-pick .choice-option > .i { flex: none; margin-top: 2px; color: var(--text-2); }
-.preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.preset-row .chip[aria-current] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-.sched-form:has(input[name="kind"][value="sleep"]:checked) .sched-when-list { display: none; }
-.sched-form:not(:has(input[name="kind"][value="sleep"]:checked)) .sched-when-sleep { display: none; }
 .tag-sleep { background: #e5e7eb; color: #374151; }
 [data-theme="dark"] .tag-sleep { background: #374151; color: #e5e7eb; }
 .screen-shot.is-sleep, .preview-stage.is-sleep { background: #0b0f17; color: #6b7280; display: flex; align-items: center; justify-content: center; }

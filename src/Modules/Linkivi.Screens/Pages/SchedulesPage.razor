@@ -69,14 +69,13 @@
 
 @if (editing is not null)
 {
-  var preview = PreviewScreen();
+  var previews = PreviewScreens();
   <ScheduleEditor Form="editing" Playlists="board.Snapshot.Playlists" Zones="Zones" Screens="ScreenOptions" CanAll="Access.CanManage" IsNew="Edit is null"
                   Error="@formError" Summary="@Summary()" SleepSummary="@SleepSummary()" Title="@T[Edit is null ? "ScheduleButton" : "EditScheduleTitle"]" Back="@BackPath" OnSubmit="SaveAsync">
     <Preview>
-      @if (preview is not null)
+      @if (previews.Count > 0)
       {
-        <div class="sched-side-head"><b>@T["WeekPreview"]</b><span class="muted">@preview.Name</span></div>
-        <WeekGrid Items="Items(preview)" Screen="@preview.Name" Default="@board.Snapshot.PlaylistOf(preview.PlaylistId)?.Name" WeekStart="WeekStart" Now="board.Snapshot.Local" Compact="true" />
+        <SchedulePreview Screens="previews" WeekStart="WeekStart" Now="board.Snapshot.Local" Editing="Edit is not null" />
       }
     </Preview>
   </ScheduleEditor>

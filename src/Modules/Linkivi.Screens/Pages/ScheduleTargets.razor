@@ -1,0 +1,41 @@
+@* « Sur » of « Programmer » (ecrans.md, rule 35 bis): a drop-down list of boxes, the chosen ones shown as tags that a click removes.
+   Without script the tags stay as they were drawn, the boxes still work. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="sched-sub" data-when="@When">
+  <details class="multi" data-multi>
+    <summary class="multi-field">
+      @foreach (var option in Options)
+      {
+        <label class="multi-tag" for="@Id(option)" data-tag="@option.Id" hidden="@(!Chosen.Contains(option.Id))">@option.Name<Icon Name="x" Class="i-xs" /></label>
+      }
+      <span class="multi-empty muted" hidden="@(Chosen.Count > 0)">@T["ChooseTargets"]</span>
+      <Icon Name="down" Class="i-sm multi-caret" />
+    </summary>
+    <div class="multi-pop">
+      @foreach (var option in Options)
+      {
+        <label class="check"><input id="@Id(option)" type="checkbox" name="@Name" value="@option.Id" checked="@Chosen.Contains(option.Id)" />@option.Name@if (option.Detail is not null)
+          {<small>@option.Detail</small>}</label>
+      }
+    </div>
+  </details>
+</div>
+
+@code {
+  /// <summary>« zones » or « screens »: the choice of « Sur » that shows this list.</summary>
+  [Parameter, EditorRequired]
+  public string When { get; set; } = "";
+
+  /// <summary>The field posted: « zone » or « screen ».</summary>
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ScreenOption> Options { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlySet<Guid> Chosen { get; set; } = new HashSet<Guid>();
+
+  private string Id(ScreenOption option) => $"target-{Name}-{option.Id:N}";
+}

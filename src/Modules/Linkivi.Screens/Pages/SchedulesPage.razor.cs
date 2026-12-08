@@ -52,7 +52,8 @@ public partial class SchedulesPage
     private List<ZoneSummary> Zones => board.Snapshot.Zones.Where(z => Access.Sees(z.Id)).ToList();
 
     private IReadOnlyList<ScreenOption> ScreenOptions =>
-        board.Screens.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).Select(s => new ScreenOption(s.Id, s.Name)).ToList();
+        board.Screens.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(s => new ScreenOption(s.Id, s.Name, board.Snapshot.Zones.FirstOrDefault(z => z.Id == board.Snapshot.ZoneOf(s))?.Name)).ToList();
 
     protected override async Task OnInitializedAsync()
     {
@@ -156,11 +157,13 @@ public partial class SchedulesPage
     };
 
     /// <summary>The schedules that aim at this screen, by priority, as the week draws them.</summary>
+    /// <summary>In the window, the schedule being changed is the one in focus (rule 35 bis).</summary>
     private List<WeekGrid.Item> Items(Screen screen)
     {
         var zone = board.Snapshot.ZoneOf(screen);
         return board.Schedules.Where(v => !v.Schedule.Paused && !v.Ended && v.Schedule.Covers(screen.Id, zone))
-            .Select(v => new WeekGrid.Item(v.Schedule.Slot, ScheduleText.Color(v.Color), v.Playlist, v.Schedule.Kind == ScheduleKind.Sleep)).ToList();
+            .Select(v => new WeekGrid.Item(v.Schedule.Slot, ScheduleText.Color(v.Color), v.Playlist, v.Schedule.Kind == ScheduleKind.Sleep, editing is not null && v.Schedule.Id == Edit))
+            .ToList();
     }
 
     private string Legend(Screen screen) =>
@@ -168,8 +171,17 @@ public partial class SchedulesPage
             ? T["RestOfTheTime", System.Net.WebUtility.HtmlEncode(own)]
             : T["RestOfTheTimeNeutral"];
 
-    /// <summary>The screen the window draws: the first one the schedule aims at, else the one of the page.</summary>
-    private Screen? PreviewScreen() => editing?.Input() is { } input ? Aimed(input).FirstOrDefault() ?? shown : shown;
+    /// <summary>The weeks the window can draw: of the first 12 screens the schedule aims at, else of the page's screen (rule 35 bis).</summary>
+    private List<SchedulePreview.Week> PreviewScreens()
+    {
+        var aimed = editing?.Input() is { } input
+            ? Aimed(input).OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).Take(PreviewLimit).ToList()
+            : [];
+        var screens = aimed.Count > 0 ? aimed : shown is null ? [] : [shown];
+        return screens.Select(s => new SchedulePreview.Week(s.Id, s.Name, Items(s), board.Snapshot.PlaylistOf(s.PlaylistId)?.Name)).ToList();
+    }
+
+    private const int PreviewLimit = 12;
 
     private IEnumerable<Screen> Aimed(ScheduleInput input) => board.Screens.Where(s => input.Target switch
     {

@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Http;
 
 namespace Linkivi.Screens.Pages;
 
-/// <summary>A screen that a schedule can aim at.</summary>
-public sealed record ScreenOption(Guid Id, string Name);
+/// <summary>A screen or a zone that a schedule can aim at; the detail is the zone of a screen.</summary>
+public sealed record ScreenOption(Guid Id, string Name, string? Detail = null);
 
 /// <summary>The fields of « Programmer une liste » as typed, shown again when one is refused (ecrans.md, rules 32 and 35).</summary>
 public sealed class ScheduleForm
@@ -15,6 +15,8 @@ public sealed class ScheduleForm
     public const string Some = "some";
 
     public const string Sleep = "sleep";
+
+    public const string NoEnd = "none";
 
     /// <summary>« list » or « sleep » (rule 41).</summary>
     public string Kind { get; set; } = "list";
@@ -40,7 +42,7 @@ public sealed class ScheduleForm
 
     public string End { get; set; } = "12:00";
 
-    public string PeriodMode { get; set; } = "none";
+    public string PeriodMode { get; set; } = NoEnd;
 
     public string? From { get; set; }
 
@@ -58,11 +60,15 @@ public sealed class ScheduleForm
         HoursMode = s.Start == 0 && s.End == AgendaSlot.DayMinutes ? All : Some,
         Start = ScheduleText.Time(s.Start),
         End = s.End == AgendaSlot.DayMinutes ? "24:00" : ScheduleText.Time(s.End),
-        PeriodMode = s.From is null && s.To is null ? "none" : Some,
+        PeriodMode = s.From is null && s.To is null ? NoEnd : Some,
         From = s.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         To = s.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
     };
 
+    /// <summary>
+    /// The posted form (rule 35 bis): the switches « Toute la journée » and « Sans fin » post « all » and « none » when on; the days
+    /// are always the boxes ticked, « days-mode » kept for callers that still say « all ».
+    /// </summary>
     public static ScheduleForm Read(IFormCollection form) => new()
     {
         Kind = form["kind"] == Sleep ? Sleep : "list",
@@ -73,10 +79,10 @@ public sealed class ScheduleForm
         Screens = [.. Guids(form["screen"])],
         DaysMode = form["days-mode"] == Some ? Some : All,
         Days = [.. form["day"].Select(d => int.TryParse(d, CultureInfo.InvariantCulture, out var i) ? i : -1).Where(i => i is >= 0 and < 7)],
-        HoursMode = form["hours-mode"] == Some ? Some : All,
+        HoursMode = form["hours-mode"] == All ? All : Some,
         Start = form["start"].ToString(),
         End = form["end"].ToString(),
-        PeriodMode = form["period-mode"] == Some ? Some : "none",
+        PeriodMode = form["period-mode"] == NoEnd ? NoEnd : Some,
         From = form["from"].ToString(),
         To = form["to"].ToString(),
     };
