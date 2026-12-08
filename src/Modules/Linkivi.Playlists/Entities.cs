@@ -79,9 +79,10 @@ internal sealed class DisabledApplication : IOrganizationOwned
 }
 
 /// <summary>
-/// An application off until the organization installs it, such as Découpage d'écran (scenes.md, rule 2; ADR 0027): a row means it is on.
+/// An application the organization installed, among those to install such as Découpage d'écran (applications.md, rule 17 ter; ADR 0027).
+/// Installed, it is on unless turned off like any other (<see cref="DisabledApplication"/>).
 /// </summary>
-internal sealed class EnabledApplication : IOrganizationOwned
+internal sealed class InstalledApplication : IOrganizationOwned
 {
     public Guid OrganizationId { get; set; }
 

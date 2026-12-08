@@ -9,8 +9,12 @@ namespace Linkivi.Integration.Tests.Screens;
 /// <summary>People making scenes on the Scènes page and showing them on screens (scenes.md).</summary>
 internal static class SceneSteps
 {
-    /// <summary>Installs or turns off « Découpage d'écran » in Réglages › Applications.</summary>
-    public static Task<HttpResponseMessage> SplitAsync(HttpClient client, bool on) =>
+    /// <summary>« Installer » or « Désinstaller » for « Découpage d'écran » in Réglages › Applications.</summary>
+    public static Task<HttpResponseMessage> SplitAsync(HttpClient client, bool install) =>
+        PostAsync(client, "/settings/apps", "apps", ("app", $"screen-split:{(install ? "install" : "uninstall")}"));
+
+    /// <summary>The switch of « Découpage d'écran » once installed.</summary>
+    public static Task<HttpResponseMessage> SplitSwitchAsync(HttpClient client, bool on) =>
         PostAsync(client, "/settings/apps", "apps", ("app", $"screen-split:{(on ? "on" : "off")}"));
 
     public static Task<HttpResponseMessage> WidgetSwitchAsync(HttpClient client, string kind, bool on) =>

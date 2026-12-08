@@ -128,7 +128,7 @@ namespace Linkivi.Playlists.Migrations
                     b.ToTable("disabled_applications", "playlists");
                 });
 
-            modelBuilder.Entity("Linkivi.Playlists.EnabledApplication", b =>
+            modelBuilder.Entity("Linkivi.Playlists.InstalledApplication", b =>
                 {
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
@@ -140,9 +140,9 @@ namespace Linkivi.Playlists.Migrations
                         .HasColumnName("application");
 
                     b.HasKey("OrganizationId", "Application")
-                        .HasName("pk_enabled_applications");
+                        .HasName("pk_installed_applications");
 
-                    b.ToTable("enabled_applications", "playlists");
+                    b.ToTable("installed_applications", "playlists");
                 });
 
             modelBuilder.Entity("Linkivi.Playlists.Playlist", b =>

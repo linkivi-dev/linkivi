@@ -1,5 +1,6 @@
 @page "/settings/apps"
-@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. *@
+@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company; one to install
+   (Découpage d'écran) has « Installer » first, then its switch and « Désinstaller » (rule 17 ter). *@
 @inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
@@ -16,9 +17,9 @@
       }
     </Action>
   </SettingsTabs>
-  @if (Done is "on" or "off" && Known(App))
+  @if (DoneKey is { } done && Known(App))
   {
-    <div class="alert alert-success" role="status">@T[Done == "on" ? "DoneEnabled" : "DoneDisabled", Name(App!)]</div>
+    <div class="alert alert-success" role="status">@T[done, Name(App!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
   @if (Refused is not null && Known(Refused) && !string.IsNullOrEmpty(Names))
@@ -36,15 +37,30 @@
           <li class="app-row @(app.Enabled ? "" : "is-off")">
             <AppDot App="@app.Application" />
             <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
-            <span class="app-row-use">@(ApplicationSettings.OfScreens.Contains(app.Application) ? "" : Use(app))</span>
-            @if (Access.CanManage)
+            <span class="app-row-use">
+              @if (Access.CanManage && app.Installed && ApplicationSettings.OffUntilInstalled.Contains(app.Application))
+              {
+                <button class="btn btn-sm btn-danger-ghost app-install" type="submit" name="app" value="@($"{app.Application}:uninstall")"
+                        aria-label="@T["UninstallLabel", Name(app.Application)]">@T["Uninstall"]</button>
+              }
+              else if (!ApplicationSettings.OfScreens.Contains(app.Application))
+              {
+                @Use(app)
+              }
+            </span>
+            @if (Access.CanManage && !app.Installed)
+            {
+              <button class="btn btn-sm btn-secondary app-install" type="submit" name="app" value="@($"{app.Application}:install")"
+                      aria-label="@T["InstallLabel", Name(app.Application)]">@T["Install"]</button>
+            }
+            else if (Access.CanManage)
             {
               <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
                       aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
             }
             else
             {
-              <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
+              <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[!app.Installed ? "AppNotInstalled" : app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
             }
           </li>
         }
@@ -56,7 +72,7 @@
 @if (Add)
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
-               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
+               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="StoreInstallAsync" />
 }
 else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
 {
@@ -125,12 +141,21 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     uses = apps.ToDictionary(a => a.Application, Use);
   }
 
-  /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
+  /// <summary>
+  /// An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once. « Installer » and
+  /// « Désinstaller » act at once too (rule 17 ter).
+  /// </summary>
   private async Task SwitchAsync()
   {
     var posted = Form("app")?.Split(':');
-    if (!Access.CanManage || posted is not [var app, "on" or "off"] || !Known(app))
+    if (!Access.CanManage || posted is not [var app, "on" or "off" or "install" or "uninstall"] || !Known(app))
     {
+      return;
+    }
+
+    if (posted[1] is "install" or "uninstall")
+    {
+      await InstallAsync(app, posted[1] == "install");
       return;
     }
 
@@ -144,13 +169,32 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     await SetAsync(app, enable);
   }
 
-  /// <summary>« Installer » in the Store: the application is turned on for the company (rule 18).</summary>
-  private async Task InstallAsync()
+  /// <summary>« Installer » in the Store: the application is installed or turned on for the company (rules 17 ter and 18).</summary>
+  private async Task StoreInstallAsync()
   {
     if (Access.CanManage && Form("app") is { } app && Known(app))
     {
-      await SetAsync(app, true);
+      if (apps.FirstOrDefault(a => a.Application == app) is { Installed: false })
+      {
+        await InstallAsync(app, true);
+      }
+      else
+      {
+        await SetAsync(app, true);
+      }
     }
+  }
+
+  private async Task InstallAsync(string app, bool install)
+  {
+    if (!install && await Apps.NeedsAsync(app) is { Count: > 0 } needs)
+    {
+      Navigation.NavigateTo($"{Path}?refused={app}&names={Uri.EscapeDataString(string.Join(", ", needs))}");
+      return;
+    }
+
+    await Apps.InstallAsync(app, install);
+    Navigation.NavigateTo($"{Path}?done={(install ? "install" : "uninstall")}&app={app}");
   }
 
   private string StoreSub
@@ -188,6 +232,8 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     await Apps.SetAsync(app, enable);
     Navigation.NavigateTo($"{Path}?done={(enable ? "on" : "off")}&app={app}");
   }
+
+  private string? DoneKey => Done switch { "on" => "DoneEnabled", "off" => "DoneDisabled", "install" => "DoneInstalled", "uninstall" => "DoneUninstalled", _ => null };
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 

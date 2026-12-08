@@ -444,6 +444,12 @@
   <data name="AppSplit" xml:space="preserve"><value>Screen split</value></data>
   <data name="AppSplitHint" xml:space="preserve"><value>Two or three playlists side by side</value></data>
   <data name="AppSplitAbout" xml:space="preserve"><value>Splits the scenes in 2 or 3 parts, each with its playlist (menu Scenes).</value></data>
-  <data name="DisableRefusedSplit" xml:space="preserve"><value>« {0} » stays on: these scenes are split in several parts: {1}. Set them to « Full » first.</value></data>
+  <data name="DisableRefusedSplit" xml:space="preserve"><value>“{0}” is still used by these scenes split in several parts: {1}. Set them to “Full” first.</value></data>
   <data name="GroupScreenApps" xml:space="preserve"><value>Screens</value></data>
+  <data name="Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="InstallLabel" xml:space="preserve"><value>Install “{0}”</value></data>
+  <data name="UninstallLabel" xml:space="preserve"><value>Uninstall “{0}”</value></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="DoneInstalled" xml:space="preserve"><value>“{0}” is installed.</value></data>
+  <data name="DoneUninstalled" xml:space="preserve"><value>“{0}” is uninstalled.</value></data>
 </root>

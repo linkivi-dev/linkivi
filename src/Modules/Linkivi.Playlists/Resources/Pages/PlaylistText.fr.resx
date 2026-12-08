@@ -444,6 +444,12 @@
   <data name="AppSplit" xml:space="preserve"><value>Découpage d’écran</value></data>
   <data name="AppSplitHint" xml:space="preserve"><value>Deux ou trois listes côte à côte</value></data>
   <data name="AppSplitAbout" xml:space="preserve"><value>Découpe les scènes en 2 ou 3 parties, chacune avec sa liste (menu Scènes).</value></data>
-  <data name="DisableRefusedSplit" xml:space="preserve"><value>« {0} » reste activée : ces scènes sont découpées en plusieurs parties : {1}. Passez-les d’abord en « Plein ».</value></data>
+  <data name="DisableRefusedSplit" xml:space="preserve"><value>« {0} » sert encore à ces scènes découpées en plusieurs parties : {1}. Passez-les d’abord en « Plein ».</value></data>
   <data name="GroupScreenApps" xml:space="preserve"><value>Écrans</value></data>
+  <data name="Uninstall" xml:space="preserve"><value>Désinstaller</value></data>
+  <data name="InstallLabel" xml:space="preserve"><value>Installer « {0} »</value></data>
+  <data name="UninstallLabel" xml:space="preserve"><value>Désinstaller « {0} »</value></data>
+  <data name="AppNotInstalled" xml:space="preserve"><value>Non installée</value></data>
+  <data name="DoneInstalled" xml:space="preserve"><value>« {0} » est installée.</value></data>
+  <data name="DoneUninstalled" xml:space="preserve"><value>« {0} » est désinstallée.</value></data>
 </root>

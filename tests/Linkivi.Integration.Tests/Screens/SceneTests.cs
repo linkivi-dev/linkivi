@@ -26,9 +26,18 @@ public class SceneTests(PostgresFixture postgres)
         await WidgetSwitchAsync(owner, "Clock", true);
         var withWidget = await PageAsync(owner, "/scenes?new=true");
         await WidgetSwitchAsync(owner, "Clock", false);
+        var notInstalled = await PageAsync(owner, "/settings/apps");
+        var switchedBefore = await SplitSwitchAsync(owner, true);
+        var stillHidden = await PageAsync(owner, "/scenes");
         var installed = await SplitAsync(owner, true);
         var withSplit = await PageAsync(owner, "/scenes?new=true");
         var apps = await PageAsync(owner, "/settings/apps");
+        var off = await SplitSwitchAsync(owner, false);
+        var hiddenWhenOff = await PageAsync(owner, "/scenes");
+        await SplitSwitchAsync(owner, true);
+        var shownAgain = await PageAsync(owner, "/scenes");
+        var uninstalled = await SplitAsync(owner, false);
+        var hiddenWhenUninstalled = await PageAsync(owner, "/scenes");
 
         Assert.Contains("Les scènes apparaissent dès qu’un widget", hidden, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/scenes\"", menuHidden, StringComparison.Ordinal);
@@ -37,10 +46,20 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Contains("value=\"Full\"", withWidget, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"Halves\"", withWidget, StringComparison.Ordinal);
         Assert.DoesNotContain("Installez « Découpage d’écran »", withWidget, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=on&app=screen-split", installed.Headers.Location?.PathAndQuery);
+        Assert.Contains("Installer « Découpage d’écran »", notInstalled, StringComparison.Ordinal);
+        Assert.DoesNotContain("Désinstaller", notInstalled, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=on&app=screen-split", switchedBefore.Headers.Location?.PathAndQuery);
+        Assert.Contains("Les scènes apparaissent dès qu’un widget", stillHidden, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=install&app=screen-split", installed.Headers.Location?.PathAndQuery);
         Assert.Contains("value=\"Thirds\"", withSplit, StringComparison.Ordinal);
         Assert.Contains("value=\"Scène 1\"", withSplit, StringComparison.Ordinal);
-        Assert.Contains("Découpage d’écran", apps, StringComparison.Ordinal);
+        Assert.Contains("Désinstaller « Découpage d’écran »", apps, StringComparison.Ordinal);
+        Assert.Contains("Découpage d’écran activée", apps, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=off&app=screen-split", off.Headers.Location?.PathAndQuery);
+        Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenOff, StringComparison.Ordinal);
+        Assert.DoesNotContain("Les scènes apparaissent dès qu’un widget", shownAgain, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=uninstall&app=screen-split", uninstalled.Headers.Location?.PathAndQuery);
+        Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenUninstalled, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -127,6 +146,7 @@ public class SceneTests(PostgresFixture postgres)
         var format = await TextAsync(await SaveSceneAsync(host, owner, horizon, scene, "Accueil Siège", "Halves", "Portrait", [welcome, null]));
         var delete = await TextAsync(await DeleteSceneAsync(owner, scene));
         var split = await SplitAsync(owner, false);
+        var splitOff = await SplitSwitchAsync(owner, false);
         var name = await TextAsync(await SaveSceneAsync(host, owner, horizon, scene, " ", "Halves", "Landscape", [welcome, null]));
         await SaveAsync(owner, hall, await ScreenVersionAsync(host, horizon, hall), "Hall", zone, welcome);
         var deleted = await DeleteSceneAsync(owner, scene);
@@ -135,6 +155,7 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Contains("Le format ne change pas tant que la scène est diffusée ou programmée : Hall.", format, StringComparison.Ordinal);
         Assert.Contains("« Accueil Siège » est diffusée ou programmée : Hall.", delete, StringComparison.Ordinal);
         Assert.StartsWith("/settings/apps?refused=screen-split&names=Accueil", split.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
+        Assert.StartsWith("/settings/apps?refused=screen-split&names=Accueil", splitOff.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Contains("Donnez un nom à la scène.", name, StringComparison.Ordinal);
         Assert.Equal("/scenes?done=Deleted", deleted.Headers.Location?.PathAndQuery);
         Assert.Equal(0, await InScreensAsync(host, horizon, db => db.Scenes.CountAsync(TestContext.Current.CancellationToken)));
