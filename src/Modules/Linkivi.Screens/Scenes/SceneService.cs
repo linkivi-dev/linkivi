@@ -12,11 +12,17 @@ internal sealed class SceneService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, SceneVisibility visibility, IPublishedPlaylists playlists,
     WidgetService widgets, TimeProvider clock)
 {
-    public async Task<SceneOptions> OptionsAsync(CancellationToken cancellationToken = default)
+    public async Task<SceneOptions> OptionsAsync(bool previews = false, CancellationToken cancellationToken = default)
     {
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
-        return new SceneOptions(await visibility.SplitAsync(cancellationToken).ConfigureAwait(false), snapshot.Playlists);
+        var shown = new Dictionary<Guid, IReadOnlyList<PublishedContent>>();
+        foreach (var playlist in previews ? snapshot.Playlists : [])
+        {
+            shown[playlist.Id] = await playlists.DraftAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
+        }
+
+        return new SceneOptions(await visibility.SplitAsync(cancellationToken).ConfigureAwait(false), snapshot.Playlists) { Previews = shown };
     }
 
     /// <summary>The scenes by name (rule 3), with the screens that show them.</summary>

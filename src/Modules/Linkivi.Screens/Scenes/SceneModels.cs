@@ -29,6 +29,9 @@ public sealed record SceneChoice(Guid Id, string Name, ScreenOrientation Orienta
 public sealed record SceneOptions(bool Split, IReadOnlyList<PlaylistSummary> Playlists)
 {
     public IReadOnlyList<SceneLayout> Layouts => SceneRules.Offered(Split);
+
+    /// <summary>What each playlist would show if published now, for the window of a scene (rule 8): shown in a part as soon as it is chosen.</summary>
+    public IReadOnlyDictionary<Guid, IReadOnlyList<PublishedContent>> Previews { get; init; } = new Dictionary<Guid, IReadOnlyList<PublishedContent>>();
 }
 
 /// <summary>A scene as its window posts it.</summary>

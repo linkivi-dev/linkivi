@@ -142,13 +142,13 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         Assert.Contains("store-sheet", web, StringComparison.Ordinal);
         Assert.DoesNotContain("Désinstaller", video, StringComparison.Ordinal);
         Assert.Contains("Installer", split, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=install&app=screen-split", installed.Headers.Location?.PathAndQuery);
+        Assert.Equal("/settings/apps?add=true&app=Split&done=install&of=screen-split", installed.Headers.Location?.PathAndQuery);
         Assert.Contains("Désinstaller", splitInstalled, StringComparison.Ordinal);
         Assert.Contains("Découpage d’écran activée", list, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=uninstall&app=screen-split", uninstalled.Headers.Location?.PathAndQuery);
+        Assert.Equal("/settings/apps?add=true&app=Split&done=uninstall&of=screen-split", uninstalled.Headers.Location?.PathAndQuery);
         Assert.Equal(0, await InPlaylistsAsync(host, horizon, db => db.InstalledApplications.CountAsync(TestContext.Current.CancellationToken)));
         Assert.Equal(1, await DisabledCountAsync(host, horizon));
-        Assert.Equal("/settings/apps", standard.Headers.Location?.PathAndQuery);
+        Assert.Equal("/settings/apps?add=true&app=Video", standard.Headers.Location?.PathAndQuery);
     }
 
     [Fact]

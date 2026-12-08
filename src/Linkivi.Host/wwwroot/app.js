@@ -239,11 +239,26 @@
       keyTarget().setAttribute("aria-activedescendant", items[active].id);
       items[active].scrollIntoView({ block: "nearest" });
     };
+    // Inside a box that clips, such as a preview, the list opens upwards when there is more room there, and never goes past its edges.
+    const fit = () => {
+      pop.classList.remove("is-up");
+      pop.style.maxHeight = "";
+      let clip = wrapper.parentElement;
+      while (clip && clip !== document.body && getComputedStyle(clip).overflow === "visible") clip = clip.parentElement;
+      const box = (clip && clip !== document.body ? clip : document.documentElement).getBoundingClientRect();
+      const at = button.getBoundingClientRect();
+      const below = Math.min(box.bottom, window.innerHeight) - at.bottom - 12;
+      const above = at.top - Math.max(box.top, 0) - 12;
+      const up = below < Math.min(pop.scrollHeight, 280) && above > below;
+      pop.classList.toggle("is-up", up);
+      pop.style.maxHeight = `${Math.max(120, Math.min(280, up ? above : below))}px`;
+    };
     const open = () => {
       if (select.disabled) return;
       if (tabBar) tab = Math.max(0, groups.indexOf(select.options[select.selectedIndex]?.parentElement));
       render();
       pop.hidden = false;
+      fit();
       button.setAttribute("aria-expanded", "true");
       if (filter) { filter.value = ""; filter.focus(); }
       highlight(visible().findIndex((item) => item.dataset.index === String(select.selectedIndex)));

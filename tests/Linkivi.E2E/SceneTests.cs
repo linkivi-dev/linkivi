@@ -25,6 +25,10 @@ public class SceneTests(RunningLinkivi linkivi)
         await page.Locator(".store-name", new() { HasText = "Découpage d’écran" }).ClickAsync();
         await page.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Découpage d’écran » est installée.");
+        await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Installée");
+        await Assertions.Expect(page.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Désinstaller" })).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "store-decoupage-installee");
+        await page.GotoAsync("/settings/apps");
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Désinstaller" })).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Découpage d’écran") })).ToHaveAttributeAsync("aria-checked", "true");
         await RunningLinkivi.CaptureAsync(page, "applications-decoupage-installee");
@@ -38,7 +42,17 @@ public class SceneTests(RunningLinkivi linkivi)
         await dialog.Locator("label.scene-layout", new() { HasText = "2/3 + 1/3" }).ClickAsync();
         await Assertions.Expect(dialog.Locator(".scene-edit-parts .scene-part[data-part='2']")).ToBeVisibleAsync();
         await Assertions.Expect(dialog.Locator(".scene-edit-parts .scene-part[data-part='3']")).ToBeHiddenAsync();
+        await Assertions.Expect(dialog.Locator(".scene-part[data-part='1'] .screen-slide")).ToHaveCountAsync(0);
+        await dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste de la partie 2" }).And(dialog.Locator(".select-button")).ClickAsync();
+        var list = dialog.Locator(".scene-part[data-part='2'] .select-list");
+        await Assertions.Expect(list).ToBeVisibleAsync();
+        var stage = await dialog.Locator(".preview-stage").BoundingBoxAsync();
+        var shown = await list.BoundingBoxAsync();
+        Assert.True(shown!.Y >= stage!.Y && shown.Y + shown.Height <= stage.Y + stage.Height + 1, "La liste déroulante d'une partie reste dans l'aperçu.");
+        await RunningLinkivi.CaptureAsync(page, "scene-liste-ouverte");
+        await page.Keyboard.PressAsync("Escape");
         await AccountJourneys.ChooseAsync(dialog, "Liste de la partie 1", "Bienvenue");
+        await Assertions.Expect(dialog.Locator(".scene-part[data-part='1'] .screen-slide.is-on")).ToHaveCountAsync(1);
         await AccountJourneys.ChooseAsync(dialog, "Liste de la partie 2", "Infos");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "scene-fenetre");

@@ -50,7 +50,7 @@ public class SceneTests(PostgresFixture postgres)
         Assert.DoesNotContain("Découpage d’écran", notInstalled, StringComparison.Ordinal);
         Assert.NotEqual(System.Net.HttpStatusCode.Redirect, switchedBefore.StatusCode);
         Assert.Contains("Les scènes apparaissent dès qu’un widget", stillHidden, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=install&app=screen-split", installed.Headers.Location?.PathAndQuery);
+        Assert.Equal("/settings/apps?add=true&app=Split&done=install&of=screen-split", installed.Headers.Location?.PathAndQuery);
         Assert.Contains("value=\"Thirds\"", withSplit, StringComparison.Ordinal);
         Assert.Contains("value=\"Scène 1\"", withSplit, StringComparison.Ordinal);
         Assert.DoesNotContain("Désinstaller", apps, StringComparison.Ordinal);
@@ -59,7 +59,7 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Equal("/settings/apps?done=off&app=screen-split", off.Headers.Location?.PathAndQuery);
         Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenOff, StringComparison.Ordinal);
         Assert.DoesNotContain("Les scènes apparaissent dès qu’un widget", shownAgain, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=uninstall&app=screen-split", uninstalled.Headers.Location?.PathAndQuery);
+        Assert.Equal("/settings/apps?add=true&app=Split&done=uninstall&of=screen-split", uninstalled.Headers.Location?.PathAndQuery);
         Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenUninstalled, StringComparison.Ordinal);
     }
 

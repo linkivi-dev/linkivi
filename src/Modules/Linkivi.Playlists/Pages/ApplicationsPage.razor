@@ -17,9 +17,9 @@
       }
     </Action>
   </SettingsTabs>
-  @if (DoneKey is { } done && Known(App))
+  @if (DoneKey is { } done && Known(Of ?? App))
   {
-    <div class="alert alert-success" role="status">@T[done, Name(App!)]</div>
+    <div class="alert alert-success" role="status">@T[done, Name((Of ?? App)!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
   @if (Refused is not null && Known(Refused) && !string.IsNullOrEmpty(Names))
@@ -109,6 +109,10 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "app")]
   private string? App { get; set; }
 
+  /// <summary>The application just installed or uninstalled in the Store, whose sheet stays open (« app » names the sheet then).</summary>
+  [SupplyParameterFromQuery(Name = "of")]
+  private string? Of { get; set; }
+
   private IReadOnlyList<ApplicationUse> apps = [];
   private IReadOnlySet<string> notInstalled = new HashSet<string>();
   private IReadOnlySet<string> removable = new HashSet<string>();
@@ -153,11 +157,12 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     var posted = Form("app")?.Split(':');
     if (Access.CanManage && posted is [_] or [_, "uninstall"] && Known(posted[0]))
     {
-      await InstallAsync(posted[0], posted.Length == 1);
+      await InstallAsync(posted[0], posted.Length == 1, Catalogue.Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == posted[0])?.Key);
     }
   }
 
-  private async Task InstallAsync(string app, bool install)
+  /// <summary>Installs or uninstalls from the Store; its sheet stays open and the message says it (rule 18).</summary>
+  private async Task InstallAsync(string app, bool install, string? sheet)
   {
     if (!install && await Apps.NeedsAsync(app) is { Count: > 0 } needs)
     {
@@ -165,7 +170,8 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       return;
     }
 
-    Navigation.NavigateTo(await Apps.InstallAsync(app, install) ? $"{Path}?done={(install ? "install" : "uninstall")}&app={app}" : Path);
+    var store = sheet is null ? Path : $"{Path}?add=true&app={sheet}";
+    Navigation.NavigateTo(await Apps.InstallAsync(app, install) ? $"{store}{(sheet is null ? "?" : "&")}done={(install ? "install" : "uninstall")}&of={app}" : store);
   }
 
   private string StoreSub

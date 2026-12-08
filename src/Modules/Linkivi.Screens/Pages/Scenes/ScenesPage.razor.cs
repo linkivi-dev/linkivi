@@ -97,7 +97,7 @@ public sealed partial class ScenesPage
             return;
         }
 
-        options = await Scenes.OptionsAsync();
+        options = await Scenes.OptionsAsync(previews: true);
         widgetsTab = Tab == "widgets" || Form("screen-tab") == "widgets";
         sceneWidgets = form.Id is { } sceneId ? await Widgets.OfSceneAsync(sceneId) : await Widgets.OfNewSceneAsync();
         var address = Form("Input.W.Rss.Address") ?? sceneWidgets.FirstOrDefault(w => w.Kind == WidgetKind.Rss)?.Settings.Address;

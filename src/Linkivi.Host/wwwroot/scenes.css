@@ -24,7 +24,9 @@
 .scene-parts { position: absolute; inset: 0; display: flex; gap: max(1px, calc(0.37 * var(--u, 1cqmin))); background: #000; }
 .scene-parts.is-rows { flex-direction: column; }
 .scene-part { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: #0b0f14; container-type: size; }
-.scene-part .screen-slides { position: absolute; inset: 0; }
+.scene-part .screen-slides { position: absolute; inset: 0; overflow: hidden; }
+.scene-modal .scene-part { overflow: visible; }
+.scene-modal .scene-part:has(.select-button[aria-expanded="true"]) { z-index: 6; }
 
 /* The window of a scene: the layout chosen shows its parts and their shares, without script. */
 .scene-head-meta { font-size: 13px; }
@@ -43,6 +45,7 @@
 .scene-part-badge { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: 12px; font-weight: 600; }
 .scene-part-badge { position: absolute; left: 8px; top: 8px; z-index: 4; }
 .scene-pick { width: min(220px, 84%); }
+.scene-pick .select-list { left: 50%; right: auto; width: max(100%, min(260px, 92cqw)); transform: translateX(-50%); }
 .scene-modal .scene-part .playlist-pick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .scene-modal:has(#screen-tab-widgets:checked) .scene-part-badge { display: none; }
 .scene-modal:has([name="Input.Layout"][value="Full"]:checked) .scene-part:is([data-part="2"], [data-part="3"]),

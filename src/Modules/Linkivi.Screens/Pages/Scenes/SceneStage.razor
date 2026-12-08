@@ -1,5 +1,5 @@
 @* The scene in the preview of its window (scenes.md, rule 8): three parts are drawn, the layout chosen shows those it has; the playlist of each
-   is chosen in its middle. Each plays what its playlist would show if published now. *@
+   is chosen in its middle. Each plays what its playlist would show if published now; scenes.js shows it as soon as it is chosen. *@
 @inject IStringLocalizer<SceneText> T
 
 <span class="scene-parts scene-edit-parts">
@@ -27,6 +27,10 @@
     </span>
   }
 </span>
+@foreach (var (playlist, contents) in Options.Previews)
+{
+  <template data-preview-of="@playlist"><ScreenSlides Contents="contents" /></template>
+}
 
 @code {
   [Parameter, EditorRequired]
