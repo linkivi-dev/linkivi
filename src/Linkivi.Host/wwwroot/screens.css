@@ -340,3 +340,35 @@
 .replace-note .i { flex: none; margin-top: 1px; }
 .replace-note.is-warn { background: var(--warn-bg); color: var(--warn-text); }
 .replace-note[hidden] { display: none; }
+
+/* Same window whatever the format (maquette ecrans-fenetre-refonte.html): fixed size, the screen fits in its area, the settings column scrolls alone. */
+.screen-modal .label-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.screen-modal .label-line .counter { font-size: 12px; color: var(--text-3); }
+.screen-stage-area { display: grid; place-items: center; }
+.shape-line { display: flex; flex-direction: column; gap: 6px; }
+.shape-line-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
+.shape-line-row { display: flex; gap: 8px; }
+.shape-line .seg { margin: 0; padding: 0; min-width: 0; flex-wrap: nowrap; }
+.shape-line .seg-opt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 10px; }
+.shape-line .seg-opt:has(input:disabled) { cursor: default; }
+.format-seg { flex: 1; }
+.format-seg .seg-opt { flex: 1; }
+.turn-seg .seg-opt { width: 40px; padding: 0; }
+.shape-mini { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; }
+.shape-mini.land { width: 16px; height: 10px; }
+.shape-mini.port { width: 10px; height: 15px; }
+.shape-line .turn-hint { font-size: 12px; color: var(--text-2); }
+.screen-modal:has([data-orientation="landscape"]:checked) :is(.turn-seg, .turn-label, .turn-hint) { display: none; }
+.screen-modal .screen-today .day-line { height: 24px; }
+.screen-modal .screen-today .day-ticks { opacity: 0; transition: opacity 0.15s ease; }
+.screen-modal .screen-today:hover .day-ticks, .screen-modal .screen-today:focus-within .day-ticks { opacity: 1; }
+@media (min-width: 721px) {
+  .screen-modal { height: min(860px, 86vh); }
+  .screen-modal > .modal-split-media { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .screen-modal .screen-body { overflow-y: auto; min-height: 0; }
+  .screen-modal .preview { min-height: 0; overflow: hidden; }
+  .screen-modal .preview > :not(.screen-stage-area) { flex: none; }
+  .screen-stage-area { flex: 1 1 auto; min-height: 120px; container-type: size; }
+  .screen-modal .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+  .screen-modal:has([data-orientation="portrait"]:checked) .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 9 / 16); aspect-ratio: 9 / 16; }
+}

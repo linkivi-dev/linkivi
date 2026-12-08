@@ -1,8 +1,6 @@
 @* Landscape or portrait, the turn of a portrait picture (rules 15 and 16). The turn and the preview follow the choice before saving, without script. *@
 @inject IStringLocalizer<ScreenText> T
 
-@if (ShowFormat)
-{
 <fieldset class="format-choice">
   <legend>@T["Format"]</legend>
   <div class="format-options">
@@ -16,9 +14,6 @@
     }
   </div>
 </fieldset>
-}
-@if (ShowTurn)
-{
 <fieldset class="turn-choice">
   <legend>@T["Turn"]</legend>
   <span class="chips">
@@ -32,7 +27,6 @@
   </span>
   <span class="hint">@T["TurnHint"]</span>
 </fieldset>
-}
 
 @code {
   [Parameter, EditorRequired]
@@ -40,10 +34,4 @@
 
   [Parameter]
   public bool Disabled { get; set; }
-
-  [Parameter]
-  public bool ShowFormat { get; set; } = true;
-
-  [Parameter]
-  public bool ShowTurn { get; set; } = true;
 }

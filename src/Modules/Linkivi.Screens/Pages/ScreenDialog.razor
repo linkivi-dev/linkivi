@@ -1,5 +1,5 @@
 @* The window of a screen (rules 9, 11, 12, 15, 16, 49): settings and widgets in two tabs on the left, preview at the screen's format on the right,
-   where the picked widget is placed and set. Read only for a viewer. *@
+   where the picked widget is placed and set. Same size whatever the format: the screen fits in its area (maquette ecrans-fenetre-refonte.html). Read only for a viewer. *@
 @inject IStringLocalizer<ScreenText> T
 
 <div class="overlay">
@@ -172,24 +172,18 @@
         <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" Feed="Feed" />
         <div class="tab-settings">
         <div class="field @(NameError is null ? "" : "invalid")">
-          <label for="screen-name">@T["Name"]</label>
-          <input id="screen-name" name="Input.Name" value="@(Name ?? Screen.Name)" maxlength="@Linkivi.Screens.Screen.NameMaxLength" disabled="@(!editable)" data-counter="screen-name-counter" />
-          <div class="meta">
-            @if (NameError is not null)
-            {
-              <span class="error">@NameError</span>
-            }
-            else
-            {
-              <span class="hint">@T["NameHintScreen"]</span>
-            }
+          <div class="label-line">
+            <label for="screen-name">@T["Name"]</label>
             <span class="counter" id="screen-name-counter">@((Name ?? Screen.Name).Length) / @Linkivi.Screens.Screen.NameMaxLength</span>
           </div>
+          <input id="screen-name" name="Input.Name" value="@(Name ?? Screen.Name)" maxlength="@Linkivi.Screens.Screen.NameMaxLength" disabled="@(!editable)" data-counter="screen-name-counter" />
+          @if (NameError is not null)
+          {
+            <span class="error">@NameError</span>
+          }
         </div>
-        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" ShowPlaylist="false" Disabled="!editable" />
-        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowTurn="false" Disabled="!editable" />
-        <ScreenChoiceFields Choices="Choices" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" PlaylistHint="@(Screen.Schedules > 0 || Screen.Today.Count > 0 ? T["DialogRestOfTheTime"] : T["PlaylistHintScreen"])" ShowZone="false" Disabled="!editable" />
-        <ScreenShapeFields Shape="@(Shape ?? Screen.Shape)" ShowFormat="false" Disabled="!editable" />
+        <ScreenChoiceFields Choices="Choices" ZoneId="@(ZoneId ?? Screen.ZoneId)" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" Disabled="!editable" />
+        <ScreenShapeLine Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
@@ -199,16 +193,16 @@
         </div>
         @if (Screen.Agenda is { Current.Sleep: true })
         {
-          <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
+          <div class="screen-stage-area"><div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div></div>
           <span class="muted">@T["PreviewAsleep"]</span>
         }
         else if (Screen.Preview.Count > 0)
         {
-          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><ScreenSlides Contents="Screen.Preview" /></span>@Layer(editable)</div>
+          <div class="screen-stage-area"><div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><ScreenSlides Contents="Screen.Preview" /></span>@Layer(editable)</div></div>
         }
         else
         {
-          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer(editable)</div>
+          <div class="screen-stage-area"><div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer(editable)</div></div>
           <span class="muted">@T["PreviewNeutral"]</span>
         }
         <WidgetBars Widgets="Widgets" Editable="editable" />

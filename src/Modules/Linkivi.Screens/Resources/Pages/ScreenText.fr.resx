@@ -32,7 +32,6 @@
   <data name="TooManyCodes" xml:space="preserve"><value>Trop de codes refusés. Réessayez dans 10 minutes.</value></data>
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
   <data name="NameHint" xml:space="preserve"><value>Par exemple l'endroit où il se trouve.</value></data>
-  <data name="NameHintScreen" xml:space="preserve"><value>Il n'a pas besoin d'être unique.</value></data>
   <data name="DefaultName" xml:space="preserve"><value>Mon écran</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Donnez un nom à l'écran.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
@@ -40,7 +39,6 @@
   <data name="ZoneRefused" xml:space="preserve"><value>Choisissez une de vos zones.</value></data>
   <data name="Playlist" xml:space="preserve"><value>Liste diffusée</value></data>
   <data name="PlaylistHint" xml:space="preserve"><value>Toutes vos listes sont proposées. Vous pourrez en choisir une plus tard.</value></data>
-  <data name="PlaylistHintScreen" xml:space="preserve"><value>L'écran la diffuse après « Publier ».</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>Cette liste ne peut plus être choisie. Choisissez-en une autre.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
@@ -71,6 +69,9 @@
   <data name="Turn" xml:space="preserve"><value>Sens de l'image</value></data>
   <data name="TurnRight" xml:space="preserve"><value>Tourner à droite</value></data>
   <data name="TurnLeft" xml:space="preserve"><value>Tourner à gauche</value></data>
+  <data name="FormatShort" xml:space="preserve"><value>Format</value></data>
+  <data name="TurnShort" xml:space="preserve"><value>Sens</value></data>
+  <data name="TurnHintShort" xml:space="preserve"><value>Image à l'envers ? Changez le sens.</value></data>
   <data name="TurnHint" xml:space="preserve"><value>Si l'image est à l'envers sur l'écran, choisissez l'autre sens.</value></data>
   <data name="Publish" xml:space="preserve"><value>Publier</value></data>
   <data name="Pending" xml:space="preserve"><value>À publier</value></data>
@@ -213,7 +214,6 @@
   <data name="NowUntil" xml:space="preserve"><value>jusqu’à {0}</value></data>
   <data name="ThenPlaylist" xml:space="preserve"><value>Puis {0}</value></data>
   <data name="ThenAt" xml:space="preserve"><value>{0} à {1}</value></data>
-  <data name="DialogRestOfTheTime" xml:space="preserve"><value>Le reste du temps, hors programmation.</value></data>
   <data name="TodayOnScreen" xml:space="preserve"><value>Aujourd’hui sur cet écran</value></data>
   <data name="SchedulesOnScreenOne" xml:space="preserve"><value>1 programmation touche cet écran.</value></data>
   <data name="SchedulesOnScreenMany" xml:space="preserve"><value>{0} programmations touchent cet écran.</value></data>

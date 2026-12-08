@@ -1,0 +1,38 @@
+@* Format and turn on one line in the screen window (maquette ecrans-fenetre-refonte.html): two choices for the format,
+   two icons for the turn, shown for a portrait only (rules 15 and 16). The preview follows before saving, without script. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="shape-line">
+  <div class="shape-line-head" aria-hidden="true"><span>@T["FormatShort"]</span><span class="turn-label">@T["TurnShort"]</span></div>
+  <div class="shape-line-row">
+    <fieldset class="seg format-seg">
+      <legend class="sr-only">@T["Format"]</legend>
+      @foreach (var (orientation, key, shape) in new[] { (ScreenOrientation.Landscape, "Landscape", "land"), (ScreenOrientation.Portrait, "Portrait", "port") })
+      {
+        <label class="seg-opt">
+          <input type="radio" name="Input.Orientation" value="@orientation" checked="@(Shape.Orientation == orientation)" disabled="@Disabled" data-orientation="@key.ToLowerInvariant()" />
+          <i class="shape-mini @shape" aria-hidden="true"></i>@T[key]
+        </label>
+      }
+    </fieldset>
+    <fieldset class="seg turn-seg">
+      <legend class="sr-only">@T["Turn"]</legend>
+      @foreach (var (rotation, key, icon) in new[] { (ScreenRotation.Clockwise, "TurnRight", "rotate-cw"), (ScreenRotation.CounterClockwise, "TurnLeft", "rotate-ccw") })
+      {
+        <label class="seg-opt" title="@T[key]">
+          <input type="radio" name="Input.Rotation" value="@rotation" checked="@(Shape.Rotation == rotation)" disabled="@Disabled" aria-label="@T[key]" />
+          <Icon Name="@icon" Class="i-sm" />
+        </label>
+      }
+    </fieldset>
+  </div>
+  <span class="hint turn-hint">@T["TurnHintShort"]</span>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenShape Shape { get; set; } = ScreenShape.Landscape;
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

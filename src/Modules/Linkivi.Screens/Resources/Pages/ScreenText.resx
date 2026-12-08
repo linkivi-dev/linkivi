@@ -32,7 +32,6 @@
   <data name="TooManyCodes" xml:space="preserve"><value>Too many codes refused. Try again in 10 minutes.</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
   <data name="NameHint" xml:space="preserve"><value>For example where it stands.</value></data>
-  <data name="NameHintScreen" xml:space="preserve"><value>It does not need to be unique.</value></data>
   <data name="DefaultName" xml:space="preserve"><value>My screen</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Give the screen a name.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
@@ -40,7 +39,6 @@
   <data name="ZoneRefused" xml:space="preserve"><value>Choose one of your zones.</value></data>
   <data name="Playlist" xml:space="preserve"><value>Playlist shown</value></data>
   <data name="PlaylistHint" xml:space="preserve"><value>All your playlists are offered. You can choose one later.</value></data>
-  <data name="PlaylistHintScreen" xml:space="preserve"><value>The screen shows it after « Publish ».</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>This playlist can no longer be chosen. Choose another one.</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
@@ -71,6 +69,9 @@
   <data name="Turn" xml:space="preserve"><value>Picture direction</value></data>
   <data name="TurnRight" xml:space="preserve"><value>Turn right</value></data>
   <data name="TurnLeft" xml:space="preserve"><value>Turn left</value></data>
+  <data name="FormatShort" xml:space="preserve"><value>Format</value></data>
+  <data name="TurnShort" xml:space="preserve"><value>Direction</value></data>
+  <data name="TurnHintShort" xml:space="preserve"><value>Picture upside down? Change the direction.</value></data>
   <data name="TurnHint" xml:space="preserve"><value>If the picture is upside down on the screen, choose the other direction.</value></data>
   <data name="Publish" xml:space="preserve"><value>Publish</value></data>
   <data name="Pending" xml:space="preserve"><value>To publish</value></data>
@@ -213,7 +214,6 @@
   <data name="NowUntil" xml:space="preserve"><value>until {0}</value></data>
   <data name="ThenPlaylist" xml:space="preserve"><value>Then {0}</value></data>
   <data name="ThenAt" xml:space="preserve"><value>{0} at {1}</value></data>
-  <data name="DialogRestOfTheTime" xml:space="preserve"><value>The rest of the time, outside scheduling.</value></data>
   <data name="TodayOnScreen" xml:space="preserve"><value>Today on this screen</value></data>
   <data name="SchedulesOnScreenOne" xml:space="preserve"><value>1 schedule aims at this screen.</value></data>
   <data name="SchedulesOnScreenMany" xml:space="preserve"><value>{0} schedules aim at this screen.</value></data>
