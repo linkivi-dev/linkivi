@@ -40,11 +40,6 @@
   <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="PartPlaylist" xml:space="preserve"><value>Playlist of part {0}</value></data>
   <data name="ChoosePlaylist" xml:space="preserve"><value>Choose a playlist</value></data>
-  <data name="ShownBy" xml:space="preserve"><value>Shown by</value></data>
-  <data name="ShownByNone" xml:space="preserve"><value>No screen shows it yet.</value></data>
-  <data name="ProgrammedOne" xml:space="preserve"><value>and 1 schedule</value></data>
-  <data name="ProgrammedMany" xml:space="preserve"><value>and {0} schedules</value></data>
-  <data name="SavePending" xml:space="preserve"><value>Saving makes them « To publish »</value></data>
   <data name="WidgetsShared" xml:space="preserve"><value>Set once: every screen that shows the scene shows them, over the whole scene.</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>

@@ -56,9 +56,6 @@
 .scene-modal:has([name="Input.Layout"][value="TwoThirdsThird"]:checked) .scene-part[data-part="1"] { flex: 2; }
 .scene-modal:has([data-orientation="portrait"]:checked) .scene-edit-parts { flex-direction: column; }
 .scene-modal:has([name="Input.Layout"][value="Full"]:checked) .scene-sound { display: none; }
-.scene-users { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-.scene-users .chip { height: 26px; }
-.scene-users .hint { flex-basis: 100%; color: var(--warn-text, var(--text-2)); }
 .tab-widgets-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-radius: var(--r); background: var(--surface-2); font-size: 13px; color: var(--text-2); }
 .screen-modal:not(:has(#screen-tab-widgets:checked)) .tab-widgets-note { display: none; }
 .wg-note { margin: 0; }

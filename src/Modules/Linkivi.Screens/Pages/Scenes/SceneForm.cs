@@ -11,10 +11,6 @@ public sealed record SceneForm(Guid? Id, string Name, ScreenOrientation Orientat
     /// <summary>The fixed media of each part, in place of its playlist (rule 7 bis).</summary>
     public IReadOnlyList<Guid?> Fixed { get; init; } = [];
 
-    public IReadOnlyList<string> Screens { get; init; } = [];
-
-    public int Schedules { get; init; }
-
     /// <summary>The playlist of the part, from 0; null when none.</summary>
     public Guid? Part(int index) => index < Parts.Count ? Parts[index] : null;
 
@@ -26,7 +22,5 @@ public sealed record SceneForm(Guid? Id, string Name, ScreenOrientation Orientat
         {
             Fixed = scene.Fixed,
             Previews = scene.Previews,
-            Screens = scene.Screens,
-            Schedules = scene.Schedules,
         };
 }

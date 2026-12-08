@@ -148,28 +148,6 @@
           </div>
         </div>
         <WidgetBars Widgets="Widgets" Editable="editable" />
-        @if (Scene.Id is not null)
-        {
-          <div class="scene-users">
-            <b>@T["ShownBy"]</b>
-            @if (Scene.Screens.Count == 0 && Scene.Schedules == 0)
-            {
-              <span class="muted">@T["ShownByNone"]</span>
-            }
-            else
-            {
-              @foreach (var screen in Scene.Screens)
-              {
-                <span class="chip"><Icon Name="monitor" Class="i-sm" />@screen</span>
-              }
-              @if (Scene.Schedules > 0)
-              {
-                <span class="muted">@(Scene.Schedules == 1 ? T["ProgrammedOne"] : T["ProgrammedMany", Scene.Schedules])</span>
-              }
-              <span class="hint">@T["SavePending"]</span>
-            }
-          </div>
-        }
       </div>
     </div>
   </text>;

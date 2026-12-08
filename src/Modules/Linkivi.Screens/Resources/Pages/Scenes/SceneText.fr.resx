@@ -40,11 +40,6 @@
   <data name="Layout" xml:space="preserve"><value>Découpage</value></data>
   <data name="PartPlaylist" xml:space="preserve"><value>Liste de la partie {0}</value></data>
   <data name="ChoosePlaylist" xml:space="preserve"><value>Choisir une liste</value></data>
-  <data name="ShownBy" xml:space="preserve"><value>Diffusée par</value></data>
-  <data name="ShownByNone" xml:space="preserve"><value>Aucun écran ne la diffuse encore.</value></data>
-  <data name="ProgrammedOne" xml:space="preserve"><value>et 1 programmation</value></data>
-  <data name="ProgrammedMany" xml:space="preserve"><value>et {0} programmations</value></data>
-  <data name="SavePending" xml:space="preserve"><value>Enregistrer les rend « À publier »</value></data>
   <data name="WidgetsShared" xml:space="preserve"><value>Réglés une seule fois : tous les écrans qui diffusent la scène les montrent, sur toute la scène.</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
