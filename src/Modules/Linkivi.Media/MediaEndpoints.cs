@@ -47,7 +47,6 @@ internal static class MediaEndpoints
             return Results.NotFound();
         }
 
-        http.Response.Headers.CacheControl = "private, no-cache";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         var tag = new EntityTagHeaderValue($"\"{id:N}{part switch { Part.Thumbnail => "t", Part.Film => "f", _ => "" }}\"");
         var key = part switch
@@ -58,6 +57,10 @@ internal static class MediaEndpoints
         };
         var file = storage.OpenRead(key);
         var download = !picture && http.Request.Query.ContainsKey("download") ? item.Name + item.Extension : null;
+
+        // A ready media never changes under its id (a retouch makes a new one): the browser keeps it without asking again,
+        // so the library and the viewer do not reload their pictures (medias.md, rule 13 bis). Before that, it asks each time.
+        http.Response.Headers.CacheControl = item.State == MediaState.Ready && file is not null ? "private, max-age=2592000, immutable" : "private, no-cache";
         return file is null
             ? Results.NotFound()
             : Results.Stream(file, picture ? "image/jpeg" : item.ContentType, fileDownloadName: download, entityTag: tag, enableRangeProcessing: !picture);

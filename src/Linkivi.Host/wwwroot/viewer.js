@@ -5,8 +5,14 @@
 // Viewer: ← → open the media before and after, Échap closes; the name is saved on leaving the field, and when a
 // link of the viewer is followed with a changed name, the name is saved first and the link opened after.
 {
-  const overlay = document.querySelector("[data-viewer-overlay]");
-  if (overlay) {
+  // One viewer at a time: its listeners on the document go with it when another one takes its place.
+  let leave = null;
+  const setUpViewer = (overlay, go) => {
+    leave?.abort();
+    leave = null;
+    if (!overlay) return;
+    leave = new AbortController();
+    const { signal } = leave;
     const form = overlay.querySelector("form");
     const name = overlay.querySelector("[data-autosave]");
     const then = overlay.querySelector("[data-viewer-then]");
@@ -18,9 +24,9 @@
       if (then && address) then.value = address;
       form.requestSubmit();
     };
-    const go = (address) => {
+    const follow = (address) => {
       if (dirty()) save(address);
-      else if (!sending) window.location.href = address;
+      else if (!sending) go(address);
     };
 
     name?.addEventListener("change", () => { if (dirty()) save(then?.value); });
@@ -40,13 +46,16 @@
     const items = Array.from(overlay.querySelectorAll("[data-strip-id]"));
     let shown = items.findIndex((item) => item.getAttribute("aria-current") === "true");
     const first = shown;
+    [shown - 1, shown + 1].forEach((index) => {
+      if (shown >= 0 && items[index]?.dataset.stripKind === "image") new Image().src = `/media/${items[index].dataset.stripId}`;
+    });
     const full = overlay.querySelector("[data-fullscreen]");
     if (full && main && document.fullscreenEnabled) {
       full.hidden = false;
       full.addEventListener("click", () => main.requestFullscreen().catch(() => {}));
       document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement && shown !== first && items[shown]) go(items[shown].getAttribute("href"));
-      });
+        if (!document.fullscreenElement && shown !== first && items[shown]) follow(items[shown].getAttribute("href"));
+      }, { signal });
     }
     const showInFull = (step) => {
       const next = shown + step;
@@ -75,16 +84,29 @@
         if (document.fullscreenElement || document.querySelector("details[open]")) return;
         if (typing && dirty()) { event.target.blur(); return; }
         event.preventDefault();
-        go(overlay.dataset.close);
+        follow(overlay.dataset.close);
         return;
       }
       if (typing || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
       const step = event.key === "ArrowLeft" ? -1 : 1;
       if (document.fullscreenElement) { event.preventDefault(); showInFull(step); return; }
       const arrow = overlay.querySelector(`a[data-viewer="${step < 0 ? "prev" : "next"}"]`);
-      if (arrow) { event.preventDefault(); go(arrow.getAttribute("href")); }
+      if (arrow) { event.preventDefault(); follow(arrow.getAttribute("href")); }
+    }, { signal });
+
+    // A link of the viewer followed with an unsaved name is sent by the form; the others open without reloading the page.
+    overlay.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest("a[data-viewer], a[data-strip-id], a.modal-close");
+      if (!link) return;
+      event.preventDefault();
+      follow(link.getAttribute("href"));
     });
-  }
+  };
+
+  const overlay = document.querySelector("[data-viewer-overlay]");
+  if (overlay) setUpViewer(overlay, (address) => window.linkiviOpenViewer ? window.linkiviOpenViewer(address) : (window.location.href = address));
+  window.linkiviSetUpViewer = setUpViewer;
 }
 
 // Editor: the image drawn turned, mirrored, straightened and coloured as the server will do it (ImageRetouch.cs),

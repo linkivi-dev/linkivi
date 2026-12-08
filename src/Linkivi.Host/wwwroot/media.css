@@ -51,6 +51,7 @@
 .viewer-count { font-size: 13px; color: var(--text-2); font-family: "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
 .viewer .preview { min-height: 0; justify-content: space-between; gap: 16px; }
 .viewer-main { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.viewer-stage { background-size: contain; background-position: center; background-repeat: no-repeat; }
 .viewer-stage { width: min(calc(100% - 112px), max(280px, (100vh - 330px) * 16 / 9)); }
 .viewer-stage.is-portrait { width: min(calc(100% - 112px), max(160px, (100vh - 330px) * 9 / 16)); }
 .viewer-arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); display: grid; place-items: center; box-shadow: var(--shadow-float); text-decoration: none; }

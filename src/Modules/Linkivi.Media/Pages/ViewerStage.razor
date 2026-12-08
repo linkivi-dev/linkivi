@@ -1,4 +1,4 @@
-@* The right side of the viewer (rule 13): the media large, the arrows to the one before and after, and the strip of its neighbours. *@
+@* The right side of the viewer (rules 13 and 13 bis): the media large, over its thumbnail already loaded so that it never shows line by line, the arrows to the one before and after, and the strip of its neighbours. *@
 @inject IStringLocalizer<MediaText> T
 
 <div class="preview">
@@ -6,7 +6,7 @@
     @Arrow(Row.Previous, "prev", "chevron-left", T["Previous"])
     @if (Media.Kind == MediaKind.Image)
     {
-      <div class="preview-stage viewer-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage><img src="/media/@Media.Id" alt="@Media.Name" /></div>
+      <div class="preview-stage viewer-stage @(Media.Height > Media.Width ? "is-portrait" : "")" data-viewer-stage style="background-image: url('/media/@Media.Id/thumbnail')"><img src="/media/@Media.Id" alt="@Media.Name" fetchpriority="high" /></div>
     }
     else if (Media.State == MediaState.Ready)
     {

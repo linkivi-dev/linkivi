@@ -56,6 +56,19 @@ internal static class IdentitySetup
             cookie.SlidingExpiration = true;
             cookie.LoginPath = "/login";
             cookie.AccessDeniedPath = "/organizations";
+
+            // The session is checked at every request, but only a page renews its cookie: a renewed cookie forbids the
+            // browser to keep the response, and pictures (media, thumbnails) must stay in its cache.
+            cookie.Events.OnValidatePrincipal = async context =>
+            {
+                await SecurityStampValidator.ValidatePrincipalAsync(context).ConfigureAwait(false);
+                context.ShouldRenew &= RenewsSession(context.Request);
+            };
+            cookie.Events.OnCheckSlidingExpiration = context =>
+            {
+                context.ShouldRenew &= RenewsSession(context.Request);
+                return Task.CompletedTask;
+            };
         });
 
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
@@ -65,6 +78,10 @@ internal static class IdentitySetup
 
         services.AddDataProtection().PersistKeysToDbContext<AccountsDbContext>().SetApplicationName("linkivi");
     }
+
+    /// <summary>A form sent, or a page asked for: anything but a picture, a video or data read by a script.</summary>
+    internal static bool RenewsSession(HttpRequest request) =>
+        !HttpMethods.IsGet(request.Method) || request.Headers.Accept.Any(a => a?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true);
 }
 
 /// <summary>Verification links live 24 hours, password links 1 hour: two providers, two lifetimes.</summary>
