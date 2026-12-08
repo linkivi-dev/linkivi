@@ -344,7 +344,16 @@
 /* Same window whatever the format (maquette ecrans-fenetre-refonte.html): fixed size, the screen fits in its area, the settings column scrolls alone. */
 .screen-modal .label-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .screen-modal .label-line .counter { font-size: 12px; color: var(--text-3); }
-.screen-stage-area { display: grid; place-items: center; }
+.screen-stage-area { position: relative; display: grid; place-items: center; }
+.preview-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.preview-tools .turn-hint { font-size: 12px; color: var(--text-2); }
+.playlist-pick { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(280px, 80%); transform: translate(-50%, -50%); }
+.playlist-pick .select-button { height: 40px; border-radius: 20px; color: #fff; border-color: rgba(255, 255, 255, 0.35); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  background: rgba(11, 31, 58, 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 16px no-repeat; }
+.playlist-pick .select-button:hover { border-color: rgba(255, 255, 255, 0.7); }
+.playlist-pick .select-button:disabled { color: #fff; cursor: default; background-image: none; }
+.screen-modal:has(#screen-tab-widgets:checked) .playlist-pick { display: none; }
+.screen-modal .screen-preview-neutral { padding-bottom: 120px; }
 .shape-line { display: flex; flex-direction: column; gap: 6px; }
 .shape-line-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
 .shape-line-row { display: flex; gap: 8px; }
@@ -357,8 +366,8 @@
 .shape-mini { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; }
 .shape-mini.land { width: 16px; height: 10px; }
 .shape-mini.port { width: 10px; height: 15px; }
-.shape-line .turn-hint { font-size: 12px; color: var(--text-2); }
 .screen-modal:has([data-orientation="landscape"]:checked) :is(.turn-seg, .turn-label, .turn-hint) { display: none; }
+.screen-modal:has(#screen-tab-widgets:checked) .turn-hint { display: none; }
 .screen-modal .screen-today .day-line { height: 24px; }
 .screen-modal .screen-today .day-ticks { opacity: 0; transition: opacity 0.15s ease; }
 .screen-modal .screen-today:hover .day-ticks, .screen-modal .screen-today:focus-within .day-ticks { opacity: 1; }
@@ -371,4 +380,5 @@
   .screen-stage-area { flex: 1 1 auto; min-height: 120px; container-type: size; }
   .screen-modal .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
   .screen-modal:has([data-orientation="portrait"]:checked) .screen-stage-area .screen-stage { width: min(100cqw, 100cqh * 9 / 16); aspect-ratio: 9 / 16; }
+  .screen-modal:has([data-orientation="portrait"]:checked) .playlist-pick { width: min(280px, 100cqh * 9 / 16 - 24px); }
 }
