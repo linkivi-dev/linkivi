@@ -54,7 +54,7 @@
       </div>
       @if (All.FirstOrDefault(i => i.Key == Opened) is { } sheet)
       {
-        <StoreSheet Item="sheet" State="StateOf(sheet)" Use="@UseOf(sheet)" CanInstall="CanInstall" CanUninstall="@(CanInstall && sheet.Installed is { } removable && Removable.Contains(removable))" Close="@Link(Category)" Manage="@Manage" />
+        <StoreSheet Item="sheet" State="StateOf(sheet)" Use="@UseOf(sheet)" CanInstall="CanInstall" Close="@Link(Category)" Manage="@Manage" />
       }
     </div>
     <div class="modal-foot">
@@ -93,13 +93,9 @@
   [Parameter]
   public string? Manage { get; set; }
 
-  /// <summary>The applications the company has not installed: « Disponible ».</summary>
+  /// <summary>The installed applications turned off for the company: « Disponible ».</summary>
   [Parameter]
-  public IReadOnlySet<string> NotInstalled { get; set; } = new HashSet<string>();
-
-  /// <summary>The installed applications that may be uninstalled: those that are not standard (applications.md, rule 17 ter).</summary>
-  [Parameter]
-  public IReadOnlySet<string> Removable { get; set; } = new HashSet<string>();
+  public IReadOnlySet<string> Disabled { get; set; } = new HashSet<string>();
 
   /// <summary>« Dans 14 contenus · 4 listes », by installed application.</summary>
   [Parameter]
@@ -123,7 +119,7 @@
   };
 
   private StoreState StateOf(CatalogueItem item) =>
-    item.Installed is not { } app ? StoreState.Soon : NotInstalled.Contains(app) ? StoreState.Available : StoreState.Installed;
+    item.Installed is not { } app ? StoreState.Soon : Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
 
   private string? UseOf(CatalogueItem item) => item.Installed is { } app ? Uses.GetValueOrDefault(app) : null;
 

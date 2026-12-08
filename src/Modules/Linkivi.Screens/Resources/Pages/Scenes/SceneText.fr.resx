@@ -54,15 +54,12 @@
   <data name="DefaultName" xml:space="preserve"><value>Scène {0}</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Donnez un nom à la scène.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} caractères au plus.</value></data>
-  <data name="LayoutRefused" xml:space="preserve"><value>Ce découpage demande l’application « Découpage d’écran ».</value></data>
+  <data name="LayoutRefused" xml:space="preserve"><value>Ce découpage n’existe pas.</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>Une des listes n’existe plus. Choisissez-en une autre.</value></data>
   <data name="FormatInUse" xml:space="preserve"><value>Le format ne change pas tant que la scène est diffusée ou programmée : {0}.</value></data>
   <data name="Changed" xml:space="preserve"><value>La scène a été modifiée entre-temps. Rechargez la page.</value></data>
   <data name="Gone" xml:space="preserve"><value>Cette scène n’existe plus.</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
-  <data name="Hidden" xml:space="preserve"><value>Les scènes apparaissent dès qu’un widget ou l’application « Découpage d’écran » est activé.</value></data>
-  <data name="HiddenWidgets" xml:space="preserve"><value>Widgets</value></data>
-  <data name="HiddenApps" xml:space="preserve"><value>Applications</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>Scène enregistrée.</value></data>
   <data name="DoneSavedPending" xml:space="preserve"><value>Scène enregistrée. Cliquez sur « Publier » dans Écrans pour l’envoyer.</value></data>
   <data name="DoneCreated" xml:space="preserve"><value>Scène créée. Choisissez-la sur un écran pour la diffuser.</value></data>

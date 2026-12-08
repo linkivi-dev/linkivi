@@ -24,12 +24,6 @@ public sealed partial class WidgetsPage
     [SupplyParameterFromQuery(Name = "kind")]
     private string? DoneKind { get; set; }
 
-    [SupplyParameterFromQuery(Name = "refused")]
-    private string? Refused { get; set; }
-
-    [SupplyParameterFromQuery(Name = "scenes")]
-    private string? Scenes { get; set; }
-
     private WidgetKind? Off => Parse(OffName);
 
     private string? DoneText => Done is "on" or "off" or "offUsed" && Parse(DoneKind) is { } kind
@@ -61,25 +55,18 @@ public sealed partial class WidgetsPage
             return;
         }
 
-        Navigation.NavigateTo(After(await Widgets.SwitchAsync(kind, state == "on"), state, kind));
+        await Widgets.SwitchAsync(kind, state == "on");
+        Navigation.NavigateTo($"{Path}?done={state}&kind={kind}");
     }
 
     private async Task TurnOffAsync()
     {
         if (Access.CanManage && Parse(Form("kind")) is { } kind)
         {
-            Navigation.NavigateTo(After(await Widgets.SwitchAsync(kind, false), "offUsed", kind));
+            await Widgets.SwitchAsync(kind, false);
+            Navigation.NavigateTo($"{Path}?done=offUsed&kind={kind}");
         }
     }
-
-    /// <summary>The page says it is done, or names the scenes that refuse it (scenes.md, rule 17).</summary>
-    private static string After(IReadOnlyList<string> scenes, string state, WidgetKind kind) =>
-        scenes.Count > 0 ? $"{Path}?refused={kind}&scenes={Uri.EscapeDataString(string.Join(", ", scenes))}" : $"{Path}?done={state}&kind={kind}";
-
-    /// <summary>The last widget may not be turned off while scenes carry widgets and nothing else shows them.</summary>
-    private string? RefusedText => Parse(Refused) is { } kind && !string.IsNullOrEmpty(Scenes)
-        ? T["OffRefusedScenes", T["Widget" + WidgetCatalogue.Of(kind).Key], Scenes].Value
-        : null;
 
     private string Use(WidgetRow row) =>
         row.Screens.Count == 0 ? T["UsedNone"] : T[row.Screens.Count == 1 ? "UsedOne" : "UsedMany", row.Screens.Count, listing.ScreenCount];

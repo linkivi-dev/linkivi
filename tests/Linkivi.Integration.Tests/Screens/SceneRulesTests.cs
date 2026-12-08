@@ -6,12 +6,10 @@ namespace Linkivi.Integration.Tests.Screens;
 public class SceneRulesTests
 {
     [Fact]
-    public void Without_the_split_application_only_full_is_offered_and_new_scenes_are_full()
+    public void Every_company_gets_the_five_layouts_and_new_scenes_are_halves()
     {
-        Assert.Equal([SceneLayout.Full], SceneRules.Offered(split: false));
-        Assert.Equal(5, SceneRules.Offered(split: true).Count);
-        Assert.Equal(SceneLayout.Full, SceneRules.Default(split: false));
-        Assert.Equal(SceneLayout.Halves, SceneRules.Default(split: true));
+        Assert.Equal(5, SceneRules.Layouts.Count);
+        Assert.Equal(SceneLayout.Halves, SceneRules.Default);
     }
 
     [Fact]

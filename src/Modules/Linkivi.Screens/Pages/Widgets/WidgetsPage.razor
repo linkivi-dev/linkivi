@@ -9,10 +9,6 @@
 
 <div class="page-full">
   <SettingsTabs ManagesOrganization="Access.CanManage" />
-  @if (RefusedText is { } refused)
-  {
-    <div class="alert alert-error" role="alert">@refused</div>
-  }
   @if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status">@done</div>

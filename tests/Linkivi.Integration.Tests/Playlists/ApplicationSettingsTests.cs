@@ -120,7 +120,7 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_store_opens_a_rubric_and_a_sheet_installs_and_uninstalls_and_a_standard_application_stays_installed()
+    public async Task The_store_opens_a_rubric_and_a_sheet_and_Installer_turns_an_application_back_on()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -128,27 +128,16 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "video:off"));
 
         var web = await PageAsync(owner, "/settings/apps?add=true&cat=GroupWeb&app=Rss");
-        var video = await PageAsync(owner, "/settings/apps?add=true&app=Video");
-        var split = await PageAsync(owner, "/settings/apps?add=true&app=Split");
-        using var installed = await PostAsync(owner, "/settings/apps?add=true&app=Split", "install-app", ("app", "screen-split"));
-        var splitInstalled = await PageAsync(owner, "/settings/apps?add=true&app=Split");
-        var list = await PageAsync(owner, "/settings/apps");
-        using var uninstalled = await PostAsync(owner, "/settings/apps?add=true&app=Split", "install-app", ("app", "screen-split:uninstall"));
-        using var standard = await PostAsync(owner, "/settings/apps?add=true&app=Video", "install-app", ("app", "video:uninstall"));
+        var sheet = await PageAsync(owner, "/settings/apps?add=true&app=Video");
+        using var installed = await PostAsync(owner, "/settings/apps?add=true&app=Video", "install-app", ("app", "video"));
 
         Assert.Contains("Flux RSS", web, StringComparison.Ordinal);
         Assert.DoesNotContain("LinkedIn", web, StringComparison.Ordinal);
         Assert.DoesNotContain("store-feature", web, StringComparison.Ordinal);
         Assert.Contains("store-sheet", web, StringComparison.Ordinal);
-        Assert.DoesNotContain("Désinstaller", video, StringComparison.Ordinal);
-        Assert.Contains("Installer", split, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?add=true&app=Split&done=install&of=screen-split", installed.Headers.Location?.PathAndQuery);
-        Assert.Contains("Désinstaller", splitInstalled, StringComparison.Ordinal);
-        Assert.Contains("Découpage d’écran activée", list, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?add=true&app=Split&done=uninstall&of=screen-split", uninstalled.Headers.Location?.PathAndQuery);
-        Assert.Equal(0, await InPlaylistsAsync(host, horizon, db => db.InstalledApplications.CountAsync(TestContext.Current.CancellationToken)));
-        Assert.Equal(1, await DisabledCountAsync(host, horizon));
-        Assert.Equal("/settings/apps?add=true&app=Video", standard.Headers.Location?.PathAndQuery);
+        Assert.Contains("Installer", sheet, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=on&app=video", installed.Headers.Location?.PathAndQuery);
+        Assert.Equal(0, await DisabledCountAsync(host, horizon));
     }
 
     [Fact]
@@ -157,13 +146,15 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Paul"), MemberRole.Editor);
+        var owner = await host.SignedInClientAsync(Owner);
+        using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "video:off"));
         var paul = await host.SignedInClientAsync(Paul);
 
-        var sheet = await PageAsync(paul, "/settings/apps?add=true&app=Split");
-        using var tried = await PostAsync(paul, "/settings/apps?add=true&app=Split", "install-app", ("app", "screen-split"));
+        var sheet = await PageAsync(paul, "/settings/apps?add=true&app=Video");
+        using var tried = await PostAsync(paul, "/settings/apps?add=true&app=Video", "install-app", ("app", "video"));
 
         Assert.DoesNotContain(">Installer<", sheet, StringComparison.Ordinal);
-        Assert.Equal(0, await InPlaylistsAsync(host, horizon, db => db.InstalledApplications.CountAsync(TestContext.Current.CancellationToken)));
+        Assert.Equal(1, await DisabledCountAsync(host, horizon));
     }
 
     private static Task<int> DisabledCountAsync(AccountsHost host, Guid organization) =>

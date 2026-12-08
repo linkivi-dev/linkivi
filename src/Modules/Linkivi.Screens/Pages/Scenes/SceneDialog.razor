@@ -126,7 +126,7 @@
             }
           </div>
           <SceneFormatField Orientation="Scene.Orientation" Disabled="!editable" />
-          <SceneLayoutField Layout="Scene.Layout" Layouts="Layouts" Portrait="Portrait" Disabled="!editable" />
+          <SceneLayoutField Layout="Scene.Layout" Layouts="SceneRules.Layouts" Portrait="Portrait" Disabled="!editable" />
         </div>
       </div>
       <div class="preview">
@@ -162,8 +162,4 @@
       </div>
     </div>
   </text>;
-
-  /// <summary>The layouts offered, and the one the scene keeps if Découpage d'écran was turned off since (rule 5).</summary>
-  private IReadOnlyList<SceneLayout> Layouts =>
-    Options.Layouts.Contains(Scene.Layout) ? Options.Layouts : [.. Options.Layouts, Scene.Layout];
 }

@@ -16,8 +16,6 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
 
     public DbSet<DisabledApplication> DisabledApplications => Set<DisabledApplication>();
 
-    public DbSet<InstalledApplication> InstalledApplications => Set<InstalledApplication>();
-
     public DbSet<Compositions.CompositionTemplate> Templates => Set<Compositions.CompositionTemplate>();
 
     public DbSet<Compositions.SavedComposition> Library => Set<Compositions.SavedComposition>();
@@ -52,12 +50,6 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
             disabled.ToTable("disabled_applications");
             disabled.HasKey(d => new { d.OrganizationId, d.Application });
             disabled.Property(d => d.Application).HasMaxLength(32);
-        });
-        modelBuilder.Entity<InstalledApplication>(installed =>
-        {
-            installed.ToTable("installed_applications");
-            installed.HasKey(e => new { e.OrganizationId, e.Application });
-            installed.Property(e => e.Application).HasMaxLength(32);
         });
         modelBuilder.Entity<Compositions.CompositionTemplate>(template =>
         {

@@ -21,16 +21,13 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         return new WidgetListing(rows, screens.Count, access.CanManage);
     }
 
-    /// <summary>
-    /// The switch of Réglages > Widgets (rules 21 and 22): off, the kind leaves every screen and keeps its settings there. Turning off the last
-    /// widget while Découpage d'écran is off would hide the scenes: refused while one carries a widget, whose names it returns (scenes.md, rule 17).
-    /// </summary>
-    public async Task<IReadOnlyList<string>> SwitchAsync(WidgetKind kind, bool on, CancellationToken cancellationToken = default)
+    /// <summary>The switch of Réglages > Widgets (rules 21 and 22): off, the kind leaves every screen and keeps its settings there.</summary>
+    public async Task SwitchAsync(WidgetKind kind, bool on, CancellationToken cancellationToken = default)
     {
         access.DemandManage();
         if (!(await OfferedAsync(cancellationToken).ConfigureAwait(false)).Contains(kind))
         {
-            return [];
+            return;
         }
 
         var row = await db.EnabledWidgets.SingleOrDefaultAsync(e => e.Kind == kind, cancellationToken).ConfigureAwait(false);
@@ -40,39 +37,10 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         }
         else if (!on && row is not null)
         {
-            if (await ScenesNeedingAsync(kind, cancellationToken).ConfigureAwait(false) is { Count: > 0 } scenes)
-            {
-                return scenes;
-            }
-
             db.EnabledWidgets.Remove(row);
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return [];
-    }
-
-    /// <summary>The scenes that carry a widget, when <paramref name="kind"/> is the last one on and nothing else keeps Scènes visible.</summary>
-    private async Task<IReadOnlyList<string>> ScenesNeedingAsync(WidgetKind kind, CancellationToken cancellationToken)
-    {
-        var enabled = await EnabledAsync(cancellationToken).ConfigureAwait(false);
-        if (enabled.Any(k => k != kind))
-        {
-            return [];
-        }
-
-        foreach (var application in IInstalledApplications.NeedScenes)
-        {
-            if (await applications.IsOnAsync(application, cancellationToken).ConfigureAwait(false))
-            {
-                return [];
-            }
-        }
-
-        var carrying = await db.PlacedWidgets.AsNoTracking().Where(w => w.SceneId != null && w.On && enabled.Contains(w.Kind))
-            .Select(w => w.SceneId!.Value).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
-        return await db.Scenes.AsNoTracking().Where(s => carrying.Contains(s.Id)).OrderBy(s => s.Name).Select(s => s.Name)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The widgets the window of a screen offers (ecrans.md, rule 49): every kind the company keeps on, as set there or by default.</summary>

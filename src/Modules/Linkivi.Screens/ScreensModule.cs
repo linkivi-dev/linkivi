@@ -33,10 +33,7 @@ public sealed class ScreensModule : IModule
         services.AddHostedService(provider => provider.GetRequiredService<ScheduledPublisher>());
         services.AddScoped<Widgets.WidgetService>();
         services.AddScoped<ScreenPlaylists>();
-        services.AddScoped<Scenes.SceneVisibility>();
-        services.AddScoped<Scenes.ISceneVisibility>(provider => provider.GetRequiredService<Scenes.SceneVisibility>());
         services.AddScoped<Scenes.SceneService>();
-        services.AddScoped<IApplicationGuard, Scenes.SceneGuard>();
         services.AddScoped<IScreenOverview, ScreenOverviewReader>();
         services.AddScoped<IPlaylistUsage>(provider => provider.GetRequiredService<ScreenPlaylists>());
         services.AddScoped<PlayerSession>();

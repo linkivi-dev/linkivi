@@ -1,7 +1,6 @@
 @page "/scenes"
 @* Scènes (scenes.md, rules 1 to 9 and 16; maquette scenes-decoupage-widgets.html): a card per scene, the window of a scene, its deletion. *@
 @inject SceneService Scenes
-@inject SceneVisibility Visibility
 @inject ScreenAccess Access
 @inject WidgetService Widgets
 @inject Linkivi.Feeds.Contracts.IFeeds Feeds
@@ -16,7 +15,7 @@
 <div class="page-full">
   <div class="page-head">
     <h1>@T["Title"]</h1>
-    @if (visible && Access.CanEdit)
+    @if (Access.CanEdit)
     {
       <a class="btn btn-primary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
     }
@@ -29,21 +28,7 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/scenes">@T["Reload"]</a></div></div>
   }
-  @if (!visible)
-  {
-    <div class="empty">
-      <span class="empty-icon"><Icon Name="layout" /></span>
-      <p>@T["Hidden"]</p>
-      @if (Access.CanManage)
-      {
-        <span class="row-inline">
-          <a class="btn btn-secondary" href="/settings/widgets">@T["HiddenWidgets"]</a>
-          <a class="btn btn-secondary" href="/settings/apps">@T["HiddenApps"]</a>
-        </span>
-      }
-    </div>
-  }
-  else if (scenes.Count > 0)
+  @if (scenes.Count > 0)
   {
     <FilterBar Action="/scenes" Query="query" Groups="SceneFilters.Groups(query, T)" SearchId="scene-search" SearchLabel="@T["Search"]" Placeholder="@T["Search"]" Count="@CountText" />
     @if (shown.Count > 0)
@@ -71,7 +56,7 @@
 
 @if (form is not null && options is not null && DeleteId is null)
 {
-  <SceneDialog Scene="form" Options="options" CanEdit="@(visible && Access.CanEdit)" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync"
+  <SceneDialog Scene="form" Options="options" CanEdit="Access.CanEdit" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync"
                Widgets="sceneWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
 }
 else if (form is not null && DeleteId is not null && Access.CanEdit)

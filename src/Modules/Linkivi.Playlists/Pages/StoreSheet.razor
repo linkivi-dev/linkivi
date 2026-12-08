@@ -41,10 +41,6 @@
     }
   </div>
   <div class="store-sheet-foot">
-    @if (State == StoreState.Installed && CanUninstall)
-    {
-      <button class="btn btn-danger-outline" type="submit" name="app" value="@($"{Item.Installed}:uninstall")">@T["Uninstall"]</button>
-    }
     @if (State == StoreState.Installed && Manage is not null)
     {
       <a class="btn btn-secondary" href="@Manage"><Icon Name="sliders" Class="i-sm" />@T["ManageInSettings"]</a>
@@ -72,10 +68,6 @@
 
   [Parameter]
   public bool CanInstall { get; set; }
-
-  /// <summary>« Désinstaller », for an installed application that is not standard (applications.md, rule 17 ter).</summary>
-  [Parameter]
-  public bool CanUninstall { get; set; }
 
   [Parameter, EditorRequired]
   public string Close { get; set; } = "";

@@ -91,7 +91,7 @@ public class RssWidgetTests(PostgresFixture postgres)
         var pending = await PageAsync(owner, "/screens");
         await PublishScreensAsync(owner);
         var gone = await StateAsync(Device(host, token));
-        await PostAsync(owner, "/settings/apps", "apps", ("app", "rss:on"));
+        await PostAsync(owner, "/settings/apps?add=true&app=Rss", "install-app", ("app", "rss"));
         await PublishScreensAsync(owner);
         var back = await StateAsync(Device(host, token));
 

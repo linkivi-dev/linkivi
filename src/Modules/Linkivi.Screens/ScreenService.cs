@@ -8,7 +8,7 @@ namespace Linkivi.Screens;
 /// <summary>The screens of the current organization: list, read, change, delete (spec ecrans.md, rules 6 to 12).</summary>
 internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
-    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets, Scenes.SceneVisibility sceneVisibility)
+    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets)
 {
     /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
     public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
@@ -17,11 +17,9 @@ internal sealed class ScreenService(
     {
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
-        var scenes = await sceneVisibility.VisibleAsync(cancellationToken).ConfigureAwait(false)
-            ? snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
-                .Select(s => new Scenes.SceneChoice(s.Id, s.Name, s.Orientation, s.Layout, s.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList()))
-                .ToList()
-            : [];
+        var scenes = snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(s => new Scenes.SceneChoice(s.Id, s.Name, s.Orientation, s.Layout, s.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList()))
+            .ToList();
         return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists) { Scenes = scenes };
     }
 
@@ -166,7 +164,7 @@ internal sealed class ScreenService(
             return ScreenOutcome.PlaylistRefused;
         }
 
-        if (show.Scene is not null && await SceneRefusalAsync(snapshot.SceneOf(show.Scene), screen, shape, cancellationToken).ConfigureAwait(false) is { } sceneRefused)
+        if (show.Scene is not null && SceneRefusal(snapshot.SceneOf(show.Scene), shape) is { } sceneRefused)
         {
             return sceneRefused;
         }
@@ -216,12 +214,9 @@ internal sealed class ScreenService(
         return ScreenOutcome.Done;
     }
 
-    /// <summary>
-    /// A scene must exist, be of the screen's format, and Scènes must show (rules 1, 10 and 12); a screen keeps the scene it had even if
-    /// Scènes was hidden since.
-    /// </summary>
-    private async Task<ScreenOutcome?> SceneRefusalAsync(Scenes.Scene? scene, Screen screen, ScreenShape shape, CancellationToken cancellationToken) =>
-        scene is null || (screen.SceneId != scene.Id && !await sceneVisibility.VisibleAsync(cancellationToken).ConfigureAwait(false)) ? ScreenOutcome.SceneRefused
+    /// <summary>A scene must exist and be of the screen's format (rules 10 and 12).</summary>
+    private static ScreenOutcome? SceneRefusal(Scenes.Scene? scene, ScreenShape shape) =>
+        scene is null ? ScreenOutcome.SceneRefused
         : scene.Orientation != shape.Orientation ? ScreenOutcome.SceneFormat
         : null;
 

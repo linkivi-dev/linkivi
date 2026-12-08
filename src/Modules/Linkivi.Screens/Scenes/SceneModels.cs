@@ -25,11 +25,9 @@ public sealed record SceneDetails(Guid Id, string Name, ScreenOrientation Orient
 /// <summary>A scene a screen or a schedule may show (rule 10): only those of its format are offered.</summary>
 public sealed record SceneChoice(Guid Id, string Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<string> Playlists);
 
-/// <summary>What a scene may hold: the five layouts with Découpage d'écran, « Plein » otherwise (rule 5); every playlist.</summary>
-public sealed record SceneOptions(bool Split, IReadOnlyList<PlaylistSummary> Playlists)
+/// <summary>What a scene may hold: the five layouts (rule 5), every playlist.</summary>
+public sealed record SceneOptions(IReadOnlyList<PlaylistSummary> Playlists)
 {
-    public IReadOnlyList<SceneLayout> Layouts => SceneRules.Offered(Split);
-
     /// <summary>What each playlist would show if published now, for the window of a scene (rule 8): shown in a part as soon as it is chosen.</summary>
     public IReadOnlyDictionary<Guid, IReadOnlyList<PublishedContent>> Previews { get; init; } = new Dictionary<Guid, IReadOnlyList<PublishedContent>>();
 }

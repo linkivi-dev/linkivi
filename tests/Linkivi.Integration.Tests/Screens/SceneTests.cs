@@ -7,60 +7,32 @@ using static Linkivi.Integration.Tests.Screens.ScreenSteps;
 
 namespace Linkivi.Integration.Tests.Screens;
 
-/// <summary>Scenes: when they show, split in parts, shown on screens and read by the player (scenes.md; ADR 0027).</summary>
+/// <summary>Scenes: always in the menu, split in parts, shown on screens and read by the player (scenes.md; ADR 0027).</summary>
 public class SceneTests(PostgresFixture postgres)
 {
     private const string Owner = "claire@horizon-sa.test";
     private const string Paul = "paul@atlas.test";
 
     [Fact]
-    public async Task Scenes_show_only_with_a_widget_or_the_split_application()
+    public async Task Scenes_are_always_in_the_menu_with_the_five_layouts_and_no_application_to_install()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
         var owner = await host.SignedInClientAsync(Owner);
 
-        var hidden = await PageAsync(owner, "/scenes");
-        var menuHidden = await PageAsync(owner, "/playlists");
-        var refused = await CreateSceneAsync(owner, "Accueil", "Full");
-        await WidgetSwitchAsync(owner, "Clock", true);
-        var withWidget = await PageAsync(owner, "/scenes?new=true");
-        await WidgetSwitchAsync(owner, "Clock", false);
-        var notInstalled = await PageAsync(owner, "/settings/apps");
-        var switchedBefore = await SplitSwitchAsync(owner, true);
-        var stillHidden = await PageAsync(owner, "/scenes");
-        var installed = await SplitAsync(owner, true);
-        var withSplit = await PageAsync(owner, "/scenes?new=true");
+        var menu = await PageAsync(owner, "/playlists");
+        var scenes = await PageAsync(owner, "/scenes");
+        var window = await PageAsync(owner, "/scenes?new=true");
         var apps = await PageAsync(owner, "/settings/apps");
-        var storeSheet = await PageAsync(owner, "/settings/apps?add=true&app=Split");
-        var off = await SplitSwitchAsync(owner, false);
-        var hiddenWhenOff = await PageAsync(owner, "/scenes");
-        await SplitSwitchAsync(owner, true);
-        var shownAgain = await PageAsync(owner, "/scenes");
-        var uninstalled = await SplitAsync(owner, false);
-        var hiddenWhenUninstalled = await PageAsync(owner, "/scenes");
+        var store = await PageAsync(owner, "/settings/apps?add=true");
 
-        Assert.Contains("Les scènes apparaissent dès qu’un widget", hidden, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/scenes\"", menuHidden, StringComparison.Ordinal);
-        Assert.NotEqual(System.Net.HttpStatusCode.Redirect, refused.StatusCode);
-        Assert.Contains("href=\"/scenes\"", withWidget, StringComparison.Ordinal);
-        Assert.Contains("value=\"Full\"", withWidget, StringComparison.Ordinal);
-        Assert.DoesNotContain("value=\"Halves\"", withWidget, StringComparison.Ordinal);
-        Assert.DoesNotContain("Installez « Découpage d’écran »", withWidget, StringComparison.Ordinal);
-        Assert.DoesNotContain("Découpage d’écran", notInstalled, StringComparison.Ordinal);
-        Assert.NotEqual(System.Net.HttpStatusCode.Redirect, switchedBefore.StatusCode);
-        Assert.Contains("Les scènes apparaissent dès qu’un widget", stillHidden, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?add=true&app=Split&done=install&of=screen-split", installed.Headers.Location?.PathAndQuery);
-        Assert.Contains("value=\"Thirds\"", withSplit, StringComparison.Ordinal);
-        Assert.Contains("value=\"Scène 1\"", withSplit, StringComparison.Ordinal);
-        Assert.DoesNotContain("Désinstaller", apps, StringComparison.Ordinal);
-        Assert.Contains("Désinstaller", storeSheet, StringComparison.Ordinal);
-        Assert.Contains("Découpage d’écran activée", apps, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=off&app=screen-split", off.Headers.Location?.PathAndQuery);
-        Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenOff, StringComparison.Ordinal);
-        Assert.DoesNotContain("Les scènes apparaissent dès qu’un widget", shownAgain, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?add=true&app=Split&done=uninstall&of=screen-split", uninstalled.Headers.Location?.PathAndQuery);
-        Assert.Contains("Les scènes apparaissent dès qu’un widget", hiddenWhenUninstalled, StringComparison.Ordinal);
+        Assert.Contains("href=\"/scenes\"", menu, StringComparison.Ordinal);
+        Assert.Contains("Nouvelle scène", scenes, StringComparison.Ordinal);
+        Assert.Contains("value=\"Thirds\"", window, StringComparison.Ordinal);
+        Assert.Contains("value=\"Halves\" checked", window, StringComparison.Ordinal);
+        Assert.Contains("value=\"Scène 1\"", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Découpage d’écran", apps, StringComparison.Ordinal);
+        Assert.DoesNotContain("Découpage d’écran", store, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -74,7 +46,6 @@ public class SceneTests(PostgresFixture postgres)
         var (agenda, agendaImages) = await PublishedPlaylistAsync(host, owner, horizon, "Agenda", "b.png");
         var (hall, token) = await PairAsync(host, owner, "Hall", zone, welcome);
         await PublishScreensAsync(owner);
-        await SplitAsync(owner, true);
 
         var created = await CreateSceneAsync(owner, "Accueil Siège", "TwoThirdsThird", parts: [welcome, agenda]);
         var scene = await SceneAsync(host, horizon, "Accueil Siège");
@@ -138,7 +109,6 @@ public class SceneTests(PostgresFixture postgres)
         var owner = await host.SignedInClientAsync(Owner);
         var (welcome, _) = await PublishedPlaylistAsync(host, owner, horizon, "Bienvenue", "a.png");
         var (hall, _) = await PairAsync(host, owner, "Hall", zone, welcome);
-        await SplitAsync(owner, true);
         await CreateSceneAsync(owner, "Accueil Siège", "Halves", parts: [welcome, null]);
         var scene = await SceneAsync(host, horizon, "Accueil Siège");
         await ShowSceneAsync(host, owner, horizon, hall, "Hall", zone, scene);
@@ -146,8 +116,6 @@ public class SceneTests(PostgresFixture postgres)
         var portrait = await TextAsync(await ShowSceneAsync(host, owner, horizon, hall, "Hall", zone, scene, ("Input.Orientation", "Portrait")));
         var format = await TextAsync(await SaveSceneAsync(host, owner, horizon, scene, "Accueil Siège", "Halves", "Portrait", [welcome, null]));
         var delete = await TextAsync(await DeleteSceneAsync(owner, scene));
-        var split = await SplitAsync(owner, false);
-        var splitOff = await SplitSwitchAsync(owner, false);
         var name = await TextAsync(await SaveSceneAsync(host, owner, horizon, scene, " ", "Halves", "Landscape", [welcome, null]));
         await SaveAsync(owner, hall, await ScreenVersionAsync(host, horizon, hall), "Hall", zone, welcome);
         var deleted = await DeleteSceneAsync(owner, scene);
@@ -155,30 +123,9 @@ public class SceneTests(PostgresFixture postgres)
         Assert.Contains("La scène et l’écran n’ont pas le même format.", portrait, StringComparison.Ordinal);
         Assert.Contains("Le format ne change pas tant que la scène est diffusée ou programmée : Hall.", format, StringComparison.Ordinal);
         Assert.Contains("« Accueil Siège » est diffusée ou programmée : Hall.", delete, StringComparison.Ordinal);
-        Assert.StartsWith("/settings/apps?refused=screen-split&names=Accueil", split.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
-        Assert.StartsWith("/settings/apps?refused=screen-split&names=Accueil", splitOff.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Contains("Donnez un nom à la scène.", name, StringComparison.Ordinal);
         Assert.Equal("/scenes?done=Deleted", deleted.Headers.Location?.PathAndQuery);
         Assert.Equal(0, await InScreensAsync(host, horizon, db => db.Scenes.CountAsync(TestContext.Current.CancellationToken)));
-    }
-
-    [Fact]
-    public async Task The_last_widget_stays_on_while_a_scene_carries_widgets_and_the_screen_is_not_split()
-    {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
-        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
-        var owner = await host.SignedInClientAsync(Owner);
-        await WidgetSwitchAsync(owner, "Clock", true);
-        await CreateSceneAsync(owner, "Salle de pause", "Full", more: [("Input.W.Shown", "Clock"), ("Input.W.Clock.On", "true"), ("Input.W.Clock.Place", "TopLeft")]);
-
-        var refused = await WidgetSwitchAsync(owner, "Clock", false);
-        var page = await PageAsync(owner, refused.Headers.Location!.PathAndQuery);
-        await SplitAsync(owner, true);
-        var allowed = await WidgetSwitchAsync(owner, "Clock", false);
-
-        Assert.StartsWith("/settings/widgets?refused=Clock&scenes=Salle", refused.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
-        Assert.Contains("est le dernier widget activé, et ces scènes portent des widgets : Salle de pause.", page, StringComparison.Ordinal);
-        Assert.Equal("/settings/widgets?done=off&kind=Clock", allowed.Headers.Location?.PathAndQuery);
     }
 
     [Fact]
@@ -191,7 +138,6 @@ public class SceneTests(PostgresFixture postgres)
         var (welcome, _) = await PublishedPlaylistAsync(host, owner, horizon, "Bienvenue", "a.png");
         var (agenda, _) = await PublishedPlaylistAsync(host, owner, horizon, "Agenda", "b.png");
         var (hall, token) = await PairAsync(host, owner, "Hall", zone, welcome);
-        await SplitAsync(owner, true);
         await CreateSceneAsync(owner, "Hall portrait", "Thirds", "Portrait", [welcome, agenda, welcome]);
         await CreateSceneAsync(owner, "Accueil Siège", "Halves", parts: [welcome, agenda]);
         var portrait = await SceneAsync(host, horizon, "Hall portrait");
@@ -221,8 +167,6 @@ public class SceneTests(PostgresFixture postgres)
         var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Paul, "Atlas"));
         var owner = await host.SignedInClientAsync(Owner);
         var paul = await host.SignedInClientAsync(Paul);
-        await SplitAsync(owner, true);
-        await SplitAsync(paul, true);
         await CreateSceneAsync(owner, "Accueil Siège", "Halves");
         var scene = await SceneAsync(host, horizon, "Accueil Siège");
 

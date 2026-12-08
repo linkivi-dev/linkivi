@@ -54,15 +54,12 @@
   <data name="DefaultName" xml:space="preserve"><value>Scene {0}</value></data>
   <data name="NameMissing" xml:space="preserve"><value>Give the scene a name.</value></data>
   <data name="NameTooLong" xml:space="preserve"><value>{0} characters at most.</value></data>
-  <data name="LayoutRefused" xml:space="preserve"><value>This layout needs the « Screen split » application.</value></data>
+  <data name="LayoutRefused" xml:space="preserve"><value>This layout does not exist.</value></data>
   <data name="PlaylistRefused" xml:space="preserve"><value>A playlist no longer exists. Choose another one.</value></data>
   <data name="FormatInUse" xml:space="preserve"><value>The format stays while the scene is shown or programmed: {0}.</value></data>
   <data name="Changed" xml:space="preserve"><value>Someone changed this scene meanwhile. Reload the page.</value></data>
   <data name="Gone" xml:space="preserve"><value>This scene no longer exists.</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
-  <data name="Hidden" xml:space="preserve"><value>Scenes show as soon as a widget or the « Screen split » application is on.</value></data>
-  <data name="HiddenWidgets" xml:space="preserve"><value>Widgets</value></data>
-  <data name="HiddenApps" xml:space="preserve"><value>Applications</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>Scene saved.</value></data>
   <data name="DoneSavedPending" xml:space="preserve"><value>Scene saved. Click « Publish » in Screens to send it.</value></data>
   <data name="DoneCreated" xml:space="preserve"><value>Scene created. Choose it on a screen to show it.</value></data>

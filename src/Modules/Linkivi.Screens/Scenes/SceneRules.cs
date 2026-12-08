@@ -31,11 +31,8 @@ internal static class SceneRules
 
     public static int PartsOf(SceneLayout layout) => Weights(layout).Count;
 
-    /// <summary>« Plein » alone without the Découpage d'écran application (rule 5).</summary>
-    public static IReadOnlyList<SceneLayout> Offered(bool split) => split ? Layouts : [SceneLayout.Full];
-
-    /// <summary>A new scene: halves when the screen can be split, full otherwise (rule 6).</summary>
-    public static SceneLayout Default(bool split) => split ? SceneLayout.Halves : SceneLayout.Full;
+    /// <summary>A new scene: halves (rule 6).</summary>
+    public const SceneLayout Default = SceneLayout.Halves;
 
     public static string Write(IReadOnlyList<FrozenScene> scenes) => scenes.Count == 0 ? "" : JsonSerializer.Serialize(scenes, Json);
 

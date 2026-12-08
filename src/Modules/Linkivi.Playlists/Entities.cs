@@ -78,16 +78,5 @@ internal sealed class DisabledApplication : IOrganizationOwned
     public required string Application { get; set; }
 }
 
-/// <summary>
-/// An application the organization installed, among those to install such as Découpage d'écran (applications.md, rule 17 ter; ADR 0027).
-/// Installed, it is on unless turned off like any other (<see cref="DisabledApplication"/>).
-/// </summary>
-internal sealed class InstalledApplication : IOrganizationOwned
-{
-    public Guid OrganizationId { get; set; }
-
-    public required string Application { get; set; }
-}
-
 /// <summary>A content as published.</summary>
 internal sealed record PublishedItem(string Application, int DurationSeconds, string Settings);

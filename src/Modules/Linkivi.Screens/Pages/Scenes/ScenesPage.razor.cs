@@ -11,7 +11,6 @@ namespace Linkivi.Screens.Pages.Scenes;
 /// <summary>The page Scènes and the window of a scene (scenes.md, rules 3 to 9, 12 and 16).</summary>
 public sealed partial class ScenesPage
 {
-    private bool visible;
     private IReadOnlyList<SceneRow> scenes = [];
     private IReadOnlyList<SceneRow> shown = [];
     private FilterQuery query = null!;
@@ -68,14 +67,8 @@ public sealed partial class ScenesPage
 
         now = Clock.GetUtcNow();
         zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
-        visible = await Visibility.VisibleAsync();
         scenes = await Scenes.ListAsync();
         shown = SceneFilters.Apply(scenes, query);
-        if (!visible && (New || OpenId is not null))
-        {
-            return;
-        }
-
         await ReadFormAsync();
     }
 
@@ -88,8 +81,7 @@ public sealed partial class ScenesPage
         }
         else if (New && Access.CanEdit)
         {
-            var split = (await Scenes.OptionsAsync()).Split;
-            form = new SceneForm(null, T["DefaultName", await Scenes.CountAsync() + 1], ScreenOrientation.Landscape, SceneRules.Default(split), [], 0);
+            form = new SceneForm(null, T["DefaultName", await Scenes.CountAsync() + 1], ScreenOrientation.Landscape, SceneRules.Default, [], 0);
         }
 
         if (form is null || DeleteId is not null)
@@ -169,9 +161,6 @@ public sealed partial class ScenesPage
                 break;
             case ScreenOutcome.SceneFormat:
                 dialogError = T["FormatInUse", Users(result)];
-                break;
-            case ScreenOutcome.SceneRefused:
-                (form, error) = (null, T["Hidden"]);
                 break;
             case var widget when WidgetRefusal(widget) is { } refusal:
                 (dialogError, widgetsTab) = (refusal, true);

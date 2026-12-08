@@ -1,6 +1,5 @@
 @page "/settings/apps"
-@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company; one to install
-   (Découpage d'écran) shows only once installed from the Store, which uninstalls it too (rule 17 ter). *@
+@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. *@
 @inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
@@ -17,47 +16,40 @@
       }
     </Action>
   </SettingsTabs>
-  @if (DoneKey is { } done && Known(Of ?? App))
+  @if (Done is "on" or "off" && Known(App))
   {
-    <div class="alert alert-success" role="status">@T[done, Name((Of ?? App)!)]</div>
+    <div class="alert alert-success" role="status">@T[Done == "on" ? "DoneEnabled" : "DoneDisabled", Name(App!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
-  @if (Refused is not null && Known(Refused) && !string.IsNullOrEmpty(Names))
-  {
-    <div class="alert alert-error" role="alert">@T["DisableRefusedSplit", Name(Refused), Names]</div>
-  }
+  <h2 class="app-group-title">@T["GroupMedia"]</h2>
   <form method="post" @formname="apps" @onsubmit="SwitchAsync">
     <AntiforgeryToken />
-    @foreach (var (title, group) in Groups)
-    {
-      <h2 class="app-group-title">@T[title]</h2>
-      <ul class="app-rows" aria-label="@T[title]">
-        @foreach (var app in group)
-        {
-          <li class="app-row @(app.Enabled ? "" : "is-off")">
-            <AppDot App="@app.Application" />
-            <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
-            <span class="app-row-use">@(ApplicationSettings.OfScreens.Contains(app.Application) ? "" : Use(app))</span>
-            @if (Access.CanManage)
-            {
-              <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
-                      aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
-            }
-            else
-            {
-              <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
-            }
-          </li>
-        }
-      </ul>
-    }
+    <ul class="app-rows" aria-label="@T["AppsTitle"]">
+      @foreach (var app in apps)
+      {
+        <li class="app-row @(app.Enabled ? "" : "is-off")">
+          <AppDot App="@app.Application" />
+          <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
+          <span class="app-row-use">@Use(app)</span>
+          @if (Access.CanManage)
+          {
+            <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
+                    aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
+          }
+          else
+          {
+            <span class="tag @(app.Enabled ? "tag-ok" : "")">@T[app.Enabled ? "AppEnabled" : "AppDisabled"]</span>
+          }
+        </li>
+      }
+    </ul>
   </form>
 </div>
 
 @if (Add)
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
-               Featured="@Catalogue.Featured" Manage="@Path" NotInstalled="notInstalled" Removable="removable" Uses="uses" CanInstall="Access.CanManage" OnInstall="StoreInstallAsync" />
+               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
 }
 else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
 {
@@ -99,23 +91,11 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
 
-  /// <summary>An application another part of Linkivi still needs (scenes.md, rule 17), and what needs it.</summary>
-  [SupplyParameterFromQuery(Name = "refused")]
-  private string? Refused { get; set; }
-
-  [SupplyParameterFromQuery(Name = "names")]
-  private string? Names { get; set; }
-
   [SupplyParameterFromQuery(Name = "app")]
   private string? App { get; set; }
 
-  /// <summary>The application just installed or uninstalled in the Store, whose sheet stays open (« app » names the sheet then).</summary>
-  [SupplyParameterFromQuery(Name = "of")]
-  private string? Of { get; set; }
-
   private IReadOnlyList<ApplicationUse> apps = [];
-  private IReadOnlySet<string> notInstalled = new HashSet<string>();
-  private IReadOnlySet<string> removable = new HashSet<string>();
+  private IReadOnlySet<string> disabled = new HashSet<string>();
   private Dictionary<string, string> uses = [];
 
   protected override async Task OnInitializedAsync()
@@ -127,8 +107,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     }
 
     apps = await Apps.ListAsync();
-    notInstalled = apps.Where(a => !a.Installed).Select(a => a.Application).ToHashSet();
-    removable = apps.Where(a => a.Installed && ApplicationSettings.OffUntilInstalled.Contains(a.Application)).Select(a => a.Application).ToHashSet();
+    disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
     uses = apps.ToDictionary(a => a.Application, Use);
   }
 
@@ -136,7 +115,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private async Task SwitchAsync()
   {
     var posted = Form("app")?.Split(':');
-    if (!Access.CanManage || posted is not [var app, "on" or "off"] || apps.FirstOrDefault(a => a.Application == app) is not { Installed: true })
+    if (!Access.CanManage || posted is not [var app, "on" or "off"] || !Known(app))
     {
       return;
     }
@@ -151,27 +130,13 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     await SetAsync(app, enable);
   }
 
-  /// <summary>« Installer » and « Désinstaller » in the Store (rules 17 ter and 18).</summary>
-  private async Task StoreInstallAsync()
+  /// <summary>« Installer » in the Store: the application is turned on for the company (rule 18).</summary>
+  private async Task InstallAsync()
   {
-    var posted = Form("app")?.Split(':');
-    if (Access.CanManage && posted is [_] or [_, "uninstall"] && Known(posted[0]))
+    if (Access.CanManage && Form("app") is { } app && Known(app))
     {
-      await InstallAsync(posted[0], posted.Length == 1, Catalogue.Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == posted[0])?.Key);
+      await SetAsync(app, true);
     }
-  }
-
-  /// <summary>Installs or uninstalls from the Store; its sheet stays open and the message says it (rule 18).</summary>
-  private async Task InstallAsync(string app, bool install, string? sheet)
-  {
-    if (!install && await Apps.NeedsAsync(app) is { Count: > 0 } needs)
-    {
-      Navigation.NavigateTo($"{Path}?refused={app}&names={Uri.EscapeDataString(string.Join(", ", needs))}");
-      return;
-    }
-
-    var store = sheet is null ? Path : $"{Path}?add=true&app={sheet}";
-    Navigation.NavigateTo(await Apps.InstallAsync(app, install) ? $"{store}{(sheet is null ? "?" : "&")}done={(install ? "install" : "uninstall")}&of={app}" : store);
   }
 
   private string StoreSub
@@ -179,7 +144,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     get
     {
       var total = Catalogue.Applications.Sum(g => g.Items.Count);
-      var installed = apps.Count(a => a.Installed);
+      var installed = apps.Count(a => a.Enabled);
       return T["StoreCount", total, installed == 1 ? T["InstalledOne"] : T["InstalledMany", installed]];
     }
   }
@@ -192,25 +157,11 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     }
   }
 
-  /// <summary>The installed applications of the playlists, then those of the screens (scenes.md, rule 2).</summary>
-  private IEnumerable<(string Title, IReadOnlyList<ApplicationUse> Apps)> Groups =>
-    new[] { ("GroupMedia", apps.Where(a => a.Installed && !ApplicationSettings.OfScreens.Contains(a.Application)).ToList()),
-            ("GroupScreenApps", apps.Where(a => a.Installed && ApplicationSettings.OfScreens.Contains(a.Application)).ToList()) }
-      .Where(g => g.Item2.Count > 0).Select(g => (g.Item1, (IReadOnlyList<ApplicationUse>)g.Item2));
-
   private async Task SetAsync(string app, bool enable)
   {
-    if (!enable && await Apps.NeedsAsync(app) is { Count: > 0 } needs)
-    {
-      Navigation.NavigateTo($"{Path}?refused={app}&names={Uri.EscapeDataString(string.Join(", ", needs))}");
-      return;
-    }
-
     await Apps.SetAsync(app, enable);
     Navigation.NavigateTo($"{Path}?done={(enable ? "on" : "off")}&app={app}");
   }
-
-  private string? DoneKey => Done switch { "on" => "DoneEnabled", "off" => "DoneDisabled", "install" => "DoneInstalled", "uninstall" => "DoneUninstalled", _ => null };
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 

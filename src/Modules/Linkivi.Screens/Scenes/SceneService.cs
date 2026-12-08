@@ -9,7 +9,7 @@ namespace Linkivi.Screens.Scenes;
 /// The scenes of the company (scenes.md): list, read, create, change, delete. What the screens show changes with « Publier » (rule 14).
 /// </summary>
 internal sealed class SceneService(
-    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, SceneVisibility visibility, IPublishedPlaylists playlists,
+    ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
     WidgetService widgets, TimeProvider clock)
 {
     public async Task<SceneOptions> OptionsAsync(bool previews = false, CancellationToken cancellationToken = default)
@@ -22,7 +22,7 @@ internal sealed class SceneService(
             shown[playlist.Id] = await playlists.DraftAsync(playlist.Id, cancellationToken).ConfigureAwait(false);
         }
 
-        return new SceneOptions(await visibility.SplitAsync(cancellationToken).ConfigureAwait(false), snapshot.Playlists) { Previews = shown };
+        return new SceneOptions(snapshot.Playlists) { Previews = shown };
     }
 
     /// <summary>The scenes by name (rule 3), with the screens that show them.</summary>
@@ -43,7 +43,7 @@ internal sealed class SceneService(
     /// <summary>The scenes a screen or a schedule may show, those of another format included: the page greys them (rule 10).</summary>
     public async Task<IReadOnlyList<SceneChoice>> ChoicesAsync(CancellationToken cancellationToken = default)
     {
-        if (!access.CanView || !await visibility.VisibleAsync(cancellationToken).ConfigureAwait(false))
+        if (!access.CanView)
         {
             return [];
         }
@@ -86,11 +86,6 @@ internal sealed class SceneService(
         Guid? id, uint version, SceneDraft draft, IReadOnlyList<ScreenWidget>? widgetsPosted, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
-        if (!await visibility.VisibleAsync(cancellationToken).ConfigureAwait(false))
-        {
-            return new(ScreenOutcome.SceneRefused);
-        }
-
         Scene? scene = null;
         if (id is { } existing)
         {
@@ -168,11 +163,6 @@ internal sealed class SceneService(
         }
 
         if (!Enum.IsDefined(draft.Layout) || !Enum.IsDefined(draft.Orientation))
-        {
-            return new(ScreenOutcome.LayoutRefused);
-        }
-
-        if (draft.Layout != SceneLayout.Full && scene?.Layout != draft.Layout && !await visibility.SplitAsync(cancellationToken).ConfigureAwait(false))
         {
             return new(ScreenOutcome.LayoutRefused);
         }
