@@ -33,6 +33,7 @@ import java.io.File
 class MainActivity : Activity(), PlayerEvents, AppActions {
     private lateinit var prefs: Prefs
     private lateinit var keeper: MediaKeeper
+    private lateinit var update: AppUpdate
     private lateinit var root: FrameLayout
     private lateinit var overlay: WebView
     private var player: WebView? = null
@@ -51,6 +52,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         restartAfterCrash()
         prefs = Prefs(this)
         keeper = MediaKeeper(File(filesDir, "kept"), prefs.server)
+        update = AppUpdate(this, prefs).also(AppUpdate::start)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         root = FrameLayout(this).apply { setBackgroundColor(NIGHT) }
         setContentView(root)
@@ -154,6 +156,15 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
                 open(Settings.ACTION_SETTINGS)
                 finish()
             }
+            "check-update" -> Thread { runCatching { update.check() } }.start()
+            "update" -> {
+                if (!packageManager.canRequestPackageInstalls()) {
+                    open(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                } else if (isInLockTaskMode()) {
+                    stopLockTask()
+                }
+                update.install()
+            }
             "disconnect" -> {
                 close()
                 disconnect()
@@ -201,7 +212,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         web.isFocusable = true
         web.visibility = View.GONE
         web.addJavascriptInterface(
-            AppBridge(this, prefs, keeper, DeviceInfo(this), guard, { report }, this),
+            AppBridge(this, prefs, keeper, update, DeviceInfo(this), guard, { report }, this),
             "LinkiviApp",
         )
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

@@ -123,8 +123,28 @@ public class AndroidTvTests(PostgresFixture postgres)
         await using var with = new AccountsHost(database, ("Android:Apk", apk));
 
         var found = await with.CreateClient().GetAsync(new Uri("/android", UriKind.Relative), TestContext.Current.CancellationToken);
+        var offered = await with.CreateClient().GetFromJsonAsync<JsonElement>(new Uri("/android/version", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Equal("Linkivi-1.0.181.apk", found.Content.Headers.ContentDisposition?.FileNameStar ?? found.Content.Headers.ContentDisposition?.FileName);
+        Assert.Equal("1.0.181", offered.GetProperty("version").GetString());
+        Assert.Equal(new FileInfo(apk).Length, offered.GetProperty("size").GetInt64());
+        File.Delete(apk);
+    }
+
+    [Fact]
+    public async Task No_update_is_offered_without_an_apk_or_without_its_version()
+    {
+        var apk = Path.Combine(Path.GetTempPath(), $"linkivi-{Guid.NewGuid():N}.apk");
+        await File.WriteAllBytesAsync(apk, [0x50, 0x4B, 0x03, 0x04], TestContext.Current.CancellationToken);
+        var database = await postgres.CreateDatabaseAsync();
+        await using var without = new AccountsHost(database);
+        await using var unnumbered = new AccountsHost(database, ("Android:Apk", apk));
+
+        var none = await without.CreateClient().GetAsync(new Uri("/android/version", UriKind.Relative), TestContext.Current.CancellationToken);
+        var unknown = await unnumbered.CreateClient().GetAsync(new Uri("/android/version", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, none.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         File.Delete(apk);
     }
 

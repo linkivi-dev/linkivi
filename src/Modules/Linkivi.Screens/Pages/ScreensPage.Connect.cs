@@ -22,6 +22,12 @@ public sealed partial class ScreensPage
     [SupplyParameterFromQuery(Name = "keep-portrait")]
     private bool KeptPortrait { get; set; }
 
+    /// <summary>The code of the QR code on the device's code screen (players.md, rule 5 bis): typed already, then checked.</summary>
+    [SupplyParameterFromQuery(Name = "code")]
+    private string? ScannedCode { get; set; }
+
+    private string? ConnectCode => Form("Input.Code") ?? (ScannedCode is { Length: 6 } code && code.All(char.IsAsciiDigit) ? code : null);
+
     private Guid ConnectZone => PostedZone ?? (KeptZone is { } kept && choices.Zones.Any(z => z.Id == kept) ? kept : choices.Zones[0].Id);
 
     private string ConnectName => Form("Input.Name") ?? connectOptions.Names.GetValueOrDefault(ConnectZone) ?? T["DefaultName"].Value;

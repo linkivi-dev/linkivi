@@ -3,6 +3,7 @@ import type { FeedTexts } from "./feed/when.ts";
 
 export interface Texts extends FeedTexts {
   CodeInstruction: string;
+  ScanCode: string;
   NoConnection: string;
   Offline: string;
   Loading: string;

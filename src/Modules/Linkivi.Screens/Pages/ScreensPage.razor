@@ -71,7 +71,7 @@
 
 @if (ConnectOpen && CanConnect)
 {
-  <ConnectDialog Choices="choices" Options="connectOptions" Code="@Form("Input.Code")" Name="@ConnectName" ZoneId="ConnectZone" PlaylistId="@(Form("Input.PlaylistId") is null ? KeptPlaylist : PostedPlaylist)"
+  <ConnectDialog Choices="choices" Options="connectOptions" Code="@ConnectCode" Name="@ConnectName" ZoneId="ConnectZone" PlaylistId="@(Form("Input.PlaylistId") is null ? KeptPlaylist : PostedPlaylist)"
                  Shape="ConnectShape" CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
 }
 else if (connected is not null)
