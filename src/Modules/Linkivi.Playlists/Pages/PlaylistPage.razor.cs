@@ -94,6 +94,9 @@ public partial class PlaylistPage
 
     private IReadOnlyList<string> enabledApps = [];
 
+    /// <summary>Scenes are in the offer (facturation.md, rule 3).</summary>
+    private bool scenesOffered = true;
+
     private IReadOnlyDictionary<string, DateTimeOffset> feedsDown = new Dictionary<string, DateTimeOffset>();
 
     /// <summary>The step of « Pour commencer » the message proposes after an addition (spec accueil.md, rule 15).</summary>
@@ -146,7 +149,8 @@ public partial class PlaylistPage
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
         enabledApps = await Apps.EnabledAsync();
-        if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
+        scenesOffered = (await Plans.CurrentAsync()).Scenes;
+        if (Add && (AddApp == Applications.Scene ? !scenesOffered : !enabledApps.Contains(AddApp!)))
         {
             AddApp = null;
         }

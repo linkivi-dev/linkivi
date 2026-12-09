@@ -65,6 +65,7 @@ internal static class CompositionEndpoints
                 PlaylistOutcome.Changed => Results.Conflict(new { reason = "changed" }),
                 PlaylistOutcome.NotFound => Results.NotFound(new { reason = "gone" }),
                 PlaylistOutcome.NameMissing => Results.BadRequest(new { reason = "name" }),
+                PlaylistOutcome.PlanLimit => Results.Json(new { reason = "plan" }, statusCode: StatusCodes.Status403Forbidden),
                 _ => Results.BadRequest(new { reason = "page" }),
             };
         }).ExcludeFromDescription();

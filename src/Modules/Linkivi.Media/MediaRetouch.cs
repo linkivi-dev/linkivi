@@ -13,6 +13,12 @@ internal enum RetouchOutcome
     NotRetouchable,
     Unreadable,
     NoOriginal,
+
+    /// <summary>The image would go past the space of the offer (facturation.md, rule 2).</summary>
+    LibraryFull,
+
+    /// <summary>A copy would go past the number of media of the offer.</summary>
+    MediaLimit,
 }
 
 /// <summary>
@@ -22,8 +28,8 @@ internal enum RetouchOutcome
 /// changes nothing else.
 /// </summary>
 internal sealed class MediaRetouch(
-    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, MediaService media, IActivityJournal journal,
-    TimeProvider clock)
+    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, MediaService media, MediaQuota quota,
+    IActivityJournal journal, TimeProvider clock)
 {
     public async Task<(RetouchOutcome Outcome, Guid? Id)> SaveAsync(
         Guid id, Retouch retouch, string? copyName = null, CancellationToken cancellationToken = default)
@@ -56,6 +62,16 @@ internal sealed class MediaRetouch(
         if (ImageRetouch.Apply(original, retouch) is not { } retouched || ImageInspector.Inspect(retouched).Image is not { } image)
         {
             return (RetouchOutcome.Unreadable, null);
+        }
+
+        using var gate = await quota.EnterAsync(cancellationToken).ConfigureAwait(false);
+        var use = await quota.UseAsync(cancellationToken).ConfigureAwait(false);
+        switch (use.Refusal(retouched.Length, counted: copyName is not null))
+        {
+            case ImportRefusal.LibraryFull:
+                return (RetouchOutcome.LibraryFull, null);
+            case ImportRefusal.MediaLimit:
+                return (RetouchOutcome.MediaLimit, null);
         }
 
         var name = copyName?.Trim() is { Length: > 0 } given ? given[..Math.Min(given.Length, MediaItem.NameMaxLength)] : item.Name;

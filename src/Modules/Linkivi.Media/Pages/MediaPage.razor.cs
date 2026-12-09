@@ -27,6 +27,8 @@ public sealed partial class MediaPage
         {
             RetouchOutcome.Unreadable => T["RetouchUnreadable"].Value,
             RetouchOutcome.NoOriginal => T["NoOriginal"].Value,
+            RetouchOutcome.LibraryFull => T["RefusalLibraryFull"].Value,
+            RetouchOutcome.MediaLimit => T["RefusalMediaLimit"].Value,
             _ => T["Gone"].Value,
         };
     }
