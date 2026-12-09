@@ -1,0 +1,49 @@
+#!/bin/bash
+# Mise à jour du paquet (players.md, règle 41 ; ADR 0028) : chaque nuit par linkivi-update.timer, ou « sudo linkivi-player update ».
+# Demande au serveur la version déposée ; si elle est plus récente, télécharge le paquet et l'installe. L'installation relance
+# Chromium (postinst) : une dizaine de secondes de démarrage, sans redémarrer le Pi.
+set -u
+# shellcheck source=common.sh
+. /usr/lib/linkivi/common.sh
+
+server=$(linkivi_conf SERVER)
+version_url=${LINKIVI_UPDATE_VERSION_URL:-$server/raspberrypi/version}
+package_url=${LINKIVI_UPDATE_PACKAGE_URL:-$server/raspberrypi}
+journal=/var/lib/linkivi/last-update
+mkdir -p "$(dirname "$journal")"
+
+note() {
+  echo "$1"
+  printf '%s · %s\n' "$(date '+%d.%m.%Y %H:%M')" "$1" >"$journal"
+}
+
+answer=$(curl -fsS --max-time 30 "$version_url" 2>/dev/null) || { note "serveur injoignable"; exit 0; }
+offered=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' <<<"$answer")
+installed=$(linkivi_version)
+if [ -z "$offered" ]; then
+  note "aucun paquet sur le serveur"
+  exit 0
+fi
+if ! dpkg --compare-versions "$offered" gt "$installed"; then
+  note "à jour ($installed)"
+  exit 0
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+if ! curl -fsS --max-time 600 -o "$work/linkivi-player.deb" "$package_url"; then
+  note "échec du téléchargement de $offered"
+  exit 1
+fi
+if [ "$(dpkg-deb -f "$work/linkivi-player.deb" Package 2>/dev/null)" != linkivi-player ]; then
+  note "paquet reçu illisible"
+  exit 1
+fi
+export DEBIAN_FRONTEND=noninteractive
+if apt-get install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
+  note "$installed → $(linkivi_version)"
+else
+  note "échec de l'installation de $offered"
+  cat "$work/apt.log" >&2
+  exit 1
+fi

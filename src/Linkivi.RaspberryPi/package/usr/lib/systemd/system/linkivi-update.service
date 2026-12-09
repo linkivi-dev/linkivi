@@ -1,0 +1,9 @@
+# Installe la version du player déposée sur le serveur si elle est plus récente (players.md, règle 41).
+[Unit]
+Description=Linkivi : mise à jour du player
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/linkivi/update

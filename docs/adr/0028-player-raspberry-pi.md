@@ -28,4 +28,4 @@ Après Android TV (ADR 0023), le Raspberry Pi est le deuxième matériel visé :
 - Rien ne peut être essayé dans le cloud sur un vrai Pi : installation, démarrage, Wi-Fi et vidéos sont à vérifier chez l'utilisateur (`verifications-reelles.md`).
 - Le serveur de production doit recevoir le paquet à la main, comme l'APK (`RaspberryPi__Folder`, ajouté par `deployer.sh`).
 - Le script d'installation suit le serveur : un déploiement le met à jour pour les installations suivantes.
-- Mises à jour automatiques du paquet et de Raspberry Pi OS : PR suivante (décisions 7 et 8).
+- **Mises à jour** (décisions 7 et 8) : un minuteur systemd (`linkivi-update.timer`, 3 h + jusqu'à 1 h au hasard) compare la version du serveur à la sienne (`dpkg --compare-versions`) et installe le paquet plus récent avec `apt-get` ; `unattended-upgrades`, limité aux correctifs de sécurité de Debian, sans redémarrage automatique. Pas de dépôt apt : le serveur Linkivi reste la seule source du paquet.

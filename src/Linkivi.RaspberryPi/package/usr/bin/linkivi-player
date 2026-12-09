@@ -10,6 +10,7 @@ Usage : linkivi-player <commande>
   status            état du player : serveur, versions, fichiers gardés, réseau
   version           version du paquet
   reload            relance Chromium sans rien effacer (sudo)
+  update            installe tout de suite la version déposée sur le serveur, si elle est plus récente (sudo)
   forget            déconnecte l'écran : efface le jeton et les fichiers gardés, un nouveau code s'affiche (sudo)
   server <adresse>  change de serveur, puis déconnecte l'écran (sudo)
   desktop           rend le bureau au démarrage et arrête Linkivi (sudo)
@@ -40,6 +41,7 @@ status() {
   line "Version" "linkivi-player $(linkivi_version) · $("$(linkivi_browser)" --version 2>/dev/null | head -n 1)"
   line "Gardé" "${kept:-rien} · ${free:-?} libres"
   line "Réseau" "$(linkivi_network) · $(linkivi_ip)"
+  line "Mise à jour" "$(cat /var/lib/linkivi/last-update 2>/dev/null || echo "pas encore vérifiée") · chaque nuit entre 3 h et 4 h"
 }
 
 restart_kiosk() {
@@ -60,6 +62,7 @@ case "${1:-}" in
   status) status ;;
   version) linkivi_version ;;
   reload) need_root; restart_kiosk; echo "Chromium relancé." ;;
+  update) need_root; /usr/lib/linkivi/update ;;
   forget) need_root; forget ;;
   server)
     need_root

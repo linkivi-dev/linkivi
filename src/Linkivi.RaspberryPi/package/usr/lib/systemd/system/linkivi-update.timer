@@ -1,0 +1,10 @@
+# Chaque nuit, à une minute tirée au hasard entre 3 h et 4 h, pour que les écrans ne demandent pas tous en même temps.
+[Unit]
+Description=Linkivi : mise à jour du player chaque nuit
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

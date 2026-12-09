@@ -2,7 +2,7 @@ Package: linkivi-player
 Version: @@VERSION@@
 Architecture: all
 Maintainer: Linkivi <player@linkivi.invalid>
-Depends: bash, curl, cage, chromium | chromium-browser, systemd, sudo
+Depends: bash, curl, cage, chromium | chromium-browser, systemd, sudo, unattended-upgrades
 Recommends: network-manager
 Section: misc
 Priority: optional
