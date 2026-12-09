@@ -36,7 +36,7 @@ export function readConfig(): Config {
   const data = document.body.dataset;
   const seconds = (value: string | undefined, fallback: number) => (Number(value) > 0 ? Number(value) : fallback) * 1000;
   const texts = JSON.parse(document.getElementById("player-texts")?.textContent ?? "{}") as Texts;
-  const shell = window.LinkiviShell ?? shellOfBridge();
+  const shell = window.LinkiviShell ?? shellOfBridge() ?? shellOfAddress(location.search);
   return {
     address: data["address"] ?? location.host,
     pairingPollMs: seconds(data["pairingPoll"], 3),
@@ -48,6 +48,20 @@ export function readConfig(): Config {
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,
   };
+}
+
+/**
+ * A shell that only opens a browser on the player gives its type and version in the address (Raspberry Pi, players.md, rule 31;
+ * ADR 0028): « /player?shell=raspberry&version=1.0.12 ». Only short plain words are taken.
+ */
+export function shellOfAddress(search: string): { type: string; version?: string } | undefined {
+  const query = new URLSearchParams(search);
+  const type = query.get("shell");
+  const version = query.get("version");
+  if (!type || !/^[a-z]{1,20}$/.test(type)) {
+    return undefined;
+  }
+  return version && /^[0-9][0-9.]{0,19}$/.test(version) ? { type, version } : { type };
 }
 
 /** A shell that cannot set window.LinkiviShell before the page (Android TV, ADR 0023) gives it through its bridge. */

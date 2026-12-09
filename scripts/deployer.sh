@@ -21,6 +21,7 @@ APP=/opt/linkivi
 REGLAGES=/etc/linkivi.env
 MEDIAS=/var/lib/linkivi/media
 ANDROID_DIR=/var/lib/linkivi/android
+RASPBERRY_DIR=/var/lib/linkivi/raspberrypi
 PORT=6001
 BASE=linkivi_prod
 ADRESSE_PUBLIQUE=https://app.linkivi.duckdns.org
@@ -103,6 +104,11 @@ mkdir -p "$ANDROID_DIR"
 chown linkivi:linkivi "$ANDROID_DIR"
 grep -q '^Android__Apk=' "$REGLAGES" || echo "Android__Apk=${ANDROID_DIR}/Linkivi.apk" >> "$REGLAGES"
 [[ -f $ANDROID_DIR/Linkivi.apk ]] || echo "Pas encore d'APK Android : déposez-le dans $ANDROID_DIR/Linkivi.apk pour qu'il soit servi à /android."
+# Les paquets du player Raspberry Pi (linkivi-player_<version>_all.deb), déposés à la main : le plus récent est servi à /raspberrypi (ADR 0028).
+mkdir -p "$RASPBERRY_DIR"
+chown linkivi:linkivi "$RASPBERRY_DIR"
+grep -q '^RaspberryPi__Folder=' "$REGLAGES" || echo "RaspberryPi__Folder=${RASPBERRY_DIR}" >> "$REGLAGES"
+compgen -G "$RASPBERRY_DIR/linkivi-player_*_all.deb" >/dev/null || echo "Pas encore de paquet Raspberry Pi : déposez linkivi-player_<version>_all.deb dans $RASPBERRY_DIR pour qu'il soit servi à /raspberrypi."
 chown root:linkivi "$REGLAGES"
 chmod 640 "$REGLAGES"
 

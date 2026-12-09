@@ -1,0 +1,73 @@
+#!/bin/bash
+# Chromium en plein écran sur le player web, lancé par cage (service linkivi-kiosk ; players.md, règles 31, 35, 37 et 38 ; ADR 0028).
+set -u
+# shellcheck source=common.sh
+. /usr/lib/linkivi/common.sh
+
+server=$(linkivi_conf SERVER)
+version=$(linkivi_version)
+data="$HOME/.local/share/linkivi-player"
+profile="$data/chromium"
+loaded="$data/loaded"
+mkdir -p "$profile"
+
+# shellcheck disable=SC2054
+flags=(
+  --kiosk --noerrdialogs --disable-infobars --no-first-run --no-default-browser-check
+  --password-store=basic --disable-sync --disable-translate --disable-pinch --overscroll-history-navigation=0
+  --disable-features=Translate,MediaRouter,DownloadBubble --autoplay-policy=no-user-gesture-required
+  --check-for-update-interval=31536000 --hide-scrollbars --ozone-platform=wayland
+  "--user-data-dir=$profile"
+)
+
+reachable() {
+  curl -fsS -o /dev/null --max-time 8 "$server/player"
+}
+
+# Chromium arrêté brutalement (courant coupé, relance) : sans cela il affiche « Chromium ne s'est pas arrêté correctement ».
+clean_exit() {
+  local preferences="$profile/Default/Preferences"
+  [ -f "$preferences" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[A-Za-z]*"/"exit_type":"Normal"/' "$preferences"
+  return 0
+}
+
+offline_page() {
+  printf 'file:///usr/share/linkivi/offline.html?server=%s&version=%s&network=%s&ip=%s' \
+    "$(linkivi_urlencode "$server")" "$(linkivi_urlencode "$version")" \
+    "$(linkivi_urlencode "$(linkivi_network)")" "$(linkivi_urlencode "$(linkivi_ip)")"
+}
+
+# Pendant la page « Pas de connexion » : dès que le serveur répond, Chromium est fermé et la boucle ouvre le player.
+watch_server() {
+  local browser=$1
+  while kill -0 "$browser" 2>/dev/null; do
+    sleep 10
+    if reachable; then
+      touch "$loaded"
+      kill "$browser" 2>/dev/null
+      return
+    fi
+  done
+}
+
+/usr/lib/linkivi/network wait
+starts=()
+while true; do
+  url="$server/player?shell=raspberry&version=$version"
+  offline=false
+  if reachable; then
+    touch "$loaded"
+  elif [ ! -e "$loaded" ]; then
+    url=$(offline_page)
+    offline=true
+  fi
+  clean_exit
+  "$(linkivi_browser)" "${flags[@]}" "$url" &
+  browser=$!
+  if $offline; then watch_server "$browser" & fi
+  wait "$browser"
+
+  now=$(date +%s)
+  starts=("${starts[@]: -2}" "$now")
+  if [ "${#starts[@]}" -ge 3 ] && [ $((now - starts[0])) -lt 60 ]; then sleep 30; else sleep 2; fi
+done

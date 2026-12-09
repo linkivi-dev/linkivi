@@ -1,0 +1,12 @@
+Package: linkivi-player
+Version: @@VERSION@@
+Architecture: all
+Maintainer: Linkivi <player@linkivi.invalid>
+Depends: bash, curl, cage, chromium | chromium-browser, systemd, sudo
+Recommends: network-manager
+Section: misc
+Priority: optional
+Description: Player Linkivi pour Raspberry Pi
+ Ouvre le player web de Linkivi en plein écran dans Chromium, au démarrage
+ du Raspberry Pi, et le relance au besoin. Installé par la commande donnée
+ dans Linkivi, Réglages, Players.

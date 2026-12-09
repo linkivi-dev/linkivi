@@ -46,6 +46,9 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
             await using var filler = zip.CreateEntry("classes.dex", CompressionLevel.NoCompression).Open();
             await filler.WriteAsync(new byte[2 * 1024 * 1024]);
         }
+
+        var raspberryPi = Directory.CreateDirectory(Path.Combine(mediaRoot, "raspberrypi")).FullName;
+        await File.WriteAllBytesAsync(Path.Combine(raspberryPi, "linkivi-player_1.0.7_all.deb"), new byte[2048]);
         host = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(b => b
                 .UseSetting("ConnectionStrings:Linkivi", postgres.GetConnectionString())
@@ -56,7 +59,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake")
                 .UseSetting("Feeds:Source", "Fake")
-                .UseSetting("Android:Apk", apk));
+                .UseSetting("Android:Apk", apk)
+                .UseSetting("RaspberryPi:Folder", raspberryPi));
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();

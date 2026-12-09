@@ -17,4 +17,15 @@
   <data name="Step3" xml:space="preserve"><value>Ouvrez Linkivi : un code à 6 chiffres s'affiche.</value></data>
   <data name="Step4" xml:space="preserve"><value>Saisissez ce code dans Écrans, « Connecter un écran ».</value></data>
   <data name="Hint" xml:space="preserve"><value>Téléphone, tablette ou boîtier Android TV</value></data>
+  <data name="PiName" xml:space="preserve"><value>Raspberry Pi</value></data>
+  <data name="PiHint" xml:space="preserve"><value>Raspberry Pi 4 ou 5, 2 Go de mémoire au moins, Raspberry Pi OS 64 bits</value></data>
+  <data name="PiDetails" xml:space="preserve"><value>Version {0} · déposée le {1} · {2}</value></data>
+  <data name="PiMissing" xml:space="preserve"><value>{0} · le player n'est pas encore déposé sur ce serveur.</value></data>
+  <data name="PiCopy" xml:space="preserve"><value>Copier</value></data>
+  <data name="PiCopied" xml:space="preserve"><value>Copiée</value></data>
+  <data name="PiStep1" xml:space="preserve"><value>Avec Raspberry Pi Imager, installez Raspberry Pi OS Lite 64 bits sur la carte SD, en réglant le Wi-Fi et SSH.</value></data>
+  <data name="PiStep2" xml:space="preserve"><value>Branchez le Pi au téléviseur, puis ouvrez un terminal sur le Pi ou connectez-vous en SSH.</value></data>
+  <data name="PiStep3" xml:space="preserve"><value>Collez la commande : le Pi s'installe et redémarre sur un code.</value></data>
+  <data name="PiStep4" xml:space="preserve"><value>Dans Écrans, « Connecter un écran », saisissez ce code ou scannez le QR code.</value></data>
+  <data name="PiNote" xml:space="preserve"><value>Un Pi avec bureau convient aussi. Relancer la commande met le player à jour.</value></data>
 </root>

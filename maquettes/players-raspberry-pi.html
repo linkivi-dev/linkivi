@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<!--
+  Maquette : player Raspberry Pi.
+  Statut : validée le 2026-12-09 (« ok pour toutes tes recommandations tu peux coder », les 14 décisions). PR 1 : décisions 1 à 6, 9 à 13 ; PR 2 : 7 et 8.
+  Demande de l'utilisateur (2026-12-09) : « je vais commencer par faire un player rpi. Comment vois tu le dev et le deploiement ? »,
+  puis « oublie la veille pour le moment et conserve les update auto », « ça fonctionnera avec et sans bureau ? Ça sera la même installation ? ».
+  Base : players.md (règles 1, 2, 5, 10, 16, 18, 27), ADR 0010, ADR 0023 (coquille Android TV), maquette players-android-tv.html,
+  POC Linkii.RaspberryPlayer 0.1.13 (README, install.sh, Program.cs, Network.cs).
+  Changements si validée : players.md (section « Raspberry Pi »), ADR « player Raspberry Pi », contrat player-v1 étendu (type raspberrypi),
+  verifications-reelles.md, Réglages › Players.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Raspberry Pi</title>
+<meta name="claude:search" content="Note de conception du player Raspberry Pi de Linkivi : installation en une commande, écrans affichés par le Pi, carte de téléchargement dans le back-office, analyse technique et décisions numérotées à valider. Planche de téléviseurs et de terminaux aux couleurs de la charte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE   sobre, institutionnel : une note de conception Linkivi, charte Corporate 2.
+  IDEA    une planche d'atelier : le terminal où l'on installe, puis les téléviseurs que le Pi allume.
+  PICTURE terminaux sombres et écrans TV 16:9 dessinés avec les classes du player.
+  COLOUR  Nuit #0B1F3A pour l'appareil, page blanche/Brume, orange seulement sur le point du logo.
+  TYPE    IBM Plex Sans 400/500, JetBrains Mono pour commandes, codes et versions.
+*/
+:root{color-scheme:light dark;
+  --text:light-dark(#0B1F3A,#E8EEF5);--text-2:light-dark(#5A6B80,#9AAABD);--text-3:light-dark(#8795A7,#6F8199);
+  --border:light-dark(#E3E8EE,#1F3657);--border-strong:light-dark(#C5CED9,#2D4A70);
+  --bg:light-dark(#F5F7FA,#081628);--surface:light-dark(#FFFFFF,#0F2340);--surface-2:light-dark(#F0F3F7,#13294A);
+  --accent:light-dark(#2F6FAD,#6AA8E0);--brand:light-dark(#CC8400,#F2A81D);
+  --ok:#1E8E5A;--ok-bg:light-dark(#E1F0E8,#12382A);--ok-tx:light-dark(#155A38,#8FD4AF);
+  --warn-bg:light-dark(#FBF0DC,#3A2C10);--warn-tx:light-dark(#7A4F12,#F0C77A);
+  --danger:#C8372D;--danger-bg:light-dark(#FBE4E2,#3D1715);--danger-tx:light-dark(#8A231C,#F2A39C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header.top{padding:40px max(5vw,16px) 8px;max-width:1320px;margin:auto}
+h1{font-size:30px;line-height:1.1;font-weight:500;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;font-weight:500;margin:0 0 6px}
+h3{font-size:16px;font-weight:500;margin:0 0 4px}
+p{margin:0 0 10px}
+.lead{color:var(--text-2);max-width:820px;font-size:16px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.nav a{font-size:13px;color:var(--text-2);text-decoration:none;border:1px solid var(--border-strong);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.nav a:hover{color:var(--text)}
+section.band{padding:28px max(5vw,16px);max-width:1320px;margin:auto}
+.sub{color:var(--text-2);margin-bottom:18px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:28px 24px}
+figure{margin:0}
+figcaption{margin-top:10px}
+figcaption b{font-weight:500}
+figcaption span{display:block;color:var(--text-2);font-size:14px}
+/* Téléviseur */
+.tv{background:#05080d;border-radius:10px;padding:10px 10px 14px;box-shadow:0 1px 0 #2a3443 inset,0 14px 28px -18px rgba(5,8,13,.6);position:relative}
+.tv::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;border-radius:50%;background:#1d2a3b;transform:translateX(-50%)}
+.scr{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:#000;color:#fff;container-type:inline-size;font-family:"IBM Plex Sans",sans-serif}
+.scr *{line-height:1.35}
+.u{font-size:1cqw}
+/* Logo */
+.wm{font-weight:500;letter-spacing:-.02em;color:#fff}
+.wm i{font-style:normal;position:relative}
+.wm i::before{content:"";position:absolute;left:50%;top:.02em;width:.17em;height:.17em;border-radius:50%;background:currentColor;transform:translateX(-50%)}
+.wm i.dot::before{background:#F2A81D}
+/* Démarrage */
+.boot-screen{position:absolute;inset:0;background:#0b1f3a;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.boot-screen .wm{font-size:8cqw}
+.boot-bar{margin-top:4cqw;width:12cqw;height:.3cqw;background:#23395a;position:relative;overflow:hidden}
+.boot-bar::before{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:#9aaabd;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{left:-35%}to{left:100%}}
+.boot-msg{margin-top:1.5cqw;font-size:1.5cqw;color:#9aaabd}
+.boot-ver{position:absolute;right:1.4cqw;bottom:1.2cqw;font-size:1.1cqw;color:#5b6e88}
+/* Code */
+.code-screen{position:absolute;inset:0;background:#0b1f3a;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4cqw;padding:5cqw 7cqw}
+.code-screen .left{display:flex;flex-direction:column;gap:1.6cqw}
+.code-screen .wm{font-size:3cqw}
+.digits{font-size:9.5cqw;font-weight:500;letter-spacing:.1em;font-variant-numeric:tabular-nums;line-height:1}
+.instruction{font-size:1.9cqw;color:#c9d3df;max-width:44cqw}
+.address{font-size:1.6cqw;color:#9fb0c3}
+.qr{background:#fff;border-radius:1cqw;padding:1.2cqw;width:19cqw;display:flex;flex-direction:column;align-items:center;gap:.8cqw}
+.qr svg{width:100%;height:auto;display:block}
+.qr small{color:#0b1f3a;font-size:1.2cqw;text-align:center}
+.device-line{position:absolute;left:7cqw;bottom:2.4cqw;font-size:1.2cqw;color:#5b6e88}
+/* Neutre */
+.neutral-screen{position:absolute;inset:0;background:#111821;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw}
+.neutral-screen .wm{font-size:4.2cqw}
+.neutral-screen .name{color:#9fb0c3;font-size:1.9cqw}
+.neutral-screen .hint{color:#6f8199;font-size:1.4cqw}
+/* Contenu d'exemple */
+.content{position:absolute;inset:0;background:linear-gradient(160deg,#1b4f7d 0%,#0e2f52 55%,#0a1c33 100%)}
+.content .sky{position:absolute;inset:0;background:radial-gradient(circle at 78% 30%,rgba(242,168,29,.55),transparent 22%),radial-gradient(circle at 20% 110%,rgba(106,168,224,.45),transparent 45%)}
+.content .ttl{position:absolute;left:7cqw;top:24%;font-size:5.2cqw;font-weight:500;max-width:52cqw;line-height:1.08}
+.content .txt{position:absolute;left:7cqw;top:52%;font-size:2cqw;color:#cfe0f2;max-width:48cqw}
+.status-note{position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);display:flex;align-items:center;gap:1cqw;padding:.7cqw 1.6cqw;border-radius:999px;background:rgba(11,31,58,.85);font-size:1.35cqw;white-space:nowrap}
+.spin{width:1.4cqw;height:1.4cqw;border:.22cqw solid rgba(255,255,255,.3);border-top-color:#F2A81D;border-radius:50%;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.offline-badge{position:absolute;right:1.4cqw;bottom:1.4cqw;display:flex;align-items:center;gap:.6cqw;padding:.4cqw 1cqw;border-radius:999px;background:rgba(11,31,58,.8);font-size:1.2cqw}
+.offline-badge::before{content:"";width:.7cqw;height:.7cqw;border-radius:50%;background:#C8372D}
+/* Erreur réseau (page native) */
+.net-error{position:absolute;inset:0;background:#0b1f3a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4cqw}
+.net-error svg{width:6cqw;height:6cqw;color:#9aaabd}
+.net-error h4{margin:0;font-size:3cqw;font-weight:500}
+.net-error p{margin:0;font-size:1.7cqw;color:#c9d3df;max-width:56cqw}
+.net-error .retry{font-size:1.4cqw;color:#9fb0c3}
+.tvbtns{display:flex;gap:1.4cqw;margin-top:1cqw}
+.tvbtn{font:inherit;font-size:1.5cqw;padding:.9cqw 2.2cqw;border-radius:.6cqw;border:.15cqw solid #2d4a70;background:#13294a;color:#e8eef5}
+.tvbtn.focus{background:#E8EEF5;color:#0b1f3a;border-color:#E8EEF5;box-shadow:0 0 0 .35cqw #F2A81D}
+.tvbtn.danger{color:#f2a39c;border-color:#5a2420;background:#2a1414}
+.tvbtn.danger.focus{background:#C8372D;color:#fff;border-color:#C8372D}
+.net-error .foot{position:absolute;left:0;right:0;bottom:2.4cqw;font-size:1.2cqw;color:#5b6e88}
+/* Code des réglages */
+.dim{position:absolute;inset:0;background:rgba(5,10,18,.72)}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0f2340;border:1px solid #1f3657;border-radius:1.2cqw;padding:3cqw 4cqw;display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:42cqw}
+.pin h4{margin:0;font-size:2.2cqw;font-weight:500}
+.pin p{margin:0;font-size:1.3cqw;color:#9aaabd;text-align:center}
+.pin .dots{display:flex;gap:1.4cqw}
+.pin .dots b{width:1.6cqw;height:1.6cqw;border-radius:50%;border:.2cqw solid #6f8199}
+.pin .dots b.on{background:#e8eef5;border-color:#e8eef5}
+.pad{display:grid;grid-template-columns:repeat(3,5.6cqw);gap:.8cqw}
+.pad span{display:flex;align-items:center;justify-content:center;height:4cqw;border-radius:.6cqw;background:#13294a;font-size:1.8cqw;font-family:"JetBrains Mono",monospace}
+.pad span.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.pad span.k{font-family:"IBM Plex Sans";font-size:1.2cqw;color:#9aaabd}
+/* Réglages cachés */
+.settings{position:absolute;inset:0;background:#081628;display:grid;grid-template-columns:30cqw 1fr}
+.settings nav{background:#0b1f3a;padding:3cqw 2cqw;display:flex;flex-direction:column;gap:.5cqw}
+.settings nav .wm{font-size:2.4cqw;margin:0 0 2.4cqw 1cqw}
+.settings nav a{font-size:1.55cqw;padding:1cqw 1.4cqw;border-radius:.6cqw;color:#c9d3df;display:flex;justify-content:space-between}
+.settings nav a.cur{background:#13294a;color:#fff}
+.settings nav a.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.settings nav .back{margin-top:auto;font-size:1.25cqw;color:#6f8199;padding-left:1.4cqw}
+.settings main{padding:3cqw 3.6cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.settings h4{margin:0;font-size:2.3cqw;font-weight:500}
+.rows{display:flex;flex-direction:column;border:1px solid #1f3657;border-radius:1cqw;overflow:hidden}
+.rows div{display:flex;justify-content:space-between;gap:2cqw;padding:.95cqw 1.6cqw;font-size:1.4cqw;border-top:1px solid #1f3657}
+.rows div:first-child{border-top:0}
+.rows dt{color:#9aaabd}
+.rows dd{margin:0;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:.6cqw;padding:.15cqw 1cqw;border-radius:999px;font-size:1.2cqw}
+.pill::before{content:"";width:.6cqw;height:.6cqw;border-radius:50%;background:currentColor}
+.pill.ok{background:#12382a;color:#8fd4af}.pill.warn{background:#3a2c10;color:#f0c77a}.pill.bad{background:#3d1715;color:#f2a39c}
+.act{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:2cqw;padding:1.1cqw 1.6cqw;border-radius:.8cqw;background:#0f2340;font-size:1.45cqw}
+.act small{grid-column:1;color:#9aaabd;font-size:1.15cqw}
+.act .pill{grid-column:2;grid-row:1/3}
+.act.focus{background:#e8eef5;color:#0b1f3a;box-shadow:0 0 0 .3cqw #F2A81D}
+.act.focus small{color:#5a6b80}
+.act.danger{color:#f2a39c}
+/* Veille */
+.off{position:absolute;inset:0;background:#000}
+.off .led{position:absolute;right:2cqw;bottom:-.6cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:#c8372d;box-shadow:0 0 1cqw #c8372d}
+.off .cap{position:absolute;inset:auto 0 42%;text-align:center;color:#3a4657;font-size:1.5cqw}
+/* Portrait */
+.rot{position:absolute;top:50%;left:50%;width:56.25cqw;height:100cqw;transform:translate(-50%,-50%) rotate(90deg);background:#0b1f3a}
+/* Analyse et décisions */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.card .tag{font-size:12px;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.tag.keep{background:var(--ok-bg);color:var(--ok-tx)}.tag.simp{background:var(--warn-bg);color:var(--warn-tx)}.tag.drop{background:var(--danger-bg);color:var(--danger-tx)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:500;color:var(--text-2);font-size:13px;border-top:0}
+ol.dec{counter-reset:d;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+ol.dec li{counter-increment:d;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px 14px 58px;position:relative}
+ol.dec li::before{content:counter(d);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:6px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:500;font-family:"JetBrains Mono",monospace;font-size:14px}
+ol.dec b{font-weight:500}
+ol.dec .rec{display:block;margin-top:4px;color:var(--text-2)}
+ol.dec .rec::before{content:"Recommandation : ";color:var(--text);font-weight:500}
+.note{font-size:13px;color:var(--text-3)}
+footer{padding:20px max(5vw,16px) 48px;max-width:1320px;margin:auto}
+@media(max-width:600px){h1{font-size:24px}ol.dec li{padding-left:50px}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--text-2)}}
+@media(prefers-reduced-motion:reduce){.boot-bar::before,.spin{animation:none}}
+/* Terminal */
+.term{background:#0b1220;color:#d5dde8;border-radius:10px;font:13px/1.6 "JetBrains Mono",Consolas,monospace;overflow:hidden;box-shadow:0 14px 28px -18px rgba(5,8,13,.6)}
+.term .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#151f33;color:#8795a7;font-size:12px}
+.term .bar i{width:9px;height:9px;border-radius:50%;background:#2d3b52}
+.term .bar span{margin-left:8px}
+.term pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:#6aa8e0}.term .ok{color:#8fd4af}.term .w{color:#f0c77a}.term .e{color:#f2a39c}.term .d{color:#8795a7}
+/* Back-office */
+.bo{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tabs span{padding:8px 12px;font-size:14px;color:var(--text-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.cur{color:var(--text);border-color:var(--accent)}
+.pcard{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.phead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.phead svg{width:36px;height:36px;flex:none}
+.phead .nm{flex:1;min-width:200px}
+.phead .nm b{font-weight:500;display:block}
+.phead .nm small{color:var(--text-2);font-size:13px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:8px 14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:40px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.cmd{display:flex;gap:8px;align-items:stretch;margin:14px 0 6px}
+.cmd code{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font:13px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--text-2);font-size:14px}.steps li{margin:3px 0}
+.muted{color:var(--text-2);font-size:13px;margin:8px 0 0}
+.bubble{display:inline-grid;grid-template-columns:auto 1fr;gap:4px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:14px;box-shadow:0 10px 24px -16px rgba(11,31,58,.4)}
+.bubble dt{color:var(--text-2)}.bubble dd{margin:0}
+/* Schéma */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 20px}
+.flow .n{background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:10px 14px;font-size:14px}
+.flow .n small{display:block;color:var(--text-2);font-size:12px}
+.flow .n.k{background:#0b1f3a;color:#fff;border-color:#0b1f3a}.flow .n.k small{color:#9aaabd}
+.flow .a{color:var(--text-3);font-size:18px}
+.card .mono,.flow small{overflow-wrap:anywhere}
+.chk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px}
+.chk li{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px 10px 38px;position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:14px;top:14px;width:12px;height:12px;border:1.5px solid var(--border-strong);border-radius:3px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Player Raspberry Pi : le player web en plein écran, installé en une commande</h1>
+  <p class="lead">Le Raspberry Pi ouvre le player web <span class="mono">/player</span> dans Chromium en plein écran, comme l'app Android TV ouvre sa WebView. Code de connexion, QR code, hors ligne, scènes, portrait et compositions viennent tels quels du player. Le Pi ajoute le démarrage seul, la relance, le réseau qui revient et ses mises à jour automatiques. Pas de veille pour l'instant (demande du 2026-12-09).</p>
+  <nav class="nav"><a href="#installer">Installer</a><a href="#ecrans">Ce que voit l'écran</a><a href="#backoffice">Back-office</a><a href="#analyse">Analyse</a><a href="#poc">Ce que faisait le POC</a><a href="#essais">Essais sur ton Pi</a><a href="#decisions">Décisions</a></nav>
+</header>
+
+<section class="band" id="installer">
+  <h2>Installer : la même commande, avec ou sans bureau</h2>
+  <p class="sub">On flashe Raspberry Pi OS 64 bits avec Raspberry Pi Imager (Wi-Fi et SSH réglés dans l'Imager), puis on colle une commande, copiée depuis Réglages › Players, dans un terminal du Pi ou en SSH. Le script reconnaît le bureau et s'adapte. Il pointe vers le serveur qui l'a servi : rien d'autre à régler.</p>
+  <div class="grid">
+    <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>pi@accueil : avec bureau (ton Pi actuel)</span></div><pre><span class="p">$</span> curl -fsSL https://app.linkivi.duckdns.org/raspberrypi/install | sudo bash
+Linkivi pour Raspberry Pi · version 1.0.12
+<span class="ok">✓</span> Raspberry Pi 5 · 4 Go · Raspberry Pi OS 64 bits (Debian 13) · avec bureau
+<span class="ok">✓</span> Paquet linkivi-player installé (Chromium déjà présent)
+<span class="ok">✓</span> Session ouverte seule au démarrage, sans barre ni curseur
+<span class="ok">✓</span> Écran jamais en veille · sortie HDMI en 1920 × 1080
+<span class="ok">✓</span> Wi-Fi « Horizon-Invités » gardé pour le système
+<span class="ok">✓</span> Mises à jour automatiques chaque nuit, entre 3 h et 4 h
+<span class="d">Bureau d'origine gardé : sudo linkivi-player desktop le rend.</span>
+Redémarrage dans 10 s : le code de connexion s'affichera à l'écran.</pre></div>
+    <figcaption><b>Avec bureau</b><span>La session s'ouvre seule et ne lance que Linkivi. Le bureau n'est pas désinstallé : utile pour un essai, comme sur ton Pi.</span></figcaption></figure>
+
+    <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>pi@siege : Lite, sans bureau (conseillé)</span></div><pre><span class="p">$</span> curl -fsSL https://app.linkivi.duckdns.org/raspberrypi/install | sudo bash
+Linkivi pour Raspberry Pi · version 1.0.12
+<span class="ok">✓</span> Raspberry Pi 4 · 2 Go · Raspberry Pi OS Lite 64 bits (Debian 13) · sans bureau
+<span class="ok">✓</span> Chromium et affichage minimal (cage) installés · 180 Mo
+<span class="ok">✓</span> Paquet linkivi-player installé
+<span class="ok">✓</span> Linkivi démarre seul sur l'écran, sans session
+<span class="ok">✓</span> Écran jamais en veille · sortie HDMI en 1920 × 1080
+<span class="ok">✓</span> Mises à jour automatiques chaque nuit, entre 3 h et 4 h
+Redémarrage dans 10 s : le code de connexion s'affichera à l'écran.</pre></div>
+    <figcaption><b>Sans bureau</b><span>Plus léger, démarre plus vite et use moins la carte SD : conseillé pour un écran posé chez un client.</span></figcaption></figure>
+
+    <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Refus clairs, rien n'est modifié</span></div><pre><span class="p">$</span> curl -fsSL https://app.linkivi.duckdns.org/raspberrypi/install | sudo bash
+Linkivi pour Raspberry Pi · version 1.0.12
+<span class="e">✗</span> Raspberry Pi OS 32 bits : réinstallez la version 64 bits
+  avec Raspberry Pi Imager, puis relancez cette commande.
+
+<span class="p">$</span> curl -fsSL https://app.linkivi.duckdns.org/raspberrypi/install | sudo bash
+<span class="e">✗</span> Raspberry Pi 3 : trop juste pour les vidéos et les compositions.
+  Linkivi demande un Raspberry Pi 4 ou 5 avec 2 Go au moins.</pre></div>
+    <figcaption><b>Cas refusés</b><span>Le script vérifie avant de toucher à quoi que ce soit. Relancer la commande sur un Pi déjà installé le met à jour.</span></figcaption></figure>
+
+    <figure><div class="term"><div class="bar"><i></i><i></i><i></i><span>Pour un technicien, en SSH</span></div><pre><span class="p">$</span> linkivi-player status
+Écran       Hall 2 · connecté
+Serveur     app.linkivi.duckdns.org <span class="ok">joignable</span>
+Version     linkivi-player 1.0.12 · Chromium 142
+Gardé       31 images, 6 vidéos · 1,4 Go · 21 Go libres
+Réseau      Wi-Fi « Horizon-Invités » · 192.168.1.57
+Mise à jour <span class="d">dernière vérification cette nuit à 3 h 24</span>
+
+<span class="p">$</span> linkivi-player reload | update | forget | server &lt;adresse&gt;</pre></div>
+    <figcaption><b>Commande linkivi-player</b><span>Remplace les réglages cachés d'Android : un Pi n'a pas de télécommande. « forget » déconnecte l'écran et réaffiche un code.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="ecrans">
+  <h2>Ce que voit l'écran</h2>
+  <p class="sub">Les écrans 1, 2, 4 et 5 sont ceux du player web, déjà codés. Seuls la page « Pas de connexion » (3) et la reprise après une mise à jour (6) viennent du paquet.</p>
+  <div class="grid">
+    <figure><div class="tv"><div class="scr"><div class="boot-screen">
+      <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+      <div class="boot-bar"></div><div class="boot-msg">Démarrage…</div>
+      <div class="boot-ver mono">Raspberry Pi · linkivi-player 1.0.12 · player 1.0</div>
+    </div></div></div>
+    <figcaption><b>1. Démarrage</b><span>Dès que Chromium s'ouvre : fond Nuit du player (règle 18). Avant lui, le logo arc-en-ciel et les textes du démarrage de Linux sont masqués.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="code-screen">
+      <div class="left">
+        <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+        <div class="digits mono">482 913</div>
+        <p class="instruction" style="margin:0">Saisissez ce code dans Linkivi, Écrans, Connecter un écran.</p>
+        <div class="address">app.linkivi.duckdns.org</div>
+      </div>
+      <div class="qr" id="qr"><small>Ou scannez avec votre téléphone</small></div>
+      <div class="device-line mono">Raspberry Pi 5 · 1920 × 1080</div>
+    </div></div></div>
+    <figcaption><b>2. Code de connexion</b><span>Le player envoie le type « Raspberry Pi » et le modèle : « Connecter un écran » affiche « Écran trouvé · Raspberry Pi 5 · 1920 × 1080 ».</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="net-error">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.8 5.2A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 4-2.2M15 10.5a10 10 0 0 1 4 2M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".6" fill="currentColor"/><path d="M3 3l18 18"/></svg>
+      <h4>Pas de connexion à Linkivi</h4>
+      <p>Vérifiez le câble réseau ou le Wi-Fi du Raspberry Pi. L'écran reprendra seul dès que la connexion revient.</p>
+      <div class="retry">Nouvel essai dans 8 s</div>
+      <div class="foot mono">Wi-Fi « Horizon-Invités » · aucune adresse IP · app.linkivi.duckdns.org · 1.0.12</div>
+    </div></div></div>
+    <figcaption><b>3. Pas de connexion, rien en mémoire</b><span>Page du paquet, seulement si le player n'a jamais été chargé sur ce Pi. Sans bouton : pas de télécommande. Le Wi-Fi est relancé chaque minute (leçon du POC).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="content"><div class="sky"></div>
+      <div class="ttl">Bienvenue chez Horizon SA</div><div class="txt">Accueil ouvert de 8 h à 18 h</div></div>
+      <div class="offline-badge">Hors ligne</div>
+    </div></div>
+    <figcaption><b>4. Hors ligne</b><span>Réseau coupé ou Pi redémarré sans réseau : le player continue avec les images et vidéos gardées sur la carte SD (décision 4).</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="content"><div class="sky"></div>
+      <div class="ttl">Bienvenue chez Horizon SA</div><div class="txt">Accueil ouvert de 8 h à 18 h</div></div>
+      <div class="status-note"><span class="spin"></span>Téléchargement… 42 %</div>
+    </div></div>
+    <figcaption><b>5. Premier téléchargement</b><span>La note du player suit le téléchargement des médias de la version, comme partout.</span></figcaption></figure>
+
+    <figure><div class="tv"><div class="scr"><div class="boot-screen">
+      <div class="wm">l<i>ı</i>nk<i>ı</i>v<i class="dot">ı</i></div>
+      <div class="boot-bar"></div><div class="boot-msg">Mise à jour installée, reprise…</div>
+      <div class="boot-ver mono">Raspberry Pi · linkivi-player 1.0.13 · player 1.0</div>
+    </div></div></div>
+    <figcaption><b>6. Après une mise à jour</b><span>La nuit, une dizaine de secondes : Chromium est relancé sur la nouvelle version, puis l'écran reprend où il en était. Le Pi ne redémarre pas.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="backoffice">
+  <h2>Dans le back-office</h2>
+  <p class="sub">Réglages › Players gagne une carte « Raspberry Pi » sous la carte Android. Rien d'autre ne change : un Pi se connecte, se publie et se programme comme n'importe quel écran.</p>
+  <div class="bo">
+    <div class="tabs"><span>Mon compte</span><span>Applications</span><span>Widgets</span><span class="cur">Players</span><span>Membres</span><span>Zones</span><span>Entreprise</span><span>Journal</span></div>
+    <div class="pcard"><div class="phead">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3DDC84" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.64.64 0 0 0-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+      <span class="nm"><b>Android</b><small>Version 1.0.205 · 2,1 Mo · déposée le 9 déc. 2026</small></span>
+      <button class="btn primary">Télécharger</button></div></div>
+    <div class="pcard"><div class="phead">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3a9b3a" d="M8 2.5c1.6.2 2.9 1 3.6 2.2.1-1.3 1.2-2.4 3-2.7-.2 1.6-1.3 2.6-2.6 3 1.8-.4 3.6.2 4.3 1.2-1.4.6-3.4.4-4.6-.6-1.3 1-3.2 1.2-4.6.6.8-1 2.4-1.6 4-1.3C9.8 4.6 8.6 3.8 8 2.5z"/><g fill="#c51a4a"><circle cx="9" cy="11" r="2.6"/><circle cx="15" cy="11" r="2.6"/><circle cx="12" cy="14.2" r="2.6"/><circle cx="7.6" cy="15.8" r="2.4"/><circle cx="16.4" cy="15.8" r="2.4"/><circle cx="12" cy="19" r="2.5"/></g></svg>
+      <span class="nm"><b>Raspberry Pi</b><small>Version 1.0.12 · Raspberry Pi 4 ou 5, 2 Go de mémoire au moins · Raspberry Pi OS 64 bits</small></span></div>
+      <div class="cmd"><code>curl -fsSL https://app.linkivi.duckdns.org/raspberrypi/install | sudo bash</code><button class="btn">Copier</button></div>
+      <ol class="steps">
+        <li>Avec Raspberry Pi Imager, installez Raspberry Pi OS Lite 64 bits sur la carte SD, en réglant le Wi-Fi et SSH.</li>
+        <li>Branchez le Pi au téléviseur, puis ouvrez un terminal sur le Pi ou connectez-vous en SSH.</li>
+        <li>Collez la commande : le Pi s'installe et redémarre sur un code.</li>
+        <li>Dans Écrans, « Connecter un écran », saisissez ce code ou scannez le QR code.</li>
+      </ol>
+      <p class="muted">Un Pi avec bureau convient aussi. Les mises à jour s'installent seules chaque nuit.</p>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:22px">Fenêtre d'un écran, bulle « Appareil » :</p>
+  <dl class="bubble"><dt>Appareil</dt><dd>Raspberry Pi 5</dd><dt>Player</dt><dd class="mono">linkivi-player 1.0.12</dd><dt>Image</dt><dd>1920 × 1080</dd><dt>Dernier contact</dt><dd>il y a 20 s</dd></dl>
+</section>
+
+<section class="band" id="analyse">
+  <h2>Analyse</h2>
+  <p class="sub">Principe acté (players.md, règles 1 et 2 ; ADR 0010, 0023) : un seul player, les coquilles l'enveloppent et ne font que ce que le navigateur ne sait pas faire.</p>
+  <div class="flow">
+    <div class="n k">Pi allumé<small>Raspberry Pi OS 64 bits</small></div><span class="a">→</span>
+    <div class="n">Service linkivi-player<small>systemd, relance si arrêt</small></div><span class="a">→</span>
+    <div class="n">Session du bureau ou cage<small>selon l'installation</small></div><span class="a">→</span>
+    <div class="n k">Chromium en kiosque<small>/player?shell=raspberrypi</small></div>
+    <div class="n" style="margin-left:auto">Minuterie de nuit<small>vérifie /raspberrypi/version</small></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h3>Avec ou sans bureau</h3><p>Le script regarde si un bureau est installé. Avec bureau : ouverture de session automatique (<span class="mono">raspi-config</span>), la session ne lance que Linkivi, sans barre des tâches ni curseur ; l'original est gardé et revient par une commande. Sans bureau : il installe Chromium et <span class="mono">cage</span>, un affichage minimal qui ne sait montrer qu'une seule fenêtre en plein écran, lancé par systemd sur l'écran. Le reste est commun.</p></div>
+    <div class="card"><h3>Médias hors ligne</h3><p>Depuis le 2026-12-09, le player garde tous les fichiers de sa version dès qu'elle arrive, dans le cache de Chromium. Sur Android la WebView purge ce cache ; Chromium sur Linux, avec un profil à lui sur la carte SD, ne le vide que si le disque est presque plein. Le player demande en plus un stockage « persistant ». À prouver sur ton Pi : réseau coupé, Pi redémarré, vidéos jouées. Si cela échoue, le service garde les fichiers lui-même, avec le pont de l'app Android (décision 4).</p></div>
+    <div class="card"><h3>Vidéos et téléviseurs 4K</h3><p>Le serveur convertit déjà tout en MP4 H.264, 1080p et 30 images par seconde au plus (ADR 0012). Le Pi 4 les décode en matériel. Le Pi 5 n'a plus de décodeur H.264 : son processeur suffit en 1080p, pas en 4K (constat du POC). Sur un téléviseur 4K, le Pi sort donc en 1920 × 1080 et le téléviseur agrandit : Chromium reste fluide.</p></div>
+    <div class="card"><h3>Portrait</h3><p>Rien à faire : le player tourne déjà sa scène (règle 16). Le POC tournait aussi l'écran de Linux pour que souris et toucher suivent, ce qui l'obligeait à relancer Chromium et à surveiller l'orientation toutes les 30 s. Un écran d'affichage n'a ni souris ni toucher : on s'en passe.</p></div>
+    <div class="card"><h3>Réseau</h3><p>Deux pièges vus sur le POC : un Wi-Fi absent au démarrage ne revient plus seul, et un Wi-Fi ajouté depuis le bureau garde son mot de passe « pour l'utilisateur », donné par la barre des tâches que Linkivi retire. Le script enregistre le mot de passe pour le système ; le service attend le réseau 60 s au démarrage puis relance le Wi-Fi chaque minute tant qu'il manque.</p></div>
+    <div class="card"><h3>Mises à jour automatiques</h3><p>Trois étages. Le player web se met à jour à chaque déploiement du serveur, comme partout. Le paquet <span class="mono">linkivi-player</span> : chaque nuit, à une minute tirée au hasard entre 3 h et 4 h pour étaler les écrans, le Pi demande <span class="mono">/raspberrypi/version</span>, télécharge le paquet s'il est plus récent, l'installe et relance Chromium. Raspberry Pi OS : correctifs de sécurité installés seuls, sans redémarrage forcé.</p></div>
+    <div class="card"><h3>Tenir des mois sans personne</h3><p>systemd relance Chromium s'il s'arrête (2 s, puis 30 s s'il replante). Le chien de garde matériel du Pi redémarre un Pi figé. Le journal reste en mémoire pour ménager la carte SD. Pas de surveillance de page figée en V1 : le POC passait par le port de débogage de Chromium pour cela.</p></div>
+    <div class="card"><h3>Dans le dépôt</h3><p><span class="mono">src/Linkivi.RaspberryPi</span> : scripts bash, unités systemd, page « Pas de connexion » et description du paquet. Rien à compiler : un paquet <span class="mono">.deb</span> « tous processeurs » de quelques dizaines de Ko. La CI le construit, vérifie les scripts (<span class="mono">shellcheck</span>) et l'installe dans un Debian 13 vierge pour tester le script. Il est déposé sur le serveur et servi à <span class="mono">/raspberrypi</span>, comme l'APK à <span class="mono">/android</span>.</p></div>
+    <div class="card"><h3>Côté player et serveur</h3><p>Le player lit son type dans l'adresse (<span class="mono">?shell=raspberrypi&amp;version=1.0.12&amp;model=…</span>) et l'envoie avec la demande de code et le signe de vie (contrat <span class="mono">player-v1</span> étendu, compatible). Le serveur sert le script d'installation avec sa propre adresse, le paquet et son numéro de version. Le reste du player ne change pas.</p></div>
+  </div>
+</section>
+
+<section class="band" id="poc">
+  <h2>Ce que faisait le POC</h2>
+  <p class="sub">Linkii.RaspberryPlayer 0.1.13 : programme .NET 8 autonome (74 Mo) autour de Chromium, installé par une archive et un script. Écrit sans avoir tourné sur un vrai Pi au départ, puis corrigé sur le terrain (réseau, Wi-Fi).</p>
+  <table class="stack"><thead><tr><th>Fonction du POC</th><th>Proposition</th><th>Pourquoi</th></tr></thead><tbody>
+    <tr><td>Chromium en kiosque sur le player web, démarrage avec la session, écran jamais en veille</td><td><span class="tag keep">garder</span></td><td>Le cœur du player.</td></tr>
+    <tr><td>Wi-Fi gardé pour le système, réseau attendu au démarrage, Wi-Fi relancé</td><td><span class="tag keep">garder</span></td><td>Pannes réelles constatées sur le POC.</td></tr>
+    <tr><td>Programme .NET de 74 Mo, pont natif par le port de débogage de Chromium</td><td><span class="tag simp">simplifier</span></td><td>Scripts et systemd : rien à compiler ni à embarquer. Le type passe par l'adresse.</td></tr>
+    <tr><td>Archive à copier puis install.sh, redémarrage à la main</td><td><span class="tag simp">simplifier</span></td><td>Une commande, un paquet .deb, mises à jour seules.</td></tr>
+    <tr><td>Relance de Chromium, page figée détectée après une minute</td><td><span class="tag simp">simplifier</span></td><td>Relance par systemd et chien de garde matériel ; page figée plus tard si on la voit.</td></tr>
+    <tr><td>Rotation de l'écran de Linux, vérifiée toutes les 30 s</td><td><span class="tag drop">abandonner</span></td><td>Le player tourne sa scène ; pas de souris ni de toucher à suivre.</td></tr>
+    <tr><td>Santé (température, sous-tension), capture d'écran, redémarrage à distance, caméras, clavier</td><td><span class="tag drop">abandonner</span></td><td>Hors V1 ; la sous-tension serait utile plus tard (alimentations faibles).</td></tr>
+    <tr><td>Veille matérielle de l'écran</td><td><span class="tag drop">reporter</span></td><td>Demande du 2026-12-09 : pas de veille pour l'instant.</td></tr>
+    <tr><td>Déploiement des players par ssh depuis le PC (deploy-players.ps1)</td><td><span class="tag drop">abandonner</span></td><td>La CI construit le paquet, comme l'APK.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="band" id="essais">
+  <h2>À essayer sur ton Pi</h2>
+  <p class="sub">Il n'y a pas de Raspberry Pi dans le cloud : ces points iront dans <span class="mono">verifications-reelles.md</span> et se font chez toi.</p>
+  <ul class="chk">
+    <li>Installation sur ton Pi avec bureau, puis sur une carte Lite neuve</li>
+    <li>Démarrage seul après une coupure de courant, sans clavier ni souris</li>
+    <li>Câble réseau débranché, Pi redémarré : images et vidéos continuent</li>
+    <li>Vidéo 1080p fluide, avec un fondu, sur ton modèle de Pi</li>
+    <li>Téléviseur 4K : image nette en 1080p, pas de saccade</li>
+    <li>Box Wi-Fi éteinte puis rallumée : le Pi revient seul</li>
+    <li>Mise à jour de nuit : le paquet suivant s'installe sans toi</li>
+    <li>Écran posé en portrait, liste avec scène et composition</li>
+  </ul>
+</section>
+
+<section class="band" id="decisions">
+  <h2>Décisions à prendre</h2>
+  <p class="sub">Répondez « ok » pour toutes les recommandations, ou donnez les numéros à changer.</p>
+  <ol class="dec">
+    <li><b>Chromium en kiosque autour du player web, rien de réécrit.</b><span class="rec">Oui. Raspberry Pi 4 ou 5, 2 Go au moins, Raspberry Pi OS 64 bits (Debian 12 ou 13). Le script refuse le 32 bits et les Pi 3 et plus anciens, avec un message clair.</span></li>
+    <li><b>Une seule commande, avec ou sans bureau.</b><span class="rec">Oui. Avec bureau : session automatique qui ne lance que Linkivi, bureau d'origine rendu par une commande. Sans bureau : cage et Chromium lancés par systemd. Lite conseillé dans la notice.</span></li>
+    <li><b>De quoi est fait le service.</b> Scripts bash et systemd, ou programme .NET comme le POC.<span class="rec">Bash et systemd : un paquet de quelques Ko, rien à installer de plus, rien à compiler pour le processeur du Pi.</span></li>
+    <li><b>Où gardent les vidéos hors ligne.</b> Cache de Chromium (déjà fait par le player) ou disque géré par le service (pont comme Android).<span class="rec">Cache de Chromium avec stockage persistant, prouvé sur ton Pi (réseau coupé, redémarrage). Le pont seulement si l'essai échoue : il demanderait un petit programme de plus.</span></li>
+    <li><b>Sortie HDMI.</b> Laisser le Pi choisir (souvent 4K sur un téléviseur 4K) ou imposer 1080p.<span class="rec">Imposer 1920 × 1080 à 60 Hz : vidéos fluides sur Pi 5 et Pi 4, le téléviseur agrandit.</span></li>
+    <li><b>Portrait.</b> Le player tourne sa scène, Linux ne tourne rien.<span class="rec">Oui, comme sur Android.</span></li>
+    <li><b>Mise à jour du paquet.</b> Chaque nuit, minute au hasard entre 3 h et 4 h, sans dépôt apt à nous.<span class="rec">Oui. Chromium relancé (une dizaine de secondes de démarrage), pas de redémarrage du Pi. Une commande « update » pour forcer.</span></li>
+    <li><b>Mises à jour de Raspberry Pi OS.</b><span class="rec">Correctifs de sécurité installés seuls, jamais de redémarrage forcé, jamais de changement de version de Debian.</span></li>
+    <li><b>Tenir sans personne.</b><span class="rec">Chromium relancé par systemd, chien de garde matériel, réseau attendu 60 s puis Wi-Fi relancé chaque minute, journal en mémoire. Pas de détection de page figée en V1.</span></li>
+    <li><b>Page « Pas de connexion ».</b> Seulement si le player n'a jamais été chargé sur ce Pi.<span class="rec">Oui, page du paquet aux couleurs Linkivi, nouvel essai toutes les 10 s, Wi-Fi, adresse IP et serveur en bas, sans bouton.</span></li>
+    <li><b>Réglages sur place.</b> Pas de réglages cachés (pas de télécommande), une commande <span class="mono">linkivi-player</span> en SSH.<span class="rec">Oui : status, reload, update, forget, server, desktop.</span></li>
+    <li><b>Distribution.</b><span class="rec">Paquet .deb construit par la CI, déposé sur le serveur comme l'APK, commande à copier dans Réglages › Players. Image prête à flasher plus tard, pour les clients.</span></li>
+    <li><b>Type d'appareil.</b><span class="rec">« Raspberry Pi 5 » dans « Connecter un écran » et la bulle « Appareil », par le contrat player-v1 étendu, compatible.</span></li>
+    <li><b>Découpage.</b><span class="rec">PR 1 : kiosque, installation, page « Pas de connexion », paquet, Réglages › Players. PR 2 : mises à jour automatiques du paquet et de Raspberry Pi OS.</span></li>
+  </ol>
+  <p class="note" style="margin-top:16px">Captures du Pi, numéros de version et noms de Wi-Fi : exemples.</p>
+</section>
+<footer class="note">Maquette Linkivi · player Raspberry Pi · 9 décembre 2026</footer>
+<script>
+{
+  const box=document.getElementById('qr');
+  const n=25;let s=12345;const r=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#0B1F3A"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#0B1F3A"/>`;
+  const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+  let cells='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!inF(x,y)&&r()>.52)cells+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#0B1F3A"/>`;
+  box.insertAdjacentHTML('afterbegin',`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="QR code d'exemple">${cells}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`);
+}
+</script>
+</body>
+</html>

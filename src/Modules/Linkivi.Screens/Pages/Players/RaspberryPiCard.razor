@@ -1,0 +1,39 @@
+@* Réglages › Players, carte « Raspberry Pi » (players.md, rule 40; ADR 0028): the install command to copy, or « not yet uploaded ». *@
+@using System.Globalization
+@using Linkivi.Screens.Player
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@inject IStringLocalizer<PlayersText> T
+@inject NavigationManager Navigation
+
+<section class="android-app" aria-label="@T["PiName"]">
+  <div class="android-head">
+    <span class="android-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="#3a9b3a" d="M8 2.5c1.6.2 2.9 1 3.6 2.2.1-1.3 1.2-2.4 3-2.7-.2 1.6-1.3 2.6-2.6 3 1.8-.4 3.6.2 4.3 1.2-1.4.6-3.4.4-4.6-.6-1.3 1-3.2 1.2-4.6.6.8-1 2.4-1.6 4-1.3C9.8 4.6 8.6 3.8 8 2.5z" /><g fill="#c51a4a"><circle cx="9" cy="11" r="2.6" /><circle cx="15" cy="11" r="2.6" /><circle cx="12" cy="14.2" r="2.6" /><circle cx="7.6" cy="15.8" r="2.4" /><circle cx="16.4" cy="15.8" r="2.4" /><circle cx="12" cy="19" r="2.5" /></g></svg></span>
+    <span class="android-name">
+      <b>@T["PiName"]</b>
+      <small>@(package is { } found ? T["PiDetails", found.Version, found.File.LastWriteTime.ToString("d", CultureInfo.CurrentCulture), T["PiHint"]] : T["PiMissing", T["PiHint"]])</small>
+    </span>
+  </div>
+  @if (package is not null)
+  {
+    <div class="pi-command">
+      <code>@Command</code>
+      <button type="button" class="btn btn-secondary" data-copy="@Command" data-copied="@T["PiCopied"]" data-copied-text="@T["PiCopied"]" title="@T["PiCopy"]" aria-label="@T["PiCopy"]">@T["PiCopy"]</button>
+    </div>
+    <ol class="android-steps">
+      <li>@T["PiStep1"]</li>
+      <li>@T["PiStep2"]</li>
+      <li>@T["PiStep3"]</li>
+      <li>@T["PiStep4"]</li>
+    </ol>
+    <p class="muted">@T["PiNote"]</p>
+  }
+</section>
+
+@code {
+  private Package? package;
+
+  private string Command => $"curl -fsSL {Navigation.ToAbsoluteUri(RaspberryPiPackage.InstallPath)} | sudo bash";
+
+  protected override void OnInitialized() => package = RaspberryPiPackage.Latest(Configuration);
+}

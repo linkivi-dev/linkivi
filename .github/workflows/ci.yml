@@ -2,7 +2,7 @@
 # - Une PR qui ne touche que la doc, les maquettes ou les scripts shell ne lance rien : « Vérifier » passe seul.
 # - Format, compilation et tests (unitaires, intégration en deux moitiés) sur chaque PR qui touche du code.
 # - Les tests E2E tournent sur main, à la demande (Actions › CI › Run workflow) ou sur une PR qui a l'étiquette « e2e ».
-# - L'Android TV ne se construit sur une PR que si son dossier change ; toujours sur main (APK à jour).
+# - L'Android TV et le Raspberry Pi ne se construisent sur une PR que si leur dossier change ; toujours sur main (APK et paquet à jour).
 # En local, scripts/verifier.ps1 fait tout d'un bloc, E2E compris.
 # Rendre ce contrôle obligatoire : Settings › Branches › règle sur main › « Require status checks » › « Vérifier ».
 name: CI
@@ -27,6 +27,7 @@ jobs:
     outputs:
       code: ${{ steps.liste.outputs.code }}
       android: ${{ steps.liste.outputs.android }}
+      raspberrypi: ${{ steps.liste.outputs.raspberrypi }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,12 +46,14 @@ jobs:
             fichiers="tout"
           fi
           echo "$fichiers"
-          code=false; android=false
+          code=false; android=false; raspberrypi=false
           if echo "$fichiers" | grep -qvE '^(docs/|maquettes/|scripts/.*\.sh$|.*\.md$)'; then code=true; fi
           if echo "$fichiers" | grep -qE '^(src/Linkivi\.AndroidTv/|\.github/|tout$)'; then android=true; fi
-          if [ "$EVENEMENT" != "pull_request" ]; then android=true; fi
+          if echo "$fichiers" | grep -qE '^(src/Linkivi\.RaspberryPi/|\.github/|tout$)'; then raspberrypi=true; fi
+          if [ "$EVENEMENT" != "pull_request" ]; then android=true; raspberrypi=true; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "raspberrypi=$raspberrypi" >> "$GITHUB_OUTPUT"
 
   format:
     name: Format et player
@@ -178,16 +181,41 @@ jobs:
           path: src/Linkivi.AndroidTv/app/build/outputs/apk/release/*.apk
           retention-days: 30
 
+  # Le player Raspberry Pi (ADR 0028) : scripts vérifiés, paquet construit puis installé dans un Debian 13 vierge.
+  raspberrypi:
+    name: Raspberry Pi
+    needs: changements
+    if: needs.changements.outputs.raspberrypi == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/Linkivi.RaspberryPi
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripts
+        run: shellcheck -x -P SCRIPTDIR -P SCRIPTDIR/../lib/linkivi build.sh install.sh test/install-test.sh package/usr/bin/linkivi-player package/usr/lib/linkivi/* package/DEBIAN/postinst package/DEBIAN/prerm package/DEBIAN/postrm
+      - name: Paquet
+        run: ./build.sh "1.0.$GITHUB_RUN_NUMBER"
+      - name: Installation dans Debian 13
+        run: docker run --rm -v "$PWD:/src" debian:trixie bash /src/test/install-test.sh "/src/dist/linkivi-player_1.0.${GITHUB_RUN_NUMBER}_all.deb"
+      - name: Paquet à déposer sur le serveur
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkivi-raspberry-pi
+          path: src/Linkivi.RaspberryPi/dist/*.deb
+          retention-days: 30
+
   # Le contrôle obligatoire sur main : vert si chaque tâche a réussi ou n'avait pas à tourner.
   verifier:
     name: Vérifier
-    needs: [changements, format, tests, e2e, android]
+    needs: [changements, format, tests, e2e, android, raspberrypi]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verdict
         run: |
-          for resultat in "${{ needs.changements.result }}" "${{ needs.format.result }}" "${{ needs.tests.result }}" "${{ needs.e2e.result }}" "${{ needs.android.result }}"; do
+          for resultat in "${{ needs.changements.result }}" "${{ needs.format.result }}" "${{ needs.tests.result }}" "${{ needs.e2e.result }}" "${{ needs.android.result }}" "${{ needs.raspberrypi.result }}"; do
             case "$resultat" in success|skipped) ;; *) echo "Échec : $resultat"; exit 1 ;; esac
           done
           [ "${{ needs.changements.result }}" = "success" ]

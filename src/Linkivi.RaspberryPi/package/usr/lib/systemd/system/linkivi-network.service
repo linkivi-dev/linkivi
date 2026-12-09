@@ -1,0 +1,12 @@
+# Relance le Wi-Fi tant que le réseau manque (players.md, règle 36).
+[Unit]
+Description=Linkivi : réseau qui revient seul
+After=NetworkManager.service
+
+[Service]
+ExecStart=/usr/lib/linkivi/network watch
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
