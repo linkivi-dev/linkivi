@@ -47,10 +47,11 @@ check "utilisateur de l'écran" grep -q "^User=pi$" /etc/systemd/system/linkivi-
 check "démarrage en mode texte" bash -c 'readlink /etc/systemd/system/default.target | grep -q multi-user.target'
 check "Linkivi au démarrage" test -L /etc/systemd/system/multi-user.target.wants/linkivi-kiosk.service
 check "réseau surveillé" test -L /etc/systemd/system/multi-user.target.wants/linkivi-network.service
-check "chien de garde" grep -q "RuntimeWatchdogSec=15" /etc/systemd/system.conf.d/linkivi.conf
+check "pas de chien de garde" test ! -e /etc/systemd/system.conf.d/linkivi.conf
 check "mise à jour chaque nuit" test -L /etc/systemd/system/timers.target.wants/linkivi-update.timer
 check "correctifs de sécurité seulement, sans redémarrage" grep -q 'Automatic-Reboot "false"' /etc/apt/apt.conf.d/52linkivi-unattended-upgrades
-check "journal en mémoire" grep -q "Storage=volatile" /etc/systemd/journald.conf.d/linkivi.conf
+check "journal gardé, petit" grep -q "SystemMaxUse=30M" /etc/systemd/journald.conf.d/linkivi.conf
+check "Wi-Fi sans économie d'énergie" grep -q "wifi.powersave=2" /etc/NetworkManager/conf.d/linkivi-wifi.conf
 
 before=$(cat /boot/firmware/cmdline.txt)
 /usr/lib/linkivi/setup

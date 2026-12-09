@@ -54,26 +54,27 @@ export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<v
   }));
 }
 
-/** Downloads an image or a video, telling the share received so far when the server gives the size. */
-export async function download(token: string, url: string, onShare: (share: number) => void): Promise<Blob> {
+/**
+ * Downloads an image or a video, telling the share received so far when the server gives the size; the body is handed on as it arrives,
+ * so that a big video is written to the device without ever being whole in memory.
+ */
+export async function download(token: string, url: string, onShare: (share: number) => void): Promise<Response> {
   const response = await checked(await fetch(url, { headers: bearer(token) }));
   const size = Number(response.headers.get("Content-Length"));
-  const reader = response.body?.getReader();
-  if (!reader || !(size > 0)) {
-    return response.blob();
+  if (!response.body || !(size > 0)) {
+    return response;
   }
-  const parts: BlobPart[] = [];
   let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    parts.push(value);
-    received += value.length;
-    onShare(Math.min(1, received / size));
-  }
-  return new Blob(parts, { type: response.headers.get("Content-Type") ?? "" });
+  const counted = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, out) {
+        received += chunk.length;
+        onShare(Math.min(1, received / size));
+        out.enqueue(chunk);
+      },
+    }),
+  );
+  return new Response(counted, { headers: { "Content-Type": response.headers.get("Content-Type") ?? "", "Content-Length": String(size) } });
 }
 
 /** Opens the event stream; resolves when it ends. */

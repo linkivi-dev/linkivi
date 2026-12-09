@@ -38,19 +38,23 @@ if [ -f "$config" ] && ! grep -q '^disable_splash=1' "$config"; then
   printf '\n# Linkivi : sans écran arc-en-ciel au démarrage\ndisable_splash=1\n' >>"$config"
 fi
 
-# Un Pi figé redémarre ; le journal reste en mémoire pour ménager la carte SD.
-mkdir -p /etc/systemd/system.conf.d /etc/systemd/journald.conf.d
-printf '[Manager]\nRuntimeWatchdogSec=15\n' >/etc/systemd/system.conf.d/linkivi.conf
-printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=30M\n' >/etc/systemd/journald.conf.d/linkivi.conf
+# Pas de chien de garde (un Pi un moment surchargé redémarrerait en boucle, players.md règle 34) ; le journal est gardé sur la carte, petit (30 Mo), pour retrouver
+# la cause d'un arrêt ou d'un redémarrage.
+rm -f /etc/systemd/system.conf.d/linkivi.conf
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nSystemMaxUse=30M\n' >/etc/systemd/journald.conf.d/linkivi.conf
+mkdir -p /var/log/journal
+unit restart systemd-journald.service
 
 # Wi-Fi dont le mot de passe n'est gardé que pour l'utilisateur du bureau : enregistré pour le système (leçon du POC).
+# --escape no : sans lui, nmcli ajoute une barre oblique devant « : » et « \ », et le mot de passe enregistré serait faux.
 if command -v nmcli >/dev/null 2>&1; then
   nmcli -t -f UUID,TYPE connection show 2>/dev/null | while IFS=: read -r uuid type; do
     [ "$type" = 802-11-wireless ] || continue
     name=$(nmcli -g connection.id connection show "$uuid" 2>/dev/null || true)
     flags=$(nmcli -g 802-11-wireless-security.psk-flags connection show "$uuid" 2>/dev/null || true)
     case "$flags" in "" | 0*) continue ;; esac
-    psk=$(sudo -u "$user" nmcli -s -g 802-11-wireless-security.psk connection show "$uuid" 2>/dev/null || true)
+    psk=$(sudo -u "$user" nmcli --escape no -s -g 802-11-wireless-security.psk connection show "$uuid" 2>/dev/null || true)
     if [ -n "$psk" ]; then
       nmcli connection modify "$uuid" 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk "$psk" connection.permissions "" \
         && echo "Wi-Fi « $name » : mot de passe enregistré pour le système."
@@ -62,6 +66,7 @@ if command -v nmcli >/dev/null 2>&1; then
 fi
 
 unit daemon-reload
+unit reload NetworkManager.service
 unit enable linkivi-network.service
 unit enable linkivi-update.timer
 if [ "$(linkivi_conf MODE)" = desktop ]; then

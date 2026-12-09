@@ -362,7 +362,7 @@ export class Playback {
       this.sources.set(url, local);
       return local;
     }
-    const blob = await kept(url, () => this.download((onShare) => download(this.token, url, onShare)));
+    const blob = await this.download((onShare) => kept(url, () => download(this.token, url, onShare)));
     const source = URL.createObjectURL(blob);
     this.sources.set(url, source);
     return source;
