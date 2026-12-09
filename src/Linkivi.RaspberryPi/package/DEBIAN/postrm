@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = purge ]; then
-  rm -rf /etc/linkivi /etc/systemd/system/linkivi-kiosk.service.d
+  rm -rf /etc/linkivi /etc/systemd/system/linkivi-kiosk.service.d /var/lib/linkivi
   rm -f /etc/systemd/system.conf.d/linkivi.conf /etc/systemd/journald.conf.d/linkivi.conf
 fi
 exit 0

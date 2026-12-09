@@ -48,6 +48,8 @@ check "démarrage en mode texte" bash -c 'readlink /etc/systemd/system/default.t
 check "Linkivi au démarrage" test -L /etc/systemd/system/multi-user.target.wants/linkivi-kiosk.service
 check "réseau surveillé" test -L /etc/systemd/system/multi-user.target.wants/linkivi-network.service
 check "chien de garde" grep -q "RuntimeWatchdogSec=15" /etc/systemd/system.conf.d/linkivi.conf
+check "mise à jour chaque nuit" test -L /etc/systemd/system/timers.target.wants/linkivi-update.timer
+check "correctifs de sécurité seulement, sans redémarrage" grep -q 'Automatic-Reboot "false"' /etc/apt/apt.conf.d/52linkivi-unattended-upgrades
 check "journal en mémoire" grep -q "Storage=volatile" /etc/systemd/journald.conf.d/linkivi.conf
 
 before=$(cat /boot/firmware/cmdline.txt)
@@ -68,6 +70,20 @@ check "kiosk : Linkivi revient" test -L /etc/systemd/system/multi-user.target.wa
 
 again=$(SUDO_USER=pi LINKIVI_ANY_HARDWARE=1 LINKIVI_NO_REBOOT=1 LINKIVI_SERVER=https://app.exemple.test LINKIVI_DEB="$deb" bash "$here/install.sh" 2>&1)
 check "relancer l'installation met à jour" grep -q "Paquet linkivi-player installé" <<<"$again"
+
+mkdir -p /tmp/serveur
+newer=$(bash "$here/build.sh" 99.0.0)
+cp "$newer" /tmp/serveur/paquet.deb
+printf '{"version":"99.0.0","size":1}' >/tmp/serveur/version
+export LINKIVI_UPDATE_VERSION_URL=file:///tmp/serveur/version LINKIVI_UPDATE_PACKAGE_URL=file:///tmp/serveur/paquet.deb
+linkivi-player update >/dev/null
+check "mise à jour : version plus récente installée" test "$(linkivi-player version)" = 99.0.0
+check "mise à jour : notée" grep -q "$version → 99.0.0" /var/lib/linkivi/last-update
+linkivi-player update >/dev/null
+check "mise à jour : rien quand c'est à jour" grep -q "à jour (99.0.0)" /var/lib/linkivi/last-update
+check "status : dernière mise à jour" grep -q "^Mise à jour.*à jour (99.0.0)" <<<"$(linkivi-player status)"
+unset LINKIVI_UPDATE_VERSION_URL LINKIVI_UPDATE_PACKAGE_URL
+rm -f "$newer"
 
 apt-get purge -y -qq linkivi-player >/dev/null
 check "désinstallé : réglages effacés" test ! -e /etc/linkivi/player.conf
