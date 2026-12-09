@@ -37,6 +37,7 @@ internal sealed class OrganizationsDbContext(
             organization.Property(o => o.Name).HasMaxLength(IOrganizationDirectory.NameMaxLength);
             organization.Property(o => o.TimeZone).HasMaxLength(64);
             organization.Property(o => o.ScreenSettingsCode).HasMaxLength(ScreenSettingsCodes.Length);
+            organization.Property(o => o.Plan).HasConversion<string>().HasMaxLength(16);
             organization.HasQueryFilter(o => (Guid?)o.Id == CurrentOrganizationId);
         });
 

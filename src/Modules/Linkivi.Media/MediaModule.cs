@@ -18,6 +18,7 @@ public sealed class MediaModule : IModule
         services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
+        services.AddScoped<MediaQuota>();
         services.AddScoped<MediaRetouch>();
         services.AddScoped<MediaUses>();
         services.AddScoped<IMediaOverview, MediaOverviewReader>();

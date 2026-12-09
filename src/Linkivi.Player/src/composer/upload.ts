@@ -31,7 +31,7 @@ export async function importFiles(editor: Editor, files: FileList | null): Promi
   }
 }
 
-export type SaveAnswer = { kind: "saved"; id: string; version: number } | { kind: "changed" } | { kind: "gone" } | { kind: "failed" };
+export type SaveAnswer = { kind: "saved"; id: string; version: number } | { kind: "changed" } | { kind: "gone" } | { kind: "plan" } | { kind: "failed" };
 
 /** Where a new composition goes besides its list: the part of a scene, or the place of the composition it copies (compositions.md, rules 2 ter and 2 quater). */
 export interface SaveTarget {
@@ -51,6 +51,7 @@ export async function savePage(id: string | null, version: number, name: string,
     });
     if (answer.status === 409) return { kind: "changed" };
     if (answer.status === 404) return { kind: "gone" };
+    if (answer.status === 403) return { kind: "plan" };
     if (!answer.ok) return { kind: "failed" };
     const saved = (await answer.json()) as { id: string; version: number };
     return { kind: "saved", id: saved.id, version: saved.version };

@@ -94,9 +94,10 @@ public partial class CompositionsPage
 
     private async Task DuplicateAsync()
     {
-        if (!Guid.TryParse(Form("duplicate"), out var id) || await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) is null)
+        var (outcome, _) = Guid.TryParse(Form("duplicate"), out var id) ? await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) : (PlaylistOutcome.NotFound, null);
+        if (outcome != PlaylistOutcome.Done)
         {
-            error = T["Gone"].Value;
+            error = outcome == PlaylistOutcome.PlanLimit ? T["PlanCompositions"].Value : T["Gone"].Value;
             return;
         }
 

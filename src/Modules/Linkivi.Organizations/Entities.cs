@@ -21,6 +21,9 @@ internal sealed class Organization
     /// <summary>The code of the screens' hidden settings (rule 4 bis): 4 digits drawn at random.</summary>
     public string ScreenSettingsCode { get; set; } = ScreenSettingsCodes.New();
 
+    /// <summary>The offer (facturation.md, rule 1); the accounts made before the offers stayed in Essential.</summary>
+    public Plan Plan { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
 

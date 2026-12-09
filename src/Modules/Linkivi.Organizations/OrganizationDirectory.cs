@@ -6,7 +6,7 @@ using Microsoft.Extensions.Localization;
 namespace Linkivi.Organizations;
 
 internal sealed class OrganizationDirectory(
-    OrganizationsDbContext db, IStringLocalizer<OrganizationDirectory> localizer, TimeProvider clock) : IOrganizationDirectory
+    OrganizationsDbContext db, IStringLocalizer<OrganizationDirectory> localizer, TimeProvider clock, NewAccountPlan newPlan) : IOrganizationDirectory
 {
     public async Task<Guid> CreateWithOwnerAsync(NewOrganization organization, CancellationToken cancellationToken = default)
     {
@@ -23,6 +23,7 @@ internal sealed class OrganizationDirectory(
             Id = Guid.CreateVersion7(),
             Name = name,
             TimeZone = KnownTimeZoneOrUtc(organization.TimeZone),
+            Plan = newPlan.Plan,
             CreatedAt = now,
         };
         var defaultZone = DefaultZoneName(organization.Language);

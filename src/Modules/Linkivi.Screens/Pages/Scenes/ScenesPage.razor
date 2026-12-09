@@ -6,6 +6,7 @@
 @inject WidgetService Widgets
 @inject Linkivi.Feeds.Contracts.IFeeds Feeds
 @inject IOrganizationDirectory Organizations
+@inject IPlanLimits Plans
 @inject TimeProvider Clock
 @inject IStringLocalizer<SceneText> T
 @inject IStringLocalizer<ScreenText> S
@@ -16,12 +17,16 @@
 <div class="page-full">
   <div class="page-head">
     <h1>@T["Title"]</h1>
-    @if (Access.CanEdit)
+    @if (Access.CanEdit && !locked)
     {
       <a class="btn btn-primary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
     }
   </div>
-  @if (DoneText is { } done)
+  @if (locked)
+  {
+    <ScenesLocked />
+  }
+  else if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status">@done</div>
   }
@@ -29,7 +34,7 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/scenes">@T["Reload"]</a></div></div>
   }
-  @if (scenes.Count > 0)
+  @if (!locked && scenes.Count > 0)
   {
     <FilterBar Action="/scenes" Query="query" Groups="SceneFilters.Groups(query, T)" SearchId="scene-search" SearchLabel="@T["Search"]" Placeholder="@T["Search"]" Count="@CountText" />
     @if (shown.Count > 0)
@@ -41,7 +46,7 @@
       <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
     }
   }
-  else
+  else if (!locked)
   {
     <div class="empty">
       <span class="empty-icon"><Icon Name="layout" /></span>

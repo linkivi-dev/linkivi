@@ -1,4 +1,5 @@
 using Linkivi.Media.Contracts;
+using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Schedules;
 using Linkivi.Screens.Widgets;
@@ -11,7 +12,7 @@ namespace Linkivi.Screens.Scenes;
 /// </summary>
 internal sealed class SceneService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists, IMediaLibrary library, ScenePreviews previewer,
-    WidgetService widgets, ICompositionCatalog compositions, TimeProvider clock)
+    WidgetService widgets, ICompositionCatalog compositions, IPlanLimits plans, TimeProvider clock)
 {
     public async Task<SceneOptions> OptionsAsync(bool previews = false, CancellationToken cancellationToken = default)
     {
@@ -94,6 +95,11 @@ internal sealed class SceneService(
         Guid? id, uint version, SceneDraft draft, IReadOnlyList<ScreenWidget>? widgetsPosted, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
+        if (!(await plans.CurrentAsync(cancellationToken).ConfigureAwait(false)).Scenes)
+        {
+            return new(ScreenOutcome.PlanScenes);
+        }
+
         Scene? scene = null;
         if (id is { } existing)
         {
@@ -147,12 +153,13 @@ internal sealed class SceneService(
 
     /// <summary>
     /// « Dupliquer » (rule 4 bis): a new scene « {name} (copie) » of the same format, layout, playlists, fixed media and widgets, shown by no
-    /// screen and programmed nowhere; null when the scene is gone.
+    /// screen and programmed nowhere; null when the scene is gone or scenes are not in the offer (facturation.md, rule 3).
     /// </summary>
     public async Task<Guid?> DuplicateAsync(Guid id, Func<string, string> copyName, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
-        if (await db.Scenes.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } source)
+        if (!(await plans.CurrentAsync(cancellationToken).ConfigureAwait(false)).Scenes
+            || await db.Scenes.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } source)
         {
             return null;
         }

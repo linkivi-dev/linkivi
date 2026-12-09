@@ -36,7 +36,7 @@ internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, b
 
 /// <summary>The media library of the current organization (spec medias.md, rules 1 to 11).</summary>
 internal sealed partial class MediaService(
-    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, VideoImporter videos, VideoQueue queue,
+    MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, VideoImporter videos, VideoQueue queue, MediaQuota quota,
     IActivityJournal journal, TimeProvider clock, ILogger<MediaService> logger)
 {
     public const int MaxFiles = ImportLimits.MaxFiles;
@@ -123,9 +123,24 @@ internal sealed partial class MediaService(
         ArgumentNullException.ThrowIfNull(files);
         access.DemandEdit();
         var results = new List<ImportedFile>();
-        foreach (var file in files)
+        using (await quota.EnterAsync(cancellationToken).ConfigureAwait(false))
         {
-            results.Add(await ImportOneAsync(file, cancellationToken).ConfigureAwait(false));
+            var use = await quota.UseAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var file in files)
+            {
+                if (use.Refusal(file.Length) is { } full)
+                {
+                    results.Add(new ImportedFile(file.FileName, full));
+                    continue;
+                }
+
+                var result = await ImportOneAsync(file, cancellationToken).ConfigureAwait(false);
+                results.Add(result);
+                if (result.Id is not null)
+                {
+                    use = await quota.UseAsync(cancellationToken).ConfigureAwait(false);
+                }
+            }
         }
 
         if (results.Where(r => r.Id is not null).ToList() is { Count: > 0 } imported)

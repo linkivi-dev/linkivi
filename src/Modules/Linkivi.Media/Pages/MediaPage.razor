@@ -4,6 +4,7 @@
 @inject MediaService Media
 @inject MediaRetouch Retoucher
 @inject MediaUses Uses
+@inject MediaQuota Quota
 @inject MediaAccess Access
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
@@ -19,6 +20,10 @@
       <a class="btn btn-primary" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["Import"]</a>
     }
   </div>
+  @if (use is { Limited: true })
+  {
+    <MediaGauge Use="use" />
+  }
   @if (Done is not null)
   {
     <div class="alert alert-success" role="status">
@@ -154,6 +159,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private string? importError;
   private string? error;
   private bool gone;
+  private MediaUse? use;
 
   private int Shown => Math.Max(MediaService.PageSize, Count ?? 0);
 
@@ -203,6 +209,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   {
     page = await Media.ListAsync(MediaFilters.Of(query), Shown);
     users = await Uses.ReadAsync();
+    use = await Quota.UseAsync();
   }
 
   private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;

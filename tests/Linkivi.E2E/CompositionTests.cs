@@ -127,6 +127,7 @@ public class CompositionTests(RunningLinkivi linkivi)
         await page.Keyboard.PressAsync("Escape");
         await Assertions.Expect(page.Locator(".ce-pv")).ToHaveCountAsync(0);
         await composer.GetByRole(AriaRole.Button, new() { Name = "Terminé" }).ClickAsync();
+        await page.WaitForURLAsync(new Regex("done=Saved"));
 
         await NewPlaylistAsync(page, "Hall");
         await NewCompositionFromListAsync(page);
