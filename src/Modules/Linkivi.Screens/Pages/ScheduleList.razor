@@ -16,6 +16,10 @@
           <b>@if (sleep)
             {
               <Icon Name="moon" Class="i-sm" />
+            }
+            else if (s.Kind == ScheduleKind.Scene)
+            {
+              <Icon Name="layout" Class="i-sm" />
             }@view.Playlist
             @if (view.Ended)
             {

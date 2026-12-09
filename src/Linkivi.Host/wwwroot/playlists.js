@@ -186,8 +186,10 @@
 
   if (list && list.dataset.dropList === "true") {
     const rowsList = list.tagName === "UL";
+    // The whole height of the page takes the application, not only the rows (listes.md, rule 3): above them it lands first, below them last.
+    const zone = list.closest(".page-full") ?? list;
     const appPlace = (event) => placeAt(appLayout, event.clientY + window.scrollY, -1);
-    list.addEventListener("dragover", (event) => {
+    zone.addEventListener("dragover", (event) => {
       if (!draggedApp) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
@@ -202,13 +204,13 @@
       }
       part(appLayout, appPlace(event), -1, appLayout.pitch);
     });
-    // Leaving a row that slides away is not leaving the list: only a pointer outside the list's box is.
-    list.addEventListener("dragleave", (event) => {
-      const box = list.getBoundingClientRect();
+    // Leaving a row that slides away is not leaving the page: only a pointer outside the page's box is.
+    zone.addEventListener("dragleave", (event) => {
+      const box = zone.getBoundingClientRect();
       const inside = event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom;
       if (!inside) leave();
     });
-    list.addEventListener("drop", (event) => {
+    zone.addEventListener("drop", (event) => {
       if (!draggedApp) return;
       event.preventDefault();
       const url = draggedApp.dataset.addUrl;

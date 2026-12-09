@@ -1,6 +1,6 @@
 // The composer's entry (ADR 0022): the full-screen tool on its page, and the drawings of compositions elsewhere in the back-office
 // (rows of a playlist, preview of a reader), and the preview of a Flux RSS content.
-import { blankPage, type Page } from "../composition/page.ts";
+import { blankPage, resize, type Page } from "../composition/page.ts";
 import { drawPage, fitInto } from "../composition/render.ts";
 import { Canvas } from "./canvas.ts";
 import { h, icon, setup, t, type Texts } from "./dom.ts";
@@ -29,7 +29,9 @@ function boot(host: HTMLElement): void {
   const data = read<Boot>("composer-data");
   if (!data) return;
   setup(read<Texts>("composer-texts") ?? {}, data.sprite);
-  const editor = new Editor(data, data.doc ?? blankPage(data.portrait ? 1080 : 1920, data.portrait ? 1920 : 1080));
+  const size = data.size ?? (data.portrait ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 });
+  const first = data.doc ? (data.copy && (data.doc.w !== size.w || data.doc.h !== size.h) ? resize(data.doc, size.w, size.h) : data.doc) : blankPage(size.w, size.h);
+  const editor = new Editor(data, first);
   const canvas = new Canvas(editor);
   const left = new Left(editor);
   const side = new Side(editor, canvas);
@@ -43,7 +45,8 @@ function boot(host: HTMLElement): void {
   left.render();
   side.render();
   canvas.draw();
-  if (!data.id) start(editor);
+  if (data.copy) saver.soon();
+  else if (!data.id) start(editor);
   canvas.draw();
   if (document.fonts) void document.fonts.ready.then(() => canvas.draw());
 }

@@ -17,6 +17,10 @@
   }
   else
   {
+    @if (Note is not null)
+    {
+      <p class="hint wg-note">@Note</p>
+    }
     @if (CanManage)
     {
       <a class="btn btn-secondary btn-small wg-manage" href="/settings/widgets"><Icon Name="sliders" Class="i-sm" />@T["ManageWidgets"]</a>
@@ -105,7 +109,7 @@
                 <div class="meta"><span class="hint">@T["MessageHint"]</span><span class="counter" id="@(field)Count">@widget.Settings.Text.Length / @WidgetSettings.MessageMaxLength</span></div>
               </div>
             }
-            @if (Editable)
+            @if (Editable && Copy)
             {
               <button class="link wg-copy" type="submit" name="copy" value="@kind"><Icon Name="copy" Class="i-sm" />@T["CopyToScreens"]</button>
             }
@@ -122,6 +126,14 @@
 
   [Parameter]
   public WidgetKind? Selected { get; set; }
+
+  /// <summary>« Copier sur d'autres écrans »: on a screen, not on a scene (scenes.md, rule 9).</summary>
+  [Parameter]
+  public bool Copy { get; set; } = true;
+
+  /// <summary>A line above the widgets, such as « Réglés une seule fois » for a scene.</summary>
+  [Parameter]
+  public string? Note { get; set; }
 
   [Parameter]
   public bool Editable { get; set; }

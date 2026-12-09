@@ -5,11 +5,23 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Localization;
+using Linkivi.Playlists.Pages;
 
 namespace Linkivi.Playlists.Compositions;
 
 /// <summary>A save of the composer: the version it was opened on, the name, the page and, for a new one opened from a list, that list and where it goes (from 0).</summary>
-public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, Guid? PlaylistId, int? At);
+public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, Guid? PlaylistId, int? At)
+{
+    /// <summary>The scene and part (from 0) it was made for, or the composition it replaces in its list (compositions.md, rules 2 ter and 2 quater).</summary>
+    public Guid? SceneId { get; init; }
+
+    public int? Part { get; init; }
+
+    public Guid? Replaces { get; init; }
+
+    public bool Fixed { get; init; }
+}
 
 /// <summary>« Enregistrer comme modèle… »: the name and the page.</summary>
 public sealed record TemplateSave(string? Name, JsonNode? Doc);
@@ -26,8 +38,8 @@ internal static class CompositionEndpoints
     {
         CompositionFeeds.Map(endpoints);
         endpoints.MapPut("/compositions/{target}", async (
-            string target, CompositionSave save, CompositionLibrary compositions, PlaylistAccess access, IAntiforgery antiforgery,
-            HttpContext http, CancellationToken cancellationToken) =>
+            string target, CompositionSave save, CompositionLibrary compositions, CompositionPlacement placement, PlaylistAccess access, IAntiforgery antiforgery,
+            IStringLocalizer<ComposerText> t, HttpContext http, CancellationToken cancellationToken) =>
         {
             if (await RefusedAsync(access, antiforgery, http).ConfigureAwait(false) is { } refused)
             {
@@ -40,7 +52,13 @@ internal static class CompositionEndpoints
                 return Results.NotFound();
             }
 
-            var saved = await compositions.SaveAsync(id, save.Version, save.Name, save.Doc, save.PlaylistId, save.At, cancellationToken).ConfigureAwait(false);
+            var joins = save.Replaces is null ? save.PlaylistId : null;
+            var saved = await compositions.SaveAsync(id, save.Version, save.Name, save.Doc, joins, save.At, cancellationToken).ConfigureAwait(false);
+            if (id is null && saved is { Outcome: PlaylistOutcome.Done, Id: { } created })
+            {
+                await placement.PlaceAsync(created, save.PlaylistId, new(save.SceneId, save.Part, save.Replaces) { Fixed = save.Fixed }, (scene, part) => t["PartList", scene, part], cancellationToken).ConfigureAwait(false);
+            }
+
             return saved.Outcome switch
             {
                 PlaylistOutcome.Done => Results.Json(new { id = saved.Id, version = saved.Version }),

@@ -21,6 +21,9 @@ internal static class Applications
 
     public const string VideoSlides = "slideshow-videos";
 
+    /// <summary>A scene played for its duration (scenes.md, rule 18): not an application of the Store, always offered.</summary>
+    public const string Scene = Contracts.PublishedContent.Scene;
+
     /// <summary>The latest articles of a feed (applications.md, rules 46 to 57).</summary>
     public const string Rss = "rss";
 

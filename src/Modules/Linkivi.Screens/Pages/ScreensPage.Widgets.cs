@@ -56,41 +56,8 @@ public sealed partial class ScreensPage
         }
     }
 
-    /// <summary>
-    /// What the Widgets tab posted (rules 23 to 28): one widget per kind it showed; a missing choice keeps what the screen has. Null when the
-    /// window showed no widget.
-    /// </summary>
-    private List<ScreenWidget>? PostedWidgets()
-    {
-        if (Http?.Request.HasFormContentType != true || Http.Request.Form["Input.W.Shown"] is not { Count: > 0 } shown)
-        {
-            return null;
-        }
-
-        var posted = new List<ScreenWidget>();
-        foreach (var kind in shown.Select(Kind).OfType<WidgetKind>().Distinct())
-        {
-            var had = screenWidgets.FirstOrDefault(w => w.Kind == kind) ?? WidgetRules.Default(kind);
-            string Value(string name) => Form($"Input.W.{kind}.{name}") ?? "";
-            var settings = new WidgetSettings(
-                Value("Face") is { Length: > 0 } face ? face : had.Settings.Face,
-                Value("Date") is { Length: > 0 } date ? date : had.Settings.Date,
-                Value("Hour24") is { Length: > 0 } hour ? hour == "true" : had.Settings.Hour24,
-                Form($"Input.W.{kind}.Text") ?? had.Settings.Text,
-                Form($"Input.W.{kind}.Label") ?? had.Settings.Label,
-                Value("Speed") is { Length: > 0 } speed ? speed : had.Settings.Speed,
-                Value("Align") is { Length: > 0 } align ? align : had.Settings.Align,
-                Form($"Input.W.{kind}.Address") ?? had.Settings.Address,
-                Value("Count") is { Length: > 0 } count ? int.TryParse(count, out var n) ? n : 0 : had.Settings.Count,
-                Value("Separator") is { Length: > 0 } separator ? separator : had.Settings.Separator,
-                Value("Time") is { Length: > 0 } time ? time == "true" : had.Settings.Time);
-            posted.Add(new ScreenWidget(
-                kind, Value("On") == "true", Named<WidgetPlace>($"Input.W.{kind}.Place") ?? had.Place, Named<WidgetSize>($"Input.W.{kind}.Size") ?? had.Size,
-                Named<WidgetLook>($"Input.W.{kind}.Look") ?? had.Look, settings));
-        }
-
-        return posted;
-    }
+    /// <summary>What the Widgets tab posted (rules 23 to 28); null when the window showed no widget.</summary>
+    private List<ScreenWidget>? PostedWidgets() => WidgetForm.Posted(Http?.Request, screenWidgets);
 
     /// <summary>After « Enregistrer », « Copier sur d'autres écrans » opens the choice of screens; otherwise the page says it is saved.</summary>
     private string AfterSave(Guid id, bool pending) =>

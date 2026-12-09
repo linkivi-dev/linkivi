@@ -1,0 +1,16 @@
+@* A scene drawn small (scenes.md, rule 18): its parts side by side, or stacked for a portrait one. *@
+<span class="scene-mini @(Scene?.Portrait == true ? "is-portrait" : "") @Class" aria-hidden="true">
+  @foreach (var weight in Scene?.Weights ?? [1])
+  {
+    <i style="flex:@weight"></i>
+  }
+</span>
+
+@code {
+  /// <summary>The scene; null when it is gone, drawn as one grey part.</summary>
+  [Parameter]
+  public Linkivi.Playlists.Contracts.SceneSummary? Scene { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+}

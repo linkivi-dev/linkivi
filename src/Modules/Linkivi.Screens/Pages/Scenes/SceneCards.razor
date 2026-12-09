@@ -1,0 +1,39 @@
+@* The scenes as cards (scenes.md, rule 3): the layout drawn, the name, layout, parts and widgets, the screens that show it. *@
+@inject IStringLocalizer<SceneText> T
+
+<ul class="scene-grid" aria-label="@T["Title"]">
+  @foreach (var scene in Scenes)
+  {
+    var portrait = scene.Orientation == ScreenOrientation.Portrait;
+    <li>
+      <a class="scene-card" href="/scenes?open=@scene.Id" aria-label="@T["Open", scene.Name]" data-testid="scene-card">
+        <span class="scene-thumb">
+          <span class="scene-thumb-frame @(portrait ? "is-portrait" : "")">
+            <SceneDrawing Layout="scene.Layout" Portrait="portrait" />
+          </span>
+          <span class="screen-format"><Icon Name="@(portrait ? "portrait" : "landscape")" />@T[portrait ? "Portrait" : "Landscape"]</span>
+        </span>
+        <span class="scene-card-body">
+          <b class="scene-name">@scene.Name</b>
+          <span class="scene-meta">@Meta(scene)</span>
+          <span class="scene-meta @(scene.Screens.Count == 0 ? "none" : "")" title="@string.Join(", ", scene.Screens)"><Icon Name="monitor" Class="i-sm" />@Screens(scene)</span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<SceneRow> Scenes { get; set; } = [];
+
+  private string Meta(SceneRow scene)
+  {
+    var parts = scene.Playlists.Count;
+    var text = $"{T["Layout" + scene.Layout]} · {(parts == 1 ? T["PartsOne"] : T["PartsMany", parts])}";
+    return scene.Widgets == 0 ? text : $"{text} · {(scene.Widgets == 1 ? T["WidgetsOne"] : T["WidgetsMany", scene.Widgets])}";
+  }
+
+  private string Screens(SceneRow scene) =>
+    scene.Screens.Count == 0 ? T["ScreensNone"] : scene.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", scene.Screens.Count];
+}

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!--
+  Maquette : modèles de scène (où les choisir, emplacements à remplir) + onglet Habillage.
+  Statut : proposée le 2026-12-08. Rien n'est codé. Suite de scenes-decoupage-widgets.html (validée) et de scenes-habillage.html.
+-->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scènes : modèles et habillage</title>
+<meta name="claude:search" content="Maquette du back-office Linkivi : modèles de scène et onglet Habillage. Où se trouvent les modèles (fenêtre Nouvelle scène, page Scènes vide), choix d'un modèle par format et nombre de parties, emplacements à remplir (liste, image fixe, vidéo en boucle) dans l'aperçu, puis l'onglet Habillage (fond, marges, coins, cadre PNG, logo, titre) et les décisions à prendre.">
+<style>
+/* VOICE  : outil pro, sobre (charte Corporate de Linkivi), la fenêtre de scène telle qu'elle sera codée.
+   IDEA   : une vitrine qu'on décore : les listes ne bougent pas, on change le décor autour.
+   PICTURE: l'aperçu en direct de la scène « Accueil Noël », réglable dans la maquette.
+   COLOUR/TYPE : marine #0b1f3a, bleu #2f6fad, fonds clairs ; IBM Plex Sans.
+   LAYOUT : fenêtre réglages à gauche / aperçu à droite, puis duplication, programmation, décisions. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fa,#081628);--surface:light-dark(#fff,#0f2340);--surface-2:light-dark(#f0f3f7,#13294a);--hover:light-dark(#eef2f6,#163052);--selected:light-dark(#e8f0f9,#18365e);--text:light-dark(#0b1f3a,#e8eef5);--text-2:light-dark(#5a6b80,#9aaabd);--text-3:light-dark(#8795a7,#6f8199);--border:light-dark(#e3e8ee,#1f3657);--border-strong:light-dark(#c5ced9,#2d4a70);--primary:light-dark(#0b1f3a,#e8eef5);--primary-text:light-dark(#fff,#0b1f3a);--accent:light-dark(#2f6fad,#6aa8e0);--ok-bg:light-dark(#e1f0e8,#12362a);--ok-text:light-dark(#155a38,#8fdcb3);--warn-bg:light-dark(#fbf0dc,#3a2c12);--warn-text:light-dark(#7a4f12,#f1cd8c);--danger:#c8372d;--r:6px;--r-lg:10px;--shadow:0 12px 40px rgba(11,31,58,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.doc{padding:32px max(4vw,16px) 64px;max-width:1440px;margin:0 auto}
+h1{font-size:28px;font-weight:500;margin:0 0 6px;line-height:1.1;text-wrap:balance}
+.lead{color:var(--text-2);max-width:860px;margin:0 0 22px;font-size:15px}
+h2{font-size:18px;font-weight:500;margin:44px 0 4px;display:flex;gap:10px;align-items:center}
+h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--primary-text);font-size:12px}
+p.sub{color:var(--text-2);margin:0 0 14px;font-size:13px;max-width:920px}
+.frame{background:rgba(11,31,58,.45);border-radius:var(--r-lg);padding:24px}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px 16px 24px;border-bottom:1px solid var(--border)}
+.mhead h3{font-size:18px;font-weight:500;margin:0;flex:1}
+.x{color:var(--text-2);font-size:20px;line-height:1}
+.mbody{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:640px}
+.left{padding:16px 22px;border-right:1px solid var(--border);overflow-y:auto;max-height:680px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tab{padding:8px 0 10px;color:var(--text-2);position:relative;white-space:nowrap;background:none;border:0;font:inherit;cursor:pointer}
+.tab.on{color:var(--text);font-weight:500}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary)}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--surface-2);font-size:11px;color:var(--text-2);margin-left:4px}
+.sec{padding:12px 0 14px;border-bottom:1px solid var(--border)}.sec:last-child{border-bottom:0}
+.lab{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:12px;margin-bottom:7px}
+.lab b{font-weight:500;color:var(--text);font-size:13px}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden}
+.seg button{flex:1;height:34px;border:0;border-right:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--primary);color:var(--primary-text)}
+.seg button:focus-visible,.sw:focus-visible,.pick:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--accent)}
+.pick{display:flex;align-items:center;gap:10px;width:100%;height:44px;margin-top:10px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pick i{width:40px;height:26px;border-radius:4px;flex:none;background:var(--surface-2)}
+.pick span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick small{color:var(--text-3)}
+.link{color:var(--accent);font-size:12px;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;padding:0}
+.switch{width:34px;height:20px;border-radius:10px;background:var(--border-strong);position:relative;border:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--primary)}.switch.on::after{left:16px}
+.row{display:flex;gap:8px;align-items:center}
+.corners{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.input{height:36px;border:1px solid var(--border-strong);border-radius:var(--r);padding:0 10px;display:flex;align-items:center;margin-top:8px;background:var(--surface)}
+.hint{color:var(--text-3);font-size:12px;margin:6px 0 0}
+.right{background:var(--surface-2);padding:18px 24px;display:flex;flex-direction:column;gap:12px}
+.phead{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:12px}
+.ba{display:flex;gap:6px}
+/* l'aperçu de la scène */
+.stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;container-type:size;--m:2.2cqh;--rad:1.6cqh;background:#0b0f14;transition:background .25s}
+.stage.port{aspect-ratio:9/16;width:min(100%,300px);align-self:center}
+.inner{position:absolute;inset:var(--m);display:flex;gap:var(--m);transition:inset .25s,gap .25s}
+.stage.port .inner{flex-direction:column}
+.stage.title-top .inner{top:calc(var(--m) + 12cqh)}
+.part{position:relative;border-radius:var(--rad);overflow:hidden;transition:border-radius .25s;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.part.p1{flex:2}.part.p2{flex:1}
+.p1{background:linear-gradient(160deg,#2f6fad,#173c66)}
+.p2{background:linear-gradient(180deg,#f3f6fa,#dfe6ee)}
+.p1 .slide{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center}
+.p1 .slide b{font-size:7cqh;font-weight:500;display:block}.p1 .slide small{font-size:3.2cqh;opacity:.8}
+.p2 .news{position:absolute;inset:8% 9%;display:flex;flex-direction:column;gap:4%;color:#0b1f3a;font-size:2.6cqh}
+.p2 .news i{display:block;height:22%;border-radius:4px;background:#c9d4e2}
+.p2 .news b{font-size:3.3cqh;font-weight:600;line-height:1.15}
+.num{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(11,31,58,.8);color:#fff}
+.title{position:absolute;left:0;right:0;top:calc(var(--m) + 3.5cqh);height:8cqh;display:flex;align-items:center;justify-content:center;color:#fff;font-size:5cqh;font-weight:600;letter-spacing:.01em;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.title[hidden],.logo[hidden],.garland[hidden]{display:none}
+.logo{position:absolute;width:13cqh;height:13cqh;border-radius:50%;background:#fff;display:grid;place-items:center;color:#0b1f3a;font-weight:700;font-size:3cqh;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.logo.tl{left:3.5cqh;top:3.5cqh}.logo.tr{right:3.5cqh;top:3.5cqh}.logo.bl{left:3.5cqh;bottom:3.5cqh}.logo.br{right:3.5cqh;bottom:3.5cqh}
+.garland{position:absolute;inset:0;pointer-events:none}
+.clock{position:absolute;right:3.5cqh;bottom:3.5cqh;padding:.6cqh 1.6cqh;border-radius:1cqh;background:rgba(11,31,58,.8);color:#fff;font-size:3cqh}
+.pnote{color:var(--text-2);font-size:12px;margin:0}
+.mfoot{display:flex;gap:8px;align-items:center;padding:14px 20px;border-top:1px solid var(--border)}
+.btn{height:36px;padding:0 14px;border-radius:var(--r);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn.d{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent)}
+.grow{flex:1}
+/* duplication et programmation */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.cthumb{aspect-ratio:16/9;background:#111821;display:grid;place-items:center;position:relative}
+.cthumb .mini{width:64%;aspect-ratio:16/9;display:flex;gap:3px;padding:3px;border-radius:4px}
+.cthumb .mini i{border-radius:2px}
+.cbody{padding:12px 14px;display:flex;align-items:center;gap:8px}
+.cbody b{font-weight:500;flex:1}
+.menu{position:absolute;right:10px;top:42px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;min-width:180px;font-size:13px}
+.menu div{padding:8px 10px;border-radius:var(--r)}.menu div.on{background:var(--hover)}.menu .del{color:var(--danger)}
+.dots{width:28px;height:28px;border-radius:var(--r);display:grid;place-items:center;background:var(--hover);color:var(--text-2)}
+.small{max-width:460px;margin:0 auto}
+.small .mb{padding:18px 22px;display:grid;gap:12px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}.check i{width:16px;height:16px;border-radius:4px;background:var(--primary);flex:none;margin-top:2px}
+.check.off i{background:var(--surface);border:1px solid var(--border-strong)}
+.tl{display:grid;gap:8px;margin-top:4px}
+.tlrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:12px;color:var(--text-2)}
+.bar{position:relative;height:30px;border-radius:var(--r);background:var(--surface-2);overflow:hidden}
+.bar span{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+.months{display:grid;grid-template-columns:110px repeat(3,1fr);font-size:11px;color:var(--text-3)}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--ok-bg);color:var(--ok-text)}
+.tag.w{background:var(--warn-bg);color:var(--warn-text)}
+/* décisions */
+ol.dec{padding:0;margin:0;list-style:none;display:grid;gap:10px;counter-reset:d}
+ol.dec li{counter-increment:d;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px 14px 52px;position:relative}
+ol.dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--primary-text);display:grid;place-items:center;font-size:12px}
+ol.dec b{font-weight:500}ol.dec p{margin:4px 0 0;color:var(--text-2);font-size:13px}
+ol.dec em{font-style:normal;color:var(--ok-text);background:var(--ok-bg);padding:1px 6px;border-radius:4px;font-size:12px}
+@media(max-width:900px){.mbody{grid-template-columns:1fr}.left{border-right:0;border-bottom:1px solid var(--border);max-height:none}}
+@media(max-width:600px){.frame{padding:10px}.mfoot{flex-wrap:wrap}.tlrow,.months{grid-template-columns:80px 1fr}.months span:not(:first-child){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* modèles */
+.meta{color:var(--text-2);font-size:13px}
+.muted{color:var(--text-2);font-size:12px}
+.page{display:flex;flex-direction:column}
+.ptop{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.ptop>b{font-size:17px;font-weight:500}
+.search{height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r);display:flex;align-items:center;color:var(--text-3);font-size:12px}
+.pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.scard{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.scard .cbody{padding:8px 10px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px}
+.empty>b{font-size:16px;font-weight:500}.empty>span{color:var(--text-2);font-size:13px;max-width:380px}
+.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin:6px 0}
+.tcard{border:1px solid var(--border);border-radius:var(--r-lg);padding:6px;display:flex;flex-direction:column;gap:6px;font-size:12px;cursor:pointer;background:var(--surface);text-align:center}
+.tcard b{font-weight:500}.tcard small{color:var(--text-3);font-size:11px;font-weight:400}
+.tcard:hover{border-color:var(--accent)}
+.cbodyw{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:540px}
+.cleft{padding:18px 20px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.choice small{display:block;color:var(--text-3);font-size:11px}
+.choice.on{border-color:var(--accent);background:var(--selected)}
+.shape-l,.shape-p{flex:none;border:2px solid currentColor;border-radius:3px}.shape-l{width:28px;height:17px}.shape-p{width:17px;height:28px;margin:0 5px}
+.cright{padding:18px 22px;display:flex;flex-direction:column;gap:14px;background:var(--surface-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:12px;cursor:pointer}
+.chip.on{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.bigrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.bigrid.port{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bigrid-label{grid-column:1/-1;color:var(--text-2);font-size:12px;margin-top:4px}
+.blank{aspect-ratio:16/9;border:2px dashed var(--border-strong);border-radius:var(--r);display:grid;place-items:center;font-size:26px;color:var(--text-3)}
+.port .blank{aspect-ratio:9/16}
+/* miniature d'une scène */
+.sthumb,.tstage{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;container-type:size;background:#0b0f14}
+.port .sthumb,.tstage.port{aspect-ratio:9/16}
+.tstage.big{width:100%}.tstage.big.port{width:auto;height:min(560px,70vh);margin:0 auto}
+.ti{position:absolute;display:flex}
+.tp{position:relative;display:grid;place-items:center;text-align:center;color:#fff;font-size:5cqh;line-height:1.2;overflow:hidden}
+.tp.slot{background:rgba(255,255,255,.08);outline:1.5px dashed rgba(255,255,255,.55);outline-offset:-1.5px}
+.tp.slot.lit{background:rgba(106,168,224,.28);outline:2px solid #6aa8e0}
+.tp.filled{outline:none}
+.tp .k{display:flex;flex-direction:column;align-items:center;gap:1.5cqh;padding:4%}
+.tp .k i{font-style:normal;font-size:12cqh;line-height:1}
+.tp .k small{font-size:3.6cqh;opacity:.85}
+.ttitle{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:5cqh}
+.tlogo{position:absolute;left:3cqh;top:3cqh;width:11cqh;height:11cqh;border-radius:50%;background:#fff;color:#0b1f3a;display:grid;place-items:center;font-weight:700;font-size:2.8cqh}
+.tband{position:absolute;left:0;right:0;bottom:0;height:9cqh;background:rgba(11,31,58,.92);color:#fff;font-size:3.6cqh;display:flex;align-items:center;padding:0 3cqh;white-space:nowrap;overflow:hidden}
+.tclock{position:absolute;right:3cqh;top:3cqh;padding:.6cqh 1.4cqh;border-radius:1cqh;background:rgba(11,31,58,.85);color:#fff;font-size:3.2cqh}
+.tmsg{position:absolute;left:3cqh;bottom:3cqh;padding:.8cqh 1.6cqh;border-radius:1cqh;background:#f0a92e;color:#0b1f3a;font-size:3.2cqh;font-weight:600}
+.lays{display:flex;gap:6px;flex-wrap:wrap}
+.lay{width:46px;height:30px;border:1px solid var(--border-strong);border-radius:4px;display:flex;gap:2px;padding:3px;background:var(--surface)}
+.lay i{background:var(--border-strong);border-radius:1px}.lay.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.lay.on i{background:var(--accent)}
+.todo{display:grid;gap:6px}
+.todo div{display:flex;gap:8px;align-items:center;font-size:13px;padding:7px 10px;border:1px dashed var(--border-strong);border-radius:var(--r)}
+.todo div.ok{border-style:solid;color:var(--text-2)}
+.todo b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--primary-text);font-size:11px;font-weight:500;flex:none}
+.todo span{flex:1}.todo small{color:var(--text-3)}
+.stage-wrap{position:relative}
+.pop{position:absolute;left:4%;top:18%;width:250px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;font-size:13px}
+.ptabs{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:var(--r);margin-bottom:6px}
+.ptabs span{flex:1;text-align:center;padding:4px;border-radius:4px;color:var(--text-2)}.ptabs .on{background:var(--surface);color:var(--text);font-weight:500}
+.prow{display:flex;gap:8px;align-items:center;padding:6px;border-radius:var(--r)}.prow.on{background:var(--selected)}
+.prow i{width:40px;height:26px;border-radius:4px;flex:none}.prow small{display:block;color:var(--text-3);font-size:11px}
+@media(max-width:900px){.cbodyw{grid-template-columns:1fr}.cleft{border-right:0;border-bottom:1px solid var(--border)}.bigrid,.bigrid.port{grid-template-columns:repeat(2,minmax(0,1fr))}.pcards,.egrid{grid-template-columns:repeat(2,1fr)}.pop{position:static;width:auto;margin-top:10px}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Scènes : modèles et habillage</h1>
+  <p class="lead">Une scène peut partir d'un modèle : un découpage avec des emplacements déjà prévus (une liste, une image fixe, une vidéo en boucle), un habillage et des widgets. On choisit le modèle en un clic dans la fenêtre « Nouvelle scène », puis on remplit chaque emplacement directement dans l'aperçu. L'onglet Habillage règle ensuite le décor. Tout tient compte de l'existant : Scènes toujours dans le menu, découpage inclus pour tous, partie fixe, « Dupliquer » dans le pied de la fenêtre. Données d'exemple : Horizon SA.</p>
+
+  <h2><span class="n">1</span>Où sont les modèles</h2>
+  <p class="sub">Un seul endroit : la fenêtre « Nouvelle scène », ouverte par le bouton de la page Scènes. Quand la page est vide, elle montre directement quatre modèles pour démarrer. Rien de neuf dans le menu.</p>
+  <div class="grid2">
+    <div class="card page">
+      <div class="ptop"><b>Scènes</b><span class="grow"></span><span class="search">Rechercher une scène</span><button class="btn p" type="button" data-open-new>+ Nouvelle scène</button></div>
+      <div class="pcards">
+        <div class="scard"><div class="sthumb" data-tpl="accueil"></div><div class="cbody"><b>Accueil</b><span class="muted">3 écrans</span></div></div>
+        <div class="scard"><div class="sthumb" data-tpl="bandeau"></div><div class="cbody"><b>Hall</b><span class="muted">1 écran</span></div></div>
+        <div class="scard"><div class="sthumb" data-tpl="image"></div><div class="cbody"><b>Plan d'accès</b><span class="muted">Aucun écran</span></div></div>
+      </div>
+      <p class="hint" style="padding:0 16px 14px">Page avec des scènes : le bouton « Nouvelle scène » ouvre le choix des modèles (étape 2).</p>
+    </div>
+    <div class="card page">
+      <div class="ptop"><b>Scènes</b><span class="grow"></span><button class="btn p" type="button" data-open-new>+ Nouvelle scène</button></div>
+      <div class="empty">
+        <b>Aucune scène</b>
+        <span>Une scène partage l'écran entre plusieurs listes et réunit ses widgets. Partez d'un modèle :</span>
+        <div class="egrid">
+          <div class="tcard"><div class="sthumb" data-tpl="accueil"></div><b>Accueil</b></div>
+          <div class="tcard"><div class="sthumb" data-tpl="bandeau"></div><b>Bandeau infos</b></div>
+          <div class="tcard"><div class="sthumb" data-tpl="image"></div><b>Image + infos</b></div>
+          <div class="tcard"><div class="sthumb" data-tpl="trois"></div><b>Trois listes</b></div>
+        </div>
+        <button class="link" type="button" data-open-new>Voir tous les modèles</button>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span>Choisir un modèle : fenêtre « Nouvelle scène »</h2>
+  <p class="sub">Comme « Nouvelle composition » : le format à gauche, « Scène vide » seule sur la première ligne, les modèles à partir de la suivante. Un clic sur une carte ouvre la fenêtre de la scène déjà remplie, sans bouton « Suivant ». Les miniatures suivent le format choisi. Cliquez Portrait pour voir.</p>
+  <div class="frame">
+    <div class="modal" id="chooser">
+      <div class="mhead"><h3>Nouvelle scène</h3><span class="x" aria-hidden="true">×</span></div>
+      <div class="cbodyw">
+        <div class="cleft">
+          <b style="font-weight:500">Format</b>
+          <button class="choice on" type="button" data-fmt="l"><span class="shape-l"></span><span>Paysage<small>Plus large que haut</small></span></button>
+          <button class="choice" type="button" data-fmt="p"><span class="shape-p"></span><span>Portrait<small>Plus haut que large</small></span></button>
+          <p class="hint" style="margin-top:auto">Le format se change ensuite dans Réglages, tant que la scène n'est diffusée nulle part.</p>
+        </div>
+        <div class="cright">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><b style="font-weight:500">Commencer par</b><div class="chips" id="chips"><button class="chip on" type="button" data-f="all">Tous</button><button class="chip" type="button" data-f="1">1 partie</button><button class="chip" type="button" data-f="2">2 parties</button><button class="chip" type="button" data-f="3">3 parties</button></div></div>
+          <div class="bigrid" id="bigrid"></div>
+        </div>
+      </div>
+      <div class="mfoot"><span class="hint" style="margin:0">Un clic sur un modèle ouvre la scène. Tout reste modifiable.</span><span class="grow"></span><button class="btn" type="button">Annuler</button></div>
+    </div>
+  </div>
+
+  <h2><span class="n">3</span>La scène ouverte depuis le modèle : remplir les emplacements</h2>
+  <p class="sub">Le modèle « <span id="tplname">Image + infos</span> » a posé le découpage, l'habillage et les widgets. Chaque emplacement vide dit ce qu'il attend ; un clic ouvre le même choix qu'aujourd'hui (onglets Listes et Médias), déjà sur le bon onglet. Le nom est proposé d'après le modèle. Rien n'est créé avant « Créer la scène ».</p>
+  <div class="frame">
+    <div class="modal">
+      <div class="mhead"><h3>Nouvelle scène</h3><span class="meta" id="newmeta">Paysage · 1/3 + 2/3</span><span class="x" aria-hidden="true">×</span></div>
+      <div class="mbody">
+        <div class="left">
+          <div class="tabs"><button class="tab on" type="button">Réglages</button><button class="tab" type="button">Habillage</button><button class="tab" type="button">Widgets<span class="count" id="newwd">1</span></button></div>
+          <div class="sec"><div class="lab"><b>Nom</b><span>13 / 60</span></div><div class="input" style="margin:0" id="newname">Image + infos</div></div>
+          <div class="sec"><div class="lab"><b>Format</b></div><div class="seg" id="newfmt"><button type="button" class="on">Paysage</button><button type="button">Portrait</button></div></div>
+          <div class="sec"><div class="lab"><b>Découpage</b></div>
+            <div class="lays" id="lays"></div>
+            <p class="hint">Changer le découpage garde les emplacements déjà remplis, dans l'ordre.</p>
+          </div>
+          <div class="sec"><div class="lab"><b>À remplir</b><span id="todo">2 emplacements</span></div>
+            <div class="todo" id="todolist"></div>
+          </div>
+        </div>
+        <div class="right">
+          <div class="stage-wrap"><div class="tstage big" id="newstage"></div>
+            <div class="pop" id="pop">
+              <div class="ptabs"><span>Listes</span><span class="on">Médias</span></div>
+              <div class="prow"><i style="background:linear-gradient(135deg,#2f6fad,#0b1f3a)"></i><span>Plan du site.png<small>Image</small></span></div>
+              <div class="prow on"><i style="background:linear-gradient(135deg,#1e7a54,#0d2a22)"></i><span>Façade Siège.jpg<small>Image</small></span></div>
+              <div class="prow"><i style="background:linear-gradient(135deg,#f0a92e,#c8372d)"></i><span>Bienvenue.mp4<small>Vidéo en boucle</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mfoot"><span class="grow"></span><button class="btn" type="button">Annuler</button><button class="btn p" type="button">Créer la scène</button></div>
+    </div>
+  </div>
+
+  <h2><span class="n">4</span>Onglet Habillage</h2>
+  <p class="sub">Repris de la maquette précédente, sans changement de fond. Même fenêtre : réglages à gauche, scène à droite. Pied de fenêtre actuel avec « Dupliquer ». Tout est cliquable : fond, marges, coins, cadre, logo, titre. Exemple : « Accueil Noël », copie de « Accueil » faite avec « Dupliquer ».</p>
+  <div class="frame">
+    <div class="modal">
+      <div class="mhead"><h3>Accueil Noël</h3><span class="meta">Paysage · 2/3 + 1/3</span><span class="x" aria-hidden="true">×</span></div>
+      <div class="mbody">
+        <div class="left">
+          <div class="tabs" role="tablist"><button class="tab" type="button">Réglages</button><button class="tab on" type="button">Habillage</button><button class="tab" type="button">Widgets<span class="count">1</span></button></div>
+
+          <div class="sec">
+            <div class="lab"><b>Fond</b><span>visible dans les marges</span></div>
+            <div class="seg" data-g="bg"><button type="button" data-v="color">Couleur</button><button type="button" class="on" data-v="grad">Dégradé</button><button type="button" data-v="image">Image</button></div>
+            <div class="sws" id="sws"></div>
+            <button class="pick" type="button" id="bgimg" hidden><i style="background:linear-gradient(135deg,#1b4d3e,#0d2a22)"></i><span>Sapins enneigés.jpg</span><small>Changer</small></button>
+          </div>
+
+          <div class="sec">
+            <div class="lab"><b>Marges</b><span>autour et entre les parties</span></div>
+            <div class="seg" data-g="m"><button type="button" data-v="0">Aucune</button><button type="button" class="on" data-v="2.2">Fines</button><button type="button" data-v="4.5">Larges</button></div>
+            <div class="lab" style="margin-top:12px"><b>Coins</b></div>
+            <div class="seg" data-g="rad"><button type="button" data-v="0">Droits</button><button type="button" class="on" data-v="1.6">Doux</button><button type="button" data-v="4">Ronds</button></div>
+            <p class="hint">Sans marge, les coins restent droits, comme aujourd'hui.</p>
+          </div>
+
+          <div class="sec">
+            <div class="lab"><b>Cadre</b><button class="switch on" type="button" id="frameSw" aria-label="Cadre" aria-pressed="true"></button></div>
+            <button class="pick" type="button" id="framePick"><i style="background:repeating-linear-gradient(90deg,#c8372d 0 6px,#1e8e5a 6px 12px)"></i><span>Guirlandes.png</span><small>Changer</small></button>
+            <p class="hint">Une image PNG transparente de la médiathèque, posée sur tout l'écran, au-dessus des parties et sous les widgets. Idéal : 1920 × 1080.</p>
+          </div>
+
+          <div class="sec">
+            <div class="lab"><b>Logo</b><button class="switch on" type="button" id="logoSw" aria-label="Logo" aria-pressed="true"></button></div>
+            <div class="corners seg" data-g="corner"><button type="button" class="on" data-v="tl">↖</button><button type="button" data-v="tr">↗</button><button type="button" data-v="bl">↙</button><button type="button" data-v="br" title="Pris par Date et heure">↘</button></div>
+            <p class="hint">Le logo de l'entreprise (Réglages › Entreprise). Un coin pris par un widget est refusé.</p>
+            <div class="lab" style="margin-top:12px"><b>Titre</b><button class="switch on" type="button" id="titleSw" aria-label="Titre" aria-pressed="true"></button></div>
+            <div class="input" id="titleIn">Joyeuses fêtes de fin d'année</div>
+            <p class="hint">En haut de l'écran, au-dessus des parties. 40 caractères au plus.</p>
+          </div>
+        </div>
+
+        <div class="right">
+                    <div class="stage title-top" id="stage">
+            <div class="inner">
+              <div class="part p1"><span class="num">1</span><div class="slide"><div><b>Bienvenue chez Horizon SA</b><small>Accueil · liste « Bienvenue »</small></div></div></div>
+              <div class="part p2"><span class="num">2</span><div class="news"><i></i><b>Fermeture du site le 24 décembre à midi</b><span>Liste « Infos »</span></div></div>
+            </div>
+            <div class="title" id="title">Joyeuses fêtes de fin d'année</div>
+            <svg class="garland" id="garland" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="logo tl" id="logo">HSA</div>
+            <div class="clock">16:20</div>
+          </div>
+          <p class="pnote">Les listes ne changent pas, seule leur place se resserre. Le widget Date et heure reste au-dessus de tout.</p>
+        </div>
+      </div>
+      <div class="mfoot"><button class="btn d" type="button">Supprimer</button><button class="btn" type="button">Dupliquer</button><span class="grow"></span><button class="btn" type="button">Annuler</button><button class="btn p" type="button">Enregistrer</button></div>
+    </div>
+  </div>
+
+
+  <h2><span class="n">5</span>Décisions à prendre</h2>
+  <p class="sub">Mes recommandations sont en vert. Les 11 décisions de l'habillage restent celles de la maquette précédente (rappel de l'essentiel en 8 et 9).</p>
+  <ol class="dec">
+    <li><b>Où choisir un modèle ?</b><p>Seulement dans la fenêtre « Nouvelle scène » (bouton de la page Scènes), plus quatre modèles dans la page vide. <em>Recommandé</em> Pas d'entrée « Modèles » dans le menu, pas d'étape en plus.</p></li>
+    <li><b>Ce que pose un modèle</b><p>Le découpage, le type de chaque emplacement (liste, image fixe, vidéo en boucle), l'habillage et les widgets. Jamais de listes ni de médias : ce sont ceux du client. <em>Recommandé</em></p></li>
+    <li><b>Emplacements vides</b><p>Un emplacement vide montre ce qu'il attend et s'ouvre sur le bon onglet (Listes ou Médias). On peut créer la scène avec des emplacements vides : ils restent noirs sur l'écran, comme une partie sans liste aujourd'hui. <em>Recommandé</em> La carte de la scène affiche alors « 1 emplacement à remplir ».</p></li>
+    <li><b>La liste de modèles</b><p>Six modèles au départ, aux noms génériques : Accueil, Bandeau infos, Image + infos, Vidéo + actualités, Trois listes, Annonce. Chacun existe en paysage et en portrait. <em>Recommandé</em> Filtres par nombre de parties, comme les découpages.</p></li>
+    <li><b>Lien avec le modèle</b><p>Une fois créée, la scène ne dépend plus du modèle : modifier un modèle plus tard ne change aucune scène existante. <em>Recommandé</em> Même règle que les modèles de composition.</p></li>
+    <li><b>Mes modèles</b><p>Pas de « Enregistrer comme modèle » pour l'instant : « Dupliquer » une scène existante fait le même travail. <em>Recommandé</em> À rouvrir si un client gère beaucoup de sites.</p></li>
+    <li><b>Widgets d'un modèle</b><p>Un modèle qui prévoit un widget d'une application non installée (Flux RSS, par exemple) le laisse de côté, sans erreur. <em>Recommandé</em> Règle 17 bis des applications.</p></li>
+    <li><b>Habillage : un 3e onglet</b><p>« Habillage » entre Réglages et Widgets, pour toutes les scènes, même « Plein ». Fond, marges et coins en trois crans, cadre PNG, logo et titre. <em>Recommandé</em> Inchangé depuis la maquette précédente.</p></li>
+    <li><b>Habillage : player</b><p>Le player dessine le décor lui-même (net en 4K, gardé hors ligne) ; le contrat player-v1 gagne un bloc « habillage » optionnel, avec son ADR. <em>Recommandé</em></p></li>
+    <li><b>Ordre de travail</b><p>Habillage d'abord (les modèles s'en servent), puis les modèles. <em>Recommandé</em> Deux livraisons sur la même branche, testables séparément.</p></li>
+  </ol>
+</div>
+<script>
+{
+  const stage = document.getElementById("stage");
+  const sws = document.getElementById("sws");
+  const fills = {
+    color: [["#0b0f14","Noir"],["#0b1f3a","Marine"],["#7a1f1a","Bordeaux"],["#1b4d3e","Sapin"],["#f5f7fa","Clair"]],
+    grad: [["linear-gradient(180deg,#1b4d3e,#0a1f19)","Sapin"],["linear-gradient(180deg,#7a1f1a,#2b0b09)","Bordeaux"],["linear-gradient(180deg,#2f6fad,#0b1f3a)","Horizon"],["linear-gradient(180deg,#f0a92e,#c8372d)","Soleil"]],
+    image: [["linear-gradient(135deg,#1b4d3e 0%,#2a6b56 40%,#e8eef5 41%,#0d2a22 100%)","Sapins enneigés"]]
+  };
+  let mode = "grad";
+  const drawSwatches = () => {
+    sws.replaceChildren(...fills[mode].map(([v, name], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sw" + (i === 0 ? " on" : ""); b.style.background = v; b.title = name; b.setAttribute("aria-label", name);
+      b.addEventListener("click", () => { sws.querySelectorAll(".sw").forEach(s => s.classList.remove("on")); b.classList.add("on"); stage.style.background = v; });
+      return b;
+    }));
+    sws.hidden = mode === "image";
+    document.getElementById("bgimg").hidden = mode !== "image";
+    stage.style.background = fills[mode][0][0];
+  };
+  document.querySelectorAll(".seg[data-g]").forEach(seg => seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    const g = seg.dataset.g, v = b.dataset.v;
+    if (g === "corner" && v === "br") { b.animate([{transform:"translateX(-3px)"},{transform:"translateX(3px)"},{transform:"none"}],{duration:200}); return; }
+    seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    if (g === "bg") { mode = v; drawSwatches(); }
+    if (g === "m") { stage.style.setProperty("--m", v + "cqh"); if (v === "0") stage.style.setProperty("--rad", "0"); else stage.style.setProperty("--rad", (document.querySelector('[data-g=rad] .on').dataset.v) + "cqh"); }
+    if (g === "rad") { if (getComputedStyle(stage).getPropertyValue("--m").trim() !== "0cqh") stage.style.setProperty("--rad", v + "cqh"); }
+    if (g === "corner") { const l = document.getElementById("logo"); l.className = "logo " + v; l.hidden = !document.getElementById("logoSw").classList.contains("on"); }
+  }));
+  const toggle = (id, fn) => document.getElementById(id).addEventListener("click", e => { const s = e.currentTarget; s.classList.toggle("on"); s.setAttribute("aria-pressed", s.classList.contains("on")); fn(s.classList.contains("on")); });
+  toggle("frameSw", on => { document.getElementById("garland").hidden = !on; document.getElementById("framePick").hidden = !on; });
+  toggle("logoSw", on => { document.getElementById("logo").hidden = !on; });
+  toggle("titleSw", on => { document.getElementById("title").hidden = !on; document.getElementById("titleIn").hidden = !on; stage.classList.toggle("title-top", on); });
+  const g = document.getElementById("garland");
+  const colours = ["#c8372d","#f0a92e","#2f6fad","#e8eef5","#1e8e5a"];
+  let svg = '<path d="M0 8 Q200 34 400 8 T800 8 T1200 8 T1600 8" fill="none" stroke="#1e5a3c" stroke-width="8"/>';
+  for (let i = 0; i <= 32; i++) { const x = i * 50, y = 8 + 22 * Math.abs(Math.sin((x / 400) * Math.PI)); svg += `<circle cx="${x}" cy="${y + 8}" r="8" fill="${colours[i % 5]}"/>`; }
+  svg += '<path d="M0 892 L1600 892" stroke="#1e5a3c" stroke-width="12"/>';
+  for (let i = 0; i <= 40; i++) svg += `<circle cx="${i * 40}" cy="884" r="7" fill="${colours[(i + 2) % 5]}"/>`;
+  g.innerHTML = svg;
+  drawSwatches();
+}
+</script>
+<script>
+{
+  const W = { full: [1], third: [1, 2], halves: [1, 1], two: [2, 1], thirds: [1, 1, 1] };
+  const LAYNAME = { full: "Plein", third: "1/3 + 2/3", halves: "1/2 + 1/2", two: "2/3 + 1/3", thirds: "Tiers" };
+  const KIND = { list: ["≡", "Liste", "Choisir une liste"], image: ["▣", "Image fixe", "Choisir une image"], video: ["▶", "Vidéo en boucle", "Choisir une vidéo"] };
+  const T = {
+    accueil: { name: "Accueil", layout: "two", parts: ["list", "list"], bg: "linear-gradient(180deg,#2f6fad,#0b1f3a)", m: 2.4, rad: 1.6, title: "Bienvenue", logo: true, widgets: ["clock"], desc: "2 listes · titre et logo" },
+    bandeau: { name: "Bandeau infos", layout: "full", parts: ["list"], bg: "#0b0f14", m: 0, rad: 0, widgets: ["rss", "clock"], desc: "1 liste · bandeau d'actualités" },
+    image: { name: "Image + infos", layout: "third", parts: ["image", "list"], bg: "#0b1f3a", m: 2.4, rad: 1.6, logo: true, widgets: ["clock"], desc: "Image fixe · 1 liste" },
+    video: { name: "Vidéo + actualités", layout: "two", parts: ["video", "list"], bg: "#0b0f14", m: 0, rad: 0, widgets: ["msg"], desc: "Vidéo en boucle · 1 liste" },
+    trois: { name: "Trois listes", layout: "thirds", parts: ["list", "list", "list"], bg: "linear-gradient(180deg,#1b4d3e,#0a1f19)", m: 2.4, rad: 1.6, title: "Informations du jour", widgets: ["clock"], desc: "3 listes · titre" },
+    annonce: { name: "Annonce", layout: "full", parts: ["image"], bg: "linear-gradient(180deg,#f0a92e,#c8372d)", m: 5, rad: 4, title: "À ne pas manquer", widgets: [], desc: "Image fixe · grandes marges" }
+  };
+  const FILL = ["linear-gradient(160deg,#4f7fc0,#173c66)", "linear-gradient(180deg,#f3f6fa,#cfd9e5)", "linear-gradient(160deg,#2b8a6e,#14523f)"];
+  const render = (el, t, port, opts = {}) => {
+    el.classList.toggle("port", port);
+    el.style.background = t.bg;
+    const m = t.m, top = m + (t.title ? 11 : 0), bottom = m + (t.widgets.includes("rss") ? 9 : 0);
+    const gap = m || 0.6;
+    const parts = W[t.layout].map((w, i) => {
+      const [icon, label, ask] = KIND[t.parts[i]];
+      const lit = opts.lit === i ? " lit" : "";
+      if (opts.filled) return `<div class="tp filled" style="flex:${w};border-radius:${t.rad}cqh;background:${FILL[i % 3]}"></div>`;
+      return `<div class="tp slot${lit}" style="flex:${w};border-radius:${t.rad}cqh"><div class="k"><i>${icon}</i>${opts.big ? `<span>${i + 1} · ${label}</span><small>${ask}</small>` : ""}</div></div>`;
+    }).join("");
+    let h = `<div class="ti" style="left:${m}cqh;right:${m}cqh;top:${top}cqh;bottom:${bottom}cqh;gap:${gap}cqh;flex-direction:${port ? "column" : "row"}">${parts}</div>`;
+    if (t.title) h += `<div class="ttitle" style="top:${m}cqh;height:11cqh">${t.title}</div>`;
+    if (t.logo) h += `<div class="tlogo">HSA</div>`;
+    if (t.widgets.includes("rss")) h += `<div class="tband">Actualités · Le Siège accueille la journée portes ouvertes le 12 décembre · Nouveaux horaires d'accueil dès janvier</div>`;
+    if (t.widgets.includes("clock")) h += `<div class="tclock"${t.title ? ' style="top:auto;bottom:3cqh"' : ""}>16:20</div>`;
+    if (t.widgets.includes("msg")) h += `<div class="tmsg">Portes ouvertes le 12 décembre</div>`;
+    el.innerHTML = h;
+  };
+  let port = false, filter = "all", current = "image";
+  document.querySelectorAll(".sthumb[data-tpl]").forEach(el => render(el, T[el.dataset.tpl], false, { filled: !!el.closest(".pcards") }));
+  const grid = document.getElementById("bigrid");
+  const drawGrid = () => {
+    grid.classList.toggle("port", port);
+    const keys = Object.keys(T).filter(k => filter === "all" || W[T[k].layout].length === +filter);
+    grid.innerHTML = `<div class="tcard" data-k="blank"><div class="blank">+</div><b>Scène vide</b><small>1/2 + 1/2, sans habillage</small></div><div class="bigrid-label">Modèles</div>`
+      + keys.map(k => `<div class="tcard" data-k="${k}"><div class="sthumb"></div><b>${T[k].name}</b><small>${T[k].desc}</small></div>`).join("");
+    grid.querySelectorAll(".tcard[data-k]").forEach(c => {
+      if (c.dataset.k !== "blank") render(c.querySelector(".sthumb"), T[c.dataset.k], port);
+      c.addEventListener("click", () => { if (c.dataset.k !== "blank") { current = c.dataset.k; drawNew(); document.getElementById("newstage").scrollIntoView({ behavior: "smooth", block: "center" }); } });
+    });
+  };
+  document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
+    port = b.dataset.fmt === "p";
+    document.querySelectorAll(".choice").forEach(x => x.classList.toggle("on", x === b));
+    drawGrid(); drawNew();
+  }));
+  document.getElementById("chips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b));
+    drawGrid();
+  });
+  const drawNew = () => {
+    const t = T[current];
+    document.getElementById("tplname").textContent = t.name;
+    document.getElementById("newname").textContent = t.name;
+    document.getElementById("newmeta").textContent = (port ? "Portrait" : "Paysage") + " · " + LAYNAME[t.layout];
+    document.getElementById("newwd").textContent = t.widgets.length;
+    document.querySelectorAll("#newfmt button").forEach((b, i) => b.classList.toggle("on", (i === 1) === port));
+    document.getElementById("lays").innerHTML = Object.keys(W).map(k => `<span class="lay${k === t.layout ? " on" : ""}" title="${LAYNAME[k]}" style="flex-direction:${port ? "column" : "row"};${port ? "width:30px;height:46px" : ""}">${W[k].map(w => `<i style="flex:${w}"></i>`).join("")}</span>`).join("");
+    document.getElementById("todo").textContent = t.parts.length === 1 ? "1 emplacement" : t.parts.length + " emplacements";
+    document.getElementById("todolist").innerHTML = t.parts.map((k, i) => `<div><b>${i + 1}</b><span>${KIND[k][1]}</span><small>À choisir</small></div>`).join("");
+    render(document.getElementById("newstage"), t, port, { big: true, lit: 0 });
+    const media = t.parts[0] !== "list";
+    const pop = document.getElementById("pop");
+    pop.querySelectorAll(".ptabs span").forEach((s, i) => s.classList.toggle("on", (i === 1) === media));
+    const rows = media
+      ? [["linear-gradient(135deg,#2f6fad,#0b1f3a)", "Plan du site.png", "Image"], ["linear-gradient(135deg,#1e7a54,#0d2a22)", "Façade Siège.jpg", "Image"], ["linear-gradient(135deg,#f0a92e,#c8372d)", "Bienvenue.mp4", "Vidéo en boucle"]]
+      : [["linear-gradient(135deg,#2f6fad,#0b1f3a)", "Bienvenue", "Liste · 6 contenus"], ["linear-gradient(135deg,#e8eef5,#c9d4e2)", "Infos", "Liste · 4 contenus"], ["linear-gradient(135deg,#1e7a54,#0d2a22)", "Événements", "Liste · 3 contenus"]];
+    pop.querySelectorAll(".prow").forEach((r, i) => { r.querySelector("i").style.background = rows[i][0]; r.querySelector("span").innerHTML = `${rows[i][1]}<small>${rows[i][2]}</small>`; });
+    pop.style.left = port ? "50%" : "30%"; pop.style.top = port ? "42%" : "8%";
+    if (port) pop.style.transform = "translateX(-50%)"; else pop.style.transform = "";
+  };
+  document.querySelectorAll("[data-open-new]").forEach(b => b.addEventListener("click", () => document.getElementById("chooser").scrollIntoView({ behavior: "smooth", block: "start" })));
+  document.querySelectorAll(".egrid .tcard").forEach((c, i) => c.addEventListener("click", () => { current = ["accueil", "bandeau", "image", "trois"][i]; drawNew(); document.getElementById("newstage").scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  drawGrid(); drawNew();
+}
+</script>
+</body>
+</html>

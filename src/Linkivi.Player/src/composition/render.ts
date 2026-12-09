@@ -201,9 +201,13 @@ export function qr(el: Pick<Element, "url" | "color" | "back">): SVGSVGElement {
   return node;
 }
 
-/** Scales a drawn page into its box, centred (whole page shown); returns the scale. */
-export function fitInto(root: HTMLElement, page: Page, width: number, height: number): number {
-  const scale = Math.min(width / page.w, height / page.h);
+/**
+ * Scales a drawn page into its box, centred (whole page shown); returns the scale. With <near>, a page whose shape is within 10 % of the
+ * box fills it, its edges cut, instead of showing bands (compositions.md, rule 2 quater).
+ */
+export function fitInto(root: HTMLElement, page: Page, width: number, height: number, near = false): number {
+  const close = near && width > 0 && height > 0 && Math.abs(page.w / page.h / (width / height) - 1) <= 0.1 + 1e-9;
+  const scale = (close ? Math.max : Math.min)(width / page.w, height / page.h);
   root.style.position = "absolute";
   root.style.left = `${(width - page.w * scale) / 2}px`;
   root.style.top = `${(height - page.h * scale) / 2}px`;

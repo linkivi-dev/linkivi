@@ -3,6 +3,7 @@ import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
 import { feedsOf, filesOf, oldFeedImages, staleImages } from "./offline.ts";
 import { forgetOtherFeeds } from "./feed/news.ts";
+import { everyImage, everyWidget } from "./parts.ts";
 
 const stateKey = "linkivi.screen-state";
 const mediaCache = "linkivi-media";
@@ -49,8 +50,8 @@ export async function keepImage(url: string, image: Blob): Promise<void> {
 
 /** Drops the images the new state no longer shows, so the cache holds one playlist. */
 export async function purge(state: PlayerState): Promise<void> {
-  const shown = [...state.images, ...(state.slots ?? []).flatMap((slot) => slot.images)];
-  const feeds = [...shown.flatMap(feedsOf), ...(state.widgets ?? []).map((w) => w.feed).filter((f): f is string => !!f)];
+  const shown = everyImage(state);
+  const feeds = [...shown.flatMap(feedsOf), ...everyWidget(state).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
   const cache = await media();
   if (!cache) {

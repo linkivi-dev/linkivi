@@ -164,11 +164,13 @@ document.querySelectorAll("select[data-submit-on-change]").forEach((select) => {
 }
 
 // Preview of a screen (ecrans.md, rule 9 bis): the contents of its playlist in turn, each for its duration up to 6 s; only the shown video plays.
-document.querySelectorAll("[data-screen-slides]").forEach((box) => {
+// turnSlides is also called by scenes.js for a playlist chosen in a part of a scene; it stops once the box leaves the page.
+function turnSlides(box) {
   const slides = [...box.querySelectorAll(".screen-slide")];
   if (slides.length === 0) return;
   let index = 0;
   const show = () => {
+    if (!box.isConnected) return;
     slides.forEach((slide, i) => {
       slide.classList.toggle("is-on", i === index);
       const video = slide.querySelector("video");
@@ -184,7 +186,8 @@ document.querySelectorAll("[data-screen-slides]").forEach((box) => {
     if (slides.length > 1) window.setTimeout(() => { index = (index + 1) % slides.length; show(); }, Number(slides[index].dataset.seconds || 5) * 1000);
   };
   show();
-});
+}
+document.querySelectorAll("[data-screen-slides]").forEach(turnSlides);
 
 // « Remplacer l'appareil » (ecrans.md, rules 10 bis to 10 quater): the same code in 6 boxes as « Connecter un écran », checked at its 6th digit;
 // once found, the preview shows what the new device will show, and a device of the other format is pointed out.

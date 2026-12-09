@@ -48,6 +48,14 @@ public sealed record ContentView(
     /// <summary>A Flux RSS content (applications.md, rules 46 to 57).</summary>
     public bool IsRss => Application == Applications.Rss;
 
+    /// <summary>A scene played for its duration (scenes.md, rule 18).</summary>
+    public bool IsScene => Application == Applications.Scene;
+
+    /// <summary>The scene a Scene content plays, and the scene as it is now (null when it is gone).</summary>
+    public Guid? SceneId { get; init; }
+
+    public SceneSummary? Scene { get; init; }
+
     /// <summary>The settings of a Flux RSS content; null for another content.</summary>
     public RssSettings? Rss { get; init; }
 

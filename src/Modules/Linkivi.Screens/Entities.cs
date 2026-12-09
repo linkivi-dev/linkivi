@@ -19,8 +19,11 @@ internal sealed class Screen : IOrganizationOwned
 
     public Guid ZoneId { get; set; }
 
-    /// <summary>The playlist it shows; null for the neutral screen (rule 11).</summary>
+    /// <summary>The playlist it shows; null for the neutral screen (rule 11) or a scene.</summary>
     public Guid? PlaylistId { get; set; }
+
+    /// <summary>The scene it shows instead of a playlist (scenes.md, rule 10; ADR 0027).</summary>
+    public Guid? SceneId { get; set; }
 
     /// <summary>Landscape or portrait (rule 15).</summary>
     public ScreenOrientation Orientation { get; set; }
@@ -38,6 +41,11 @@ internal sealed class Screen : IOrganizationOwned
     public required string PublishedName { get; set; }
 
     public Guid? PublishedPlaylistId { get; set; }
+
+    public Guid? PublishedSceneId { get; set; }
+
+    /// <summary>The scenes it shows or programs, as last published, in JSON (scenes.md, rule 14); empty without any.</summary>
+    public string PublishedScenes { get; set; } = "";
 
     public ScreenOrientation PublishedOrientation { get; set; }
 
@@ -63,12 +71,12 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>Whether the screen plays in step with the others of its zone, as last published (players.md, rule 28; ADR 0026).</summary>
     public bool PublishedSync { get; set; }
 
-    /// <summary>What the window set, and the screen's agenda, widgets and zone synchronization, become what the device shows.</summary>
-    public void Publish(string agenda, string widgets, bool sync)
+    /// <summary>What the window set, and the screen's agenda, widgets, scenes and zone synchronization, become what the device shows.</summary>
+    public void Publish(string agenda, string widgets, bool sync, string scenes = "")
     {
-        (PublishedName, PublishedPlaylistId, PublishedOrientation, PublishedRotation, PublishedMirrorX, PublishedMirrorY) =
-            (Name, PlaylistId, Orientation, Rotation, MirrorX, MirrorY);
-        (PublishedAgenda, PublishedWidgets, PublishedSync) = (agenda, widgets, sync);
+        (PublishedName, PublishedPlaylistId, PublishedSceneId, PublishedOrientation, PublishedRotation, PublishedMirrorX, PublishedMirrorY) =
+            (Name, PlaylistId, SceneId, Orientation, Rotation, MirrorX, MirrorY);
+        (PublishedAgenda, PublishedWidgets, PublishedSync, PublishedScenes) = (agenda, widgets, sync, scenes);
     }
 
     /// <summary>The scheduled publication the screen waits for, if any (rule 23).</summary>

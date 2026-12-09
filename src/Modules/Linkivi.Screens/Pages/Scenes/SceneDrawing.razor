@@ -1,0 +1,16 @@
+@* A scene's layout drawn small (scenes.md, rules 3 and 8): its parts, columns in landscape, rows in portrait. *@
+
+<span class="scene-drawing @(Portrait ? "is-portrait" : "")" aria-hidden="true">
+  @foreach (var weight in SceneRules.Weights(Layout))
+  {
+    <i style="flex:@weight"></i>
+  }
+</span>
+
+@code {
+  [Parameter]
+  public SceneLayout Layout { get; set; }
+
+  [Parameter]
+  public bool Portrait { get; set; }
+}

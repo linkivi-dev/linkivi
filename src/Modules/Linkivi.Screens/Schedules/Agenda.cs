@@ -7,7 +7,7 @@ namespace Linkivi.Screens.Schedules;
 /// One slot of a screen's agenda (ecrans.md, rules 31 and 32; ADR 0020): this playlist on these days (bit 0 Monday to bit 6
 /// Sunday), from <paramref name="Start"/> to <paramref name="End"/> minutes after midnight (0 and 1440 all day; an end before
 /// the start goes past midnight), within the period, which counts on the day the slot starts. A slot without playlist puts the
-/// screen to sleep (rule 41; ADR 0021).
+/// screen to sleep (rule 41; ADR 0021), unless it shows a <see cref="Scene"/>.
 /// </summary>
 public sealed record AgendaSlot(Guid? Playlist, int Days, int Start, int End, DateOnly? From = null, DateOnly? To = null)
 {
@@ -15,9 +15,12 @@ public sealed record AgendaSlot(Guid? Playlist, int Days, int Start, int End, Da
 
     public const int DayMinutes = 24 * 60;
 
+    /// <summary>The scene shown instead of a playlist (ADR 0027); null otherwise.</summary>
+    public Guid? Scene { get; init; }
+
     public bool PassesMidnight => End <= Start;
 
-    public bool IsSleep => Playlist is null;
+    public bool IsSleep => Playlist is null && Scene is null;
 
     /// <summary>Whether a slot starts on this day: one of its days, within its period.</summary>
     public bool StartsOn(DateOnly day) =>

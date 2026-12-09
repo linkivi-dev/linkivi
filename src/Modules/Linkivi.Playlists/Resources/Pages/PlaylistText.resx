@@ -436,4 +436,23 @@
   <data name="BadgeEachArticle" xml:space="preserve"><value>{0} s each</value></data>
   <data name="BadgeQr" xml:space="preserve"><value>QR code</value></data>
   <data name="BadgeFeedDown" xml:space="preserve"><value>Feed unreachable for {0} h</value></data>
+  <data name="GroupScenes" xml:space="preserve"><value>Scenes</value></data>
+  <data name="AppScene" xml:space="preserve"><value>Scene</value></data>
+  <data name="AppSceneHint" xml:space="preserve"><value>A scene for its duration</value></data>
+  <data name="ScenePickTitle" xml:space="preserve"><value>Add a scene to “{0}”</value></data>
+  <data name="ScenePickEmpty" xml:space="preserve"><value>No scene yet. Create one in Scenes.</value></data>
+  <data name="SceneNew" xml:space="preserve"><value>New scene</value></data>
+  <data name="ScenePortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="SceneLandscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="ScenePartsOne" xml:space="preserve"><value>1 part</value></data>
+  <data name="ScenePartsMany" xml:space="preserve"><value>{0} parts</value></data>
+  <data name="SceneChosenNone" xml:space="preserve"><value>No scene chosen</value></data>
+  <data name="ScenePickNote" xml:space="preserve"><value>it plays for its duration, then the playlist goes on</value></data>
+  <data name="SceneAdd" xml:space="preserve"><value>Add the scene</value></data>
+  <data name="NothingChosenScene" xml:space="preserve"><value>Choose a scene.</value></data>
+  <data name="SceneLoopRefused" xml:space="preserve"><value>This playlist plays in a part of the scene “{0}”: it cannot hold a scene.</value></data>
+  <data name="SceneGone" xml:space="preserve"><value>Deleted scene</value></data>
+  <data name="OddShape" xml:space="preserve"><value>Different shape</value></data>
+  <data name="OddShapeIn" xml:space="preserve"><value>Shrunk with bands in part {0} of « {1} »</value></data>
+  <data name="OddShapeCopy" xml:space="preserve"><value>Create a copy at the part’s format</value></data>
 </root>

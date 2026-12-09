@@ -24,11 +24,15 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();
         services.AddScoped<Compositions.CompositionLibrary>();
+        services.AddScoped<Compositions.CompositionPlacement>();
+        services.AddScoped<ICompositionShapes, Compositions.CompositionShapes>();
+        services.AddScoped<ICompositionCatalog, Compositions.CompositionCatalog>();
         services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
         services.AddScoped<IMediaUsage, Compositions.CompositionMediaUsage>();
         services.AddScoped<PublishedPlaylists>();
         services.AddScoped<IPublishedPlaylists>(provider => provider.GetRequiredService<PublishedPlaylists>());
+        services.AddScoped<SceneContents>();
         services.AddScoped<IInstalledApplications>(provider => provider.GetRequiredService<ApplicationSettings>());
         services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());
     }

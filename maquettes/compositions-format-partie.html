@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!--
+  Maquette : compositions au format d'une partie de scène (formats de partie, « Créer une composition pour cette partie », avertissement de forme).
+  Statut : proposée le 2026-12-08. Rien n'est codé. S'appuie sur compositions-editeur.html, compositions-bibliotheque.html et scenes-decoupage-widgets.html (validées).
+-->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compositions au format d'une partie</title>
+<meta name="claude:search" content="Maquette du back-office Linkivi : créer une composition à la taille exacte d'une partie de scène. Formats de partie dans la fenêtre Nouvelle composition (colonnes et rangées avec vignette), bouton Créer une composition pour cette partie dans une scène, avertissement quand une composition n'a pas la forme de sa partie avec copie au bon format, décisions à prendre.">
+<style>
+
+/* VOICE  : outil pro, sobre (charte Corporate de Linkivi), la fenêtre de scène telle qu'elle sera codée.
+   IDEA   : une vitrine qu'on décore : les listes ne bougent pas, on change le décor autour.
+   PICTURE: l'aperçu en direct de la scène « Accueil Noël », réglable dans la maquette.
+   COLOUR/TYPE : marine #0b1f3a, bleu #2f6fad, fonds clairs ; IBM Plex Sans.
+   LAYOUT : fenêtre réglages à gauche / aperçu à droite, puis duplication, programmation, décisions. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fa,#081628);--surface:light-dark(#fff,#0f2340);--surface-2:light-dark(#f0f3f7,#13294a);--hover:light-dark(#eef2f6,#163052);--selected:light-dark(#e8f0f9,#18365e);--text:light-dark(#0b1f3a,#e8eef5);--text-2:light-dark(#5a6b80,#9aaabd);--text-3:light-dark(#8795a7,#6f8199);--border:light-dark(#e3e8ee,#1f3657);--border-strong:light-dark(#c5ced9,#2d4a70);--primary:light-dark(#0b1f3a,#e8eef5);--primary-text:light-dark(#fff,#0b1f3a);--accent:light-dark(#2f6fad,#6aa8e0);--ok-bg:light-dark(#e1f0e8,#12362a);--ok-text:light-dark(#155a38,#8fdcb3);--warn-bg:light-dark(#fbf0dc,#3a2c12);--warn-text:light-dark(#7a4f12,#f1cd8c);--danger:#c8372d;--r:6px;--r-lg:10px;--shadow:0 12px 40px rgba(11,31,58,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.doc{padding:32px max(4vw,16px) 64px;max-width:1440px;margin:0 auto}
+h1{font-size:28px;font-weight:500;margin:0 0 6px;line-height:1.1;text-wrap:balance}
+.lead{color:var(--text-2);max-width:860px;margin:0 0 22px;font-size:15px}
+h2{font-size:18px;font-weight:500;margin:44px 0 4px;display:flex;gap:10px;align-items:center}
+h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--primary-text);font-size:12px}
+p.sub{color:var(--text-2);margin:0 0 14px;font-size:13px;max-width:920px}
+.frame{background:rgba(11,31,58,.45);border-radius:var(--r-lg);padding:24px}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px 16px 24px;border-bottom:1px solid var(--border)}
+.mhead h3{font-size:18px;font-weight:500;margin:0;flex:1}
+.x{color:var(--text-2);font-size:20px;line-height:1}
+.mbody{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:640px}
+.left{padding:16px 22px;border-right:1px solid var(--border);overflow-y:auto;max-height:680px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tab{padding:8px 0 10px;color:var(--text-2);position:relative;white-space:nowrap;background:none;border:0;font:inherit;cursor:pointer}
+.tab.on{color:var(--text);font-weight:500}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary)}
+.count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--surface-2);font-size:11px;color:var(--text-2);margin-left:4px}
+.sec{padding:12px 0 14px;border-bottom:1px solid var(--border)}.sec:last-child{border-bottom:0}
+.lab{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:12px;margin-bottom:7px}
+.lab b{font-weight:500;color:var(--text);font-size:13px}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden}
+.seg button{flex:1;height:34px;border:0;border-right:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--primary);color:var(--primary-text)}
+.seg button:focus-visible,.sw:focus-visible,.pick:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--accent)}
+.pick{display:flex;align-items:center;gap:10px;width:100%;height:44px;margin-top:10px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pick i{width:40px;height:26px;border-radius:4px;flex:none;background:var(--surface-2)}
+.pick span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick small{color:var(--text-3)}
+.link{color:var(--accent);font-size:12px;background:none;border:0;cursor:pointer;font:inherit;font-size:12px;padding:0}
+.switch{width:34px;height:20px;border-radius:10px;background:var(--border-strong);position:relative;border:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--primary)}.switch.on::after{left:16px}
+.row{display:flex;gap:8px;align-items:center}
+.corners{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.input{height:36px;border:1px solid var(--border-strong);border-radius:var(--r);padding:0 10px;display:flex;align-items:center;margin-top:8px;background:var(--surface)}
+.hint{color:var(--text-3);font-size:12px;margin:6px 0 0}
+.right{background:var(--surface-2);padding:18px 24px;display:flex;flex-direction:column;gap:12px}
+.phead{display:flex;justify-content:space-between;align-items:center;color:var(--text-2);font-size:12px}
+.ba{display:flex;gap:6px}
+/* l'aperçu de la scène */
+.stage{position:relative;aspect-ratio:16/9;width:100%;border-radius:var(--r);overflow:hidden;container-type:size;--m:2.2cqh;--rad:1.6cqh;background:#0b0f14;transition:background .25s}
+.stage.port{aspect-ratio:9/16;width:min(100%,300px);align-self:center}
+.inner{position:absolute;inset:var(--m);display:flex;gap:var(--m);transition:inset .25s,gap .25s}
+.stage.port .inner{flex-direction:column}
+.stage.title-top .inner{top:calc(var(--m) + 12cqh)}
+.part{position:relative;border-radius:var(--rad);overflow:hidden;transition:border-radius .25s;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.part.p1{flex:2}.part.p2{flex:1}
+.p1{background:linear-gradient(160deg,#2f6fad,#173c66)}
+.p2{background:linear-gradient(180deg,#f3f6fa,#dfe6ee)}
+.p1 .slide{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center}
+.p1 .slide b{font-size:7cqh;font-weight:500;display:block}.p1 .slide small{font-size:3.2cqh;opacity:.8}
+.p2 .news{position:absolute;inset:8% 9%;display:flex;flex-direction:column;gap:4%;color:#0b1f3a;font-size:2.6cqh}
+.p2 .news i{display:block;height:22%;border-radius:4px;background:#c9d4e2}
+.p2 .news b{font-size:3.3cqh;font-weight:600;line-height:1.15}
+.num{position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(11,31,58,.8);color:#fff}
+.title{position:absolute;left:0;right:0;top:calc(var(--m) + 3.5cqh);height:8cqh;display:flex;align-items:center;justify-content:center;color:#fff;font-size:5cqh;font-weight:600;letter-spacing:.01em;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.title[hidden],.logo[hidden],.garland[hidden]{display:none}
+.logo{position:absolute;width:13cqh;height:13cqh;border-radius:50%;background:#fff;display:grid;place-items:center;color:#0b1f3a;font-weight:700;font-size:3cqh;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.logo.tl{left:3.5cqh;top:3.5cqh}.logo.tr{right:3.5cqh;top:3.5cqh}.logo.bl{left:3.5cqh;bottom:3.5cqh}.logo.br{right:3.5cqh;bottom:3.5cqh}
+.garland{position:absolute;inset:0;pointer-events:none}
+.clock{position:absolute;right:3.5cqh;bottom:3.5cqh;padding:.6cqh 1.6cqh;border-radius:1cqh;background:rgba(11,31,58,.8);color:#fff;font-size:3cqh}
+.pnote{color:var(--text-2);font-size:12px;margin:0}
+.mfoot{display:flex;gap:8px;align-items:center;padding:14px 20px;border-top:1px solid var(--border)}
+.btn{height:36px;padding:0 14px;border-radius:var(--r);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn.d{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent)}
+.grow{flex:1}
+/* duplication et programmation */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.cthumb{aspect-ratio:16/9;background:#111821;display:grid;place-items:center;position:relative}
+.cthumb .mini{width:64%;aspect-ratio:16/9;display:flex;gap:3px;padding:3px;border-radius:4px}
+.cthumb .mini i{border-radius:2px}
+.cbody{padding:12px 14px;display:flex;align-items:center;gap:8px}
+.cbody b{font-weight:500;flex:1}
+.menu{position:absolute;right:10px;top:42px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;min-width:180px;font-size:13px}
+.menu div{padding:8px 10px;border-radius:var(--r)}.menu div.on{background:var(--hover)}.menu .del{color:var(--danger)}
+.dots{width:28px;height:28px;border-radius:var(--r);display:grid;place-items:center;background:var(--hover);color:var(--text-2)}
+.small{max-width:460px;margin:0 auto}
+.small .mb{padding:18px 22px;display:grid;gap:12px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}.check i{width:16px;height:16px;border-radius:4px;background:var(--primary);flex:none;margin-top:2px}
+.check.off i{background:var(--surface);border:1px solid var(--border-strong)}
+.tl{display:grid;gap:8px;margin-top:4px}
+.tlrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:12px;color:var(--text-2)}
+.bar{position:relative;height:30px;border-radius:var(--r);background:var(--surface-2);overflow:hidden}
+.bar span{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+.months{display:grid;grid-template-columns:110px repeat(3,1fr);font-size:11px;color:var(--text-3)}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--ok-bg);color:var(--ok-text)}
+.tag.w{background:var(--warn-bg);color:var(--warn-text)}
+/* décisions */
+ol.dec{padding:0;margin:0;list-style:none;display:grid;gap:10px;counter-reset:d}
+ol.dec li{counter-increment:d;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px 14px 52px;position:relative}
+ol.dec li::before{content:counter(d);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--primary-text);display:grid;place-items:center;font-size:12px}
+ol.dec b{font-weight:500}ol.dec p{margin:4px 0 0;color:var(--text-2);font-size:13px}
+ol.dec em{font-style:normal;color:var(--ok-text);background:var(--ok-bg);padding:1px 6px;border-radius:4px;font-size:12px}
+@media(max-width:900px){.mbody{grid-template-columns:1fr}.left{border-right:0;border-bottom:1px solid var(--border);max-height:none}}
+@media(max-width:600px){.frame{padding:10px}.mfoot{flex-wrap:wrap}.tlrow,.months{grid-template-columns:80px 1fr}.months span:not(:first-child){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* modèles */
+.meta{color:var(--text-2);font-size:13px}
+.muted{color:var(--text-2);font-size:12px}
+.page{display:flex;flex-direction:column}
+.ptop{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.ptop>b{font-size:17px;font-weight:500}
+.search{height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r);display:flex;align-items:center;color:var(--text-3);font-size:12px}
+.pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.scard{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.scard .cbody{padding:8px 10px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px}
+.empty>b{font-size:16px;font-weight:500}.empty>span{color:var(--text-2);font-size:13px;max-width:380px}
+.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin:6px 0}
+.tcard{border:1px solid var(--border);border-radius:var(--r-lg);padding:6px;display:flex;flex-direction:column;gap:6px;font-size:12px;cursor:pointer;background:var(--surface);text-align:center}
+.tcard b{font-weight:500}.tcard small{color:var(--text-3);font-size:11px;font-weight:400}
+.tcard:hover{border-color:var(--accent)}
+.cbodyw{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:540px}
+.cleft{padding:18px 20px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.choice small{display:block;color:var(--text-3);font-size:11px}
+.choice.on{border-color:var(--accent);background:var(--selected)}
+.shape-l,.shape-p{flex:none;border:2px solid currentColor;border-radius:3px}.shape-l{width:28px;height:17px}.shape-p{width:17px;height:28px;margin:0 5px}
+.cright{padding:18px 22px;display:flex;flex-direction:column;gap:14px;background:var(--surface-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font:inherit;font-size:12px;cursor:pointer}
+.chip.on{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.bigrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.bigrid.port{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bigrid-label{grid-column:1/-1;color:var(--text-2);font-size:12px;margin-top:4px}
+.blank{aspect-ratio:16/9;border:2px dashed var(--border-strong);border-radius:var(--r);display:grid;place-items:center;font-size:26px;color:var(--text-3)}
+.port .blank{aspect-ratio:9/16}
+/* miniature d'une scène */
+.sthumb,.tstage{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;container-type:size;background:#0b0f14}
+.port .sthumb,.tstage.port{aspect-ratio:9/16}
+.tstage.big{width:100%}.tstage.big.port{width:auto;height:min(560px,70vh);margin:0 auto}
+.ti{position:absolute;display:flex}
+.tp{position:relative;display:grid;place-items:center;text-align:center;color:#fff;font-size:5cqh;line-height:1.2;overflow:hidden}
+.tp.slot{background:rgba(255,255,255,.08);outline:1.5px dashed rgba(255,255,255,.55);outline-offset:-1.5px}
+.tp.slot.lit{background:rgba(106,168,224,.28);outline:2px solid #6aa8e0}
+.tp.filled{outline:none}
+.tp .k{display:flex;flex-direction:column;align-items:center;gap:1.5cqh;padding:4%}
+.tp .k i{font-style:normal;font-size:9cqh;line-height:1}
+.tp .k small{font-size:3.6cqh;opacity:.85}
+.ttitle{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:5cqh}
+.tlogo{position:absolute;left:3cqh;top:3cqh;width:11cqh;height:11cqh;border-radius:50%;background:#fff;color:#0b1f3a;display:grid;place-items:center;font-weight:700;font-size:2.8cqh}
+.tband{position:absolute;left:0;right:0;bottom:0;height:9cqh;background:rgba(11,31,58,.92);color:#fff;font-size:3.6cqh;display:flex;align-items:center;padding:0 3cqh;white-space:nowrap;overflow:hidden}
+.tclock{position:absolute;right:3cqh;top:3cqh;padding:.6cqh 1.4cqh;border-radius:1cqh;background:rgba(11,31,58,.85);color:#fff;font-size:3.2cqh}
+.tmsg{position:absolute;left:3cqh;bottom:3cqh;padding:.8cqh 1.6cqh;border-radius:1cqh;background:#f0a92e;color:#0b1f3a;font-size:3.2cqh;font-weight:600}
+.lays{display:flex;gap:6px;flex-wrap:wrap}
+.lay{width:46px;height:30px;border:1px solid var(--border-strong);border-radius:4px;display:flex;gap:2px;padding:3px;background:var(--surface)}
+.lay i{background:var(--border-strong);border-radius:1px}.lay.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.lay.on i{background:var(--accent)}
+.todo{display:grid;gap:6px}
+.todo div{display:flex;gap:8px;align-items:center;font-size:13px;padding:7px 10px;border:1px dashed var(--border-strong);border-radius:var(--r)}
+.todo div.ok{border-style:solid;color:var(--text-2)}
+.todo b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--primary-text);font-size:11px;font-weight:500;flex:none}
+.todo span{flex:1}.todo small{color:var(--text-3)}
+.stage-wrap{position:relative}
+.pop{position:absolute;left:4%;top:18%;width:250px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:6px;font-size:13px}
+.ptabs{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:var(--r);margin-bottom:6px}
+.ptabs span{flex:1;text-align:center;padding:4px;border-radius:4px;color:var(--text-2)}.ptabs .on{background:var(--surface);color:var(--text);font-weight:500}
+.prow{display:flex;gap:8px;align-items:center;padding:6px;border-radius:var(--r)}.prow.on{background:var(--selected)}
+.prow i{width:40px;height:26px;border-radius:4px;flex:none}.prow small{display:block;color:var(--text-3);font-size:11px}
+@media(max-width:900px){.cbodyw{grid-template-columns:1fr}.cleft{border-right:0;border-bottom:1px solid var(--border)}.bigrid,.bigrid.port{grid-template-columns:repeat(2,minmax(0,1fr))}.pcards,.egrid{grid-template-columns:repeat(2,1fr)}.pop{position:static;width:auto;margin-top:10px}}
+
+.fgroup{color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.fmts{display:grid;gap:6px}
+.fmt{display:flex;gap:10px;align-items:center;padding:7px 9px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fmt.on{border-color:var(--accent);background:var(--selected)}
+.fmt small{display:block;color:var(--text-3);font-size:11px}
+.vig{flex:none;width:34px;height:34px;display:grid;place-items:center}
+.vig span{display:flex;gap:1px;padding:1px;border:1.5px solid var(--text-2);border-radius:2px;background:var(--surface)}
+.vig i{background:var(--border);border-radius:1px}.vig i.me{background:var(--accent)}
+.cleft{gap:8px}
+.cbodyw{grid-template-columns:270px minmax(0,1fr)}
+.tthumb2{aspect-ratio:var(--ar);border-radius:var(--r);overflow:hidden;position:relative;container-type:size;background:#fff;box-shadow:0 0 0 1px var(--border)}
+.tcard .tthumb2{width:100%}
+.bigrid.tall{grid-template-columns:repeat(6,minmax(0,1fr))}
+.blank2{aspect-ratio:var(--ar);border:2px dashed var(--border-strong);border-radius:var(--r);display:grid;place-items:center;font-size:24px;color:var(--text-3)}
+.tpl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4cqmin;padding:7cqmin;color:#0b1f3a}
+.tpl b{font-size:11cqmin;font-weight:600;line-height:1.1}.tpl span{font-size:6cqmin;color:#5a6b80}
+.tpl i{display:block;height:4cqmin;width:60%;background:#c9d4e2;border-radius:2px}
+.sizenote{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);font-size:13px}
+/* scène */
+.sstage{position:relative;aspect-ratio:16/9;width:100%;background:#000;border-radius:var(--r);overflow:hidden;display:flex;gap:.4%;container-type:size}
+.spart{position:relative;display:grid;place-items:center;overflow:hidden}
+.spart.empty{background:#111821;outline:1.5px dashed rgba(255,255,255,.4);outline-offset:-6px}
+.spart .acts{display:flex;flex-direction:column;gap:8px;align-items:center;color:#cfd9e5;font-size:13px;text-align:center;padding:10px}
+.spart .acts .btn{height:auto;min-height:30px;padding:5px 10px;font-size:12px;white-space:normal;text-align:center;justify-content:center;max-width:100%}
+.spart .acts .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.comp{position:absolute;inset:0;background:linear-gradient(160deg,#ffffff,#e8eef5);color:#0b1f3a;display:flex;flex-direction:column;justify-content:center;gap:3cqh;padding:6cqh}
+.comp b{font-size:7cqh;line-height:1.1;font-weight:600}.comp span{font-size:3.4cqh;color:#5a6b80}
+.comp .img{height:26cqh;border-radius:1cqh;background:linear-gradient(135deg,#2f6fad,#0b1f3a)}
+.lbx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:16/9;background:linear-gradient(160deg,#ffffff,#e8eef5);color:#0b1f3a;display:flex;flex-direction:column;justify-content:center;gap:1.4cqh;padding:2.2cqh}
+.lbx b{font-size:3.4cqh;font-weight:600}.lbx span{font-size:2cqh;color:#5a6b80}
+.badge{position:absolute;left:10px;top:10px;display:inline-flex;gap:6px;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--warn-bg);color:var(--warn-text);font-size:12px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.badge.ok{background:var(--ok-bg);color:var(--ok-text)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
+.step>header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;display:flex;gap:8px;align-items:center}
+.step>header b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--primary-text);font-size:11px;font-weight:500}
+.step .sb{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ebar{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:12px;background:var(--surface-2)}
+.ebar .pill{white-space:nowrap;padding:2px 8px;border-radius:10px;background:var(--selected);color:var(--accent);font-weight:500}
+.ecanvas{background:var(--surface-2);border-radius:var(--r);padding:14px;display:grid;place-items:center}
+.ecanvas .page{width:52%;aspect-ratio:1280/1080;position:relative;container-type:size;box-shadow:0 4px 14px rgba(11,31,58,.18)}
+.toast{display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:var(--r);background:var(--ok-bg);color:var(--ok-text);font-size:13px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--warn-bg);color:var(--warn-text);font-size:13px}
+.warnbox .btn{margin-top:8px;height:30px;font-size:12px}
+.lrow{display:grid;grid-template-columns:28px 64px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.lrow:last-child{border-bottom:0}
+.lrow .th{width:64px;aspect-ratio:16/9;border-radius:4px;background:linear-gradient(160deg,#fff,#e8eef5);box-shadow:0 0 0 1px var(--border)}
+.lrow .th.v{aspect-ratio:auto;height:36px;width:31px;justify-self:center}
+.lrow small{display:block;color:var(--text-3);font-size:12px}
+.tagw{display:inline-flex;gap:5px;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--warn-bg);color:var(--warn-text);white-space:nowrap}
+.tago{background:var(--ok-bg);color:var(--ok-text)}
+.grab{color:var(--text-3);text-align:center}
+@media(max-width:1000px){.steps{grid-template-columns:1fr}.bigrid.tall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Compositions au format d'une partie</h1>
+  <p class="lead">Une composition peut avoir la forme exacte d'une partie de scène : une colonne en paysage, une rangée en portrait. Le format se choisit comme aujourd'hui dans « Nouvelle composition ». Une partie vide d'une scène propose aussi d'en créer une directement. Si une composition se retrouve dans une partie qui n'a pas sa forme, un avertissement propose une copie au bon format. Données d'exemple : Horizon SA, scène « Accueil » en 2/3 + 1/3.</p>
+
+  <h2><span class="n">1</span>Choisir un format de partie</h2>
+  <p class="sub">La colonne Format de « Nouvelle composition » gagne un groupe « Partie d'une scène ». Chaque format a une vignette qui montre la partie dans l'écran, et sa taille en pixels. Les tailles tiennent compte du trait de séparation. Le format Tiers (637 px) est rangé avec 1/3 (638 px) : la différence ne se voit pas. Cliquez un format, les modèles suivent sa forme.</p>
+  <div class="frame">
+    <div class="modal">
+      <div class="mhead"><h3>Nouvelle composition</h3><span class="x" aria-hidden="true">×</span></div>
+      <div class="cbodyw">
+        <div class="cleft" id="fmts"></div>
+        <div class="cright">
+          <div class="sizenote" id="sizenote"></div>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><b style="font-weight:500">Commencer par</b><div class="chips"><span class="chip on">Tous</span><span class="chip">Information</span><span class="chip">Accueil</span><span class="chip">Événement</span><span class="chip">Promotion</span><span class="chip">Signalétique</span><span class="chip">Mes modèles · 2</span></div></div>
+          <div class="bigrid" id="tgrid"></div>
+        </div>
+      </div>
+      <div class="mfoot"><span class="hint" style="margin:0">Un clic sur un modèle ouvre l'outil. Tout reste modifiable.</span><span class="grow"></span><button class="btn" type="button">Annuler</button></div>
+    </div>
+  </div>
+
+  <h2><span class="n">2</span>Créer une composition depuis une partie vide</h2>
+  <p class="sub">Dans la fenêtre d'une scène, une partie vide propose deux boutons. « Créer une composition » ouvre l'outil au format de la partie, sans passer par « Nouvelle composition » : le choix de modèle s'ouvre directement sur ce format. Quand on enregistre, on revient à la scène et la partie joue une nouvelle liste qui contient la composition.</p>
+  <div class="steps">
+    <div class="step">
+      <header><b>1</b>Fenêtre de la scène « Accueil »</header>
+      <div class="sb">
+        <div class="sstage">
+          <div class="spart" style="flex:2;background:linear-gradient(160deg,#4f7fc0,#173c66)"><span style="color:#fff;font-size:13px">Liste « Bienvenue »</span></div>
+          <div class="spart empty" style="flex:1"><div class="acts"><span>Partie 2 vide</span><button class="btn" type="button">Choisir…</button><button class="btn ghost" type="button">+ Créer une composition</button></div></div>
+        </div>
+        <p class="hint" style="margin:0">« Choisir… » ouvre le sélecteur d'aujourd'hui (Listes, Médias). Le second bouton est nouveau.</p>
+      </div>
+    </div>
+    <div class="step">
+      <header><b>2</b>L'outil de composition, déjà au bon format</header>
+      <div class="sb">
+        <div class="ebar"><span>←</span><b style="font-weight:500;white-space:nowrap">Sans titre</b><span class="pill">Colonne étroite · 638 × 1080</span><span class="grow"></span><button class="btn p" type="button" style="height:28px;font-size:12px">Enregistrer</button></div>
+        <div class="ecanvas"><div class="page" style="aspect-ratio:638/1080;width:34%"><div class="comp"><span>Horizon SA</span><b>Journée portes ouvertes</b><div class="img"></div><span>Samedi 12 décembre, 10 h à 16 h, Siège</span></div></div></div>
+        <p class="hint" style="margin:0">Un bandeau rappelle « Pour la partie 2 de « Accueil » ». Le format reste modifiable dans les réglages de la page.</p>
+      </div>
+    </div>
+    <div class="step">
+      <header><b>3</b>Retour à la scène</header>
+      <div class="sb">
+        <div class="toast">✓ Composition créée et placée dans la partie 2.</div>
+        <div class="sstage">
+          <div class="spart" style="flex:2;background:linear-gradient(160deg,#4f7fc0,#173c66)"><span style="color:#fff;font-size:13px">Liste « Bienvenue »</span></div>
+          <div class="spart" style="flex:1"><div class="comp"><span>Horizon SA</span><b>Journée portes ouvertes</b><div class="img"></div><span>Samedi 12 décembre</span></div></div>
+        </div>
+        <p class="hint" style="margin:0">La partie joue la nouvelle liste « Accueil · partie 2 » (voir décision 4). La scène reste à enregistrer, comme pour tout autre choix.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="n">3</span>Avertir quand la forme ne va pas</h2>
+  <p class="sub">Une composition paysage placée dans une colonne est réduite pour tenir entière, avec des bandes au-dessus et au-dessous. Rien n'est refusé : on prévient, aux deux endroits où on le voit, et on propose une copie au bon format.</p>
+  <div class="grid2">
+    <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+      <div class="lab" style="margin:0"><b>Dans la fenêtre de la scène</b></div>
+      <div class="sstage">
+        <div class="spart" style="flex:2;background:linear-gradient(160deg,#4f7fc0,#173c66)"><span style="color:#fff;font-size:13px">Liste « Bienvenue »</span></div>
+        <div class="spart" style="flex:1;background:#000"><div class="lbx"><b>Nouveaux horaires</b><span>Accueil ouvert de 8 h à 18 h dès le 4 janvier</span></div><span class="badge">⚠ Forme différente</span></div>
+      </div>
+      <div class="warnbox"><span>⚠</span><div><b style="font-weight:500">« Nouveaux horaires » est en paysage, la partie 2 est une colonne étroite.</b><br>Elle est réduite avec des bandes noires.<br><button class="btn" type="button">Créer une copie au format de la partie</button></div></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <div class="lab" style="margin:0;padding:14px 16px 8px"><b>Dans la liste « Infos » (jouée dans la partie 2 de « Accueil »)</b></div>
+      <div class="lrow"><span class="grab">⋮⋮</span><span class="th v" style="background:linear-gradient(160deg,#fff,#dfe6ee)"></span><span>Journée portes ouvertes<small>Composition · Colonne étroite · 10 s</small></span><span class="tagw tago">✓ Bon format</span></div>
+      <div class="lrow"><span class="grab">⋮⋮</span><span class="th"></span><span>Nouveaux horaires<small>Composition · Paysage · 10 s</small></span><span class="tagw" title="Réduite avec des bandes dans la partie 2 de « Accueil »">⚠ Forme différente</span></div>
+      <div class="lrow"><span class="grab">⋮⋮</span><span class="th" style="background:linear-gradient(135deg,#2f6fad,#0b1f3a)"></span><span>Façade Siège.jpg<small>Image · 10 s</small></span><span></span></div>
+      <div style="padding:12px 16px" class="hint">Le badge n'apparaît que sur les compositions, et seulement quand la liste joue dans une partie. Un clic ouvre le même message avec « Créer une copie au format de la partie ». La copie s'appelle « Nouveaux horaires (colonne étroite) », ses éléments sont replacés en proportion, puis elle remplace l'originale dans cette liste seulement. L'originale reste dans la bibliothèque et dans ses autres listes.</div>
+    </div>
+  </div>
+
+  <h2><span class="n">4</span>Décisions à prendre</h2>
+  <p class="sub">Mes recommandations sont en vert.</p>
+  <ol class="dec">
+    <li><b>Formats de partie</b><p>6 formats en plus de Paysage, Portrait et « Autre taille… » : en paysage, Colonne étroite (638 × 1080, pour 1/3 et Tiers), Colonne moitié (958 × 1080), Colonne large (1278 × 1080) ; en portrait, Rangée étroite, moitié et large (mêmes tailles, tournées). <em>Recommandé</em> Le groupe « Partie d'une scène » est toujours visible, sous les formats d'écran ; venant d'une scène, le bon format est déjà coché.</p></li>
+    <li><b>Habillage</b><p>Les marges de l'habillage, quand il sera codé, réduisent un peu les parties. <em>Recommandé</em> Les formats restent ceux sans marge ; dans une partie à marges, une composition de la bonne forme est agrandie pour remplir, sans bande (écart de quelques pour cent, rogné sur les bords).</p></li>
+    <li><b>Bandeaux</b><p>Pas de format « Bandeau » : le bas de l'écran est occupé par les widgets (Message, Flux RSS), pas par une partie. <em>Recommandé</em> À rouvrir si un jour une partie peut être un bandeau.</p></li>
+    <li><b>Où va la composition créée depuis une partie ?</b><p>Partie vide : une nouvelle liste « {scène} · partie {n} » est créée avec la composition, et la partie la joue. Partie qui joue déjà une liste : le bouton devient « + Ajouter une composition », qui l'ajoute à la fin de cette liste. <em>Recommandé</em></p></li>
+    <li><b>Partie avec un média fixe</b><p>Pas de bouton « Créer une composition » sur une partie fixe : le média fixe est une image ou une vidéo. <em>Recommandé</em></p></li>
+    <li><b>Seuil de l'avertissement</b><p>Avertir seulement si la forme diffère de plus de 10 % ; en dessous, la composition est agrandie pour remplir, sans bande. <em>Recommandé</em> Évite un faux avertissement pour 1/3 contre Tiers.</p></li>
+    <li><b>La copie au bon format</b><p>Une nouvelle composition dans la bibliothèque, nommée « {nom} ({format}) », éléments replacés en proportion (règle 3 des compositions), qui remplace l'originale dans cette liste seulement. <em>Recommandé</em> Le texte peut demander une retouche : la copie s'ouvre dans l'outil.</p></li>
+    <li><b>Bibliothèque</b><p>Les cartes de la page Compositions affichent le nom du format (« Colonne étroite ») et le filtre Format gagne « Parties de scène ». <em>Recommandé</em></p></li>
+    <li><b>Player</b><p>Aucun changement du contrat : une composition a déjà sa taille, et le player la cadre entière dans sa partie. <em>Recommandé</em> À confirmer en codant.</p></li>
+  </ol>
+</div>
+<script>
+{
+  const F = [
+    ["Écran entier"],
+    ["l", "Paysage", 1920, 1080, null],
+    ["p", "Portrait", 1080, 1920, null],
+    ["Partie d'une scène · paysage"],
+    ["c1", "Colonne étroite", 638, 1080, ["row", [1, 2], 0, "1/3 + 2/3 et Tiers"]],
+    ["c2", "Colonne moitié", 958, 1080, ["row", [1, 1], 0, "1/2 + 1/2"]],
+    ["c3", "Colonne large", 1278, 1080, ["row", [2, 1], 0, "2/3 + 1/3"]],
+    ["Partie d'une scène · portrait"],
+    ["r1", "Rangée étroite", 1080, 638, ["column", [1, 2], 0, "1/3 + 2/3 et Tiers"]],
+    ["r2", "Rangée moitié", 1080, 958, ["column", [1, 1], 0, "1/2 + 1/2"]],
+    ["r3", "Rangée large", 1080, 1278, ["column", [2, 1], 0, "2/3 + 1/3"]],
+    ["Autre"],
+    ["o", "Autre taille…", 0, 0, null]
+  ];
+  const vig = (f) => {
+    const [, , w, h, part] = f;
+    if (!w) return `<span class="vig" style="font-size:16px;color:var(--text-3)">⋯</span>`;
+    if (!part) { const W = w > h ? 30 : 17, H = w > h ? 17 : 30; return `<span class="vig"><span style="width:${W}px;height:${H}px"><i class="me" style="flex:1"></i></span></span>`; }
+    const [dir, ws, me] = part, land = dir === "row";
+    return `<span class="vig"><span style="width:${land ? 30 : 17}px;height:${land ? 17 : 30}px;flex-direction:${dir}">${ws.map((x, i) => `<i class="${i === me ? "me" : ""}" style="flex:${x}"></i>`).join("")}</span></span>`;
+  };
+  const box = document.getElementById("fmts");
+  let cur = "c1";
+  const draw = () => {
+    box.innerHTML = `<b style="font-weight:500">Format</b>` + F.map(f => f.length === 1 ? `<div class="fgroup">${f[0]}</div>` :
+      `<button class="fmt${f[0] === cur ? " on" : ""}" type="button" data-k="${f[0]}">${vig(f)}<span>${f[1]}<small>${f[2] ? f[2] + " × " + f[3] : "Largeur et hauteur"}${f[4] ? " · " + f[4][3] : ""}</small></span></button>`).join("");
+    box.querySelectorAll(".fmt").forEach(b => b.addEventListener("click", () => { if (b.dataset.k !== "o") { cur = b.dataset.k; draw(); } }));
+    const f = F.find(x => x[0] === cur);
+    const ar = `${f[2]}/${f[3]}`;
+    document.getElementById("sizenote").innerHTML = `${vig(f)}<span><b style="font-weight:500">${f[1]}</b> · ${f[2]} × ${f[3]} px${f[4] ? " · la partie en bleu de " + f[4][3] : ""}</span>`;
+    const grid = document.getElementById("tgrid");
+    grid.className = "bigrid" + (f[2] < f[3] ? " tall" : "");
+    const T = [["Information", "Nouveaux horaires", "Accueil ouvert de 8 h à 18 h"], ["Accueil", "Bienvenue", "Horizon SA vous souhaite une bonne journée"], ["Événement", "Portes ouvertes", "Samedi 12 décembre"], ["Promotion", "Offre du mois", "Jusqu'au 31 décembre"], ["Signalétique", "Salle Horizon", "2e étage, à gauche"]];
+    grid.innerHTML = `<div class="tcard" style="--ar:${ar}"><div class="blank2">+</div><b>Page vide</b></div><div class="bigrid-label">Modèles</div>`
+      + T.map(([c, t, s]) => `<div class="tcard" style="--ar:${ar}"><div class="tthumb2"><div class="tpl"><span>${c}</span><b>${t}</b><i></i><span>${s}</span></div></div><b>${t}</b></div>`).join("");
+  };
+  draw();
+}
+</script>
+</body>
+</html>

@@ -59,8 +59,11 @@
   [Parameter]
   public Guid? ZoneId { get; set; }
 
+  /// <summary>The playlist or scene posted, shown again when the window is refused.</summary>
   [Parameter]
-  public Guid? PlaylistId { get; set; }
+  public ScreenShow? Show { get; set; }
+
+  private ScreenShow Chosen => ZoneId is null || Show is null ? new(Screen.PlaylistId, Screen.Scene?.Id) : Show;
 
   /// <summary>The format posted, shown again when the window is refused.</summary>
   [Parameter]
@@ -169,6 +172,10 @@
         {
           <div class="alert alert-error" role="alert">@Alert</div>
         }
+        @if (Screen.Scene is { } shownScene)
+        {
+          <div class="scene-widgets-note tab-widgets-note"><Icon Name="layout" Class="i-sm" /><span>@T["SceneWidgetsNote", shownScene.Name]</span><a class="link" href="/scenes?open=@shownScene.Id&tab=widgets">@T["OpenScene"]</a></div>
+        }
         <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" Feed="Feed" />
         <div class="tab-settings">
         <div class="field @(NameError is null ? "" : "invalid")">
@@ -199,7 +206,11 @@
           {
             <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
           }
-          else if (Screen.Preview.Count > 0)
+          else if (Chosen.Scene is not null && Screen.Scene is { } scene && scene.Id == Chosen.Scene)
+          {
+            <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><SceneParts Scene="scene" Portrait="@((Shape ?? Screen.Shape).IsPortrait)" /></span>@Layer(editable)</div>
+          }
+          else if (Chosen.Scene is null && Screen.Preview.Count > 0)
           {
             <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content"><ScreenSlides Contents="Screen.Preview" /></span>@Layer(editable)</div>
           }
@@ -207,7 +218,7 @@
           {
             <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone"><span class="wd-content screen-preview-neutral"><Wordmark Class="on-dark" /><span class="name">@Screen.Name</span></span>@Layer(editable)</div>
           }
-          <ScreenPlaylistPick Choices="Choices" PlaylistId="@(ZoneId is null ? Screen.PlaylistId : PlaylistId)" Disabled="!editable" />
+          <ScreenPlaylistPick Choices="Choices" Show="Chosen" Portrait="@((Shape ?? Screen.Shape).IsPortrait)" Disabled="!editable" />
         </div>
         @if (Screen.Agenda is { Current.Sleep: true })
         {

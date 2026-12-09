@@ -51,7 +51,7 @@ public sealed class ScheduleForm
     internal static ScheduleForm Of(PlaylistSchedule s) => new()
     {
         Kind = s.Kind == ScheduleKind.Sleep ? Sleep : "list",
-        Playlist = s.PlaylistId?.ToString(),
+        Playlist = s.Kind == ScheduleKind.Scene ? ScreenShow.ScenePrefix + s.SceneId : s.PlaylistId?.ToString(),
         Target = s.Target.ToString().ToLowerInvariant(),
         Zones = s.Target == ScheduleTarget.Zones ? [.. s.Targets] : [],
         Screens = s.Target == ScheduleTarget.Screens ? [.. s.Targets] : [],
@@ -104,9 +104,14 @@ public sealed class ScheduleForm
             }
         }
 
+        var show = ScreenShow.Parse(Playlist);
+        var kind = Kind == Sleep ? ScheduleKind.Sleep : show.Scene is not null ? ScheduleKind.Scene : ScheduleKind.List;
         return new ScheduleInput(
-            Kind == Sleep ? ScheduleKind.Sleep : ScheduleKind.List, Guid.TryParse(Playlist, out var playlist) ? playlist : null, target,
-            target == ScheduleTarget.Zones ? [.. Zones] : target == ScheduleTarget.Screens ? [.. Screens] : [], days, start, end, from, to);
+            kind, show.Playlist, target,
+            target == ScheduleTarget.Zones ? [.. Zones] : target == ScheduleTarget.Screens ? [.. Screens] : [], days, start, end, from, to)
+        {
+            SceneId = show.Scene,
+        };
     }
 
     /// <summary>

@@ -1,0 +1,70 @@
+@* The add window of a scene (scenes.md, rule 18): the scenes of the company, one choice, a double click adds at once. A playlist played in a part
+   of a scene cannot hold one (rule 7 ter): the error says which scene plays it. *@
+@using Linkivi.Playlists.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot"><AppDot App="@Applications.Scene" Small />@T["ScenePickTitle", ListName]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <form id="add-scene" class="picker-body" method="post" @formname="add-scene" @onsubmit="OnSubmit" data-picker>
+      <AntiforgeryToken />
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @if (Scenes.Count == 0)
+      {
+        <div class="empty">
+          <span class="empty-icon"><Icon Name="layout" /></span>
+          <p>@T["ScenePickEmpty"]</p>
+          <a class="btn btn-secondary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["SceneNew"]</a>
+        </div>
+      }
+      else
+      {
+        <ul class="picker-grid" aria-label="@T["AppScene"]">
+          @foreach (var scene in Scenes)
+          {
+            <li>
+              <label class="tile" data-name="@scene.Name">
+                <input class="sr-only" type="radio" name="SceneId" value="@scene.Id" aria-label="@scene.Name" />
+                <span class="tile-thumb scene-tile-thumb"><SceneMini Scene="scene" /></span>
+                <span class="check" aria-hidden="true"></span>
+                <span class="tile-name" title="@scene.Name">@scene.Name</span>
+                <span class="tile-meta">@T[scene.Portrait ? "ScenePortrait" : "SceneLandscape"] · @(scene.Parts == 1 ? T["ScenePartsOne"] : T["ScenePartsMany", scene.Parts])</span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </form>
+    <div class="modal-foot">
+      <span class="picker-foot-note" aria-live="polite">
+        <b data-picker-chosen data-none="@T["SceneChosenNone"]">@T["SceneChosenNone"]</b>
+        · @T["ScenePickNote"]
+      </span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-scene" data-picker-add disabled="@(Scenes.Count == 0)">@T["SceneAdd"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string ListName { get; set; } = "";
+
+  [Parameter]
+  public IReadOnlyList<SceneSummary> Scenes { get; set; } = [];
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

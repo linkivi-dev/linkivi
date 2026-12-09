@@ -1,5 +1,5 @@
-@* The applications the company has on, at the right of a playlist (rule 3; applications.md, rule 16): + adds at the end,
-   dragging adds where it is dropped. *@
+@* The applications the company has on, at the right of a playlist (rule 3; applications.md, rule 16), then Scène, always offered (scenes.md,
+   rule 18): + adds at the end, dragging adds where it is dropped. *@
 @inject IStringLocalizer<PlaylistText> T
 @inject PlaylistAccess Access
 
@@ -14,7 +14,7 @@
   </div>
   @if (Enabled.Count > 0)
   {
-    @foreach (var (group, apps) in Groups)
+    @foreach (var (group, apps) in Groups.Append(("GroupScenes", [Applications.Scene])))
     {
       <div class="app-group">@T[group]</div>
       <ul class="app-list">

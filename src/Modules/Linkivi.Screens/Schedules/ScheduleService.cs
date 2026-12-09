@@ -58,7 +58,7 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
 
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
-        if (input.Kind == ScheduleKind.List && snapshot.PlaylistOf(input.PlaylistId) is null)
+        if ((input.Kind == ScheduleKind.List && snapshot.PlaylistOf(input.PlaylistId) is null) || (input.Kind == ScheduleKind.Scene && snapshot.SceneOf(input.SceneId) is null))
         {
             return (ScheduleOutcome.PlaylistMissing, Guid.Empty, null);
         }
@@ -93,12 +93,19 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
         }
 
         (schedule.Kind, schedule.PlaylistId, schedule.Target, schedule.Targets) =
-            (input.Kind, input.Kind == ScheduleKind.Sleep ? null : input.PlaylistId, input.Target, targets);
+            (input.Kind, input.Kind == ScheduleKind.List ? input.PlaylistId : null, input.Target, targets);
+        schedule.SceneId = input.Kind == ScheduleKind.Scene ? input.SceneId : null;
         (schedule.Days, schedule.Start, schedule.End, schedule.From, schedule.To) = (input.Days & AgendaSlot.AllDays, input.Start, input.End, input.From, input.To);
         if (!CanChange(schedule, screens, snapshot))
         {
             db.ChangeTracker.Clear();
             return (ScheduleOutcome.NotAllowed, Guid.Empty, null);
+        }
+
+        if (snapshot.SceneOf(schedule.SceneId) is { } scene && screens.Any(x => schedule.Covers(x.Id, snapshot.ZoneOf(x)) && x.Orientation != scene.Orientation))
+        {
+            db.ChangeTracker.Clear();
+            return (ScheduleOutcome.SceneFormat, Guid.Empty, null);
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -152,9 +159,13 @@ internal sealed class ScheduleService(ScreensDbContext db, ScreenAccess access, 
         return ScheduleOutcome.Done;
     }
 
-    /// <summary>« Veille » for a sleep (rule 43), else the name of its playlist; null when the playlist is gone.</summary>
-    private string? Name(PlaylistSchedule schedule, ScreenDirectory.Snapshot snapshot) =>
-        schedule.Kind == ScheduleKind.Sleep ? text["Sleep"] : snapshot.PlaylistOf(schedule.PlaylistId)?.Name;
+    /// <summary>« Veille » for a sleep (rule 43), else the name of its playlist or scene; null when it is gone.</summary>
+    private string? Name(PlaylistSchedule schedule, ScreenDirectory.Snapshot snapshot) => schedule.Kind switch
+    {
+        ScheduleKind.Sleep => text["Sleep"],
+        ScheduleKind.Scene => snapshot.SceneOf(schedule.SceneId)?.Name,
+        _ => snapshot.PlaylistOf(schedule.PlaylistId)?.Name,
+    };
 
     /// <summary>The order of priority: the lowest rank first, then the newest (rule 34).</summary>
     private static List<PlaylistSchedule> Ordered(IEnumerable<PlaylistSchedule> schedules) =>

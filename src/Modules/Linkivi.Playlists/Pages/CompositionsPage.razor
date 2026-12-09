@@ -95,7 +95,7 @@
 }
 else if (Access.CanEdit && Find(Delete) is { } deleted)
 {
-  <CompositionDeleteDialog Card="deleted" Back="@Back" OnSubmit="() => DeleteAsync(deleted)" />
+  <CompositionDeleteDialog Card="deleted" Scenes="deleteScenes" Back="@Back" OnSubmit="() => DeleteAsync(deleted)" />
 }
 else if (Access.CanEdit && Find(AddTo) is { } added)
 {

@@ -9,6 +9,17 @@
       <h2 id="delete-title">@T["DeleteTitle", Card.Name]</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
+    @if (Scenes.Count > 0)
+    {
+      <div class="modal-body">
+        <p>@T["DeleteRefusedScene", string.Join(", ", Scenes.Select(s => $"« {s} »"))]</p>
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-primary" href="@Back">@T["Close"]</a>
+      </div>
+    }
+    else
+    {
     <div class="modal-body">
       <p>@(Card.Lists.Count switch
       {
@@ -22,12 +33,17 @@
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
       <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
     </div>
+    }
   </form>
 </div>
 
 @code {
   [Parameter, EditorRequired]
   public CompositionCard Card { get; set; } = null!;
+
+  /// <summary>The scenes whose fixed part shows it: deleting is refused (scenes.md, rule 7 bis).</summary>
+  [Parameter]
+  public IReadOnlyList<string> Scenes { get; set; } = [];
 
   [Parameter, EditorRequired]
   public string Back { get; set; } = "";

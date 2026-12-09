@@ -12,6 +12,9 @@ public sealed record PlaylistRef(Guid Id, string Name);
 public sealed record CompositionCard(Guid Id, string Name, CompositionDocument Doc, uint Version, DateTimeOffset UpdatedAt, IReadOnlyList<PlaylistRef> Lists)
 {
     public bool IsPortrait => Doc.H > Doc.W;
+
+    /// <summary>The scenes whose fixed part shows it, by name: it cannot be deleted meanwhile (scenes.md, rule 7 bis).</summary>
+    public IReadOnlyList<string> Scenes { get; init; } = [];
 }
 
 /// <summary>The outcome of a save, with the composition (created by the first save of a new one) and its new version.</summary>
@@ -22,7 +25,8 @@ internal sealed record CompositionSaved(PlaylistOutcome Outcome, Guid? Id = null
 /// duplicate, delete, add to a list. Changing a page raises the draft of every list that uses it.
 /// </summary>
 internal sealed class CompositionLibrary(
-    PlaylistsDbContext db, CompositionUses uses, PlaylistChanges changes, PlaylistAccess access, IMediaLibrary library, IOrganizationDirectory organizations, TimeProvider clock)
+    PlaylistsDbContext db, CompositionUses uses, PlaylistChanges changes, PlaylistAccess access, IMediaLibrary library, IOrganizationDirectory organizations, TimeProvider clock,
+    IEnumerable<Linkivi.Playlists.Contracts.ICompositionUsage> usages)
 {
     public async Task<IReadOnlyList<CompositionCard>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -36,7 +40,7 @@ internal sealed class CompositionLibrary(
     {
         access.DemandView();
         var row = await db.Library.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false);
-        return row is null ? null : Card(row, await UsesAsync(cancellationToken).ConfigureAwait(false));
+        return row is null ? null : Card(row, await UsesAsync(cancellationToken).ConfigureAwait(false)) with { Scenes = await ScenesAsync(id, cancellationToken).ConfigureAwait(false) };
     }
 
     /// <summary>Every composition used by a list, with the lists, by name.</summary>
@@ -125,10 +129,27 @@ internal sealed class CompositionLibrary(
         return created.Id;
     }
 
-    /// <summary>« Supprimer » (rule 1 quater): taken out of the lists that use it, which wait for « Publier ».</summary>
+    /// <summary>The scenes whose fixed part shows the composition, by name.</summary>
+    public async Task<IReadOnlyList<string>> ScenesAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var names = new List<string>();
+        foreach (var usage in usages)
+        {
+            names.AddRange(await usage.ScenesAsync(id, cancellationToken).ConfigureAwait(false));
+        }
+
+        return names;
+    }
+
+    /// <summary>« Supprimer » (rule 1 quater): taken out of the lists that use it, which wait for « Publier »; refused while a fixed part of a scene shows it.</summary>
     public async Task<PlaylistOutcome> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
+        if ((await ScenesAsync(id, cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return PlaylistOutcome.InUse;
+        }
+
         if (await db.Library.SingleOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false) is not { } found)
         {
             return PlaylistOutcome.NotFound;

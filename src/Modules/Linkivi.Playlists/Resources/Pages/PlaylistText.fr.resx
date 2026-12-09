@@ -436,4 +436,23 @@
   <data name="BadgeEachArticle" xml:space="preserve"><value>{0} s chacun</value></data>
   <data name="BadgeQr" xml:space="preserve"><value>QR code</value></data>
   <data name="BadgeFeedDown" xml:space="preserve"><value>Flux injoignable depuis {0} h</value></data>
+  <data name="GroupScenes" xml:space="preserve"><value>Scènes</value></data>
+  <data name="AppScene" xml:space="preserve"><value>Scène</value></data>
+  <data name="AppSceneHint" xml:space="preserve"><value>Une scène pendant sa durée</value></data>
+  <data name="ScenePickTitle" xml:space="preserve"><value>Ajouter une scène à « {0} »</value></data>
+  <data name="ScenePickEmpty" xml:space="preserve"><value>Aucune scène pour l’instant. Créez-en une dans Scènes.</value></data>
+  <data name="SceneNew" xml:space="preserve"><value>Nouvelle scène</value></data>
+  <data name="ScenePortrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="SceneLandscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="ScenePartsOne" xml:space="preserve"><value>1 partie</value></data>
+  <data name="ScenePartsMany" xml:space="preserve"><value>{0} parties</value></data>
+  <data name="SceneChosenNone" xml:space="preserve"><value>Aucune scène choisie</value></data>
+  <data name="ScenePickNote" xml:space="preserve"><value>elle passe pendant sa durée, puis la liste continue</value></data>
+  <data name="SceneAdd" xml:space="preserve"><value>Ajouter la scène</value></data>
+  <data name="NothingChosenScene" xml:space="preserve"><value>Choisissez une scène.</value></data>
+  <data name="SceneLoopRefused" xml:space="preserve"><value>Cette liste est jouée dans une partie de la scène « {0} » : elle ne peut pas contenir de scène.</value></data>
+  <data name="SceneGone" xml:space="preserve"><value>Scène supprimée</value></data>
+  <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
+  <data name="OddShapeIn" xml:space="preserve"><value>Réduite avec des bandes dans la partie {0} de « {1} »</value></data>
+  <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
 </root>
