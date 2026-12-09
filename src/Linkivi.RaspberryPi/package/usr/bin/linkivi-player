@@ -1,0 +1,90 @@
+#!/bin/bash
+# Le player Linkivi sur ce Raspberry Pi, pour un technicien en SSH (players.md, règle 39 ; ADR 0028).
+set -u
+# shellcheck source=common.sh
+. /usr/lib/linkivi/common.sh
+
+usage() {
+  cat <<'TEXTE'
+Usage : linkivi-player <commande>
+  status            état du player : serveur, versions, fichiers gardés, réseau
+  version           version du paquet
+  reload            relance Chromium sans rien effacer (sudo)
+  forget            déconnecte l'écran : efface le jeton et les fichiers gardés, un nouveau code s'affiche (sudo)
+  server <adresse>  change de serveur, puis déconnecte l'écran (sudo)
+  desktop           rend le bureau au démarrage et arrête Linkivi (sudo)
+  kiosk             remet Linkivi au démarrage (sudo)
+TEXTE
+}
+
+need_root() {
+  if [ "$(id -u)" != 0 ]; then
+    echo "Cette commande change le Pi : relancez-la avec sudo." >&2
+    exit 1
+  fi
+}
+
+line() {
+  printf '%-12s%s\n' "$1" "$2"
+}
+
+status() {
+  local server data reach kept free
+  server=$(linkivi_conf SERVER)
+  data=$(linkivi_home)
+  if curl -fsS -o /dev/null --max-time 8 "$server/player" 2>/dev/null; then reach="joignable"; else reach="injoignable"; fi
+  kept=$(du -sh "$data/chromium" 2>/dev/null | cut -f1)
+  free=$(df -h --output=avail / 2>/dev/null | tail -n 1 | tr -d ' ')
+  line "Serveur" "${server:-non réglé} · $reach"
+  line "Mode" "$([ "$(linkivi_conf MODE)" = desktop ] && echo "bureau (Linkivi arrêté)" || echo "Linkivi au démarrage")"
+  line "Version" "linkivi-player $(linkivi_version) · $("$(linkivi_browser)" --version 2>/dev/null | head -n 1)"
+  line "Gardé" "${kept:-rien} · ${free:-?} libres"
+  line "Réseau" "$(linkivi_network) · $(linkivi_ip)"
+}
+
+restart_kiosk() {
+  [ "$(linkivi_conf MODE)" = desktop ] && return 0
+  systemctl restart linkivi-kiosk.service
+}
+
+forget() {
+  local data
+  data=$(linkivi_home)
+  systemctl stop linkivi-kiosk.service 2>/dev/null || true
+  rm -rf "$data/chromium" "$data/loaded"
+  restart_kiosk
+  echo "Écran déconnecté : un nouveau code s'affiche."
+}
+
+case "${1:-}" in
+  status) status ;;
+  version) linkivi_version ;;
+  reload) need_root; restart_kiosk; echo "Chromium relancé." ;;
+  forget) need_root; forget ;;
+  server)
+    need_root
+    address=${2:-}; address=${address%/}
+    if ! linkivi_valid_server "$address"; then
+      echo "Adresse refusée : donnez par exemple https://app.linkivi.ch, sans chemin." >&2
+      exit 1
+    fi
+    linkivi_set_conf SERVER "$address"
+    forget
+    ;;
+  desktop)
+    need_root
+    linkivi_set_conf MODE desktop
+    systemctl disable --now linkivi-kiosk.service >/dev/null 2>&1 || true
+    systemctl enable getty@tty1.service >/dev/null 2>&1 || true
+    if command -v raspi-config >/dev/null 2>&1; then raspi-config nonint do_boot_behaviour B4 || true; else systemctl set-default graphical.target >/dev/null 2>&1 || true; fi
+    echo "Le bureau revient au prochain démarrage (sudo reboot). « sudo linkivi-player kiosk » remet Linkivi."
+    ;;
+  kiosk)
+    need_root
+    linkivi_set_conf MODE kiosk
+    /usr/lib/linkivi/setup
+    echo "Linkivi revient au prochain démarrage (sudo reboot)."
+    ;;
+  -h | --help | help | "") usage ;;
+  *) usage >&2; exit 2 ;;
+esac
