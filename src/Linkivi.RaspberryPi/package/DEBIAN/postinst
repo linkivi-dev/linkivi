@@ -1,0 +1,15 @@
+#!/bin/sh
+# Règle le Pi après l'installation ; une mise à jour relance Chromium (players.md, règles 32 et 33).
+set -e
+if [ "$1" = configure ]; then
+  if [ -r /etc/linkivi/player.conf ]; then
+    /usr/lib/linkivi/setup
+    if [ -n "${2:-}" ] && [ -d /run/systemd/system ]; then
+      systemctl daemon-reload || true
+      systemctl try-restart linkivi-kiosk.service linkivi-network.service || true
+    fi
+  else
+    echo "Linkivi : installez le player avec la commande donnée dans Réglages › Players."
+  fi
+fi
+exit 0

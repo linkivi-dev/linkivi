@@ -7,6 +7,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\Linkivi.RaspberryPi\install.sh" LogicalName="Linkivi.Screens.raspberrypi-install.sh" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
   </ItemGroup>
   <ItemGroup>

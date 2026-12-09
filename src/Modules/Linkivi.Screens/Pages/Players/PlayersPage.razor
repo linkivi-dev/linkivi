@@ -1,5 +1,5 @@
 @page "/settings/players"
-@* Réglages > Players (players.md, rule 27): the players to install on the screens; today the APK of the Android app. *@
+@* Réglages > Players (players.md, rule 27): the players to install on the screens; the APK of the Android app and the Raspberry Pi package. *@
 @using System.Globalization
 @using Microsoft.Extensions.Configuration
 @inject ScreenAccess Access
@@ -34,6 +34,7 @@
       </ol>
     }
   </section>
+  <RaspberryPiCard />
 </div>
 
 @code {

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Paquet retiré : le Pi revient à son démarrage d'avant (bureau s'il est installé, sinon la console).
+set -e
+if [ "$1" = remove ]; then
+  if [ -d /run/systemd/system ]; then
+    systemctl disable --now linkivi-kiosk.service linkivi-network.service >/dev/null 2>&1 || true
+  else
+    systemctl disable linkivi-kiosk.service linkivi-network.service >/dev/null 2>&1 || true
+  fi
+  systemctl enable getty@tty1.service >/dev/null 2>&1 || true
+  if [ -e /usr/share/xsessions ] || [ -e /usr/share/wayland-sessions ]; then
+    systemctl set-default graphical.target >/dev/null 2>&1 || true
+  fi
+fi
+exit 0

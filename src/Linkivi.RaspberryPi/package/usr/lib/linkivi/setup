@@ -1,0 +1,71 @@
+#!/bin/bash
+# Règle le Pi pour Linkivi (players.md, règles 33, 34 et 36 ; ADR 0028). Relancé à chaque installation du paquet : sans effet
+# sur ce qui est déjà fait. Respecte « linkivi-player desktop » (MODE=desktop) : le bureau reste alors au démarrage.
+set -eu
+# shellcheck source=common.sh
+. /usr/lib/linkivi/common.sh
+
+backup() {
+  [ -f "$1" ] && [ ! -f "$1.avant-linkivi" ] && cp -p "$1" "$1.avant-linkivi"
+  return 0
+}
+
+# systemctl sans systemd en marche (conteneur de test, image en préparation) : les liens sont posés, rien n'est démarré.
+unit() {
+  systemctl "$@" >/dev/null 2>&1 || true
+}
+
+user=$(linkivi_conf USER)
+if [ -z "$user" ] || ! id "$user" >/dev/null 2>&1; then
+  echo "Linkivi : utilisateur introuvable dans $LINKIVI_CONF. Relancez la commande d'installation." >&2
+  exit 1
+fi
+
+mkdir -p /etc/systemd/system/linkivi-kiosk.service.d
+printf '[Service]\nUser=%s\n' "$user" >/etc/systemd/system/linkivi-kiosk.service.d/user.conf
+
+# Écran jamais en veille, HDMI en 1920 × 1080, démarrage silencieux : une seule ligne dans cmdline.txt.
+cmdline=/boot/firmware/cmdline.txt
+[ -f "$cmdline" ] || cmdline=/boot/cmdline.txt
+if [ -f "$cmdline" ]; then
+  backup "$cmdline"
+  kept=$(tr ' ' '\n' <"$cmdline" | grep -v -E '^(video=HDMI-A-[12]:.*|consoleblank=.*|logo\.nologo|loglevel=.*|vt\.global_cursor_default=.*|quiet|splash|plymouth\.ignore-serial-consoles)$' | grep -v '^$' | tr '\n' ' ')
+  echo "${kept}video=HDMI-A-1:1920x1080@60 video=HDMI-A-2:1920x1080@60 consoleblank=0 logo.nologo quiet loglevel=3 vt.global_cursor_default=0" >"$cmdline"
+fi
+config=$(dirname "$cmdline")/config.txt
+if [ -f "$config" ] && ! grep -q '^disable_splash=1' "$config"; then
+  backup "$config"
+  printf '\n# Linkivi : sans écran arc-en-ciel au démarrage\ndisable_splash=1\n' >>"$config"
+fi
+
+# Un Pi figé redémarre ; le journal reste en mémoire pour ménager la carte SD.
+mkdir -p /etc/systemd/system.conf.d /etc/systemd/journald.conf.d
+printf '[Manager]\nRuntimeWatchdogSec=15\n' >/etc/systemd/system.conf.d/linkivi.conf
+printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=30M\n' >/etc/systemd/journald.conf.d/linkivi.conf
+
+# Wi-Fi dont le mot de passe n'est gardé que pour l'utilisateur du bureau : enregistré pour le système (leçon du POC).
+if command -v nmcli >/dev/null 2>&1; then
+  nmcli -t -f UUID,TYPE connection show 2>/dev/null | while IFS=: read -r uuid type; do
+    [ "$type" = 802-11-wireless ] || continue
+    name=$(nmcli -g connection.id connection show "$uuid" 2>/dev/null || true)
+    flags=$(nmcli -g 802-11-wireless-security.psk-flags connection show "$uuid" 2>/dev/null || true)
+    case "$flags" in "" | 0*) continue ;; esac
+    psk=$(sudo -u "$user" nmcli -s -g 802-11-wireless-security.psk connection show "$uuid" 2>/dev/null || true)
+    if [ -n "$psk" ]; then
+      nmcli connection modify "$uuid" 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk "$psk" connection.permissions "" \
+        && echo "Wi-Fi « $name » : mot de passe enregistré pour le système."
+    else
+      echo "Wi-Fi « $name » : mot de passe introuvable. Pour qu'il se reconnecte seul, tapez une fois :"
+      echo "  sudo nmcli connection modify \"$name\" 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk \"<mot de passe>\""
+    fi
+  done
+fi
+
+unit daemon-reload
+unit enable linkivi-network.service
+if [ "$(linkivi_conf MODE)" = desktop ]; then
+  exit 0
+fi
+unit set-default multi-user.target
+unit disable getty@tty1.service
+unit enable linkivi-kiosk.service

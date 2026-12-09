@@ -12,6 +12,7 @@ internal static class ScreenFormat
         {
             "web" => t["DeviceWeb"].Value,
             "androidtv" => t["Device_androidtv"].Value,
+            "raspberry" => t["Device_raspberry"].Value,
             _ => device.PlayerType ?? "",
         }, device.PlayerVersion ?? ""];
 

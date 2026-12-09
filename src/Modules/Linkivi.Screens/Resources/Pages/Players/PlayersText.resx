@@ -17,4 +17,15 @@
   <data name="Step3" xml:space="preserve"><value>Open Linkivi: a 6-digit code appears.</value></data>
   <data name="Step4" xml:space="preserve"><value>Enter this code in Screens, “Connect a screen”.</value></data>
   <data name="Hint" xml:space="preserve"><value>Phone, tablet or Android TV box</value></data>
+  <data name="PiName" xml:space="preserve"><value>Raspberry Pi</value></data>
+  <data name="PiHint" xml:space="preserve"><value>Raspberry Pi 4 or 5, at least 2 GB of memory, Raspberry Pi OS 64-bit</value></data>
+  <data name="PiDetails" xml:space="preserve"><value>Version {0} · uploaded on {1} · {2}</value></data>
+  <data name="PiMissing" xml:space="preserve"><value>{0} · the player has not been uploaded to this server yet.</value></data>
+  <data name="PiCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="PiCopied" xml:space="preserve"><value>Copied</value></data>
+  <data name="PiStep1" xml:space="preserve"><value>With Raspberry Pi Imager, install Raspberry Pi OS Lite 64-bit on the SD card, setting up Wi-Fi and SSH.</value></data>
+  <data name="PiStep2" xml:space="preserve"><value>Plug the Pi into the TV, then open a terminal on the Pi or connect over SSH.</value></data>
+  <data name="PiStep3" xml:space="preserve"><value>Paste the command: the Pi installs itself and restarts on a code.</value></data>
+  <data name="PiStep4" xml:space="preserve"><value>In Screens, “Connect a screen”, enter this code or scan the QR code.</value></data>
+  <data name="PiNote" xml:space="preserve"><value>A Pi with a desktop works too. Running the command again updates the player.</value></data>
 </root>

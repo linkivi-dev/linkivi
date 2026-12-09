@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- « Pas de connexion à Linkivi » : le Pi n'a jamais chargé le player et le serveur ne répond pas (players.md, règle 38).
+     Le script kiosk ouvre le player dès que le serveur répond ; cette page ne fait qu'expliquer et compter. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Linkivi</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1f3a;color:#e8eef5;font-family:"IBM Plex Sans","DejaVu Sans",sans-serif;overflow:hidden;cursor:none}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4vw}
+svg{width:6vw;height:6vw;color:#9aaabd}
+h1{margin:0;font-size:3vw;font-weight:500}
+p{margin:0;font-size:1.7vw;color:#c9d3df;max-width:56vw;line-height:1.4}
+.retry{font-size:1.4vw;color:#9fb0c3}
+footer{position:fixed;left:0;right:0;bottom:2.4vw;text-align:center;font:1.2vw/1.4 "DejaVu Sans Mono",monospace;color:#5b6e88}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.8 5.2A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 4-2.2M15 10.5a10 10 0 0 1 4 2M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".6" fill="currentColor"/><path d="M3 3l18 18"/></svg>
+  <h1 id="title"></h1>
+  <p id="help"></p>
+  <div class="retry" id="retry"></div>
+</main>
+<footer id="foot"></footer>
+<script>
+{
+  const texts = {
+    fr: { title: "Pas de connexion à Linkivi", help: "Vérifiez le câble réseau ou le Wi-Fi du Raspberry Pi. L'écran reprendra seul dès que la connexion revient.", retry: "Nouvel essai dans {0} s", none: "aucune adresse IP", unknown: "aucun réseau" },
+    en: { title: "No connection to Linkivi", help: "Check the network cable or the Wi-Fi of the Raspberry Pi. The screen will resume on its own as soon as the connection is back.", retry: "Trying again in {0} s", none: "no IP address", unknown: "no network" },
+  };
+  const t = (navigator.language || "fr").toLowerCase().startsWith("fr") ? texts.fr : texts.en;
+  const query = new URLSearchParams(location.search);
+  const host = (query.get("server") || "").replace(/^https?:\/\//, "");
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("help").textContent = t.help;
+  document.getElementById("foot").textContent = [query.get("network") || t.unknown, query.get("ip") || t.none, host, query.get("version") || ""].filter(Boolean).join(" · ");
+  let left = 10;
+  const tick = () => {
+    document.getElementById("retry").textContent = t.retry.replace("{0}", left);
+    left = left > 1 ? left - 1 : 10;
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>

@@ -24,7 +24,8 @@
       window.linkiviDown?.();
     }
   }
-  // « Pour commencer » : copier l'adresse du player ; le bouton dit « Adresse copiée » deux secondes (accueil.md, règle 14).
+  // « Copier » (adresse du player sur l'accueil, accueil.md, règle 14 ; commande du Raspberry Pi, players.md, règle 40) :
+  // le bouton dit « copiée » deux secondes.
   async function copy(event) {
     const button = event.target.closest("[data-copy]");
     if (!button) return;
@@ -34,17 +35,20 @@
       return;
     }
     const label = button.getAttribute("aria-label");
+    const text = button.textContent;
     button.setAttribute("aria-label", button.dataset.copied);
     button.title = button.dataset.copied;
+    if (button.dataset.copiedText) button.textContent = button.dataset.copiedText;
     button.classList.add("is-copied");
     window.setTimeout(() => {
       button.setAttribute("aria-label", label);
       button.title = label;
+      if (button.dataset.copiedText) button.textContent = text;
       button.classList.remove("is-copied");
     }, 2000);
   }
+  document.addEventListener("click", copy);
   if (home) {
-    home.addEventListener("click", copy);
     window.setInterval(refresh, 10000);
     window.setInterval(tell, 1000);
     document.addEventListener("visibilitychange", refresh);
