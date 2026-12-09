@@ -4,7 +4,7 @@ import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
 import { localDay, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
-import { dropOldFeedImages, keepImage, keptImage } from "./store.ts";
+import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
@@ -233,20 +233,18 @@ export class Playback {
   }
 
   /**
-   * Keeps the files of the programmed playlists ahead of their time, so that a slot starts without network too (ADR 0020).
-   * A shell keeps every file of the version on its own disk instead (players.md, rule 23).
+   * Keeps every file of the version as soon as it arrives, those shown now first, then those of the programmed playlists, so that the
+   * whole loop and every slot play without network too (players.md, rule 10; ADR 0020). A shell keeps them on its own disk (rule 23).
    */
-  async keep(planned: readonly string[], all: readonly string[]): Promise<void> {
+  async keep(files: readonly string[]): Promise<void> {
     const bridge = nativeBridge();
     if (bridge) {
-      bridge.keep(this.token, JSON.stringify(uniqueFiles(all)));
+      bridge.keep(this.token, JSON.stringify(uniqueFiles(files)));
       return;
     }
-    for (const url of planned) {
+    for (const url of uniqueFiles(files)) {
       try {
-        if (!(await keptImage(url))) {
-          await keepImage(url, await download(this.token, url, () => undefined));
-        }
+        await kept(url, () => download(this.token, url, () => undefined));
       } catch {
         // Tried again with the next state.
       }
@@ -348,11 +346,7 @@ export class Playback {
       return;
     }
     void (async () => {
-      let blob = await keptImage(item.url);
-      if (!blob) {
-        blob = await download(this.token, item.url, () => undefined);
-        void keepImage(item.url, blob);
-      }
+      const blob = await kept(item.url, () => download(this.token, item.url, () => undefined));
       if (!this.sources.has(item.url)) this.sources.set(item.url, URL.createObjectURL(blob));
     })().catch(() => undefined);
   }
@@ -368,11 +362,7 @@ export class Playback {
       this.sources.set(url, local);
       return local;
     }
-    let blob = await keptImage(url);
-    if (!blob) {
-      blob = await this.download((onShare) => download(this.token, url, onShare));
-      void keepImage(url, blob);
-    }
+    const blob = await kept(url, () => this.download((onShare) => download(this.token, url, onShare)));
     const source = URL.createObjectURL(blob);
     this.sources.set(url, source);
     return source;

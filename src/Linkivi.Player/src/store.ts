@@ -48,6 +48,24 @@ export async function keepImage(url: string, image: Blob): Promise<void> {
   }
 }
 
+const fetching = new Map<string, Promise<Blob>>();
+
+/** The file kept on the device, or downloaded once and kept: a file asked again while it downloads waits for the same download. */
+export async function kept(url: string, fetch: () => Promise<Blob>): Promise<Blob> {
+  const known = await keptImage(url);
+  if (known) return known;
+  let pending = fetching.get(url);
+  if (!pending) {
+    pending = fetch().then(async (blob) => {
+      await keepImage(url, blob);
+      return blob;
+    });
+    fetching.set(url, pending);
+    void pending.catch(() => undefined).finally(() => fetching.delete(url));
+  }
+  return pending;
+}
+
 /** Drops the images the new state no longer shows, so the cache holds one playlist. */
 export async function purge(state: PlayerState): Promise<void> {
   const shown = everyImage(state);
