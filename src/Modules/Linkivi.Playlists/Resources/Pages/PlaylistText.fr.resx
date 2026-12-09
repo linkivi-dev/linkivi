@@ -455,4 +455,5 @@
   <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
   <data name="OddShapeIn" xml:space="preserve"><value>Réduite avec des bandes dans la partie {0} de « {1} »</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
+  <data name="PlanPlaylists" xml:space="preserve"><value>Votre offre Free contient 10 listes. Supprimez-en une qui ne sert plus ; l'offre Essentiel arrive bientôt.</value></data>
 </root>

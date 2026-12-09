@@ -12,6 +12,9 @@ internal enum PlaylistOutcome
     NothingChosen,
     InUse,
     TooLong,
+
+    /// <summary>The company has as many playlists or compositions as its offer allows (facturation.md, rule 2).</summary>
+    PlanLimit,
 }
 
 /// <summary>

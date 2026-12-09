@@ -14,7 +14,7 @@
   </div>
   @if (Enabled.Count > 0)
   {
-    @foreach (var (group, apps) in Groups.Append(("GroupScenes", [Applications.Scene])))
+    @foreach (var (group, apps) in Scenes ? Groups.Append(("GroupScenes", [Applications.Scene])) : Groups)
     {
       <div class="app-group">@T[group]</div>
       <ul class="app-list">
@@ -47,6 +47,10 @@
   /// <summary>The applications the company has on, read by the page with its other queries: one context, one query at a time.</summary>
   [Parameter, EditorRequired]
   public IReadOnlyList<string> Enabled { get; set; } = [];
+
+  /// <summary>Scenes are in the offer (facturation.md, rule 3); otherwise Scène is not offered.</summary>
+  [Parameter]
+  public bool Scenes { get; set; } = true;
 
   private string Installed => Enabled.Count switch
   {

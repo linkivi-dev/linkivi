@@ -231,6 +231,12 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("plan");
+
                     b.Property<string>("ScreenSettingsCode")
                         .IsRequired()
                         .HasMaxLength(4)

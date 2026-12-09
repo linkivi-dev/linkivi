@@ -16,6 +16,8 @@ public sealed class OrganizationsModule : IModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<OrganizationsDbContext>();
         services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+        services.AddScoped<IPlanLimits, CurrentPlan>();
+        services.AddSingleton<NewAccountPlan>();
         services.AddScoped<OrganizationAccess>();
         services.AddScoped<ZoneService>();
         services.AddScoped<OrganizationSettings>();

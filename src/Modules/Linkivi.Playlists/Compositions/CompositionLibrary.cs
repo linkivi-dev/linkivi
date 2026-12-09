@@ -26,7 +26,7 @@ internal sealed record CompositionSaved(PlaylistOutcome Outcome, Guid? Id = null
 /// </summary>
 internal sealed class CompositionLibrary(
     PlaylistsDbContext db, CompositionUses uses, PlaylistChanges changes, PlaylistAccess access, IMediaLibrary library, IOrganizationDirectory organizations, TimeProvider clock,
-    IEnumerable<Linkivi.Playlists.Contracts.ICompositionUsage> usages)
+    IEnumerable<Linkivi.Playlists.Contracts.ICompositionUsage> usages, IPlanLimits plans)
 {
     public async Task<IReadOnlyList<CompositionCard>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -68,6 +68,11 @@ internal sealed class CompositionLibrary(
         var now = clock.GetUtcNow();
         if (id is null)
         {
+            if (await FullAsync(cancellationToken).ConfigureAwait(false))
+            {
+                return new(PlaylistOutcome.PlanLimit);
+            }
+
             var created = new SavedComposition { Id = Guid.CreateVersion7(), Name = trimmed, Document = document, CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now };
             db.Library.Add(created);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -111,13 +116,25 @@ internal sealed class CompositionLibrary(
         return new(PlaylistOutcome.Done, found.Id, found.Version);
     }
 
+    /// <summary>The company has as many compositions as its offer allows (facturation.md, rule 2).</summary>
+    public async Task<bool> FullAsync(CancellationToken cancellationToken = default)
+    {
+        var limits = await plans.CurrentAsync(cancellationToken).ConfigureAwait(false);
+        return limits.Compositions is not null && PlanLimits.Full(limits.Compositions, await db.Library.CountAsync(cancellationToken).ConfigureAwait(false));
+    }
+
     /// <summary>« Dupliquer » (rule 1 ter): « Copie de … », in no list.</summary>
-    public async Task<Guid?> DuplicateAsync(Guid id, Func<string, string> copyOf, CancellationToken cancellationToken = default)
+    public async Task<(PlaylistOutcome Outcome, Guid? Id)> DuplicateAsync(Guid id, Func<string, string> copyOf, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
         if (await db.Library.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false) is not { } found)
         {
-            return null;
+            return (PlaylistOutcome.NotFound, null);
+        }
+
+        if (await FullAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return (PlaylistOutcome.PlanLimit, null);
         }
 
         var now = clock.GetUtcNow();
@@ -126,7 +143,7 @@ internal sealed class CompositionLibrary(
         var created = new SavedComposition { Id = Guid.CreateVersion7(), Name = name, Document = found.Document, CreatedAt = now, CreatedBy = access.AccountId, UpdatedAt = now };
         db.Library.Add(created);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return created.Id;
+        return (PlaylistOutcome.Done, created.Id);
     }
 
     /// <summary>The scenes whose fixed part shows the composition, by name.</summary>

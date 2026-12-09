@@ -59,6 +59,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake")
                 .UseSetting("Feeds:Source", "Fake")
+                .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Android:Apk", apk)
                 .UseSetting("RaspberryPi:Folder", raspberryPi));
         host.UseKestrel(0);
@@ -106,6 +107,22 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         var message = Services.GetRequiredService<FakeEmailOutbox>().LastTo(email)
             ?? throw new InvalidOperationException($"No e-mail to {email}.");
         return Link().Match(message.TextBody).Value;
+    }
+
+    /// <summary>Puts the company of this account in an offer, as the platform's console will (facturation.md, rule 6).</summary>
+    public async Task GiveOfferAsync(string email, string plan)
+    {
+        await using var connection = new Npgsql.NpgsqlConnection(postgres.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new Npgsql.NpgsqlCommand(
+            """
+            UPDATE organizations.organizations o SET plan = @plan
+            FROM organizations.memberships m JOIN accounts."AspNetUsers" u ON u.id = m.account_id
+            WHERE m.organization_id = o.id AND u.normalized_email = upper(@email)
+            """, connection);
+        command.Parameters.AddWithValue("plan", plan);
+        command.Parameters.AddWithValue("email", email);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }
 
     public static Task CaptureAsync(IPage page, string name) =>

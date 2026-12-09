@@ -455,4 +455,5 @@
   <data name="OddShape" xml:space="preserve"><value>Different shape</value></data>
   <data name="OddShapeIn" xml:space="preserve"><value>Shrunk with bands in part {0} of « {1} »</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Create a copy at the part’s format</value></data>
+  <data name="PlanPlaylists" xml:space="preserve"><value>Your Free offer holds 10 playlists. Delete one you no longer use; the Essential offer is coming soon.</value></data>
 </root>

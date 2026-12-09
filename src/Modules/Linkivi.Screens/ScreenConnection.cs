@@ -12,7 +12,7 @@ namespace Linkivi.Screens;
 /// </summary>
 internal sealed class ScreenConnection(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, IPublishedPlaylists playlists,
-    CodeAttempts attempts, IActivityJournal journal, ScreenSignals signals, TimeProvider clock)
+    CodeAttempts attempts, IActivityJournal journal, ScreenSignals signals, IPlanLimits plans, TimeProvider clock)
 {
     /// <summary>
     /// The code at its 6th digit, without taking it (rule 3): found with what the device said about itself, or refused.
@@ -67,6 +67,13 @@ internal sealed class ScreenConnection(
         return new ConnectOptions(proposed, looks);
     }
 
+    /// <summary>The company has as many screens as its offer allows (facturation.md, rule 2).</summary>
+    public async Task<bool> FullAsync(CancellationToken cancellationToken = default)
+    {
+        var limits = await plans.CurrentAsync(cancellationToken).ConfigureAwait(false);
+        return limits.Screens is not null && PlanLimits.Full(limits.Screens, await db.Screens.CountAsync(cancellationToken).ConfigureAwait(false));
+    }
+
     public async Task<(ScreenOutcome Outcome, Guid ScreenId)> ConnectAsync(
         string? code, string? name, Guid zoneId, Guid? playlistId, ScreenShape? shape = null, CancellationToken cancellationToken = default)
     {
@@ -79,6 +86,11 @@ internal sealed class ScreenConnection(
         if (ScreenService.Check(name, out var trimmed) is { } refused)
         {
             return (refused, Guid.Empty);
+        }
+
+        if (await FullAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return (ScreenOutcome.PlanScreens, Guid.Empty);
         }
 
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
