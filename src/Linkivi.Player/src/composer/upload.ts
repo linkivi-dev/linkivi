@@ -33,13 +33,21 @@ export async function importFiles(editor: Editor, files: FileList | null): Promi
 
 export type SaveAnswer = { kind: "saved"; id: string; version: number } | { kind: "changed" } | { kind: "gone" } | { kind: "failed" };
 
-export async function savePage(id: string | null, version: number, name: string, doc: Page, playlistId: string | null, at: number | null): Promise<SaveAnswer> {
+/** Where a new composition goes besides its list: the part of a scene, or the place of the composition it copies (compositions.md, rules 2 ter and 2 quater). */
+export interface SaveTarget {
+  sceneId: string | null;
+  part: number | null;
+  replaces: string | null;
+  fixed: boolean;
+}
+
+export async function savePage(id: string | null, version: number, name: string, doc: Page, playlistId: string | null, at: number | null, target?: SaveTarget): Promise<SaveAnswer> {
   try {
     const answer = await fetch(`/compositions/${id ?? "new"}`, {
       method: "PUT",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", RequestVerificationToken: token() },
-      body: JSON.stringify({ version, name, doc, playlistId, at }),
+      body: JSON.stringify({ version, name, doc, playlistId, at, ...(id === null && target ? target : {}) }),
     });
     if (answer.status === 409) return { kind: "changed" };
     if (answer.status === 404) return { kind: "gone" };

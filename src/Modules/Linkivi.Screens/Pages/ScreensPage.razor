@@ -89,7 +89,7 @@ else if (selected is not null && OpenId is not null && copyTargets is not null &
 }
 else if (selected is not null && OpenId is not null)
 {
-  <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" PlaylistId="PostedPlaylist"
+  <ScreenDialog Screen="selected" Choices="choices" CanEdit="Access.CanEdit" Name="@Form("Input.Name")" ZoneId="PostedZone" Show="PostedShow"
                 Shape="PostedShape" NameError="@nameError" Alert="@dialogError" Contact="@ScreenFormat.Contact(selected.Device.LastSeenAt, now, zone, T)" PairedOn="@PairedOn(selected)" ReplaceSuggested="@ReplaceSuggested(selected)" OnSubmit="SaveAsync"
                 WakeAt="@ScheduleMoment.Time(now.Add(ScreenService.AwakeFor), zone)" OnWake="WakeAsync"
                 Widgets="screenWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" CanManage="Access.CanManage" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />
@@ -145,6 +145,9 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   private Guid? PostedZone => Guid.TryParse(Form("Input.ZoneId"), out var id) ? id : null;
 
   private Guid? PostedPlaylist => Guid.TryParse(Form("Input.PlaylistId"), out var id) ? id : null;
+
+  /// <summary>The playlist or the scene the window posted (scenes.md, rule 10).</summary>
+  private ScreenShow PostedShow => ScreenShow.Parse(Form("Input.PlaylistId"));
 
   private ScreenShape? PostedShape =>
     Named<ScreenOrientation>("Input.Orientation") is { } orientation
@@ -227,7 +230,7 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     }
 
     var posted = PostedWidgets();
-    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedPlaylist, PostedShape ?? selected.Shape, posted);
+    var outcome = await Screens.UpdateAsync(selected.Id, PostedVersion, Form("Input.Name"), PostedZone ?? Guid.Empty, PostedShow, PostedShape ?? selected.Shape, posted);
     if (outcome == ScreenOutcome.Done)
     {
       Navigation.NavigateTo(AfterSave(selected.Id, (await Screens.FindAsync(selected.Id))?.IsPending == true));
@@ -288,6 +291,12 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
         break;
       case ScreenOutcome.PlaylistRefused:
         dialogError = T["PlaylistRefused"];
+        break;
+      case ScreenOutcome.SceneRefused:
+        dialogError = T["SceneRefused"];
+        break;
+      case ScreenOutcome.SceneFormat:
+        dialogError = T["SceneFormat"];
         break;
       default:
         (OpenId, DeleteId, ReplaceId, selected) = (null, null, null, null);

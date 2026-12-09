@@ -304,4 +304,19 @@
   <data name="KeyOwn" xml:space="preserve"><value>Screen’s list</value></data>
   <data name="KeyList" xml:space="preserve"><value>Scheduled list</value></data>
   <data name="KeyThis" xml:space="preserve"><value>This one</value></data>
+  <data name="PlaylistOrScene" xml:space="preserve"><value>Playlist or scene</value></data>
+  <data name="TabPlaylists" xml:space="preserve"><value>Playlists</value></data>
+  <data name="TabScenes" xml:space="preserve"><value>Scenes</value></data>
+  <data name="SceneIsPortrait" xml:space="preserve"><value>Not offered: it is portrait</value></data>
+  <data name="SceneIsLandscape" xml:space="preserve"><value>Not offered: it is landscape</value></data>
+  <data name="LayoutFull" xml:space="preserve"><value>Full</value></data>
+  <data name="LayoutThirdTwoThirds" xml:space="preserve"><value>1/3 + 2/3</value></data>
+  <data name="LayoutHalves" xml:space="preserve"><value>1/2 + 1/2</value></data>
+  <data name="LayoutTwoThirdsThird" xml:space="preserve"><value>2/3 + 1/3</value></data>
+  <data name="LayoutThirds" xml:space="preserve"><value>Thirds</value></data>
+  <data name="SceneRefused" xml:space="preserve"><value>This scene can no longer be chosen. Choose something else.</value></data>
+  <data name="SceneFormat" xml:space="preserve"><value>The scene and the screen differ in format. Choose another playlist or scene first.</value></data>
+  <data name="SceneWidgetsNote" xml:space="preserve"><value>This screen shows the scene « {0} »: its widgets come from the scene. Those below come back when it shows a playlist.</value></data>
+  <data name="OpenScene" xml:space="preserve"><value>Open the scene</value></data>
+  <data name="ScheduleSceneFormat" xml:space="preserve"><value>A screen aimed at is not of the scene's format. Choose screens of its format, or another scene.</value></data>
 </root>

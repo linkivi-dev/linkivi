@@ -8,6 +8,7 @@ import type { Editor } from "./editor.ts";
 import { fillPage, reformat, type Reformat } from "./factory.ts";
 import { duplicate, remove } from "./actions.ts";
 import { rssSettings } from "./rssSettings.ts";
+import { partDrawing, partFormats, partOf } from "./formats.ts";
 
 let lastFormat: Reformat | null = null;
 
@@ -40,7 +41,10 @@ function pageSettings(editor: Editor): HTMLElement[] {
     stepper(t("Height"), page.h, 320, 7680, 10, "px", (hh) => format(page.w, hh)));
   const isLand = page.w === landscape.w && page.h === landscape.h;
   const isPort = page.w === portrait.w && page.h === portrait.h;
-  custom.hidden = isLand || isPort;
+  custom.hidden = isLand || isPort || partOf(page.w, page.h) !== undefined;
+  const parts = partFormats.map((f) =>
+    h("button", { type: "button", class: `ce-fmt${page.w === f.w && page.h === f.h ? " on" : ""}`, "aria-pressed": String(page.w === f.w && page.h === f.h), "data-format": f.key, onclick: () => format(f.w, f.h) },
+      partDrawing(f), h("span", {}, t(`Part_${f.key}`), h("small", {}, `${f.w} × ${f.h}`))));
   const background = editor.mediaNamed(page.bgMedia);
   return [
     kind("template", t("Page")),
@@ -48,6 +52,10 @@ function pageSettings(editor: Editor): HTMLElement[] {
       h("div", { class: "ce-fmts" },
         card(isLand, "shape-l", t("Landscape"), "1920 × 1080", () => format(landscape.w, landscape.h)),
         card(isPort, "shape-p", t("Portrait"), "1080 × 1920", () => format(portrait.w, portrait.h))),
+      h("span", { class: "ce-group" }, t("PartsLandscape")),
+      h("div", { class: "ce-fmts" }, ...parts.slice(0, 3)),
+      h("span", { class: "ce-group" }, t("PartsPortrait")),
+      h("div", { class: "ce-fmts" }, ...parts.slice(3)),
       h("button", { type: "button", class: "link-button", onclick: () => (custom.hidden = !custom.hidden) }, t("OtherSize")),
       custom,
       help(t("FormatHelp"))),

@@ -70,6 +70,21 @@ internal enum ScreenOutcome
     WidgetAddressInvalid,
     WidgetNotAFeed,
     WidgetCountInvalid,
+
+    /// <summary>A layout or a format that does not exist (scenes.md, rule 5).</summary>
+    LayoutRefused,
+
+    /// <summary>The scene is gone (scenes.md, rule 10).</summary>
+    SceneRefused,
+
+    /// <summary>A part would play a playlist that holds a scene (scenes.md, rule 7 ter).</summary>
+    SceneLoop,
+
+    /// <summary>The scene and the screen differ in format (scenes.md, rules 10, 12 and 13).</summary>
+    SceneFormat,
+
+    /// <summary>The scene is shown, programmed or in a playlist (scenes.md, rules 12 and 16).</summary>
+    InUse,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>
@@ -89,6 +104,9 @@ public sealed record ScreenRow(
 
     /// <summary>What it shows now and next when it has schedules (ecrans.md, rule 37).</summary>
     public Schedules.ScheduleNow? Agenda { get; init; }
+
+    /// <summary>The scene it shows instead of a playlist (scenes.md, rule 10).</summary>
+    public string? SceneName { get; init; }
 
     /// <summary>Waits for « Publier » and no publication is scheduled for it.</summary>
     public bool Waits => IsPending && ScheduledAt is null;
@@ -129,13 +147,36 @@ public sealed record ScreenDetails(
 
     /// <summary>What it shows now and next, from its published agenda; null without schedules.</summary>
     public Schedules.ScheduleNow? Agenda { get; init; }
+
+    /// <summary>The scene it shows instead of a playlist, as its preview draws it (scenes.md, rule 10).</summary>
+    public Scenes.ScenePreview? Scene { get; init; }
 }
 
 /// <summary>A screen as the Screens page refreshes it while open (rule 8): state, last contact, device.</summary>
 public sealed record ScreenLive(Guid Id, ScreenState State, DeviceView Device);
 
+/// <summary>What a screen shows: a playlist, a scene, or neither (scenes.md, rule 10: never both).</summary>
+public sealed record ScreenShow(Guid? Playlist, Guid? Scene)
+{
+    public static readonly ScreenShow Nothing = new(null, null);
+
+    public static ScreenShow Of(Guid? playlist) => new(playlist, null);
+
+    /// <summary>« scene:{id} » for a scene, a playlist's id otherwise, as the chooser of the window posts it.</summary>
+    public static ScreenShow Parse(string? posted) =>
+        posted?.StartsWith(ScenePrefix, StringComparison.Ordinal) == true
+            ? Guid.TryParse(posted[ScenePrefix.Length..], out var scene) ? new(null, scene) : Nothing
+            : Guid.TryParse(posted, out var playlist) ? new(playlist, null) : Nothing;
+
+    public const string ScenePrefix = "scene:";
+}
+
 /// <summary>What a screen may be given: the zones the person sees, every playlist (decision 2).</summary>
-public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists);
+public sealed record ScreenChoices(IReadOnlyList<ZoneSummary> Zones, IReadOnlyList<PlaylistSummary> Playlists)
+{
+    /// <summary>The scenes, while Scènes shows (scenes.md, rules 1 and 10).</summary>
+    public IReadOnlyList<Scenes.SceneChoice> Scenes { get; init; } = [];
+}
 
 /// <summary>What « Programmer » changes on a screen, as its window lists it (rule 21).</summary>
 public enum PlannedChange

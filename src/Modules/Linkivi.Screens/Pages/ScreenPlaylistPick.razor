@@ -1,13 +1,27 @@
-@* The playlist of a screen, chosen in the middle of the preview, as in the POC (ecrans.md, rule 9): the published playlists only (decision 2). *@
+@* The playlist of a screen, chosen in the middle of the preview, as in the POC (ecrans.md, rule 9): the published playlists only (decision 2).
+   While Scènes shows, one chooser with two tabs, Listes and Scènes; a scene of the other format is greyed with its reason (scenes.md, rule 10). *@
 @inject IStringLocalizer<ScreenText> T
 
 <div class="playlist-pick">
-  <label class="sr-only" for="screen-playlist">@T["Playlist"]</label>
-  <select id="screen-playlist" name="Input.PlaylistId" disabled="@Disabled">
-    <option value="" selected="@(PlaylistId is null)">@T["NoPlaylist"]</option>
-    @foreach (var playlist in Choices.Playlists)
+  <label class="sr-only" for="screen-playlist">@T[Choices.Scenes.Count > 0 ? "PlaylistOrScene" : "Playlist"]</label>
+  <select id="screen-playlist" name="Input.PlaylistId" disabled="@Disabled" class="@(Choices.Scenes.Count > 0 ? "select-tabs" : null)">
+    @if (Choices.Scenes.Count > 0)
     {
-      <option value="@playlist.Id" selected="@(playlist.Id == PlaylistId)">@playlist.Name</option>
+      <optgroup label="@T["TabPlaylists"]">
+        @Playlists
+      </optgroup>
+      <optgroup label="@T["TabScenes"]">
+        @foreach (var scene in Choices.Scenes)
+        {
+          var other = scene.Orientation != (Portrait ? ScreenOrientation.Portrait : ScreenOrientation.Landscape);
+          <option value="@(ScreenShow.ScenePrefix + scene.Id)" selected="@(scene.Id == Show.Scene)" disabled="@(other && scene.Id != Show.Scene)"
+                  data-hint="@(other ? T[scene.Orientation == ScreenOrientation.Portrait ? "SceneIsPortrait" : "SceneIsLandscape"] : Hint(scene))" data-icon="layout">@scene.Name</option>
+        }
+      </optgroup>
+    }
+    else
+    {
+      @Playlists
     }
   </select>
 </div>
@@ -17,8 +31,23 @@
   public ScreenChoices Choices { get; set; } = null!;
 
   [Parameter]
-  public Guid? PlaylistId { get; set; }
+  public ScreenShow Show { get; set; } = ScreenShow.Nothing;
+
+  /// <summary>Only the scenes of the screen's format may be chosen.</summary>
+  [Parameter]
+  public bool Portrait { get; set; }
 
   [Parameter]
   public bool Disabled { get; set; }
+
+  private RenderFragment Playlists =>@<text>
+    <option value="" selected="@(Show.Playlist is null && Show.Scene is null)">@T["NoPlaylist"]</option>
+    @foreach (var playlist in Choices.Playlists)
+    {
+      <option value="@playlist.Id" selected="@(playlist.Id == Show.Playlist)">@playlist.Name</option>
+    }
+  </text>;
+
+  private string Hint(Linkivi.Screens.Scenes.SceneChoice scene) =>
+    T["Layout" + scene.Layout] + (scene.Playlists.Count > 0 ? " · " + string.Join(", ", scene.Playlists) : "");
 }

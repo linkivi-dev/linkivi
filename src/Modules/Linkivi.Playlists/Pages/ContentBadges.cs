@@ -12,6 +12,11 @@ internal static class ContentBadges
             return content.AlsoIn.Count == 0 ? [] : [text["AlsoIn", string.Join(", ", content.AlsoIn)]];
         }
 
+        if (content.IsScene)
+        {
+            return content.Scene is { Parts: > 1 } scene ? [text["ScenePartsMany", scene.Parts]] : [];
+        }
+
         if (content.Rss is { } rss)
         {
             return RssBadges.Of(rss, text);

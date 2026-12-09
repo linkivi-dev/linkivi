@@ -57,7 +57,11 @@ internal sealed class PlacedWidget : IOrganizationOwned
 
     public Guid OrganizationId { get; set; }
 
-    public Guid ScreenId { get; set; }
+    /// <summary>The screen it is on, or null for a widget of a scene (scenes.md, rule 9; ADR 0027).</summary>
+    public Guid? ScreenId { get; set; }
+
+    /// <summary>The scene it is on, or null for a widget of a screen.</summary>
+    public Guid? SceneId { get; set; }
 
     public WidgetKind Kind { get; set; }
 

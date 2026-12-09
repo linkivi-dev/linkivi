@@ -39,9 +39,14 @@ internal static class ScreenRevision
     /// </summary>
     public static string Of(
         string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null, DateTimeOffset? awake = null,
-        string widgets = "", bool sync = false) =>
+        string widgets = "", bool sync = false, Guid? sceneId = null, string scenes = "") =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{Mirror(shape)}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}")))[..16];
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{Mirror(shape)}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}{ScenePart(sceneId, scenes, revisions)}")))[..16];
+
+    /// <summary>A screen without scene keeps its revision; with scenes, the scene shown, the frozen scenes and their parts' revisions count (ADR 0027).</summary>
+    private static string ScenePart(Guid? sceneId, string scenes, Func<Guid, int?>? revisions) =>
+        scenes.Length == 0 && sceneId is null ? ""
+            : $"\nscene:{sceneId:N}\n{scenes}\n{string.Join(',', Scenes.SceneRules.Read(scenes).SelectMany(s => s.Parts).OfType<Guid>().Distinct().Select(p => $"{p:N}:{revisions?.Invoke(p)}"))}";
 
     private static string Mirror(ScreenShape shape) => shape.MirrorX || shape.MirrorY ? $"\nmirror:{(shape.MirrorX ? "x" : "")}{(shape.MirrorY ? "y" : "")}" : "";
 

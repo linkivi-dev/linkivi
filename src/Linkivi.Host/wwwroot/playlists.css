@@ -29,6 +29,9 @@
 .content-pos { color: var(--text-2); font-size: 13px; text-align: right; }
 .content-thumb { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--border); }
 .content-open { color: var(--text); text-decoration: none; min-width: 0; }
+.content-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.content-main .odd-copy { font-size: 12px; }
+.content-type .badge.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
 .content-open b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .content-open small, .content-time small { display: block; font-size: 12px; color: var(--text-2); }
 .content-time { font-variant-numeric: tabular-nums; }
@@ -40,6 +43,7 @@
 
 /* Page of a playlist: the applications column and drag-and-drop (maquettes/listes-applications-videos.html). */
 .page-with-panel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; min-height: 100vh; }
+.page-with-panel > .page-full { align-self: stretch; }
 .playlist-content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .content-row.draggable { grid-template-columns: 24px 28px 96px minmax(0, 1fr) 150px 120px; }
 .content-open small.content-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
@@ -121,7 +125,8 @@
 
 /* Réglages > Applications and Widgets (applications.md, rules 15 to 19) */
 .page-lead { margin: 0; max-width: 760px; }
-.app-group-title { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 8px 0 -8px; }
+.app-group-title { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 20px 0 8px; }
+.app-group-title:first-of-type { margin-top: 0; }
 .app-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .app-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 14px 20px; }
 .app-row + .app-row { border-top: 1px solid var(--border); }
@@ -161,3 +166,12 @@
 /* Choix de plusieurs médias (diaporamas) : le rang du clic dans la pastille */
 [data-picker][data-multiple] .tile:has(input:checked) .check { width: 26px; height: 26px; border-radius: 50%; }
 [data-picker][data-multiple] .tile:has(input:checked) .check::after { content: attr(data-n); width: auto; height: auto; border: 0; transform: none; color: #fff; font-size: 12px; font-weight: 600; }
+
+/* A scene as a content of a playlist (scenes.md, rule 18) */
+.scene-mini { display: flex; gap: 3px; width: 100%; height: 100%; padding: 8%; background: #111821; box-sizing: border-box; }
+.scene-mini.is-portrait { flex-direction: column; padding: 8% 26%; }
+.scene-mini i { flex: 1; min-width: 0; min-height: 0; border-radius: 2px; background: #4f6bed; }
+.scene-mini i:nth-child(2) { background: #2b8a6e; }
+.scene-mini i:nth-child(3) { background: #f0a92e; }
+.scene-row-thumb { display: block; overflow: hidden; }
+.scene-tile-thumb { display: block; overflow: hidden; }

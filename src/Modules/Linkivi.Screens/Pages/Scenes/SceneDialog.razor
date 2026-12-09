@@ -1,0 +1,155 @@
+@* The window of a scene (scenes.md, rules 4 to 9; maquette scenes-decoupage-widgets.html): the same shape as a screen's, settings and widgets in two
+   tabs on the left, the scene at its format on the right, where each part's playlist is chosen in its middle. Read only for a viewer. *@
+@inject IStringLocalizer<SceneText> T
+
+<div class="overlay">
+  @if (CanEdit)
+  {
+    <form class="modal modal-preview screen-modal scene-modal" method="post" data-screen-widgets data-scene-form role="dialog" aria-modal="true" aria-labelledby="scene-title"
+          @formname="scene-settings" @onsubmit="OnSubmit">
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Scene.Version" />
+      @Body(true)
+      <div class="modal-foot split">
+        @if (Scene.Id is { } id)
+        {
+          <span class="actions">
+            <a class="btn btn-danger-outline" href="/scenes?delete=@id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+            <button class="btn btn-secondary" type="submit" form="scene-duplicate"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
+          </span>
+        }
+        else
+        {
+          <span></span>
+        }
+        <span class="actions">
+          <a class="btn btn-secondary" href="/scenes">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit">@T[Scene.Id is null ? "Create" : "Save"]</button>
+        </span>
+      </div>
+    </form>
+    @if (Scene.Id is not null)
+    {
+      <form id="scene-duplicate" method="post" @formname="scene-duplicate" @onsubmit="OnDuplicate"><AntiforgeryToken /></form>
+    }
+  }
+  else
+  {
+    <div class="modal modal-preview screen-modal scene-modal" role="dialog" data-screen-widgets aria-modal="true" aria-labelledby="scene-title">
+      @Body(false)
+      <div class="modal-foot"><a class="btn btn-primary" href="/scenes">@T["Close"]</a></div>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public SceneForm Scene { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public SceneOptions Options { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public string? NameError { get; set; }
+
+  [Parameter]
+  public string? Alert { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>« Dupliquer » (rule 4 bis).</summary>
+  [Parameter]
+  public EventCallback OnDuplicate { get; set; }
+
+  /// <summary>The widgets the company keeps on, as set on this scene (rule 9).</summary>
+  [Parameter]
+  public IReadOnlyList<ScreenWidget> Widgets { get; set; } = [];
+
+  [Parameter]
+  public Linkivi.Feeds.Contracts.FeedCheck? Feed { get; set; }
+
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  [Parameter]
+  public string TimeZone { get; set; } = "UTC";
+
+  [Parameter]
+  public bool WidgetsTab { get; set; }
+
+  [Parameter]
+  public WidgetKind? Selected { get; set; }
+
+  private bool Portrait => Scene.Orientation == ScreenOrientation.Portrait;
+
+  private WidgetKind? Picked => Selected is { } kind && Widgets.Any(w => w.Kind == kind) ? kind
+    : Widgets.FirstOrDefault(w => w.On)?.Kind ?? Widgets.FirstOrDefault()?.Kind;
+
+  private RenderFragment Layer(bool editable) =>@<text>
+    <span class="wd-layer">
+      @foreach (var widget in Widgets)
+      {
+        <WidgetMark Widget="widget.Player" Local="Local" Hidden="!widget.On" Titles="@(Feed?.News?.Articles.Select(a => a.Title).ToList() ?? [])" />
+      }
+    </span>
+    <span class="wd-slots-layer"><WidgetSlots Widgets="Widgets" Editable="editable" /></span>
+  </text>;
+
+  private RenderFragment Body(bool editable) =>@<text>
+    <div class="modal-head screen-head">
+      <h2 id="scene-title">@(Scene.Id is null ? T["New"] : Scene.Name)</h2>
+      @if (Scene.Id is not null)
+      {
+        <span class="muted scene-head-meta">@T[Portrait ? "Portrait" : "Landscape"] · @T["Layout" + Scene.Layout]</span>
+      }
+      <a class="modal-close" href="/scenes" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body screen-body">
+        <div class="screen-tabs tabs" role="tablist">
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-settings" value="settings" checked="@(!WidgetsTab)" />
+          <label for="screen-tab-settings" role="tab">@T["TabSettings"]</label>
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-widgets" value="widgets" checked="@WidgetsTab" />
+          <label for="screen-tab-widgets" role="tab">@T["TabWidgets"] <span class="count">@Widgets.Count(w => w.On)</span></label>
+        </div>
+        @if (Alert is not null)
+        {
+          <div class="alert alert-error" role="alert">@Alert</div>
+        }
+        <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" Feed="Feed" Copy="false" Note="@T["WidgetsShared"]" />
+        <div class="tab-settings">
+          <div class="field @(NameError is null ? "" : "invalid")">
+            <div class="label-line">
+              <label for="scene-name">@T["Name"]</label>
+              <span class="counter" id="scene-name-counter">@Scene.Name.Length / @Linkivi.Screens.Scenes.Scene.NameMaxLength</span>
+            </div>
+            <input id="scene-name" name="Input.Name" value="@Scene.Name" maxlength="@Linkivi.Screens.Scenes.Scene.NameMaxLength" disabled="@(!editable)" data-counter="scene-name-counter" />
+            @if (NameError is not null)
+            {
+              <span class="error">@NameError</span>
+            }
+          </div>
+          <SceneFormatField Orientation="Scene.Orientation" Disabled="!editable" />
+          <SceneLayoutField Layout="Scene.Layout" Layouts="SceneRules.Layouts" Portrait="Portrait" Disabled="!editable" />
+        </div>
+      </div>
+      <div class="preview">
+        <div class="screen-stage-area">
+          <div class="preview-stage screen-stage wd-stage" data-tz="@TimeZone">
+            <span class="wd-content"><SceneStage Scene="Scene" Options="Options" Disabled="!editable" /></span>
+            @Layer(editable)
+          </div>
+        </div>
+        <WidgetBars Widgets="Widgets" Editable="editable" />
+        <SceneOddShapes Scene="Scene" Editable="editable" />
+      </div>
+    </div>
+  </text>;
+}

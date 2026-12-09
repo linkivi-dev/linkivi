@@ -49,6 +49,7 @@ export class Stage {
   private frontVideo = 0;
   private frontPage = 0;
   private feedTimer: number | undefined;
+  private split: HTMLElement | null = null;
 
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
@@ -122,7 +123,7 @@ export class Stage {
       lang: document.documentElement.lang,
     });
     back.replaceChildren(drawn);
-    fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight);
+    fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight, true);
     await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
     this.frontPage = 1 - this.frontPage;
     this.reveal(back);
@@ -146,6 +147,29 @@ export class Stage {
     this.reveal(back);
     window.clearInterval(this.feedTimer);
     if (articles.length > 1) this.feedTimer = window.setInterval(draw, show.secondsPerArticle * 1000);
+  }
+
+  /**
+   * Splits the stage in parts for a scene (scenes.md, rule 15): side by side, or one above the other with `rows`, each its share of
+   * `weights`, separated by a thin dark line; a band of the widgets shortens them all. Returns where each part draws; null weights end the split.
+   */
+  parts(weights: readonly number[] | null, rows = false): HTMLElement[] {
+    this.split?.remove();
+    this.split = null;
+    if (!weights) return [];
+    this.reveal(null);
+    this.neutral.classList.remove("visible");
+    this.stage.classList.remove("asleep");
+    const split = element("div", `layer parts visible${rows ? " rows" : ""}`);
+    const parts = weights.map((weight) => {
+      const part = element("div", "part");
+      part.style.flex = String(weight);
+      return part;
+    });
+    split.append(...parts);
+    this.stage.insertBefore(split, this.neutral);
+    this.split = split;
+    return parts;
   }
 
   /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
@@ -234,6 +258,7 @@ export class Stage {
   }
 
   showNeutral(name: string): void {
+    this.parts(null);
     this.stage.classList.remove("asleep");
     this.name.textContent = name;
     this.neutral.classList.add("visible");
@@ -242,6 +267,7 @@ export class Stage {
 
   /** Standby (ecrans.md, rule 44): black, no note, the videos stop. */
   blank(): void {
+    this.parts(null);
     this.neutral.classList.remove("visible");
     this.stage.classList.add("asleep");
     this.reveal(null);

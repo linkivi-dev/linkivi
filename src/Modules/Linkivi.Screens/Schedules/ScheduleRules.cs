@@ -2,7 +2,11 @@ namespace Linkivi.Screens.Schedules;
 
 /// <summary>What « Programmer » asks for (ecrans.md, rule 32).</summary>
 internal sealed record ScheduleInput(
-    ScheduleKind Kind, Guid? PlaylistId, ScheduleTarget Target, IReadOnlyList<Guid> Targets, int Days, int Start, int End, DateOnly? From, DateOnly? To);
+    ScheduleKind Kind, Guid? PlaylistId, ScheduleTarget Target, IReadOnlyList<Guid> Targets, int Days, int Start, int End, DateOnly? From, DateOnly? To)
+{
+    /// <summary>The scene shown, for <see cref="ScheduleKind.Scene"/> (scenes.md, rule 13).</summary>
+    public Guid? SceneId { get; init; }
+}
 
 internal enum ScheduleOutcome
 {
@@ -14,6 +18,9 @@ internal enum ScheduleOutcome
     DaysMissing,
     HoursInvalid,
     PeriodInvalid,
+
+    /// <summary>A screen aimed at is not of the scene's format (scenes.md, rule 13).</summary>
+    SceneFormat,
 }
 
 /// <summary>Rules on schedules that need no database: checks, overlaps, the end of a running slot.</summary>
@@ -24,7 +31,7 @@ internal static class ScheduleRules
 
     public static ScheduleOutcome Check(ScheduleInput input) => input switch
     {
-        { Kind: ScheduleKind.List, PlaylistId: null } => ScheduleOutcome.PlaylistMissing,
+        { Kind: ScheduleKind.List, PlaylistId: null } or { Kind: ScheduleKind.Scene, SceneId: null } => ScheduleOutcome.PlaylistMissing,
         { Target: not ScheduleTarget.All, Targets.Count: 0 } => ScheduleOutcome.TargetsMissing,
         { Days: var days } when (days & AgendaSlot.AllDays) == 0 => ScheduleOutcome.DaysMissing,
         { Start: < 0 or >= AgendaSlot.DayMinutes } or { End: <= 0 or > AgendaSlot.DayMinutes } => ScheduleOutcome.HoursInvalid,

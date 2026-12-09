@@ -8,7 +8,7 @@ namespace Linkivi.Screens;
 /// <summary>The screens of the current organization: list, read, change, delete (spec ecrans.md, rules 6 to 12).</summary>
 internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
-    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets)
+    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets, Scenes.ScenePreviews previews)
 {
     /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
     public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
@@ -17,7 +17,10 @@ internal sealed class ScreenService(
     {
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
-        return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists);
+        var scenes = snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(s => new Scenes.SceneChoice(s.Id, s.Name, s.Orientation, s.Layout, s.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList()))
+            .ToList();
+        return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists) { Scenes = scenes };
     }
 
     /// <summary>The screens the person sees, grouped by zone, by name within a zone (rule 8); the page filters them.</summary>
@@ -32,7 +35,7 @@ internal sealed class ScreenService(
             .ToDictionaryAsync(p => p.Id, p => p.At, cancellationToken).ConfigureAwait(false);
         var contacts = await db.Contacts.AsNoTracking().ToDictionaryAsync(c => c.ScreenId, cancellationToken).ConfigureAwait(false);
         var previews = new Dictionary<Guid, Guid?>();
-        foreach (var playlistId in screens.Select(s => s.PlaylistId).OfType<Guid>().Distinct())
+        foreach (var playlistId in screens.Select(s => Shown(s, snapshot)).OfType<Guid>().Distinct())
         {
             previews[playlistId] = await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false);
         }
@@ -45,12 +48,13 @@ internal sealed class ScreenService(
                     var contact = contacts.GetValueOrDefault(s.Id);
                     return new ScreenRow(
                         s.Id, s.Name, snapshot.StateOf(s, contact), DeviceOf(contact), snapshot.PlaylistOf(s.PlaylistId)?.Name,
-                        s.Shape, s.PlaylistId is { } id ? previews[id] : null, snapshot.IsPending(s),
+                        s.Shape, Shown(s, snapshot) is { } id ? previews[id] : null, snapshot.IsPending(s),
                         s.ScheduledPublicationId is { } publication ? scheduled.GetValueOrDefault(publication) : null,
                         ScreenPublishing.IsHeld(s, snapshot, held))
                     {
                         PlaylistIds = new[] { s.PlaylistId, s.PublishedPlaylistId }.OfType<Guid>().Distinct().ToList(),
                         Agenda = Schedules.ScheduleNow.Of(s, snapshot),
+                        SceneName = snapshot.SceneOf(s.SceneId)?.Name,
                     };
                 })
                 .ToList()))
@@ -71,7 +75,7 @@ internal sealed class ScreenService(
 
         var contact = await db.Contacts.AsNoTracking().SingleOrDefaultAsync(c => c.ScreenId == id, cancellationToken).ConfigureAwait(false);
         var pairedBy = (await accounts.FindAsync([screen.PairedBy], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(screen.PairedBy);
-        var preview = screen.PlaylistId is { } playlistId ? await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false) : null;
+        var preview = Shown(screen, snapshot) is { } playlistId ? await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false) : null;
         return new ScreenDetails(
             screen.Id, screen.Name, snapshot.ZoneOf(screen), screen.PlaylistId, snapshot.PlaylistOf(screen.PlaylistId)?.Name,
             snapshot.StateOf(screen, contact), DeviceOf(contact), screen.PairedAt, pairedBy?.DisplayName ?? "",
@@ -82,8 +86,19 @@ internal sealed class ScreenService(
             Today = Schedules.ScheduleNow.Today(screen, snapshot),
             Schedules = snapshot.AgendaOf(screen).Count,
             Agenda = Schedules.ScheduleNow.Of(screen, snapshot),
+            Scene = snapshot.SceneOf(screen.SceneId) is { } scene ? await ScenePreviewAsync(scene, cancellationToken).ConfigureAwait(false) : null,
         };
     }
+
+    /// <summary>What each part of the scene would show if published now.</summary>
+    public async Task<Scenes.ScenePreview> ScenePreviewAsync(Scenes.Scene scene, CancellationToken cancellationToken = default)
+    {
+        return new Scenes.ScenePreview(scene.Id, scene.Name, scene.Layout, await previews.PartsAsync(scene, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>The playlist whose first picture stands for the screen: its own, or the first part of its scene.</summary>
+    private static Guid? Shown(Screen screen, ScreenDirectory.Snapshot snapshot) =>
+        screen.SceneId is not null ? snapshot.SceneOf(screen.SceneId)?.Part1 : screen.PlaylistId;
 
     /// <summary>« Rallumer »: the screen leaves its sleep for two hours at once, without « Publier » (rule 46).</summary>
     public async Task<ScreenOutcome> WakeAsync(Guid id, CancellationToken cancellationToken = default)
@@ -108,11 +123,11 @@ internal sealed class ScreenService(
     }
 
     /// <summary>
-    /// Name, zone, playlist and format at once (rules 9, 15 and 16). The zone counts at once; the rest
+    /// Name, zone, playlist or scene, and format at once (rules 9, 15 and 16; scenes.md, rules 10 and 12). The zone counts at once; the rest
     /// reaches the device with « Publier » (rule 17). The turn of a landscape screen is kept for when it becomes portrait again.
     /// </summary>
     public async Task<ScreenOutcome> UpdateAsync(
-        Guid id, uint version, string? name, Guid zoneId, Guid? playlistId, ScreenShape shape, IReadOnlyList<ScreenWidget>? widgetsPosted = null,
+        Guid id, uint version, string? name, Guid zoneId, ScreenShow show, ScreenShape shape, IReadOnlyList<ScreenWidget>? widgetsPosted = null,
         CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
@@ -138,12 +153,18 @@ internal sealed class ScreenService(
             return ScreenOutcome.ZoneRefused;
         }
 
-        if (playlistId is not null && snapshot.PlaylistOf(playlistId) is null)
+        if (show.Playlist is not null && snapshot.PlaylistOf(show.Playlist) is null)
         {
             return ScreenOutcome.PlaylistRefused;
         }
 
-        (screen.Name, screen.ZoneId, screen.PlaylistId, screen.Orientation) = (trimmed, zoneId, playlistId, shape.Orientation);
+        if (show.Scene is not null && SceneRefusal(snapshot.SceneOf(show.Scene), shape) is { } sceneRefused)
+        {
+            return sceneRefused;
+        }
+
+        (screen.Name, screen.ZoneId, screen.Orientation) = (trimmed, zoneId, shape.Orientation);
+        (screen.PlaylistId, screen.SceneId) = show.Scene is not null ? ((Guid?)null, show.Scene) : (show.Playlist, (Guid?)null);
         (screen.MirrorX, screen.MirrorY) = (shape.MirrorX, shape.MirrorY);
         if (shape.IsPortrait)
         {
@@ -154,18 +175,7 @@ internal sealed class ScreenService(
             && await widgets.PlaceAsync(screen.Id, widgetsPosted, cancellationToken).ConfigureAwait(false) is not WidgetOutcome.Done and var widgetRefused)
         {
             db.ChangeTracker.Clear();
-            return widgetRefused switch
-            {
-                WidgetOutcome.TextMissing => ScreenOutcome.WidgetTextMissing,
-                WidgetOutcome.TextTooLong => ScreenOutcome.WidgetTextTooLong,
-                WidgetOutcome.LabelTooLong => ScreenOutcome.WidgetLabelTooLong,
-                WidgetOutcome.PlaceTaken => ScreenOutcome.WidgetPlaceTaken,
-                WidgetOutcome.NoRoom => ScreenOutcome.WidgetNoRoom,
-                WidgetOutcome.AddressInvalid => ScreenOutcome.WidgetAddressInvalid,
-                WidgetOutcome.NotAFeed => ScreenOutcome.WidgetNotAFeed,
-                WidgetOutcome.CountInvalid => ScreenOutcome.WidgetCountInvalid,
-                _ => ScreenOutcome.WidgetRefused,
-            };
+            return WidgetOutcomes.Of(widgetRefused);
         }
 
         try
@@ -197,6 +207,12 @@ internal sealed class ScreenService(
         signals.Close(id);
         return ScreenOutcome.Done;
     }
+
+    /// <summary>A scene must exist and be of the screen's format (rules 10 and 12).</summary>
+    private static ScreenOutcome? SceneRefusal(Scenes.Scene? scene, ScreenShape shape) =>
+        scene is null ? ScreenOutcome.SceneRefused
+        : scene.Orientation != shape.Orientation ? ScreenOutcome.SceneFormat
+        : null;
 
     public static ScreenOutcome? Check(string? name, out string trimmed)
     {

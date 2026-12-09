@@ -16,6 +16,10 @@
       {
         <span class="content-thumb composition-drawing" data-composition="@content.Page" data-still="true" aria-hidden="true"></span>
       }
+      else if (content.IsScene)
+      {
+        <span class="content-thumb scene-row-thumb"><SceneMini Scene="content.Scene" /></span>
+      }
       else if (content.IsRss)
       {
         <span class="content-thumb rss-row-thumb" aria-hidden="true"><Icon Name="rss" /></span>
@@ -24,13 +28,35 @@
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
       }
-      <a class="content-open" href="@OpenHref(content)"><b>@content.Name</b><small class="content-type"><AppDot App="@content.Application" Small />@T[AppNames.Name(content.Application)]@foreach (var badge in ContentBadges.Of(content, T))
+      @if (OddPart(content) is { } odd && CanEdit)
+      {
+        <span class="content-main">
+  <a class="content-open" href="@OpenHref(content)"><b>@(content.IsScene && content.Scene is null ? T["SceneGone"] : content.Name)</b><small class="content-type"><AppDot App="@content.Application" Small />@T[AppNames.Name(content.Application)]@foreach (var badge in ContentBadges.Of(content, T))
           {
             <span class="badge">@badge</span>
+          }@if (OddPart(content) is { } shape)
+          {
+            <span class="badge badge-warn" title="@T["OddShapeIn", shape.Part, shape.Scene]" data-odd="@content.Id">@T["OddShape"]</span>
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
           }</small></a>
+          <a class="odd-copy" href="/compositions/new?from=@content.CompositionId&w=@odd.W&h=@odd.H&playlist=@View.Id" data-odd-copy="@content.CompositionId">@T["OddShapeCopy"]</a>
+        </span>
+      }
+      else
+      {
+  <a class="content-open" href="@OpenHref(content)"><b>@(content.IsScene && content.Scene is null ? T["SceneGone"] : content.Name)</b><small class="content-type"><AppDot App="@content.Application" Small />@T[AppNames.Name(content.Application)]@foreach (var badge in ContentBadges.Of(content, T))
+          {
+            <span class="badge">@badge</span>
+          }@if (OddPart(content) is { } shape)
+          {
+            <span class="badge badge-warn" title="@T["OddShapeIn", shape.Part, shape.Scene]" data-odd="@content.Id">@T["OddShape"]</span>
+          }@if (DownFor(content) is { } hours)
+          {
+            <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
+          }</small></a>
+      }
       <span class="content-time">
         @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss)
         {
@@ -83,6 +109,28 @@
   [Parameter, EditorRequired]
   public PlaylistView View { get; set; } = null!;
 
+  /// <summary>The parts of scenes that play this list, by size: a composition of another shape gets « Forme différente » (compositions.md, rule 2 quater).</summary>
+  [Parameter]
+  public IReadOnlyList<(string Scene, int Part, int W, int H)> Parts { get; set; } = [];
+
+  private (string Scene, int Part, int W, int H)? OddPart(ContentView content)
+  {
+    if (!content.IsComposition || content.Width <= 0)
+    {
+      return null;
+    }
+
+    foreach (var part in Parts)
+    {
+      if (!Linkivi.Playlists.Contracts.SceneParts.SameShape(content.Width, content.Height, part.W, part.H))
+      {
+        return part;
+      }
+    }
+
+    return null;
+  }
+
   [Parameter]
   public bool CanEdit { get; set; }
 
@@ -91,5 +139,7 @@
 
   /// <summary>A composition opens the composer for whoever edits; the window of the content otherwise.</summary>
   private string OpenHref(ContentView content) =>
-    content.IsComposition && CanEdit ? $"/compositions/{content.CompositionId}?playlist={View.Id}" : $"/playlists/{View.Id}?content={content.Id}";
+    content.IsComposition && CanEdit ? $"/compositions/{content.CompositionId}?playlist={View.Id}"
+    : content.IsScene ? $"/scenes?open={content.SceneId}"
+    : $"/playlists/{View.Id}?content={content.Id}";
 }

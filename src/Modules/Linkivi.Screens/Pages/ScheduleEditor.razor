@@ -42,10 +42,21 @@
         }
         <div class="field sched-when-list">
           <label for="schedule-playlist">@T["SchedulePlaylist"]</label>
-          <select id="schedule-playlist" name="playlist">
-            @foreach (var playlist in Playlists)
+          <select id="schedule-playlist" name="playlist" class="@(Scenes.Count > 0 ? "select-tabs" : null)">
+            @if (Scenes.Count > 0)
             {
-              <option value="@playlist.Id" selected="@(playlist.Id.ToString() == Form.Playlist)">@playlist.Name</option>
+              <optgroup label="@T["TabPlaylists"]">@PlaylistOptions</optgroup>
+              <optgroup label="@T["TabScenes"]">
+                @foreach (var scene in Scenes)
+                {
+                  var value = ScreenShow.ScenePrefix + scene.Id;
+                  <option value="@value" selected="@(value == Form.Playlist)" data-hint="@T["Layout" + scene.Layout] · @T[scene.Orientation == ScreenOrientation.Portrait ? "Portrait" : "Landscape"]">@scene.Name</option>
+                }
+              </optgroup>
+            }
+            else
+            {
+              @PlaylistOptions
             }
           </select>
         </div>
@@ -122,6 +133,17 @@
 
   [Parameter, EditorRequired]
   public IReadOnlyList<PlaylistSummary> Playlists { get; set; } = [];
+
+  /// <summary>The scenes, while Scènes shows; only those of the format of every screen aimed at are accepted (scenes.md, rule 13).</summary>
+  [Parameter]
+  public IReadOnlyList<SceneChoice> Scenes { get; set; } = [];
+
+  private RenderFragment PlaylistOptions =>@<text>
+    @foreach (var playlist in Playlists)
+    {
+      <option value="@playlist.Id" selected="@(playlist.Id.ToString() == Form.Playlist)">@playlist.Name</option>
+    }
+  </text>;
 
   [Parameter, EditorRequired]
   public IReadOnlyList<ZoneSummary> Zones { get; set; } = [];

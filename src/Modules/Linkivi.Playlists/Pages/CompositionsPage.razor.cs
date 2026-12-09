@@ -72,7 +72,15 @@ public partial class CompositionsPage
         {
             error = T["Gone"].Value;
         }
+
+        if (Delete is { } doomed && Access.CanEdit)
+        {
+            deleteScenes = await Library.ScenesAsync(doomed);
+        }
     }
+
+    /// <summary>The scenes whose fixed part shows the composition asked for deletion: it stays (scenes.md, rule 7 bis).</summary>
+    private IReadOnlyList<string> deleteScenes = [];
 
     private CompositionCard? Find(Guid? id) => id is null ? null : cards.FirstOrDefault(c => c.Id == id);
 

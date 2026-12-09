@@ -42,12 +42,16 @@
           {
             <span class="screen-card-line screen-awake"><Icon Name="power" /><span>@T["AwakeUntil", ScheduleText.Time(awake)]</span></span>
           }
-          <span class="screen-card-line screen-playlist"><Icon Name="list" />@if (screen.Agenda is { } agenda)
+          <span class="screen-card-line screen-playlist"><Icon Name="@(Scene(screen) ? "layout" : "list")" />@if (screen.Agenda is { } agenda)
             {
               <span><b class="sched-now @(agenda.Current.Programmed ? "is-programmed" : "")">@(agenda.Current.Playlist ?? T["Neutral"])</b>@if (agenda.Until is { } until)
                 {
                   @(" " + T["NowUntil", ScheduleText.Time(until)])
                 }</span>
+            }
+            else if (screen.SceneName is { } scene)
+            {
+              <span>@scene</span>
             }
             else if (screen.PlaylistName is { } playlist)
             {
@@ -92,4 +96,7 @@
 
   [Parameter]
   public string? Class { get; set; }
+
+  /// <summary>It shows a scene now (scenes.md, rule 10).</summary>
+  private static bool Scene(ScreenRow screen) => screen.Agenda is { } agenda ? agenda.Current.Scene : screen.SceneName is not null;
 }

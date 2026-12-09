@@ -215,7 +215,7 @@ function resizeTo(doc: Page, page: Page): Page {
 
 /** A small drawing of a page, by the engine itself. */
 export function thumb(doc: Page, name: string, editor: Editor, pick: () => void): HTMLElement {
-  const mini = h("span", { class: `mini${doc.h > doc.w ? " port" : ""}` });
+  const mini = h("span", { class: "mini", style: `--ratio:${doc.w} / ${doc.h}` });
   mini.setAttribute("aria-hidden", "true");
   const tile = h("button", { type: "button", class: "ce-tthumb", "aria-label": name, onclick: pick }, mini, h("b", {}, name));
   requestAnimationFrame(() => {

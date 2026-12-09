@@ -304,4 +304,19 @@
   <data name="KeyOwn" xml:space="preserve"><value>Liste de l’écran</value></data>
   <data name="KeyList" xml:space="preserve"><value>Liste programmée</value></data>
   <data name="KeyThis" xml:space="preserve"><value>Celle-ci</value></data>
+  <data name="PlaylistOrScene" xml:space="preserve"><value>Liste ou scène</value></data>
+  <data name="TabPlaylists" xml:space="preserve"><value>Listes</value></data>
+  <data name="TabScenes" xml:space="preserve"><value>Scènes</value></data>
+  <data name="SceneIsPortrait" xml:space="preserve"><value>Non proposée : elle est en portrait</value></data>
+  <data name="SceneIsLandscape" xml:space="preserve"><value>Non proposée : elle est en paysage</value></data>
+  <data name="LayoutFull" xml:space="preserve"><value>Plein</value></data>
+  <data name="LayoutThirdTwoThirds" xml:space="preserve"><value>1/3 + 2/3</value></data>
+  <data name="LayoutHalves" xml:space="preserve"><value>1/2 + 1/2</value></data>
+  <data name="LayoutTwoThirdsThird" xml:space="preserve"><value>2/3 + 1/3</value></data>
+  <data name="LayoutThirds" xml:space="preserve"><value>Tiers</value></data>
+  <data name="SceneRefused" xml:space="preserve"><value>Cette scène ne peut plus être choisie. Choisissez autre chose.</value></data>
+  <data name="SceneFormat" xml:space="preserve"><value>La scène et l’écran n’ont pas le même format. Choisissez d’abord une autre liste ou scène.</value></data>
+  <data name="SceneWidgetsNote" xml:space="preserve"><value>Cet écran diffuse la scène « {0} » : ses widgets viennent de la scène. Ceux ci-dessous reviennent quand il diffuse une liste.</value></data>
+  <data name="OpenScene" xml:space="preserve"><value>Ouvrir la scène</value></data>
+  <data name="ScheduleSceneFormat" xml:space="preserve"><value>Un écran visé n’a pas le format de la scène. Choisissez des écrans de son format, ou une autre scène.</value></data>
 </root>

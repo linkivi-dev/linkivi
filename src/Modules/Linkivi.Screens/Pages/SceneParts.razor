@@ -1,0 +1,26 @@
+@* A scene in a preview (scenes.md, rules 10 and 15): its parts side by side, or stacked in portrait, each playing its playlist; a part without
+   one stays black. A thin dark line separates them. *@
+
+<span class="scene-parts @(Portrait ? "is-rows" : "")">
+  @{
+    var weights = SceneRules.Weights(Scene.Layout);
+  }
+  @for (var index = 0; index < weights.Count; index++)
+  {
+    var contents = index < Scene.Parts.Count ? Scene.Parts[index] : [];
+    <span class="scene-part" style="flex:@weights[index]">
+      @if (contents.Count > 0)
+      {
+        <ScreenSlides Contents="contents" />
+      }
+    </span>
+  }
+</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScenePreview Scene { get; set; } = null!;
+
+  [Parameter]
+  public bool Portrait { get; set; }
+}

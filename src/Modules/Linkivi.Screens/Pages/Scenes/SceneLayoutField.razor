@@ -1,0 +1,30 @@
+@* The layout of a scene, five drawn choices offered to everyone (scenes.md, rules 2 and 5). *@
+@inject IStringLocalizer<SceneText> T
+
+<fieldset class="seg-field scene-layouts">
+  <legend>@T["Layout"]</legend>
+  <div class="scene-layout-row">
+    @foreach (var choice in Layouts)
+    {
+      <label class="scene-layout" title="@T["Layout" + choice]">
+        <input class="sr-only" type="radio" name="Input.Layout" value="@choice" checked="@(Layout == choice)" disabled="@Disabled" data-parts="@SceneRules.PartsOf(choice)" />
+        <span class="scene-layout-box"><SceneDrawing Layout="choice" Portrait="Portrait" /></span>
+        <small>@T["Layout" + choice]</small>
+      </label>
+    }
+  </div>
+</fieldset>
+
+@code {
+  [Parameter]
+  public SceneLayout Layout { get; set; }
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<SceneLayout> Layouts { get; set; } = [];
+
+  [Parameter]
+  public bool Portrait { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+}

@@ -1,0 +1,37 @@
+@* Under the scene (compositions.md, rule 2 quater): each composition of a part that has another shape than the part is shown whole with bands;
+   « Créer une copie au format de la partie » makes one at the right format, in its place in that list only. *@
+@inject IStringLocalizer<SceneText> T
+
+@if (Odd.Count > 0)
+{
+  <div class="alert alert-warn scene-odd-list" role="status">
+    <Icon Name="alert" />
+    <div>
+      @foreach (var (part, composition, playlist) in Odd)
+      {
+        <p>
+          @T["OddShapeText", composition.Name, part]
+          @if (Editable && Scene is { CanCompose: true, Id: { } sceneId })
+          {
+            @(" ")<a class="link" href="@CopyHref(composition.Id, sceneId, part, playlist)" data-odd-copy="@composition.Id">@T["OddShapeCopy"]</a>
+          }
+        </p>
+      }
+    </div>
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public SceneForm Scene { get; set; } = null!;
+
+  [Parameter]
+  public bool Editable { get; set; }
+
+  /// <summary>The copy takes the place of the original in the part's list, or in the fixed part (compositions.md, rule 2 quater).</summary>
+  private static string CopyHref(Guid composition, Guid scene, int part, Guid? playlist) =>
+    $"/compositions/new?from={composition}&scene={scene}&part={part}" + (playlist is { } list ? $"&playlist={list}" : "&fixed=true");
+
+  private IReadOnlyList<(int Part, CompositionShape Composition, Guid? Playlist)> Odd =>
+    Scene.Odd.SelectMany((list, index) => list.Select(c => (index + 1, c, Scene.Part(index)))).ToList();
+}
