@@ -149,3 +149,6 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .stage .parts.rows { flex-direction: column; }
 .stage .parts > .part { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 .stage .parts > .part > .stage { position: absolute; inset: 0; }
+
+/* Pointeur caché tant que la souris ne bouge pas (players.md, règle 11 bis). */
+html.cursor-idle, html.cursor-idle * { cursor: none !important; }

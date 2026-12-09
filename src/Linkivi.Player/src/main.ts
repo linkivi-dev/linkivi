@@ -8,6 +8,7 @@ import { backoffSeconds } from "./schedule.ts";
 import { Session } from "./session.ts";
 import { forget } from "./store.ts";
 import { codeView } from "./code.ts";
+import { hideIdleCursor } from "./cursor.ts";
 
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();
@@ -94,6 +95,12 @@ function keepForOffline(): void {
 }
 
 keepForOffline();
+hideIdleCursor(
+  document.documentElement,
+  (listener) => document.addEventListener("mousemove", listener, { passive: true }),
+  (run, ms) => window.setTimeout(run, ms),
+  (id) => window.clearTimeout(id),
+);
 const token = savedToken();
 if (token) {
   play(token);
