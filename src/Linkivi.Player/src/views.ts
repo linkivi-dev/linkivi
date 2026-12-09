@@ -1,10 +1,8 @@
-// What the device shows: the images and videos, the code screen and the neutral screen (decisions 6 and 7 of ecrans.md).
+// What the device shows: the images and videos and the neutral screen (decisions 6 and 7 of ecrans.md).
 import type { News } from "./feed/news.ts";
-import type { Texts } from "./config.ts";
 import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
-import { formatCode } from "./schedule.ts";
 import { mirrorClasses, turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
@@ -13,7 +11,7 @@ import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
 
-function element(tag: string, className: string, text?: string): HTMLElement {
+export function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
   node.className = className;
   if (text !== undefined) {
@@ -22,39 +20,12 @@ function element(tag: string, className: string, text?: string): HTMLElement {
   return node;
 }
 
-function wordmark(): HTMLElement {
+export function wordmark(): HTMLElement {
   const mark = element("span", "wordmark");
   mark.setAttribute("role", "img");
   mark.setAttribute("aria-label", "Linkivi");
   mark.innerHTML = logoLetters;
   return mark;
-}
-
-export interface CodeView {
-  show(code: string): void;
-  offline(isOffline: boolean): void;
-}
-
-/** The code in big, the instruction, the address; « No Internet connection » when the server does not answer. */
-export function codeView(root: HTMLElement, texts: Texts, address: string): CodeView {
-  const screen = element("section", "code-screen");
-  const digits = element("div", "digits");
-  const instruction = element("p", "instruction", texts.CodeInstruction);
-  const where = element("span", "address", address);
-  const offline = element("span", "offline-line", texts.NoConnection);
-  offline.hidden = true;
-  screen.append(wordmark(), digits, instruction, where, offline);
-  root.replaceChildren(screen);
-  return {
-    show(code) {
-      digits.textContent = formatCode(code);
-      screen.classList.add("has-code");
-    },
-    offline(isOffline) {
-      offline.hidden = !isOffline;
-      screen.classList.toggle("is-offline", isOffline);
-    },
-  };
 }
 
 /**

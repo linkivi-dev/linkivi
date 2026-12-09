@@ -7,7 +7,7 @@ import org.json.JSONObject
 
 /** What the app's own pages can do: the error page and the hidden settings (players.md, rules 24 to 26). */
 interface AppActions {
-    /** « retry », « reload », « network », « autostart », « quit », « disconnect » or « close ». */
+    /** « retry », « reload », « network », « autostart », « check-update », « update », « quit », « disconnect » or « close ». */
     fun act(name: String)
 
     fun changeServer(url: String)
@@ -18,6 +18,7 @@ class AppBridge(
     private val context: Context,
     private val prefs: Prefs,
     private val keeper: MediaKeeper,
+    private val update: AppUpdate,
     private val device: DeviceInfo,
     private val guard: PinGuard,
     private val report: () -> JSONObject?,
@@ -59,6 +60,13 @@ class AppBridge(
             .put("needsCode", !prefs.settingsCode.isNullOrEmpty())
             .toString()
     }
+
+    /** The later version offered (players.md, rule 27 bis) and where its install is: see [AppUpdate.state]. */
+    @JavascriptInterface
+    fun update(): String = JSONObject()
+        .put("available", update.available.orEmpty())
+        .put("state", update.state)
+        .toString()
 
     /** « ok », « wrong:<tries left> » or « locked:<seconds> » (players.md, rule 25). */
     @JavascriptInterface

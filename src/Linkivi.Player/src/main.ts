@@ -7,7 +7,7 @@ import { startBoot } from "./boot.ts";
 import { backoffSeconds } from "./schedule.ts";
 import { Session } from "./session.ts";
 import { forget } from "./store.ts";
-import { codeView } from "./views.ts";
+import { codeView } from "./code.ts";
 
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();

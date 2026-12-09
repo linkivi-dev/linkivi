@@ -52,6 +52,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 
 ### Code et jeton
 5. Au premier lancement, le player affiche en grand le code d'appairage, l'adresse du back-office et une consigne courte : « Saisissez ce code dans Linkivi, Écrans, Connecter un écran. » Il demande son code en donnant son type (« browser » pour le player web) et la taille de son image en pixels, que le back-office montre avant la connexion et dont il tire le format (`ecrans.md`, règle 3 bis).
+5 bis. À côté du code, un QR code sur fond blanc, « Ou scannez avec votre téléphone » : il ouvre `<adresse du serveur qui sert le player>/screens?connect=true&code=<code>`, c'est-à-dire « Connecter un écran » avec le code déjà saisi et vérifié (coche « Écran trouvé »), après la connexion si le téléphone n'est pas connecté. Aucune app à installer. Un code qui n'a pas 6 chiffres est ignoré. Le QR code disparaît quand le serveur ne répond pas (il ne mènerait nulle part). Sur un écran en portrait, le QR code passe sous le code. Même écran pour le player web et l'app Android TV (2026-12-09).
 6. Une fois appairé, le player garde son jeton sur l'appareil. Si le serveur refuse le jeton (écran supprimé), il l'oublie et affiche un nouveau code.
 
 ### Diffusion
@@ -86,6 +87,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
     - **Actions** : « Recharger le player » (sans effacer les fichiers gardés), « Réglages réseau d'Android », « Quitter vers Android », « Déconnecter cet écran » en rouge, avec confirmation (efface le jeton et les fichiers gardés, affiche un nouveau code) ;
     - **Autorisations** : « Démarrer à l'allumage », accordée ou non ; une ligne non accordée ouvre la page d'Android qui l'accorde ;
     - **Serveur** : l'adresse de Linkivi, fixée à la compilation ; la changer déconnecte l'écran.
+27 bis. Mise à jour de l'app hors Google Play : une minute après son démarrage puis une fois par jour, et à chaque ouverture des réglages cachés, l'app demande à Linkivi la version de l'APK déposé (`/android/version`, réponse `{ "version": "1.0.190", "size": … }`, « introuvable » sans APK ou sans numéro). Si elle est plus récente que la sienne (comparée nombre par nombre), les réglages cachés montrent dans Actions « Mise à jour de l'app · Version 1.0.190 disponible · Installer ». « Installer » fait d'abord autoriser Linkivi à installer des applications (réglage d'Android, une seule fois), télécharge l'APK avec « Téléchargement… 42 % », puis le donne à Android, qui demande toujours la confirmation de la personne : aucune installation silencieuse. Après l'installation, l'app redémarre seule (règle 21). En cas d'échec, « La mise à jour a échoué (raison) · Réessayer ». Installée par Google Play, l'app ne propose jamais sa propre mise à jour (2026-12-09).
 27. L'app est distribuée en APK signé, téléchargeable depuis Linkivi à l'adresse `/android` ; le lien est en bas des pages de connexion (« Télécharger l'app Android ») et dans Réglages › Players, onglet ouvert à tous (renommé le 2026-12-07 : Windows et Linux y viendront ; carte « Android » avec le logo Android) (numéro de version de l'APK, taille, date de dépôt, adresse à taper sur un boîtier, quatre étapes d'installation ; « pas encore déposée » si le serveur n'a pas d'APK). Demande de l'utilisateur du 2026-12-06, sans maquette, emplacements à revoir. Chaque APK construit par la CI porte son numéro (1.0.<numéro de la construction>), écrit dans l'app et dans le fichier téléchargé (« Linkivi-1.0.181.apk ») (2026-12-07). Tant que la clé de signature n'existe pas, l'APK déposé est signé en debug (« Version d'essai ») ; Google Play viendra après un essai d'une semaine sur un vrai boîtier.
 
 ### Écrans synchronisés (demande du 2026-12-07, sans maquette ; ADR 0026)
@@ -125,7 +127,7 @@ Dépend du contrat exposé par `ecrans`, `listes`, `applications`, `programmatio
 
 ## Hors périmètre
 - Players Raspberry Pi et Windows (ils suivent)
-- Android TV, dans une 2e PR : veille réelle (endormir l'appareil, le téléviseur suit par HDMI-CEC s'il l'accepte), mise à jour de l'app hors Google Play, QR code sur l'écran du code
+- Android TV : veille réelle (endormir l'appareil, le téléviseur suit par HDMI-CEC s'il l'accepte), reportée jusqu'au choix du matériel (décision de l'utilisateur, 2026-12-09)
 - Android TV : Google Play, Fire TV, verrouillage « propriétaire de l'appareil », luminosité, capture du direct
 - Commandes à distance et capture
 

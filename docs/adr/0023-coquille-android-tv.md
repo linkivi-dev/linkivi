@@ -34,4 +34,5 @@ Le player web est le seul player (`players.md`, règles 1 et 2 ; ADR 0010). Andr
 ## Conséquences
 - La CI gagne une tâche Android, en parallèle des autres.
 - La clé de signature doit être créée une fois par l'utilisateur et gardée : sans elle, une mise à jour de l'app ne s'installe plus par-dessus (`verifications-reelles.md`).
-- La 2e PR ajoute au pont la veille réelle (ADR 0021) et la mise à jour de l'app hors Google Play.
+- Mise à jour hors Google Play (2026-12-09, `players.md` règle 27 bis) : l'app demande `/android/version` (numéro écrit par la CI dans `assets/version.txt`), télécharge `/android` et l'installe par `PackageInstaller`, avec la permission `REQUEST_INSTALL_PACKAGES` ; Android demande toujours la confirmation. Google Play limite cette permission : la version Play devra s'en passer (variante de construction sans elle).
+- La veille réelle (ADR 0021) est reportée jusqu'au choix du matériel.

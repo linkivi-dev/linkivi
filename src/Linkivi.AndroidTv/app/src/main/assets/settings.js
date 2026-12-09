@@ -17,6 +17,22 @@
     element("server-url").value = info.server;
     document.querySelector(".tab").focus();
     select("state");
+    app.act("check-update");
+    showUpdate();
+    window.setInterval(showUpdate, 1000);
+  }
+
+  // Mise à jour hors Google Play (règle 27 bis) : la ligne n'apparaît que si Linkivi sert une version plus récente.
+  function showUpdate() {
+    var update = JSON.parse(app.update());
+    var parts = update.state.split(":");
+    var line = parts[0] === "downloading" ? tv.text("update_downloading", update.available, parts[1])
+      : parts[0] === "confirm" ? tv.text("update_confirm")
+      : parts[0] === "permission" ? tv.text("update_permission")
+      : parts[0] === "failed" ? tv.text("update_failed", parts.slice(1).join(":"))
+      : tv.text("update_available", update.available);
+    element("update").hidden = !update.available;
+    element("update-line").textContent = line;
   }
 
   function fillState() {

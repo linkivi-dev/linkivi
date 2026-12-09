@@ -46,6 +46,12 @@
     <string name="network_hint">Wi-Fi, cable, proxy</string>
     <string name="quit">Quit to Android</string>
     <string name="quit_hint">The screen starts again at the next power-on</string>
+    <string name="update">App update</string>
+    <string name="update_available">Version {0} available · Install</string>
+    <string name="update_downloading">Downloading version {0}… {1} %</string>
+    <string name="update_confirm">Confirm the install on Android\'s window</string>
+    <string name="update_permission">Allow Linkivi to install apps, then come back here and press again</string>
+    <string name="update_failed">The update failed ({0}) · Try again</string>
     <string name="disconnect">Disconnect this screen</string>
     <string name="disconnect_hint">Erases the token and the kept files, shows a new code</string>
     <string name="disconnect_confirm">Disconnect this screen? It will show a new code.</string>

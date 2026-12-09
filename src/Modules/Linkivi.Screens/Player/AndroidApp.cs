@@ -50,7 +50,11 @@ internal static partial class AndroidApp
     /// <summary>The name of the downloaded file, with the version when it is known: « Linkivi-1.0.181.apk ».</summary>
     public static string FileName(FileInfo apk) => VersionOf(apk) is { } version ? $"Linkivi-{version}.apk" : "Linkivi.apk";
 
-    public static void Map(IEndpointRouteBuilder endpoints) =>
+    /// <summary>The app asks it once a day to offer its own update outside Google Play (players.md, rule 27 bis).</summary>
+    public const string VersionPath = "/android/version";
+
+    public static void Map(IEndpointRouteBuilder endpoints)
+    {
         endpoints.MapGet(Path, (IConfiguration configuration) =>
             Apk(configuration) is { } apk
                 ? Results.File(apk.FullName, ContentType, FileName(apk))
@@ -58,6 +62,14 @@ internal static partial class AndroidApp
             .AllowAnonymous()
             .WithMetadata(WithoutSignedInPerson.Instance)
             .ExcludeFromDescription();
+        endpoints.MapGet(VersionPath, (IConfiguration configuration) =>
+            Apk(configuration) is { } apk && VersionOf(apk) is { } version
+                ? Results.Json(new { version, size = apk.Length })
+                : Results.NotFound())
+            .AllowAnonymous()
+            .WithMetadata(WithoutSignedInPerson.Instance)
+            .ExcludeFromDescription();
+    }
 
     [GeneratedRegex(@"^\d+(\.\d+){1,3}$")]
     private static partial Regex VersionPattern();
