@@ -41,25 +41,41 @@ export async function keptImage(url: string): Promise<Blob | null> {
 
 /** Keeps the image; a full storage only means it is downloaded again next time. */
 export async function keepImage(url: string, image: Blob): Promise<void> {
+  await keepResponse(url, new Response(image, { headers: { "Content-Type": image.type } }));
+}
+
+/** Writes the file to the device as it arrives; false when it could not be kept (no cache, storage full or refused). */
+async function keepResponse(url: string, response: Response): Promise<boolean> {
   try {
-    await (await media())?.put(url, new Response(image, { headers: { "Content-Type": image.type } }));
+    const cache = await media();
+    if (!cache) return false;
+    await cache.put(url, response);
+    return true;
   } catch {
-    // Storage full or refused.
+    return false;
   }
 }
 
 const fetching = new Map<string, Promise<Blob>>();
 
-/** The file kept on the device, or downloaded once and kept: a file asked again while it downloads waits for the same download. */
-export async function kept(url: string, fetch: () => Promise<Blob>): Promise<Blob> {
+/**
+ * The file kept on the device, or downloaded once and kept: a file asked again while it downloads waits for the same download. The
+ * download goes straight to the device's storage and the file is read back from it, never held whole in memory (a big video on a
+ * Raspberry Pi would otherwise fill its memory); without storage it is read from the network, and a refused write downloads it again.
+ */
+export async function kept(url: string, fetch: () => Promise<Response>): Promise<Blob> {
   const known = await keptImage(url);
   if (known) return known;
   let pending = fetching.get(url);
   if (!pending) {
-    pending = fetch().then(async (blob) => {
-      await keepImage(url, blob);
-      return blob;
-    });
+    pending = (async () => {
+      const response = await fetch();
+      if (await keepResponse(url, response)) {
+        const stored = await keptImage(url);
+        if (stored) return stored;
+      }
+      return response.bodyUsed ? (await fetch()).blob() : response.blob();
+    })();
     fetching.set(url, pending);
     void pending.catch(() => undefined).finally(() => fetching.delete(url));
   }

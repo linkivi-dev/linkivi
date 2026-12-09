@@ -38,10 +38,12 @@ if [ -f "$config" ] && ! grep -q '^disable_splash=1' "$config"; then
   printf '\n# Linkivi : sans écran arc-en-ciel au démarrage\ndisable_splash=1\n' >>"$config"
 fi
 
-# Un Pi figé redémarre ; le journal reste en mémoire pour ménager la carte SD.
+# Un Pi figé redémarre ; le journal est gardé sur la carte, petit (30 Mo), pour retrouver la cause d'un redémarrage.
 mkdir -p /etc/systemd/system.conf.d /etc/systemd/journald.conf.d
 printf '[Manager]\nRuntimeWatchdogSec=15\n' >/etc/systemd/system.conf.d/linkivi.conf
-printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=30M\n' >/etc/systemd/journald.conf.d/linkivi.conf
+printf '[Journal]\nStorage=persistent\nSystemMaxUse=30M\n' >/etc/systemd/journald.conf.d/linkivi.conf
+mkdir -p /var/log/journal
+unit restart systemd-journald.service
 
 # Wi-Fi dont le mot de passe n'est gardé que pour l'utilisateur du bureau : enregistré pour le système (leçon du POC).
 if command -v nmcli >/dev/null 2>&1; then
@@ -62,6 +64,7 @@ if command -v nmcli >/dev/null 2>&1; then
 fi
 
 unit daemon-reload
+unit reload NetworkManager.service
 unit enable linkivi-network.service
 unit enable linkivi-update.timer
 if [ "$(linkivi_conf MODE)" = desktop ]; then

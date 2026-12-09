@@ -50,7 +50,8 @@ check "réseau surveillé" test -L /etc/systemd/system/multi-user.target.wants/l
 check "chien de garde" grep -q "RuntimeWatchdogSec=15" /etc/systemd/system.conf.d/linkivi.conf
 check "mise à jour chaque nuit" test -L /etc/systemd/system/timers.target.wants/linkivi-update.timer
 check "correctifs de sécurité seulement, sans redémarrage" grep -q 'Automatic-Reboot "false"' /etc/apt/apt.conf.d/52linkivi-unattended-upgrades
-check "journal en mémoire" grep -q "Storage=volatile" /etc/systemd/journald.conf.d/linkivi.conf
+check "journal gardé, petit" grep -q "SystemMaxUse=30M" /etc/systemd/journald.conf.d/linkivi.conf
+check "Wi-Fi sans économie d'énergie" grep -q "wifi.powersave=2" /etc/NetworkManager/conf.d/linkivi-wifi.conf
 
 before=$(cat /boot/firmware/cmdline.txt)
 /usr/lib/linkivi/setup
