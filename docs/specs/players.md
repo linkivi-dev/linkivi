@@ -63,6 +63,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 
 ### Signe de vie
 11. Le player donne signe de vie toutes les 30 secondes, avec son type (web, Android TV…) et sa version.
+11 bis. Le pointeur de la souris est caché dès l'ouverture du player, même sans souris branchée (un Raspberry Pi l'affichait au milieu de l'écran) ; il réapparaît quand on bouge la souris et disparaît 3 secondes après le dernier mouvement.
 12. Une image ou une vidéo qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
 13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.
 14. Une petite note en bas au centre dit ce que fait le player quand on attend : « Chargement… » avant le premier contenu, « Téléchargement… 42 % » quand un fichier met plus d'un instant à arriver (une vidéo surtout), et « Lecture de la copie gardée sur l'appareil » pendant 4 secondes quand il repart de ce qu'il a gardé (demande du 2026-12-01).
