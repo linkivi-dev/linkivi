@@ -10,7 +10,7 @@ import { backoffSeconds, readEvents } from "./schedule.ts";
 import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
-import { everyImage, showingOf, withScenes, type Showing } from "./parts.ts";
+import { everyImage, showingOf, type Showing } from "./parts.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -132,8 +132,7 @@ export class Session {
       this.stage.parts(null);
       this.playback.play({ ...next, images: [...showing.images] });
     }
-    const planned = slots.flatMap((slot) => withScenes([...slot.images, ...(slot.parts ?? []).flatMap((part) => part.images)]).flatMap(filesOf));
-    void this.playback.keep(planned, everyImage(next).flatMap(filesOf));
+    void this.playback.keep(everyImage(next).flatMap(filesOf));
   }
 
   /**
