@@ -3,23 +3,23 @@
 @font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1f3a; color: #e8eef5; font: 2.6vh/1.4 "IBM Plex Sans", sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1f3a; color: #e8eef5; font: 2.6vmin/1.4 "IBM Plex Sans", sans-serif; }
 .mono { font-family: "JetBrains Mono", monospace; }
 .wordmark svg { display: block; height: 1em; width: auto; }
 .wordmark path, .wordmark circle { fill: #fff; }
 .wordmark .wm-last { fill: #f2a81d; }
 button { font: inherit; color: inherit; cursor: pointer; }
-.tv-btn { font-size: 2.6vh; padding: 1.4vh 3.6vh; border-radius: 1vh; border: 0.25vh solid #2d4a70; background: #13294a; color: #e8eef5; }
+.tv-btn { font-size: 2.6vmin; padding: 1.4vmin 3.6vmin; border-radius: 1vmin; border: 0.25vmin solid #2d4a70; background: #13294a; color: #e8eef5; }
 .tv-btn.danger { color: #f2a39c; border-color: #5a2420; background: #2a1414; }
 :focus { outline: none; }
 .tv-btn:focus, .row-btn:focus, .tab:focus, .key:focus, input:focus {
-  background: #e8eef5; color: #0b1f3a; border-color: #e8eef5; box-shadow: 0 0 0 0.6vh #f2a81d;
+  background: #e8eef5; color: #0b1f3a; border-color: #e8eef5; box-shadow: 0 0 0 0.6vmin #f2a81d;
 }
 .tv-btn.danger:focus { background: #c8372d; color: #fff; border-color: #c8372d; }
-.pill { display: inline-flex; align-items: center; gap: 1vh; padding: 0.3vh 1.6vh; border-radius: 999px; font-size: 2.1vh; white-space: nowrap; }
-.pill::before { content: ""; width: 1vh; height: 1vh; border-radius: 50%; background: currentColor; }
+.pill { display: inline-flex; align-items: center; gap: 1vmin; padding: 0.3vmin 1.6vmin; border-radius: 999px; font-size: 2.1vmin; white-space: nowrap; }
+.pill::before { content: ""; width: 1vmin; height: 1vmin; border-radius: 50%; background: currentColor; }
 .pill.ok { background: #12382a; color: #8fd4af; }
 .pill.warn { background: #3a2c10; color: #f0c77a; }
 .pill.bad { background: #3d1715; color: #f2a39c; }
-.foot { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 2vh; color: #5b6e88; }
+.foot { position: fixed; left: 0; right: 0; bottom: 4vmin; text-align: center; font-size: 2vmin; color: #5b6e88; }
 [hidden] { display: none !important; }
