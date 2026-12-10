@@ -7,6 +7,7 @@ import { Lap } from "./lap.ts";
 import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import { Stage } from "./views.ts";
+import type { Clip } from "./dress.ts";
 import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
@@ -193,7 +194,7 @@ export class Playback {
       const end = item.end ?? null;
       const clip = { start, end, volume: item.volume ?? 0 };
       const joined = since === null ? clip : { ...clip, seek: () => clipAt(start, end, (this.clock() - since) / 1000) };
-      await this.stage.showVideo(source, joined, item, item.transition);
+      await this.showVideo(item.url, source, joined, item);
     } else {
       await this.stage.showImage(source, item, item.durationSeconds, item.transition);
     }
@@ -223,6 +224,29 @@ export class Playback {
     this.scene.forEach((part) => part.dispose());
     this.scene = [];
     this.stage.parts(null);
+  }
+
+  /**
+   * A video kept by the shell that the device refuses from its disk is tried once more through the network, as the web player reads it
+   * (players.md, rule 23 bis); the shell shows both failures in its hidden settings, which tells a serving problem from a decoder one.
+   */
+  private async showVideo(url: string, source: string, clip: Clip, item: PlayerState["images"][number]): Promise<void> {
+    try {
+      await this.stage.showVideo(source, clip, item, item.transition);
+    } catch (error) {
+      const bridge = nativeBridge();
+      if (!bridge || source.startsWith("blob:") || !(error instanceof Error) || error.name !== "EncodingError") throw error;
+      bridge.problem?.(`${error.message} (disk)`);
+      const response = await this.download((onShare) => download(this.token, url, onShare));
+      const fetched = URL.createObjectURL(await response.blob());
+      this.sources.set(url, fetched);
+      try {
+        await this.stage.showVideo(fetched, clip, item, item.transition);
+      } catch (again) {
+        if (again instanceof Error) bridge.problem?.(`${again.message} (network)`);
+        throw again;
+      }
+    }
   }
 
   /** A file that cannot be read is skipped without alarm; anything else is told. */

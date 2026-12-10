@@ -36,6 +36,8 @@
     <string name="row_kept">Gardé sur l\'appareil</string>
     <string name="kept_value">{0} images, {1} vidéos · {2}, {3} libres</string>
     <string name="row_last_error">Dernier téléchargement en échec</string>
+    <string name="row_decoder">Décodeur vidéo</string>
+    <string name="row_video_problem">Dernière vidéo refusée</string>
     <string name="row_device">Appareil</string>
     <string name="row_versions">Versions</string>
     <string name="versions_value">app {0} · player {1}</string>

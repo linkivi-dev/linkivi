@@ -36,6 +36,8 @@
     <string name="row_kept">Kept on the device</string>
     <string name="kept_value">{0} images, {1} videos · {2}, {3} free</string>
     <string name="row_last_error">Last failed download</string>
+    <string name="row_decoder">Video decoder</string>
+    <string name="row_video_problem">Last video refused</string>
     <string name="row_device">Device</string>
     <string name="row_versions">Versions</string>
     <string name="versions_value">app {0} · player {1}</string>

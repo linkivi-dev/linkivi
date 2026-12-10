@@ -207,7 +207,7 @@ export class Stage {
       };
       const failed = () => {
         done();
-        const error = new Error("The video cannot be played.");
+        const error = new Error(`Video error ${back.error?.code ?? "?"}${back.error?.message ? `: ${back.error.message}` : ""}`);
         error.name = "EncodingError";
         reject(error);
       };

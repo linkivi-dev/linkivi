@@ -2,6 +2,7 @@ package com.linkivi.player
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.media.MediaCodecList
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
@@ -42,10 +43,24 @@ class DeviceInfo(private val context: Context) {
         return if (mode == null) "" else "${mode.physicalWidth} × ${mode.physicalHeight}"
     }
 
+    /** The H.264 decoder the WebView can use, hardware first, with the largest picture it reads: « c2.mtk.avc.decoder · 4096 × 2176 ». */
+    fun videoDecoder(): String {
+        val decoders = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+            .filter { !it.isEncoder && it.supportedTypes.any { type -> type.equals(AVC, ignoreCase = true) } }
+        val best = decoders.firstOrNull { Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || it.isHardwareAccelerated } ?: decoders.firstOrNull()
+            ?: return "—"
+        val video = runCatching { best.getCapabilitiesForType(AVC).videoCapabilities }.getOrNull() ?: return best.name
+        return "${best.name} · ${video.supportedWidths.upper} × ${video.supportedHeights.upper}"
+    }
+
     fun webView(): String? = WebView.getCurrentWebViewPackage()?.versionName
 
     /** Android 10 and later start the app at power-on only with « display over other apps » (players.md, rule 21). */
     fun canAutostart(): Boolean = Settings.canDrawOverlays(context)
 
     fun freeBytes(): Long = context.filesDir.usableSpace
+
+    private companion object {
+        const val AVC = "video/avc"
+    }
 }

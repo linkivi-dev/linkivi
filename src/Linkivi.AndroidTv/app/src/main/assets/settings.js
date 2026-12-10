@@ -47,7 +47,9 @@
       ["row_device", '<span class="mono">' + escape([info.model, "Android " + info.android, info.size].join(" · ")) + "</span>"],
       ["row_versions", '<span class="mono">' + escape(tv.text("versions_value", info.app, info.player || "—")) + "</span>"],
     ];
+    rows.push(["row_decoder", '<span class="mono">' + escape(info.decoder) + "</span>"]);
     if (info.lastError) rows.push(["row_last_error", escape(info.lastError)]);
+    if (info.videoProblem) rows.push(["row_video_problem", '<span class="mono">' + escape(info.videoProblem) + "</span>"]);
     element("rows").innerHTML = rows.map(function (row) {
       return "<div><dt>" + escape(tv.text(row[0])) + "</dt><dd>" + row[1] + "</dd></div>";
     }).join("");

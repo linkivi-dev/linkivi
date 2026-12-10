@@ -22,6 +22,7 @@ class AppBridge(
     private val device: DeviceInfo,
     private val guard: PinGuard,
     private val report: () -> JSONObject?,
+    private val videoProblem: () -> String?,
     private val actions: AppActions,
 ) {
     /** Every text of the pages, in the device's language (ADR 0003). */
@@ -49,6 +50,8 @@ class AppBridge(
             .put("used", Formatter.formatShortFileSize(context, stats.bytes))
             .put("free", Formatter.formatShortFileSize(context, device.freeBytes()))
             .put("lastError", keeper.lastError.orEmpty())
+            .put("videoProblem", videoProblem().orEmpty())
+            .put("decoder", device.videoDecoder())
             .put("model", device.model())
             .put("android", device.android())
             .put("size", device.size())

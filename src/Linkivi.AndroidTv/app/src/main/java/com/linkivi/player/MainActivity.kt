@@ -43,6 +43,10 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     @Volatile
     private var report: JSONObject? = null
 
+    /** The last video the device could not play (players.md, rule 23 bis). */
+    @Volatile
+    private var videoProblem: String? = null
+
     /** « error », « webview » or « settings »; null when only the player shows. */
     private var page: String? = null
     private var failed = false
@@ -180,7 +184,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     }
 
     private fun startPlayer() {
-        val bridge = ShellBridge(keeper, { report = it.also(::keepCode) }, { prefs.settingsCode = null })
+        val bridge = ShellBridge(keeper, { report = it.also(::keepCode) }, { prefs.settingsCode = null }, { videoProblem = it })
         val web = PlayerWeb.create(this, prefs, keeper, bridge, this)
         root.addView(web, 0, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         player = web
@@ -212,7 +216,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         web.isFocusable = true
         web.visibility = View.GONE
         web.addJavascriptInterface(
-            AppBridge(this, prefs, keeper, update, DeviceInfo(this), guard, { report }, this),
+            AppBridge(this, prefs, keeper, update, DeviceInfo(this), guard, { report }, { videoProblem }, this),
             "LinkiviApp",
         )
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

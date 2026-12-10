@@ -12,6 +12,7 @@ class ShellBridge(
     private val keeper: MediaKeeper,
     private val onReport: (JSONObject) -> Unit,
     private val onForget: () -> Unit,
+    private val onProblem: (String) -> Unit,
 ) {
     @JavascriptInterface
     fun shell(): String = JSONObject().put("type", "androidtv").put("version", BuildConfig.VERSION_NAME).toString()
@@ -32,6 +33,10 @@ class ShellBridge(
     fun report(json: String) {
         runCatching { onReport(JSONObject(json)) }
     }
+
+    /** A file the device could not play: shown in the hidden settings (players.md, rule 23 bis). */
+    @JavascriptInterface
+    fun problem(text: String) = onProblem(text.take(200))
 
     @JavascriptInterface
     fun forget() {

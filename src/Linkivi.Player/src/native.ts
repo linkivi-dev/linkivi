@@ -14,6 +14,8 @@ export interface NativeBridge {
   report(json: string): void;
   /** The screen was deleted or paired again. */
   forget(): void;
+  /** A file the device could not play, for the hidden settings; absent from the app before 1.0.206. */
+  problem?(text: string): void;
 }
 
 declare global {
