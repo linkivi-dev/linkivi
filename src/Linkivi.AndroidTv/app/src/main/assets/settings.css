@@ -23,7 +23,7 @@ h2 { font-size: 4.2vmin; margin-bottom: 3vmin; }
 .rows div { display: flex; justify-content: space-between; gap: 3vw; padding: 1.7vmin 2.4vw; border-top: 1px solid #1f3657; font-size: 2.5vmin; }
 .rows div:first-child { border-top: 0; }
 .rows dt { color: #9aaabd; white-space: nowrap; }
-.rows dd { margin: 0; text-align: right; }
+.rows dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .row-btn { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 2vw; width: 100%; text-align: left; margin-bottom: 1.6vmin;
   padding: 2vmin 2.4vw; border-radius: 1.4vmin; border: 0; background: #0f2340; font-size: 2.7vmin; }
 .row-btn small { grid-column: 1; color: #9aaabd; font-size: 2.1vmin; }
