@@ -18,8 +18,7 @@ internal sealed class ScreenService(
         access.DemandView();
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var scenes = snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(s => new Scenes.SceneChoice(s.Id, s.Name, s.Orientation, s.Layout, s.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList()))
-            .ToList();
+            .Select(s => Scenes.SceneService.ChoiceOf(s, snapshot)).ToList();
         return new ScreenChoices(snapshot.Zones.Where(z => access.Sees(z.Id)).ToList(), snapshot.Playlists) { Scenes = scenes };
     }
 

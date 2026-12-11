@@ -34,7 +34,10 @@ public class CompositionLibraryTests(RunningLinkivi linkivi)
         await Assertions.Expect(first.Locator(".cx-page .cx-el.cx-text").First).ToHaveTextAsync("Bienvenue chez Horizon SA");
         await MenuAsync(first, "Ajouter à une liste…");
         var add = page.GetByRole(AriaRole.Dialog, new() { Name = "Ajouter « Composition 1 » à une liste" });
-        await AccountJourneys.ChooseAsync(add, "Liste", "Accueil");
+        await add.GetByRole(AriaRole.Combobox, new() { Name = "Liste" }).And(add.Locator(".select-button")).ClickAsync();
+        await Assertions.Expect(add.GetByRole(AriaRole.Option, new() { Name = "Accueil" })).ToContainTextAsync("contenu");
+        await RunningLinkivi.CaptureAsync(page, "composition-ajouter-liste-ouverte");
+        await add.GetByRole(AriaRole.Option, new() { Name = "Accueil", Exact = true }).ClickAsync();
         await add.GetByRole(AriaRole.Button, new() { Name = "Ajouter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Composition ajoutée à « Accueil ».");
         await Assertions.Expect(Card(page, "Composition 1")).ToContainTextAsync("Dans 1 liste");

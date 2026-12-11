@@ -61,9 +61,15 @@ internal sealed class SceneService(
 
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         return snapshot.Scenes.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(s => new SceneChoice(s.Id, s.Name, s.Orientation, s.Layout, s.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList()))
-            .ToList();
+            .Select(s => ChoiceOf(s, snapshot)).ToList();
     }
+
+    /// <summary>A scene as a chooser offers it, with the picture of each part (interface.md, rule 13).</summary>
+    internal static SceneChoice ChoiceOf(Scene scene, ScreenDirectory.Snapshot snapshot) =>
+        new(scene.Id, scene.Name, scene.Orientation, scene.Layout, scene.Parts.Select(p => snapshot.PlaylistOf(p)?.Name).OfType<string>().ToList())
+        {
+            Covers = scene.Parts.Zip(scene.FixedMedia, (part, media) => media is { Composition: false } ? media.Id : snapshot.PlaylistOf(part)?.Cover).ToList(),
+        };
 
     public async Task<SceneDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {

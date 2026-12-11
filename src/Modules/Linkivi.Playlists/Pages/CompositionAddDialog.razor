@@ -1,6 +1,7 @@
 @* « Ajouter à une liste… » (compositions.md, rule 1 ter): one list, the composition goes at its end. *@
 @using Linkivi.Playlists.Compositions
 @inject IStringLocalizer<CompositionsText> T
+@inject IStringLocalizer<PlaylistText> L
 
 <div class="overlay">
   <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="addto-title" @formname="add-composition" @onsubmit="OnSubmit">
@@ -18,11 +19,11 @@
       {
         <div class="field @(Error is null ? "" : "invalid")">
           <label for="addto-list">@T["List"]</label>
-          <select id="addto-list" name="List" required>
+          <select id="addto-list" class="select-rich" name="List" required>
             <option value="">@T["ChooseList"]</option>
             @foreach (var list in Lists)
             {
-              <option value="@list.Id">@list.Name</option>
+              <option value="@list.Id" data-thumb="@(list.Mosaic is [var cover, ..] ? $"/media/{cover}/thumbnail" : null)" data-hint="@Count(list)">@list.Name</option>
             }
           </select>
           <div class="meta">
@@ -63,4 +64,11 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  private string Count(PlaylistCard list) => list.Contents switch
+  {
+    0 => L["ContentsNone"],
+    1 => L["ContentsOne"],
+    var n => L["ContentsMany", n],
+  };
 }

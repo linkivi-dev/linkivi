@@ -4,7 +4,7 @@
 
 <div class="playlist-pick">
   <label class="sr-only" for="screen-playlist">@T[Choices.Scenes.Count > 0 ? "PlaylistOrScene" : "Playlist"]</label>
-  <select id="screen-playlist" name="Input.PlaylistId" disabled="@Disabled" class="@(Choices.Scenes.Count > 0 ? "select-tabs" : null)">
+  <select id="screen-playlist" name="Input.PlaylistId" disabled="@Disabled" class="select-rich @(Choices.Scenes.Count > 0 ? "select-tabs" : null)">
     @if (Choices.Scenes.Count > 0)
     {
       <optgroup label="@T["TabPlaylists"]">
@@ -14,8 +14,8 @@
         @foreach (var scene in Choices.Scenes)
         {
           var other = scene.Orientation != (Portrait ? ScreenOrientation.Portrait : ScreenOrientation.Landscape);
-          <option value="@(ScreenShow.ScenePrefix + scene.Id)" selected="@(scene.Id == Show.Scene)" disabled="@(other && scene.Id != Show.Scene)"
-                  data-hint="@(other ? T[scene.Orientation == ScreenOrientation.Portrait ? "SceneIsPortrait" : "SceneIsLandscape"] : Hint(scene))" data-icon="layout">@scene.Name</option>
+          <SceneOption Scene="scene" Selected="scene.Id == Show.Scene" Disabled="other && scene.Id != Show.Scene"
+                       Hint="@(other ? T[scene.Orientation == ScreenOrientation.Portrait ? "SceneIsPortrait" : "SceneIsLandscape"] : Hint(scene))" />
         }
       </optgroup>
     }
@@ -44,7 +44,7 @@
     <option value="" selected="@(Show.Playlist is null && Show.Scene is null)">@T["NoPlaylist"]</option>
     @foreach (var playlist in Choices.Playlists)
     {
-      <option value="@playlist.Id" selected="@(playlist.Id == Show.Playlist)">@playlist.Name</option>
+      <PlaylistOption Playlist="playlist" Selected="playlist.Id == Show.Playlist" />
     }
   </text>;
 
