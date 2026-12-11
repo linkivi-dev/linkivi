@@ -52,6 +52,16 @@ public class FolderTouchTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".folder-bar")).ToContainTextAsync("1 sélectionné");
         await Assertions.Expect(page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/media$"));
         await RunningLinkivi.CaptureAsync(page, "dossiers-telephone-selection");
+
+        await page.Locator(".folder-bar-clear").ClickAsync();
+        await page.Locator("summary[aria-label='Autres choix']").ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Nouveau dossier" }).ClickAsync();
+        await page.GetByLabel("Nom du dossier").FillAsync("Hall");
+        await page.GetByLabel("Nom du dossier").PressAsync("Enter");
+        await Assertions.Expect(page.Locator(".folder-row .folder-card", new() { HasText = "Hall" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".folder-row .folder-mosaic")).ToBeHiddenAsync();
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await RunningLinkivi.CaptureAsync(page, "dossiers-telephone-sombre");
     }
 
     private async Task<IPage> TouchPageAsync(int width, int height)

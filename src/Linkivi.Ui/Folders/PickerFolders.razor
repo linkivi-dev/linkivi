@@ -8,8 +8,8 @@
 {
   <li class="picker-folder" data-picker-folder="@folder.Id">
     <button type="button" class="tile folder-tile" aria-label="@T["OpenFolder", folder.Name]">
-      <span class="folder-mosaic tile-thumb">@Mosaic(folder)</span>
-      <span class="tile-name" title="@folder.Name"><Icon Name="folder" Class="i-sm" />@folder.Name</span>
+      <span class="tile-thumb folder-thumb"><span class="folder-glyph"></span><span class="folder-mosaic">@Mosaic(folder)</span></span>
+      <span class="tile-name" title="@folder.Name">@folder.Name</span>
       <span class="tile-meta">@folder.CountText</span>
     </button>
   </li>

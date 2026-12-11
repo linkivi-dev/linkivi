@@ -1,0 +1,40 @@
+@namespace Linkivi.Ui
+@* The folders of a page, above its items (interface.md, rule 31): « Dossiers · 7 », the row of folder tiles, then « Médias hors dossier · 2 »
+   over the page's own grid. On a phone the tiles are rows, the first five shown, « Voir les 7 dossiers » shows the rest (folders.js). *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+@if (Count > 0)
+{
+  <section class="folder-section" aria-labelledby="folder-heading">
+    <h2 class="folder-heading" id="folder-heading">@T["Folders"] <span>@Count</span></h2>
+    <ul class="folder-row" aria-labelledby="folder-heading">@ChildContent</ul>
+    @if (Count > PhoneRows)
+    {
+      <button type="button" class="btn btn-ghost btn-small folder-row-more" data-folder-row-more>@T["SeeAllFolders", Count]</button>
+    }
+  </section>
+  @if (ItemsCount > 0)
+  {
+    <h2 class="folder-heading">@T["Outside" + Items] <span>@ItemsCount</span></h2>
+  }
+}
+
+@code {
+  /// <summary>Rows shown on a phone before « Voir les … dossiers ».</summary>
+  private const int PhoneRows = 5;
+
+  [Parameter, EditorRequired]
+  public int Count { get; set; }
+
+  /// <summary>« Media », « Compositions », « Playlists » or « Scenes »: the title over the items outside the folders.</summary>
+  [Parameter, EditorRequired]
+  public string Items { get; set; } = "";
+
+  /// <summary>How many items are outside the folders; no title when none.</summary>
+  [Parameter]
+  public int ItemsCount { get; set; }
+
+  [Parameter, EditorRequired]
+  public RenderFragment ChildContent { get; set; } = null!;
+}

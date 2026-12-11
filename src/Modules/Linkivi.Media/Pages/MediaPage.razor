@@ -82,7 +82,7 @@
   }
   @if (page.Cards.Count > 0 || folderCards.Count > 0)
   {
-    <ul class="media-grid" aria-label="@T["Title"]">
+    <FolderRow Count="folderCards.Count" Items="Media" ItemsCount="@(AtRoot ? page.Total : 0)">
       @foreach (var card in folderCards)
       {
         <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
@@ -101,6 +101,8 @@
           </Mosaic>
         </FolderCard>
       }
+    </FolderRow>
+    <ul class="media-grid" aria-label="@T["Title"]">
       @foreach (var card in page.Cards)
       {
         <MediaCardView Card="card" Href="@Link("open", card.Id)" Users="@users[card.Id].ToList()" Where="@(folder is null && !AtRoot ? shelf.Of(card.Id)?.Name : null)" />

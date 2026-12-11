@@ -49,4 +49,10 @@
   <data name="Folder" xml:space="preserve"><value>Folder</value></data>
   <data name="EmptyFolder" xml:space="preserve"><value>This folder is empty.</value></data>
   <data name="MoveTitle" xml:space="preserve"><value>Move “{0}” to</value></data>
+  <data name="Folders" xml:space="preserve"><value>Folders</value></data>
+  <data name="SeeAllFolders" xml:space="preserve"><value>See all {0} folders</value></data>
+  <data name="OutsideMedia" xml:space="preserve"><value>Media outside folders</value></data>
+  <data name="OutsideCompositions" xml:space="preserve"><value>Compositions outside folders</value></data>
+  <data name="OutsidePlaylists" xml:space="preserve"><value>Lists outside folders</value></data>
+  <data name="OutsideScenes" xml:space="preserve"><value>Scenes outside folders</value></data>
 </root>

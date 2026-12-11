@@ -32,6 +32,7 @@ public class FolderTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status).Last).ToContainTextAsync("Rangé dans « Campagne hiver » : 1 média.");
         await Assertions.Expect(folder).ToContainTextAsync("3 médias");
         await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.Locator(".folder-heading")).ToHaveTextAsync(["Dossiers 1", "Médias hors dossier 1"]);
         await RunningLinkivi.CaptureAsync(page, "dossiers-medias");
         await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await RunningLinkivi.CaptureAsync(page, "dossiers-medias-sombre");
