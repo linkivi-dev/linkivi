@@ -7,6 +7,7 @@ import { h, t } from "./dom.ts";
 import type { MediaItem } from "./factory.ts";
 import { Store } from "./state.ts";
 import type { Topic } from "./templates.ts";
+import type { Forecast } from "../weather/forecast.ts";
 
 export interface SavedTemplate {
   id: string;
@@ -35,6 +36,10 @@ export interface Boot {
   templates: SavedTemplate[];
   /** The Flux RSS application is installed: the « Dynamique » tab and its element exist (applications.md, rule 17 bis). */
   rss: boolean;
+  /** The Météo application is installed and on: its element is offered in « Dynamique » (compositions.md, rule 11 quater). */
+  weather?: boolean;
+  /** The company's time zone (IANA), for the weather. */
+  zone?: string | null;
   /** The format a new one starts at, for a part of a scene (compositions.md, rule 2 bis); null: from the screens of the list. */
   size: { w: number; h: number } | null;
   /** A copy of a composition at the format of a part: the page is the original's, resized, saved at once (rule 2 quater). */
@@ -104,6 +109,8 @@ export class Editor {
   private toastTimer = 0;
   /** What the server said of each feed address of the page. */
   private readonly feeds = new Map<string, FeedRead | "loading">();
+  /** The forecast of each point of the page's weather elements, as the server gave it (null: none). */
+  private readonly forecasts = new Map<string, Forecast | null | "loading">();
 
   readonly boot: Boot;
 
@@ -125,7 +132,7 @@ export class Editor {
 
   /** How the composer draws the page: library files, nothing moves, the feeds as the server read them. */
   get drawing(): DrawOptions {
-    return { source: this.source, still: true, feed: this.feedOf, texts: { FeedNow: t("FeedNow"), FeedMinutes: t("FeedMinutes"), FeedHours: t("FeedHours"), FeedYesterday: t("FeedYesterday"), FeedToCheck: t("FeedToCheck") }, lang: document.documentElement.lang };
+    return { source: this.source, still: true, feed: this.feedOf, weather: this.weatherOf, zone: this.boot.zone ?? undefined, texts: { FeedNow: t("FeedNow"), FeedMinutes: t("FeedMinutes"), FeedHours: t("FeedHours"), FeedYesterday: t("FeedYesterday"), FeedToCheck: t("FeedToCheck") }, lang: document.documentElement.lang };
   }
 
   /** The page as the screen shows it: videos play, articles turn, a feed to check leaves its element empty. */
@@ -148,6 +155,26 @@ export class Editor {
     }
     if (known === "loading") return { status: "loading", title: "", articles: [] };
     return known.status === "found" ? { status: "found", title: known.title, articles: known.articles } : { status: "wrong", title: "", articles: [] };
+  };
+
+  /** The forecast of a Météo element's place; undefined until it is known, or when there is none (the element shows its mark). */
+  readonly weatherOf = (el: Element): Forecast | undefined => {
+    if (el.lat == null || el.lon == null) return undefined;
+    const key = `${el.lat},${el.lon}`;
+    const known = this.forecasts.get(key);
+    if (known === undefined) {
+      this.forecasts.set(key, "loading");
+      const query = new URLSearchParams({ lat: String(el.lat), lon: String(el.lon), tz: this.boot.zone ?? "UTC" });
+      void fetch(`/weather/forecast?${query}`, { credentials: "same-origin" })
+        .then((response) => (response.ok ? (response.json() as Promise<Forecast>) : null))
+        .catch(() => null)
+        .then((forecast) => {
+          this.forecasts.set(key, forecast);
+          this.store.emit("feed");
+        });
+      return undefined;
+    }
+    return known === "loading" || known === null ? undefined : known;
   };
 
   /** What the server last said of the address; undefined while it is read. */

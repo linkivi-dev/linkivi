@@ -7,12 +7,12 @@ import { Lap } from "./lap.ts";
 import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import { Stage } from "./views.ts";
-import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
+import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import { clipAt, momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
-import { forecastOf } from "./weather/forecast.ts";
+import { forecastOf, type Forecast } from "./weather/forecast.ts";
 
 /**
  * A feed without any article, or a weather without the current hour: its content is skipped, without counting as broken (applications.md,
@@ -196,7 +196,9 @@ export class Playback {
       const page = JSON.parse(item.composition) as Page;
       const sources = new Map<string, string>();
       for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
-      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts);
+      const forecasts = new Map<string, Forecast | null>();
+      for (const url of weathersOfPage(page)) forecasts.set(url, await forecastOf(this.token, url));
+      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts, { forecasts, zone: this.zone });
       return undefined;
     }
     const source = await this.source(item.url);

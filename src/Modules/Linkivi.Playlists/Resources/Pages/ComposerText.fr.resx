@@ -279,4 +279,22 @@
   <data name="PartList" xml:space="preserve"><value>{0} · partie {1}</value></data>
   <data name="CopyName" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlanCompositions" xml:space="preserve"><value>Votre offre Free contient 10 compositions : celle-ci n'est pas enregistrée. Supprimez une composition qui ne sert plus ; l'offre Essentiel arrive bientôt.</value></data>
+  <data name="KindWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="WeatherHint" xml:space="preserve"><value>La météo d’un lieu</value></data>
+  <data name="WeatherPlace" xml:space="preserve"><value>Lieu</value></data>
+  <data name="WeatherSearchPlaceholder" xml:space="preserve"><value>Ville ou village</value></data>
+  <data name="WeatherSearchHint" xml:space="preserve"><value>Écrivez le nom, puis « Rechercher ».</value></data>
+  <data name="WeatherInvalid" xml:space="preserve"><value>Écrivez le nom d’un lieu.</value></data>
+  <data name="WeatherSearching" xml:space="preserve"><value>Recherche…</value></data>
+  <data name="WeatherDown" xml:space="preserve"><value>La recherche ne répond pas. Réessayez dans un moment.</value></data>
+  <data name="WeatherNone" xml:space="preserve"><value>Aucun lieu trouvé. Essayez un autre nom.</value></data>
+  <data name="WeatherFound" xml:space="preserve"><value>Choisissez le bon lieu :</value></data>
+  <data name="WeatherSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="WeatherChange" xml:space="preserve"><value>Changer</value></data>
+  <data name="WeatherNow" xml:space="preserve"><value>Maintenant</value></data>
+  <data name="WeatherDays" xml:space="preserve"><value>Et 3 jours</value></data>
+  <data name="WeatherMinMax" xml:space="preserve"><value>Min. et max. du jour</value></data>
+  <data name="WeatherWind" xml:space="preserve"><value>Vent</value></data>
+  <data name="WeatherUnit" xml:space="preserve"><value>Unité</value></data>
+  <data name="WeatherCredit" xml:space="preserve"><value>Données MET Norway · lieux © OpenStreetMap</value></data>
 </root>

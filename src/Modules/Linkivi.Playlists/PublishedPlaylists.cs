@@ -42,7 +42,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
         var leaving = await ApplicationSettings.LeavingAsync(db, cancellationToken).ConfigureAwait(false);
         return items.Where(i => !leaving.Contains(i.Application))
-            .Select(i => Frozen(i, compositions, leaving.Contains(Applications.Rss))).OfType<PublishedItem>()
+            .Select(i => Frozen(i, compositions, leaving)).OfType<PublishedItem>()
             .SelectMany(Content).ToList();
     }
 
@@ -173,7 +173,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         {
             playlist.PublishedContent = Applications.Serialize(items[playlist.Id]
                 .Where(i => !leaving.Contains(i.Application))
-                .Select(i => Frozen(i, compositions, leaving.Contains(Applications.Rss))).OfType<PublishedItem>().ToList());
+                .Select(i => Frozen(i, compositions, leaving)).OfType<PublishedItem>().ToList());
             playlist.PublishedRevision = playlist.DraftRevision;
             playlist.PublishedAt = now;
             playlist.PublishedBy = person.Account?.Id;
@@ -184,10 +184,10 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
     }
 
     /// <summary>
-    /// A content as published: a composition with its name and page as they are now (compositions.md, rule 27), without its Flux RSS
-    /// elements while that application is off (applications.md, rule 57); null when it is gone.
+    /// A content as published: a composition with its name and page as they are now (compositions.md, rule 27), without the elements of
+    /// the applications that leave the screens (applications.md, rules 57 and 63); null when it is gone.
     /// </summary>
-    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions, bool withoutFeeds)
+    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions, IReadOnlySet<string> leaving)
     {
         if (Applications.CompositionOf(item.Application, item.Settings) is not { } id)
         {
@@ -199,7 +199,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             {
                 CompositionId = id,
                 Name = composition.Name,
-                Doc = withoutFeeds ? Applications.ReadDocument(composition.Document).WithoutFeeds() : Applications.ReadDocument(composition.Document),
+                Doc = Applications.ReadDocument(composition.Document).Without(leaving),
             }))
             : null;
     }

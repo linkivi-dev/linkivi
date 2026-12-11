@@ -21,7 +21,7 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 | Assistant de création en 4 étapes (écran, découpage, zone, contenu) | simplifier | Une seule fenêtre « Nouvelle composition » (règle 2). |
 | Barre au-dessus de la page et menu « Plus ▾ » | simplifier | Tout est visible dans la colonne de droite (règle 6). |
 | Menu « Enregistrer ▾ » | simplifier | Enregistrement automatique, « Terminé » (règle 18). |
-| Dynamique : date et heure, bandeau, compte à rebours, compteur, applications, graphiques, indicateurs, salles, Home Assistant | simplifier | Onglet « Dynamique » avec le seul Flux RSS (2026-12-05) ; le reste plus tard. |
+| Dynamique : date et heure, bandeau, compte à rebours, compteur, applications, graphiques, indicateurs, salles, Home Assistant | simplifier | Onglet « Dynamique » avec Flux RSS (2026-12-05) et Météo (2026-12-11) ; le reste plus tard. |
 | Données : champs reliés, listes, « Noms des champs », « Afficher si… », formats de nombres | abandonner | Plus tard. |
 | « Améliorer » le texte par l'IA, forme qui clignote | abandonner | Hors V1. |
 | Compositions par zone d'un écran découpé | abandonner | Suit l'écran découpé. |
@@ -56,8 +56,9 @@ Créer une affiche pour les écrans sans être graphiste et sans outil externe :
 9. **Texte** : on l'écrit sur la page par double-clic (2000 caractères au plus, retours à la ligne gardés). Réglages : police, taille (8 à 1000 px), style Normal / Gras, italique, alignement gauche / centre / droite, espacement des lettres Serré / Normal / Large, couleur. Un texte vide quand on le quitte est supprimé.
 10. **Image** et **vidéo** : média de la médiathèque, « Remplacer » (ouvre l'onglet Médias à gauche), cadrage Remplir / Image entière, arrondi des coins (0 à 50 % du petit côté). Une vidéo passe sans son, en boucle, avec un début et une fin en secondes facultatifs.
 11. **Forme** : couleur ; contour pour le cadre ; épaisseur pour une ligne ou une flèche ; arrondi pour un rectangle. **QR code** : lien (http ou https, 500 caractères au plus), couleur et fond ; un lien vide ou faux montre un QR code barré et « Lien à corriger ». **Icône** : une des icônes de Linkivi, couleur.
-11 bis. **Dynamique** (maquette `applications-flux-rss.html`, validée le 2026-12-05) : 5ᵉ onglet du rail, icône éclair, pour les éléments qui se mettent à jour seuls sur l'écran. Pour l'instant une seule tuile, **Flux RSS**, visible seulement si l'application Flux RSS est installée (`applications.md`, règle 17 bis) ; sans tuile, l'onglet n'apparaît pas. Date et heure et compte à rebours y viendront plus tard.
+11 bis. **Dynamique** (maquette `applications-flux-rss.html`, validée le 2026-12-05) : 5ᵉ onglet du rail, icône éclair, pour les éléments qui se mettent à jour seuls sur l'écran. Deux tuiles, **Flux RSS** et **Météo**, chacune visible seulement si son application est installée et allumée (`applications.md`, règle 17 bis) ; sans tuile, l'onglet n'apparaît pas. Date et heure et compte à rebours y viendront plus tard.
 11 ter. **Flux RSS** (`applications.md`, règles 46 à 57) : réglages flux (adresse et « Vérifier »), présentation « Liste des titres » (par défaut), « Un article à la fois » ou « Défilant sur une ligne », nombre d'articles, durée par article (un article à la fois) ou vitesse (défilant), afficher image / résumé / date / source, texte (police, taille, couleur, alignement, comme un texte), fond transparent (par défaut) ou couleur, position ; « Remplir la page » le met en pleine page. Dans l'outil, l'élément montre les vrais articles ; une adresse vide ou fausse le montre barré avec « Flux à vérifier ». Sur l'écran, les articles se mettent à jour sans « Publier » ; un flux en panne laisse l'élément vide.
+11 quater. **Météo** (`applications.md`, règles 61 à 70 et 77 ; maquette `applications-meteo.html`) : réglages **lieu** (champ « Lieu », « Rechercher » puis choix dans la liste, jamais pendant la frappe ; « Changer » ensuite), **afficher** « Maintenant » (par défaut) ou « Et 3 jours », min. et max. du jour (oui), vent (non), **unité** °C · km/h ou °F · mph, texte (police, taille 48 px par défaut, couleur, alignement), fond transparent (par défaut) ou couleur, position ; en bas « Données MET Norway · lieux © OpenStreetMap ». L'élément montre l'icône du ciel, la température, le nom du lieu, puis ce qui est choisi, avec les vraies prévisions ; sans lieu, une icône en pointillés. Sur l'écran, il se met à jour toutes les 30 minutes sans « Publier » et garde les prévisions hors ligne comme le widget ; sans prévision pour l'heure en cours, l'élément reste vide. Un lieu hors de la Terre est oublié à l'enregistrement (l'élément reste, sans lieu).
 12. **Polices** en liste fermée, servies par Linkivi (licence libre) : IBM Plex Sans (par défaut), Montserrat, Merriweather, Bebas Neue, JetBrains Mono.
 13. **Couleurs** : d'abord les couleurs déjà utilisées sur la page, puis une palette courte de la charte, puis « + » pour une couleur au choix. Toute couleur s'écrit « #RRGGBB ».
 14. **Fond de la page** : une couleur ou une image de la médiathèque (qui remplit la page).
@@ -115,7 +116,7 @@ Compositions > ⋯ > Ajouter à une liste… « Accueil », puis dans la liste �
 - Document envoyé à la main avec des types ou des valeurs inconnus : nettoyé (règle 25), jamais d'erreur 500.
 - Lecteur qui tape l'adresse de l'outil : renvoyé à la liste.
 - Flux RSS : adresse vide ou mal écrite, lien qui n'est pas un flux, flux injoignable : l'erreur est sous l'adresse et l'élément est barré avec « Flux à vérifier » dans l'outil ; la composition s'enregistre quand même. Sur l'écran, l'élément reste vide tant que son flux n'a pas d'article.
-- Application Flux RSS coupée : l'onglet « Dynamique » disparaît, l'élément reste dans la page (réglages gardés) mais quitte les écrans au prochain « Publier » ; les listes qui diffusent une composition qui l'a passent « À publier ».
+- Application Flux RSS coupée, ou Météo coupée ou désinstallée (même chose pour son élément) : l'onglet « Dynamique » disparaît, l'élément reste dans la page (réglages gardés) mais quitte les écrans au prochain « Publier » ; les listes qui diffusent une composition qui l'a passent « À publier ».
 
 ## Écarts avec la maquette
 - Un élément ajouté par un clic se pose au centre de la page ; si un élément occupe déjà cette place, il se pose juste en dessous (ou à côté s'il n'y a plus de place), pour que deux textes ajoutés de suite ne se cachent pas.
@@ -130,7 +131,7 @@ Propriétaire, Administrateur, Éditeur : créent, modifient, enregistrent comme
 Dépend de : `medias` (médiathèque, import, utilisation des médias), `listes` (le contenu), `ecrans` (format proposé d'après les écrans qui diffusent la liste ; publication). Expose : le type de contenu `composition` au player (contrat `player-v1` étendu, compatible).
 
 ## Hors périmètre
-- Dynamique autre que Flux RSS (date et heure, compte à rebours, compteur, graphiques), Données (champs reliés, listes, conditions).
+- Dynamique autre que Flux RSS et Météo (date et heure, compte à rebours, compteur, graphiques), Données (champs reliés, listes, conditions).
 - IA, galerie par secteur, sous-dossiers de compositions (les dossiers d'un niveau sont dans `interface.md`, règles 17 à 30), compositions par zone.
 - Utilisation sur téléphone ou tablette.
 

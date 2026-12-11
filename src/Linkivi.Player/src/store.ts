@@ -1,7 +1,7 @@
 // What the device keeps to play without network (players.md, rule 10): the last state and its images.
 import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
-import { feedsOf, filesOf, oldFeedImages, staleImages } from "./offline.ts";
+import { feedsOf, filesOf, oldFeedImages, staleImages, weathersOf } from "./offline.ts";
 import { forgetOtherFeeds } from "./feed/news.ts";
 import { forgetOtherWeather } from "./weather/forecast.ts";
 import { everyImage, everyWidget } from "./parts.ts";
@@ -88,7 +88,7 @@ export async function purge(state: PlayerState): Promise<void> {
   const shown = everyImage(state);
   const feeds = [...shown.flatMap(feedsOf), ...everyWidget(state).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
-  forgetOtherWeather([...everyWidget(state).map((w) => w.weather), ...shown.map((image) => image.weather?.url)].filter((f): f is string => !!f));
+  forgetOtherWeather([...everyWidget(state).map((w) => w.weather), ...shown.flatMap(weathersOf)].filter((f): f is string => !!f));
   const cache = await media();
   if (!cache) {
     return;

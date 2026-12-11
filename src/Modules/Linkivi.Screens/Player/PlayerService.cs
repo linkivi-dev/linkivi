@@ -153,13 +153,16 @@ internal sealed class PlayerService(
             : null;
 
     /// <summary>
-    /// Whether the screen shows the forecast of this point in a Météo content of its published playlists (applications.md, rule 75); its
+    /// Whether the screen shows the forecast of this point in a Météo content or a Météo element of a composition it plays (applications.md,
+    /// rule 75; compositions.md, rule 11 quater); its
     /// widgets are read by <see cref="PlayerWeatherService"/>.
     /// </summary>
     public async Task<bool> ShowsWeatherAsync(Screen screen, string key, CancellationToken cancellationToken = default) =>
         (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
             .SelectMany(p => p.Contents)
-            .Any(c => c.Weather is { } weather && WeatherPoint.KeyOf(weather.Latitude, weather.Longitude) == key);
+            .SelectMany(c => c.Weather is { } weather ? [WeatherPoint.KeyOf(weather.Latitude, weather.Longitude)] : c.Page is { } page ? PlayerPages.Weathers(page) : [])
+            .Concat(SceneRules.Read(screen.PublishedScenes).SelectMany(s => s.Fixed ?? []).SelectMany(f => f?.Page is { } page ? PlayerPages.Weathers(page) : []))
+            .Contains(key);
 
     /// <summary>The address of a feed the screen shows by its key: a content or a composition element of its playlists, or its published feed widget.</summary>
     private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken)

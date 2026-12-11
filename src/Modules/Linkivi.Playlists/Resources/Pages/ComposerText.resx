@@ -279,4 +279,22 @@
   <data name="PartList" xml:space="preserve"><value>{0} · part {1}</value></data>
   <data name="CopyName" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlanCompositions" xml:space="preserve"><value>Your Free offer holds 10 compositions: this one is not saved. Delete a composition you no longer use; the Essential offer is coming soon.</value></data>
+  <data name="KindWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="WeatherHint" xml:space="preserve"><value>The weather of a place</value></data>
+  <data name="WeatherPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="WeatherSearchPlaceholder" xml:space="preserve"><value>Town or village</value></data>
+  <data name="WeatherSearchHint" xml:space="preserve"><value>Write the name, then « Search ».</value></data>
+  <data name="WeatherInvalid" xml:space="preserve"><value>Write the name of a place.</value></data>
+  <data name="WeatherSearching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="WeatherDown" xml:space="preserve"><value>The search does not answer. Try again in a moment.</value></data>
+  <data name="WeatherNone" xml:space="preserve"><value>No place found. Try another name.</value></data>
+  <data name="WeatherFound" xml:space="preserve"><value>Choose the right place:</value></data>
+  <data name="WeatherSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="WeatherChange" xml:space="preserve"><value>Change</value></data>
+  <data name="WeatherNow" xml:space="preserve"><value>Now</value></data>
+  <data name="WeatherDays" xml:space="preserve"><value>And 3 days</value></data>
+  <data name="WeatherMinMax" xml:space="preserve"><value>Lowest and highest</value></data>
+  <data name="WeatherWind" xml:space="preserve"><value>Wind</value></data>
+  <data name="WeatherUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="WeatherCredit" xml:space="preserve"><value>Data MET Norway · places © OpenStreetMap</value></data>
 </root>

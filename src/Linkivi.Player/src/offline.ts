@@ -1,5 +1,5 @@
 // Pure logic of playing without network (players.md, rule 10), tested with node --test.
-import { feedsOfPage, type Page } from "./composition/page.ts";
+import { feedsOfPage, weathersOfPage, type Page } from "./composition/page.ts";
 
 /** True when the server has not answered for `afterMs` or more. */
 export function isOffline(lastAnswer: number, now: number, afterMs: number): boolean {
@@ -30,6 +30,17 @@ export function feedsOf(item: { feed?: { url: string } | null; composition?: str
   if (!item.composition) return [];
   try {
     return feedsOfPage(JSON.parse(item.composition) as Page);
+  } catch {
+    return [];
+  }
+}
+
+/** The forecasts a content shows: its own (a Météo content), or those of the Météo elements of its page (compositions.md, rule 11 quater). */
+export function weathersOf(item: { weather?: { url: string } | null; composition?: string | null }): string[] {
+  if (item.weather) return [item.weather.url];
+  if (!item.composition) return [];
+  try {
+    return weathersOfPage(JSON.parse(item.composition) as Page);
   } catch {
     return [];
   }

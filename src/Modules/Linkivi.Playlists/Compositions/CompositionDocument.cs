@@ -32,8 +32,12 @@ public sealed record CompositionDocument
     public IEnumerable<Guid> Media() =>
         new[] { BgMedia }.Concat(Els.Select(e => e.Media)).OfType<Guid>().Distinct();
 
-    /// <summary>The page without its Flux RSS elements, while the application is off (applications.md, rule 57).</summary>
-    public CompositionDocument WithoutFeeds() => this with { Els = Els.Where(e => e.Type != CompositionTypes.Rss).ToList() };
+    /// <summary>
+    /// The page without the elements of the applications that leave the screens: Flux RSS while it is off, Météo while it is not installed or
+    /// off (applications.md, rules 57 and 63). An element's type is the name of its application.
+    /// </summary>
+    public CompositionDocument Without(IReadOnlySet<string> leaving) =>
+        leaving.Count == 0 ? this : this with { Els = Els.Where(e => !leaving.Contains(e.Type)).ToList() };
 
     /// <summary>The page with <paramref name="replaced"/> shown as <paramref name="replacement"/> (medias.md, rule 14).</summary>
     public CompositionDocument Replace(Guid replaced, Guid replacement) => this with
@@ -142,6 +146,23 @@ public sealed record CompositionElement
     public bool? ShowDate { get; init; }
 
     public bool? ShowSource { get; init; }
+
+    /// <summary>Météo (rule 11 quater): the point of its place, to 2 decimals; the place's name is <see cref="Text"/>.</summary>
+    public double? Lat { get; init; }
+
+    public double? Lon { get; init; }
+
+    /// <summary>Météo: « now » (the sky and the temperature) or « days » (and the next 3 days).</summary>
+    public string? Show { get; init; }
+
+    /// <summary>Météo: « c » (°C, km/h) or « f » (°F, mph).</summary>
+    public string? Unit { get; init; }
+
+    /// <summary>Météo: the lowest and highest of the day.</summary>
+    public bool? MinMax { get; init; }
+
+    /// <summary>Météo: the wind.</summary>
+    public bool? Wind { get; init; }
 }
 
 /// <summary>The closed lists of the document (compositions.md, rules 9 to 12).</summary>
@@ -154,8 +175,9 @@ public static class CompositionTypes
     public const string Qr = "qr";
     public const string Icon = "icon";
     public const string Rss = "rss";
+    public const string Weather = "weather";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon, Rss };
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon, Rss, Weather };
 
     public static readonly IReadOnlySet<string> Presentations = new HashSet<string>(StringComparer.Ordinal) { "list", "article", "ticker" };
 

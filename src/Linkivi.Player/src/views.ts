@@ -113,7 +113,13 @@ export class Stage {
    * Draws a composition (compositions.md, rule 27; ADR 0022) in a hidden layer with the engine of the composer, its media from
    * `sources` (kept files), once its fonts are there; then fades it in.
    */
-  async showComposition(page: Page, sources: ReadonlyMap<string, string>, feeds: ReadonlyMap<string, FeedState> = new Map(), texts?: FeedTexts): Promise<void> {
+  async showComposition(
+    page: Page,
+    sources: ReadonlyMap<string, string>,
+    feeds: ReadonlyMap<string, FeedState> = new Map(),
+    texts?: FeedTexts,
+    weather?: { forecasts: ReadonlyMap<string, Forecast | null>; zone: string | undefined },
+  ): Promise<void> {
     window.clearInterval(this.feedTimer);
     const back = this.pages[1 - this.frontPage];
     await fontsReady(fontsOf(page));
@@ -122,6 +128,8 @@ export class Stage {
       source: (_media, src) => (src ? sources.get(src) ?? null : null),
       feed: (el) => (el.feed ? feeds.get(el.feed) ?? empty : empty),
       ...(texts ? { texts } : {}),
+      weather: (el) => (el.weather ? weather?.forecasts.get(el.weather) ?? null : null),
+      zone: weather?.zone,
       lang: document.documentElement.lang,
     });
     back.replaceChildren(drawn);

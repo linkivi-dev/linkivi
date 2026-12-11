@@ -85,7 +85,8 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         (await plans.CurrentAsync(cancellationToken).ConfigureAwait(false)).Plan != Plan.Free;
 
     /// <summary>
-    /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once. Refused in Free (rule 62).
+    /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once; what it had brought to the
+    /// screens before an uninstall comes back at the next « Publier ». Refused in Free (rule 62).
     /// </summary>
     public async Task<InstallOutcome> InstallAsync(string application, CancellationToken cancellationToken = default)
     {
@@ -103,6 +104,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         if (!await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false))
         {
             db.InstalledApplications.Add(new InstalledApplication { Application = application, InstalledAt = clock.GetUtcNow() });
+            await WaitForPublishingAsync(application, cancellationToken).ConfigureAwait(false);
         }
 
         await ForgetOffAsync(application, cancellationToken).ConfigureAwait(false);
@@ -183,9 +185,8 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     private async Task WaitForPublishingAsync(string application, CancellationToken cancellationToken)
     {
         var holding = await db.Items.Where(i => i.Application == application).Select(i => i.PlaylistId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
-        var element = application == Applications.Rss ? Compositions.CompositionTypes.Rss : null;
-        List<Guid> withFeeds = element is null ? [] : (await db.Library.Select(c => new { c.Id, c.Document }).ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Where(c => Applications.ReadDocument(c.Document).Els.Any(e => e.Type == element)).Select(c => c.Id).ToList();
+        var withFeeds = (await db.Library.Select(c => new { c.Id, c.Document }).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Where(c => Applications.ReadDocument(c.Document).Els.Any(e => e.Type == application)).Select(c => c.Id).ToList();
         if (withFeeds.Count > 0)
         {
             var compositions = await db.Items.Where(i => i.Application == Applications.Composition).Select(i => new { i.PlaylistId, i.Application, i.Settings })
