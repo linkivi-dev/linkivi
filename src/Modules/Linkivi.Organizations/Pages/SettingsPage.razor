@@ -49,6 +49,14 @@
             }
           </select>
         </Field>
+        <Field Id="org-language" Label="@T["ScreensLanguage"]" Hint="@T["ScreensLanguageHint"]">
+          <select id="org-language" name="Input.Language">
+            @foreach (var culture in Cultures.Supported)
+            {
+              <option value="@culture" lang="@culture" selected="@(culture == Input.Language)">@Cultures.NativeName(culture)</option>
+            }
+          </select>
+        </Field>
         <Field Id="org-duration" Label="@T["DefaultDuration"]" Error="@durationError" Hint="@T["DefaultDurationHint"]">
           <Stepper Id="org-duration" Name="Input.DefaultContentSeconds" Value="@Input.DefaultContentSeconds"
                    Min="@Organization.ContentSecondsMin" Max="@Organization.ContentSecondsMax" Unit="@T["SecondsUnit"]"
@@ -117,6 +125,7 @@
     var current = await Settings.GetAsync();
     Input.Name = current.Name;
     Input.TimeZone = current.TimeZone;
+    Input.Language = current.Language;
     Input.DefaultContentSeconds = current.DefaultContentSeconds.ToString(CultureInfo.InvariantCulture);
     loaded = true;
   }
@@ -136,7 +145,8 @@
       return;
     }
 
-    await Settings.SaveAsync(new SettingsValues(name, Input.TimeZone!, seconds));
+    var language = Cultures.IsSupported(Input.Language) ? Input.Language : null;
+    await Settings.SaveAsync(new SettingsValues(name, Input.TimeZone!, seconds, language));
     Navigation.NavigateTo(OrganizationTabs.Settings + "?saved=true");
   }
 
@@ -153,5 +163,7 @@
     public string? TimeZone { get; set; }
 
     public string? DefaultContentSeconds { get; set; }
+
+    public string? Language { get; set; }
   }
 }

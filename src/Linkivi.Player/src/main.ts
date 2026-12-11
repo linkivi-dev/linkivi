@@ -10,6 +10,7 @@ import { Session } from "./session.ts";
 import { forget } from "./store.ts";
 import { codeView } from "./code.ts";
 import { hideIdleCursor } from "./cursor.ts";
+import { forgetLanguage, keptLanguage, useLanguage } from "./language.ts";
 
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();
@@ -26,6 +27,7 @@ function savedToken(): string | null {
 }
 
 function play(token: string): void {
+  useLanguage(config, keptLanguage());
   new Session(root, token, config, boot.ready, () => {
     try {
       localStorage.removeItem(tokenKey);
@@ -33,6 +35,7 @@ function play(token: string): void {
       // Nothing kept: the device asks for a code anyway.
     }
     void forget();
+    forgetLanguage(config);
     void pair();
   }).run();
 }

@@ -42,6 +42,7 @@ internal sealed class PlayerService(
         {
             SettingsCode = organization?.ScreenSettingsCode,
             Build = build.Current,
+            Language = organization?.Language,
             Sync = screen.PublishedSync ? true : null,
             MirrorX = shape.MirrorX ? true : null,
             MirrorY = shape.MirrorY ? true : null,

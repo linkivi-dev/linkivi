@@ -284,6 +284,11 @@ export class Stage {
     return this.note.hidden ? null : this.noteText.textContent;
   }
 
+  /** The words of the « Offline » badge, in the screen's language (players.md, rule 13). */
+  offlineText(text: string): void {
+    this.badge.textContent = text;
+  }
+
   offline(isOffline: boolean): void {
     this.badge.hidden = !isOffline;
   }

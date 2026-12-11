@@ -13,6 +13,7 @@ import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 import { followBuild } from "./update.ts";
 import { everyImage, showingOf, type Showing } from "./parts.ts";
+import { useLanguage } from "./language.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -99,6 +100,7 @@ export class Session {
       if (next.serverTime) this.offset = clockOffset(next.serverTime, sent, Date.now());
       this.answered();
       this.settingsCode = next.settingsCode ?? null;
+      if (useLanguage(this.config, next.language)) this.stage.offlineText(this.config.texts.Offline);
       this.report(next);
       if (!this.stopped && next.revision !== this.current) {
         this.current = next.revision;

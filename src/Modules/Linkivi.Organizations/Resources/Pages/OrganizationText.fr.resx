@@ -44,6 +44,8 @@
   <data name="TimeZone" xml:space="preserve"><value>Fuseau horaire</value></data>
   <data name="TimeZoneHint" xml:space="preserve"><value>Sert aux programmations et à l'heure affichée sur les écrans.</value></data>
   <data name="TimeZoneUnknown" xml:space="preserve"><value>Choisissez un fuseau de la liste.</value></data>
+  <data name="ScreensLanguage" xml:space="preserve"><value>Langue des écrans</value></data>
+  <data name="ScreensLanguageHint" xml:space="preserve"><value>Dates, heures et météo sur les écrans, quelle que soit la langue de l'appareil.</value></data>
   <data name="DefaultDuration" xml:space="preserve"><value>Durée par défaut d'un contenu</value></data>
   <data name="DefaultDurationHint" xml:space="preserve"><value>Temps d'affichage d'une image ou d'une page quand rien d'autre n'est précisé.</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Entre {0} et {1} secondes.</value></data>

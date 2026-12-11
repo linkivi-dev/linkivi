@@ -19,7 +19,7 @@ namespace Linkivi.Organizations.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("organizations")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -224,6 +224,12 @@ namespace Linkivi.Organizations.Migrations
                     b.Property<int>("DefaultContentSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("default_content_seconds");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("language");
 
                     b.Property<string>("Name")
                         .IsRequired()

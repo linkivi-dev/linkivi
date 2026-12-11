@@ -51,7 +51,8 @@ Brique « Comptes et organisation » : 1 à 3. Brique « Membres et zones », en
 1. Une organisation a un nom (obligatoire, 100 caractères au plus), un fuseau horaire et une durée par défaut d’un contenu : un nombre entier de secondes de 1 à 3 600, 10 à la création.
 2. Toute donnée d'un module porte l'identifiant de son organisation. Un filtre global ne laisse lire que celles de l'organisation courante ; chaque module a un test qui le prouve avec deux organisations.
 3. Une organisation est créée par l'inscription (spec `comptes.md`), avec sa zone « Défaut » et son propriétaire.
-4. Le propriétaire et les administrateurs modifient le nom, le fuseau et la durée par défaut.
+4. Le propriétaire et les administrateurs modifient le nom, le fuseau, la durée par défaut et la langue des écrans.
+4 ter. **Langue des écrans** (demande du 2026-12-11 : l'heure et la météo d'un Raspberry Pi s'affichaient en anglais) : une organisation a une langue, français ou anglais, dans laquelle ses écrans affichent dates, heures, jours de la météo et textes du player (`players.md`, règle 13). À la création, c'est la langue de la personne qui crée l'espace ; les organisations créées avant cette règle sont en français. Réglages › Entreprise la montre sous le fuseau (« Langue des écrans ») ; un changement arrive aux écrans à leur prochain contact, sans « Publier ». La langue du back-office reste celle de chaque personne.
 4 bis. Une organisation a un code des réglages des écrans, 4 chiffres tirés au hasard à la création. Il protège les réglages cachés des coquilles (`players.md`, règle 25). Le propriétaire et les administrateurs le voient dans Réglages › Entreprise et en tirent un nouveau avec « Changer le code » ; les écrans le reçoivent à leur prochain contact, sans « Publier » (demande du 2026-12-05).
 
 ### Membres et invitations

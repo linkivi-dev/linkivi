@@ -28,7 +28,9 @@ public class PlayerContractTests(PostgresFixture postgres)
         Assert.DoesNotContain("/media/{id}/thumbnail", served, StringComparison.Ordinal);
     }
 
-    private static string Normalize(string json) => JsonNode.Parse(json)!.ToJsonString(Indented).Replace("\r\n", "\n", StringComparison.Ordinal) + "\n";
+    /// <summary>Same text on Windows and Linux: the descriptions built on Windows end their lines with « \r\n », inside the JSON strings too.</summary>
+    private static string Normalize(string json) =>
+        JsonNode.Parse(json)!.ToJsonString(Indented).Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\\r\\n", "\\n", StringComparison.Ordinal) + "\n";
 
     private static string RepositoryRoot()
     {

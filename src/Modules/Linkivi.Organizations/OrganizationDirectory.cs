@@ -1,5 +1,6 @@
 using System.Globalization;
 using Linkivi.Organizations.Contracts;
+using Linkivi.Ui;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -23,6 +24,7 @@ internal sealed class OrganizationDirectory(
             Id = Guid.CreateVersion7(),
             Name = name,
             TimeZone = KnownTimeZoneOrUtc(organization.TimeZone),
+            Language = Cultures.IsSupported(organization.Language) ? organization.Language.ToLowerInvariant() : Cultures.Default,
             Plan = newPlan.Plan,
             CreatedAt = now,
         };
@@ -58,7 +60,7 @@ internal sealed class OrganizationDirectory(
 
     public async Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default) =>
         await db.Organizations
-            .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds, o.ScreenSettingsCode))
+            .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds, o.ScreenSettingsCode) { Language = o.Language })
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 

@@ -57,6 +57,12 @@ public sealed record PlayerState(
     public string? Build { get; init; }
 
     /// <summary>
+    /// The language of the organization's screens, « fr » or « en » (players.md, rule 13; organisations.md, rule 4 ter), outside the revision:
+    /// dates, times and the player's notes follow it whatever the device's language. A player that does not know it keeps the browser's.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>
     /// In a synchronized zone (players.md, rules 28 to 30; ADR 0026): the loop is counted from the same moment on every screen of
     /// the zone, on the server's clock, given in <see cref="ServerTime"/> (milliseconds since 1970, UTC). A player that does not know it
     /// plays on its own.
