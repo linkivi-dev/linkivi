@@ -1,17 +1,17 @@
-@* The days a content is shown, both included (applications.md, rule 8). *@
+@* The days a content is shown, both included (applications.md, rule 8); in a slideshow, the days of one media end with « .{id} » (rule 42 bis). *@
 @inject IStringLocalizer<PlaylistText> T
 
-<div class="set field @(Errors.ContainsKey("Period") ? "invalid" : "")">
-  <label class="switch"><span>@T["Period"]</span><input class="sr-only" type="checkbox" name="Period" value="on" checked="@On" /><span class="track" aria-hidden="true"></span></label>
+<div class="set field @(Errors.ContainsKey("Period" + Suffix) ? "invalid" : "")">
+  <label class="switch"><span>@T["Period"]</span><input class="sr-only" type="checkbox" name="@("Period" + Suffix)" value="on" checked="@On" /><span class="track" aria-hidden="true"></span></label>
   <div class="when-period row2">
-    <div class="field"><label for="content-from">@T["From"]</label><input id="content-from" name="From" value="@From" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
-    <div class="field"><label for="content-to">@T["To"]</label><input id="content-to" name="To" value="@To" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+    <div class="field"><label for="@IdOf("from")">@T["From"]</label><input id="@IdOf("from")" name="@("From" + Suffix)" value="@From" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
+    <div class="field"><label for="@IdOf("to")">@T["To"]</label><input id="@IdOf("to")" name="@("To" + Suffix)" value="@To" placeholder="@T["DatePlaceholder"]" autocomplete="off" /></div>
   </div>
-  @if (Errors.TryGetValue("Period", out var error))
+  @if (Errors.TryGetValue("Period" + Suffix, out var error))
   {
     <span class="error">@T["Error" + error]</span>
   }
-  <span class="hint when-period">@T["PeriodHint"]</span>
+  <span class="hint when-period">@T[Suffix.Length == 0 ? "PeriodHint" : "SlidePeriodHint"]</span>
   <span class="hint when-always">@T["Always"]</span>
 </div>
 @code {
@@ -27,4 +27,10 @@
 
   [Parameter]
   public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>« .{id} » for a media of a slideshow; empty otherwise.</summary>
+  [Parameter]
+  public string Suffix { get; set; } = "";
+
+  private string IdOf(string name) => "content-" + name + Suffix.Replace('.', '-');
 }

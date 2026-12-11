@@ -4,7 +4,10 @@ using SkiaSharp;
 
 namespace Linkivi.E2E;
 
-/// <summary>Parcours of the Diaporama images application (applications.md, rules 33 to 43): choose several images, set the slideshow, see it play in the player.</summary>
+/// <summary>
+/// Parcours of the Diaporama applications (applications.md, rules 33 to 43 and 40 bis): choose several media, set the slideshow and each media
+/// like the Image or Video application, see it play in the player.
+/// </summary>
 [Trait("Category", "E2E")]
 public class SlideshowTests(RunningLinkivi linkivi)
 {
@@ -33,18 +36,40 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await Assertions.Expect(row).ToContainTextAsync("3 images");
 
         await row.GetByRole(AriaRole.Link).First.ClickAsync();
-        var slides = dialog.Locator(".slide");
-        await Assertions.Expect(slides).ToHaveCountAsync(3);
-        await Assertions.Expect(slides.First).ToContainTextAsync("Salle");
-        await slides.First.GetByRole(AriaRole.Button, new() { Name = "Reculer Salle" }).ClickAsync();
-        await Assertions.Expect(slides.First).ToContainTextAsync("Façade");
+        var chips = dialog.Locator(".slide-chip[data-id]");
+        await Assertions.Expect(chips).ToHaveCountAsync(3);
+        await Assertions.Expect(chips.First).ToContainTextAsync("Salle");
+        await chips.First.DragToAsync(chips.Nth(1), new() { TargetPosition = new() { X = 90, Y = 20 } });
+        await Assertions.Expect(chips.First).ToContainTextAsync("Façade");
         await dialog.GetByLabel("Durée par image").FillAsync("0:03");
         await dialog.GetByText("Glisser", new() { Exact = true }).ClickAsync();
-        await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("0:09");
+        await Assertions.Expect(dialog.Locator(".slide-all [data-total]")).ToHaveTextAsync("0:09");
+
+        await chips.Filter(new() { HasText = "Hall" }).GetByRole(AriaRole.Button).ClickAsync();
+        var hall = dialog.Locator(".slide-panel:not([hidden])");
+        await Assertions.Expect(hall).ToContainTextAsync("Image 3 sur 3");
+        await Assertions.Expect(hall.GetByLabel("Durée")).ToHaveValueAsync("0:03");
+        await hall.GetByLabel("Durée").FillAsync("0:06");
+        await Assertions.Expect(hall.Locator("[data-own='seconds'] .own-mark")).ToBeVisibleAsync();
+        await Assertions.Expect(chips.Filter(new() { HasText = "Hall" })).ToHaveClassAsync(new Regex("has-own"));
+        await Assertions.Expect(dialog.Locator(".slide-all [data-total]")).ToHaveTextAsync("0:12");
+        await hall.GetByText("Zoom arrière", new() { Exact = true }).ClickAsync();
+        await hall.Locator("[data-own='motion']").GetByRole(AriaRole.Button, new() { Name = "Rétablir" }).ClickAsync();
+        await Assertions.Expect(hall.Locator("[data-own='motion'] .own-same")).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "diaporama-element");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Tout le diaporama" }).First.ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "diaporama-fenetre");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Contenu enregistré.");
-        await Assertions.Expect(row).ToContainTextAsync("3 s chacune");
+        await Assertions.Expect(row).ToContainTextAsync("Réglages par élément");
+        await Assertions.Expect(row).ToContainTextAsync("0:12");
+
+        await row.GetByRole(AriaRole.Link).First.ClickAsync();
+        await Assertions.Expect(chips.Last).ToHaveClassAsync(new Regex("has-own"));
+        await chips.Last.GetByRole(AriaRole.Button).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".slide-panel:not([hidden]) [data-own='seconds'] .own-mark")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".slide-panel:not([hidden]) [data-own='motion'] .own-same")).ToBeVisibleAsync();
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
 
         var player = await linkivi.NewPageAsync("fr-CH");
         await player.SetViewportSizeAsync(1280, 720);
@@ -94,16 +119,24 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await Assertions.Expect(row).ToContainTextAsync("0:50");
 
         await row.GetByRole(AriaRole.Link).First.ClickAsync();
-        var slides = dialog.Locator(".slide");
-        await Assertions.Expect(slides.First).ToContainTextAsync("Hall");
-        await slides.Last.GetByLabel("Début").FillAsync("0:05");
-        await slides.Last.GetByLabel("Fin").FillAsync("0:15");
+        var chips = dialog.Locator(".slide-chip[data-id]");
+        await Assertions.Expect(chips.First).ToContainTextAsync("Hall");
         await dialog.GetByText("Fondu au noir", new() { Exact = true }).ClickAsync();
-        await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("0:40");
-        await RunningLinkivi.CaptureAsync(page, "diaporama-videos-fenetre");
+        await chips.Last.GetByRole(AriaRole.Button).ClickAsync();
+        var visite = dialog.Locator(".slide-panel:not([hidden])");
+        await Assertions.Expect(visite).ToContainTextAsync("Vidéo 2 sur 2");
+        await visite.GetByLabel("Début").FillAsync("0:05");
+        await visite.GetByLabel("Fin").FillAsync("0:15");
+        await visite.GetByLabel("Lire").FillAsync("2");
+        await Assertions.Expect(visite.Locator("[data-total]")).ToHaveTextAsync("0:20");
+        await visite.Locator(".switch", new() { HasText = "Son" }).ClickAsync();
+        await Assertions.Expect(visite.Locator("[data-own='sound'] .own-mark")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".slide-all [data-total]")).ToHaveTextAsync("0:50");
+        await RunningLinkivi.CaptureAsync(page, "diaporama-videos-element");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Contenu enregistré.");
-        await Assertions.Expect(row).ToContainTextAsync("0:40");
+        await Assertions.Expect(row).ToContainTextAsync("0:50");
         await Assertions.Expect(row).ToContainTextAsync("Fondu au noir");
+        await Assertions.Expect(row).ToContainTextAsync("Réglages par élément");
     }
 }

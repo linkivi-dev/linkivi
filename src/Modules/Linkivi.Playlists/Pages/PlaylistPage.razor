@@ -97,12 +97,12 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
 else if (view is not null && Access.CanEdit && (Add || Changed is not null || Appended is not null))
 {
   <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
-               ContentId="(Changed ?? Appended)?.Id" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
+               ContentId="(Changed ?? Appended)?.Id" Slide="Changed is { IsSlideshow: true } ? Slide : null" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
                OnSubmit="PickAsync" OnImport="ImportAsync" />
 }
 else if (view is not null && Opened is { IsSlideshow: true } slideshow)
 {
-  <SlideshowDialog Content="slideshow" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Clips="SlidesOf(slideshow)"
+  <SlideshowDialog Content="slideshow" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Clips="SlidesOf(slideshow)" Slides="@(postedSlides ?? slideshow.Slides ?? new SlideshowSettings())"
                    Values="@(contentErrors.Count > 0 ? SlideshowValues.Posted(PostedField, slideshow) : SlideshowValues.Of(slideshow))" Errors="contentErrors"
                    OnSubmit="() => SaveContentAsync(slideshow)" />
 }

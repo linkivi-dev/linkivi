@@ -29,6 +29,34 @@ internal static class SlideshowValues
             settings.Name ?? "");
     }
 
+    /// <summary>
+    /// What the fields of the media <paramref name="clip"/>, at <paramref name="position"/> (from 0), show: its own settings, or those the
+    /// slideshow gives to all (rule 40 bis).
+    /// </summary>
+    public static ContentValues Of(string application, SlideshowSettings settings, SlideClip clip, int position)
+    {
+        var media = clip.Media;
+        var (start, end) = media.ExtractOf(clip.Length);
+        var volume = settings.VolumeOf(media);
+        return new ContentValues(
+            DurationText.Format(settings.SecondsOf(media, application)),
+            settings.FitOf(media),
+            settings.BackgroundOf(media, application),
+            settings.ColorOf(media) ?? ContentSettings.Swatches[1],
+            media.FocusX,
+            media.FocusY,
+            settings.MotionOf(media, position),
+            DurationText.Format(start),
+            DurationText.Format(end),
+            media.Plays.ToString(CultureInfo.InvariantCulture),
+            volume > 0,
+            volume > 0 ? volume : 100,
+            media.From is not null || media.To is not null,
+            media.From is { } from ? ContentForm.DateText(from) : "",
+            media.To is { } to ? ContentForm.DateText(to) : "",
+            "");
+    }
+
     public static ContentValues Posted(Func<string, string?> field, ContentView content)
     {
         var saved = Of(content);

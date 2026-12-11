@@ -337,17 +337,8 @@
   <data name="AppVideoSlidesAbout" xml:space="preserve"><value>Plusieurs vidéos à la suite, entières ou en extraits, avec un son commun.</value></data>
   <data name="SetOrder" xml:space="preserve"><value>Ordre</value></data>
   <data name="SetTransition" xml:space="preserve"><value>Transition</value></data>
-  <data name="SlidesImages" xml:space="preserve"><value>Images</value></data>
-  <data name="SlidesVideos" xml:space="preserve"><value>Vidéos</value></data>
   <data name="SlidesAdd" xml:space="preserve"><value>Ajouter</value></data>
-  <data name="SlideRemove" xml:space="preserve"><value>Retirer {0} du diaporama</value></data>
-  <data name="SlideMove" xml:space="preserve"><value>Déplacer {0}</value></data>
-  <data name="SlideEarlier" xml:space="preserve"><value>Avancer {0}</value></data>
-  <data name="SlideLater" xml:space="preserve"><value>Reculer {0}</value></data>
-  <data name="SlideExtract" xml:space="preserve"><value>Extrait de {0}</value></data>
-  <data name="SlidePrevious" xml:space="preserve"><value>Précédent</value></data>
-  <data name="SlideNext" xml:space="preserve"><value>Suivant</value></data>
-  <data name="SlideFocusHint" xml:space="preserve"><value>Cliquez sur l’aperçu pour choisir le point à garder.</value></data>
+  <data name="SlideFocusHint" xml:space="preserve"><value>Le point à garder se choisit sur chaque élément.</value></data>
   <data name="SlidesSecondsEach" xml:space="preserve"><value>Durée par image</value></data>
   <data name="SlidesOrder" xml:space="preserve"><value>Ordre</value></data>
   <data name="SlidesOrderSequence" xml:space="preserve"><value>Dans l’ordre</value></data>
@@ -361,11 +352,9 @@
   <data name="SlidesTotal" xml:space="preserve"><value>Durée totale</value></data>
   <data name="SlidesTotalImages" xml:space="preserve"><value>{0} images</value></data>
   <data name="SlidesTotalVideos" xml:space="preserve"><value>{0} vidéos</value></data>
-  <data name="SlidesOne" xml:space="preserve"><value>1 média</value></data>
   <data name="ErrorNoMedia" xml:space="preserve"><value>Gardez au moins un média.</value></data>
   <data name="ErrorTooManyMedia" xml:space="preserve"><value>100 médias au maximum.</value></data>
   <data name="ErrorSlideshowTooLong" xml:space="preserve"><value>Le diaporama dure plus de 60 minutes.</value></data>
-  <data name="ErrorSlideExtract" xml:space="preserve"><value>Un extrait est vide ou dépasse la fin de sa vidéo.</value></data>
   <data name="SlideshowTooLongRefused" xml:space="preserve"><value>Le diaporama durerait plus de 60 minutes ou compterait plus de 100 médias.</value></data>
   <data name="SlideshowDefaultName" xml:space="preserve"><value>{0} du {1}</value></data>
   <data name="PickImages" xml:space="preserve"><value>Choisir les images du diaporama</value></data>
@@ -456,4 +445,17 @@
   <data name="OddShapeIn" xml:space="preserve"><value>Réduite avec des bandes dans la partie {0} de « {1} »</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
   <data name="PlanPlaylists" xml:space="preserve"><value>Votre offre Free contient 10 listes. Supprimez-en une qui ne sert plus ; l'offre Essentiel arrive bientôt.</value></data>
+  <data name="SlidesAll" xml:space="preserve"><value>Tout le diaporama</value></data>
+  <data name="SlidesAllHint" xml:space="preserve"><value>Valeurs de départ de chaque élément ; un élément peut avoir les siennes.</value></data>
+  <data name="SlideRankVideo" xml:space="preserve"><value>Vidéo {0} sur {1}</value></data>
+  <data name="SlideRankImage" xml:space="preserve"><value>Image {0} sur {1}</value></data>
+  <data name="SlideRemoveLink" xml:space="preserve"><value>Retirer du diaporama</value></data>
+  <data name="OwnSame" xml:space="preserve"><value>Comme le diaporama</value></data>
+  <data name="OwnModified" xml:space="preserve"><value>Modifié</value></data>
+  <data name="OwnReset" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="SlidesDragHint" xml:space="preserve"><value>Glissez une vignette pour changer l’ordre. Point orange : réglage propre à l’élément.</value></data>
+  <data name="SlideLength" xml:space="preserve"><value>Durée de la vidéo dans le diaporama</value></data>
+  <data name="SlidePeriodHint" xml:space="preserve"><value>Hors de ces dates, l’élément est sauté ; le diaporama continue.</value></data>
+  <data name="ErrorSlideSettings" xml:space="preserve"><value>Un réglage d’un élément est à corriger : il est marqué en rouge.</value></data>
+  <data name="BadgeOwnSettings" xml:space="preserve"><value>Réglages par élément</value></data>
 </root>

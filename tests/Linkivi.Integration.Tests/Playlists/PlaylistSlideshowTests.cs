@@ -136,7 +136,8 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
         Assert.Contains("Visite", window, StringComparison.Ordinal);
         Assert.DoesNotContain("Façade", window, StringComparison.Ordinal);
         Assert.Equal(("slideshow-videos", 55), (content.Application, content.DurationSeconds));
-        Assert.Contains("Un extrait est vide ou dépasse la fin de sa vidéo.", bad, StringComparison.Ordinal);
+        Assert.Contains("Un réglage d’un élément est à corriger", bad, StringComparison.Ordinal);
+        Assert.Contains($"data-open=\"{ids["Visite"]}\"", bad, StringComparison.Ordinal);
         Assert.Equal($"/playlists/{id}?done=Saved", saved.Headers.Location?.PathAndQuery);
         Assert.Equal(27, timed.DurationSeconds);
         Assert.Equal([(5, (int?)20, 15), (0, null, 12)], state.Images.Select(i => (i.Start, i.End, i.DurationSeconds)));
@@ -175,6 +176,47 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
         Assert.Equal(["Bienvenue"], usedBy);
         Assert.Empty(other);
         Assert.Equal([media[0], media[2]], Applications.ReadSlideshow(item.Application, item.Settings)!.Media.Select(m => m.MediaId));
+    }
+
+    [Fact]
+    public async Task P_each_image_plays_with_its_own_settings_and_can_be_changed_for_another()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var zone = (await ZonesAsync(host, horizon))[0];
+        var owner = await host.SignedInClientAsync(Owner);
+        var media = await ImagesAsync(host, owner, horizon, "Hall", "Façade", "Salle");
+        var id = await CreateAsync(owner, "Bienvenue");
+        await PostAsync(owner, $"/playlists/{id}?add=slideshow-images", "add-images", ("Input.Version", await VersionAsync(host, horizon, id)),
+            ("MediaId", media[0].ToString()), ("MediaId", media[1].ToString()));
+        var content = (await ItemsAsync(host, horizon, id)).Single();
+
+        var dialog = await PageAsync(owner, $"/playlists/{id}?content={content.Id}");
+        var change = await PostAsync(owner, $"/playlists/{id}?content={content.Id}", "content-settings",
+            ("Input.Version", await VersionAsync(host, horizon, id)), ("Media", media[0].ToString()), ("Media", media[1].ToString()),
+            ("act", $"change:{media[0]}"), ("Seconds", "5"), ("Motion", "zoom-in"),
+            (Key("Own", media[0]), "seconds"), (Key("Seconds", media[0]), "0:20"), (Key("Own", media[0]), "fit"), (Key("Fit", media[0]), "fill"),
+            (Key("FocusX", media[0]), "30"), (Key("Period", media[0]), "on"), (Key("From", media[0]), "1.12.2026"), (Key("To", media[0]), "31.12.2026"));
+        var picker = await PageAsync(owner, $"/playlists/{id}?content={content.Id}&change=true&slide={media[0]}");
+        var replaced = await PostAsync(owner, $"/playlists/{id}?content={content.Id}&change=true&slide={media[0]}", "add-images",
+            ("Input.Version", await VersionAsync(host, horizon, id)), ("MediaId", media[2].ToString()));
+        var item = (await ItemsAsync(host, horizon, id)).Single();
+        var row = await PageAsync(owner, $"/playlists/{id}");
+        await PublishAsync(host, horizon, id);
+        var (_, token) = await PairAsync(host, owner, "Accueil 1", zone, id);
+        var state = await StateAsync(Device(host, token));
+
+        Assert.Contains($"name=\"Own.{media[0]}\"", dialog, StringComparison.Ordinal);
+        Assert.Contains("Comme le diaporama", dialog, StringComparison.Ordinal);
+        Assert.Equal($"/playlists/{id}?content={content.Id}&change=true&slide={media[0]}", change.Headers.Location?.PathAndQuery);
+        Assert.Contains("Changer d", picker, StringComparison.Ordinal);
+        Assert.Equal($"/playlists/{id}?content={content.Id}", replaced.Headers.Location?.PathAndQuery);
+        Assert.Equal([media[2], media[1]], Applications.ReadSlideshow(item.Application, item.Settings)!.Media.Select(m => m.MediaId));
+        Assert.Equal(25, item.DurationSeconds);
+        Assert.Contains("Réglages par élément", row, StringComparison.Ordinal);
+        Assert.Equal([(20, "fill", 30, "zoom-in"), (5, "whole", 50, "zoom-in")], state.Images.Select(i => (i.DurationSeconds, i.Fit, i.FocusX, i.Motion)));
+        Assert.Equal(new DateOnly(2026, 12, 1), state.Images[0].From);
+        Assert.Null(state.Images[1].From);
     }
 
     private static string Key(string field, Guid media) => $"{field}.{media}";

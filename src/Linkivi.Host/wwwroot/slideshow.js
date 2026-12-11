@@ -1,127 +1,190 @@
-// Window of a slideshow (applications.md, rules 33 to 43): the slides are ordered by dragging or with the arrows, removed, and the
-// preview follows the settings; with « fill », a click on the preview sets the point to keep of the slide shown. Without script, the form
-// still posts the slides in the order of the page.
+// Window of a slideshow (applications.md, rules 33 to 43 and 40 bis). The strip under the preview opens the settings of the whole
+// slideshow or of one media, orders the media by dragging and removes one. A media follows the slideshow's duration, sound, framing and
+// motion until one of them is changed on it (« Modifié · Rétablir »). contents.js (window.linkiviContent) follows the fields of each media.
+// Without script, the form posts the slideshow's settings and the media in the order of the page.
 {
   const form = document.querySelector("[data-slideshow]");
-  if (form) {
+  if (form && window.linkiviContent) {
     const video = form.dataset.video === "true";
-    const list = form.querySelector("[data-slides]");
     const stage = form.querySelector("[data-look-stage]");
     const media = stage.querySelector(".look-media");
     const backdrop = stage.querySelector(".look-backdrop");
-    const field = (name) => form.querySelector(`[name="${name}"]`);
-    const checked = (name) => form.querySelector(`[name="${name}"]:checked`)?.value;
+    const strip = form.querySelector("[data-slides]");
+    const common = form.querySelector('[data-panel="all"]');
+    const groups = { seconds: ["Seconds"], sound: ["Sound", "Volume"], fit: ["Fit", "Background", "Color"], motion: ["Motion"] };
     const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-    const parse = (text) => {
-      const parts = String(text || "").trim().split(":");
-      if (parts.length > 2 || parts.some((p) => !/^\d{1,5}$/.test(p))) return null;
-      const [a, b] = parts.map(Number);
-      return parts.length === 1 ? a : a * 60 + b;
-    };
-    const slides = () => Array.from(list.querySelectorAll(".slide"));
-    let current = 0;
+    const chips = () => Array.from(strip.querySelectorAll(".slide-chip[data-id]"));
+    const panelOf = (id) => form.querySelector(`.slide-panel[data-panel="${id}"]`);
+    const views = new Map();
+    let open = "all";
+    let shown = chips()[0]?.dataset.id;
 
-    const total = () => {
-      if (!video) return slides().length * (parse(field("Seconds")?.value) || 0);
-      return slides().reduce((sum, slide) => {
-        const start = parse(slide.querySelector('[name^="Start."]')?.value);
-        const end = parse(slide.querySelector('[name^="End."]')?.value);
-        return sum + (start !== null && end !== null && end > start ? end - start : 0);
-      }, 0);
+    const own = (id, group) => !panelOf(id).querySelector(`[name="Own.${id}"][value="${group}"]`).disabled;
+    const groupOf = (name) => Object.keys(groups).find((g) => groups[g].includes(name));
+
+    // A setting the media follows takes the slideshow's value; « alternate » gives zoom in, then zoom out.
+    const mirror = (id) => {
+      const panel = panelOf(id);
+      const position = chips().findIndex((chip) => chip.dataset.id === id);
+      Object.entries(groups).forEach(([group, names]) => {
+        if (!panel.querySelector(`[name="Own.${id}"][value="${group}"]`) || own(id, group)) return;
+        names.forEach((name) => {
+          const source = common.querySelectorAll(`[name="${name}"]`);
+          const target = panel.querySelectorAll(`[name="${name}.${id}"]`);
+          if (!source.length || !target.length) return;
+          if (source[0].type === "radio") {
+            let value = Array.from(source).find((input) => input.checked)?.value;
+            if (value === "alternate") value = position % 2 === 0 ? "zoom-in" : "zoom-out";
+            target.forEach((input) => { input.checked = input.value === value; });
+          } else if (source[0].type === "checkbox") {
+            target[0].checked = source[0].checked;
+          } else {
+            target[0].value = source[0].value;
+          }
+        });
+      });
+      views.get(id)?.render();
+    };
+
+    const setOwn = (id, group, on) => {
+      const mark = panelOf(id).querySelector(`[data-own="${group}"]`);
+      if (!mark) return;
+      mark.querySelector("input").disabled = !on;
+      mark.querySelector(".own-same").hidden = on;
+      mark.querySelector(".own-mark").hidden = !on;
+      if (!on) mirror(id);
+      const chip = strip.querySelector(`[data-id="${id}"]`);
+      chip.classList.toggle("has-own", Object.keys(groups).some((g) => panelOf(id).querySelector(`[name="Own.${id}"][value="${g}"]`) && own(id, g)));
+    };
+
+    // How long each media stays, and the whole slideshow.
+    const secondsOf = (id) => {
+      const view = views.get(id);
+      const field = (name) => panelOf(id).querySelector(`[name="${name}.${id}"]`)?.value;
+      if (!video) return view.seconds(field("Seconds")) ?? 0;
+      const clip = view.clip();
+      return clip.valid ? (clip.end - clip.start) * (Number(field("Plays")) || 1) : 0;
+    };
+    const totals = () => {
+      let sum = 0;
+      chips().forEach((chip, index) => {
+        const seconds = secondsOf(chip.dataset.id);
+        sum += seconds;
+        chip.querySelector("[data-chip-time]").textContent = clock(seconds);
+        chip.querySelector(".slide-chip-rank").textContent = String(index + 1);
+        const rank = panelOf(chip.dataset.id).querySelector("[data-slide-rank]");
+        rank.textContent = rank.dataset.format.replace("{0}", index + 1).replace("{1}", chips().length);
+      });
+      form.querySelectorAll("[data-total]").forEach((out) => { if (!out.closest(".slide-panel:not([data-panel='all'])")) out.textContent = clock(sum); });
+      const position = chips().findIndex((chip) => chip.dataset.id === shown);
+      form.querySelector("[data-slide-position]").textContent = position >= 0 ? `· ${position + 1} / ${chips().length}` : "";
     };
 
     const show = () => {
-      const all = slides();
-      current = Math.min(Math.max(current, 0), Math.max(all.length - 1, 0));
-      all.forEach((slide, index) => slide.classList.toggle("on", index === current));
-      const slide = all[current];
-      if (slide) {
-        media.src = slide.dataset.src;
-        backdrop.src = slide.dataset.src;
-        const id = slide.dataset.id;
-        stage.style.setProperty("--look-x", `${slide.querySelector(`[name="FocusX.${id}"]`).value}%`);
-        stage.style.setProperty("--look-y", `${slide.querySelector(`[name="FocusY.${id}"]`).value}%`);
-      }
-      form.querySelector("[data-slide-position]").textContent = all.length ? `${current + 1} / ${all.length}` : "";
+      const panel = shown && panelOf(shown);
+      if (!panel) return;
+      media.src = panel.dataset.src;
+      backdrop.src = panel.dataset.src;
+      views.get(shown).render();
+      totals();
     };
 
-    const render = () => {
-      stage.dataset.fit = checked("Fit") || "whole";
-      stage.dataset.background = checked("Background") || stage.dataset.background;
-      if (!video) stage.dataset.motion = checked("Motion") === "alternate" ? "zoom-in" : checked("Motion") || "none";
-      const color = field("Color")?.value || "";
-      if (/^#?[0-9a-f]{6}$/i.test(color)) stage.style.setProperty("--look-color", color.startsWith("#") ? color : `#${color}`);
-      const code = color.toUpperCase().replace(/^([0-9A-F])/, "#$1");
-      form.querySelectorAll("[data-color]").forEach((s) => s.classList.toggle("on", s.dataset.color === code));
-      form.querySelector("[data-total]").textContent = clock(total());
-      form.querySelector("[data-count]").textContent = String(slides().length);
+    const select = (id) => {
+      open = id && panelOf(id) ? id : "all";
+      if (open !== "all") shown = open;
+      form.querySelectorAll(".slide-panel").forEach((panel) => { panel.hidden = panel.dataset.panel !== open; });
+      form.querySelector(".slide-all").classList.toggle("on", open === "all");
+      chips().forEach((chip) => chip.classList.toggle("on", chip.dataset.id === open));
+      form.querySelector(".modal-body.settings").scrollTop = 0;
       show();
     };
 
-    form.addEventListener("input", render);
-    form.addEventListener("change", render);
+    chips().forEach((chip) => {
+      const id = chip.dataset.id;
+      const panel = panelOf(id);
+      views.set(id, window.linkiviContent(panel, {
+        suffix: `.${id}`,
+        stage,
+        shown: () => shown === id,
+        size: () => ({ width: Number(panel.dataset.width), height: Number(panel.dataset.height) }),
+      }));
+    });
+
+    window.linkiviContent(common, {});
+
+    form.addEventListener("input", onChange);
+    form.addEventListener("change", onChange);
+    function onChange(event) {
+      const name = event.target.name || "";
+      if (common.contains(event.target)) {
+        chips().forEach((chip) => mirror(chip.dataset.id));
+      } else {
+        const [base, id] = name.split(".");
+        const group = groupOf(base);
+        if (id && group) setOwn(id, group, true);
+      }
+      show();
+    }
+
     form.addEventListener("click", (event) => {
-      if (event.target.closest(".stepper button")) window.setTimeout(render);
+      const go = event.target.closest("[data-panel-go]");
+      const reset = event.target.closest("[data-own-reset]");
+      const remove = event.target.closest("[data-slide-remove]");
       const swatch = event.target.closest("[data-color]");
-      if (swatch) {
-        field("Color").value = swatch.dataset.color;
-        render();
-        return;
-      }
-      const slide = event.target.closest(".slide");
-      const step = event.target.closest("[data-slide-step]");
-      if (step) {
-        current += Number(step.dataset.slideStep);
-        const count = slides().length;
-        current = (current + count) % Math.max(count, 1);
-        show();
-      } else if (event.target.closest("[data-slide-remove]")) {
-        slide.remove();
-        render();
-      } else if (event.target.closest("[data-slide-move]")) {
-        const by = Number(event.target.closest("[data-slide-move]").dataset.slideMove);
-        const sibling = by < 0 ? slide.previousElementSibling : slide.nextElementSibling;
-        if (sibling) by < 0 ? list.insertBefore(slide, sibling) : list.insertBefore(sibling, slide);
-        current = slides().indexOf(slide);
-        render();
-        slide.querySelector(`[data-slide-move="${by}"]`)?.focus();
-      } else if (slide && !event.target.closest("input")) {
-        current = slides().indexOf(slide);
-        show();
+      const panel = event.target.closest(".slide-panel");
+      if (go) {
+        select(go.dataset.panelGo);
+      } else if (reset) {
+        event.preventDefault();
+        setOwn(panel.dataset.panel, reset.dataset.ownReset, false);
+        totals();
+      } else if (remove) {
+        const id = panel.dataset.panel;
+        strip.querySelector(`[data-id="${id}"]`).remove();
+        panel.remove();
+        views.delete(id);
+        if (shown === id) shown = chips()[0]?.dataset.id;
+        chips().forEach((chip) => mirror(chip.dataset.id));
+        select("all");
+      } else if (swatch && panel && panel !== common) {
+        setOwn(panel.dataset.panel, "fit", true);
+      } else if (swatch) {
+        window.setTimeout(() => chips().forEach((chip) => mirror(chip.dataset.id)));
       }
     });
 
-    // The point to keep of the slide shown.
+    // The point to keep of the media shown, by a click on the preview.
     stage.addEventListener("click", (event) => {
-      const slide = slides()[current];
-      if (!slide || checked("Fit") !== "fill") return;
+      const panel = shown && panelOf(shown);
+      if (!panel || panel.querySelector(`[name="Fit.${shown}"]:checked`)?.value !== "fill") return;
       const box = stage.getBoundingClientRect();
-      const id = slide.dataset.id;
-      const x = Math.round(Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1) * 100);
-      const y = Math.round(Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1) * 100);
-      slide.querySelector(`[name="FocusX.${id}"]`).value = x;
-      slide.querySelector(`[name="FocusY.${id}"]`).value = y;
-      show();
+      panel.querySelector(`[name="FocusX.${shown}"]`).value = Math.round(Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1) * 100);
+      panel.querySelector(`[name="FocusY.${shown}"]`).value = Math.round(Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1) * 100);
+      views.get(shown).render();
     });
 
-    // Dragging a slide by its handle.
+    // Dragging a thumbnail of the strip.
     let dragged = null;
-    list.addEventListener("dragstart", (event) => {
-      dragged = event.target.closest(".slide");
-      if (dragged) event.dataTransfer.effectAllowed = "move";
+    strip.addEventListener("dragstart", (event) => {
+      dragged = event.target.closest(".slide-chip");
+      if (!dragged) return;
+      event.dataTransfer.effectAllowed = "move";
+      dragged.classList.add("is-dragged");
     });
-    list.addEventListener("dragover", (event) => {
-      const over = event.target.closest(".slide");
+    strip.addEventListener("dragover", (event) => {
+      const over = event.target.closest(".slide-chip[data-id]");
       if (!dragged || !over || over === dragged) return;
       event.preventDefault();
       const box = over.getBoundingClientRect();
-      list.insertBefore(dragged, event.clientY < box.top + box.height / 2 ? over : over.nextElementSibling);
+      strip.insertBefore(dragged, event.clientX < box.left + box.width / 2 ? over : over.nextElementSibling);
     });
-    list.addEventListener("dragend", () => {
-      if (dragged) current = slides().indexOf(dragged);
+    strip.addEventListener("dragend", () => {
+      dragged?.classList.remove("is-dragged");
       dragged = null;
-      render();
+      chips().forEach((chip) => mirror(chip.dataset.id));
+      totals();
     });
-    render();
+
+    select(form.dataset.open);
   }
 }

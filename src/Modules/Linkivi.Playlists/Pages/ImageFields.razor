@@ -25,7 +25,7 @@
                    Options="@([(ContentSettings.NoMotion, T["MotionNone"].Value), (ContentSettings.ZoomIn, T["MotionZoomIn"].Value), (ContentSettings.ZoomOut, T["MotionZoomOut"].Value)])" />
   <span class="hint">@T["MotionHint"]</span>
 </div>
-<FitFields Content="Content" Values="Values" Errors="Errors" />
+<FitFields Values="Values" Errors="Errors" Video="Content.IsVideo" MediaId="Content.MediaId" />
 
 @code {
   [Parameter, EditorRequired]

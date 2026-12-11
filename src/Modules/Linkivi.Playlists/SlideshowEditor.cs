@@ -86,6 +86,51 @@ internal sealed class SlideshowEditor(PlaylistsDbContext db, PlaylistChanges cha
             return PlaylistOutcome.Done;
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
 
+    /// <summary>
+    /// « Changer d'image… » or « Changer de vidéo… » on a media of a slideshow: the media chosen takes its place with its settings; the extract
+    /// of a video goes back to the whole new video (applications.md, rules 10 and 40 bis). A media already in the slideshow changes nothing.
+    /// </summary>
+    public async Task<PlaylistOutcome> ReplaceAsync(Guid id, Guid itemId, uint version, Guid replaced, Guid? chosen, CancellationToken cancellationToken = default)
+    {
+        if (chosen is not { } mediaId)
+        {
+            return PlaylistOutcome.NothingChosen;
+        }
+
+        return await changes.ApplyAsync(id, version, async (_, items) =>
+        {
+            if (items.Find(i => i.Id == itemId) is not { } item || Applications.ReadSlideshow(item.Application, item.Settings) is not { } settings
+                || settings.Media.FirstOrDefault(m => m.MediaId == replaced) is not { } old)
+            {
+                return PlaylistOutcome.NotFound;
+            }
+
+            var type = Applications.TypeOf(item.Application);
+            var usable = await UsableAsync([mediaId], type, cancellationToken).ConfigureAwait(false);
+            if (!usable.TryGetValue(mediaId, out var length))
+            {
+                return PlaylistOutcome.NothingChosen;
+            }
+
+            if (settings.Media.Any(m => m.MediaId == mediaId))
+            {
+                return PlaylistOutcome.Done;
+            }
+
+            var whole = Whole(mediaId, type, length);
+            var media = old with { MediaId = mediaId, Start = whole.Start, End = whole.End, Seconds = whole.Seconds };
+            var changed = settings with { Media = settings.Media.Select(m => m.MediaId == replaced ? media : m).ToList() };
+            if (changed.TotalSeconds(item.Application) > Applications.MaxSeconds)
+            {
+                return PlaylistOutcome.TooLong;
+            }
+
+            item.Settings = Applications.Write(changed);
+            item.DurationSeconds = changed.TotalSeconds(item.Application);
+            return PlaylistOutcome.Done;
+        }, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>The settings read and checked by <see cref="SlideshowForm"/>, and the length that goes with them.</summary>
     public Task<PlaylistOutcome> SaveAsync(Guid id, Guid itemId, uint version, SlideshowSettings settings, int seconds, CancellationToken cancellationToken = default) =>
         changes.ApplyAsync(id, version, (_, items) =>

@@ -1,0 +1,62 @@
+@* The clip of a video, with the images of the video in its bar and two handles (applications.md, rules 4 and 4 bis); in a slideshow,
+   its fields end with « .{id} » (rule 37). contents.js moves the handles. *@
+@inject IStringLocalizer<PlaylistText> T
+<div class="set field @(Error is not null ? "invalid" : "")" data-extract data-length="@Length"
+     data-start-at="@T["ExtractStartAt"]" data-end-at="@T["ExtractEndAt"]">
+  <div class="set-title"><b>@T["Extract"]</b><button class="link-button" type="button" data-extract-whole>@T["WholeVideo"]</button></div>
+  <div class="trim" aria-hidden="true">
+    <div class="trim-track" data-trim>
+      <span class="trim-film" data-film="/media/@MediaId/film" hidden>
+        @for (var i = 0; i < FilmFrames; i++)
+        {
+          <span class="trim-frame" style="background-position:@((i * 100.0 / (FilmFrames - 1)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))% 0"></span>
+        }
+      </span>
+      <span class="trim-out trim-before"></span><span class="trim-sel"></span><span class="trim-out trim-after"></span>
+      <span class="trim-playhead" hidden></span>
+      <span class="trim-handle" data-handle="start"></span><span class="trim-handle" data-handle="end"></span>
+      <span class="trim-tip" hidden></span>
+    </div>
+    <div class="trim-scale"><span>0:00</span><span>@Durations.Clock(Length)</span></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="@IdOf("start")">@T["Start"]</label><input id="@IdOf("start")" class="mono" name="@("Start" + Suffix)" value="@Start" inputmode="numeric" autocomplete="off" /></div>
+    <div class="field"><label for="@IdOf("end")">@T["End"]</label><input id="@IdOf("end")" class="mono" name="@("End" + Suffix)" value="@End" inputmode="numeric" autocomplete="off" /></div>
+  </div>
+  @if (Error is { } error)
+  {
+    <span class="error">@(error == ContentError.VideoTooLong ? T["ErrorVideoTooLong"] : T["ErrorExtractInvalid", Durations.Clock(Length)])</span>
+  }
+  @if (Hint)
+  {
+    <span class="hint">@T["ExtractHint"]</span>
+  }
+</div>
+@code {
+  private const int FilmFrames = Linkivi.Media.Contracts.VideoFilmFormat.Frames;
+
+  [Parameter, EditorRequired]
+  public Guid MediaId { get; set; }
+
+  /// <summary>The length of the video in seconds.</summary>
+  [Parameter]
+  public int Length { get; set; }
+
+  [Parameter]
+  public string Start { get; set; } = "";
+
+  [Parameter]
+  public string End { get; set; } = "";
+
+  [Parameter]
+  public ContentError? Error { get; set; }
+
+  [Parameter]
+  public bool Hint { get; set; }
+
+  /// <summary>« .{id} » for a video of a slideshow; empty otherwise.</summary>
+  [Parameter]
+  public string Suffix { get; set; } = "";
+
+  private string IdOf(string name) => "content-" + name + Suffix.Replace('.', '-');
+}
