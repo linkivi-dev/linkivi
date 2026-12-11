@@ -15,6 +15,7 @@ public sealed class FoldersModule : IModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<FoldersDbContext>();
         services.AddScoped<IFolders, FolderService>();
+        services.AddScoped<FolderLabels>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

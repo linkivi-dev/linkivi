@@ -1,6 +1,7 @@
 @* The add window of the Composition application (compositions.md, rule 1 quinquies): « Nouvelle composition » first, then the library; one choice, a double click adds at once. *@
 @using Linkivi.Playlists.Compositions
 @inject IStringLocalizer<CompositionsText> T
+@inject FolderLabels Folders
 
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
@@ -35,7 +36,7 @@
       {
         <div class="alert alert-error" role="alert">@Error</div>
       }
-      <ul class="picker-grid" aria-label="@T["Title"]">
+      <ul class="picker-grid" aria-label="@T["Title"]" data-picker-root="@T["Title"]">
         <li>
           <a class="tile tile-new" href="@NewHref" data-testid="new-composition">
             <span class="plus"><Icon Name="plus" /></span>
@@ -43,9 +44,24 @@
             <span>@T["PickNewHint", ListName]</span>
           </a>
         </li>
+        <PickerFolders Folders="Shelves">
+          <Mosaic>
+            @for (var i = 0; i < 4; i++)
+            {
+              @if (i < context.Items.Count && Shown.FirstOrDefault(c => c.Id == context.Items[i]) is { } inside)
+              {
+                <span class="folder-cell"><span class="composition-drawing" style="aspect-ratio:@CompositionWords.Ratio(inside)" data-composition="@CompositionWords.Page(inside)" data-still="true" aria-hidden="true"></span></span>
+              }
+              else
+              {
+                <span class="folder-cell is-empty"></span>
+              }
+            }
+          </Mosaic>
+        </PickerFolders>
         @foreach (var card in Shown)
         {
-          <li>
+          <li data-picker-in="@(Shelves.Count > 0 ? Shelf.Of(card.Id)?.Id : null)">
             <label class="tile" data-name="@card.Name">
               <input class="sr-only" type="radio" name="CompositionId" value="@card.Id" aria-label="@card.Name" />
               <span class="tile-thumb composition-drawing" data-composition="@CompositionWords.Page(card)" data-still="true" aria-hidden="true"></span>
@@ -110,6 +126,14 @@
     .Where(c => string.IsNullOrWhiteSpace(Search) || c.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
     .Where(c => Format switch { "landscape" => !c.IsPortrait, "portrait" => c.IsPortrait, _ => true })
     .ToList();
+
+  private FolderShelf Shelf => Folders.Shelf(FolderKind.Composition);
+
+  /// <summary>The folders holding compositions of this window, outside a search (interface.md, rule 28).</summary>
+  private IReadOnlyList<PickerFolder> Shelves => string.IsNullOrWhiteSpace(Search)
+    ? [.. Shelf.Folders.Select(f => (f, inside: Shown.Where(c => f.Items.Contains(c.Id)).Select(c => c.Id).ToList())).Where(x => x.inside.Count > 0)
+        .Select(x => new PickerFolder(x.f.Id, x.f.Name, T[x.inside.Count == 1 ? "CountOne" : "CountMany", x.inside.Count], x.inside))]
+    : [];
 
   private string NewHref => $"/compositions/new?playlist={ListId}" + (Position is { } at ? $"&at={at}" : "");
 

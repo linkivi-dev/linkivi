@@ -1,5 +1,6 @@
 @* A scene in a chooser, drawn small with the picture of each part (interface.md, rule 13). *@
-<option value="@(ScreenShow.ScenePrefix + Scene.Id)" selected="@Selected" disabled="@Disabled" data-hint="@Hint"
+@inject FolderLabels Folders
+<option value="@(ScreenShow.ScenePrefix + Scene.Id)" selected="@Selected" disabled="@Disabled" data-hint="@Hint" data-folder="@Folders.Of(FolderKind.Scene, Scene.Id)"
         data-thumb-weights="@ChoiceThumb.Weights(Scene.Layout)" data-thumb-parts="@ChoiceThumb.Parts(Scene.Covers)"
         data-thumb-portrait="@(Scene.Orientation == ScreenOrientation.Portrait ? "true" : null)">@Scene.Name</option>
 

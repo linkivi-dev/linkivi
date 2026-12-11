@@ -220,3 +220,30 @@
     document.addEventListener("contextmenu", (event) => { if (press?.touch || drag) event.preventDefault(); });
   }
 }
+
+// Folders in a picker window (interface.md, rule 28): the folders first, a click opens one, « ‹ Médiathèque » comes back. Choices made in a
+// folder stay chosen when it closes.
+for (const grid of document.querySelectorAll(".picker-grid[data-picker-root]")) {
+  const folders = [...grid.querySelectorAll("[data-picker-folder]")];
+  if (!folders.length) continue;
+  const crumb = document.createElement("li");
+  crumb.className = "picker-crumb";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "btn btn-ghost btn-small";
+  back.textContent = `‹ ${grid.dataset.pickerRoot}`;
+  const name = document.createElement("b");
+  crumb.append(back, name);
+  grid.prepend(crumb);
+  const show = (folder) => {
+    crumb.hidden = !folder;
+    folders.forEach((li) => { li.hidden = !!folder; });
+    grid.querySelectorAll(":scope > li:not(.picker-crumb):not([data-picker-folder])").forEach((li) => {
+      li.hidden = folder ? li.dataset.pickerIn !== folder : !!li.dataset.pickerIn;
+    });
+    name.textContent = folder ? grid.querySelector(`[data-picker-folder="${folder}"] .tile-name`).textContent : "";
+  };
+  folders.forEach((li) => li.querySelector("button").addEventListener("click", () => show(li.dataset.pickerFolder)));
+  back.addEventListener("click", () => show(null));
+  show(null);
+}

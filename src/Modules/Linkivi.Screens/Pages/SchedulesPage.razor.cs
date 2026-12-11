@@ -66,6 +66,8 @@ public partial class SchedulesPage
             return;
         }
 
+        await FolderLabels.ReadAsync();
+
         board = await Schedules.ListAsync();
         scenes = await SceneChoices.ChoicesAsync();
         shown = board.Screens.FirstOrDefault(s => s.Id == ScreenId) ?? board.Screens.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase).FirstOrDefault();

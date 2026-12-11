@@ -64,3 +64,6 @@ public sealed record FolderDone(FolderDoneKind Kind, Guid? Folder, int Count)
 
 /// <summary>A folder offered by « Ranger dans… » and « Déplacer vers… ».</summary>
 public sealed record FolderChoice(Guid Id, string Name);
+
+/// <summary>A folder in a picker window: its items, as ids, and how many the picker shows.</summary>
+public sealed record PickerFolder(Guid Id, string Name, string CountText, IReadOnlyList<Guid> Items);

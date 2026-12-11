@@ -172,7 +172,7 @@
     const pop = document.createElement("div");
     pop.className = "select-list" + (rich ? " is-rich" : "");
     pop.hidden = true;
-    const filter = select.options.length > 10 ? document.createElement("input") : null;
+    const filter = select.options.length >= 8 ? document.createElement("input") : null;
     if (filter) {
       filter.type = "search";
       filter.className = "select-filter";
@@ -239,7 +239,16 @@
     };
     let active = -1;
     const keyTarget = () => filter ?? button;
-    const visible = () => Array.from(list.children).filter((item) => !item.hidden);
+    const visible = () => Array.from(list.children).filter((item) => !item.hidden && item.dataset.index);
+    // Choices in folders (data-folder, interface.md, rule 28): a grey title before each folder, hidden when none of its choices is shown.
+    const folderTitles = () => {
+      let title = null, any = false;
+      const end = () => { if (title) title.hidden = !any; };
+      Array.from(list.children).forEach((item) => {
+        if (!item.dataset.index) { end(); title = item; any = false; } else if (!item.hidden) any = true;
+      });
+      end();
+    };
     const sync = () => {
       const chosen = select.options[select.selectedIndex];
       shown.replaceChildren(...(chosen ? label(chosen) : []));
@@ -248,7 +257,17 @@
       button.disabled = select.disabled;
     };
     const render = () => {
-      list.replaceChildren(...Array.from(select.options).map((option, index) => {
+      let folder = "";
+      list.replaceChildren(...Array.from(select.options).flatMap((option, index) => {
+        const head = [];
+        if ((option.dataset.folder ?? "") !== folder) {
+          folder = option.dataset.folder ?? "";
+          const title = document.createElement("li");
+          title.className = "select-folder";
+          title.setAttribute("role", "presentation");
+          title.textContent = folder;
+          head.push(title);
+        }
         const item = document.createElement("li");
         item.id = `${id}-${index}`;
         item.dataset.index = String(index);
@@ -262,8 +281,9 @@
         if (option.disabled) { item.classList.add("is-disabled"); item.setAttribute("aria-disabled", "true"); }
         item.addEventListener("pointerdown", (event) => event.preventDefault());
         item.addEventListener("click", () => { if (!option.disabled) choose(index); });
-        return item;
+        return [...head, item];
       }));
+      folderTitles();
       tabBar?.querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-selected", String(index === tab)));
       if (rich) drawPages();
     };
@@ -355,8 +375,10 @@
       filter.addEventListener("input", () => {
         const words = filter.value.trim().toLowerCase();
         Array.from(list.children).forEach((item) => {
+          if (!item.dataset.index) return;
           item.hidden = !inTab(select.options[Number(item.dataset.index)]) || (words !== "" && !item.textContent.toLowerCase().includes(words));
         });
+        folderTitles();
         highlight(0);
       });
     }

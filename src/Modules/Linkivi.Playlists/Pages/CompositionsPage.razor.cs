@@ -74,6 +74,7 @@ public partial class CompositionsPage
         if (Done == "Added" || (AddTo is not null && Access.CanEdit))
         {
             lists = await Playlists.ListAsync();
+            await FolderLabels.ReadAsync();
         }
 
         if ((Preview ?? Delete ?? AddTo ?? Move) is { } asked && Find(asked) is null)

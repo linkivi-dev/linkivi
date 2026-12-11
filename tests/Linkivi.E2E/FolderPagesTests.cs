@@ -51,6 +51,18 @@ public class FolderPagesTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".folder-card", new() { HasText = "Campagnes" })).ToContainTextAsync("1 composition");
         await Assertions.Expect(page.Locator(".folder-card .composition-drawing")).ToHaveCountAsync(1);
         await RunningLinkivi.CaptureAsync(page, "dossiers-compositions");
+        await page.GotoAsync("/playlists");
+        await page.Locator(".playlist-open", new() { HasText = "Siège" }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        var picker = page.GetByRole(AriaRole.Dialog);
+        var tile = picker.Locator(".tile[data-name='Composition 1']");
+        await Assertions.Expect(tile).ToBeHiddenAsync();
+        await picker.GetByRole(AriaRole.Button, new() { Name = "Ouvrir le dossier « Campagnes »" }).ClickAsync();
+        await Assertions.Expect(tile).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "dossiers-fenetre-choix");
+        await picker.GetByRole(AriaRole.Button, new() { Name = "‹ Compositions" }).ClickAsync();
+        await Assertions.Expect(tile).ToBeHiddenAsync();
+        await page.GotoAsync("/compositions");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ouvrir le dossier « Campagnes »" }).ClickAsync();
         await page.Locator(".comp-more summary").ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Déplacer vers…" }).ClickAsync();
@@ -60,6 +72,15 @@ public class FolderPagesTests(RunningLinkivi linkivi)
         await page.GotoAsync("/compositions");
         await Assertions.Expect(page.Locator(".comp-card")).ToHaveCountAsync(1);
         await Assertions.Expect(page.Locator(".folder-card", new() { HasText = "Campagnes" })).ToContainTextAsync("0 composition");
+        await page.Locator(".comp-more summary").ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter à une liste…" }).ClickAsync();
+        var add = page.GetByRole(AriaRole.Dialog);
+        await add.Locator(".select-button").ClickAsync();
+        var choices = add.Locator(".select-list li:visible");
+        await Assertions.Expect(choices).ToHaveCountAsync(5);
+        Assert.Equal(["Siège", "Hall", "Accueil", "Atrium"], (await choices.AllInnerTextsAsync()).Skip(1).Select(t => t.Split('\n')[0].Trim()));
+        await Assertions.Expect(add.Locator(".select-list .select-folder")).ToHaveTextAsync("Hall");
+        await RunningLinkivi.CaptureAsync(page, "dossiers-liste-deroulante");
 
         await page.GotoAsync("/scenes?new=true");
         dialog = page.GetByRole(AriaRole.Dialog);

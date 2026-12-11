@@ -1,6 +1,7 @@
 @* The add window of the Image and Video applications (applications.md, rules 2 and 10; charte « Fenêtre d'ajout »): large thumbnails, one choice, a double click adds at once, import on the spot. *@
 @using Linkivi.Media.Contracts
 @inject IStringLocalizer<PlaylistText> T
+@inject FolderLabels Folders
 
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
@@ -61,10 +62,25 @@
       {
         <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? Text("NoImages", "NoVideos") : T["NoMatch", Search.Trim()])</p>
       }
-      <ul class="picker-grid" aria-label="@T["Library"]">
+      <ul class="picker-grid" aria-label="@T["Library"]" data-picker-root="@T["Library"]">
+        <PickerFolders Folders="Shelves">
+          <Mosaic>
+            @for (var i = 0; i < 4; i++)
+            {
+              @if (i < context.Items.Count)
+              {
+                <span class="folder-cell"><img src="/media/@context.Items[i]/thumbnail" alt="" loading="lazy" /></span>
+              }
+              else
+              {
+                <span class="folder-cell is-empty"></span>
+              }
+            }
+          </Mosaic>
+        </PickerFolders>
         @foreach (var image in Media)
         {
-          <li>
+          <li data-picker-in="@(Shelves.Count > 0 ? Shelf.Of(image.Id)?.Id : null)">
             <label class="tile" data-name="@image.Name" data-seconds="@(image.Duration is { } length ? (int)Math.Ceiling(length) : 0)">
               <input class="sr-only" type="@(Multiple ? "checkbox" : "radio")" name="MediaId" value="@image.Id" checked="@(image.Id == Chosen)" aria-label="@image.Name" />
               <img class="tile-thumb" src="/media/@image.Id/thumbnail" alt="" loading="lazy" />
@@ -165,6 +181,14 @@
     : Type == MediaType.Video
       ? (Position is { } v ? T["VideosAddedAt", v] : T["VideosAddedAtEnd"])
       : (Position is { } p ? T["AddedAt", p, DefaultSeconds] : T["AddedAtEnd", DefaultSeconds]);
+
+  private FolderShelf Shelf => Folders.Shelf(FolderKind.Media);
+
+  /// <summary>The folders holding media of this window, outside a search (interface.md, rule 28).</summary>
+  private IReadOnlyList<PickerFolder> Shelves => string.IsNullOrWhiteSpace(Search)
+    ? [.. Shelf.Folders.Select(f => (f, inside: Media.Where(m => f.Items.Contains(m.Id)).Select(m => m.Id).ToList())).Where(x => x.inside.Count > 0)
+        .Select(x => new PickerFolder(x.f.Id, x.f.Name, x.inside.Count == 1 ? Text("ImagesOne", "VideosOne") : Text("ImagesMany", "VideosMany", x.inside.Count), x.inside))]
+    : [];
 
   private string Text(string image, string video, params object[] arguments) => T[Type == MediaType.Video ? video : image, arguments];
 }

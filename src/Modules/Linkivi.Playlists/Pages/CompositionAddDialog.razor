@@ -2,6 +2,7 @@
 @using Linkivi.Playlists.Compositions
 @inject IStringLocalizer<CompositionsText> T
 @inject IStringLocalizer<PlaylistText> L
+@inject FolderLabels Folders
 
 <div class="overlay">
   <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="addto-title" @formname="add-composition" @onsubmit="OnSubmit">
@@ -21,9 +22,9 @@
           <label for="addto-list">@T["List"]</label>
           <select id="addto-list" class="select-rich" name="List" required>
             <option value="">@T["ChooseList"]</option>
-            @foreach (var list in Lists)
+            @foreach (var list in Folders.Order(FolderKind.Playlist, Lists, l => l.Id))
             {
-              <option value="@list.Id" data-thumb="@(list.Mosaic is [var cover, ..] ? $"/media/{cover}/thumbnail" : null)" data-hint="@Count(list)">@list.Name</option>
+              <option value="@list.Id" data-thumb="@(list.Mosaic is [var cover, ..] ? $"/media/{cover}/thumbnail" : null)" data-hint="@Count(list)" data-folder="@Folders.Of(FolderKind.Playlist, list.Id)">@list.Name</option>
             }
           </select>
           <div class="meta">

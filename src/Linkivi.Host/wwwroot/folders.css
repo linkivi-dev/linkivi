@@ -82,3 +82,10 @@ body.has-folder-bar .page-full { padding-bottom: 88px; }
 .folder-cell:has(.composition-drawing) { display: grid; place-items: center; background: var(--surface); }
 .folder-cell > .composition-drawing { width: auto; height: 100%; max-width: 100%; }
 .folder-cell > .scene-drawing { display: flex; padding: 3px; background: #000; }
+.select-list li.select-folder { min-height: 26px; margin-top: 4px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--text-2); cursor: default; }
+.select-list li.select-folder:empty { display: none; }
+.picker-folder .folder-tile { width: 100%; text-align: left; cursor: pointer; }
+.picker-folder .folder-tile .tile-name { display: flex; align-items: center; gap: 6px; }
+.picker-crumb { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.picker-crumb[hidden] { display: none; }
+.picker-grid > li[hidden] { display: none; }
