@@ -75,7 +75,7 @@ internal static class ContentBadges
     {
         var video = content.Application == Applications.VideoSlides;
         var badges = new List<string> { text[video ? "BadgeVideos" : "BadgeImages", slides.Media.Count].Value };
-        if (!video)
+        if (!video && slides.Media.All(m => m.Duration is null))
         {
             badges.Add(text["BadgeEachImage", slides.SecondsPerImage]);
         }
@@ -109,6 +109,11 @@ internal static class ContentBadges
         if (Period(slides.From, slides.To, text) is { } period)
         {
             badges.Add(period);
+        }
+
+        if (slides.Media.Any(m => m.HasOwn || m.Plays > 1 || m.From is not null || m.To is not null))
+        {
+            badges.Add(text["BadgeOwnSettings"]);
         }
 
         return badges;

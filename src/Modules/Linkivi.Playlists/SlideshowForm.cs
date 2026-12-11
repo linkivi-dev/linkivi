@@ -5,8 +5,8 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// Reads the window of a Diaporama images or Diaporama vidéos content: the settings, the length they give (computed, rules 36 and 37)
-/// and the settings refused (rule 11). Field names: Media (once per media, in order), Start.{id}, End.{id}, FocusX.{id}, FocusY.{id}, Seconds,
-/// Order, Transition, Motion, Fit, Background, Color, Sound, Volume, Period, From, To, Name.
+/// and the settings refused (rule 11). Field names: Media (once per media, in order), the fields of each media read by <see cref="SlideForm"/>,
+/// and those the slideshow gives to all: Seconds, Order, Transition, Motion, Fit, Background, Color, Sound, Volume, Period, From, To, Name.
 /// </summary>
 internal static class SlideshowForm
 {
@@ -61,7 +61,7 @@ internal static class SlideshowForm
         };
 
         var total = settings.TotalSeconds(application);
-        if (total > Applications.MaxSeconds && !errors.ContainsKey("Seconds"))
+        if (total > Applications.MaxSeconds && !errors.Keys.Any(k => k.StartsWith("Seconds", StringComparison.Ordinal)))
         {
             errors["Total"] = ContentError.SlideshowTooLong;
         }
@@ -69,10 +69,7 @@ internal static class SlideshowForm
         return new Result(settings, total, errors);
     }
 
-    /// <summary>
-    /// The media of the form that exist, in the order posted, each once (rule 34). An extract of a video is told wrong under
-    /// « Extract.{id} » when it is empty or goes past the end of the video (rule 37).
-    /// </summary>
+    /// <summary>The media of the form that exist, in the order posted, each once (rule 34), each with its own settings (rule 40 bis).</summary>
     private static List<SlideshowMedia> MediaOf(
         Func<string, string?> field, Func<string, IReadOnlyList<string>> many, bool video, IReadOnlyDictionary<Guid, int> lengths, Dictionary<string, ContentError> errors)
     {
@@ -87,35 +84,11 @@ internal static class SlideshowForm
             ids = ids.Take(SlideshowSettings.MaxMedia).ToList();
         }
 
-        var media = new List<SlideshowMedia>();
-        foreach (var id in ids)
-        {
-            var key = id.ToString("D");
-            var (x, y) = (Percent(field("FocusX." + key)), Percent(field("FocusY." + key)));
-            if (!video)
-            {
-                media.Add(new SlideshowMedia(id, FocusX: x, FocusY: y));
-                continue;
-            }
-
-            var length = lengths[id];
-            if (!DurationText.TryParse(field("Start." + key), out var start) || !DurationText.TryParse(field("End." + key), out var end) || end - start < 1 || end > length)
-            {
-                errors["Extract." + key] = ContentError.ExtractInvalid;
-                media.Add(new SlideshowMedia(id, Seconds: length));
-                continue;
-            }
-
-            media.Add(new SlideshowMedia(id, start == 0 ? null : start, end == length ? null : end, Seconds: end - start));
-        }
-
-        return media;
+        return ids.Select(id => SlideForm.Read(id, video, lengths[id], field, many, errors)).ToList();
     }
 
     private static string? TransitionOf(string? text, bool video) => video
         ? text is SlideshowSettings.FadeBlack ? text : null
         : text is SlideshowSettings.Slide or SlideshowSettings.NoTransition ? text : null;
 
-    private static int Percent(string? text) =>
-        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? Math.Clamp(value, 0, 100) : 50;
 }

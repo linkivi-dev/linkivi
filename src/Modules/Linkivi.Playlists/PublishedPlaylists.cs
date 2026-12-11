@@ -71,18 +71,22 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];
     }
 
-    /// <summary>One content per media of a slideshow, in order, the way an Image or a Video content of the same settings is published (applications.md, rule 43).</summary>
+    /// <summary>
+    /// One content per media of a slideshow, in order, the way an Image or a Video content of the same settings is published: each media with
+    /// its own settings, or those the slideshow gives to all (applications.md, rules 40 bis and 43).
+    /// </summary>
     private static IEnumerable<PublishedContent> Slides(string application, SlideshowSettings slides, int index)
     {
         var video = application == Applications.VideoSlides;
-        var background = slides.BackgroundFor(application);
-        var color = background == ContentSettings.Color ? slides.BackgroundColor ?? ContentSettings.Black : background;
         return slides.Media.Select((media, position) =>
         {
-            var motion = slides.Motion == SlideshowSettings.Alternate ? (position % 2 == 0 ? ContentSettings.ZoomIn : ContentSettings.ZoomOut) : slides.Motion;
+            var background = slides.BackgroundOf(media, application);
+            var color = background == ContentSettings.Color ? slides.ColorOf(media) ?? ContentSettings.Black : background;
+            var (from, to) = slides.PeriodOf(media);
             var look = new ContentLook(
-                slides.Fit, color, media.FocusX, media.FocusY, video ? ContentSettings.NoMotion : motion, media.Start ?? 0, media.End, video ? slides.Volume : 0, slides.From, slides.To);
-            return new PublishedContent(video ? PublishedContent.Video : PublishedContent.Image, video ? media.Seconds : slides.SecondsPerImage, media.MediaId, look)
+                slides.FitOf(media), color, media.FocusX, media.FocusY, video ? ContentSettings.NoMotion : slides.MotionOf(media, position),
+                media.Start ?? 0, media.End, video ? slides.VolumeOf(media) : 0, from, to);
+            return new PublishedContent(video ? PublishedContent.Video : PublishedContent.Image, slides.SecondsOf(media, application), media.MediaId, look)
             {
                 Transition = slides.TransitionFor(application),
                 Shuffle = slides.Order == SlideshowSettings.Random && slides.Media.Count > 1 ? $"slideshow-{index}" : null,

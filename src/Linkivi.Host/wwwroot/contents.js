@@ -1,12 +1,16 @@
 // Window of an Image or Video content (applications.md, rules 4 to 7): the preview follows the fields, the point to
 // keep is chosen on the image, the clip is set with two handles on the images of the video and gives the length (rule 4 bis).
+// The same fields of a media in a slideshow end with « .{id} » (rule 40 bis): slideshow.js calls window.linkiviContent for each.
 // Without script, the fields work alone.
 {
-  const form = document.querySelector(".content-window");
-  if (form) {
-    const stage = form.querySelector("[data-look-stage]");
-    const field = (name) => form.querySelector(`[name="${name}"]`);
-    const checked = (name) => form.querySelector(`[name="${name}"]:checked`)?.value;
+  /**
+   * Follows the fields of `root` whose names end with `suffix`. The preview `stage` shows them only while `shown()` says so;
+   * `size` gives the media's width and height, for the frame a screen keeps around the point.
+   */
+  const linkiviContent = (root, { suffix = "", stage = null, shown = () => true, size = null } = {}) => {
+    const form = root.closest("form") || root;
+    const field = (name) => root.querySelector(`[name="${name}${suffix}"]`);
+    const checked = (name) => root.querySelector(`[name="${name}${suffix}"]:checked`)?.value;
     const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     const seconds = (text) => {
       const parts = String(text || "").trim().split(":");
@@ -17,7 +21,7 @@
     };
 
     // The point to keep, and the frame a screen of the preview's format keeps around it.
-    const pick = form.querySelector("[data-focus-pick]");
+    const pick = root.querySelector("[data-focus-pick]");
     const focus = () => ({ x: Number(field("FocusX")?.value ?? 50), y: Number(field("FocusY")?.value ?? 50) });
     const drawFocus = () => {
       if (!pick || !stage) return;
@@ -26,7 +30,8 @@
       ring.style.left = `${x}%`;
       ring.style.top = `${y}%`;
       const keep = pick.querySelector(".keep");
-      const image = Number(stage.dataset.width) / Number(stage.dataset.height);
+      const media = size ? size() : { width: Number(stage.dataset.width), height: Number(stage.dataset.height) };
+      const image = media.width / media.height;
       const screen = form.querySelector('[name="preview-format"][value="portrait"]:checked') || stage.classList.contains("is-portrait") ? 9 / 16 : 16 / 9;
       if (!image) return;
       const w = image > screen ? (screen / image) * 100 : 100;
@@ -61,7 +66,7 @@
     }
 
     // Colours: a swatch fills the code; the code marks its swatch.
-    form.querySelectorAll("[data-color]").forEach((swatch) => {
+    root.querySelectorAll("[data-color]").forEach((swatch) => {
       swatch.addEventListener("click", () => {
         field("Color").value = swatch.dataset.color;
         render();
@@ -69,7 +74,7 @@
     });
 
     // The clip: two handles on the bar, the two times, the length that comes from them.
-    const extract = form.querySelector("[data-extract]");
+    const extract = root.querySelector("[data-extract]");
     const length = Number(extract?.dataset.length || 0);
     const clip = () => {
       const start = seconds(field("Start")?.value);
@@ -87,7 +92,7 @@
       extract.querySelector('[data-handle="start"]').style.left = `${left}%`;
       extract.querySelector('[data-handle="end"]').style.left = `${right}%`;
       const plays = Number(field("Plays")?.value);
-      const total = form.querySelector("[data-total]");
+      const total = root.querySelector("[data-total]");
       if (total && clip().valid && plays >= 1) total.textContent = clock((end - start) * plays);
     };
     if (extract && length) {
@@ -156,7 +161,7 @@
     }
 
     // The preview, as the player will show it.
-    const video = stage?.querySelector("video");
+    const video = root === form ? stage?.querySelector("video") : null;
     const playhead = extract?.querySelector(".trim-playhead");
     const moment = video ? Object.assign(document.createElement("span"), { className: "look-moment", hidden: true }) : null;
     if (moment) stage.append(moment);
@@ -195,7 +200,7 @@
       video.addEventListener("loadedmetadata", () => { if (!sought) video.currentTime = clip().start; });
     }
     const render = () => {
-      if (stage) {
+      if (stage && shown()) {
         stage.dataset.fit = checked("Fit") || "whole";
         stage.dataset.background = checked("Background") || stage.dataset.background;
         if (!video) stage.dataset.motion = checked("Motion") || "none";
@@ -208,15 +213,20 @@
         if (duration) stage.style.setProperty("--look-seconds", `${duration}s`);
       }
       const code = (field("Color")?.value || "").toUpperCase().replace(/^([0-9A-F])/, "#$1");
-      form.querySelectorAll("[data-color]").forEach((s) => s.classList.toggle("on", s.dataset.color === code));
-      const out = form.querySelector("[data-volume-out]");
+      root.querySelectorAll("[data-color]").forEach((s) => s.classList.toggle("on", s.dataset.color === code));
+      const out = root.querySelector("[data-volume-out]");
       if (out) out.textContent = out.dataset.format.replace("{0}", field("Volume").value);
       drawFocus();
       drawClip();
     };
-    form.addEventListener("input", render);
-    form.addEventListener("change", render);
-    form.addEventListener("click", (event) => { if (event.target.closest(".stepper button")) window.setTimeout(render); });
+    root.addEventListener("input", render);
+    root.addEventListener("change", render);
+    root.addEventListener("click", (event) => { if (event.target.closest(".stepper button")) window.setTimeout(render); });
     render();
-  }
+    return { render, clip, seconds };
+  };
+  window.linkiviContent = linkiviContent;
+
+  const form = document.querySelector(".content-window");
+  if (form) linkiviContent(form, { stage: form.querySelector("[data-look-stage]") });
 }

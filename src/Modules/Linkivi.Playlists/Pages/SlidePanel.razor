@@ -1,0 +1,92 @@
+@* The settings of one media of a slideshow: the same as the Image or Video application, then the slideshow's for duration, sound, framing
+   and motion until the media has its own (applications.md, rule 40 bis). slideshow.js shows one panel at a time. *@
+@inject IStringLocalizer<PlaylistText> T
+@{
+  var id = Clip.Media.MediaId.ToString("D");
+  var suffix = "." + id;
+  var media = Clip.Media;
+}
+<section class="slide-panel" data-panel="@id" data-src="@(Video ? $"/media/{id}/thumbnail" : $"/media/{id}")" data-width="@Clip.Width" data-height="@Clip.Height"
+         aria-label="@Clip.Name" hidden>
+  <button class="slide-back" type="button" data-panel-go="all"><Icon Name="chevron-left" Class="i-sm" />@T["SlidesAll"]</button>
+  <div class="set">
+    <span class="set-title" data-slide-rank data-format="@T[Video ? "SlideRankVideo" : "SlideRankImage", "{0}", "{1}"]">@T[Video ? "SlideRankVideo" : "SlideRankImage", Position + 1, Count]</span>
+    <div class="media-pick">
+      <span class="media-pick-thumb"><img src="/media/@id/thumbnail" alt="" loading="lazy" /></span>
+      <span>
+        <b>@Clip.Name</b>
+        <small>@(Video ? T["VideoFacts", Durations.Clock(Clip.Length), Clip.Width, Clip.Height] : T["ImageFacts", Clip.Width, Clip.Height])</small>
+        <span class="slide-acts">
+          <button class="btn btn-secondary btn-small" type="submit" name="act" value="change:@id"><Icon Name="@(Video ? "play" : "image")" Class="i-sm" />@T[Video ? "ChangeVideoButton" : "ChangeImageButton"]</button>
+          <button class="link-button danger" type="button" data-slide-remove>@T["SlideRemoveLink"]</button>
+        </span>
+      </span>
+    </div>
+  </div>
+  @if (Video)
+  {
+    <SoundField On="Values.Sound" Volume="Values.Volume" Suffix="@suffix">
+      <Mark><OwnMark MediaId="@id" Key="sound" Own="media.Volume is not null" /></Mark>
+    </SoundField>
+    <ExtractField MediaId="media.MediaId" Length="Clip.Length" Start="@Values.Start" End="@Values.End" Suffix="@suffix"
+                  Error="@(Errors.TryGetValue("Extract" + suffix, out var extract) ? extract : null)" />
+    <div class="set">
+      <div class="field @(Errors.ContainsKey("Plays" + suffix) ? "invalid" : "")">
+        <label class="field-label" for="content-plays-@id">@T["Plays"]</label>
+        <Stepper Id="@($"content-plays-{id}")" Name="@("Plays" + suffix)" Value="@Values.Plays" Min="1" Max="@ContentSettings.MaxPlays" Unit="@T["PlaysUnit"]"
+                 MinusLabel="@T["PlaysLess"]" PlusLabel="@T["PlaysMore"]" />
+        @if (Errors.ContainsKey("Plays" + suffix))
+        {
+          <span class="error">@T["ErrorPlaysInvalid"]</span>
+        }
+      </div>
+      <div class="total"><span>@T["SlideLength"]</span><b data-total>@Durations.Clock(media.Seconds * media.Plays)</b></div>
+    </div>
+  }
+  else
+  {
+    <div class="set field @(Errors.ContainsKey("Seconds" + suffix) ? "invalid" : "")">
+      <div class="set-title"><label for="content-seconds-@id"><b>@T["Duration"]</b></label><OwnMark MediaId="@id" Key="seconds" Own="media.Duration is not null" /></div>
+      <Stepper Id="@($"content-seconds-{id}")" Name="@("Seconds" + suffix)" Value="@Values.Duration" Kind="duration" Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5"
+               MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" />
+      @if (Errors.ContainsKey("Seconds" + suffix))
+      {
+        <span class="error">@T["DurationInvalid"]</span>
+      }
+    </div>
+  }
+  <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" Suffix="@suffix" />
+  @if (!Video)
+  {
+    <div class="set">
+      <div class="set-title"><b>@T["Motion"]</b><OwnMark MediaId="@id" Key="motion" Own="media.Motion is not null" /></div>
+      <SegmentedChoice Name="@("Motion" + suffix)" Legend="@T["Motion"]" LegendClass="sr-only" Value="@Values.Motion"
+                       Options="@([(ContentSettings.NoMotion, T["MotionNone"].Value), (ContentSettings.ZoomIn, T["MotionZoomIn"].Value), (ContentSettings.ZoomOut, T["MotionZoomOut"].Value)])" />
+    </div>
+  }
+  <FitFields Values="Values" Errors="Errors" Video="Video" MediaId="media.MediaId" Suffix="@suffix">
+    <Mark><OwnMark MediaId="@id" Key="fit" Own="media.Fit is not null" /></Mark>
+  </FitFields>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public SlideClip Clip { get; set; } = null!;
+
+  /// <summary>What the fields show: the media's settings, or the slideshow's where it has none of its own.</summary>
+  [Parameter, EditorRequired]
+  public ContentValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter]
+  public bool Video { get; set; }
+
+  /// <summary>Its place in the slideshow, from 0.</summary>
+  [Parameter]
+  public int Position { get; set; }
+
+  [Parameter]
+  public int Count { get; set; }
+}

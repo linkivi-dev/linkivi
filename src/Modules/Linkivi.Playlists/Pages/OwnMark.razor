@@ -1,0 +1,19 @@
+@* Beside a setting of a media in a slideshow that the slideshow gives to all: « Comme le diaporama », or « Modifié · Rétablir » once the
+   media has its own (applications.md, rule 40 bis). The hidden field « Own.{id} » tells the server; slideshow.js turns it on and off. *@
+@inject IStringLocalizer<PlaylistText> T
+<span class="own" data-own="@Key">
+  <input type="hidden" name="Own.@MediaId" value="@Key" disabled="@(!Own)" />
+  <span class="own-same" hidden="@Own">@T["OwnSame"]</span>
+  <span class="own-mark" hidden="@(!Own)">@T["OwnModified"] · <button class="link-button" type="button" data-own-reset="@Key">@T["OwnReset"]</button></span>
+</span>
+@code {
+  [Parameter, EditorRequired]
+  public string MediaId { get; set; } = "";
+
+  /// <summary>« seconds », « sound », « fit » or « motion ».</summary>
+  [Parameter, EditorRequired]
+  public string Key { get; set; } = "";
+
+  [Parameter]
+  public bool Own { get; set; }
+}

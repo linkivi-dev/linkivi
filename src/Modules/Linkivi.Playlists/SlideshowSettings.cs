@@ -1,13 +1,38 @@
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// A media of a slideshow, in its place. For a video, <paramref name="Start"/> and <paramref name="End"/> are the extract in
-/// seconds (null: the start and the end of the video) and <paramref name="Seconds"/> its length, kept when the slideshow is saved so that
-/// publishing needs no library; for an image, <paramref name="FocusX"/> and <paramref name="FocusY"/> are the point kept when it fills
-/// the screen, in percent (applications.md, rules 33 to 39).
+/// A media of a slideshow, in its place, with every setting of the Image or Video application (applications.md, rules 36 to 40 bis).
+/// For a video, <paramref name="Start"/> and <paramref name="End"/> are the extract in seconds (null: the start and the end of the video)
+/// and <paramref name="Seconds"/> its length, kept when the slideshow is saved so that publishing needs no library;
+/// <paramref name="FocusX"/> and <paramref name="FocusY"/> are the point kept when it fills the screen, in percent.
+/// A setting the slideshow gives to all (duration, sound, framing, motion) is null here until the media has its own.
 /// </summary>
 public sealed record SlideshowMedia(Guid MediaId, int? Start = null, int? End = null, int FocusX = 50, int FocusY = 50, int Seconds = 0)
 {
+    /// <summary>Videos: how many times the extract plays, 1 to <see cref="ContentSettings.MaxPlays"/> (rule 37).</summary>
+    public int Plays { get; init; } = 1;
+
+    /// <summary>Images: how long this one stays; null for the slideshow's duration (rule 36).</summary>
+    public int? Duration { get; init; }
+
+    /// <summary>Videos: 0 without sound, otherwise 1 to 100 %; null for the slideshow's sound (rule 41).</summary>
+    public int? Volume { get; init; }
+
+    /// <summary>The framing of this media, with <see cref="Background"/> and <see cref="BackgroundColor"/>; null for the slideshow's (rule 40).</summary>
+    public string? Fit { get; init; }
+
+    public string? Background { get; init; }
+
+    public string? BackgroundColor { get; init; }
+
+    /// <summary>Images: none, zoom in or zoom out; null for the slideshow's motion (rule 40).</summary>
+    public string? Motion { get; init; }
+
+    /// <summary>The days this media is shown, inside those of the slideshow (rule 42 bis).</summary>
+    public DateOnly? From { get; init; }
+
+    public DateOnly? To { get; init; }
+
     /// <summary>The extract of a video of <paramref name="length"/> seconds: the whole video, or its first 60 minutes.</summary>
     public (int Start, int End) ExtractOf(int length)
     {
@@ -15,6 +40,9 @@ public sealed record SlideshowMedia(Guid MediaId, int? Start = null, int? End = 
         var end = Math.Clamp(End ?? Math.Min(length, start + Applications.MaxSeconds), start + 1, Math.Max(start + 1, length));
         return (start, end);
     }
+
+    /// <summary>Whether this media has a setting of its own where the slideshow gives one to all.</summary>
+    public bool HasOwn => Duration is not null || Volume is not null || Fit is not null || Motion is not null;
 }
 
 /// <summary>
@@ -36,7 +64,7 @@ public sealed record SlideshowSettings
     /// <summary>The media, in the order of the slideshow.</summary>
     public IReadOnlyList<SlideshowMedia> Media { get; init; } = [];
 
-    /// <summary>Images only: how long each one stays, the same for all (rule 36).</summary>
+    /// <summary>Images only: how long each one stays, unless it has its own duration (rule 36).</summary>
     public int SecondsPerImage { get; init; } = 10;
 
     /// <summary><see cref="Sequence"/> or <see cref="Random"/> (rule 38).</summary>
@@ -73,7 +101,31 @@ public sealed record SlideshowSettings
 
     public string BackgroundFor(string application) => Background ?? (application == Applications.VideoSlides ? ContentSettings.Black : ContentSettings.Blur);
 
-    /// <summary>How long the slideshow lasts: the images times their duration, or the sum of the extracts (rules 36 and 37).</summary>
-    public int TotalSeconds(string application) =>
-        application == Applications.VideoSlides ? Media.Sum(m => m.Seconds) : Media.Count * SecondsPerImage;
+    /// <summary>How long a media stays: its duration or the slideshow's for an image, its extract times its plays for a video (rules 36 and 37).</summary>
+    public int SecondsOf(SlideshowMedia media, string application) =>
+        application == Applications.VideoSlides ? media.Seconds * media.Plays : media.Duration ?? SecondsPerImage;
+
+    /// <summary>How long the slideshow lasts: the sum of its media (rules 36 and 37).</summary>
+    public int TotalSeconds(string application) => Media.Sum(m => SecondsOf(m, application));
+
+    public int VolumeOf(SlideshowMedia media) => media.Volume ?? Volume;
+
+    public string FitOf(SlideshowMedia media) => media.Fit ?? Fit;
+
+    public string BackgroundOf(SlideshowMedia media, string application) =>
+        media.Fit is null ? BackgroundFor(application) : media.Background ?? BackgroundFor(application);
+
+    public string? ColorOf(SlideshowMedia media) => media.Fit is null ? BackgroundColor : media.BackgroundColor;
+
+    /// <summary>The motion of the media at <paramref name="position"/> (from 0); « alternate » gives zoom in, then zoom out (rule 40).</summary>
+    public string MotionOf(SlideshowMedia media, int position) =>
+        media.Motion ?? (Motion == Alternate ? (position % 2 == 0 ? ContentSettings.ZoomIn : ContentSettings.ZoomOut) : Motion);
+
+    /// <summary>The days a media is shown: those of the slideshow and its own, both (rule 42 bis).</summary>
+    public (DateOnly? From, DateOnly? To) PeriodOf(SlideshowMedia media) =>
+        (Later(From, media.From), Earlier(To, media.To));
+
+    private static DateOnly? Later(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a > b ? a : b;
+
+    private static DateOnly? Earlier(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a < b ? a : b;
 }

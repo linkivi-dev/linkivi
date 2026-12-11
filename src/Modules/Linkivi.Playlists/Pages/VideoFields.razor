@@ -4,47 +4,12 @@
 
 <MediaSummaryField Content="Content" ChangeHref="@ChangeHref" />
 <ContentNameField Content="Content" Values="Values" Errors="Errors" />
-<div class="set">
-  <label class="switch"><span>@T["Sound"]</span><input class="sr-only" type="checkbox" name="Sound" value="on" checked="@Values.Sound" /><span class="track" aria-hidden="true"></span></label>
-  <div class="volume when-sound">
-    <Icon Name="volume" Class="i-sm" />
-    <label class="sr-only" for="content-volume">@T["Volume"]</label>
-    <input id="content-volume" class="range" type="range" name="Volume" min="1" max="100" value="@Values.Volume" />
-    <output for="content-volume" data-volume-out data-format="@T["Percent", "{0}"]">@T["Percent", Values.Volume]</output>
-  </div>
-  <span class="hint">@T["SoundHint"]</span>
-</div>
-<div class="set field @(Errors.ContainsKey("Extract") ? "invalid" : "")" data-extract data-length="@Content.VideoLength"
-     data-start-at="@T["ExtractStartAt"]" data-end-at="@T["ExtractEndAt"]">
-  <div class="set-title"><b>@T["Extract"]</b><button class="link-button" type="button" data-extract-whole>@T["WholeVideo"]</button></div>
-  <div class="trim" aria-hidden="true">
-    <div class="trim-track" data-trim>
-      @if (Content.MediaId is { } media)
-      {
-        <span class="trim-film" data-film="/media/@media/film" hidden>
-          @for (var i = 0; i < FilmFrames; i++)
-          {
-            <span class="trim-frame" style="background-position:@((i * 100.0 / (FilmFrames - 1)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))% 0"></span>
-          }
-        </span>
-      }
-      <span class="trim-out trim-before"></span><span class="trim-sel"></span><span class="trim-out trim-after"></span>
-      <span class="trim-playhead" hidden></span>
-      <span class="trim-handle" data-handle="start"></span><span class="trim-handle" data-handle="end"></span>
-      <span class="trim-tip" hidden></span>
-    </div>
-    <div class="trim-scale"><span>0:00</span><span>@Durations.Clock(Content.VideoLength)</span></div>
-  </div>
-  <div class="row2">
-    <div class="field"><label for="content-start">@T["Start"]</label><input id="content-start" class="mono" name="Start" value="@Values.Start" inputmode="numeric" autocomplete="off" /></div>
-    <div class="field"><label for="content-end">@T["End"]</label><input id="content-end" class="mono" name="End" value="@Values.End" inputmode="numeric" autocomplete="off" /></div>
-  </div>
-  @if (Errors.TryGetValue("Extract", out var extractError))
-  {
-    <span class="error">@(extractError == ContentError.VideoTooLong ? T["ErrorVideoTooLong"] : T["ErrorExtractInvalid", Durations.Clock(Content.VideoLength)])</span>
-  }
-  <span class="hint">@T["ExtractHint"]</span>
-</div>
+<SoundField On="Values.Sound" Volume="Values.Volume" Hint />
+@if (Content.MediaId is { } media)
+{
+  <ExtractField MediaId="media" Length="Content.VideoLength" Start="@Values.Start" End="@Values.End" Hint
+                Error="@(Errors.TryGetValue("Extract", out var extractError) ? extractError : null)" />
+}
 <div class="set">
   <div class="field @(Errors.ContainsKey("Plays") ? "invalid" : "")">
     <label class="field-label" for="content-plays">@T["Plays"]</label>
@@ -58,10 +23,9 @@
   <span class="hint">@T["ContentLengthHint"]</span>
 </div>
 <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
-<FitFields Content="Content" Values="Values" Errors="Errors" />
+<FitFields Values="Values" Errors="Errors" Video="Content.IsVideo" MediaId="Content.MediaId" />
 
 @code {
-  private const int FilmFrames = Linkivi.Media.Contracts.VideoFilmFormat.Frames;
 
   [Parameter, EditorRequired]
   public ContentView Content { get; set; } = null!;

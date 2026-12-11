@@ -14,6 +14,10 @@
         {
           <input type="hidden" name="content" value="@ContentId" />
           <input type="hidden" name="change" value="true" />
+          @if (Slide is { } slide)
+          {
+            <input type="hidden" name="slide" value="@slide" />
+          }
         }
         else if (Appending)
         {
@@ -122,6 +126,10 @@
   /// <summary>The content whose media is changed (« Change image… »); null when a content is added.</summary>
   [Parameter]
   public Guid? ContentId { get; set; }
+
+  /// <summary>With <see cref="ContentId"/> of a slideshow: the media of it that is replaced.</summary>
+  [Parameter]
+  public Guid? Slide { get; set; }
 
   [Parameter]
   public string? Search { get; set; }

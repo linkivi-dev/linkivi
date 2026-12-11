@@ -26,6 +26,9 @@ public partial class PlaylistPage
     private Guid? chosen;
     private IReadOnlyDictionary<string, ContentError> contentErrors = new Dictionary<string, ContentError>();
 
+    /// <summary>The settings of a slideshow as posted, when one was refused, so that nothing set is lost.</summary>
+    private SlideshowSettings? postedSlides;
+
     [Parameter]
     public Guid Id { get; set; }
 
@@ -56,6 +59,10 @@ public partial class PlaylistPage
     /// <summary>With <see cref="Content"/>: the add window adds media to that slideshow (applications.md, rule 34).</summary>
     [SupplyParameterFromQuery(Name = "append")]
     private bool Append { get; set; }
+
+    /// <summary>With <see cref="Change"/> on a slideshow: the media of it that the add window replaces (applications.md, rule 40 bis).</summary>
+    [SupplyParameterFromQuery(Name = "slide")]
+    private Guid? Slide { get; set; }
 
     [SupplyParameterFromQuery(Name = "rename")]
     private bool Rename { get; set; }
@@ -166,7 +173,7 @@ public partial class PlaylistPage
         else if (AddApp != Applications.Rss && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
-            chosen = Changed?.MediaId;
+            chosen = Changed is { IsSlideshow: true } ? Slide : Changed?.MediaId;
         }
     }
 
@@ -219,6 +226,12 @@ public partial class PlaylistPage
         }
 
         chosen = Guid.TryParse(Form("MediaId"), out var mediaId) ? mediaId : null;
+        if (Changed is { IsSlideshow: true } slideshow && Slide is { } slide)
+        {
+            await AfterAsync(await Slideshows.ReplaceAsync(Id, slideshow.Id, PostedVersion, slide, chosen), $"?content={slideshow.Id}");
+            return;
+        }
+
         if (Changed is { } content)
         {
             await AfterAsync(await Editor.ReplaceMediaAsync(Id, content.Id, PostedVersion, chosen), $"?content={content.Id}");
@@ -311,23 +324,27 @@ public partial class PlaylistPage
         if (read.Errors.Count > 0)
         {
             contentErrors = read.Errors;
+            postedSlides = read.Settings;
             return;
         }
 
         var outcome = await Slideshows.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.TotalSeconds);
-        await AfterAsync(outcome, Form("act") == "addmore" ? $"?content={content.Id}&append=true" : "?done=Saved");
+        var act = Form("act") ?? "";
+        await AfterAsync(outcome, act == "addmore" ? $"?content={content.Id}&append=true"
+            : act.StartsWith("change:", StringComparison.Ordinal) && Guid.TryParse(act["change:".Length..], out var slide) ? $"?content={content.Id}&change=true&slide={slide}"
+            : "?done=Saved");
     }
 
-    /// <summary>The slides of a slideshow window: as posted when a setting was refused, so that the order set is not lost.</summary>
+    /// <summary>The slides of a slideshow window: as posted when a setting was refused, so that the order and the settings are not lost.</summary>
     private IReadOnlyList<SlideClip> SlidesOf(ContentView content)
     {
-        if (contentErrors.Count == 0)
+        if (postedSlides is null)
         {
             return content.Clips;
         }
 
         var known = content.Clips.ToDictionary(c => c.Media.MediaId);
-        return Many("Media").Select(text => Guid.TryParse(text, out var id) && known.TryGetValue(id, out var clip) ? clip : null).OfType<SlideClip>().ToList();
+        return postedSlides.Media.Where(m => known.ContainsKey(m.MediaId)).Select(m => known[m.MediaId] with { Media = m }).ToList();
     }
 
     private async Task RenameAsync() => await AfterAsync(await Playlists.RenameAsync(Id, Form("Input.Name"), PostedVersion), "");
@@ -369,7 +386,7 @@ public partial class PlaylistPage
             return;
         }
 
-        (Add, Content, Change, Append, Rename, Delete) = (false, null, false, false, false, false);
+        (Add, Content, Change, Append, Rename, Delete, Slide) = (false, null, false, false, false, false, null);
         stale = outcome is PlaylistOutcome.Changed or PlaylistOutcome.NotFound;
         error = text;
         view = await Playlists.FindAsync(Id);

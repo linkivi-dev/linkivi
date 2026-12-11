@@ -1,51 +1,72 @@
-@* Framing of an image or a video: whole over a background (blurred, black, a colour) or filling the screen around a point to keep (applications.md, rule 5). *@
+@* Framing of an image or a video: whole over a background (blurred, black, a colour) or filling the screen around a point to keep (applications.md, rule 5).
+   In a slideshow, the fields of a media end with « .{id} » (Suffix), and the settings of the whole slideshow have no point to keep (rule 40 bis). *@
 @inject IStringLocalizer<PlaylistText> T
-
 <div class="set">
-  <div class="set-title"><b>@T["Fit"]</b></div>
-  <SegmentedChoice Name="Fit" Legend="@T["Fit"]" LegendClass="sr-only" Value="@Values.Fit"
+  <div class="set-title"><b>@T["Fit"]</b>@Mark</div>
+  <SegmentedChoice Name="@("Fit" + Suffix)" Legend="@T["Fit"]" LegendClass="sr-only" Value="@Values.Fit"
                    Options="@([(ContentSettings.Whole, T[Video ? "FitWholeVideo" : "FitWhole"].Value), (ContentSettings.Fill, T["FitFill"].Value)])" />
   <div class="when-whole">
-    <SegmentedChoice Name="Background" Legend="@T[Video ? "AroundVideo" : "Around"]" Value="@Values.Background"
+    <SegmentedChoice Name="@("Background" + Suffix)" Legend="@T[Video ? "AroundVideo" : "Around"]" Value="@Values.Background"
                      Options="@([(ContentSettings.Blur, T[Video ? "BackgroundBlurVideo" : "BackgroundBlur"].Value), (ContentSettings.Black, T["BackgroundBlack"].Value), (ContentSettings.Color, T["BackgroundColor"].Value)])" />
-    <div class="when-color field @(Errors.ContainsKey("Color") ? "invalid" : "")">
+    <div class="when-color field @(Errors.ContainsKey("Color" + Suffix) ? "invalid" : "")">
       <div class="swatches" data-swatches>
         @foreach (var swatch in ContentSettings.Swatches)
         {
           <button class="swatch@(string.Equals(swatch, Values.Color, StringComparison.OrdinalIgnoreCase) ? " on" : "")" type="button" style="background:@swatch" data-color="@swatch" aria-label="@swatch"></button>
         }
-        <label class="sr-only" for="content-color">@T["ColorCode"]</label>
-        <input id="content-color" class="swatch-code" name="Color" value="@Values.Color" maxlength="7" spellcheck="false" autocomplete="off" />
+        <label class="sr-only" for="@IdOf("color")">@T["ColorCode"]</label>
+        <input id="@IdOf("color")" class="swatch-code" name="@("Color" + Suffix)" value="@Values.Color" maxlength="7" spellcheck="false" autocomplete="off" />
       </div>
-      @if (Errors.TryGetValue("Color", out var colorError))
+      @if (Errors.TryGetValue("Color" + Suffix, out var colorError))
       {
         <span class="error">@T["Error" + colorError]</span>
       }
     </div>
-    <span class="hint">@T["FitWholeHint"]</span>
+    @if (Suffix.Length == 0)
+    {
+      <span class="hint">@T["FitWholeHint"]</span>
+    }
   </div>
   <div class="when-fill">
-    <span class="field-label" id="focus-label">@T["FocusLabel"]</span>
-    <div class="focus-pick" tabindex="0" role="group" aria-labelledby="focus-label" data-focus-pick>
-      <img src="/media/@Content.MediaId/thumbnail" alt="" draggable="false" />
-      <span class="keep" aria-hidden="true"></span>
-      <span class="ring" aria-hidden="true" style="left:@(Values.FocusX)%;top:@(Values.FocusY)%"></span>
-    </div>
-    <input type="hidden" name="FocusX" value="@Values.FocusX" />
-    <input type="hidden" name="FocusY" value="@Values.FocusY" />
-    <span class="hint">@T["FitFillHint"]</span>
+    @if (MediaId is { } media)
+    {
+      <span class="field-label" id="@IdOf("focus")">@T["FocusLabel"]</span>
+      <div class="focus-pick" tabindex="0" role="group" aria-labelledby="@IdOf("focus")" data-focus-pick>
+        <img src="/media/@media/thumbnail" alt="" draggable="false" loading="lazy" />
+        <span class="keep" aria-hidden="true"></span>
+        <span class="ring" aria-hidden="true" style="left:@(Values.FocusX)%;top:@(Values.FocusY)%"></span>
+      </div>
+      <input type="hidden" name="@("FocusX" + Suffix)" value="@Values.FocusX" />
+      <input type="hidden" name="@("FocusY" + Suffix)" value="@Values.FocusY" />
+      <span class="hint">@T["FitFillHint"]</span>
+    }
+    else
+    {
+      <span class="hint">@T["SlideFocusHint"]</span>
+    }
   </div>
 </div>
-
 @code {
-  [Parameter, EditorRequired]
-  public ContentView Content { get; set; } = null!;
-
   [Parameter, EditorRequired]
   public ContentValues Values { get; set; } = null!;
 
   [Parameter]
   public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
 
-  private bool Video => Content.IsVideo;
+  [Parameter]
+  public bool Video { get; set; }
+
+  /// <summary>The media whose point to keep is chosen; null for the settings of a whole slideshow.</summary>
+  [Parameter]
+  public Guid? MediaId { get; set; }
+
+  /// <summary>« .{id} » for a media of a slideshow; empty otherwise.</summary>
+  [Parameter]
+  public string Suffix { get; set; } = "";
+
+  /// <summary>Beside the title: whether the media follows the slideshow (rule 40 bis).</summary>
+  [Parameter]
+  public RenderFragment? Mark { get; set; }
+
+  private string IdOf(string name) => "content-" + name + Suffix.Replace('.', '-');
 }
