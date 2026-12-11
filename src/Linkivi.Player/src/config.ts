@@ -1,4 +1,4 @@
-// What the page /player gives the player: delays, back-office address and texts in the browser's language.
+// What the page /player gives the player: delays, back-office address, texts in the browser's language and in every language (rule 13).
 import type { FeedTexts } from "./feed/when.ts";
 
 export interface Texts extends FeedTexts, Record<string, string> {
@@ -20,6 +20,10 @@ export interface Config {
   statePollMs: number;
   offlineAfterMs: number;
   texts: Texts;
+  /** The texts in every language of Linkivi, for a paired screen that follows its organization's (players.md, rule 13). */
+  languages: Record<string, Texts>;
+  /** The language of the page, the browser's. */
+  browserLanguage: string;
   type: string;
   version: string;
   /** The build of this page's player, to compare with the one the server serves (players.md, rule 11 bis). */
@@ -47,6 +51,8 @@ export function readConfig(): Config {
     statePollMs: seconds(data["statePoll"], 60),
     offlineAfterMs: seconds(data["offlineAfter"], 60),
     texts,
+    languages: JSON.parse(document.getElementById("player-languages")?.textContent ?? "{}") as Record<string, Texts>,
+    browserLanguage: document.documentElement.lang,
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,
     build: data["build"] ?? "",

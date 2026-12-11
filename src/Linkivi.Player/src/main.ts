@@ -10,10 +10,12 @@ import { Session } from "./session.ts";
 import { forget } from "./store.ts";
 import { codeView } from "./code.ts";
 import { hideIdleCursor } from "./cursor.ts";
+import { forgetLanguage, keptLanguage, useLanguage } from "./language.ts";
 
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();
 const root = document.getElementById("player") as HTMLElement;
+if (savedToken()) useLanguage(config, keptLanguage());
 const boot = startBoot(config.texts.Starting, `${config.type} ${config.version}`);
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -33,6 +35,7 @@ function play(token: string): void {
       // Nothing kept: the device asks for a code anyway.
     }
     void forget();
+    forgetLanguage(config);
     void pair();
   }).run();
 }

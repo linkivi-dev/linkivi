@@ -17,7 +17,11 @@ public sealed record MembershipSummary(
 /// The current organization as other modules need it: its time zone (IANA name), default content duration and the code of the
 /// screens' hidden settings (organisations.md, rule 4 bis).
 /// </summary>
-public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds, string? ScreenSettingsCode = null);
+public sealed record OrganizationProfile(Guid Id, string Name, string TimeZone, int DefaultContentSeconds, string? ScreenSettingsCode = null)
+{
+    /// <summary>The language of the screens, « fr » or « en » (organisations.md, rule 4 ter; players.md, rule 13).</summary>
+    public string Language { get; init; } = "fr";
+}
 
 /// <summary>
 /// A zone of the current organization (spec organisations.md, rules 19 to 21 bis); <paramref name="SyncScreens"/>: its screens

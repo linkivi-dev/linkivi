@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Linkivi.Accounts.Contracts;
+using Linkivi.Ui;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -15,7 +16,7 @@ public sealed class PlayerText;
 
 /// <summary>
 /// The page <c>/player</c> (spec players.md, rule 1): the compiled player, its delays and its texts
-/// in the language of the browser (rule 13).
+/// in the language of the browser, and in every language for a paired screen that follows its organization's (rule 13).
 /// </summary>
 internal static class PlayerPage
 {
@@ -36,7 +37,8 @@ internal static class PlayerPage
     private static string Render(string address, PlayerOptions options, IStringLocalizer<PlayerText> texts, string? build)
     {
         var html = HtmlEncoder.Default;
-        var json = JsonSerializer.Serialize(TextKeys.ToDictionary(k => k, k => texts[k].Value));
+        var json = JsonSerializer.Serialize(Texts(texts));
+        var all = JsonSerializer.Serialize(Cultures.Supported.ToDictionary(c => c, c => In(c, () => Texts(texts))));
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         return $"""
             <!DOCTYPE html>
@@ -53,9 +55,26 @@ internal static class PlayerPage
             <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-sleep-heartbeat="{options.SleepHeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}" data-build="{html.Encode(build ?? "")}">
               <main id="player"></main>
               <script type="application/json" id="player-texts">{json}</script>
+              <script type="application/json" id="player-languages">{all}</script>
               <script src="/player/player.js"></script>
             </body>
             </html>
             """;
+    }
+
+    private static Dictionary<string, string> Texts(IStringLocalizer<PlayerText> texts) => TextKeys.ToDictionary(k => k, k => texts[k].Value);
+
+    private static T In<T>(string culture, Func<T> read)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
     }
 }

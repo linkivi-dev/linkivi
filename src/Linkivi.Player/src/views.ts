@@ -279,9 +279,19 @@ export class Stage {
     this.note.classList.toggle("busy", busy);
   }
 
+  /** The same note in other words: the screen changed language (players.md, rule 13). */
+  retext(text: string): void {
+    this.noteText.textContent = text;
+  }
+
   /** The text of the note shown now, or null. */
   get statusText(): string | null {
     return this.note.hidden ? null : this.noteText.textContent;
+  }
+
+  /** The words of the « Offline » badge, in the screen's language (players.md, rule 13). */
+  offlineText(text: string): void {
+    this.badge.textContent = text;
   }
 
   offline(isOffline: boolean): void {

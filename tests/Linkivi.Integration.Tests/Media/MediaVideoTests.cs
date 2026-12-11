@@ -20,7 +20,7 @@ public class MediaVideoTests(PostgresFixture postgres)
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
 
-        var page = await TextAsync(await ImportAsync(owner, ("Présentation.mov", [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), .. FakeVideo("duration=134.2 width=1080 height=1920 wait=600")]), ("Façade.png", Png(64, 40))));
+        var page = await TextAsync(await ImportAsync(owner, ("Présentation.mov", [0, 0, 0, 0x14, .. "ftypqt  "u8.ToArray(), .. FakeVideo("duration=134.2 width=1080 height=1920 wait=3000")]), ("Façade.png", Png(64, 40))));
         var id = await InMediaAsync(host, horizon, db => db.Items.Where(i => i.Name == "Présentation").Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
         var converting = await PageAsync(owner, "/media");
         var state = await owner.GetStringAsync(new Uri($"/media/{id}/state", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -55,7 +55,7 @@ public class MediaVideoTests(PostgresFixture postgres)
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
-        await ImportAsync(owner, ("Visite.mp4", FakeVideo("wait=600")));
+        await ImportAsync(owner, ("Visite.mp4", FakeVideo("wait=3000")));
         var id = await InMediaAsync(host, horizon, db => db.Items.Select(i => i.Id).SingleAsync(TestContext.Current.CancellationToken));
 
         var early = await owner.GetAsync(new Uri($"/media/{id}", UriKind.Relative), TestContext.Current.CancellationToken);

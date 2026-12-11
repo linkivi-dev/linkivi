@@ -44,6 +44,8 @@
   <data name="TimeZone" xml:space="preserve"><value>Time zone</value></data>
   <data name="TimeZoneHint" xml:space="preserve"><value>Used by schedules and by the time shown on screens.</value></data>
   <data name="TimeZoneUnknown" xml:space="preserve"><value>Choose a time zone from the list.</value></data>
+  <data name="ScreensLanguage" xml:space="preserve"><value>Screen language</value></data>
+  <data name="ScreensLanguageHint" xml:space="preserve"><value>Dates, times and weather on screens, whatever the device language.</value></data>
   <data name="DefaultDuration" xml:space="preserve"><value>Default duration of a content</value></data>
   <data name="DefaultDurationHint" xml:space="preserve"><value>How long an image or a page shows when nothing else is set.</value></data>
   <data name="DurationRange" xml:space="preserve"><value>Between {0} and {1} seconds.</value></data>

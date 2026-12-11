@@ -13,6 +13,7 @@ import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 import { followBuild } from "./update.ts";
 import { everyImage, showingOf, type Showing } from "./parts.ts";
+import { relabel, useLanguage } from "./language.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -88,7 +89,7 @@ export class Session {
     }
     this.stage.status(text, false);
     window.setTimeout(() => {
-      if (this.stage.statusText === text) this.stage.status(null);
+      if (this.stage.statusText === this.config.texts.LocalCopy) this.stage.status(null);
     }, 4000);
   }
 
@@ -99,6 +100,7 @@ export class Session {
       if (next.serverTime) this.offset = clockOffset(next.serverTime, sent, Date.now());
       this.answered();
       this.settingsCode = next.settingsCode ?? null;
+      this.followLanguage(next.language);
       this.report(next);
       if (!this.stopped && next.revision !== this.current) {
         this.current = next.revision;
@@ -173,6 +175,15 @@ export class Session {
     if (!this.stopped && latest && this.slotNow(latest) !== this.slot) {
       this.show(latest);
     }
+  }
+
+  /** The organization's language (players.md, rule 13): the badge and the note shown now take its words at once. */
+  private followLanguage(language: string | null | undefined): void {
+    const before = { ...this.config.texts };
+    if (!useLanguage(this.config, language)) return;
+    this.stage.offlineText(this.config.texts.Offline);
+    const note = relabel(this.stage.statusText, before, this.config.texts);
+    if (note !== null) this.stage.retext(note);
   }
 
   private confirm(revision: string): void {

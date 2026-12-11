@@ -819,6 +819,13 @@
             ],
             "description": "The build of the web player the server serves now (players.md, rule 11 bis), outside the revision: a web player that runs another\nbuild reloads its page once, so a new player reaches the screens without touching them. Other players ignore it."
           },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the organization\u0027s screens, \u00AB fr \u00BB or \u00AB en \u00BB (players.md, rule 13; organisations.md, rule 4 ter), outside the revision:\ndates, times and the player\u0027s notes follow it whatever the device\u0027s language. A player that does not know it keeps the browser\u0027s."
+          },
           "sync": {
             "type": [
               "null",

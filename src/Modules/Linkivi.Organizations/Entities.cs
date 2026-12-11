@@ -13,6 +13,9 @@ internal sealed class Organization
 
     public required string TimeZone { get; set; }
 
+    /// <summary>The language of the screens (rule 4 ter): « fr » or « en ».</summary>
+    public string Language { get; set; } = "fr";
+
     public const int ContentSecondsMin = 1;
     public const int ContentSecondsMax = 3600;
 

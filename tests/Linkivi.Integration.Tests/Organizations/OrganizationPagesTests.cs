@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Integration.Tests.Accounts;
@@ -80,7 +81,7 @@ public class OrganizationPagesTests(PostgresFixture postgres)
         var saved = await PostAsync(client, "/organization/settings", "settings",
             ("Input.Name", "Horizon Group"), ("Input.TimeZone", "Europe/Paris"), ("Input.DefaultContentSeconds", "25"));
 
-        Assert.Contains("Entre 1 et 3\u202f600 secondes.", await TextAsync(refused), StringComparison.Ordinal);
+        Assert.Contains($"Entre 1 et {3600.ToString("N0", CultureInfo.GetCultureInfo("fr"))} secondes.", await TextAsync(refused), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
         Assert.Equal(("Horizon Group", "Europe/Paris", 25), await SettingsAsync(host, claire));
         Assert.Equal("Atlas", (await SettingsAsync(host, paul)).Name);
