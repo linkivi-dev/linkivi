@@ -41,4 +41,7 @@ public interface IOrganizationDirectory
 
     /// <summary>The zones of the current organization: « Default » first, then the others by name.</summary>
     Task<IReadOnlyList<ZoneSummary>> ZonesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>How many active members see zone <paramref name="left"/> but not zone <paramref name="joined"/>: a screen moved there leaves their sight.</summary>
+    Task<int> LosingAsync(Guid left, Guid joined, CancellationToken cancellationToken = default);
 }

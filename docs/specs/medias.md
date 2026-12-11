@@ -17,7 +17,7 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 | Import par adresse web, téléchargé par le serveur (2 Go max, jamais le réseau interne) | garder | Derrière la protection des appels sortants. |
 | Fichiers rangés par organisation et par membre | garder | Sur le disque du serveur (ADR 0001), derrière une interface de stockage pour pouvoir changer plus tard. |
 | Filtre par type et recherche | garder |  |
-| Dossiers, sous-dossiers, déplacer, glisser-déposer | abandonner | Hors V1 (décision du 2026-11-30). Médiathèque à plat, recherche et filtre par type. |
+| Dossiers, sous-dossiers, déplacer, glisser-déposer | simplifier | Repris le 2026-12-11 : dossiers d'un seul niveau, glisser-déposer, « Déplacer vers… » (`interface.md`, règles 17 à 30). Pas de sous-dossiers. |
 | Propriétaire de chaque élément ; partage à des personnes ou à toute l'organisation, « peut utiliser / peut modifier », lien vivant | abandonner | Hors V1 (décision du 2026-11-30). Tout est à l'organisation. |
 | Racine de la médiathèque réservée aux administrateurs | abandonner | Hors V1, suit le partage fin. |
 | Le média importé « rebondit » là où il est rangé | abandonner | Définitif : effet de confort. |
@@ -123,7 +123,7 @@ Dépend de : `organisations`. Expose : médias prêts (adresse, type, dimensions
 
 ## Hors périmètre
 - Documents (PDF, présentations)
-- Dossiers
+- Sous-dossiers
 - Partage fin
 - Analyse IA
 

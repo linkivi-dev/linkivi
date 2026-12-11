@@ -95,6 +95,7 @@ public class FolderTests(RunningLinkivi linkivi)
     /// <summary>Holds the mouse on <paramref name="item"/>, moves it on <paramref name="target"/>, waits there for a new folder, and lets go.</summary>
     internal static async Task DragAsync(IPage page, ILocator item, ILocator target, bool dwell)
     {
+        await Assertions.Expect(item.Locator(".folder-check")).ToHaveCountAsync(1);
         var from = await item.BoundingBoxAsync() ?? throw new InvalidOperationException("No item.");
         var to = await target.BoundingBoxAsync() ?? throw new InvalidOperationException("No target.");
         await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 3));
@@ -106,6 +107,10 @@ public class FolderTests(RunningLinkivi linkivi)
             await page.WaitForTimeoutAsync(700);
             await Assertions.Expect(page.Locator(".folder-drop-pill")).ToBeVisibleAsync();
             await RunningLinkivi.CaptureAsync(page, "dossiers-glisser");
+        }
+        else
+        {
+            await Assertions.Expect(target).ToHaveClassAsync(new Regex("is-drop-target"));
         }
 
         await page.Mouse.UpAsync();

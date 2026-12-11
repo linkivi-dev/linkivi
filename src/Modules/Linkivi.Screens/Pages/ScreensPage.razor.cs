@@ -168,7 +168,7 @@ public sealed partial class ScreensPage
             _ => T["Changed"],
         };
         listing = await Screens.ListAsync();
-        shown = ScreenFilters.Apply(listing, query);
+        shown = WithEmptyZones(ScreenFilters.Apply(listing, query));
         await ReadScheduleAsync();
     }
 }

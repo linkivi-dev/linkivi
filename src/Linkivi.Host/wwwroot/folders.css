@@ -1,6 +1,7 @@
-/* Dossiers de Médias, Compositions, Listes et Scènes (interface.md, règles 17 à 30 ; maquette dossiers-pages.html). */
+/* Dossiers de Médias, Compositions, Listes et Scènes, zones d'Écrans (interface.md, règles 17 à 30). */
 :root { --folder-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
 .new-split > a.btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.new-split .new-more { position: static; }
 .new-split .new-more > .menu { min-width: 240px; }
 
 .folder-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; min-width: 0; transition: border-color 0.12s, transform 0.12s; }
@@ -89,3 +90,18 @@ body.has-folder-bar .page-full { padding-bottom: 88px; }
 .picker-crumb { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .picker-crumb[hidden] { display: none; }
 .picker-grid > li[hidden] { display: none; }
+.zone-group > .zone-summary { position: relative; list-style: none; cursor: pointer; border-radius: var(--r-sm); padding: 4px 6px; margin: 0 -6px; }
+.zone-group > .zone-summary::-webkit-details-marker { display: none; }
+.zone-group > .zone-summary.is-drop-target { transform: none; background: var(--info-bg, var(--surface-2)); }
+.zone-group > .zone-summary .folder-drop-pill { left: auto; right: 8px; top: 50%; transform: translateY(-50%); }
+.zone-chevron { align-self: center; color: var(--text-2); transition: transform 0.15s; }
+.zone-group:not([open]) .zone-chevron { transform: rotate(-90deg); }
+.zone-group { margin-bottom: 8px; }
+.zone-group > .screen-grid { margin-top: 12px; }
+@media (max-width: 700px) {
+  .page-head .row-actions { flex-wrap: wrap; width: 100%; }
+  .page-head .new-split { display: flex; width: 100%; }
+  .page-full > .page-head .new-split > a.btn { flex: 1; width: auto; }
+  .page-full > .page-head .new-split .btn-caret { width: auto; }
+  .page-head .new-split .new-more > .menu { right: 0; left: auto; min-width: 0; max-width: calc(100vw - 32px); }
+}

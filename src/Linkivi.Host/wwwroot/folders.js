@@ -22,6 +22,8 @@
   if (ui && form) {
     const words = ui.dataset;
     const inside = words.inside === "true";
+    // On Écrans, a screen is dropped on the title of a zone to move it there (rule 15): no folder is made, nothing is selected.
+    const zones = words.zones === "true";
     const choices = [...ui.content.querySelectorAll("[data-choice]")].map((b) => ({ id: b.dataset.choice, name: b.textContent }));
     const phone = () => window.matchMedia("(max-width: 720px)").matches;
     const items = () => [...document.querySelectorAll("[data-folder-item]")];
@@ -65,7 +67,7 @@
     putButton.addEventListener("click", () => { menu.hidden = !menu.hidden; });
     document.addEventListener("click", (event) => { if (!bar.contains(event.target)) menu.hidden = true; });
     bar.querySelector(".folder-bar-clear").addEventListener("click", () => { selected.clear(); refresh(); });
-    document.body.append(bar);
+    if (!zones) document.body.append(bar);
 
     const refresh = () => {
       items().forEach((item) => {
@@ -81,6 +83,8 @@
     const toggle = (id) => { if (selected.has(id)) selected.delete(id); else selected.add(id); refresh(); };
 
     items().forEach((item) => {
+      item.querySelectorAll("a, img").forEach((el) => el.setAttribute("draggable", "false"));
+      if (zones) return;
       const box = document.createElement("button");
       box.type = "button";
       box.className = "folder-check";
@@ -88,7 +92,6 @@
       box.setAttribute("aria-label", words.select.replace("{0}", item.dataset.folderLabel || ""));
       box.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); toggle(item.dataset.folderItem); });
       item.append(box);
-      item.querySelectorAll("a, img").forEach((el) => el.setAttribute("draggable", "false"));
     });
 
     // Dragging.
@@ -116,7 +119,7 @@
       const folder = under.closest("[data-folder-drop]");
       if (folder) return { el: folder, kind: "into", id: folder.dataset.folderDrop, name: folder.dataset.folderName };
       const item = under.closest("[data-folder-item]");
-      if (item && !inside && !drag.ids.has(item.dataset.folderItem)) return { el: item, kind: "create", id: item.dataset.folderItem };
+      if (item && !inside && !zones && !drag.ids.has(item.dataset.folderItem)) return { el: item, kind: "create", id: item.dataset.folderItem };
       return null;
     };
 
@@ -190,6 +193,7 @@
       if (press.touch) {
         press.timer = window.setTimeout(() => {
           if (!press) return;
+          if (phone() && zones) { press = null; return; }
           if (phone()) { toggle(item.dataset.folderItem); swallowClick = true; press = null; return; }
           navigator.vibrate?.(15);
           begin(item, { clientX: press.x, clientY: press.y });
@@ -246,4 +250,11 @@ for (const grid of document.querySelectorAll(".picker-grid[data-picker-root]")) 
   folders.forEach((li) => li.querySelector("button").addEventListener("click", () => show(li.dataset.pickerFolder)));
   back.addEventListener("click", () => show(null));
   show(null);
+}
+
+// Zones of Écrans folded by the person stay folded on this browser (interface.md, rule 29).
+for (const fold of document.querySelectorAll("details[data-zone-fold]")) {
+  const key = `linkivi-zone-${fold.dataset.zoneFold}`;
+  if (localStorage.getItem(key) === "closed") fold.open = false;
+  fold.addEventListener("toggle", () => { if (fold.open) localStorage.removeItem(key); else localStorage.setItem(key, "closed"); });
 }

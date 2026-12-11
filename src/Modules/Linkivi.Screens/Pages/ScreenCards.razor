@@ -3,9 +3,17 @@
 
 @if (Titled)
 {
-  <h2 class="zone-title">@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
+  <details class="zone-group" open data-zone-fold="@Group.Zone.Id">
+    <summary class="zone-summary" data-folder-drop="@(Movable ? Group.Zone.Id : null)" data-folder-name="@Group.Zone.Name">
+      <h2 class="zone-title"><Icon Name="down" Class="i-sm zone-chevron" />@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
+    </summary>
+    <ScreenCardGrid Screens="Group.Screens" Label="@Group.Zone.Name" Now="Now" Zone="Zone" Movable="Movable" />
+  </details>
 }
-<ScreenCardGrid Screens="Group.Screens" Label="@(Titled ? Group.Zone.Name : T["Title"])" Now="Now" Zone="Zone" />
+else
+{
+  <ScreenCardGrid Screens="Group.Screens" Label="@T["Title"]" Now="Now" Zone="Zone" />
+}
 
 @code {
   [Parameter, EditorRequired]
@@ -20,4 +28,8 @@
   /// <summary>False when the screens are sorted by name or last contact: one list, without the zone above.</summary>
   [Parameter]
   public bool Titled { get; set; } = true;
+
+  /// <summary>A screen is dropped on the title of a zone to move there (interface.md, rule 29).</summary>
+  [Parameter]
+  public bool Movable { get; set; }
 }

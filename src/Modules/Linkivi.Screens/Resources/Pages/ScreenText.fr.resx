@@ -322,4 +322,9 @@
   <data name="OpenScene" xml:space="preserve"><value>Ouvrir la scène</value></data>
   <data name="ScheduleSceneFormat" xml:space="preserve"><value>Un écran visé n’a pas le format de la scène. Choisissez des écrans de son format, ou une autre scène.</value></data>
   <data name="PlanScreens" xml:space="preserve"><value>Votre offre Free contient un écran, déjà connecté. Pour diffuser sur un autre appareil, utilisez « Remplacer l'appareil » sur cet écran ; l'offre Essentiel arrive bientôt.</value></data>
+  <data name="NewZone" xml:space="preserve"><value>Nouvelle zone</value></data>
+  <data name="ZoneDropInto" xml:space="preserve"><value>Mettre dans la zone « {0} »</value></data>
+  <data name="ZoneMoved" xml:space="preserve"><value>« {0} » est maintenant dans la zone « {1} ».</value></data>
+  <data name="ZoneLostOne" xml:space="preserve"><value>1 personne limitée à « {1} » ne le voit plus.</value></data>
+  <data name="ZoneLostMany" xml:space="preserve"><value>{0} personnes limitées à « {1} » ne le voient plus.</value></data>
 </root>

@@ -20,7 +20,7 @@ Composer ce qui passe sur les écrans, le vérifier, puis le publier expliciteme
 | Transitions entre contenus (catalogue) | simplifier | Un fondu ; pas de catalogue en V1. |
 | Page d'une liste en trois onglets : fil, aperçu, publication | garder |  |
 | Aperçu (simulateur) avec le même rendu que le player | garder | Réutilise le player web ; sert aussi aux tests E2E. |
-| Dossiers de listes | abandonner | Hors V1 (décision du 2026-11-30). |
+| Dossiers de listes | simplifier | Repris le 2026-12-11 : un niveau, comme Médias (`interface.md`, règles 17 à 30). |
 | « Ajouter au fil » : seulement les applications installées, import d'un média depuis le fil | garder |  |
 | Copie d'un contenu d'application, durée par défaut | garder |  |
 | Liste au format portrait (carrousel portrait, aperçu au format) | garder |  |
@@ -97,7 +97,7 @@ Propriétaire, Administrateur, Éditeur : créent et modifient toutes les listes
 Dépend de : `medias`, `applications`, `ecrans`. Expose : la liste publiée d'un écran au contrat des players.
 
 ## Hors périmètre
-- Dossiers de listes
+- Sous-dossiers de listes
 - Catalogue de transitions
 
 ## Vérifications réelles
