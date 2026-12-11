@@ -74,8 +74,8 @@ public class FolderTouchTests(RunningLinkivi linkivi)
         return (box.X + (box.Width / 2), box.Y + (box.Height / 3));
     }
 
-    private static Task TouchAsync(ICDPSession touch, string type, double x, double y) =>
-        touch.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+    private static async Task TouchAsync(ICDPSession touch, string type, double x, double y) =>
+        await touch.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
         {
             ["type"] = type,
             ["touchPoints"] = type == "touchEnd" ? Array.Empty<object>() : new object[] { new Dictionary<string, object> { ["x"] = x, ["y"] = y } },
