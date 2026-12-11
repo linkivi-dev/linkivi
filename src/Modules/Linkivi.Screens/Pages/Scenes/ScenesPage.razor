@@ -1,4 +1,5 @@
 @page "/scenes"
+@inherits FolderPageBase
 @* Scènes (scenes.md, rules 1 to 9 and 16; maquette scenes-decoupage-widgets.html): a card per scene, the window of a scene, its deletion. *@
 @inject SceneService Scenes
 @inject SceneShapes Shapes
@@ -16,12 +17,32 @@
 
 <div class="page-full">
   <div class="page-head">
-    <h1>@T["Title"]</h1>
-    @if (Access.CanEdit && !locked)
+    @if (folder is not null)
     {
-      <a class="btn btn-primary" href="/scenes?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      <FolderTitle Title="@T["Title"]" RootHref="@Here(null)" Id="folder.Id" Name="@folder.Name" CanEdit="Access.CanEdit" RenameHref="@Here(folder.Id, $"rename={folder.Id}")"
+                   DeleteHref="@Here(folder.Id, "deletefolder=true")" Renaming="@(RenameFolder == folder.Id && Access.CanEdit)" OnRename="RenameFolderAsync" />
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="@Here(folder.Id, "new=true")"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    }
+    else
+    {
+      <h1>@T["Title"]</h1>
+      @if (Access.CanEdit && !locked)
+      {
+        <NewSplit Href="/scenes?new=true" Label="@T["New"]" OnNewFolder="NewFolderAsync" />
+      }
     }
   </div>
+  @if (folderDone is not null)
+  {
+    <FolderToast Text="@FolderMessage(folderDone)" UndoAction="@FolderWords.UndoAction(folderDone)" UndoId="folderDone.Folder" OnUndo="UndoFolderAsync" />
+  }
+  @if (FolderError is not null)
+  {
+    <FolderToast Text="@FolderWords.Error(F, FolderError)" Error="true" />
+  }
   @if (locked)
   {
     <ScenesLocked />
@@ -34,16 +55,44 @@
   {
     <div class="alert alert-error" role="alert"><div class="row-inline"><span>@error</span><a class="btn btn-secondary btn-small" href="/scenes">@T["Reload"]</a></div></div>
   }
-  @if (!locked && scenes.Count > 0)
+  @if (!locked && (scenes.Count > 0 || folderCards.Count > 0 || folder is not null))
   {
     <FilterBar Action="/scenes" Query="query" Groups="SceneFilters.Groups(query, T)" SearchId="scene-search" SearchLabel="@T["Search"]" Placeholder="@T["Search"]" Count="@CountText" />
-    @if (shown.Count > 0)
+    @if (shown.Count > 0 || folderCards.Count > 0)
     {
-      <SceneCards Scenes="shown" />
+      <SceneCards Scenes="shown" Open="@(id => Link($"open={id}"))" Where="@(id => folder is null && !AtRoot ? shelf.Of(id)?.Name : null)">
+        <Folders>
+          @foreach (var card in folderCards)
+          {
+            <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
+              <Mosaic>
+                @for (var i = 0; i < 4; i++)
+                {
+                  @if (i < card.Inside.Count)
+                  {
+                    <span class="folder-cell"><SceneDrawing Layout="card.Inside[i].Layout" Portrait="@(card.Inside[i].Orientation == ScreenOrientation.Portrait)" /></span>
+                  }
+                  else
+                  {
+                    <span class="folder-cell is-empty"></span>
+                  }
+                }
+              </Mosaic>
+            </FolderCard>
+          }
+        </Folders>
+      </SceneCards>
+    }
+    else if (query.Filtered || query.Search is not null)
+    {
+      <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])@if (folder is not null)
+        {
+          @(" ")<a href="@Here(null)">@F["SearchEverywhere"]</a>
+        }</p>
     }
     else
     {
-      <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
+      <p class="muted">@F["EmptyFolder"]</p>
     }
   }
   else if (!locked)
@@ -60,7 +109,19 @@
   }
 </div>
 
-@if (form is not null && options is not null && DeleteId is null)
+@if (Access.CanEdit && !locked)
+{
+  <FolderDropForm OnSubmit="DropAsync" Choices="Choices" Inside="@(folder is not null)" CanEdit="Access.CanEdit" Items="@Move?.ToString()" />
+}
+@if (DeleteFolder && folder is not null && Access.CanEdit)
+{
+  <FolderDeleteDialog Id="folder.Id" Name="@folder.Name" Content="@(shown.Count > 0 ? CountOf(shown.Count) : null)" PageTitle="@T["Title"]" CancelHref="@Here(folder.Id)" OnSubmit="DeleteFolderAsync" />
+}
+else if (Access.CanEdit && scenes.FirstOrDefault(s => s.Id == Move) is { } moved)
+{
+  <FolderMoveDialog Name="@moved.Name" Choices="Choices" Current="@shelf.Of(moved.Id)?.Id" CancelHref="@Link($"open={moved.Id}")" />
+}
+else if (form is not null && options is not null && DeleteId is null)
 {
   <SceneDialog Scene="form" Options="options" CanEdit="Access.CanEdit" CanManage="Access.CanManage" NameError="@nameError" Alert="@dialogError" OnSubmit="SaveAsync" OnDuplicate="DuplicateAsync"
                Widgets="sceneWidgets" Feed="widgetFeed" WidgetsTab="widgetsTab" Selected="SelectedWidget" Local="TimeZoneInfo.ConvertTime(now, zone).DateTime" TimeZone="@zone.Id" />

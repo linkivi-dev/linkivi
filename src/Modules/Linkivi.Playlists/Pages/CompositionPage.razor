@@ -52,6 +52,10 @@
   [SupplyParameterFromQuery(Name = "fixed")]
   private bool Fixed { get; set; }
 
+  /// <summary>The folder of the Compositions page it is made in: « ← » goes back there, and the new composition goes in it.</summary>
+  [SupplyParameterFromQuery(Name = "folder")]
+  private Guid? Folder { get; set; }
+
   [SupplyParameterFromQuery(Name = "w")]
   private int? W { get; set; }
 
@@ -107,6 +111,10 @@
     {
       view = view with { Back = Back, BackLabel = scene.Name };
     }
+    else if (id is null && Playlist is null && Folder is { } folder)
+    {
+      view = view with { Back = $"/compositions?folder={folder}" };
+    }
     else
     {
       Scene = null;
@@ -148,6 +156,7 @@
         ["part"] = Part,
         ["replaces"] = copy && view.PlaylistId is not null ? From : null,
         ["fixedPart"] = Fixed,
+        ["folder"] = view.Id is null && Playlist is null ? Folder : null,
         ["media"] = JsonSerializer.SerializeToNode(view.Media.Select(CompositionEndpoints.Media), JsonSerializerOptions.Web),
         ["templates"] = new JsonArray(view.Templates.Select(t => (JsonNode)new JsonObject
         {

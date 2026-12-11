@@ -2,11 +2,12 @@
 @inject IStringLocalizer<SceneText> T
 
 <ul class="scene-grid" aria-label="@T["Title"]">
+  @Folders
   @foreach (var scene in Scenes)
   {
     var portrait = scene.Orientation == ScreenOrientation.Portrait;
-    <li>
-      <a class="scene-card" href="/scenes?open=@scene.Id" aria-label="@T["Open", scene.Name]" data-testid="scene-card">
+    <li data-folder-item="@scene.Id" data-folder-label="@scene.Name">
+      <a class="scene-card" href="@Open(scene.Id)" aria-label="@T["Open", scene.Name]" data-testid="scene-card">
         <span class="scene-thumb">
           <span class="scene-thumb-frame @(portrait ? "is-portrait" : "")">
             <SceneDrawing Layout="scene.Layout" Portrait="portrait" />
@@ -17,6 +18,10 @@
           <b class="scene-name">@scene.Name</b>
           <span class="scene-meta">@Meta(scene)</span>
           <span class="scene-meta @(scene.Screens.Count == 0 ? "none" : "")" title="@string.Join(", ", scene.Screens)"><Icon Name="monitor" Class="i-sm" />@Screens(scene)</span>
+          @if (Where?.Invoke(scene.Id) is { } placed)
+          {
+            <span class="folder-where"><Icon Name="folder" Class="i-sm" />@placed</span>
+          }
         </span>
       </a>
     </li>
@@ -26,6 +31,18 @@
 @code {
   [Parameter, EditorRequired]
   public IReadOnlyList<SceneRow> Scenes { get; set; } = [];
+
+  /// <summary>The address that opens a scene, the page's search, filters and folder kept.</summary>
+  [Parameter, EditorRequired]
+  public Func<Guid, string> Open { get; set; } = id => $"/scenes?open={id}";
+
+  /// <summary>The folder of a scene, shown under it when a search looks in every folder (interface.md, rule 26).</summary>
+  [Parameter]
+  public Func<Guid, string?>? Where { get; set; }
+
+  /// <summary>The folder cards, first in the grid.</summary>
+  [Parameter]
+  public RenderFragment? Folders { get; set; }
 
   private string Meta(SceneRow scene)
   {

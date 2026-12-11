@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Linkivi.Folders.Contracts;
 using Linkivi.Media.Contracts;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
@@ -21,6 +22,9 @@ public sealed record CompositionSave(uint Version, string? Name, JsonNode? Doc, 
     public Guid? Replaces { get; init; }
 
     public bool Fixed { get; init; }
+
+    /// <summary>The folder of the Compositions page it was made in: it goes in it (interface.md, rule 21).</summary>
+    public Guid? Folder { get; init; }
 }
 
 /// <summary>« Enregistrer comme modèle… »: the name and the page.</summary>
@@ -38,7 +42,7 @@ internal static class CompositionEndpoints
     {
         CompositionFeeds.Map(endpoints);
         endpoints.MapPut("/compositions/{target}", async (
-            string target, CompositionSave save, CompositionLibrary compositions, CompositionPlacement placement, PlaylistAccess access, IAntiforgery antiforgery,
+            string target, CompositionSave save, CompositionLibrary compositions, CompositionPlacement placement, IFolders folders, PlaylistAccess access, IAntiforgery antiforgery,
             IStringLocalizer<ComposerText> t, HttpContext http, CancellationToken cancellationToken) =>
         {
             if (await RefusedAsync(access, antiforgery, http).ConfigureAwait(false) is { } refused)
@@ -57,6 +61,10 @@ internal static class CompositionEndpoints
             if (id is null && saved is { Outcome: PlaylistOutcome.Done, Id: { } created })
             {
                 await placement.PlaceAsync(created, save.PlaylistId, new(save.SceneId, save.Part, save.Replaces) { Fixed = save.Fixed }, (scene, part) => t["PartList", scene, part], cancellationToken).ConfigureAwait(false);
+                if (save.Folder is { } folder)
+                {
+                    await folders.MoveAsync(FolderKind.Composition, [created], folder, cancellationToken).ConfigureAwait(false);
+                }
             }
 
             return saved.Outcome switch

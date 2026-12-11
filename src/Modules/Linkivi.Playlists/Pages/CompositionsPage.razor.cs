@@ -25,6 +25,10 @@ public partial class CompositionsPage
     [SupplyParameterFromQuery(Name = "delete")]
     private Guid? Delete { get; set; }
 
+    /// <summary>« Déplacer vers… »: the composition to put in a folder (interface.md, rule 22).</summary>
+    [SupplyParameterFromQuery(Name = "move")]
+    private Guid? Move { get; set; }
+
     [SupplyParameterFromQuery(Name = "addto")]
     private Guid? AddTo { get; set; }
 
@@ -38,7 +42,9 @@ public partial class CompositionsPage
 
     private string Back => query.Query.Length == 0 ? "/compositions" : $"/compositions?{query.Query[1..]}";
 
-    private string CountText => query.Filtered || query.Search is not null
+    private string CountText => AtRoot && folderCards.Count > 0
+        ? F[folderCards.Count == 1 ? "FolderOne" : "FolderMany", folderCards.Count] + " · " + CountOf(cards.Count)
+        : query.Filtered || query.Search is not null
         ? T["CountOf", shown.Count, cards.Count].Value
         : T[cards.Count == 1 ? "CountOne" : "CountMany", cards.Count].Value;
 
@@ -61,14 +67,16 @@ public partial class CompositionsPage
 
         now = Clock.GetUtcNow();
         query = CompositionWords.Query(Navigation.Uri);
+        MakeDesk();
         cards = await Library.ListAsync();
-        shown = CompositionWords.Filter(cards, query);
+        await LoadFoldersAsync();
+        shown = desk.Scope(CompositionWords.Filter(cards, query), c => c.Id, query.Search is not null || query.Filtered);
         if (Done == "Added" || (AddTo is not null && Access.CanEdit))
         {
             lists = await Playlists.ListAsync();
         }
 
-        if ((Preview ?? Delete ?? AddTo) is { } asked && Find(asked) is null)
+        if ((Preview ?? Delete ?? AddTo ?? Move) is { } asked && Find(asked) is null)
         {
             error = T["Gone"].Value;
         }
@@ -85,23 +93,28 @@ public partial class CompositionsPage
     private CompositionCard? Find(Guid? id) => id is null ? null : cards.FirstOrDefault(c => c.Id == id);
 
     /// <summary>The page with one more parameter, the filters kept.</summary>
-    private string Here(string parameter) => $"/compositions?{parameter}{query.Query}";
+    private string Link(string parameter) => $"/compositions?{parameter}{query.Query}";
 
     /// <summary>A click on a card opens the tool; a reader sees the preview.</summary>
-    private string OpenHref(CompositionCard card) => Access.CanEdit ? $"/compositions/{card.Id}" : Here($"preview={card.Id}");
+    private string OpenHref(CompositionCard card) => Access.CanEdit ? $"/compositions/{card.Id}" : Link($"preview={card.Id}");
 
     private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 
     private async Task DuplicateAsync()
     {
-        var (outcome, _) = Guid.TryParse(Form("duplicate"), out var id) ? await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) : (PlaylistOutcome.NotFound, null);
+        var (outcome, copy) = Guid.TryParse(Form("duplicate"), out var id) ? await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) : (PlaylistOutcome.NotFound, null);
         if (outcome != PlaylistOutcome.Done)
         {
             error = outcome == PlaylistOutcome.PlanLimit ? T["PlanCompositions"].Value : T["Gone"].Value;
             return;
         }
 
-        Navigation.NavigateTo("/compositions?done=Duplicated");
+        if (copy is { } made)
+        {
+            await desk.FollowAsync(id, made);
+        }
+
+        Navigation.NavigateTo(Here(folder?.Id, "done=Duplicated"));
     }
 
     private async Task DeleteAsync(CompositionCard card)
@@ -112,7 +125,7 @@ public partial class CompositionsPage
             return;
         }
 
-        Navigation.NavigateTo("/compositions?done=Deleted");
+        Navigation.NavigateTo(Here(folder?.Id, "done=Deleted"));
     }
 
     private async Task AddAsync(CompositionCard card)
@@ -130,6 +143,6 @@ public partial class CompositionsPage
             return;
         }
 
-        Navigation.NavigateTo($"/compositions?done=Added&to={list}");
+        Navigation.NavigateTo(Here(folder?.Id, $"done=Added&to={list}"));
     }
 }

@@ -79,3 +79,6 @@ body.has-folder-bar .page-full { padding-bottom: 88px; }
 .folder-move-list button:hover { background: var(--hover); }
 .folder-move-list button .i { color: var(--text-2); }
 .folder-move-list button[aria-current="true"] { font-weight: 600; background: var(--selected); }
+.folder-cell:has(.composition-drawing) { display: grid; place-items: center; background: var(--surface); }
+.folder-cell > .composition-drawing { width: auto; height: 100%; max-width: 100%; }
+.folder-cell > .scene-drawing { display: flex; padding: 3px; background: #000; }

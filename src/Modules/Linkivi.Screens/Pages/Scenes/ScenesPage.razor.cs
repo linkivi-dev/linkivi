@@ -41,6 +41,10 @@ public sealed partial class ScenesPage
     [SupplyParameterFromQuery(Name = "delete")]
     private Guid? DeleteId { get; set; }
 
+    /// <summary>« Déplacer vers… » from the window of a scene (interface.md, rule 22).</summary>
+    [SupplyParameterFromQuery(Name = "move")]
+    private Guid? Move { get; set; }
+
     [SupplyParameterFromQuery(Name = "tab")]
     private string? Tab { get; set; }
 
@@ -55,9 +59,11 @@ public sealed partial class ScenesPage
 
     private string? DoneText => Done is "Saved" or "SavedPending" or "Created" or "Duplicated" or "Deleted" ? T["Done" + Done].Value : null;
 
-    private string CountText => query.Filtered || query.Search is not null
+    private string CountText => AtRoot && folderCards.Count > 0
+        ? F[folderCards.Count == 1 ? "FolderOne" : "FolderMany", folderCards.Count] + " · " + CountOf(scenes.Count)
+        : query.Filtered || query.Search is not null
         ? T["CountOf", shown.Count, scenes.Count].Value
-        : T[scenes.Count == 1 ? "CountOne" : "CountMany", scenes.Count].Value;
+        : CountOf(shown.Count);
 
     protected override async Task OnInitializedAsync()
     {
@@ -68,6 +74,7 @@ public sealed partial class ScenesPage
             return;
         }
 
+        MakeDesk();
         if (!(await Plans.CurrentAsync()).Scenes)
         {
             locked = true;
@@ -77,7 +84,8 @@ public sealed partial class ScenesPage
         now = Clock.GetUtcNow();
         zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
         scenes = await Scenes.ListAsync();
-        shown = SceneFilters.Apply(scenes, query);
+        await LoadFoldersAsync();
+        shown = desk.Scope(SceneFilters.Apply(scenes, query), s => s.Id, query.Search is not null || query.Filtered);
         await ReadFormAsync();
     }
 
@@ -130,7 +138,12 @@ public sealed partial class ScenesPage
         var result = await Scenes.SaveAsync(form.Id, uint.TryParse(Form("Input.Version"), out var version) ? version : 0, draft, posted);
         if (result.Outcome == ScreenOutcome.Done)
         {
-            Navigation.NavigateTo(form.Id is null ? "/scenes?done=Created" : result.Id is { } id && (await Scenes.FindAsync(id))?.Screens.Count > 0 ? "/scenes?done=SavedPending" : "/scenes?done=Saved");
+            if (form.Id is null && result.Id is { } made)
+            {
+                await desk.KeepAsync([made]);
+            }
+
+            Navigation.NavigateTo(form.Id is null ? Here(folder?.Id, "done=Created") : result.Id is { } id && (await Scenes.FindAsync(id))?.Screens.Count > 0 ? "/scenes?done=SavedPending" : "/scenes?done=Saved");
             return;
         }
 
@@ -153,7 +166,8 @@ public sealed partial class ScenesPage
             return;
         }
 
-        Navigation.NavigateTo($"/scenes?open={copy}&done=Duplicated");
+        await desk.FollowAsync(id, copy.Value);
+        Navigation.NavigateTo(Link($"open={copy}&done=Duplicated"));
     }
 
     private async Task DeleteAsync()
@@ -166,7 +180,7 @@ public sealed partial class ScenesPage
         var result = await Scenes.DeleteAsync(id);
         if (result.Outcome == ScreenOutcome.Done)
         {
-            Navigation.NavigateTo("/scenes?done=Deleted");
+            Navigation.NavigateTo(Here(folder?.Id, "done=Deleted"));
             return;
         }
 
