@@ -1,4 +1,5 @@
 @page "/playlists"
+@inherits FolderPageBase
 @using Linkivi.Organizations.Contracts
 @inject PlaylistService Playlists
 @inject PlaylistAccess Access
@@ -10,13 +11,33 @@
 
 <div class="page-full">
   <div class="page-head">
-    <h1>@T["Title"]</h1>
-    @if (Access.CanEdit)
+    @if (folder is not null)
     {
-      <a class="btn btn-primary" href="/playlists?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      <FolderTitle Title="@T["Title"]" RootHref="@Here(null)" Id="folder.Id" Name="@folder.Name" CanEdit="Access.CanEdit" RenameHref="@Here(folder.Id, $"rename={folder.Id}")"
+                   DeleteHref="@Here(folder.Id, "deletefolder=true")" Renaming="@(RenameFolder == folder.Id && Access.CanEdit)" OnRename="RenameFolderAsync" />
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="@Here(folder.Id, "new=true")"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    }
+    else
+    {
+      <h1>@T["Title"]</h1>
+      @if (Access.CanEdit)
+      {
+        <NewSplit Href="/playlists?new=true" Label="@T["New"]" OnNewFolder="NewFolderAsync" />
+      }
     }
   </div>
-  @if (Done == "Deleted")
+  @if (folderDone is not null)
+  {
+    <FolderToast Text="@FolderMessage(folderDone)" UndoAction="@FolderWords.UndoAction(folderDone)" UndoId="folderDone.Folder" OnUndo="UndoFolderAsync" />
+  }
+  @if (FolderError is not null)
+  {
+    <FolderToast Text="@FolderWords.Error(F, FolderError)" Error="true" />
+  }
+  @if (DoneQuery == "Deleted")
   {
     <div class="alert alert-success" role="status">@T["DoneDeleted"]</div>
   }
@@ -25,12 +46,33 @@
     <FilterBar Action="/playlists" Query="query" Groups="PlaylistFilters.Groups(query, zones, T)" SearchId="playlist-search" SearchLabel="@T["PlaylistSearch"]"
                Placeholder="@T["PlaylistSearchPlaceholder"]" Count="@CountText" />
   }
-  @if (shown.Count > 0)
+  @if (shown.Count > 0 || folderCards.Count > 0)
   {
     <ul class="playlist-grid" aria-label="@T["Title"]">
+      @foreach (var card in folderCards)
+      {
+        <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
+          <Mosaic>
+            @for (var i = 0; i < 4; i++)
+            {
+              @if (i < card.Covers.Count)
+              {
+                <span class="folder-cell">@if (card.Covers[i] is { } cover)
+                  {
+                    <img src="/media/@cover/thumbnail" alt="" loading="lazy" />
+                  }</span>
+              }
+              else
+              {
+                <span class="folder-cell is-empty"></span>
+              }
+            }
+          </Mosaic>
+        </FolderCard>
+      }
       @foreach (var card in shown)
       {
-        <li>
+        <li data-folder-item="@card.Id" data-folder-label="@card.Name">
           <div class="playlist-card">
             <a class="playlist-open" href="/playlists/@card.Id">
               <PlaylistMosaic MediaIds="card.Mosaic" />
@@ -40,14 +82,25 @@
               </span>
             </a>
             <div class="playlist-usage"><PlaylistUsage Card="card" Zones="zones" /></div>
+            @if (folder is null && !AtRoot && shelf.Of(card.Id) is { } placed)
+            {
+              <div class="folder-where"><Icon Name="folder" Class="i-sm" />@placed.Name</div>
+            }
           </div>
         </li>
       }
     </ul>
   }
-  else if (cards.Count > 0)
+  else if (cards.Count > 0 && (query.Filtered || query.Search is not null))
   {
-    <p class="muted">@T[query.Filtered ? "NoMatchFilters" : "PlaylistNoMatch", query.Search ?? ""]</p>
+    <p class="muted">@T[query.Filtered ? "NoMatchFilters" : "PlaylistNoMatch", query.Search ?? ""]@if (folder is not null)
+      {
+        @(" ")<a href="@Here(null)">@F["SearchEverywhere"]</a>
+      }</p>
+  }
+  else if (folder is not null)
+  {
+    <p class="muted">@F["EmptyFolder"]</p>
   }
   else
   {
@@ -63,17 +116,30 @@
   }
 </div>
 
-@if (New && Access.CanEdit)
+@if (Access.CanEdit)
 {
-  <NameDialog FormName="new-playlist" Title="@T["New"]" Submit="@T["CreateButton"]" Back="/playlists" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" />
+  <FolderDropForm OnSubmit="DropAsync" Choices="Choices" Inside="@(folder is not null)" CanEdit="Access.CanEdit" Items="@Move?.ToString()" />
+}
+@if (DeleteFolder && folder is not null && Access.CanEdit)
+{
+  <FolderDeleteDialog Id="folder.Id" Name="@folder.Name" Content="@(shown.Count > 0 ? CountOf(shown.Count) : null)" PageTitle="@T["Title"]" CancelHref="@Here(folder.Id)" OnSubmit="DeleteFolderAsync" />
+}
+else if (Access.CanEdit && cards.FirstOrDefault(c => c.Id == Move) is { } moved)
+{
+  <FolderMoveDialog Name="@moved.Name" Choices="Choices" Current="@shelf.Of(moved.Id)?.Id" CancelHref="@($"/playlists/{moved.Id}")" />
+}
+else if (New && Access.CanEdit)
+{
+  <NameDialog FormName="new-playlist" Title="@T["New"]" Submit="@T["CreateButton"]" Back="@Here(folder?.Id)" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" />
 }
 
 @code {
   [SupplyParameterFromQuery(Name = "new")]
   private bool New { get; set; }
 
-  [SupplyParameterFromQuery(Name = "done")]
-  private string? Done { get; set; }
+  /// <summary>« Déplacer vers… » from the list's « Plus » menu (interface.md, rule 22).</summary>
+  [SupplyParameterFromQuery(Name = "move")]
+  private Guid? Move { get; set; }
 
   [SupplyParameterFromForm(Name = "Input")]
   private NameDialog.NameInput? PostedInput { get; set; }
@@ -85,9 +151,11 @@
   private IReadOnlyList<ZoneSummary> zones = [];
   private FilterQuery query = null!;
 
-  private string CountText => query.Filtered || query.Search is not null
+  private string CountText => AtRoot && folderCards.Count > 0
+    ? F[folderCards.Count == 1 ? "FolderOne" : "FolderMany", folderCards.Count] + " · " + CountOf(cards.Count)
+    : query.Filtered || query.Search is not null
     ? T["CountOf", shown.Count, cards.Count].Value
-    : T[cards.Count == 1 ? "CountOne" : "CountMany", cards.Count].Value;
+    : CountOf(shown.Count);
 
   private string? error;
 
@@ -100,8 +168,10 @@
     }
 
     query = PlaylistFilters.Query(Navigation.Uri);
+    MakeDesk();
     cards = await Playlists.ListAsync();
-    shown = PlaylistFilters.Apply(cards, query);
+    await LoadFoldersAsync();
+    shown = desk.Scope(PlaylistFilters.Apply(cards, query), c => c.Id, query.Search is not null || query.Filtered);
     zones = await Organizations.ZonesAsync();
   }
 
@@ -134,6 +204,8 @@
     };
     if (error is null)
     {
+      await desk.KeepAsync([id]);
+
       Navigation.NavigateTo($"/playlists/{id}");
     }
   }

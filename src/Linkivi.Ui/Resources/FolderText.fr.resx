@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NewFolder" xml:space="preserve"><value>Nouveau dossier</value></data>
+  <data name="MoreChoices" xml:space="preserve"><value>Autres choix</value></data>
+  <data name="FolderActions" xml:space="preserve"><value>Actions du dossier</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="DeleteMenu" xml:space="preserve"><value>Supprimer le dossier…</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer le dossier « {0} » ?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>Son contenu ({0}) n'est pas supprimé : il revient dans {1}.</value></data>
+  <data name="DeleteEmpty" xml:space="preserve"><value>Le dossier est vide.</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Supprimer le dossier</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Nom du dossier</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Created" xml:space="preserve"><value>Dossier « {0} » créé avec {1}.</value></data>
+  <data name="CreatedEmpty" xml:space="preserve"><value>Dossier « {0} » créé.</value></data>
+  <data name="Moved" xml:space="preserve"><value>Rangé dans « {0} » : {1}.</value></data>
+  <data name="Out" xml:space="preserve"><value>Sorti du dossier : {0}.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Dossier supprimé : {0} remis dans {1}.</value></data>
+  <data name="DeletedEmpty" xml:space="preserve"><value>Dossier supprimé.</value></data>
+  <data name="Restored" xml:space="preserve"><value>Dossier rétabli.</value></data>
+  <data name="Renamed" xml:space="preserve"><value>Dossier renommé.</value></data>
+  <data name="Undone" xml:space="preserve"><value>Dossier retiré.</value></data>
+  <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Donnez un nom au dossier.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>60 caractères au plus pour le nom d'un dossier.</value></data>
+  <data name="NameTaken" xml:space="preserve"><value>Un dossier porte déjà ce nom.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Ce dossier n'existe plus.</value></data>
+  <data name="MoveTo" xml:space="preserve"><value>Déplacer vers…</value></data>
+  <data name="NoFolder" xml:space="preserve"><value>Aucun dossier</value></data>
+  <data name="SelectedOne" xml:space="preserve"><value>1 sélectionné</value></data>
+  <data name="SelectedMany" xml:space="preserve"><value>{0} sélectionnés</value></data>
+  <data name="PutIn" xml:space="preserve"><value>Ranger dans…</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Annuler la sélection</value></data>
+  <data name="Select" xml:space="preserve"><value>Sélectionner « {0} »</value></data>
+  <data name="DropCreate" xml:space="preserve"><value>Créer un dossier</value></data>
+  <data name="DropInto" xml:space="preserve"><value>Ranger dans « {0} »</value></data>
+  <data name="DropOut" xml:space="preserve"><value>Déposer ici pour sortir du dossier</value></data>
+  <data name="SearchEverywhere" xml:space="preserve"><value>Chercher dans tous les dossiers</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Ouvrir le dossier « {0} »</value></data>
+  <data name="InFolder" xml:space="preserve"><value>Dans le dossier « {0} »</value></data>
+  <data name="FolderOne" xml:space="preserve"><value>1 dossier</value></data>
+  <data name="FolderMany" xml:space="preserve"><value>{0} dossiers</value></data>
+  <data name="Folder" xml:space="preserve"><value>Dossier</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>Ce dossier est vide.</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Déplacer « {0} » vers</value></data>
+</root>

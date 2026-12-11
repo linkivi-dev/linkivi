@@ -6,7 +6,7 @@ namespace Linkivi.Media.Pages;
 /// <summary>The « Filtres » panel of Médias (medias.md, rule 6): what the address asks for, and the groups of choices.</summary>
 internal static class MediaFilters
 {
-    private static readonly string[] Keys = [FilterQuery.SearchKey, "type", "state", "use", "format", "added", FilterQuery.SortKey];
+    private static readonly string[] Keys = [FilterQuery.SearchKey, "type", "state", "use", "format", "added", FilterQuery.SortKey, FilterQuery.FolderKey];
 
     public static FilterQuery Query(string uri) => FilterQuery.Read("/media", uri, Keys);
 

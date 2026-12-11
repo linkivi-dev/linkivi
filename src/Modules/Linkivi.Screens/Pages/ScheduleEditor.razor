@@ -2,6 +2,7 @@
    summary in the foot. The list or the sleep presets show for their kind, the hours and dates when their switch is off (CSS :has);
    schedules.js adds the day shortcuts, the tags of the chosen targets and « le lendemain » as one types. *@
 @inject IStringLocalizer<ScreenText> T
+@inject FolderLabels Folders
 
 <div class="overlay">
   <form class="modal modal-preview sched-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="schedule-title"
@@ -47,7 +48,7 @@
             {
               <optgroup label="@T["TabPlaylists"]">@PlaylistOptions</optgroup>
               <optgroup label="@T["TabScenes"]">
-                @foreach (var scene in Scenes)
+                @foreach (var scene in Folders.Order(FolderKind.Scene, Scenes, s => s.Id))
                 {
                   <SceneOption Scene="scene" Selected="ScreenShow.ScenePrefix + scene.Id == Form.Playlist"
                                Hint="@($"{T["Layout" + scene.Layout]} · {T[scene.Orientation == ScreenOrientation.Portrait ? "Portrait" : "Landscape"]}")" />
@@ -139,7 +140,7 @@
   public IReadOnlyList<SceneChoice> Scenes { get; set; } = [];
 
   private RenderFragment PlaylistOptions =>@<text>
-    @foreach (var playlist in Playlists)
+    @foreach (var playlist in Folders.Order(FolderKind.Playlist, Playlists, p => p.Id))
     {
       <PlaylistOption Playlist="playlist" Selected="playlist.Id.ToString() == Form.Playlist" />
     }

@@ -22,6 +22,9 @@ public sealed class FilterQuery
     public const string SearchKey = "q";
     public const string SortKey = "sort";
 
+    /// <summary>The folder the page shows (interface.md, rule 21): where the search and the filters look, neither a filter nor cleared.</summary>
+    public const string FolderKey = "folder";
+
     private readonly string path;
     private readonly List<KeyValuePair<string, string>> values;
 
@@ -46,7 +49,10 @@ public sealed class FilterQuery
     public string? Search => this[SearchKey];
 
     /// <summary>A filter is chosen (neither the search nor the sort count).</summary>
-    public bool Filtered => values.Any(v => v.Key is not SearchKey and not SortKey);
+    public bool Filtered => values.Any(v => v.Key is not SearchKey and not SortKey and not FolderKey);
+
+    /// <summary>The folder the page shows, if any.</summary>
+    public Guid? Folder => Guid.TryParse(this[FolderKey], CultureInfo.InvariantCulture, out var id) ? id : null;
 
     public bool Is(string key, string value) => this[key] == value;
 
@@ -68,8 +74,8 @@ public sealed class FilterQuery
     /// <summary>A sort: the default one has no value in the address.</summary>
     public FilterOption Sort(string? value, string label) => new(label, With(SortKey, value), this[SortKey] == value);
 
-    /// <summary>« Effacer les filtres »: only the search stays.</summary>
-    public string Cleared => Address(values.Where(v => v.Key == SearchKey));
+    /// <summary>« Effacer les filtres »: only the search and the folder stay.</summary>
+    public string Cleared => Address(values.Where(v => v.Key is SearchKey or FolderKey));
 
     /// <summary>The filters kept by the search form, which sends the new search.</summary>
     public IEnumerable<KeyValuePair<string, string>> Kept => values.Where(v => v.Key != SearchKey);

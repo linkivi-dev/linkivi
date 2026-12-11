@@ -69,6 +69,10 @@ internal sealed class OrganizationDirectory(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<int> LosingAsync(Guid left, Guid joined, CancellationToken cancellationToken = default) =>
+        (await db.Memberships.Where(m => m.IsActive && !m.AllZones).Select(m => m.ZoneIds).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Count(zones => zones.Contains(left) && !zones.Contains(joined));
+
     private string DefaultZoneName(string language)
     {
         var previous = CultureInfo.CurrentUICulture;

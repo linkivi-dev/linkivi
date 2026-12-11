@@ -1,5 +1,6 @@
 @* Name and what the playlist holds, with Renommer and Supprimer in « Plus ». Publishing is on the Screens page (ecrans.md, rule 17). *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<FolderText> F
 
 <div class="playlist-head">
   <div class="playlist-title">
@@ -14,6 +15,7 @@
           <summary class="btn btn-secondary"><Icon Name="more" Class="i-sm" />@T["More"]</summary>
           <nav class="menu" aria-label="@T["More"]">
             <a href="/playlists/@View.Id?rename=true"><Icon Name="edit" Class="i-sm" />@T["Rename"]</a>
+            <a href="/playlists?move=@View.Id"><Icon Name="folder" Class="i-sm" />@F["MoveTo"]</a>
             <div class="sep"></div>
             <a class="danger" href="/playlists/@View.Id?delete=true"><Icon Name="trash" Class="i-sm" />@T["DeletePlaylist"]</a>
           </nav>

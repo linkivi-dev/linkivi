@@ -4,7 +4,7 @@
 <ul class="screen-grid @Class" aria-label="@Label">
   @foreach (var screen in Screens)
   {
-    <li data-screen="@screen.Id">
+    <li data-screen="@screen.Id" data-folder-item="@(Movable ? screen.Id : null)" data-folder-label="@(Movable ? screen.Name : null)">
       <a class="screen-card @(screen.Shape.IsPortrait ? "is-portrait" : "") @(screen.State == ScreenState.Offline ? "is-off" : "")"
          href="/screens?open=@screen.Id" aria-label="@screen.Name" aria-describedby="screen-@screen.Id">
         <span class="screen-thumb">
@@ -74,6 +74,10 @@
 </ul>
 
 @code {
+  /// <summary>The cards can be dragged onto the title of a zone.</summary>
+  [Parameter]
+  public bool Movable { get; set; }
+
   /// <summary>« Puis Bienvenue · Hors horaires à 20:00 » (ecrans.md, rule 37).</summary>
   private string Next(ScheduleNow agenda) =>
     string.Join(" · ", agenda.Next.Take(3).Select((change, i) => i == 0

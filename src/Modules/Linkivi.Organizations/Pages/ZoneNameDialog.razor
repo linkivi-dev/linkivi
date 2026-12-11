@@ -5,7 +5,7 @@
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="zone-dialog-title">@Title</h2>
-      <a class="modal-close" href="@OrganizationTabs.Zones" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-body">
       <div class="field @(Error is null ? "" : "invalid")">
@@ -25,7 +25,7 @@
       </div>
     </div>
     <div class="modal-foot">
-      <a class="btn btn-secondary" href="@OrganizationTabs.Zones">@T["Cancel"]</a>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
       <button class="btn btn-primary" type="submit">@Button</button>
     </div>
   </form>
@@ -52,6 +52,10 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  /// <summary>Where Fermer and Annuler lead.</summary>
+  [Parameter]
+  public string Back { get; set; } = OrganizationTabs.Zones;
 
   /// <summary>What the dialog posts, read by the page that shows it.</summary>
   public sealed class ZoneInput

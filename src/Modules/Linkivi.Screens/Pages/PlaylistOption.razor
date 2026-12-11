@@ -1,8 +1,9 @@
 @* A playlist in a chooser, with its first picture and its number of contents (interface.md, rule 13). *@
 @inject IStringLocalizer<ScreenText> T
+@inject FolderLabels Folders
 
 <option value="@(Value ?? Playlist.Id.ToString())" selected="@Selected" disabled="@Disabled" data-thumb="@ChoiceThumb.Media(Playlist.Cover)"
-        data-hint="@Count">@Playlist.Name</option>
+        data-hint="@Count" data-folder="@Folders.Of(FolderKind.Playlist, Playlist.Id)">@Playlist.Name</option>
 
 @code {
   [Parameter, EditorRequired]

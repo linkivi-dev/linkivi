@@ -1,0 +1,42 @@
+@* « Hall 1 est maintenant dans la zone Siège », with « Annuler » (interface.md, rule 29), and who no longer sees it. *@
+@inject IStringLocalizer<ScreenText> T
+@inject IStringLocalizer<FolderText> F
+
+<div class="alert alert-success" role="status">
+  <div class="row-inline">
+    <span>@T["ZoneMoved", Screen, Zone]@if (Lost > 0)
+      {
+        @(" " + T[Lost == 1 ? "ZoneLostOne" : "ZoneLostMany", Lost, From])
+      }</span>
+    <form method="post" @formname="zone-undo" @onsubmit="OnUndo">
+      <AntiforgeryToken />
+      <input type="hidden" name="Undo.Id" value="@ScreenId" />
+      <input type="hidden" name="Undo.Action" value="@FromId" />
+      <button class="btn btn-secondary btn-small" type="submit">@F["Undo"]</button>
+    </form>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Guid ScreenId { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Screen { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Zone { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public Guid FromId { get; set; }
+
+  [Parameter, EditorRequired]
+  public string From { get; set; } = "";
+
+  /// <summary>Members limited to the zone left, who no longer see the screen.</summary>
+  [Parameter]
+  public int Lost { get; set; }
+
+  [Parameter]
+  public EventCallback OnUndo { get; set; }
+}

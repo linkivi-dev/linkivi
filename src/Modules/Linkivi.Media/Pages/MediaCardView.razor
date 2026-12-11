@@ -2,7 +2,7 @@
    by media.js; under its size, the playlists that use it. *@
 @inject IStringLocalizer<MediaText> T
 
-<li class="media-card" data-media-state="@(Card.State == MediaState.Converting ? "converting" : null)" data-id="@Card.Id">
+<li class="media-card" data-media-state="@(Card.State == MediaState.Converting ? "converting" : null)" data-id="@Card.Id" data-folder-item="@Card.Id" data-folder-label="@Card.Name">
   <a class="media-open" href="@Href" aria-label="@T["OpenLabel", Card.Name]">
     @if (Card.State == MediaState.Ready)
     {
@@ -33,6 +33,10 @@
     }
   </a>
   <div class="media-name" title="@Card.Name">@Card.Name</div>
+  @if (Where is not null)
+  {
+    <div class="folder-where"><Icon Name="folder" Class="i-sm" /><span>@Where</span></div>
+  }
   <div class="media-meta">
     @switch (Card.State)
     {
@@ -61,6 +65,10 @@
 
   [Parameter, EditorRequired]
   public string Href { get; set; } = "";
+
+  /// <summary>The folder of the media, named when a search or a filter looks in every folder (interface.md, rule 26).</summary>
+  [Parameter]
+  public string? Where { get; set; }
 
   /// <summary>The playlists that use the media, by name (rule 16).</summary>
   [Parameter]

@@ -322,4 +322,9 @@
   <data name="OpenScene" xml:space="preserve"><value>Open the scene</value></data>
   <data name="ScheduleSceneFormat" xml:space="preserve"><value>A screen aimed at is not of the scene's format. Choose screens of its format, or another scene.</value></data>
   <data name="PlanScreens" xml:space="preserve"><value>Your Free offer includes one screen, and it is already connected. To show your content on another device, use « Replace the device » on that screen; the Essential offer is coming soon.</value></data>
+  <data name="NewZone" xml:space="preserve"><value>New zone</value></data>
+  <data name="ZoneDropInto" xml:space="preserve"><value>Move to zone “{0}”</value></data>
+  <data name="ZoneMoved" xml:space="preserve"><value>“{0}” is now in zone “{1}”.</value></data>
+  <data name="ZoneLostOne" xml:space="preserve"><value>1 person limited to “{1}” no longer sees it.</value></data>
+  <data name="ZoneLostMany" xml:space="preserve"><value>{0} people limited to “{1}” no longer see it.</value></data>
 </root>

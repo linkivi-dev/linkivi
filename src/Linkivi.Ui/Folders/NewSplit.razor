@@ -1,0 +1,44 @@
+@namespace Linkivi.Ui
+@* The main button of a page cut in two (interface.md, rule 19): the everyday action stays one click away; the arrow adds « Nouveau dossier »
+   and the page's other new things (« Nouvelle zone » on Écrans). *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<div class="btn-split new-split">
+  <a class="btn btn-primary" href="@Href"><Icon Name="@IconName" Class="i-sm" />@Label</a>
+  <details class="dropdown new-more">
+    <summary class="btn btn-primary btn-caret" aria-label="@T["MoreChoices"]" title="@T["MoreChoices"]"><Icon Name="down" Class="i-sm" /></summary>
+    <div class="menu">
+      <a href="@Href"><Icon Name="@IconName" Class="i-sm" />@(LongLabel ?? Label)</a>
+      @if (OnNewFolder.HasDelegate)
+      {
+        <form method="post" @formname="folder-new" @onsubmit="OnNewFolder">
+          <AntiforgeryToken />
+          <button type="submit"><Icon Name="folder" Class="i-sm" />@T["NewFolder"]</button>
+        </form>
+      }
+      @ChildContent
+    </div>
+  </details>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Label { get; set; } = "";
+
+  /// <summary>The same action in the menu, when it needs more words (« Importer des médias »).</summary>
+  [Parameter]
+  public string? LongLabel { get; set; }
+
+  [Parameter]
+  public string IconName { get; set; } = "plus";
+
+  [Parameter]
+  public EventCallback OnNewFolder { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+}

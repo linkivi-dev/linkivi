@@ -1,5 +1,7 @@
 @page "/compositions"
+@inherits FolderPageBase
 @using Linkivi.Playlists.Compositions
+@inject FolderLabels FolderLabels
 @inject CompositionLibrary Library
 @inject PlaylistService Playlists
 @inject PlaylistAccess Access
@@ -11,12 +13,32 @@
 
 <div class="page-full">
   <div class="page-head">
-    <h1>@T["Title"]</h1>
-    @if (Access.CanEdit)
+    @if (folder is not null)
     {
-      <a class="btn btn-primary" href="/compositions/new"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      <FolderTitle Title="@T["Title"]" RootHref="@Here(null)" Id="folder.Id" Name="@folder.Name" CanEdit="Access.CanEdit" RenameHref="@Here(folder.Id, $"rename={folder.Id}")"
+                   DeleteHref="@Here(folder.Id, "deletefolder=true")" Renaming="@(RenameFolder == folder.Id && Access.CanEdit)" OnRename="RenameFolderAsync" />
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="@NewHref"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    }
+    else
+    {
+      <h1>@T["Title"]</h1>
+      @if (Access.CanEdit)
+      {
+        <NewSplit Href="/compositions/new" Label="@T["New"]" OnNewFolder="NewFolderAsync" />
+      }
     }
   </div>
+  @if (folderDone is not null)
+  {
+    <FolderToast Text="@FolderMessage(folderDone)" UndoAction="@FolderWords.UndoAction(folderDone)" UndoId="folderDone.Folder" OnUndo="UndoFolderAsync" />
+  }
+  @if (FolderError is not null)
+  {
+    <FolderToast Text="@FolderWords.Error(F, FolderError)" Error="true" />
+  }
   @if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status">@done</div>
@@ -30,12 +52,30 @@
     <FilterBar Action="/compositions" Query="query" Groups="CompositionWords.Groups(query, T)" SearchId="composition-search" SearchLabel="@T["Search"]"
                Placeholder="@T["Search"]" Count="@CountText" />
   }
-  @if (shown.Count > 0)
+  @if (shown.Count > 0 || folderCards.Count > 0)
   {
     <ul class="comp-grid" aria-label="@T["Title"]">
+      @foreach (var card in folderCards)
+      {
+        <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
+          <Mosaic>
+            @for (var i = 0; i < 4; i++)
+            {
+              @if (i < card.Inside.Count)
+              {
+                <span class="folder-cell"><span class="composition-drawing" style="aspect-ratio:@CompositionWords.Ratio(card.Inside[i])" data-composition="@CompositionWords.Page(card.Inside[i])" data-still="true" aria-hidden="true"></span></span>
+              }
+              else
+              {
+                <span class="folder-cell is-empty"></span>
+              }
+            }
+          </Mosaic>
+        </FolderCard>
+      }
       @foreach (var card in shown)
       {
-        <li class="comp-card" data-testid="composition-card">
+        <li class="comp-card" data-testid="composition-card" data-folder-item="@card.Id" data-folder-label="@card.Name">
           <a class="comp-thumb" href="@OpenHref(card)" aria-label="@T["Open", card.Name]">
             <span class="composition-drawing" style="aspect-ratio:@CompositionWords.Ratio(card)" data-composition="@CompositionWords.Page(card)" data-still="true" aria-hidden="true"></span>
           </a>
@@ -48,6 +88,10 @@
               }@CompositionWords.Use(card, T)</span>
           </div>
           <div class="comp-meta">@CompositionWords.Updated(card.UpdatedAt, now, T)</div>
+          @if (folder is null && !AtRoot && shelf.Of(card.Id) is { } placed)
+          {
+            <div class="folder-where"><Icon Name="folder" Class="i-sm" />@placed.Name</div>
+          }
           @if (Access.CanEdit)
           {
             <details class="row-menu comp-more">
@@ -55,10 +99,11 @@
               <nav class="menu" aria-label="@T["More", card.Name]">
                 <a href="/compositions/@card.Id"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
                 <button type="submit" form="composition-act" name="duplicate" value="@card.Id"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
-                <a href="@Here($"addto={card.Id}")"><Icon Name="list" Class="i-sm" />@T["AddToList"]</a>
-                <a href="@Here($"preview={card.Id}")"><Icon Name="eye" Class="i-sm" />@T["Preview"]</a>
+                <a href="@Link($"addto={card.Id}")"><Icon Name="list" Class="i-sm" />@T["AddToList"]</a>
+                <a href="@Link($"move={card.Id}")"><Icon Name="folder" Class="i-sm" />@F["MoveTo"]</a>
+                <a href="@Link($"preview={card.Id}")"><Icon Name="eye" Class="i-sm" />@T["Preview"]</a>
                 <div class="sep"></div>
-                <a class="danger" href="@Here($"delete={card.Id}")"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+                <a class="danger" href="@Link($"delete={card.Id}")"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
               </nav>
             </details>
           }
@@ -66,9 +111,16 @@
       }
     </ul>
   }
-  else if (cards.Count > 0)
+  else if (cards.Count > 0 && (query.Filtered || query.Search is not null))
   {
-    <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])</p>
+    <p class="muted">@(query.Filtered ? T["NoMatchFilters"] : T["NoMatch", query.Search ?? ""])@if (folder is not null)
+      {
+        @(" ")<a href="@Here(null)">@F["SearchEverywhere"]</a>
+      }</p>
+  }
+  else if (folder is not null)
+  {
+    <p class="muted">@F["EmptyFolder"]</p>
   }
   else
   {
@@ -86,10 +138,19 @@
 
 @if (Access.CanEdit)
 {
+  <FolderDropForm OnSubmit="DropAsync" Choices="Choices" Inside="@(folder is not null)" CanEdit="Access.CanEdit" Items="@Move?.ToString()" />
   <form id="composition-act" method="post" @formname="composition-act" @onsubmit="DuplicateAsync"><AntiforgeryToken /></form>
 }
 
-@if (Find(Preview) is { } previewed)
+@if (DeleteFolder && folder is not null && Access.CanEdit)
+{
+  <FolderDeleteDialog Id="folder.Id" Name="@folder.Name" Content="@(shown.Count > 0 ? CountOf(shown.Count) : null)" PageTitle="@T["Title"]" CancelHref="@Here(folder.Id)" OnSubmit="DeleteFolderAsync" />
+}
+else if (Access.CanEdit && Find(Move) is { } moved)
+{
+  <FolderMoveDialog Name="@moved.Name" Choices="Choices" Current="@shelf.Of(moved.Id)?.Id" CancelHref="@Back" />
+}
+else if (Find(Preview) is { } previewed)
 {
   <CompositionPreviewDialog Card="previewed" Back="@Back" CanEdit="Access.CanEdit" />
 }

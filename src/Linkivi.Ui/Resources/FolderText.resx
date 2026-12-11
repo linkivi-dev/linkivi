@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="MoreChoices" xml:space="preserve"><value>More choices</value></data>
+  <data name="FolderActions" xml:space="preserve"><value>Folder actions</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="DeleteMenu" xml:space="preserve"><value>Delete folder…</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete the folder “{0}”?</value></data>
+  <data name="DeleteText" xml:space="preserve"><value>Its content ({0}) is not deleted: it goes back to {1}.</value></data>
+  <data name="DeleteEmpty" xml:space="preserve"><value>The folder is empty.</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete folder</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Created" xml:space="preserve"><value>Folder “{0}” created with {1}.</value></data>
+  <data name="CreatedEmpty" xml:space="preserve"><value>Folder “{0}” created.</value></data>
+  <data name="Moved" xml:space="preserve"><value>Put in “{0}”: {1}.</value></data>
+  <data name="Out" xml:space="preserve"><value>Taken out of the folder: {0}.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Folder deleted: {0} back in {1}.</value></data>
+  <data name="DeletedEmpty" xml:space="preserve"><value>Folder deleted.</value></data>
+  <data name="Restored" xml:space="preserve"><value>Folder restored.</value></data>
+  <data name="Renamed" xml:space="preserve"><value>Folder renamed.</value></data>
+  <data name="Undone" xml:space="preserve"><value>Folder removed.</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Give the folder a name.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>A folder name has 60 characters at most.</value></data>
+  <data name="NameTaken" xml:space="preserve"><value>A folder already has this name.</value></data>
+  <data name="Gone" xml:space="preserve"><value>This folder no longer exists.</value></data>
+  <data name="MoveTo" xml:space="preserve"><value>Move to…</value></data>
+  <data name="NoFolder" xml:space="preserve"><value>No folder</value></data>
+  <data name="SelectedOne" xml:space="preserve"><value>1 selected</value></data>
+  <data name="SelectedMany" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="PutIn" xml:space="preserve"><value>Put in…</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Select" xml:space="preserve"><value>Select “{0}”</value></data>
+  <data name="DropCreate" xml:space="preserve"><value>Create a folder</value></data>
+  <data name="DropInto" xml:space="preserve"><value>Put in “{0}”</value></data>
+  <data name="DropOut" xml:space="preserve"><value>Drop here to take out of the folder</value></data>
+  <data name="SearchEverywhere" xml:space="preserve"><value>Search in all folders</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open the folder “{0}”</value></data>
+  <data name="InFolder" xml:space="preserve"><value>In the folder “{0}”</value></data>
+  <data name="FolderOne" xml:space="preserve"><value>1 folder</value></data>
+  <data name="FolderMany" xml:space="preserve"><value>{0} folders</value></data>
+  <data name="Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Move “{0}” to</value></data>
+</root>

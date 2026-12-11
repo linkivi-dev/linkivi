@@ -190,6 +190,31 @@ internal sealed class ScreenService(
         return ScreenOutcome.Done;
     }
 
+    /// <summary>
+    /// A screen dropped on the title of a zone (interface.md, rule 29): only its zone changes, at once. Moved into a zone whose screens play in
+    /// step, it becomes « À publier » by itself. Gives the zone it left.
+    /// </summary>
+    public async Task<(ScreenOutcome Outcome, Guid? From)> MoveZoneAsync(Guid id, Guid zoneId, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (await db.Screens.SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } screen
+            || !access.Sees(snapshot.ZoneOf(screen)))
+        {
+            return (ScreenOutcome.NotFound, null);
+        }
+
+        if (!snapshot.Zones.Any(z => z.Id == zoneId) || !access.Sees(zoneId))
+        {
+            return (ScreenOutcome.ZoneRefused, null);
+        }
+
+        var from = screen.ZoneId;
+        screen.ZoneId = zoneId;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return (ScreenOutcome.Done, from);
+    }
+
     /// <summary>The token is worth nothing from now on; a listening device is told at once (rule 10).</summary>
     public async Task<ScreenOutcome> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {

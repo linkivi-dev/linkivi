@@ -1,0 +1,14 @@
+@* Écrans (interface.md, rule 29): the hidden form that folders.js sends when a screen is dropped on the title of a zone, and the message after,
+   with « Annuler ». *@
+@inject IStringLocalizer<ScreenText> T
+
+<form id="folder-drop-form" method="post" class="folder-drop-form" @formname="zone-drop" @onsubmit="OnDrop" data-folder-form>
+  <AntiforgeryToken />
+  <input type="hidden" name="Drop.Items" data-folder-items />
+</form>
+<template data-folder-ui data-zones="true" data-into="@T["ZoneDropInto", "{0}"]"></template>
+
+@code {
+  [Parameter]
+  public EventCallback OnDrop { get; set; }
+}

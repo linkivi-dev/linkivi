@@ -39,6 +39,8 @@ export interface SaveTarget {
   part: number | null;
   replaces: string | null;
   fixed: boolean;
+  /** The folder of the Compositions page it was made in (interface.md, rule 21). */
+  folder: string | null;
 }
 
 export async function savePage(id: string | null, version: number, name: string, doc: Page, playlistId: string | null, at: number | null, target?: SaveTarget): Promise<SaveAnswer> {

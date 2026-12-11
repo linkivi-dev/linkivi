@@ -7,7 +7,7 @@ namespace Linkivi.Playlists.Pages;
 /// <summary>The « Filtres » panel of Listes (listes.md, rule 5): the groups of choices, and the cards they keep, sorted.</summary>
 internal static class PlaylistFilters
 {
-    private static readonly string[] Keys = [FilterQuery.SearchKey, "screens", "zone", "content", FilterQuery.SortKey];
+    private static readonly string[] Keys = [FilterQuery.SearchKey, "screens", "zone", "content", FilterQuery.SortKey, FilterQuery.FolderKey];
 
     public static FilterQuery Query(string uri) => FilterQuery.Read("/playlists", uri, Keys);
 

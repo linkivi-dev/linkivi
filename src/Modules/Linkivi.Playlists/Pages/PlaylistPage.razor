@@ -3,6 +3,7 @@
 @attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = ImportLimits.MaxRequestBytes)]
 @using Linkivi.Media.Contracts
 @using Linkivi.Organizations.Contracts
+@inject FolderLabels FolderLabels
 @inject PlaylistService Playlists
 @inject PlaylistEditor Editor
 @inject SlideshowEditor Slideshows

@@ -1,0 +1,55 @@
+@namespace Linkivi.Ui
+@* A folder in the grid of its page (interface.md, rules 17 and 19): the mosaic of its first items, its name, how many items. Items are
+   dropped on it (folders.js). Just made, its name is a field, ready to type. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<li class="folder-card @Class" data-folder-drop="@Id" data-folder-name="@Name">
+  <a class="folder-open" href="@Href" aria-label="@T["OpenFolder", Name]">
+    <span class="folder-mosaic">@Mosaic</span>
+  </a>
+  @if (Renaming)
+  {
+    <form method="post" class="folder-rename" @formname="folder-rename" @onsubmit="OnRename" data-folder-rename>
+      <AntiforgeryToken />
+      <input type="hidden" name="Rename.Id" value="@Id" />
+      <Icon Name="folder" Class="i-sm" />
+      <input class="input" name="Rename.Name" value="@Name" maxlength="60" aria-label="@T["FolderName"]" autofocus />
+      <button class="btn btn-secondary btn-small" type="submit">@T["Save"]</button>
+    </form>
+  }
+  else
+  {
+    <div class="folder-name" title="@Name"><Icon Name="folder" Class="i-sm" /><span>@Name</span></div>
+  }
+  <div class="folder-meta">@CountText</div>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  /// <summary>« 12 médias ».</summary>
+  [Parameter, EditorRequired]
+  public string CountText { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  /// <summary>Up to four cells (« folder-cell ») drawn by the page.</summary>
+  [Parameter]
+  public RenderFragment? Mosaic { get; set; }
+
+  [Parameter]
+  public bool Renaming { get; set; }
+
+  [Parameter]
+  public EventCallback OnRename { get; set; }
+
+  /// <summary>The look of the page's own cards, such as « media-card ».</summary>
+  [Parameter]
+  public string? Class { get; set; }
+}

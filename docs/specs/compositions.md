@@ -131,7 +131,7 @@ Dépend de : `medias` (médiathèque, import, utilisation des médias), `listes`
 
 ## Hors périmètre
 - Dynamique autre que Flux RSS (date et heure, compte à rebours, compteur, graphiques), Données (champs reliés, listes, conditions).
-- IA, galerie par secteur, dossiers de compositions, compositions par zone.
+- IA, galerie par secteur, sous-dossiers de compositions (les dossiers d'un niveau sont dans `interface.md`, règles 17 à 30), compositions par zone.
 - Utilisation sur téléphone ou tablette.
 
 ## Vérifications réelles

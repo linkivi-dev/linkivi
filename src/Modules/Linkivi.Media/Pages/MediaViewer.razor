@@ -34,6 +34,7 @@
             </div>
           </div>
           <noscript><button class="btn btn-secondary" type="submit">@T["SaveName"]</button></noscript>
+          @Folder
         }
         else
         {
@@ -113,4 +114,8 @@
     /// <summary>The address opened next when the name was left for a link of the viewer; the viewer itself otherwise.</summary>
     public string? Then { get; set; }
   }
+
+  /// <summary>« Déplacer vers… » (interface.md, rule 22).</summary>
+  [Parameter]
+  public RenderFragment? Folder { get; set; }
 }

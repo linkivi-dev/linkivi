@@ -7,6 +7,7 @@
     <ProjectReference Include="..\Linkivi.Ui\Linkivi.Ui.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Accounts\Linkivi.Accounts.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Feeds\Linkivi.Feeds.csproj" />
+    <ProjectReference Include="..\Modules\Linkivi.Folders\Linkivi.Folders.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Weather\Linkivi.Weather.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Media\Linkivi.Media.csproj" />
     <ProjectReference Include="..\Modules\Linkivi.Playlists\Linkivi.Playlists.csproj" />

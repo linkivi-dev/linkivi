@@ -117,6 +117,7 @@ public partial class PlaylistPage
             return;
         }
 
+        await FolderLabels.ReadAsync();
         view = await Playlists.FindAsync(Id);
         feedsDown = Feeds.Failing(view?.Contents.Select(c => c.Rss?.Address).OfType<string>() ?? []);
         if (view?.Contents.Any(c => c.IsComposition) == true)

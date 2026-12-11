@@ -22,7 +22,7 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 | Carte écran (aperçu, liste diffusée, état, dernier contact) | simplifier | Partir de la dernière version allégée ; une seule carte. |
 | Page Écrans : en ligne et hors ligne séparés, filtre, recherche | garder |  |
 | Vue arborescence aire › zone › écran | abandonner | Hors V1 ; pas d'aires en V1. |
-| Dossiers d'écrans | abandonner | Hors V1 (décision du 2026-11-30). Les zones suffisent à ranger. |
+| Dossiers d'écrans | abandonner | Les zones suffisent à ranger (confirmé le 2026-12-11) : on glisse un écran sur le titre d'une zone, les zones se replient (`interface.md`, règle 29). |
 | Écran découpé en 2 ou 3 zones, une liste par zone | abandonner | Hors V1, premier candidat au retour. |
 | Murs d'écrans (grille, identification, réorganiser, dissoudre) | abandonner | Hors V1 (plan Pro). |
 | Lecture synchronisée entre écrans d'une zone | abandonner | Hors V1 ; le principe (position déduite de l'heure du serveur) est à conserver pour plus tard. |

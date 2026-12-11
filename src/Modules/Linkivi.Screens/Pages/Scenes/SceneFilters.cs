@@ -7,7 +7,7 @@ namespace Linkivi.Screens.Pages.Scenes;
 /// <summary>The search and the « Filtres » panel of Scènes (scenes.md, rule 3): format, and whether screens show it.</summary>
 internal static class SceneFilters
 {
-    private static readonly string[] Keys = [FilterQuery.SearchKey, "format", "screens"];
+    private static readonly string[] Keys = [FilterQuery.SearchKey, "format", "screens", FilterQuery.FolderKey];
 
     public static FilterQuery Query(string uri) => FilterQuery.Read("/scenes", uri, Keys);
 

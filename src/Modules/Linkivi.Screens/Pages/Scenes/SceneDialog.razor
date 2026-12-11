@@ -1,6 +1,7 @@
 @* The window of a scene (scenes.md, rules 4 to 9; maquette scenes-decoupage-widgets.html): the same shape as a screen's, settings and widgets in two
    tabs on the left, the scene at its format on the right, where each part's playlist is chosen in its middle. Read only for a viewer. *@
 @inject IStringLocalizer<SceneText> T
+@inject IStringLocalizer<FolderText> F
 
 <div class="overlay">
   @if (CanEdit)
@@ -16,6 +17,7 @@
           <span class="actions">
             <a class="btn btn-danger-outline" href="/scenes?delete=@id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
             <button class="btn btn-secondary" type="submit" form="scene-duplicate"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
+            <a class="btn btn-secondary" href="/scenes?move=@id"><Icon Name="folder" Class="i-sm" />@F["MoveTo"]</a>
           </span>
         }
         else

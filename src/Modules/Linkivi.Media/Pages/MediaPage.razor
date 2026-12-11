@@ -1,4 +1,5 @@
 @page "/media"
+@inherits FolderPageBase
 @attribute [Microsoft.AspNetCore.Mvc.RequestSizeLimit(MediaService.MaxRequestBytes)]
 @attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = MediaService.MaxRequestBytes)]
 @inject MediaService Media
@@ -14,12 +15,32 @@
 
 <div class="page-full">
   <div class="page-head">
-    <h1>@T["Title"]</h1>
-    @if (Access.CanEdit)
+    @if (folder is not null)
     {
-      <a class="btn btn-primary" href="/media?import=true"><Icon Name="upload" Class="i-sm" />@T["Import"]</a>
+      <FolderTitle Title="@T["Title"]" RootHref="@Here(null)" Id="folder.Id" Name="@folder.Name" CanEdit="Access.CanEdit" RenameHref="@Here(folder.Id, $"rename={folder.Id}")"
+                   DeleteHref="@Here(folder.Id, "deletefolder=true")" Renaming="@(RenameFolder == folder.Id && Access.CanEdit)" OnRename="RenameFolderAsync" />
+      @if (Access.CanEdit)
+      {
+        <a class="btn btn-primary" href="@Here(folder.Id, "import=true")"><Icon Name="upload" Class="i-sm" />@T["Import"]</a>
+      }
+    }
+    else
+    {
+      <h1>@T["Title"]</h1>
+      @if (Access.CanEdit)
+      {
+        <NewSplit Href="/media?import=true" Label="@T["Import"]" LongLabel="@T["ImportImages"]" IconName="upload" OnNewFolder="NewFolderAsync" />
+      }
     }
   </div>
+  @if (folderDone is not null)
+  {
+    <FolderToast Text="@FolderMessage(folderDone)" UndoAction="@FolderWords.UndoAction(folderDone)" UndoId="folderDone.Folder" OnUndo="UndoFolderAsync" />
+  }
+  @if (FolderError is not null)
+  {
+    <FolderToast Text="@FolderWords.Error(F, FolderError)" Error="true" />
+  }
   @if (use is { Limited: true })
   {
     <MediaGauge Use="use" />
@@ -59,12 +80,30 @@
     <FilterBar Action="/media" Query="query" Groups="MediaFilters.Groups(query, T)" SearchId="media-search" SearchLabel="@T["Search"]"
                Placeholder="@T["SearchPlaceholder"]" Count="@CountText" />
   }
-  @if (page.Cards.Count > 0)
+  @if (page.Cards.Count > 0 || folderCards.Count > 0)
   {
     <ul class="media-grid" aria-label="@T["Title"]">
+      @foreach (var card in folderCards)
+      {
+        <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
+          <Mosaic>
+            @for (var i = 0; i < 4; i++)
+            {
+              @if (i < card.Thumbs.Count)
+              {
+                <span class="folder-cell"><img src="/media/@card.Thumbs[i]/thumbnail" alt="" loading="lazy" /></span>
+              }
+              else
+              {
+                <span class="folder-cell is-empty"></span>
+              }
+            }
+          </Mosaic>
+        </FolderCard>
+      }
       @foreach (var card in page.Cards)
       {
-        <MediaCardView Card="card" Href="@Link("open", card.Id)" Users="@users[card.Id].ToList()" />
+        <MediaCardView Card="card" Href="@Link("open", card.Id)" Users="@users[card.Id].ToList()" Where="@(folder is null && !AtRoot ? shelf.Of(card.Id)?.Name : null)" />
       }
     </ul>
     @if (page.More)
@@ -74,11 +113,21 @@
   }
   else if (query.Filtered)
   {
-    <p class="muted">@T["NoMatchFilters"]</p>
+    <p class="muted">@T["NoMatchFilters"]@if (folder is not null)
+      {
+        @(" ")<a href="@Here(null)">@F["SearchEverywhere"]</a>
+      }</p>
   }
   else if (query.Search is { } search)
   {
-    <p class="muted">@T["NoMatch", search]</p>
+    <p class="muted">@T["NoMatch", search]@if (folder is not null)
+      {
+        @(" ")<a href="@Here(null)">@F["SearchEverywhere"]</a>
+      }</p>
+  }
+  else if (folder is not null)
+  {
+    <p class="muted">@F["EmptyFolder"]</p>
   }
   else
   {
@@ -94,7 +143,15 @@
   }
 </div>
 
-@if (Import && Access.CanEdit)
+@if (Access.CanEdit)
+{
+  <FolderDropForm OnSubmit="DropAsync" Choices="Choices" Inside="@(folder is not null)" CanEdit="Access.CanEdit" Items="@(target?.Id.ToString())" />
+}
+@if (DeleteFolder && folder is not null && Access.CanEdit)
+{
+  <FolderDeleteDialog Id="folder.Id" Name="@folder.Name" Content="@(page.All > 0 && folder.Items.Count > 0 ? CountOf(page.Total) : null)" PageTitle="@T["Title"]" CancelHref="@Here(folder.Id)" OnSubmit="DeleteFolderAsync" />
+}
+else if (Import && Access.CanEdit)
 {
   <ImportDialog Results="imported" Error="@importError" OnSubmit="ImportAsync" />
 }
@@ -105,7 +162,11 @@ else if (target is not null && Retouch is not null && Access.CanEdit && target.C
 else if (target is not null && row is not null)
 {
   <MediaViewer Media="target" Row="row" CanEdit="Access.CanEdit" Name="@(Input.Name ?? target.Name)" Error="@error" UsedBy="usedBy"
-               Href="@(id => Link("open", id))" Close="@Home" Retouch="@Link("retouch", target.Id)" Delete="@Link("delete", target.Id)" OnSubmit="RenameAsync" />
+               Href="@(id => Link("open", id))" Close="@Home" Retouch="@Link("retouch", target.Id)" Delete="@Link("delete", target.Id)" OnSubmit="RenameAsync">
+    <Folder>
+      <FolderMoveMenu Choices="Choices" Current="@shelf.Of(target.Id)?.Id" />
+    </Folder>
+  </MediaViewer>
 }
 else if (target is not null && Delete is not null && Access.CanEdit)
 {
@@ -167,7 +228,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   private string MoreLink => $"/media?count={Shown + MediaService.PageSize}" + query.Query;
 
-  private string CountText => query.Filtered || query.Search is not null
+  private string CountText => AtRoot && folderCards.Count > 0
+    ? F[folderCards.Count == 1 ? "FolderOne" : "FolderMany", folderCards.Count] + " · " + CountOf(page.All)
+    : query.Filtered || query.Search is not null
     ? T["CountOf", page.Total, page.All].Value
     : T[page.Total == 1 ? "CountOne" : "CountMany", page.Total].Value;
 
@@ -182,6 +245,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       return;
     }
 
+    await LoadFoldersAsync();
     if (Done is not ("Renamed" or "Deleted" or "Imported" or "Retouched" or "Copied" or "Restored"))
     {
       Done = null;
@@ -194,7 +258,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       if (target is not null)
       {
         usedBy = await Media.UsedByAsync(id);
-        row = Delete is null ? await Media.RowAsync(MediaFilters.Of(query), id) : null;
+        row = Delete is null ? await Media.RowAsync(Scoped(MediaFilters.Of(query)), id) : null;
       }
     }
 
@@ -207,7 +271,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   private async Task LoadAsync()
   {
-    page = await Media.ListAsync(MediaFilters.Of(query), Shown);
+    page = await Media.ListAsync(Scoped(MediaFilters.Of(query)), Shown);
     users = await Uses.ReadAsync();
     use = await Quota.UseAsync();
   }
@@ -233,10 +297,15 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     }
 
     imported = await Media.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
+    if (folder is not null && imported.Where(r => r.Refusal is null && r.Id is not null).Select(r => r.Id!.Value).ToList() is { Count: > 0 } added)
+    {
+      await desk.KeepAsync(added);
+    }
+
     if (imported.All(r => r.Refusal is null))
     {
       await LoadAsync();
-      Navigation.NavigateTo($"/media?done=Imported&n={imported.Count}" + (VideosImported ? "&videos=true" : ""));
+      Navigation.NavigateTo(Here(folder?.Id, $"done=Imported&n={imported.Count}" + (VideosImported ? "&videos=true" : "")));
       return;
     }
 
@@ -279,7 +348,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     var outcome = await Media.DeleteAsync(target.Id);
     if (outcome == MediaOutcome.Done)
     {
-      Navigation.NavigateTo("/media?done=Deleted");
+      Navigation.NavigateTo(Here(folder?.Id, "done=Deleted"));
       return;
     }
 

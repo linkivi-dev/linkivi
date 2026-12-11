@@ -2,6 +2,7 @@
    proposed by zone, zone, playlist with its picture; on the right the code screen, then what the screen will show. screens.js
    checks the code, draws the boxes and the preview; without it, the form still works as a plain form. *@
 @inject IStringLocalizer<ScreenText> T
+@inject FolderLabels Folders
 @inject NavigationManager Navigation
 
 <div class="overlay">
@@ -71,11 +72,11 @@
           <label for="screen-playlist">@T["Playlist"]</label>
           <select id="screen-playlist" class="select-rich" name="Input.PlaylistId">
             <option value="" selected="@(PlaylistId is null)" data-hint="@T["NoPlaylistHint"]">@T["NoPlaylistYet"]</option>
-            @foreach (var playlist in Choices.Playlists)
+            @foreach (var playlist in Folders.Order(FolderKind.Playlist, Choices.Playlists, p => p.Id))
             {
               var look = Options.Playlists.GetValueOrDefault(playlist.Id);
               <option value="@playlist.Id" selected="@(playlist.Id == PlaylistId)" data-hint="@Contents(look)"
-                      data-thumb="@(look?.Preview is { } media ? $"/media/{media}/thumbnail" : null)">@playlist.Name</option>
+                      data-thumb="@(look?.Preview is { } media ? $"/media/{media}/thumbnail" : null)" data-folder="@Folders.Of(FolderKind.Playlist, playlist.Id)">@playlist.Name</option>
             }
           </select>
         </div>

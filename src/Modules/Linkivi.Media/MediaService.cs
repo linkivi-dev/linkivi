@@ -64,6 +64,16 @@ internal sealed partial class MediaService(
 
     private async Task<IQueryable<MediaItem>> FilteredAsync(IQueryable<MediaItem> items, MediaFilter filter, CancellationToken cancellationToken)
     {
+        if (filter.Only is { } only)
+        {
+            items = items.Where(i => only.Contains(i.Id));
+        }
+
+        if (filter.Except is { Count: > 0 } except)
+        {
+            items = items.Where(i => !except.Contains(i.Id));
+        }
+
         if (filter.Kind is { } kind)
         {
             items = items.Where(i => i.Kind == kind);
@@ -105,6 +115,17 @@ internal sealed partial class MediaService(
         }
 
         return items;
+    }
+
+    /// <summary>The media among <paramref name="ids"/> the library still shows, in that order: the content of a folder.</summary>
+    public async Task<IReadOnlyList<MediaCard>> CardsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        access.DemandView();
+        var cards = await Library.Where(i => ids.Contains(i.Id))
+            .Select(i => new MediaCard(i.Id, i.Name, i.Width, i.Height, i.Size, i.Kind, i.State, i.Progress, i.Duration))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. ids.Select(id => cards.FirstOrDefault(c => c.Id == id)).OfType<MediaCard>()];
     }
 
     public async Task<MediaDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)

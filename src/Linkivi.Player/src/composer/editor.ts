@@ -45,6 +45,8 @@ export interface Boot {
   replaces: string | null;
   /** The part shows the new composition all the time, in place of its media (scenes.md, rule 7 bis). */
   fixedPart: boolean;
+  /** Made inside a folder of the Compositions page: it goes in it (interface.md, rule 21). */
+  folder: string | null;
 }
 
 export type Panel = "templates" | "text" | "media" | "elements" | "dynamic";

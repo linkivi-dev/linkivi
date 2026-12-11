@@ -1,0 +1,36 @@
+@namespace Linkivi.Ui
+@* « Déplacer vers… » from the ⋯ menu of a card (interface.md, rule 22): a small window with the folders, sending the page's hidden form. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<div class="overlay">
+  <div class="modal folder-move-modal" role="dialog" aria-modal="true" aria-labelledby="folder-move-title">
+    <div class="modal-head">
+      <h2 id="folder-move-title">@T["MoveTitle", Name]</h2>
+      <a class="modal-close" href="@CancelHref" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body folder-move-list">
+      @foreach (var choice in Choices)
+      {
+        <button type="submit" form="folder-drop-form" name="Drop.Target" value="@choice.Id" aria-current="@(choice.Id == Current ? "true" : null)"><Icon Name="folder" Class="i-sm" />@choice.Name</button>
+      }
+      <button type="submit" form="folder-drop-form" name="Drop.Target" value="new"><Icon Name="plus" Class="i-sm" />@T["NewFolder"]</button>
+      <button type="submit" form="folder-drop-form" name="Drop.Target" value="out" aria-current="@(Current is null ? "true" : null)">@T["NoFolder"]</button>
+    </div>
+    <div class="modal-foot"><a class="btn btn-secondary" href="@CancelHref">@T["Cancel"]</a></div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<FolderChoice> Choices { get; set; } = [];
+
+  [Parameter]
+  public Guid? Current { get; set; }
+
+  [Parameter, EditorRequired]
+  public string CancelHref { get; set; } = "";
+}

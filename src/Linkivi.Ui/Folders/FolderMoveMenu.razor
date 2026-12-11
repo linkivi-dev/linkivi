@@ -1,0 +1,32 @@
+@namespace Linkivi.Ui
+@* « Déplacer vers… » in the window of an item (interface.md, rule 22): what a drag does, for the keyboard and without script. It sends the
+   page's hidden form (FolderDropForm) with the folder chosen. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+@if (Choices.Count > 0 || Current is not null)
+{
+  <details class="dropdown folder-move">
+    <summary class="btn btn-secondary btn-small"><Icon Name="folder" Class="i-sm" />@T["MoveTo"]</summary>
+    <div class="menu @MenuClass">
+      @foreach (var choice in Choices)
+      {
+        <button type="submit" form="folder-drop-form" name="Drop.Target" value="@choice.Id" aria-current="@(choice.Id == Current ? "true" : null)"><Icon Name="folder" Class="i-sm" />@choice.Name</button>
+      }
+      <div class="sep"></div>
+      <button type="submit" form="folder-drop-form" name="Drop.Target" value="out" aria-current="@(Current is null ? "true" : null)">@T["NoFolder"]</button>
+    </div>
+  </details>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<FolderChoice> Choices { get; set; } = [];
+
+  /// <summary>The folder the item is in.</summary>
+  [Parameter]
+  public Guid? Current { get; set; }
+
+  [Parameter]
+  public string? MenuClass { get; set; }
+}

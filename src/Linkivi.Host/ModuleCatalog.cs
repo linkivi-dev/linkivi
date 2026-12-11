@@ -1,5 +1,6 @@
 using Linkivi.Accounts;
 using Linkivi.Feeds;
+using Linkivi.Folders;
 using Linkivi.Media;
 using Linkivi.Modularity;
 using Linkivi.Notifications;
@@ -19,6 +20,7 @@ internal static class ModuleCatalog
     [
         new NotificationsModule(),
         new FeedsModule(),
+        new FoldersModule(),
         new WeatherModule(),
         new OrganizationsModule(),
         new MediaModule(),

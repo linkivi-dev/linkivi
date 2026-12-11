@@ -1,0 +1,40 @@
+@namespace Linkivi.Ui
+@* The hidden form that folders.js fills when items are dropped or chosen with the selection bar (interface.md, rules 20 to 23 and 27),
+   and the words and folders the script needs. « Déplacer vers… » sends it too, without script. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<form id="folder-drop-form" method="post" class="folder-drop-form" @formname="folder-drop" @onsubmit="OnSubmit" data-folder-form>
+  <AntiforgeryToken />
+  <input type="hidden" name="Drop.Items" value="@Items" data-folder-items />
+</form>
+@if (CanEdit)
+{
+  <template data-folder-ui data-create="@T["DropCreate"]" data-into="@T["DropInto", "{0}"]" data-out="@T["DropOut"]" data-one="@T["SelectedOne"]"
+            data-many="@T["SelectedMany", "{0}"]" data-put="@T["PutIn"]" data-clear="@T["ClearSelection"]" data-new="@T["NewFolder"]" data-none="@T["NoFolder"]"
+            data-select="@T["Select", "{0}"]" data-inside="@(Inside ? "true" : null)">
+    @foreach (var choice in Choices)
+    {
+      <button type="button" data-choice="@choice.Id">@choice.Name</button>
+    }
+  </template>
+}
+
+@code {
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<FolderChoice> Choices { get; set; } = [];
+
+  /// <summary>The page shows one folder: items dropped elsewhere than on its title stay in it.</summary>
+  [Parameter]
+  public bool Inside { get; set; }
+
+  /// <summary>The item « Déplacer vers… » moves, when a window is open.</summary>
+  [Parameter]
+  public string? Items { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+}

@@ -2,6 +2,7 @@
    is chosen in its middle, a playlist or, in the Médias tab, an image or a video shown all the time (rule 7 bis). Each plays what it would show if
    published now; scenes.js shows it as soon as it is chosen. *@
 @inject IStringLocalizer<SceneText> T
+@inject FolderLabels Folders
 
 <span class="scene-parts scene-edit-parts">
   @for (var index = 0; index < 3; index++)
@@ -25,18 +26,18 @@
             @if (Options.Media.Count > 0)
             {
               <optgroup label="@T["TabMedia"]">
-                @foreach (var media in Options.Media)
+                @foreach (var media in Folders.Order(FolderKind.Media, Options.Media, m => m.Id))
                 {
-                  <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-thumb="@ChoiceThumb.Media(media.Id)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]">@media.Name</option>
+                  <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-thumb="@ChoiceThumb.Media(media.Id)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]" data-folder="@Folders.Of(FolderKind.Media, media.Id)">@media.Name</option>
                 }
               </optgroup>
             }
             @if (Options.Compositions.Count > 0)
             {
               <optgroup label="@T["TabCompositions"]">
-                @foreach (var composition in Options.Compositions)
+                @foreach (var composition in Folders.Order(FolderKind.Composition, Options.Compositions, c => c.Id))
                 {
-                  <option value="@(SceneRules.CompositionPrefix + composition.Id)" selected="@(composition.Id == fixedMedia)" data-thumb-page="@Options.Pages.GetValueOrDefault(composition.Id)?.Page" data-hint="@T["FixedComposition"]">@composition.Name</option>
+                  <option value="@(SceneRules.CompositionPrefix + composition.Id)" selected="@(composition.Id == fixedMedia)" data-thumb-page="@Options.Pages.GetValueOrDefault(composition.Id)?.Page" data-hint="@T["FixedComposition"]" data-folder="@Folders.Of(FolderKind.Composition, composition.Id)">@composition.Name</option>
                 }
               </optgroup>
             }
@@ -89,7 +90,7 @@
   /// <summary>The playlists a part may play: not one that holds a scene, which would loop (rule 7 ter).</summary>
   private RenderFragment Playlists(Guid? chosen, Guid? fixedMedia) =>@<text>
     <option value="" selected="@(chosen is null && fixedMedia is null)">@T["ChoosePlaylist"]</option>
-    @foreach (var playlist in Options.Playlists.Where(p => p.Scenes.Count == 0 || p.Id == chosen))
+    @foreach (var playlist in Folders.Order(FolderKind.Playlist, Options.Playlists.Where(p => p.Scenes.Count == 0 || p.Id == chosen), p => p.Id))
     {
       <PlaylistOption Playlist="playlist" Selected="playlist.Id == chosen" />
     }
