@@ -15,6 +15,7 @@ import { forgetLanguage, keptLanguage, useLanguage } from "./language.ts";
 const tokenKey = "linkivi.screen-token";
 const config = readConfig();
 const root = document.getElementById("player") as HTMLElement;
+if (savedToken()) useLanguage(config, keptLanguage());
 const boot = startBoot(config.texts.Starting, `${config.type} ${config.version}`);
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -27,7 +28,6 @@ function savedToken(): string | null {
 }
 
 function play(token: string): void {
-  useLanguage(config, keptLanguage());
   new Session(root, token, config, boot.ready, () => {
     try {
       localStorage.removeItem(tokenKey);

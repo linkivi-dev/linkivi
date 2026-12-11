@@ -279,6 +279,11 @@ export class Stage {
     this.note.classList.toggle("busy", busy);
   }
 
+  /** The same note in other words: the screen changed language (players.md, rule 13). */
+  retext(text: string): void {
+    this.noteText.textContent = text;
+  }
+
   /** The text of the note shown now, or null. */
   get statusText(): string | null {
     return this.note.hidden ? null : this.noteText.textContent;

@@ -8,6 +8,16 @@ export function nextLanguage(wanted: string | null | undefined, current: string,
   return wanted && wanted !== current && languages[wanted] ? wanted : null;
 }
 
+/**
+ * The note shown now in the new language: « Loading… » becomes « Chargement… », so the player that clears it by its words still does.
+ * Null when no note is shown or it is not one of the player's texts.
+ */
+export function relabel(shown: string | null, before: Texts, after: Texts): string | null {
+  if (shown === null) return null;
+  const key = Object.keys(before).find((k) => before[k] === shown);
+  return key !== undefined && after[key] !== undefined ? after[key] : null;
+}
+
 /** Shows the screen in `language` from now on: dates in that language, the player's notes in its texts. True when it changed. */
 export function useLanguage(config: Config, language: string | null | undefined): boolean {
   const next = apply(config, language);

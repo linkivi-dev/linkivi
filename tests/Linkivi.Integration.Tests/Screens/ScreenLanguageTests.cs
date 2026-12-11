@@ -33,6 +33,8 @@ public class ScreenLanguageTests(PostgresFixture postgres)
         var after = await StateAsync(device);
         await PostAsync(owner, "/organization/settings", "settings",
             ("Input.Name", "Horizon SA"), ("Input.TimeZone", "Europe/Zurich"), ("Input.DefaultContentSeconds", "10"));
+        await PostAsync(owner, "/organization/settings", "settings",
+            ("Input.Name", "Horizon SA"), ("Input.TimeZone", "Europe/Zurich"), ("Input.DefaultContentSeconds", "10"), ("Input.Language", "de"));
         var kept = await InAsync(host, horizon, db => db.Organizations.Select(o => o.Language).SingleAsync(TestContext.Current.CancellationToken));
 
         Assert.Equal("fr", before.Language);
