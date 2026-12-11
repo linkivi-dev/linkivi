@@ -69,7 +69,8 @@ public class ScreenLanguageTests(PostgresFixture postgres)
         var start = page.IndexOf("id=\"player-languages\">", StringComparison.Ordinal) + "id=\"player-languages\">".Length;
         var languages = JsonDocument.Parse(page[start..page.IndexOf("</script>", start, StringComparison.Ordinal)]).RootElement;
 
-        Assert.Contains("<html lang=\"en\">", page, StringComparison.Ordinal);
+        Assert.Contains("<html lang=\"en\" translate=\"no\">", page, StringComparison.Ordinal);
+        Assert.Contains("<meta name=\"google\" content=\"notranslate\" />", page, StringComparison.Ordinal);
         Assert.Equal("Offline", languages.GetProperty("en").GetProperty("Offline").GetString());
         Assert.Equal("Hors ligne", languages.GetProperty("fr").GetProperty("Offline").GetString());
     }
