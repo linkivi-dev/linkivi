@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<!--
+  Maquette : application Météo (widget, contenu pleine page, Store)
+  Statut : proposée le 2026-12-11 (analyse, pas de code)
+  Spec touchée si validée : applications.md (règles 17 ter, 20, nouvelles règles Météo), facturation.md (règle 3), ecrans.md (règle 49),
+  players.md, contrat player-v1 (widget et contenu « weather »), deux ADR (fournisseur météo et recherche de lieux ; installation par entreprise).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkivi · Application Météo (analyse et maquette)</title>
+<style>
+:root{
+  --text:#0B1F3A;--text-2:#5A6B80;--text-3:#8795A7;--border:#E3E8EE;--border-strong:#C5CED9;--bg:#F5F7FA;--surface:#fff;--surface-2:#F0F3F7;
+  --primary:#0B1F3A;--primary-text:#fff;--accent:#2F6FAD;--focus:#3B82C4;--brand:#CC8400;--danger:#C2362B;--danger-bg:#FBE9E7;
+  --ok:#1E8E5A;--ok-bg:#E1F0E8;--ok-text:#155A38;--warn:#B7791F;--warn-bg:#FBF0DC;--warn-text:#7A4F12;--wx:#3D63F2;--night:#0B1F3A;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-size:15px;line-height:1.5}
+.doc{max-width:1360px;margin:0 auto;padding:40px 32px 80px}
+h1{font-size:28px;font-weight:500;margin:0 0 6px}
+h2{font-size:20px;font-weight:500;margin:48px 0 12px;padding-top:24px;border-top:1px solid var(--border)}
+h3{font-size:16px;font-weight:500;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:900px}
+.lead{font-size:16px;color:var(--text-2);max-width:960px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn-text)}
+.tag.ok{background:var(--ok-bg);color:var(--ok-text)}.tag.info{background:#E3EEF8;color:#1F5A8F}.tag.mute{background:var(--surface-2);color:var(--text-2)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.summary div{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.summary b{display:block;font-weight:500;margin-bottom:4px}.summary span{color:var(--text-2);font-size:14px}
+table.t{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:14px;margin:8px 0 16px}
+table.t th{text-align:left;font-weight:500;color:var(--text-2);font-size:13px;background:var(--surface-2);padding:10px 12px}
+table.t td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+table.t tr.reco td{background:#F3F8FD}
+.yes{color:var(--ok)}.no{color:var(--danger)}
+.note{font-size:13px;color:var(--text-2)}
+.cap{font-size:13px;color:var(--text-2);margin:8px 0 0}
+.frame-title{font-size:13px;font-weight:500;color:var(--text-2);margin:24px 0 8px;text-transform:none}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i-sm{width:16px;height:16px}
+/* fenêtres */
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 24px 48px rgba(11,31,58,.14);overflow:hidden;width:100%}
+.m-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--border)}
+.m-head h4{margin:0;font-size:18px;font-weight:500;flex:1}
+.m-body{display:grid;grid-template-columns:380px 1fr;min-height:520px}
+.m-set{padding:20px 24px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:18px}
+.m-prev{background:var(--surface-2);padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.m-foot{display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid var(--border)}
+.m-foot .sp{flex:1}
+.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--border)}
+.tabs span{padding:10px 12px;font-size:14px;color:var(--text-2);border-bottom:2px solid transparent}
+.tabs span.on{color:var(--text);border-color:var(--text);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:500;white-space:nowrap}
+.btn-primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn-ghost{border-color:transparent;background:none;color:var(--text-2)}
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-danger-outline{color:var(--danger);border-color:#E7B4AE}
+.btn-sm{height:28px;padding:0 10px;font-size:13px}
+.btn[disabled]{opacity:.45}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl label,.lbl{font-size:13px;font-weight:500;color:var(--text-2)}
+.input{height:36px;border:1px solid var(--border-strong);border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;background:var(--surface)}
+.input.err{border-color:var(--danger)}
+.input .ph{color:var(--text-3)}
+.input .cnt{margin-left:auto;font-size:12px;color:var(--text-3)}
+.err-msg{font-size:13px;color:var(--danger)}
+.hint{font-size:13px;color:var(--text-3)}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:6px;overflow:hidden;width:max-content}
+.seg span{padding:6px 14px;font-size:14px;border-left:1px solid var(--border-strong)}
+.seg span:first-child{border-left:0}
+.seg span.on{background:var(--primary);color:#fff}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice div{border:1px solid var(--border-strong);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2)}
+.choice div b{display:block;color:var(--text);font-weight:500;font-size:14px}
+.choice div.on{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);background:#F3F8FD}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.box{width:18px;height:18px;border:1.5px solid var(--border-strong);border-radius:4px;display:inline-grid;place-items:center}
+.box.on{background:var(--primary);border-color:var(--primary)}
+.box.on::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--border-strong);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on{background:var(--ok)}.sw.on::after{left:18px}
+.place-found{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-2)}
+.place-found b{font-weight:500}.place-found small{display:block;color:var(--text-2);font-size:12px}
+.place-found .btn{margin-left:auto}
+.dropdown{border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 24px rgba(11,31,58,.12);background:var(--surface);overflow:hidden}
+.dropdown div{padding:8px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.dropdown div small{color:var(--text-2);font-size:12px}
+.dropdown div.on{background:var(--surface-2)}
+.dropdown .foot{font-size:12px;color:var(--text-3);border-top:1px solid var(--border)}
+.dot{width:32px;height:32px;border-radius:50%;background:var(--wx);display:grid;place-items:center;color:#fff;flex:none}
+.dot svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dot.sm{width:26px;height:26px}.dot.sm svg{width:15px;height:15px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+/* aperçu d'écran */
+.screen{position:relative;background:#111;border-radius:6px;overflow:hidden;aspect-ratio:16/9;width:100%;box-shadow:0 0 0 6px #1b1b1b}
+.screen.portrait{aspect-ratio:9/16;width:200px}
+.photo{position:absolute;inset:0;background:linear-gradient(160deg,#5d7fa6 0%,#9bb7c9 45%,#d9c8a6 70%,#8a6f4e 100%)}
+.photo::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:46%;background:linear-gradient(180deg,#3d4f63,#26323f);clip-path:polygon(0 40%,18% 10%,30% 30%,46% 0,62% 28%,78% 8%,100% 35%,100% 100%,0 100%)}
+.photo.short{bottom:12%}
+.photo.short-top{top:12%}
+.slot{position:absolute;border:1.5px dashed rgba(255,255,255,.45);border-radius:6px}
+/* widget météo (coin) */
+.wx-corner{position:absolute;display:flex;align-items:center;gap:.6em;color:#fff;background:rgba(8,16,28,.62);border-radius:.6em;padding:.45em .8em;font-size:13px;backdrop-filter:blur(6px)}
+.wx-corner.light{background:rgba(255,255,255,.82);color:var(--night)}
+.wx-corner.color{background:var(--night)}
+.wx-corner .ico{width:2.1em;height:2.1em}
+.wx-corner .t{font-size:1.9em;font-weight:500;line-height:1}
+.wx-corner .p{font-size:.8em;opacity:.85;line-height:1.2}
+.wx-corner .mm{font-size:.8em;opacity:.85}
+.wx-corner.sel{outline:2px solid var(--focus);outline-offset:3px}
+.br{right:3%;bottom:5%}.tr{right:3%;top:5%}.tl{left:3%;top:5%}.bl{left:3%;bottom:5%}
+.wx-corner.s{font-size:10px}.wx-corner.l{font-size:17px}
+.wx-days{display:flex;gap:.9em;border-left:1px solid rgba(255,255,255,.25);padding-left:.8em;margin-left:.2em}
+.light .wx-days{border-color:rgba(11,31,58,.2)}
+.wx-days div{text-align:center;font-size:.78em;line-height:1.2}
+.wx-days svg{width:1.6em;height:1.6em;display:block;margin:2px auto}
+/* bandeau */
+.wx-band{position:absolute;left:0;right:0;height:12%;background:rgba(8,16,28,.92);color:#fff;display:flex;align-items:center;gap:1.2em;padding:0 2.2%;font-size:12px}
+.wx-band.bottom{bottom:0}.wx-band.top{top:0}
+.wx-band .ico{width:2em;height:2em}
+.wx-band b{font-weight:500;font-size:1.5em}
+.wx-band .sep{opacity:.35}
+.wx-band .clock{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:1.3em}
+/* pleine page */
+.wx-full{position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 0%,#24477a 0%,#0B1F3A 60%);color:#fff;display:flex;flex-direction:column;padding:5% 6%;font-size:12px}
+.wx-full.light{background:linear-gradient(180deg,#EAF1FA,#fff);color:var(--night)}
+.wx-full .hd{display:flex;align-items:baseline;gap:.8em}
+.wx-full .hd b{font-size:2.2em;font-weight:500}
+.wx-full .hd span{opacity:.7;font-size:1.1em}
+.wx-full .now{display:flex;align-items:center;gap:1.6em;margin:auto 0}
+.wx-full .now .big{width:7em;height:7em}
+.wx-full .now .tt{font-size:6em;font-weight:500;line-height:1}
+.wx-full .now .tx{font-size:1.5em}
+.wx-full .now .mm{opacity:.75;font-size:1.15em}
+.wx-full .det{display:flex;gap:1.6em;opacity:.8;font-size:1.05em;margin-top:.4em}
+.wx-full .days{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;border-top:1px solid rgba(255,255,255,.18);padding-top:1.2em}
+.wx-full.light .days{border-color:rgba(11,31,58,.14)}
+.wx-full .days div{text-align:center;font-size:1.1em}
+.wx-full .days svg{width:2.6em;height:2.6em;display:block;margin:.3em auto}
+.wx-full .days small{opacity:.7}
+.wx-full .credit{position:absolute;right:2.2%;bottom:2%;font-size:.72em;opacity:.45}
+.portrait .wx-full{font-size:8px;padding:10% 8%}
+.portrait .wx-full .now{flex-direction:column;align-items:flex-start;gap:.6em}
+.portrait .wx-full .days{grid-template-columns:1fr 1fr;row-gap:1.6em}
+.stale{display:inline-flex;align-items:center;gap:.4em;font-size:.75em;opacity:.75}
+/* pages */
+.page{display:grid;grid-template-columns:200px 1fr;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:16px 12px;font-size:14px;color:var(--text-2);display:flex;flex-direction:column;gap:4px}
+.side .wm{font-weight:500;color:var(--text);font-size:18px;padding:0 8px 12px}
+.side span{padding:6px 8px;border-radius:6px}
+.side span.on{background:var(--surface-2);color:var(--text)}
+.side small{font-size:11px;color:var(--text-3);padding:10px 8px 2px;text-transform:none}
+.main{padding:24px 28px}
+.main h5{font-size:22px;font-weight:500;margin:0 0 12px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.lrow .tx{flex:1}.lrow .tx b{font-weight:500;display:block}.lrow .tx small{color:var(--text-2);font-size:13px}
+.lrow .where{font-size:13px;color:var(--text-2);width:150px}
+.lrow.new{background:#F7FAFE;margin:0 -12px;padding:12px}
+.store{display:grid;grid-template-columns:1fr 380px;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+.store .cards{padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:var(--bg);align-items:start;align-content:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:13px}
+.card.sel{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.card .mini{height:84px;background:#111;position:relative}
+.card .cb{padding:10px 12px}
+.card .cb b{font-weight:500;font-size:14px;display:flex;align-items:center;gap:8px}
+.card .cb p{color:var(--text-2);margin:4px 0 8px;font-size:12px}
+.sheet{padding:20px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.sheet h6{margin:0;font-size:18px;font-weight:500;display:flex;align-items:center;gap:10px}
+.sheet ul{margin:0;padding-left:18px;color:var(--text-2);font-size:14px}
+.hints{display:flex;flex-wrap:wrap;gap:6px}
+.lock{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface-2);font-size:13px;color:var(--text-2)}
+.confirm{width:460px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 24px 48px rgba(11,31,58,.14)}
+.confirm .cb{padding:20px 24px}
+.confirm h4{margin:0 0 8px;font-size:18px;font-weight:500}
+.confirm ul{margin:8px 0;padding-left:18px;font-size:14px;color:var(--text-2)}
+.confirm .m-foot{justify-content:flex-end}
+.player-states{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.player-states .screen{box-shadow:0 0 0 4px #1b1b1b}
+ol.decisions{padding-left:22px;max-width:1000px}
+ol.decisions li{margin-bottom:14px}
+ol.decisions li b{font-weight:500}
+ol.decisions .reco{display:block;color:var(--ok-text);font-size:14px;margin-top:2px}
+.prs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prs div{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:14px}
+.prs b{font-weight:500;display:block;margin-bottom:6px}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin:12px 0}
+.flow span.n{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.flow .arr{color:var(--text-3)}
+@media (max-width:1000px){.summary,.prs,.player-states{grid-template-columns:1fr}.m-body,.store{grid-template-columns:1fr}.page{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="cloud-sun" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M17.1 6.3l1.4-1.4"/><path d="M8 12a4 4 0 0 1 7.5-2"/><path d="M17.5 21H9a5 5 0 1 1 1.6-9.7A4.5 4.5 0 1 1 17.5 21Z"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M17.5 19H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 12.5 4 4 0 0 1 17.5 19Z"/></symbol>
+  <symbol id="rain" viewBox="0 0 24 24"><path d="M17.5 15H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 8.5 4 4 0 0 1 17.5 15Z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+  <symbol id="snow" viewBox="0 0 24 24"><path d="M17.5 15H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 8.5 4 4 0 0 1 17.5 15Z"/><path d="M8 19h.01M12 20h.01M16 19h.01M10 22h.01M14 22h.01"/></symbol>
+  <symbol id="storm" viewBox="0 0 24 24"><path d="M17.5 15H8a5 5 0 1 1 1.4-9.8A6 6 0 0 1 21 8.5 4 4 0 0 1 17.5 15Z"/><path d="m13 15-3 4h4l-3 4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><path d="M12 20h.01"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="landscape" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1.5"/></symbol>
+  <symbol id="portrait" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="1.5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="ticker" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h8M17 10l2 2-2 2"/></symbol>
+  <symbol id="message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></symbol>
+</svg>
+
+<div class="doc">
+<span class="tag">Proposée le 11.12.2026 · analyse, pas de code</span>
+<h1>Application Météo : widget, pleine page et Store</h1>
+<p class="lead">La météo d'un lieu, sur les écrans : en <b>widget</b> (un coin ou un bandeau, par-dessus ce qui passe) et en <b>contenu pleine page</b> dans une liste. Elle n'est pas dans les six applications standard : elle s'<b>installe dans le Store</b>, et tant qu'elle n'est pas installée, rien d'elle n'apparaît. Elle n'est pas dans l'offre Free.</p>
+
+<div class="summary">
+  <div><b>Source : MET Norway</b><span>Gratuite, sans clé, usage commercial permis (mention de la source). Open-Meteo gratuit l'interdit.</span></div>
+  <div><b>Lieu cherché par nom</b><span>« Lausanne » → liste de lieux avec région et pays ; on garde le point (latitude, longitude).</span></div>
+  <div><b>Le serveur lit, l'écran garde</b><span>Une lecture par lieu toutes les 30 min environ ; l'écran garde 48 h heure par heure et 5 jours.</span></div>
+  <div><b>Installer / Désinstaller</b><span>Première application à installer : la fiche du Store a « Installer », puis « Désinstaller » en rouge.</span></div>
+</div>
+
+<h2>1. Ce que faisait le POC</h2>
+<table class="t">
+<tr><th>Dans le POC</th><th>Ce qu'on en garde</th></tr>
+<tr><td>Widget d'écran « Météo » : ville en texte libre, °C / °F ; température, min, max, vent. D'abord Open-Meteo (cache 10 min).</td><td>Le principe : le serveur lit, les écrans ne contactent jamais le service météo, l'écran garde la dernière valeur.</td></tr>
+<tr><td>Le POC a <b>quitté Open-Meteo pour WeatherAPI.com</b> parce que la licence gratuite d'Open-Meteo exclut l'usage commercial (clé sur le serveur).</td><td>La raison est toujours vraie en décembre 2026 (vérifié). On ne repart pas sur Open-Meteo gratuit.</td></tr>
+<tr><td>App « Météo » pleine page ou en coin : prévisions 3 jours, qualité de l'air, alertes (Europe), ressenti, vent, humidité, UV, lever et coucher, rafraîchissement 30 min ou 1 h dans des « options avancées ».</td><td>Simplifié : pas de mode avancé (règle du projet), pas de qualité de l'air ni d'alertes en V1 (pas de source gratuite et mondiale) ; quatre détails au choix.</td></tr>
+<tr><td>Une ville par contenu ; pour deux villes, deux contenus.</td><td>Gardé : un lieu par contenu et par widget.</td></tr>
+</table>
+
+<h2>2. D'où viennent les données</h2>
+<p>Linkivi est vendu : c'est un <b>usage commercial</b>. C'est ce qui départage les sources. Vérifié le 11.12.2026 sur les conditions de chaque service.</p>
+<table class="t">
+<tr><th>Source</th><th>Clé</th><th>Usage commercial gratuit</th><th>Limites</th><th>Ce qu'elle donne</th><th>Contraintes</th></tr>
+<tr class="reco"><td><b>MET Norway</b> (api.met.no, institut météo norvégien) <span class="tag ok">recommandée</span></td><td>Aucune</td><td class="yes">Oui, pour tout usage, applications payantes comprises</td><td>20 requêtes/s au total ; respecter l'en-tête <code>Expires</code> (souvent ~30 min)</td><td>Monde entier, heure par heure ~2,5 jours puis par 6 h jusqu'à 9 jours : température, symbole (ensoleillé, pluie…), vent, humidité, pluie en mm</td><td>Mention « Données MET Norway » (CC BY 4.0) ; en-tête User-Agent avec un contact ; 4 décimales au plus ; min/max du jour calculés par nous (à dire « donnée dérivée »). Pas de recherche de lieux.</td></tr>
+<tr><td><b>Open-Meteo</b> gratuit</td><td>Aucune</td><td class="no">Non (abonnement ou publicité = commercial)</td><td>600/min, 5 000/h, 10 000/jour par IP</td><td>Le plus simple : jours tout prêts, lever/coucher, recherche de lieux incluse</td><td>Interdit pour Linkivi tel quel.</td></tr>
+<tr><td><b>Open-Meteo</b> payant (API Standard)</td><td>Oui</td><td class="yes">Oui</td><td>1 million d'appels par mois</td><td>Comme ci-dessus</td><td>Abonnement mensuel (prix sur leur page de tarifs, à vérifier) ; plan B si MET Norway déçoit.</td></tr>
+<tr><td><b>WeatherAPI.com</b> gratuit (choix final du POC)</td><td>Oui</td><td>Oui d'après leurs offres, avec mention</td><td>Quota mensuel de l'offre gratuite (chiffres variables selon les sources)</td><td>Jours prêts, qualité de l'air, alertes</td><td>Compte et clé à garder sur le serveur, conditions d'une entreprise privée qui changent ; dépendance de plus.</td></tr>
+</table>
+<p><b>Recherche du lieu</b> (le client tape « Lausanne », Linkivi doit trouver le point) : MET Norway n'en a pas. Proposition : <b>Nominatim</b> (OpenStreetMap), appelé par le serveur seulement quand on clique « Rechercher » (leur règle interdit la saisie semi-automatique et demande 1 requête/s au plus), résultats gardés en cache, mention « © OpenStreetMap ». Les deux services passent derrière des interfaces (<code>IWeatherSource</code>, <code>IPlaceSearch</code>) avec un <b>faux fournisseur</b> pour les tests et la démo, comme Flux RSS (ADR 0024).</p>
+<p class="note">Volume attendu : un lieu = une lecture toutes les 30 min environ, quel que soit le nombre d'écrans (cache par lieu arrondi à 2 décimales, ~1 km). 200 lieux différents ≈ 10 000 lectures par jour, très loin des 20 par seconde.</p>
+
+<h2>3. Où vit la Météo dans Linkivi</h2>
+<div class="flow"><span class="n">Store › Météo › <b>Installer</b></span><span class="arr">→</span><span class="n">Réglages › Widgets : ligne <b>Météo</b> (interrupteur)</span><span class="arr">→</span><span class="n">Fenêtre d'un écran › Widgets : Météo <b>sur cet écran</b></span></div>
+<div class="flow"><span class="n">Store › Météo › <b>Installer</b></span><span class="arr">→</span><span class="n">Colonne des listes, groupe « Web et infos » : <b>Météo</b></span><span class="arr">→</span><span class="n">Contenu pleine page dans la liste</span></div>
+<p>Plus tard (3ᵉ temps, comme Flux RSS) : un élément <b>Météo</b> dans l'onglet « Dynamique » de l'outil de composition. Désinstallée, la Météo disparaît de ces trois endroits (règle 17 bis).</p>
+
+<div class="frame-title">A. Store, fiche Météo — entreprise en Essentiel ou Pro</div>
+<div class="store">
+  <div class="cards">
+    <div class="card"><div class="mini" style="background:#3A9399"></div><div class="cb"><b><span class="dot sm" style="background:#3A9399"><svg><use href="#globe"/></svg></span>Page web</b><p>Une page web en plein écran.</p><span class="tag mute">Bientôt</span></div></div>
+    <div class="card sel"><div class="mini"><div class="wx-full" style="font-size:5px;padding:6% 7%"><div class="hd"><b>Lausanne</b></div><div class="now"><svg class="big" style="stroke:#fff;fill:none;stroke-width:1.5"><use href="#cloud-sun"/></svg><span class="tt">14°</span></div></div></div><div class="cb"><b><span class="dot sm"><svg><use href="#cloud-sun"/></svg></span>Météo</b><p>La météo d'un lieu, maintenant et les jours suivants.</p><span class="tag info">Disponible</span></div></div>
+    <div class="card"><div class="mini" style="background:#F2541B"></div><div class="cb"><b><span class="dot sm" style="background:#F2541B"><svg><use href="#rss"/></svg></span>Flux RSS</b><p>Les articles d'un flux.</p><span class="tag ok">Installée</span></div></div>
+  </div>
+  <div class="sheet">
+    <h6><span class="dot"><svg><use href="#cloud-sun"/></svg></span>Météo</h6>
+    <div class="screen"><div class="wx-full" style="font-size:7px"><div class="hd"><b>Lausanne</b><span>Vaud, Suisse</span></div><div class="now"><svg class="big" style="stroke:#fff;fill:none;stroke-width:1.5"><use href="#cloud-sun"/></svg><div><div class="tt">14°</div><div class="mm">↓ 9° ↑ 17°</div></div></div><div class="days"><div>Ven.<svg style="stroke:#fff;fill:none"><use href="#rain"/></svg>13° <small>8°</small></div><div>Sam.<svg style="stroke:#fff;fill:none"><use href="#sun"/></svg>15° <small>6°</small></div><div>Dim.<svg style="stroke:#fff;fill:none"><use href="#cloud"/></svg>12° <small>5°</small></div><div>Lun.<svg style="stroke:#fff;fill:none"><use href="#snow"/></svg>3° <small>-1°</small></div></div></div></div>
+    <ul><li>Un <b>widget</b> dans un coin ou un bandeau de chaque écran</li><li>Un <b>contenu pleine page</b> dans les listes</li><li>Un lieu, °C ou °F, 4 jours à venir</li></ul>
+    <div class="hints"><span class="tag mute">Hors ligne : 2 jours</span><span class="tag mute">Mise à jour : 30 min</span><span class="tag mute">Sans compte</span></div>
+    <p class="note" style="margin:0">Données MET Norway, lieux © OpenStreetMap.</p>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary">Installer</button></div>
+  </div>
+</div>
+<p class="cap">Après « Installer » : un message « Météo est installée » en haut, l'état passe à « Installée · Gérer dans Réglages », et le bas de la fiche montre <b>Désinstaller</b> en rouge (règle 17 ter). Seuls le propriétaire et les administrateurs voient ces boutons.</p>
+
+<div class="row" style="margin-top:16px">
+  <div style="flex:1;min-width:320px">
+    <div class="frame-title">A bis. Même fiche, entreprise en Free</div>
+    <div class="lock"><svg class="i"><use href="#lock"/></svg><div><b style="color:var(--text);font-weight:500">Pas dans l'offre Free</b><br>La Météo fait partie de l'offre Essentiel, qui arrive bientôt.</div></div>
+    <p class="cap">« Installer » est remplacé par ce cadre, comme le cadenas des Scènes (facturation.md, règle 3). La carte du Store reste visible.</p>
+  </div>
+  <div style="flex:1;min-width:320px">
+    <div class="frame-title">F. Désinstaller (Météo sert déjà)</div>
+    <div class="confirm"><div class="cb"><h4>Désinstaller la Météo ?</h4><p style="font-size:14px;margin:0">Elle sert déjà :</p><ul><li>widget sur 2 écrans : Accueil, Siège · Hall</li><li>3 contenus dans 2 listes : Bienvenue, Siège</li></ul><p class="note" style="margin:0">Ils quittent les écrans au prochain « Publier ». Leurs réglages sont gardés si vous la réinstallez.</p></div><div class="m-foot"><button class="btn btn-ghost">Annuler</button><button class="btn btn-danger"><svg class="i i-sm"><use href="#trash"/></svg>Désinstaller</button></div></div>
+  </div>
+</div>
+
+<div class="frame-title">B. Réglages › Widgets, une fois la Météo installée</div>
+<div class="page"><div class="side"><span class="wm">linkivi</span><span>Accueil</span><small>Contenu</small><span>Médias</span><span>Compositions</span><span>Listes</span><small>Diffusion</small><span>Écrans</span><span class="on">Réglages</span></div>
+<div class="main"><h5>Réglages</h5><div class="tabs" style="padding:0;margin-bottom:8px"><span>Mon compte</span><span>Applications</span><span class="on">Widgets</span><span>Membres</span><span>Zones</span><span>Entreprise</span></div>
+<div class="lrow"><span class="dot" style="background:#0B1F3A"><svg><use href="#clock"/></svg></span><div class="tx"><b>Date et heure</b><small>L'heure et la date de l'entreprise.</small></div><span class="where">Sur 5 écrans sur 7</span><span class="sw on"></span></div>
+<div class="lrow"><span class="dot" style="background:#4F6BED"><svg><use href="#ticker"/></svg></span><div class="tx"><b>Texte défilant</b><small>Des messages qui défilent dans un bandeau.</small></div><span class="where">Sur 2 écrans sur 7</span><span class="sw on"></span></div>
+<div class="lrow"><span class="dot" style="background:#1F8A5B"><svg><use href="#message"/></svg></span><div class="tx"><b>Message</b><small>Une phrase fixe.</small></div><span class="where">Sur aucun écran</span><span class="sw"></span></div>
+<div class="lrow new"><span class="dot"><svg><use href="#cloud-sun"/></svg></span><div class="tx"><b>Météo</b><small>La météo d'un lieu, maintenant ou sur 4 jours.</small></div><span class="where">Sur aucun écran</span><span class="sw"></span></div>
+<div class="lrow"><span class="dot" style="background:#F2541B"><svg><use href="#rss"/></svg></span><div class="tx"><b>Flux RSS</b><small>Les titres d'un flux dans un bandeau.</small></div><span class="where">Sur 1 écran sur 7</span><span class="sw on"></span></div>
+<p class="hint" style="margin-top:12px">Non installée, la ligne Météo n'existe pas (aujourd'hui elle est sous « Bientôt » : elle en sort).</p>
+</div></div>
+
+<div class="frame-title">C. Fenêtre d'un écran › Widgets › Météo, en coin (paysage)</div>
+<div class="modal">
+  <div class="m-head"><h4>Accueil</h4><span class="tag ok">En ligne</span><button class="btn btn-ghost"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="tabs"><span>Réglages</span><span class="on">Widgets</span></div>
+  <div class="m-body">
+    <div class="m-set">
+      <div class="lrow" style="border:0;padding:0"><span class="dot"><svg><use href="#cloud-sun"/></svg></span><div class="tx"><b>Météo</b><small>sur cet écran</small></div><span class="sw on"></span></div>
+      <div class="fl"><label>Lieu</label>
+        <div class="place-found"><svg class="i" style="color:var(--wx)"><use href="#pin"/></svg><div><b>Lausanne</b><small>Vaud, Suisse · 46,52 N, 6,63 E</small></div><button class="btn btn-sm">Changer</button></div>
+      </div>
+      <div class="fl"><label>Nom affiché</label><div class="input">Lausanne<span class="cnt">8 / 30</span></div><span class="hint">Vide : pas de nom sur l'écran.</span></div>
+      <div class="fl"><span class="lbl">Afficher</span>
+        <div class="choice"><div class="on"><b>Maintenant</b>Température et ciel</div><div><b>Maintenant et 3 jours</b>Plus large</div></div>
+      </div>
+      <div class="checks"><span class="chk"><span class="box on"></span>Min. et max. du jour</span><span class="chk"><span class="box"></span>Vent</span></div>
+      <div class="fl"><span class="lbl">Unité</span><div class="seg"><span class="on">°C</span><span>°F</span></div></div>
+      <button class="btn" style="width:max-content"><svg class="i i-sm"><use href="#copy"/></svg>Copier sur d'autres écrans</button>
+    </div>
+    <div class="m-prev">
+      <div class="screen"><div class="photo"></div>
+        <div class="wx-corner br sel"><svg class="ico" style="stroke:#fff;fill:none;stroke-width:1.6"><use href="#cloud-sun"/></svg><div><div class="t">14°</div><div class="p">Lausanne</div></div><div class="mm">↓ 9°<br>↑ 17°</div></div>
+        <div class="wx-corner tl" style="font-size:11px;font-family:'JetBrains Mono',monospace"><span>09:41</span></div>
+      </div>
+      <div class="bar"><span>Place : bas droite</span><span class="seg"><span>S</span><span class="on">M</span><span>L</span></span><span class="seg"><span class="on">Sombre</span><span>Clair</span><span>Couleur</span></span><span style="margin-left:auto" class="hint">Glissez le widget sur une place libre.</span></div>
+    </div>
+  </div>
+  <div class="m-foot"><span class="sp"></span><button class="btn btn-ghost">Annuler</button><button class="btn btn-primary">Enregistrer</button></div>
+</div>
+
+<div class="row" style="margin-top:8px">
+  <div style="flex:1;min-width:360px">
+    <div class="frame-title">C bis. Chercher un lieu (après « Changer » ou au premier allumage)</div>
+    <div class="modal" style="padding:20px 24px;box-shadow:none">
+      <div class="fl"><label>Lieu</label><div style="display:flex;gap:8px"><div class="input" style="flex:1"><svg class="i i-sm" style="color:var(--text-3)"><use href="#search"/></svg>Saint-Martin</div><button class="btn">Rechercher</button></div></div>
+      <div class="dropdown" style="margin-top:8px">
+        <div class="on"><svg class="i i-sm"><use href="#pin"/></svg>Saint-Martin <small>Valais, Suisse</small></div>
+        <div><svg class="i i-sm"><use href="#pin"/></svg>Saint-Martin <small>Fribourg, Suisse</small></div>
+        <div><svg class="i i-sm"><use href="#pin"/></svg>Saint-Martin-d'Hères <small>Isère, France</small></div>
+        <div><svg class="i i-sm"><use href="#pin"/></svg>Saint-Martin <small>Saint-Martin (Antilles)</small></div>
+        <div class="foot">5 résultats au plus · Lieux © OpenStreetMap</div>
+      </div>
+      <p class="hint" style="margin-top:12px">Au premier allumage, le lieu proposé est la ville de l'adresse de l'entreprise si elle est connue ; sinon le champ est vide.</p>
+    </div>
+  </div>
+  <div style="flex:1;min-width:360px">
+    <div class="frame-title">C ter. Lieu introuvable · service injoignable</div>
+    <div class="modal" style="padding:20px 24px;box-shadow:none;display:flex;flex-direction:column;gap:16px">
+      <div class="fl"><label>Lieu</label><div style="display:flex;gap:8px"><div class="input err" style="flex:1">Lauzanne</div><button class="btn">Rechercher</button></div><span class="err-msg">Aucun lieu trouvé. Vérifiez l'orthographe ou essayez une ville proche.</span></div>
+      <div class="fl"><label>Lieu</label><div style="display:flex;gap:8px"><div class="input" style="flex:1">Genève</div><button class="btn">Rechercher</button></div><span class="err-msg">La recherche ne répond pas. Réessayez dans un instant.</span></div>
+      <p class="hint" style="margin:0">« Enregistrer » est refusé tant qu'aucun lieu n'est choisi : « Choisissez un lieu ».</p>
+    </div>
+  </div>
+</div>
+
+<div class="frame-title">C quater. Météo en bandeau (bas), « Maintenant et 3 jours », aligné à gauche</div>
+<div class="row">
+  <div style="flex:2;min-width:480px"><div class="screen"><div class="photo short"></div>
+    <div class="wx-band bottom"><svg class="ico" style="stroke:#fff;fill:none;stroke-width:1.6"><use href="#cloud-sun"/></svg><b>14°</b><span>Lausanne</span><span class="sep">|</span><span>↓ 9° ↑ 17°</span><span class="sep">|</span><span>Ven. 13° · Sam. 15° · Dim. 12°</span></div>
+  </div><p class="cap">Le bandeau réduit l'image (règle 23) et n'a qu'un widget : l'heure va dans un coin (décision 9).</p></div>
+  <div style="flex:1;min-width:220px"><div class="screen portrait" style="width:100%;max-width:220px"><div class="photo"></div>
+    <div class="wx-corner tr" style="font-size:10px"><svg class="ico" style="stroke:#fff;fill:none;stroke-width:1.6"><use href="#rain"/></svg><div><div class="t">8°</div><div class="p">Siège</div></div></div>
+  </div><p class="cap">Portrait : même taille relative, coin haut droite.</p></div>
+</div>
+
+<div class="frame-title">D. Contenu Météo pleine page, dans une liste (grande fenêtre d'application)</div>
+<div class="modal">
+  <div class="m-head"><span class="dot"><svg><use href="#cloud-sun"/></svg></span><h4>Météo · Lausanne</h4><button class="btn btn-ghost"><svg class="i"><use href="#x"/></svg></button></div>
+  <div class="m-body" style="grid-template-columns:400px 1fr">
+    <div class="m-set">
+      <div class="fl"><label>Lieu</label><div class="place-found"><svg class="i" style="color:var(--wx)"><use href="#pin"/></svg><div><b>Lausanne</b><small>Vaud, Suisse</small></div><button class="btn btn-sm">Changer</button></div></div>
+      <div class="fl"><label>Nom dans la liste</label><div class="input">Météo · Lausanne<span class="cnt">16 / 60</span></div></div>
+      <div class="fl"><label>Durée</label><div class="input" style="width:140px;justify-content:space-between"><span>−</span><span style="font-family:'JetBrains Mono',monospace">0:15</span><span>+</span></div></div>
+      <div class="fl"><span class="lbl">Présentation</span><div class="choice"><div><b>Aujourd'hui</b>Grand, le temps qu'il fait</div><div class="on"><b>Aujourd'hui et 4 jours</b>Par défaut</div></div></div>
+      <div class="fl"><span class="lbl">Afficher aussi</span><div class="checks"><span class="chk"><span class="box on"></span>Vent</span><span class="chk"><span class="box on"></span>Pluie (mm)</span><span class="chk"><span class="box"></span>Humidité</span><span class="chk"><span class="box on"></span>Heure de mise à jour</span></div></div>
+      <div class="fl"><span class="lbl">Unité</span><div class="seg"><span class="on">°C · km/h</span><span>°F · mph</span></div></div>
+      <div class="fl"><span class="lbl">Apparence</span><div class="seg"><span class="on">Sombre</span><span>Clair</span><span>Couleur</span></div></div>
+      <div class="fl"><label>Période de diffusion</label><div class="input"><span class="ph">Toujours</span></div></div>
+    </div>
+    <div class="m-prev">
+      <div class="bar"><span class="seg"><span class="on"><svg class="i i-sm"><use href="#landscape"/></svg></span><span><svg class="i i-sm"><use href="#portrait"/></svg></span></span><span class="hint">Données réelles de Lausanne, lues à 09:30.</span></div>
+      <div class="screen"><div class="wx-full">
+        <div class="hd"><b>Lausanne</b><span>jeudi 11 décembre</span></div>
+        <div class="now"><svg class="big" style="stroke:#fff;fill:none;stroke-width:1.3"><use href="#cloud-sun"/></svg><div><div class="tt">14°</div><div class="tx">Éclaircies</div><div class="mm">↓ 9° &nbsp; ↑ 17°</div><div class="det"><span>Vent 14 km/h</span><span>Pluie 0 mm</span><span class="stale"><svg class="i i-sm"><use href="#rotate"/></svg>09:30</span></div></div></div>
+        <div class="days"><div>Ven.<svg style="stroke:#fff;fill:none;stroke-width:1.4"><use href="#rain"/></svg>13° <small>8°</small></div><div>Sam.<svg style="stroke:#fff;fill:none;stroke-width:1.4"><use href="#sun"/></svg>15° <small>6°</small></div><div>Dim.<svg style="stroke:#fff;fill:none;stroke-width:1.4"><use href="#cloud"/></svg>12° <small>5°</small></div><div>Lun.<svg style="stroke:#fff;fill:none;stroke-width:1.4"><use href="#snow"/></svg>3° <small>-1°</small></div></div>
+        <span class="credit">Données MET Norway</span>
+      </div></div>
+    </div>
+  </div>
+  <div class="m-foot"><button class="btn btn-danger-outline"><svg class="i i-sm"><use href="#trash"/></svg>Retirer de la liste</button><span class="sp"></span><button class="btn btn-ghost">Annuler</button><button class="btn btn-primary">Enregistrer</button></div>
+</div>
+<p class="cap">Ligne dans la liste : pastille Météo, « Météo · Lausanne », étiquettes « Aujourd'hui et 4 jours », « °F » si choisi, apparence si elle n'est pas sombre, période ; durée 0:15 (de 5 s à 60 min, 15 s par défaut).</p>
+
+<div class="frame-title">E. Sur l'écran (player)</div>
+<div class="player-states">
+  <div><div class="screen"><div class="wx-full light"><div class="hd"><b>Siège</b><span>jeudi 11 décembre</span></div><div class="now"><svg class="big" style="stroke:#0B1F3A;fill:none;stroke-width:1.3"><use href="#rain"/></svg><div><div class="tt">8°</div><div class="tx">Pluie faible</div><div class="mm">↓ 5° &nbsp; ↑ 9°</div></div></div><span class="credit">Données MET Norway</span></div></div><p class="cap">« Aujourd'hui », apparence claire.</p></div>
+  <div><div class="screen"><div class="photo"></div><div class="wx-corner tr l"><svg class="ico" style="stroke:#fff;fill:none;stroke-width:1.6"><use href="#sun"/></svg><div><div class="t">21°</div><div class="p">Accueil</div></div><div class="wx-days"><div>Ven.<svg style="stroke:#fff;fill:none"><use href="#cloud"/></svg>18°</div><div>Sam.<svg style="stroke:#fff;fill:none"><use href="#rain"/></svg>15°</div><div>Dim.<svg style="stroke:#fff;fill:none"><use href="#sun"/></svg>22°</div></div></div></div><p class="cap">Widget « Maintenant et 3 jours », taille L, en coin.</p></div>
+  <div><div class="screen"><div class="photo"></div><div class="wx-corner br"><svg class="ico" style="stroke:#fff;fill:none;stroke-width:1.6"><use href="#cloud-sun"/></svg><div><div class="t">13°</div><div class="p">Lausanne</div></div></div></div><p class="cap"><b>Hors ligne depuis 5 h</b> : l'écran prend l'heure en cours dans les 48 h qu'il garde ; rien ne dit « hors ligne » au public. Au-delà de la dernière prévision gardée (~5 jours), le widget se masque et le contenu est sauté.</p></div>
+</div>
+
+<h2>4. Mise à jour et hors ligne</h2>
+<table class="t">
+<tr><th>Qui</th><th>Quoi</th></tr>
+<tr><td>Serveur</td><td>Un cache par lieu (point arrondi à 2 décimales, ~1 km) : relu quand l'en-tête <code>Expires</code> de MET Norway est passé (environ 30 min), à la demande d'un écran ou du back-office, comme Flux RSS. Panne de MET Norway : il sert la dernière lecture et garde l'heure de la panne. Il calcule les jours (min, max, symbole de la journée) à l'heure de l'entreprise.</td></tr>
+<tr><td>Écran</td><td>Redemande la météo de ses lieux toutes les 30 min, <b>sans « Publier »</b>. Reçoit 48 h heure par heure et 5 jours ; garde la dernière réponse sur l'appareil (comme les articles RSS) et choisit lui-même l'heure en cours, même sans réseau. Le player ne contacte jamais MET Norway.</td></tr>
+<tr><td>Back-office</td><td>Aperçu avec les vraies données. Si un lieu n'a rien donné depuis 3 h, la ligne de la liste le dit en orange (« Météo non mise à jour depuis 4 h »). Changer un réglage (lieu, unité…) attend « Publier ».</td></tr>
+<tr><td>Contrat player-v1</td><td>Étendu, compatible : un widget et un contenu de sorte « weather » avec une clé de lieu ; <code>GET /api/player/v1/weather/{clé}</code> rend les prévisions, pour un lieu que l'écran diffuse seulement. Un player qui ne connaît pas « weather » saute le contenu et ignore le widget.</td></tr>
+</table>
+
+<h2>5. Ce qu'il faudrait coder (après « oui »)</h2>
+<div class="prs">
+  <div><b>PR 1 · Installer / Désinstaller et widget</b>Installation par entreprise (première application qui n'est pas standard : table des applications installées, boutons du Store, cadre Free) ; module <code>Linkivi.Weather</code> (MET Norway, Nominatim, faux fournisseur, cache) ; widget Météo dans Réglages › Widgets et la fenêtre d'un écran ; player. Deux ADR : fournisseur météo et recherche de lieux ; installation par entreprise.</div>
+  <div><b>PR 2 · Contenu pleine page</b>Application Météo dans le groupe « Web et infos » de la colonne, grande fenêtre, aperçu paysage / portrait, ligne de la liste, « non mise à jour depuis », player hors ligne.</div>
+  <div><b>PR 3 · Élément de composition</b>Tuile Météo dans l'onglet « Dynamique » (visible seulement si installée), mêmes réglages en plus court.</div>
+</div>
+<p class="note">À ajouter à <code>verifications-reelles.md</code> : lecture réelle de MET Norway et de Nominatim depuis app.linkivi.duckdns.org ; un vrai écran coupé du réseau 24 h garde une météo plausible ; lisibilité du widget S sur un vrai téléviseur à 3 m.</p>
+
+<h2>6. Décisions à prendre</h2>
+<ol class="decisions">
+<li><b>Météo est une application non standard, à installer dans le Store</b> (Installer, puis Désinstaller en rouge), qui apporte un widget, un contenu pleine page et plus tard un élément de composition. Elle sort donc de la liste des widgets de base et du « Bientôt » de Réglages › Widgets.<span class="reco">Recommandé : oui. C'est la première application à installer : elle crée le mécanisme d'installation par entreprise qui servira aux suivantes.</span></li>
+<li><b>Offre Free</b> : la Météo n'y est pas (« Pas dans l'offre Free » sur la fiche du Store).<span class="reco">Recommandé : pas dans Free, comme prévu (Free = les six applications standard).</span></li>
+<li><b>Source des données</b> : MET Norway (gratuit, sans clé, commercial permis, mention de la source) ; Open-Meteo payant en plan B ; pas Open-Meteo gratuit (interdit pour un produit vendu), pas WeatherAPI.com (clé et conditions d'une entreprise privée).<span class="reco">Recommandé : MET Norway, derrière une interface qui permet de changer de source sans toucher aux écrans.</span></li>
+<li><b>Recherche du lieu</b> : Nominatim (OpenStreetMap) côté serveur, au clic sur « Rechercher », 5 résultats avec région et pays ; on garde le nom et le point.<span class="reco">Recommandé : oui. Pas de saisie semi-automatique (interdite par Nominatim).</span></li>
+<li><b>Lieu proposé au départ</b> : la ville de l'adresse de l'entreprise si elle est connue, sinon vide.<span class="reco">Recommandé : oui (un clic de moins dans le cas courant).</span></li>
+<li><b>Unités</b> : °C · km/h (par défaut) ou °F · mph, un seul choix par widget ou contenu ; pas de réglage pour l'entreprise.<span class="reco">Recommandé : oui.</span></li>
+<li><b>Widget, ce qu'il montre</b> : « Maintenant » (icône, température, nom affiché) ou « Maintenant et 3 jours » ; min. et max. du jour cochés par défaut ; vent au choix. Pas de qualité de l'air, d'alertes, de lever ou coucher du soleil en V1.<span class="reco">Recommandé : oui.</span></li>
+<li><b>Widget, place</b> : un coin (par défaut bas droite, ou le premier libre) ou un bandeau, avec S, M, L et l'apparence comme les autres widgets ; en bandeau, alignement gauche, centre, droite comme Date et heure.<span class="reco">Recommandé : oui (mêmes règles 23, 24 et 28).</span></li>
+<li><b>Heure et météo dans le même bandeau</b> : aujourd'hui un bandeau n'a qu'un widget. Les mettre ensemble demanderait de partager un bandeau entre deux widgets (heure à droite, météo à gauche).<span class="reco">Recommandé : pas maintenant ; l'heure va dans un coin. À rouvrir pour tous les widgets si vous le voulez.</span></li>
+<li><b>Contenu pleine page</b> : deux présentations, « Aujourd'hui » et « Aujourd'hui et 4 jours » (par défaut) ; afficher vent, pluie, humidité, heure de mise à jour ; durée 15 s par défaut ; apparence sombre, claire ou couleur.<span class="reco">Recommandé : oui.</span></li>
+<li><b>Un lieu par widget ou contenu</b> : pour deux villes, deux contenus. Pas de « plusieurs villes sur une page » en V1.<span class="reco">Recommandé : oui.</span></li>
+<li><b>Mise à jour sans « Publier »</b> : l'écran redemande toutes les 30 min ; le serveur lit MET Norway au plus une fois par lieu et par période d'expiration.<span class="reco">Recommandé : oui (comme Flux RSS).</span></li>
+<li><b>Hors ligne</b> : l'écran garde 48 h heure par heure et 5 jours et choisit l'heure en cours lui-même ; au-delà de la dernière prévision, widget masqué et contenu sauté ; rien n'est écrit « hors ligne » sur l'écran.<span class="reco">Recommandé : oui.</span></li>
+<li><b>Mention de la source</b> : « Données MET Norway » en petit en bas du contenu pleine page ; sur le widget, pas de mention à l'écran, la mention est dans la fiche du Store et les mentions légales (leur FAQ accepte une page séparée facile à trouver).<span class="reco">Recommandé : oui ; à relire avant la mise en vente.</span></li>
+<li><b>Désinstaller</b> quand elle sert : confirmation qui nomme les écrans du widget et compte contenus et listes ; tout quitte les écrans au prochain « Publier » ; réglages gardés pour une réinstallation (comme Flux RSS, règle 57).<span class="reco">Recommandé : oui.</span></li>
+<li><b>Livraison en 3 PR</b> : (1) installation et widget, (2) contenu pleine page, (3) élément « Dynamique » des compositions.<span class="reco">Recommandé : oui ; le widget d'abord puisque c'est ce que vous avez demandé.</span></li>
+</ol>
+<p class="note">Sources vérifiées le 11.12.2026 : conditions et tarifs d'Open-Meteo (open-meteo.com/en/terms, /en/pricing), conditions et FAQ de MET Norway (docs.api.met.no/doc/TermsOfService, /doc/FAQ), POC (Linkii : WeatherService.cs, Apps/weather*.json, DEV-POC.md, maquette meteo-integration.html).</p>
+</div>
+</body>
+</html>
