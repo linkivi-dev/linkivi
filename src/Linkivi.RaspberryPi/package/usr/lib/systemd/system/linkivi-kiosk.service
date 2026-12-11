@@ -16,6 +16,8 @@ StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
+# Pointeur invisible, même sans souris (players.md, règle 11 bis) : thème transparent du paquet.
+Environment=XCURSOR_PATH=/usr/share/linkivi/cursors XCURSOR_THEME=default
 ExecStart=/usr/bin/cage -s -- /usr/lib/linkivi/kiosk
 Restart=always
 RestartSec=2

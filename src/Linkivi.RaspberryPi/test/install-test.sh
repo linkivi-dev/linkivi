@@ -33,6 +33,8 @@ version=$(dpkg-deb -f "$deb" Version)
 check "version annoncée" grep -q "Linkivi pour Raspberry Pi · version $version" <<<"$output"
 check "POC retiré" test ! -e /home/pi/.local/share/linkivi-app -a ! -e /home/pi/.local/share/linkivi -a ! -e /home/pi/.config/autostart/linkivi.desktop -a ! -e /etc/sudoers.d/linkivi
 check "POC : démarrage du bureau rendu" grep -q "wf-panel-pi" /home/pi/.config/labwc/autostart
+check "pointeur invisible fourni" test "$(head -c 4 /usr/share/linkivi/cursors/default/cursors/left_ptr)" = Xcur -a -L /usr/share/linkivi/cursors/default/cursors/default
+check "pointeur invisible utilisé" grep -q "XCURSOR_PATH=/usr/share/linkivi/cursors" /usr/lib/systemd/system/linkivi-kiosk.service
 check "réglages écrits" diff <(printf 'SERVER=https://app.exemple.test\nUSER=pi\nMODE=kiosk\n') /etc/linkivi/player.conf
 check "paquet installé" test "$(linkivi-player version)" = "$version"
 check "Chromium installé" bash -c 'command -v chromium || command -v chromium-browser'
