@@ -21,11 +21,11 @@ internal sealed class CompositionCatalog(PlaylistsDbContext db) : ICompositionCa
         }
 
         var rows = await db.Library.AsNoTracking().Where(c => wanted.Contains(c.Id)).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var withoutFeeds = await db.DisabledApplications.AnyAsync(d => d.Application == Applications.Rss, cancellationToken).ConfigureAwait(false);
+        var leaving = await ApplicationSettings.LeavingAsync(db, cancellationToken).ConfigureAwait(false);
         return rows.ToDictionary(c => c.Id, c =>
         {
             var doc = Applications.ReadDocument(c.Document);
-            doc = withoutFeeds ? doc.WithoutFeeds() : doc;
+            doc = doc.Without(leaving);
             return new PublishedContent(Applications.Composition, seconds, null, ContentLook.Default) { Page = Applications.Write(doc), Media = doc.Media().ToList() };
         });
     }

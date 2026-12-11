@@ -8,6 +8,7 @@ import type { Editor } from "./editor.ts";
 import { fillPage, reformat, type Reformat } from "./factory.ts";
 import { duplicate, remove } from "./actions.ts";
 import { rssSettings } from "./rssSettings.ts";
+import { weatherSettings } from "./weatherSettings.ts";
 import { partDrawing, partFormats, partOf } from "./formats.ts";
 
 let lastFormat: Reformat | null = null;
@@ -82,7 +83,7 @@ function elementSettings(editor: Editor, canvas: Canvas, el: Element): HTMLEleme
   const corner = () => row(t("Corners"), slider(t("Corners"), el.radius ?? 0, 0, 50, (v) => `${v} %`, (v) => live({ radius: v }), (v) => set({ radius: v })));
   const opacity = section(t("Look"), el.type === "image" || el.type === "video" ? corner() : null,
     row(t("Opacity"), slider(t("Opacity"), Math.round(el.opacity * 100), 0, 100, (v) => `${v} %`, (v) => live({ opacity: v / 100 }), (v) => set({ opacity: v / 100 }))));
-  const fills = el.type === "image" || el.type === "video" || el.type === "shape" || el.type === "rss";
+  const fills = el.type === "image" || el.type === "video" || el.type === "shape" || el.type === "rss" || el.type === "weather";
   const position = section(t("Position"),
     row(t("OnPage"), iconBar(sides.map(([k, g, w]) => [k, g, t(w)] as [Side, string, string]), null, (side) => set(alignOnPage(el, side, editor.page.w, editor.page.h)))),
     row(t("Rotation"), stepper(t("Rotation"), el.rot, -180, 180, 15, "°", (rot) => set({ rot }))),
@@ -137,6 +138,8 @@ function elementSettings(editor: Editor, canvas: Canvas, el: Element): HTMLEleme
       return [kind("star", t("KindIcon")), section(t("KindIcon"), colour(t("Colour"), "color"), help(t("IconHelp"))), position, opacity];
     case "rss":
       return [...rssSettings(editor, el, set, live), position, opacity];
+    case "weather":
+      return [...weatherSettings(editor, el, set, live), position, opacity];
   }
 }
 

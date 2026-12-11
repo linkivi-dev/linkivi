@@ -83,7 +83,7 @@ export class Canvas {
     if (el.type !== "text") node.style.height = `${el.h}px`;
     node.style.transform = `rotate(${el.rot}deg)`;
     node.style.opacity = String(el.opacity);
-    if (el.type === "text" || el.type === "shape" || el.type === "rss") fill(node, el, this.editor.drawing);
+    if (el.type === "text" || el.type === "shape" || el.type === "rss" || el.type === "weather") fill(node, el, this.editor.drawing);
     this.measure();
     this.decorate();
   }

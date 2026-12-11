@@ -7,13 +7,17 @@ import { Lap } from "./lap.ts";
 import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import { Stage } from "./views.ts";
-import { feedsOfPage, sourcesOf, type Page } from "./composition/page.ts";
+import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import { clipAt, momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
+import { forecastOf, type Forecast } from "./weather/forecast.ts";
 
-/** A feed without any article: its content is skipped, without counting as broken (applications.md, rule 52). */
+/**
+ * A feed without any article, or a weather without the current hour: its content is skipped, without counting as broken (applications.md,
+ * rules 52 and 75).
+ */
 class NoArticle extends Error {}
 
 export class Playback {
@@ -30,6 +34,8 @@ export class Playback {
   /** The parts of a scene played as a content (scenes.md, rule 18), each with its own loop; empty otherwise. */
   private scene: Playback[] = [];
   private sceneShown: unknown = null;
+  /** The company's time zone, for the date and the hours of the weather. */
+  private zone: string | undefined;
 
   constructor(
     stage: Stage,
@@ -50,6 +56,7 @@ export class Playback {
   /** Starts the new state; the current image stays until the first new one is ready. */
   play(state: PlayerState): void {
     const generation = ++this.generation;
+    this.zone = state.timeZone ?? undefined;
     window.clearTimeout(this.timer);
     this.stage.turn(state.rotation, state.mirrorX, state.mirrorY);
     const previous = this.sources;
@@ -180,11 +187,18 @@ export class Playback {
     if (item.feed) {
       return this.showFeed(item.feed);
     }
+    if (item.weather) {
+      const forecast = await forecastOf(this.token, item.weather.url);
+      if (!forecast || !this.stage.showWeather(item.weather, forecast, this.zone, this.texts)) throw new NoArticle();
+      return undefined;
+    }
     if (item.composition) {
       const page = JSON.parse(item.composition) as Page;
       const sources = new Map<string, string>();
       for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
-      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts);
+      const forecasts = new Map<string, Forecast | null>();
+      for (const url of weathersOfPage(page)) forecasts.set(url, await forecastOf(this.token, url));
+      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts, { forecasts, zone: this.zone });
       return undefined;
     }
     const source = await this.source(item.url);

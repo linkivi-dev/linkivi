@@ -14,6 +14,10 @@
       {
         <span class="screen-slide-feed"><Icon Name="rss" /><b>@T["PreviewFeed"]</b><small>@Host(feed.Address)</small></span>
       }
+      else if (content.Weather is { } weather)
+      {
+        <span class="screen-slide-feed screen-slide-weather"><Icon Name="cloud-sun" /><b>@T["PreviewWeather"]</b><small>@weather.Place</small></span>
+      }
       else if (content.MediaId is { } media && content.Application == PublishedContent.Video)
       {
         <video class="screen-slide-video" src="/media/@media" poster="/media/@media/thumbnail" muted playsinline loop preload="none" aria-hidden="true"></video>
@@ -34,7 +38,7 @@
   [Parameter, EditorRequired]
   public IReadOnlyList<PublishedContent> Contents { get; set; } = [];
 
-  private IReadOnlyList<PublishedContent> Shown => Contents.Where(c => c.Page is not null || c.Feed is not null || c.MediaId is not null).Take(MaxContents).ToList();
+  private IReadOnlyList<PublishedContent> Shown => Contents.Where(c => c.Page is not null || c.Feed is not null || c.Weather is not null || c.MediaId is not null).Take(MaxContents).ToList();
 
   private static string Host(string address) => Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri.Host : address;
 }

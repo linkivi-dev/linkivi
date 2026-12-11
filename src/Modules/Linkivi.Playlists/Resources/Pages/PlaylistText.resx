@@ -462,10 +462,10 @@
   <data name="BadgeOwnSettings" xml:space="preserve"><value>Settings per item</value></data>
   <data name="AppWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="AppWeatherHint" xml:space="preserve"><value>The weather of a place</value></data>
-  <data name="AppWeatherAbout" xml:space="preserve"><value>The weather of a place as a widget on your screens, now or over 3 days. It updates by itself.</value></data>
+  <data name="AppWeatherAbout" xml:space="preserve"><value>The weather of a place on your screens: a widget in a corner or a band, or a full page in your lists. It updates itself.</value></data>
   <data name="CatWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="CatWeatherHint" xml:space="preserve"><value>The weather of a place, now and the next days.</value></data>
-  <data name="CatWeatherLong" xml:space="preserve"><value>The temperature and the sky of a place, as a widget in a corner or a band of your screens, with the next days if you want. It updates by itself and stays on screen if the network drops. Data MET Norway, places © OpenStreetMap.</value></data>
+  <data name="CatWeatherLong" xml:space="preserve"><value>The temperature and the sky of a place, as a widget in a corner or a band of your screens, or as a full page in your lists, with the next days if you want. It updates itself and stays shown if the network goes down. Data MET Norway, places © OpenStreetMap.</value></data>
   <data name="HintHalfHour" xml:space="preserve"><value>Updated every 30 min</value></data>
   <data name="SetWeatherPlace" xml:space="preserve"><value>Place, searched by its name</value></data>
   <data name="SetWeatherShow" xml:space="preserve"><value>Now, or now and 3 days</value></data>
@@ -480,4 +480,36 @@
   <data name="DoneInstalled" xml:space="preserve"><value>“{0}” is installed.</value></data>
   <data name="DoneUninstalled" xml:space="preserve"><value>“{0}” is uninstalled.</value></data>
   <data name="InstallNotInPlan" xml:space="preserve"><value>“{0}” is not in the Free offer. The Essential offer is coming soon.</value></data>
+  <data name="WeatherNew" xml:space="preserve"><value>New weather</value></data>
+  <data name="WeatherDefaultName" xml:space="preserve"><value>Weather · {0}</value></data>
+  <data name="WeatherPresentation" xml:space="preserve"><value>Presentation</value></data>
+  <data name="WeatherToday" xml:space="preserve"><value>Today</value></data>
+  <data name="WeatherTodayHint" xml:space="preserve"><value>Large, the weather now</value></data>
+  <data name="WeatherDays" xml:space="preserve"><value>Today and 4 days</value></data>
+  <data name="WeatherDaysHint" xml:space="preserve"><value>By default</value></data>
+  <data name="WeatherAlso" xml:space="preserve"><value>Also show</value></data>
+  <data name="WeatherWindOption" xml:space="preserve"><value>Wind</value></data>
+  <data name="WeatherRainOption" xml:space="preserve"><value>Rain</value></data>
+  <data name="WeatherHumidityOption" xml:space="preserve"><value>Humidity</value></data>
+  <data name="WeatherTimeOption" xml:space="preserve"><value>Time of the update</value></data>
+  <data name="WeatherUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="WeatherPreviewNote" xml:space="preserve"><value>Real data of {0}, read at {1}.</value></data>
+  <data name="WeatherWaitEmpty" xml:space="preserve"><value>Choose a place to see its weather here.</value></data>
+  <data name="WeatherWaitNone" xml:space="preserve"><value>No forecast for this place yet. On the screen, this content is skipped until there is one.</value></data>
+  <data name="WeatherRefreshNote" xml:space="preserve"><value>Updated every 30 min on the screen · the next 48 hours stay shown without network.</value></data>
+  <data name="BadgeWeatherDown" xml:space="preserve"><value>Weather not updated for {0} h</value></data>
+  <data name="SkyClear" xml:space="preserve"><value>Sunny</value></data>
+  <data name="SkyClearNight" xml:space="preserve"><value>Clear sky</value></data>
+  <data name="SkyPartly" xml:space="preserve"><value>Sunny spells</value></data>
+  <data name="SkyCloudy" xml:space="preserve"><value>Cloudy</value></data>
+  <data name="SkyFog" xml:space="preserve"><value>Fog</value></data>
+  <data name="SkyRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="SkySleet" xml:space="preserve"><value>Sleet</value></data>
+  <data name="SkySnow" xml:space="preserve"><value>Snow</value></data>
+  <data name="SkyStorm" xml:space="preserve"><value>Thunderstorm</value></data>
+  <data name="WeatherWind" xml:space="preserve"><value>Wind</value></data>
+  <data name="WeatherRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="WeatherHumidity" xml:space="preserve"><value>Humidity</value></data>
+  <data name="WeatherUpdated" xml:space="preserve"><value>Updated at {0}</value></data>
+  <data name="WeatherCredit" xml:space="preserve"><value>Data MET Norway</value></data>
 </root>

@@ -24,6 +24,10 @@
       {
         <span class="content-thumb rss-row-thumb" aria-hidden="true"><Icon Name="rss" /></span>
       }
+      else if (content.IsWeather)
+      {
+        <span class="content-thumb weather-row-thumb" aria-hidden="true"><Icon Name="cloud-sun" /></span>
+      }
       else if (content.MediaId is { } media)
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
@@ -40,6 +44,9 @@
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
+          }@if (WeatherDownFor(content) is { } late)
+          {
+            <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>
           }</small></a>
           <a class="odd-copy" href="/compositions/new?from=@content.CompositionId&w=@odd.W&h=@odd.H&playlist=@View.Id" data-odd-copy="@content.CompositionId">@T["OddShapeCopy"]</a>
         </span>
@@ -55,6 +62,9 @@
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
+          }@if (WeatherDownFor(content) is { } late)
+          {
+            <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>
           }</small></a>
       }
       <span class="content-time">
@@ -103,6 +113,16 @@
   /// <summary>The hours a feed has failed, once it fails for an hour or more; null otherwise.</summary>
   private int? DownFor(ContentView content) =>
     content.Rss is { } rss && FeedsDown.TryGetValue(rss.Address, out var since) && DateTimeOffset.UtcNow - since >= TimeSpan.FromHours(1)
+      ? (int)(DateTimeOffset.UtcNow - since).TotalHours
+      : null;
+
+  /// <summary>Since when the forecast of each place fails, by key (applications.md, rule 75).</summary>
+  [Parameter]
+  public IReadOnlyDictionary<string, DateTimeOffset> WeatherDown { get; set; } = new Dictionary<string, DateTimeOffset>();
+
+  /// <summary>The hours a place got no new forecast, once it is 3 or more; null otherwise.</summary>
+  private int? WeatherDownFor(ContentView content) =>
+    content.Weather?.Place is { } place && WeatherDown.TryGetValue(place.Key, out var since) && DateTimeOffset.UtcNow - since >= TimeSpan.FromHours(3)
       ? (int)(DateTimeOffset.UtcNow - since).TotalHours
       : null;
 

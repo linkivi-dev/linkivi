@@ -62,6 +62,9 @@ internal sealed class WeatherService(WeatherCache cache, IWeatherSource source, 
         }
     }
 
+    public IReadOnlyDictionary<string, DateTimeOffset> Failing(IEnumerable<string> keys) =>
+        keys.Distinct().Select(k => (Key: k, Since: cache.Peek(k)?.FailingSince)).Where(p => p.Since is not null).ToDictionary(p => p.Key, p => p.Since!.Value);
+
     public async Task<WeatherForecast?> ForecastAsync(double latitude, double longitude, TimeZoneInfo zone, CancellationToken cancellationToken = default)
     {
         if (latitude is < -90 or > 90 || longitude is < -180 or > 180 || double.IsNaN(latitude) || double.IsNaN(longitude))

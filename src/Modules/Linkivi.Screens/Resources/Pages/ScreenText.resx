@@ -274,6 +274,7 @@
   <data name="WidgetNotAFeed" xml:space="preserve"><value>This link is not an RSS feed.</value></data>
   <data name="WidgetCountInvalid" xml:space="preserve"><value>From 1 to {0} titles.</value></data>
   <data name="PreviewFeed" xml:space="preserve"><value>RSS feed</value></data>
+  <data name="PreviewWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="Mirror" xml:space="preserve"><value>Flip the picture</value></data>
   <data name="MirrorXTip" xml:space="preserve"><value>Mirror effect: left ↔ right</value></data>
   <data name="MirrorYTip" xml:space="preserve"><value>Upside down: top ↕ bottom</value></data>

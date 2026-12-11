@@ -133,6 +133,7 @@ public static partial class CompositionCleaner
                 End = type == CompositionTypes.Video ? Optional(node["end"], 0, ImportLimits.MaxVideoSeconds) : null,
             },
             CompositionTypes.Rss => Feed(el, node),
+            CompositionTypes.Weather => Weather(el, node),
             CompositionTypes.Qr => el with
             {
                 Url = Text(node["url"], CompositionTypes.UrlMaxLength) ?? "",
@@ -179,6 +180,33 @@ public static partial class CompositionCleaner
         Fill = Colour(node["fill"]),
     };
 
+    /// <summary>
+    /// A Météo element (rule 11 quater): its place, a name and a point on Earth, or none yet (the element then waits for one); its settings
+    /// within bounds.
+    /// </summary>
+    private static CompositionElement Weather(CompositionElement el, JsonObject node)
+    {
+        var lat = Coordinate(node["lat"], 90);
+        var lon = Coordinate(node["lon"], 180);
+        var place = Text(node["text"], 80)?.Trim() ?? "";
+        var located = lat is not null && lon is not null && place.Length > 0;
+        return el with
+        {
+            Text = located ? place : "",
+            Lat = located ? lat : null,
+            Lon = located ? lon : null,
+            Show = OneOf(node["show"], ["now", "days"], "now"),
+            Unit = OneOf(node["unit"], ["c", "f"], "c"),
+            MinMax = Bool(node["minMax"]) ?? true,
+            Wind = Bool(node["wind"]) ?? false,
+            Font = OneOf(node["font"], CompositionTypes.Fonts, "plex"),
+            Size = Number(node["size"], 8, 1000, 48),
+            Align = OneOf(node["align"], ["left", "center", "right"], "left"),
+            Color = Colour(node["color"]) ?? "#0B1F3A",
+            Fill = Colour(node["fill"]),
+        };
+    }
+
     /// <summary>A link a QR code may hold: an http or https address.</summary>
     public static bool IsLink(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
@@ -193,6 +221,10 @@ public static partial class CompositionCleaner
 
     private static double? Optional(JsonNode? node, double min, double max) =>
         node is null || node.GetValueKind() == JsonValueKind.Null ? null : Number(node, min, max, min);
+
+    /// <summary>A latitude or longitude, rounded like the weather points; null when missing or out of the globe, never moved to its edge.</summary>
+    private static double? Coordinate(JsonNode? node, double limit) =>
+        node is JsonValue v && v.TryGetValue<double>(out var d) && double.IsFinite(d) && Math.Abs(d) <= limit ? Math.Round(d, 2) : null;
 
     private static bool? Bool(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
 

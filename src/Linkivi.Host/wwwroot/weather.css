@@ -1,0 +1,12 @@
+/* Fenêtre d'un contenu Météo (maquettes/applications-meteo.html, D ; validée le 2026-12-11). Elle reprend la mise en page de la fenêtre
+   Flux RSS (rss.css) ; le dessin de la météo : weather/page.css du player. */
+.weather-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.weather-looks .rss-look { align-items: flex-start; text-align: left; padding: 10px 12px; gap: 2px; }
+.weather-looks .rss-look b { font-weight: 500; color: var(--text); font-size: 13px; }
+.weather-stage { background: #0a1018; }
+.weather-stage > .wxp { position: absolute; inset: 0; }
+.weather-stage .rss-wait[hidden] { display: none; }
+.weather-stage .rss-wait .i { background: #3d63f2; }
+.weather-note { margin: 8px 0 0; font-size: 12px; text-align: center; min-height: 1.4em; }
+.weather-row-thumb { display: grid; place-items: center; background: #13233f; color: #f7b500; }
+.weather-row-thumb .i { width: 24px; height: 24px; }

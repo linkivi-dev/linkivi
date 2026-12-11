@@ -106,6 +106,8 @@ public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 /// a player that does not know feeds skips it.
 /// A scene played as a content (scenes.md, rule 18) has an empty <paramref name="Url"/> and its <see cref="Scene"/>; a player that does not
 /// know scenes skips it.
+/// A Météo content (applications.md, rules 71 to 75) has an empty <paramref name="Url"/> and its <see cref="Weather"/>; a player that does
+/// not know it skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
@@ -114,7 +116,19 @@ public sealed record PlayerImage(
 {
     /// <summary>A scene played for <see cref="DurationSeconds"/>: its parts, each playing its loop from its start.</summary>
     public PlayerScene? Scene { get; init; }
+
+    /// <summary>A Météo content: where to ask the forecast of its place and how to show it.</summary>
+    public PlayerWeatherShow? Weather { get; init; }
 }
+
+/// <summary>
+/// How a Météo content shows the weather (applications.md, rules 72 to 75): <paramref name="Url"/> gives the forecast of the place, with the
+/// token, every 30 minutes, as for a weather widget; <paramref name="Place"/> is its name on the screen; <paramref name="Presentation"/>
+/// « today » or « days » (and the next 4 days); the wind, the rain, the humidity and the time of the reading shown or not;
+/// <paramref name="Unit"/> « c » or « f »; <paramref name="Look"/> « dark », « light » or « color ».
+/// </summary>
+public sealed record PlayerWeatherShow(
+    string Url, string Place, string Presentation, bool Wind, bool Rain, bool Humidity, bool Time, string Unit, string Look);
 
 /// <summary>
 /// A scene in the middle of a playlist (scenes.md, rule 18): <paramref name="Split"/> « columns » or « rows », as the screen stands, and its
@@ -209,11 +223,11 @@ public sealed record PlayerWidget(
 /// <summary>
 /// The forecast of a place (applications.md, rules 68 to 70): the hours in UTC from the current one, each with the temperature in °C, the
 /// sky (« clear », « partly », « cloudy », « fog », « rain », « sleet », « snow », « storm »), night or day, the wind in
-/// km/h; then the days at the company's time. The player takes the hour that holds the present moment, even without network.
+/// km/h, the rain of the hour in mm and the humidity in %; then the days at the company's time. The player takes the hour that holds the present moment, even without network.
 /// </summary>
 public sealed record PlayerWeather(DateTimeOffset ReadAt, IReadOnlyList<PlayerWeatherHour> Hours, IReadOnlyList<PlayerWeatherDay> Days);
 
-public sealed record PlayerWeatherHour(DateTimeOffset At, double Temperature, string Sky, bool Night, double Wind);
+public sealed record PlayerWeatherHour(DateTimeOffset At, double Temperature, string Sky, bool Night, double Wind, double Rain = 0, double Humidity = 0);
 
 /// <summary>A day: its date (« 2026-12-11 »), lowest and highest temperatures in °C, its sky.</summary>
 public sealed record PlayerWeatherDay(string Date, double Min, double Max, string Sky);

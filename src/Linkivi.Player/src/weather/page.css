@@ -1,0 +1,40 @@
+/* La Météo en plein écran (applications.md, règles 72 à 75 ; maquettes/applications-meteo.html, D et E) : 1 em = 1 % de la largeur, posé par page.ts. */
+.wxp { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2em; padding: 3.6em 6em 2.4em; box-sizing: border-box;
+  color: #fff; background: linear-gradient(160deg, #0d1b2e, #0a1018); font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.2; text-align: left; }
+.wxp.look-light { background: linear-gradient(160deg, #f5f7fa, #e4ebf3); color: #0b1f3a; }
+.wxp.look-brand { background: linear-gradient(160deg, #2747c9, #0b1f3a); }
+.wxp-head { display: flex; align-items: baseline; gap: 2em; flex-wrap: wrap; }
+.wxp-place { font-size: 3.4em; font-weight: 500; }
+.wxp-date { font-size: 2em; opacity: .75; }
+.wxp-date::first-letter { text-transform: uppercase; }
+.wxp-now { display: flex; align-items: center; gap: 4em; flex: 1; min-height: 0; padding-left: 2em; }
+.wxp-icon { width: 14em; height: 14em; flex: none; }
+.wxp-icon svg, .wxp-day-icon svg { width: 100%; height: 100%; display: block; }
+.wxp-text { display: flex; flex-direction: column; gap: 1.2em; min-width: 0; }
+.wxp-temp { display: flex; align-items: baseline; gap: .4em; flex-wrap: wrap; }
+.wxp-temp b { font-size: 9em; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+.wxp-sky { font-size: 2.8em; }
+.wxp-minmax { font-size: 2.2em; white-space: pre; opacity: .85; }
+.wxp-facts { display: flex; gap: 3.5em; flex-wrap: wrap; }
+.wxp-fact { display: flex; flex-direction: column; gap: .2em; font-size: 1.9em; }
+.wxp-fact small { font-size: .7em; opacity: .7; text-transform: uppercase; letter-spacing: .06em; }
+.wxp-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2em; }
+.wxp-day { display: flex; flex-direction: column; align-items: center; gap: .4em; padding: 1.1em 1em; border-radius: 1.2em; background: rgba(255, 255, 255, .07); }
+.look-light .wxp-day { background: rgba(11, 31, 58, .06); }
+.wxp-day-name { font-size: 1.8em; opacity: .8; }
+.wxp-day-name::first-letter { text-transform: uppercase; }
+.wxp-day-icon { width: 4.6em; height: 4.6em; }
+.wxp-day-max { font-size: 2.3em; font-weight: 500; }
+.wxp-day-min { font-size: 1.7em; opacity: .65; }
+.wxp-foot { display: flex; justify-content: space-between; gap: 2em; font-size: 1.4em; opacity: .65; }
+.wxp.is-today .wxp-now { justify-content: center; padding-left: 0; }
+.wxp.is-today .wxp-text { gap: 1.6em; }
+.wxp.is-today .wxp-sky { font-size: 3.4em; }
+.wxp.is-today .wxp-minmax { font-size: 2.6em; }
+.wxp.is-today .wxp-fact { font-size: 2.2em; }
+.wxp.is-today .wxp-icon { width: 26em; height: 26em; }
+.wxp.is-today .wxp-temp b { font-size: 16em; }
+.wxp.is-portrait { padding: 7em 6em 4em; gap: 5em; }
+.wxp.is-portrait .wxp-head { flex-direction: column; gap: .6em; }
+.wxp.is-portrait .wxp-now { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3em; }
+.wxp.is-portrait .wxp-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -14,4 +14,10 @@ public interface IWeather
     /// days are cut at <paramref name="zone"/>'s midnight. Null when the point never got a forecast.
     /// </summary>
     Task<WeatherForecast?> ForecastAsync(double latitude, double longitude, TimeZoneInfo zone, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Since when the source fails for each of these points (<see cref="WeatherPoint.KeyOf"/>), among those read since the server started;
+    /// the others are left out. Reads nothing (applications.md, rule 75).
+    /// </summary>
+    IReadOnlyDictionary<string, DateTimeOffset> Failing(IEnumerable<string> keys);
 }

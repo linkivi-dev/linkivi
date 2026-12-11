@@ -73,6 +73,20 @@ public class WeatherServiceTests
     }
 
     [Fact]
+    public async Task Failing_names_the_points_whose_source_fails_without_reading_any()
+    {
+        await weather.ForecastAsync(0, 0, Zurich, Ct);
+        await weather.ForecastAsync(46.5218, 6.6327, Zurich, Ct);
+        var reads = source.Reads;
+
+        var failing = weather.Failing(["0.00_0.00", "46.52_6.63", "47.37_8.54"]);
+
+        Assert.Equal(["0.00_0.00"], failing.Keys);
+        Assert.Equal(clock.GetUtcNow(), failing["0.00_0.00"]);
+        Assert.Equal(reads, source.Reads);
+    }
+
+    [Fact]
     public void The_days_are_cut_at_the_company_midnight_with_the_sky_of_the_early_afternoon()
     {
         var now = new DateTimeOffset(2026, 12, 11, 22, 30, 0, TimeSpan.Zero);

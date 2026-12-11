@@ -8,7 +8,9 @@
 @inject PlaylistEditor Editor
 @inject SlideshowEditor Slideshows
 @inject RssEditor RssContents
+@inject WeatherEditor WeatherContents
 @inject Linkivi.Feeds.Contracts.IFeeds Feeds
+@inject Linkivi.Weather.Contracts.IWeather Weather
 @inject Linkivi.Playlists.Compositions.CompositionLibrary Compositions
 @inject SceneContents SceneContents
 @inject PlaylistAccess Access
@@ -55,7 +57,7 @@
     <div class="playlist-content">
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" Parts="parts" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -95,6 +97,11 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
   <RssDialog IsNew CanEdit Title="@T["RssNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Values="@(rssPosted ?? RssValues.Of(new RssSettings()))"
              Errors="contentErrors" Check="rssCheck" OnSubmit="() => SaveRssAsync(null)" />
 }
+else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
+{
+  <WeatherDialog IsNew CanEdit Title="@T["WeatherNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
+                 Values="@(weatherPosted ?? WeatherValues.Of(new WeatherSettings(), WeatherSettings.DefaultSeconds))" Errors="contentErrors" OnSubmit="() => SaveWeatherAsync(null)" />
+}
 else if (view is not null && Access.CanEdit && (Add || Changed is not null || Appended is not null))
 {
   <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
@@ -111,6 +118,11 @@ else if (view is not null && Opened is { IsRss: true } feed)
 {
   <RssDialog CanEdit="Access.CanEdit" Title="@feed.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Values="@(rssPosted ?? RssValues.Of(feed.Rss!))"
              Errors="contentErrors" Check="rssCheck" OnSubmit="() => SaveRssAsync(feed)" />
+}
+else if (view is not null && Opened is { IsWeather: true } weather)
+{
+  <WeatherDialog CanEdit="Access.CanEdit" Title="@weather.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
+                 Values="@(weatherPosted ?? WeatherValues.Of(weather.Weather!, weather.DurationSeconds))" Errors="contentErrors" OnSubmit="() => SaveWeatherAsync(weather)" />
 }
 else if (view is not null && Opened is { } content)
 {

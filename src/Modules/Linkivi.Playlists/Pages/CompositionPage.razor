@@ -10,6 +10,7 @@
 @inject ApplicationSettings Apps
 @inject IStringLocalizer<ComposerText> T
 @inject NavigationManager Navigation
+@inject Linkivi.Organizations.Contracts.IOrganizationDirectory Organizations
 
 <PageTitle>@(view?.Name ?? T["Title"]) · Linkivi</PageTitle>
 
@@ -24,6 +25,12 @@
 @code {
   private ComposerView? view;
   private bool rss;
+
+  /// <summary>Météo is installed and on: its element is offered in « Dynamique » (compositions.md, rule 11 quater).</summary>
+  private bool weather;
+
+  /// <summary>The company's time zone, for the hours of the weather.</summary>
+  private string? zone;
 
   /// <summary>« new », or the composition.</summary>
   [Parameter]
@@ -79,6 +86,8 @@
 
     var enabled = await Apps.EnabledAsync();
     rss = enabled.Contains(Applications.Rss);
+    weather = enabled.Contains(Applications.Weather);
+    zone = weather ? (await Organizations.CurrentAsync())?.TimeZone : null;
     if (id is null && Playlist is not null && !enabled.Contains(Applications.Composition))
     {
       Navigation.NavigateTo(Back);
@@ -150,6 +159,8 @@
         ["at"] = view.Id is null && At is > 0 ? At - 1 : null,
         ["sprite"] = Assets["icons.svg"],
         ["rss"] = rss,
+        ["weather"] = weather,
+        ["zone"] = zone,
         ["size"] = size is { } at ? new JsonObject { ["w"] = at.W, ["h"] = at.H } : null,
         ["copy"] = copy,
         ["sceneId"] = Scene,

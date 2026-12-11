@@ -84,6 +84,13 @@ export function makeRss(id: string, page: Page): Element {
     font: "plex", size: round(40 * u), align: "left", color: inkFor(page) };
 }
 
+/** A Météo element (rule 11 quater): waits for its place; the sky and the temperature now, in the page's ink. */
+export function makeWeather(id: string, page: Page): Element {
+  const u = unitOf(page);
+  return { ...base(id, "weather", Math.min(page.w * 0.9, 520 * u), Math.min(page.h * 0.9, 300 * u), page), text: "", lat: null, lon: null, show: "now", unit: "c",
+    minMax: true, wind: false, font: "plex", size: round(48 * u), align: "left", color: inkFor(page) };
+}
+
 /** An image or a video of the library, half the page at most, in its own proportions. */
 export function makeMedia(id: string, media: MediaItem, page: Page): Element {
   const ratio = media.w > 0 && media.h > 0 ? media.w / media.h : 16 / 9;

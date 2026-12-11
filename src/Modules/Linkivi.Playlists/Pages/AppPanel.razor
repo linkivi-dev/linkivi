@@ -63,9 +63,9 @@
   private IEnumerable<(string Group, IReadOnlyList<string> Apps)> Groups =>
     new (string Group, IReadOnlyList<string> Apps)[]
     {
-      ("GroupMedia", Enabled.Where(a => a is not (Applications.Composition or Applications.Rss)).ToList()),
+      ("GroupMedia", Enabled.Where(a => a is not (Applications.Composition or Applications.Rss or Applications.Weather)).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
-      ("GroupWeb", Enabled.Where(a => a == Applications.Rss).ToList()),
+      ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
     }.Where(g => g.Apps.Count > 0);
 
   /// <summary>Each application opens its add window: media of the library, or compositions (compositions.md, rule 1 quinquies).</summary>

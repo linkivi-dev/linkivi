@@ -27,7 +27,7 @@ internal static class Applications
     /// <summary>The latest articles of a feed (applications.md, rules 46 to 57).</summary>
     public const string Rss = "rss";
 
-    /// <summary>The weather of a place (applications.md, rules 61 to 70), installed from the Store; for now its widget only.</summary>
+    /// <summary>The weather of a place (applications.md, rules 61 to 70), installed from the Store: its widget and its full-page content.</summary>
     public const string Weather = Contracts.IInstalledApplications.Weather;
 
     public const int MinSeconds = 1;
@@ -70,9 +70,16 @@ internal static class Applications
 
     public static string Write(RssSettings settings) => JsonSerializer.Serialize(settings, Json);
 
-    /// <summary>The first and last day, and the name, of a content of the media applications and of Flux RSS; null for a composition.</summary>
+    /// <summary>The settings of a Météo content; null for another application.</summary>
+    public static WeatherSettings? ReadWeather(string application, string settings) =>
+        application == Weather ? JsonSerializer.Deserialize<WeatherSettings>(settings, Json) : null;
+
+    public static string Write(WeatherSettings settings) => JsonSerializer.Serialize(settings, Json);
+
+    /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS and of Météo; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
+        : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
             : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;

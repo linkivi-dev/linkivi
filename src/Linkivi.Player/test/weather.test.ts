@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { dateAt, degrees, hourAt, weatherView, windOf, type Forecast } from "../src/weather/forecast.ts";
 import { skies, skyIcon } from "../src/weather/sky.ts";
 
-const hour = (iso: string, temperature: number, sky = "partly", night = false) => ({ at: iso, temperature, sky, night, wind: 14 });
+const hour = (iso: string, temperature: number, sky = "partly", night = false) => ({ at: iso, temperature, sky, night, wind: 14, rain: 0.4, humidity: 81 });
 const forecast: Forecast = {
   readAt: "2026-12-11T09:00:00Z",
   hours: [hour("2026-12-11T09:00:00Z", 8.4, "rain"), hour("2026-12-11T10:00:00Z", 9.6), hour("2026-12-13T00:00:00Z", -0.4, "clear", true), hour("2026-12-13T06:00:00Z", 1)],
@@ -55,4 +55,16 @@ test("each sky has its icon, a moon at night", () => {
   assert.equal(drawn.size, skies.length);
   assert.notEqual(skyIcon("clear", true), skyIcon("clear", false));
   assert.match(skyIcon("rain", false), /^<svg class="wd-sky" viewBox="0 0 64 64"/);
+});
+
+test("the full page names the sky, at night too, and gives the rain in mm or inches (applications.md, rules 72 and 73)", async () => {
+  const { rainOf, skyWords } = await import("../src/weather/page.ts");
+  const texts = { SkyClear: "Ensoleillé", SkyClearNight: "Ciel clair", SkyRain: "Pluie" };
+  assert.equal(skyWords("clear", false, texts), "Ensoleillé");
+  assert.equal(skyWords("clear", true, texts), "Ciel clair");
+  assert.equal(skyWords("rain", true, texts), "Pluie");
+  assert.equal(skyWords("fog", false, texts), "");
+  assert.equal(rainOf(0.44, "c"), "0.4 mm");
+  assert.equal(rainOf(0, "c"), "0 mm");
+  assert.equal(rainOf(2.54, "f"), "0.10 in");
 });

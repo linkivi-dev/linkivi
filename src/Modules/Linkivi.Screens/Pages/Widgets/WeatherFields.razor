@@ -1,34 +1,8 @@
 @* The settings of the Météo widget in the Widgets tab (applications.md, rules 65 and 66): the place found with « Rechercher » (never
-   while typing), the name on the screen, now or with 3 days, lowest and highest, wind, units. widgets.js asks the places and the preview. *@
+   while typing), the name on the screen, now or with 3 days, lowest and highest, wind, units. weather-place.js asks the places, widgets.js draws the preview. *@
 @inject IStringLocalizer<WidgetText> T
 
-<div class="field wx-place" data-wx-place data-searching="@T["WeatherSearching"]" data-none="@T["WeatherNone"]" data-down="@T["WeatherDown"]"
-     data-invalid="@T["WeatherInvalid"]" data-found="@T["WeatherFound"]">
-  <span class="field-label">@T["WeatherPlace"]</span>
-  <input type="hidden" name="@(Field)Location" value="@Settings.Location" data-wx="name" />
-  <input type="hidden" name="@(Field)Region" value="@Settings.Region" data-wx="region" />
-  <input type="hidden" name="@(Field)Latitude" value="@Degrees(Settings.Latitude)" data-wx="lat" />
-  <input type="hidden" name="@(Field)Longitude" value="@Degrees(Settings.Longitude)" data-wx="lon" />
-  <div class="wx-found" data-wx-found hidden="@(Place is null)">
-    <Icon Name="pin" Class="i-sm" />
-    <span class="app-row-text"><b data-wx-show="name">@Place?.Name</b><small data-wx-show="region">@Place?.Region</small></span>
-    @if (Editable)
-    {
-      <button class="btn btn-secondary btn-small" type="button" data-wx-change>@T["WeatherChange"]</button>
-    }
-  </div>
-  @if (Editable)
-  {
-    <div class="wx-search" data-wx-search-box hidden="@(Place is not null)">
-      <span class="wx-search-row">
-        <input id="@(Field)Query" type="search" maxlength="80" placeholder="@T["WeatherSearchPlaceholder"]" autocomplete="off" aria-label="@T["WeatherPlace"]" data-wx-query />
-        <button class="btn btn-secondary btn-small" type="button" data-wx-search>@T["WeatherSearch"]</button>
-      </span>
-      <span class="hint" data-wx-status>@T["WeatherSearchHint"]</span>
-      <ul class="wx-results" data-wx-results hidden></ul>
-    </div>
-  }
-</div>
+<PlacePicker Field="@Field" Name="@Settings.Location" Region="@Settings.Region" Latitude="Settings.Latitude" Longitude="Settings.Longitude" Editable="Editable" />
 <div class="field">
   <label for="@(Field)Label">@T["WeatherLabel"]</label>
   <input id="@(Field)Label" name="@(Field)Label" value="@Settings.Label" maxlength="@WidgetSettings.LabelMaxLength" disabled="@(!Editable)" data-wx-label />
@@ -53,7 +27,4 @@
   [Parameter]
   public bool Editable { get; set; }
 
-  private Linkivi.Weather.Contracts.WeatherPlace? Place => Settings.WeatherPlace;
-
-  private static string Degrees(double? value) => value?.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) ?? "";
 }

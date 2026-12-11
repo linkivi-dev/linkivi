@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { feedsOf, filesOf, isOffline, staleImages } from "../src/offline.ts";
+import { feedsOf, filesOf, isOffline, staleImages, weathersOf } from "../src/offline.ts";
 
 test("the badge waits for the full delay without answer", () => {
   assert.equal(isOffline(1000, 60_999, 60_000), false);
@@ -31,4 +31,12 @@ test("the feeds of a composition's Flux RSS elements are kept, like the feed of 
   assert.deepEqual(feedsOf({ composition: page }), ["/f/k1"]);
   assert.deepEqual(feedsOf({ feed: { url: "/f/k2" } }), ["/f/k2"]);
   assert.deepEqual(feedsOf({ composition: "not json" }), []);
+});
+
+test("the forecasts of a Météo content and of a composition's Météo elements are kept (compositions.md, rule 11 quater)", () => {
+  const el = (id: string, weather: string, hidden = false) => ({ id, type: "weather", x: 0, y: 0, w: 10, h: 10, rot: 0, opacity: 1, weather, hidden });
+  const page = JSON.stringify({ v: 1, w: 1920, h: 1080, bg: "#FFFFFF", els: [el("e1", "/w/46.52_6.63"), el("e2", "/w/46.52_6.63"), el("e3", "/w/47.37_8.54", true)] });
+  assert.deepEqual(weathersOf({ composition: page }), ["/w/46.52_6.63"]);
+  assert.deepEqual(weathersOf({ weather: { url: "/w/46.20_6.14" } }), ["/w/46.20_6.14"]);
+  assert.deepEqual(weathersOf({ composition: "not json" }), []);
 });
