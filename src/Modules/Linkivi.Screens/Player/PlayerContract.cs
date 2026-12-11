@@ -51,6 +51,12 @@ public sealed record PlayerState(
     public string? SettingsCode { get; init; }
 
     /// <summary>
+    /// The build of the web player the server serves now (players.md, rule 11 bis), outside the revision: a web player that runs another
+    /// build reloads its page once, so a new player reaches the screens without touching them. Other players ignore it.
+    /// </summary>
+    public string? Build { get; init; }
+
+    /// <summary>
     /// In a synchronized zone (players.md, rules 28 to 30; ADR 0026): the loop is counted from the same moment on every screen of
     /// the zone, on the server's clock, given in <see cref="ServerTime"/> (milliseconds since 1970, UTC). A player that does not know it
     /// plays on its own.

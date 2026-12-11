@@ -20,6 +20,7 @@ public sealed class ScreensModule : IModule
         services.Configure<PlayerOptions>(configuration.GetSection("Player"));
         services.AddModuleDbContext<ScreensDbContext>();
         services.AddSingleton<ScreenSignals>();
+        services.AddSingleton<PlayerBuild>();
         services.AddSingleton<CodeAttempts>();
         services.AddScoped<ScreenAccess>();
         services.AddScoped<ScreenDirectory>();

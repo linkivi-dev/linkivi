@@ -11,7 +11,7 @@ namespace Linkivi.Screens.Player;
 
 /// <summary>What a paired device reads and tells, within its screen's organization (ADR 0010).</summary>
 internal sealed class PlayerService(
-    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock)
+    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock, PlayerBuild build)
 {
     /// <summary>
     /// The published name, format, playlist or scene and agenda: the programmed playlists come with their images (ADR 0020), a scene with the
@@ -40,6 +40,7 @@ internal sealed class PlayerService(
         var state = new PlayerState(screen.PublishedName, revision, images, shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
         {
             SettingsCode = organization?.ScreenSettingsCode,
+            Build = build.Current,
             Sync = screen.PublishedSync ? true : null,
             MirrorX = shape.MirrorX ? true : null,
             MirrorY = shape.MirrorY ? true : null,

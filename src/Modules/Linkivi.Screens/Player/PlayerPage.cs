@@ -22,16 +22,16 @@ internal static class PlayerPage
     private static readonly string[] TextKeys = ["CodeInstruction", "ScanCode", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting", "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead"];
 
     public static void Map(IEndpointRouteBuilder endpoints) =>
-        endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts) =>
+        endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts, PlayerBuild build) =>
             {
                 http.Response.Headers.CacheControl = "no-cache";
-                return Results.Content(Render(http.Request.Host.Value ?? "", options.Value, texts), "text/html; charset=utf-8");
+                return Results.Content(Render(http.Request.Host.Value ?? "", options.Value, texts, build.Current), "text/html; charset=utf-8");
             })
             .AllowAnonymous()
             .WithMetadata(WithoutSignedInPerson.Instance)
             .ExcludeFromDescription();
 
-    private static string Render(string address, PlayerOptions options, IStringLocalizer<PlayerText> texts)
+    private static string Render(string address, PlayerOptions options, IStringLocalizer<PlayerText> texts, string? build)
     {
         var html = HtmlEncoder.Default;
         var json = JsonSerializer.Serialize(TextKeys.ToDictionary(k => k, k => texts[k].Value));
@@ -48,7 +48,7 @@ internal static class PlayerPage
               <link rel="stylesheet" href="/composition-fonts.css" />
               <link rel="stylesheet" href="/player/player.css" />
             </head>
-            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-sleep-heartbeat="{options.SleepHeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}">
+            <body data-address="{html.Encode(address)}" data-pairing-poll="{options.PairingPollSeconds}" data-heartbeat="{options.HeartbeatSeconds}" data-sleep-heartbeat="{options.SleepHeartbeatSeconds}" data-state-poll="{options.StatePollSeconds}" data-offline-after="{options.OfflineAfterSeconds}" data-build="{html.Encode(build ?? "")}">
               <main id="player"></main>
               <script type="application/json" id="player-texts">{json}</script>
               <script src="/player/player.js"></script>

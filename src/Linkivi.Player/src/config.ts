@@ -22,6 +22,8 @@ export interface Config {
   texts: Texts;
   type: string;
   version: string;
+  /** The build of this page's player, to compare with the one the server serves (players.md, rule 11 bis). */
+  build: string;
 }
 
 declare global {
@@ -47,6 +49,7 @@ export function readConfig(): Config {
     texts,
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,
+    build: data["build"] ?? "",
   };
 }
 
