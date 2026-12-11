@@ -9,12 +9,17 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
 {
     public async Task<IReadOnlyList<PlaylistSummary>> ListAsync(CancellationToken cancellationToken = default)
     {
-        var scenes = (await db.Items.AsNoTracking().Where(i => i.Application == Applications.Scene).Select(i => new { i.PlaylistId, i.Application, i.Settings })
-            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(i => i.PlaylistId, i => SceneContents.SceneOf(i.Application, i.Settings));
+        var items = (await db.Items.AsNoTracking().OrderBy(i => i.Position).Select(i => new { i.PlaylistId, i.Application, i.Settings })
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(i => i.PlaylistId);
         return (await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
             .Select(p => new PlaylistSummary(p.Id, p.Name, p.PublishedRevision, p.PublishedRevision != p.DraftRevision))
             .ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Select(p => p with { Scenes = scenes[p.Id].OfType<Guid>().Distinct().ToList() }).ToList();
+            .Select(p => p with
+            {
+                Scenes = items[p.Id].Select(i => SceneContents.SceneOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList(),
+                Cover = items[p.Id].Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is not null),
+                Contents = items[p.Id].Count(),
+            }).ToList();
     }
 
     public async Task<PublishedPlaylist?> FindAsync(Guid id, CancellationToken cancellationToken = default)

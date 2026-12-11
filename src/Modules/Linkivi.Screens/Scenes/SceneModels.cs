@@ -26,7 +26,11 @@ public sealed record SceneDetails(Guid Id, string Name, ScreenOrientation Orient
 }
 
 /// <summary>A scene a screen or a schedule may show (rule 10): only those of its format are offered.</summary>
-public sealed record SceneChoice(Guid Id, string Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<string> Playlists);
+public sealed record SceneChoice(Guid Id, string Name, ScreenOrientation Orientation, SceneLayout Layout, IReadOnlyList<string> Playlists)
+{
+    /// <summary>The picture of each part, for its preview in a chooser (interface.md, rule 13): the first media of its playlist or its fixed image or video.</summary>
+    public IReadOnlyList<Guid?> Covers { get; init; } = [];
+}
 
 /// <summary>What a scene may hold: the five layouts (rule 5), every playlist.</summary>
 public sealed record SceneOptions(IReadOnlyList<PlaylistSummary> Playlists)

@@ -252,6 +252,7 @@
   <data name="NotSentYet" xml:space="preserve"><value>Never shown</value></data>
   <data name="OneContent" xml:space="preserve"><value>1 content</value></data>
   <data name="ManyContents" xml:space="preserve"><value>{0} contents</value></data>
+  <data name="EmptyPlaylist" xml:space="preserve"><value>No content</value></data>
   <data name="ConnectedShows" xml:space="preserve"><value>It shows « {0} ».</value></data>
   <data name="ConnectedNeutral" xml:space="preserve"><value>It shows the logo and its name until it gets a playlist.</value></data>
   <data name="ConnectAnother" xml:space="preserve"><value>Connect another screen</value></data>

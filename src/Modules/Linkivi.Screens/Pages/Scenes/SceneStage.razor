@@ -18,7 +18,7 @@
       <span class="scene-part-badge">@number</span>
       <span class="playlist-pick scene-pick">
         <label class="sr-only" for="scene-part-@number">@T["PartPlaylist", number]</label>
-        <select id="scene-part-@number" name="Input.Part@(number)" disabled="@Disabled" data-part-select="@number" class="@(Tabbed ? "select-tabs" : null)">
+        <select id="scene-part-@number" name="Input.Part@(number)" disabled="@Disabled" data-part-select="@number" class="select-rich @(Tabbed ? "select-tabs" : null)">
           @if (Tabbed)
           {
             <optgroup label="@T["TabPlaylists"]">@Playlists(chosen, fixedMedia)</optgroup>
@@ -27,7 +27,7 @@
               <optgroup label="@T["TabMedia"]">
                 @foreach (var media in Options.Media)
                 {
-                  <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]">@media.Name</option>
+                  <option value="@(SceneRules.MediaPrefix + media.Id)" selected="@(media.Id == fixedMedia)" data-thumb="@ChoiceThumb.Media(media.Id)" data-hint="@T[media.Type == MediaType.Video ? "FixedVideo" : "FixedImage"]">@media.Name</option>
                 }
               </optgroup>
             }
@@ -36,7 +36,7 @@
               <optgroup label="@T["TabCompositions"]">
                 @foreach (var composition in Options.Compositions)
                 {
-                  <option value="@(SceneRules.CompositionPrefix + composition.Id)" selected="@(composition.Id == fixedMedia)" data-hint="@T["FixedComposition"]">@composition.Name</option>
+                  <option value="@(SceneRules.CompositionPrefix + composition.Id)" selected="@(composition.Id == fixedMedia)" data-thumb-page="@Options.Pages.GetValueOrDefault(composition.Id)?.Page" data-hint="@T["FixedComposition"]">@composition.Name</option>
                 }
               </optgroup>
             }
@@ -91,7 +91,7 @@
     <option value="" selected="@(chosen is null && fixedMedia is null)">@T["ChoosePlaylist"]</option>
     @foreach (var playlist in Options.Playlists.Where(p => p.Scenes.Count == 0 || p.Id == chosen))
     {
-      <option value="@playlist.Id" selected="@(playlist.Id == chosen)">@playlist.Name</option>
+      <PlaylistOption Playlist="playlist" Selected="playlist.Id == chosen" />
     }
   </text>;
 }

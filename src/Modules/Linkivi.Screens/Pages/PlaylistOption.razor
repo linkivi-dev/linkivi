@@ -1,0 +1,26 @@
+@* A playlist in a chooser, with its first picture and its number of contents (interface.md, rule 13). *@
+@inject IStringLocalizer<ScreenText> T
+
+<option value="@(Value ?? Playlist.Id.ToString())" selected="@Selected" disabled="@Disabled" data-thumb="@ChoiceThumb.Media(Playlist.Cover)"
+        data-hint="@Count">@Playlist.Name</option>
+
+@code {
+  [Parameter, EditorRequired]
+  public PlaylistSummary Playlist { get; set; } = null!;
+
+  [Parameter]
+  public string? Value { get; set; }
+
+  [Parameter]
+  public bool Selected { get; set; }
+
+  [Parameter]
+  public bool Disabled { get; set; }
+
+  private string Count => Playlist.Contents switch
+  {
+    0 => T["EmptyPlaylist"],
+    1 => T["OneContent"],
+    var n => T["ManyContents", n],
+  };
+}
