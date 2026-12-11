@@ -1,0 +1,44 @@
+@namespace Linkivi.Ui
+@* Deleting a folder never deletes what it holds (interface.md, rule 24): its items go back to the page, and the message offers « Annuler ». *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="folder-delete-title" @formname="folder-delete" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <input type="hidden" name="Remove.Id" value="@Id" />
+    <div class="modal-head">
+      <h2 id="folder-delete-title">@T["DeleteTitle", Name]</h2>
+      <a class="modal-close" href="@CancelHref" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <p>@(Content is null ? T["DeleteEmpty"] : T["DeleteText", Content, PageTitle])</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@CancelHref">@T["Cancel"]</a>
+      <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["DeleteButton"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  /// <summary>« 12 médias »; null when the folder is empty.</summary>
+  [Parameter]
+  public string? Content { get; set; }
+
+  /// <summary>« Médias ».</summary>
+  [Parameter, EditorRequired]
+  public string PageTitle { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string CancelHref { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

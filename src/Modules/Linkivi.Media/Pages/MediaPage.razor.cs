@@ -18,6 +18,7 @@ public sealed partial class MediaPage
         };
         if (outcome == RetouchOutcome.Done && id is { } done)
         {
+            await FollowFolderAsync(target.Id, done);
             var what = Edit.Action switch { "restore" => "Restored", "copy" => "Copied", _ => "Retouched" };
             Navigation.NavigateTo(WithDone(Link("open", done), what));
             return;

@@ -1,0 +1,70 @@
+@namespace Linkivi.Ui
+@* The title of a page opened on a folder (interface.md, rule 21): « Médias › Campagne hiver ». « Médias » leads back and takes items dropped
+   on it out of the folder; the ⋯ menu renames and deletes the folder. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<FolderText> T
+
+<h1 class="folder-title">
+  <a class="folder-root" href="@RootHref" data-folder-out>@Title</a>
+  <span class="folder-sep" aria-hidden="true">›</span>
+  <Icon Name="folder" />
+  @if (Renaming)
+  {
+    <form method="post" class="folder-rename" @formname="folder-rename" @onsubmit="OnRename" data-folder-rename>
+      <AntiforgeryToken />
+      <input type="hidden" name="Rename.Id" value="@Id" />
+      <input class="input" name="Rename.Name" value="@Name" maxlength="60" aria-label="@T["FolderName"]" autofocus />
+      <button class="btn btn-secondary btn-small" type="submit">@T["Save"]</button>
+    </form>
+  }
+  else
+  {
+    <span class="folder-current" title="@Name">@Name</span>
+    @if (CanEdit)
+    {
+      <details class="dropdown folder-more">
+        <summary class="btn btn-ghost btn-icon" aria-label="@T["FolderActions"]" title="@T["FolderActions"]"><Icon Name="more" /></summary>
+        <div class="menu left">
+          <a href="@RenameHref"><Icon Name="edit" Class="i-sm" />@T["Rename"]</a>
+          @ChildContent
+          <div class="sep"></div>
+          <a class="danger" href="@DeleteHref"><Icon Name="trash" Class="i-sm" />@T["DeleteMenu"]</a>
+        </div>
+      </details>
+    }
+  }
+</h1>
+
+@code {
+  /// <summary>The page, such as « Médias ».</summary>
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string RootHref { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public Guid Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public string RenameHref { get; set; } = "";
+
+  [Parameter]
+  public string DeleteHref { get; set; } = "";
+
+  [Parameter]
+  public bool Renaming { get; set; }
+
+  [Parameter]
+  public EventCallback OnRename { get; set; }
+
+  /// <summary>More lines of the menu, such as « Importer ici ».</summary>
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+}
