@@ -63,6 +63,7 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 
 ### Signe de vie
 11. Le player donne signe de vie toutes les 30 secondes, avec son type (web, Android TV…) et sa version.
+11 bis. **Nouveau player sans toucher l'écran** (demande de l'utilisateur du 2026-12-11) : la page `/player` et chaque état disent quelle version compilée du player web le serveur sert (empreinte de `player.js`, hors révision). Un player web qui en tourne une autre recharge sa page **une fois** pour cette version, aussitôt l'état reçu, au « Publier » comme à la relecture d'une minute ; il montre ce qu'il gardait pendant le rechargement. Vaut pour le navigateur, l'app Android TV et le Raspberry Pi, qui ouvrent tous la page `/player`. Un player d'avant cette règle doit être rechargé une dernière fois à la main.
 11 bis. Le pointeur de la souris est caché dès l'ouverture du player, même sans souris branchée (un Raspberry Pi l'affichait au milieu de l'écran) ; il réapparaît quand on bouge la souris et disparaît 3 secondes après le dernier mouvement. Sur Raspberry Pi, le pointeur dessiné par `cage` est en plus remplacé par un pointeur transparent fourni par le paquet : il reste invisible même quand la souris bouge.
 12. Une image ou une vidéo qui ne se charge pas est sautée. Si aucune image ne se charge, le player affiche l'écran neutre (règle 11 de `ecrans.md`).
 13. Le player n'affiche aucun texte en dur : il est en français ou en anglais selon la langue du navigateur avant l'appairage, puis selon la langue de l'organisation.

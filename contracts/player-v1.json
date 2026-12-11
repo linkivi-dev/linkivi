@@ -801,6 +801,13 @@
             ],
             "description": "The code of the hidden settings of the shells (organisations.md, rule 4 bis; players.md, rule 25), sent with every state\nand outside the revision: a new code reaches the screens without \u00AB Publier \u00BB. A player without a shell ignores it."
           },
+          "build": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The build of the web player the server serves now (players.md, rule 11 bis), outside the revision: a web player that runs another\nbuild reloads its page once, so a new player reaches the screens without touching them. Other players ignore it."
+          },
           "sync": {
             "type": [
               "null",

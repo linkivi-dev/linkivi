@@ -11,6 +11,7 @@ import { backoffSeconds, readEvents } from "./schedule.ts";
 import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
+import { followBuild } from "./update.ts";
 import { everyImage, showingOf, type Showing } from "./parts.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -103,7 +104,10 @@ export class Session {
         this.current = next.revision;
         saveState(next);
         void purge(next);
+        if (followBuild(next.build, this.config.build)) return;
         this.show(next);
+      } else if (!this.stopped && followBuild(next.build, this.config.build)) {
+        return;
       }
     } catch (error) {
       this.fail(error);
