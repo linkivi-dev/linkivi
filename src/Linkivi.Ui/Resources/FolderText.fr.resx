@@ -48,4 +48,5 @@
   <data name="FolderMany" xml:space="preserve"><value>{0} dossiers</value></data>
   <data name="Folder" xml:space="preserve"><value>Dossier</value></data>
   <data name="EmptyFolder" xml:space="preserve"><value>Ce dossier est vide.</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Déplacer « {0} » vers</value></data>
 </root>

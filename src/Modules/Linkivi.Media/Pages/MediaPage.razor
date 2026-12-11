@@ -1,4 +1,5 @@
 @page "/media"
+@inherits FolderPageBase
 @attribute [Microsoft.AspNetCore.Mvc.RequestSizeLimit(MediaService.MaxRequestBytes)]
 @attribute [Microsoft.AspNetCore.Mvc.RequestFormLimits(MultipartBodyLengthLimit = MediaService.MaxRequestBytes)]
 @inject MediaService Media
@@ -298,9 +299,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     imported = await Media.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
     if (folder is not null && imported.Where(r => r.Refusal is null && r.Id is not null).Select(r => r.Id!.Value).ToList() is { Count: > 0 } added)
     {
-      await Folders.MoveAsync(FolderKind.Media, added, folder.Id);
-      shelf = await Folders.ShelfAsync(FolderKind.Media);
-      folder = shelf.Find(folder.Id);
+      await desk.KeepAsync(added);
     }
 
     if (imported.All(r => r.Refusal is null))

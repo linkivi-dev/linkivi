@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\Linkivi.Ui\Linkivi.Ui.csproj" />
     <ProjectReference Include="..\Linkivi.Accounts.Contracts\Linkivi.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Feeds.Contracts\Linkivi.Feeds.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Folders.Contracts\Linkivi.Folders.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Media.Contracts\Linkivi.Media.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Playlists.Contracts\Linkivi.Playlists.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />

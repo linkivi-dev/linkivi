@@ -72,3 +72,10 @@ body.has-folder-bar .page-full { padding-bottom: 88px; }
   .folder-check { opacity: 0; }
   .has-folder-bar .folder-check { opacity: 1; }
 }
+
+.folder-move-modal { width: min(420px, calc(100vw - 32px)); }
+.folder-move-list { display: flex; flex-direction: column; gap: 2px; }
+.folder-move-list button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--r); background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.folder-move-list button:hover { background: var(--hover); }
+.folder-move-list button .i { color: var(--text-2); }
+.folder-move-list button[aria-current="true"] { font-weight: 600; background: var(--selected); }

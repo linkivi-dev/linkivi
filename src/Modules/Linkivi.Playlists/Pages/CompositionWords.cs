@@ -8,7 +8,7 @@ namespace Linkivi.Playlists.Pages;
 /// <summary>The words of a composition card (compositions.md, rule 1 bis), and the filters of the Compositions page.</summary>
 internal static class CompositionWords
 {
-    private static readonly string[] Keys = [FilterQuery.SearchKey, "format", "use", FilterQuery.SortKey];
+    private static readonly string[] Keys = [FilterQuery.SearchKey, "format", "use", FilterQuery.SortKey, FilterQuery.FolderKey];
 
     public static string Format(CompositionCard card, IStringLocalizer<CompositionsText> t) =>
         card.Doc is { W: 1920, H: 1080 } ? t["Landscape"]

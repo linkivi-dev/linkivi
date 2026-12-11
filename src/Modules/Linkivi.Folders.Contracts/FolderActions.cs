@@ -1,7 +1,26 @@
 namespace Linkivi.Folders.Contracts;
 
 /// <summary>Where a page goes after a folder action: the message (« created », « moved »…), the folder it names, how many items, the folder to name.</summary>
-public sealed record FolderStep(string Done, Guid? Folder = null, int Count = 0, Guid? Rename = null, FolderOutcome Outcome = FolderOutcome.Done);
+public sealed record FolderStep(string Done, Guid? Folder = null, int Count = 0, Guid? Rename = null, FolderOutcome Outcome = FolderOutcome.Done)
+{
+    /// <summary>
+    /// What the page adds to its address: « done=folder-created&amp;f=…&amp;fn=2&amp;rename=… », read back by the page's message (Linkivi.Ui.FolderDone),
+    /// or « ferr=NameTaken » when it failed. Empty when nothing happened.
+    /// </summary>
+    public string Query
+    {
+        get
+        {
+            if (Done.Length == 0)
+            {
+                return Outcome == FolderOutcome.Done ? "" : $"ferr={Outcome}";
+            }
+
+            var query = "done=folder-" + Done + (Folder is { } f ? $"&f={f}" : "") + (Count > 0 ? $"&fn={Count.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : "");
+            return Rename is { } r ? query + $"&rename={r}" : query;
+        }
+    }
+}
 
 /// <summary>The folder actions every page runs the same way (interface.md, rules 19 to 25).</summary>
 public static class FolderActions

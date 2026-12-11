@@ -60,9 +60,6 @@ public sealed record FolderDone(FolderDoneKind Kind, Guid? Folder, int Count)
         && Enum.TryParse<FolderDoneKind>(text[Prefix.Length..], ignoreCase: true, out var kind) && Enum.IsDefined(kind)
             ? new FolderDone(kind, folder, Math.Max(0, count))
             : null;
-
-    /// <summary>The query that asks the page for this message.</summary>
-    public string Query => "done=" + Prefix + Kind.ToString().ToLowerInvariant() + (Folder is { } f ? $"&f={f}" : "") + (Count > 0 ? $"&fn={Count.ToString(CultureInfo.InvariantCulture)}" : "");
 }
 
 /// <summary>A folder offered by « Ranger dans… » and « Déplacer vers… ».</summary>
