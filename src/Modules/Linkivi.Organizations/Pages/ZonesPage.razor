@@ -60,7 +60,7 @@
 
   @if (New)
   {
-    <ZoneNameDialog Title="@T["NewZone"]" FormName="create-zone" Button="@T["Create"]" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" Hint="@T["ZoneNameHint"]" />
+    <ZoneNameDialog Title="@T["NewZone"]" FormName="create-zone" Button="@T["Create"]" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" Hint="@T["ZoneNameHint"]" Back="@AfterNew" />
   }
   else if (target is not null && Rename is not null)
   {
@@ -105,6 +105,12 @@
 @code {
   [SupplyParameterFromQuery(Name = "new")]
   private bool New { get; set; }
+
+  /// <summary>« screens » when « Nouvelle zone » was chosen in Écrans: the window then leads back there (interface.md, rule 29).</summary>
+  [SupplyParameterFromQuery(Name = "from")]
+  private string? From { get; set; }
+
+  private string AfterNew => From == "screens" ? "/screens" : OrganizationTabs.Zones;
 
   [SupplyParameterFromQuery(Name = "rename")]
   private Guid? Rename { get; set; }
@@ -216,7 +222,7 @@
     };
     if (error is null)
     {
-      Navigation.NavigateTo(OrganizationTabs.Zones);
+      Navigation.NavigateTo(New ? AfterNew : OrganizationTabs.Zones);
     }
   }
 }

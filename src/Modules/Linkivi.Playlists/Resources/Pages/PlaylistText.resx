@@ -438,6 +438,8 @@
   <data name="SceneChosenNone" xml:space="preserve"><value>No scene chosen</value></data>
   <data name="ScenePickNote" xml:space="preserve"><value>it plays for its duration, then the playlist goes on</value></data>
   <data name="SceneAdd" xml:space="preserve"><value>Add the scene</value></data>
+  <data name="ScenesOne" xml:space="preserve"><value>1 scene</value></data>
+  <data name="ScenesMany" xml:space="preserve"><value>{0} scenes</value></data>
   <data name="NothingChosenScene" xml:space="preserve"><value>Choose a scene.</value></data>
   <data name="SceneLoopRefused" xml:space="preserve"><value>This playlist plays in a part of the scene “{0}”: it cannot hold a scene.</value></data>
   <data name="SceneGone" xml:space="preserve"><value>Deleted scene</value></data>

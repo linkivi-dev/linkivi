@@ -97,6 +97,20 @@ public class FolderPagesTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "dossiers-scenes");
         await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await RunningLinkivi.CaptureAsync(page, "dossiers-scenes-sombre");
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Light });
+
+        await page.GotoAsync("/playlists");
+        await page.Locator(".playlist-open", new() { HasText = "Siège" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Scène" }).ClickAsync();
+        picker = page.GetByRole(AriaRole.Dialog);
+        var scene = picker.Locator(".tile[data-name='Accueil partagé']");
+        await Assertions.Expect(scene).ToBeHiddenAsync();
+        await picker.GetByRole(AriaRole.Button, new() { Name = "Ouvrir le dossier « Siège »" }).ClickAsync();
+        await Assertions.Expect(scene).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "dossiers-fenetre-scenes");
+        await scene.ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row").First).ToContainTextAsync("Accueil partagé");
     }
 
     private static async Task NewFolderAsync(IPage page, string name)

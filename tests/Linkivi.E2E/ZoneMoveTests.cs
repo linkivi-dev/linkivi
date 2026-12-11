@@ -28,7 +28,7 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle zone" }).ClickAsync();
         await page.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync("Siège");
         await page.GetByRole(AriaRole.Button, new() { Name = "Créer" }).ClickAsync();
-        await page.GotoAsync("/screens");
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/screens$"));
 
         var card = page.Locator("li[data-folder-item]", new() { HasText = "Hall 1" });
         var siege = page.Locator(".zone-summary", new() { HasText = "Siège" });

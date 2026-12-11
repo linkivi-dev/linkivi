@@ -31,7 +31,7 @@
       @if (CanConnect && Access.CanManage)
       {
         <NewSplit Href="/screens?connect=true" Label="@T["Connect"]">
-          <a href="@($"{SettingsTabs.Zones}?new=true")"><Icon Name="folder" Class="i-sm" />@T["NewZone"]</a>
+          <a href="@($"{SettingsTabs.Zones}?new=true&from=screens")"><Icon Name="folder" Class="i-sm" />@T["NewZone"]</a>
         </NewSplit>
       }
       else if (CanConnect)

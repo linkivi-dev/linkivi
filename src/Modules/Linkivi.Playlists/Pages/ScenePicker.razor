@@ -2,6 +2,7 @@
    of a scene cannot hold one (rule 7 ter): the error says which scene plays it. *@
 @using Linkivi.Playlists.Contracts
 @inject IStringLocalizer<PlaylistText> T
+@inject FolderLabels Folders
 
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
@@ -25,10 +26,25 @@
       }
       else
       {
-        <ul class="picker-grid" aria-label="@T["AppScene"]">
+        <ul class="picker-grid" aria-label="@T["AppScene"]" data-picker-root="@T["GroupScenes"]">
+          <PickerFolders Folders="Shelves">
+            <Mosaic>
+              @for (var i = 0; i < 4; i++)
+              {
+                @if (i < context.Items.Count && Scenes.FirstOrDefault(s => s.Id == context.Items[i]) is { } inside)
+                {
+                  <span class="folder-cell"><SceneMini Scene="inside" /></span>
+                }
+                else
+                {
+                  <span class="folder-cell is-empty"></span>
+                }
+              }
+            </Mosaic>
+          </PickerFolders>
           @foreach (var scene in Scenes)
           {
-            <li>
+            <li data-picker-in="@(Shelves.Count > 0 ? Shelf.Of(scene.Id)?.Id : null)">
               <label class="tile" data-name="@scene.Name">
                 <input class="sr-only" type="radio" name="SceneId" value="@scene.Id" aria-label="@scene.Name" />
                 <span class="tile-thumb scene-tile-thumb"><SceneMini Scene="scene" /></span>
@@ -67,4 +83,12 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  private FolderShelf Shelf => Folders.Shelf(FolderKind.Scene);
+
+  /// <summary>The folders holding scenes of this window (interface.md, rule 28).</summary>
+  private IReadOnlyList<PickerFolder> Shelves => [.. Shelf.Folders
+    .Select(f => (f, inside: Scenes.Where(s => f.Items.Contains(s.Id)).Select(s => s.Id).ToList()))
+    .Where(x => x.inside.Count > 0)
+    .Select(x => new PickerFolder(x.f.Id, x.f.Name, T[x.inside.Count == 1 ? "ScenesOne" : "ScenesMany", x.inside.Count], x.inside))];
 }
