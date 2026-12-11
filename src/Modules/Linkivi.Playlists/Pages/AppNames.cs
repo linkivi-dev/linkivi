@@ -11,6 +11,7 @@ internal static class AppNames
         Applications.VideoSlides => "AppVideoSlides",
         Applications.Rss => "AppRss",
         Applications.Scene => "AppScene",
+        Applications.Weather => "AppWeather",
         _ => "AppImage",
     };
 

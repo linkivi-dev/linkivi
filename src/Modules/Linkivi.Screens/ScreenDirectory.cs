@@ -28,7 +28,7 @@ internal sealed class ScreenDirectory(
         var schedules = await db.Schedules.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var widgets = await db.PlacedWidgets.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var kinds = await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var enabled = WidgetRules.Usable(kinds, await applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken).ConfigureAwait(false));
+        var enabled = WidgetRules.Usable(kinds, await WidgetRules.OfferedAsync(applications, cancellationToken).ConfigureAwait(false));
         var zone = ScreenFormat.Zone((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.TimeZone);
         var scenes = await db.Scenes.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var fixedPages = scenes.SelectMany(s => s.FixedMedia).Where(f => f is { Composition: true }).Select(f => f!.Id).ToList();

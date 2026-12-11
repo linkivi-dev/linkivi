@@ -16,6 +16,9 @@ public enum WidgetOutcome
     AddressInvalid,
     NotAFeed,
     CountInvalid,
+
+    /// <summary>A weather widget without a place (rule 65).</summary>
+    PlaceMissing,
 }
 
 /// <summary>A line of Réglages > Widgets (applications.md, rule 19): the kind, whether it is on, and the screens it is on.</summary>
@@ -49,12 +52,13 @@ internal static class WidgetChecks
         }
 
         var text = widget.Settings.Text.Trim();
-        return widget.Kind == WidgetKind.Rss && FeedAddress.Normalize(widget.Settings.Address) is null ? WidgetOutcome.AddressInvalid
+        return widget.Kind == WidgetKind.Weather && widget.Settings.WeatherPlace is null ? WidgetOutcome.PlaceMissing
+            : widget.Kind == WidgetKind.Rss && FeedAddress.Normalize(widget.Settings.Address) is null ? WidgetOutcome.AddressInvalid
             : widget.Kind == WidgetKind.Rss && widget.Settings.Count is < 1 or > WidgetSettings.MaxTitles ? WidgetOutcome.CountInvalid
-            : widget.Kind is not (WidgetKind.Clock or WidgetKind.Rss) && text.Length == 0 ? WidgetOutcome.TextMissing
+            : widget.Kind is not (WidgetKind.Clock or WidgetKind.Rss or WidgetKind.Weather) && text.Length == 0 ? WidgetOutcome.TextMissing
             : widget.Kind == WidgetKind.Ticker && text.Length > WidgetSettings.TickerMaxLength ? WidgetOutcome.TextTooLong
             : widget.Kind == WidgetKind.Message && text.Length > WidgetSettings.MessageMaxLength ? WidgetOutcome.TextTooLong
-            : widget.Kind is WidgetKind.Ticker or WidgetKind.Rss && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
+            : widget.Kind is WidgetKind.Ticker or WidgetKind.Rss or WidgetKind.Weather && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
             : !Enum.IsDefined(widget.Place) || !WidgetRules.Fits(widget.Kind, widget.Place) ? WidgetOutcome.PlaceRefused
             : !Enum.IsDefined(widget.Size) || !Enum.IsDefined(widget.Look) ? WidgetOutcome.PlaceRefused
             : null;
@@ -87,6 +91,19 @@ internal static class WidgetChecks
                 Separator = WidgetSettings.Separators.Contains(posted.Separator) ? posted.Separator : standard.Separator,
                 Time = posted.Time,
                 Speed = WidgetSettings.Speeds.Contains(posted.Speed) ? posted.Speed : standard.Speed,
+            },
+            WidgetKind.Weather => standard with
+            {
+                Location = posted.Location.Trim(),
+                Region = posted.Region.Trim(),
+                Latitude = posted.Latitude is { } latitude ? Math.Round(latitude, 4) : null,
+                Longitude = posted.Longitude is { } longitude ? Math.Round(longitude, 4) : null,
+                Label = posted.Label.Trim(),
+                Show = WidgetSettings.Shows.Contains(posted.Show) ? posted.Show : standard.Show,
+                MinMax = posted.MinMax,
+                Wind = posted.Wind,
+                Unit = WidgetSettings.Units.Contains(posted.Unit) ? posted.Unit : standard.Unit,
+                Align = Aligned(posted.Align),
             },
             _ => standard with { Text = posted.Text.Trim(), Align = Aligned(posted.Align) },
         };

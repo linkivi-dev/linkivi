@@ -65,7 +65,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
-        await Assertions.Expect(tiles).ToHaveCountAsync(3);
+        await Assertions.Expect(tiles).ToHaveCountAsync(4);
         await store.Locator(".store-name", new() { HasText = "Flux RSS" }).ClickAsync();
         await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Installée");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);

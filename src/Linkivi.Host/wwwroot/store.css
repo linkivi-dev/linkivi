@@ -63,6 +63,9 @@
 .store-settings { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .store-settings li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
 .store-sheet-foot { margin-top: auto; padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.store-sheet-foot .btn-danger-outline { margin-right: auto; }
+.store-locked { margin: 0 20px 16px; display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+.store-locked b { display: block; color: var(--text); font-weight: 500; }
 .store-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 64px 24px; color: var(--text-2); }
 .store-empty[hidden] { display: none; }
 .store-empty b { color: var(--text); font-weight: 500; font-size: 16px; }

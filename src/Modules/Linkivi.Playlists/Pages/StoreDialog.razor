@@ -21,7 +21,7 @@
           <a class="store-cat" href="@Link(null)" aria-current="@Current(null)"><Icon Name="apps" Class="i-sm" />@T["StoreAll"]<span class="n">@All.Count()</span></a>
           @if (HasInstalled)
           {
-            <a class="store-cat" href="@Link("installed")" aria-current="@Current("installed")"><Icon Name="check-circle" Class="i-sm" />@T["StoreInstalled"]<span class="n">@All.Count(i => i.Installed is not null)</span></a>
+            <a class="store-cat" href="@Link("installed")" aria-current="@Current("installed")"><Icon Name="check-circle" Class="i-sm" />@T["StoreInstalled"]<span class="n">@All.Count(IsInstalled)</span></a>
           }
           <span class="store-rail-title">@T["StoreRubricsTitle"]</span>
           @foreach (var group in Groups)
@@ -54,7 +54,8 @@
       </div>
       @if (All.FirstOrDefault(i => i.Key == Opened) is { } sheet)
       {
-        <StoreSheet Item="sheet" State="StateOf(sheet)" Use="@UseOf(sheet)" CanInstall="CanInstall" Close="@Link(Category)" Manage="@Manage" />
+        <StoreSheet Item="sheet" State="StateOf(sheet)" Use="@UseOf(sheet)" CanInstall="CanInstall" Close="@Link(Category)" Manage="@Manage"
+                    Uninstall="@(sheet.Installed is { } app && Removable.Contains(app) ? $"{Back}?uninstall={app}" : null)" />
       }
     </div>
     <div class="modal-foot">
@@ -104,22 +105,38 @@
   [Parameter]
   public bool CanInstall { get; set; }
 
+  /// <summary>The applications to install that the company has not installed: « Disponible », or « Pas dans l'offre Free » when <see cref="Locked"/>.</summary>
+  [Parameter]
+  public IReadOnlySet<string> NotInstalled { get; set; } = new HashSet<string>();
+
+  /// <summary>The company's offer does not let it install (applications.md, rule 62).</summary>
+  [Parameter]
+  public bool Locked { get; set; }
+
+  /// <summary>The applications installed from the Store, which « Désinstaller » takes away (rule 63).</summary>
+  [Parameter]
+  public IReadOnlySet<string> Removable { get; set; } = new HashSet<string>();
+
   [Parameter]
   public EventCallback OnInstall { get; set; }
 
   private IEnumerable<CatalogueItem> All => Groups.SelectMany(g => g.Items);
 
-  private bool HasInstalled => All.Any(i => i.Installed is not null);
+  private bool HasInstalled => All.Any(IsInstalled);
+
+  private bool IsInstalled(CatalogueItem item) => item.Installed is { } app && !NotInstalled.Contains(app);
 
   private IEnumerable<CatalogueGroup> Shown => Category switch
   {
     null => Groups,
-    "installed" => Groups.Select(g => g with { Items = g.Items.Where(i => i.Installed is not null).ToList() }).Where(g => g.Items.Count > 0),
+    "installed" => Groups.Select(g => g with { Items = g.Items.Where(IsInstalled).ToList() }).Where(g => g.Items.Count > 0),
     var title => Groups.Where(g => g.Title == title),
   };
 
   private StoreState StateOf(CatalogueItem item) =>
-    item.Installed is not { } app ? StoreState.Soon : Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
+    item.Installed is not { } app ? StoreState.Soon
+    : NotInstalled.Contains(app) ? Locked ? StoreState.Locked : StoreState.Available
+    : Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
 
   private string? UseOf(CatalogueItem item) => item.Installed is { } app ? Uses.GetValueOrDefault(app) : null;
 

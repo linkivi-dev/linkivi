@@ -58,7 +58,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake")
-                .UseSetting("Feeds:Source", "Fake")
+                .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake")
                 .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Android:Apk", apk)
                 .UseSetting("RaspberryPi:Folder", raspberryPi));

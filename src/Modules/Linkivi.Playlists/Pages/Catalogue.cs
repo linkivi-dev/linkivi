@@ -28,6 +28,11 @@ internal static class Catalogue
     private static readonly (string, string) Address = ("link", "HintAddress");
     private static readonly (string, string) Hourly = ("rotate-cw", "HintHourly");
     private static readonly (string, string) Live = ("rotate-cw", "HintLive");
+    private static readonly (string, string) HalfHour = ("rotate-cw", "HintHalfHour");
+
+    /// <summary>The key of the Store's tile of an application (« Weather » for « weather »).</summary>
+    public static string? KeyOf(string application) =>
+        Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == application)?.Key;
 
     /// <summary>The application at the top of « Toutes » (decision 3), changed with each novelty.</summary>
     public const string Featured = "WebPage";
@@ -75,6 +80,10 @@ internal static class Catalogue
             new("WebPage", "globe", "#3A9399", "pv-web") { Hints = [Address, Live] },
             new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address, Sound] },
             new("Rss", "rss", "#F2541B", "pv-rss", Installed: Playlists.Applications.Rss) { Hints = [Address, ("rotate-cw", "HintQuarter")] },
+            new("Weather", "cloud-sun", "#3D63F2", "pv-weather", Installed: Playlists.Applications.Weather)
+            {
+                Hints = [Offline, HalfHour], Settings = ["WeatherPlace", "WeatherShow", "WeatherUnit", "WeatherSpot"],
+            },
         ]),
     ];
 }
@@ -90,4 +99,7 @@ public enum StoreState
 
     /// <summary>Planned, not there yet: no button.</summary>
     Soon,
+
+    /// <summary>To install, but not in the company's offer (applications.md, rule 62): « Pas dans l'offre Free ».</summary>
+    Locked,
 }

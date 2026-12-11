@@ -101,6 +101,10 @@
                 <Choice Name="@(field + "Time")" Label="@T["FeedTime"]" Value="@(widget.Settings.Time ? "true" : "false")" Options="@([("false", T["No"].Value), ("true", T["Yes"].Value)])" Disabled="!Editable" />
               </div>
             }
+            else if (kind == WidgetKind.Weather)
+            {
+              <WeatherFields Settings="widget.Settings" Field="@field" Editable="Editable" />
+            }
             else
             {
               <div class="field">

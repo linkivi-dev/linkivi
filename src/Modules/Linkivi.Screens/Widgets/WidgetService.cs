@@ -177,20 +177,18 @@ internal sealed class WidgetService(ScreensDbContext db, ScreenAccess access, Sc
         return new CopyResult(WidgetOutcome.Done, allowed.Count - skipped.Count, skipped);
     }
 
-    /// <summary>The kinds the company keeps on, the feed only while Flux RSS is installed (rule 17 bis).</summary>
+    /// <summary>The kinds the company keeps on, the feed and the weather only while their application is installed (rule 17 bis).</summary>
     private async Task<HashSet<WidgetKind>> EnabledAsync(CancellationToken cancellationToken) =>
         WidgetRules.Usable(
             await db.EnabledWidgets.AsNoTracking().Select(e => e.Kind).ToListAsync(cancellationToken).ConfigureAwait(false),
-            await RssInstalledAsync(cancellationToken).ConfigureAwait(false));
+            await WidgetRules.OfferedAsync(applications, cancellationToken).ConfigureAwait(false));
 
-    /// <summary>The kinds Réglages > Widgets lists: the feed is hidden while Flux RSS is not installed (rule 17 bis).</summary>
+    /// <summary>The kinds Réglages > Widgets lists: the feed and the weather are hidden while their application is not installed (rule 17 bis).</summary>
     private async Task<IReadOnlyList<WidgetKind>> OfferedAsync(CancellationToken cancellationToken)
     {
-        var rss = await RssInstalledAsync(cancellationToken).ConfigureAwait(false);
-        return Enum.GetValues<WidgetKind>().Where(k => k != WidgetKind.Rss || rss).ToList();
+        var offered = await WidgetRules.OfferedAsync(applications, cancellationToken).ConfigureAwait(false);
+        return Enum.GetValues<WidgetKind>().Where(offered.Contains).ToList();
     }
-
-    private Task<bool> RssInstalledAsync(CancellationToken cancellationToken) => applications.IsOnAsync(IInstalledApplications.Rss, cancellationToken);
 }
 
 /// <summary>What a widget is on: a screen or a scene (ADR 0027).</summary>

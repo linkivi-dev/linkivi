@@ -264,7 +264,8 @@
   <data name="DoneCopiedLeft" xml:space="preserve"><value>Left aside, its place being taken there: {0}.</value></data>
   <data name="WidgetTextMissing" xml:space="preserve"><value>A widget that is on needs its text (Widgets tab).</value></data>
   <data name="WidgetTextTooLong" xml:space="preserve"><value>The text of a widget is too long (Widgets tab).</value></data>
-  <data name="WidgetLabelTooLong" xml:space="preserve"><value>The label of the scrolling text has {0} characters at most.</value></data>
+  <data name="WidgetPlaceMissing" xml:space="preserve"><value>Choose the place of the weather (Widgets tab).</value></data>
+  <data name="WidgetLabelTooLong" xml:space="preserve"><value>The label of a widget has {0} characters at most.</value></data>
   <data name="WidgetPlaceTaken" xml:space="preserve"><value>Two widgets are at the same place: move one of them.</value></data>
   <data name="WidgetNoRoom" xml:space="preserve"><value>No place is left on this screen for this widget: switch off or move another one.</value></data>
   <data name="WidgetRefused" xml:space="preserve"><value>This place does not suit this widget.</value></data>

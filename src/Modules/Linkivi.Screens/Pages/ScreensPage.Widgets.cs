@@ -88,6 +88,7 @@ public sealed partial class ScreensPage
     private string? WidgetRefusal(ScreenOutcome outcome) => outcome switch
     {
         ScreenOutcome.WidgetTextMissing => T["WidgetTextMissing"].Value,
+        ScreenOutcome.WidgetPlaceMissing => T["WidgetPlaceMissing"].Value,
         ScreenOutcome.WidgetTextTooLong => T["WidgetTextTooLong"].Value,
         ScreenOutcome.WidgetLabelTooLong => T["WidgetLabelTooLong", WidgetSettings.LabelMaxLength].Value,
         ScreenOutcome.WidgetPlaceTaken => T["WidgetPlaceTaken"].Value,

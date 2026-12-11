@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
+    <ProjectReference Include="..\Linkivi.Weather.Contracts\Linkivi.Weather.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
+  </ItemGroup>
+</Project>

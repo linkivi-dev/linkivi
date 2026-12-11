@@ -27,6 +27,9 @@ internal static class Applications
     /// <summary>The latest articles of a feed (applications.md, rules 46 to 57).</summary>
     public const string Rss = "rss";
 
+    /// <summary>The weather of a place (applications.md, rules 61 to 70), installed from the Store; for now its widget only.</summary>
+    public const string Weather = Contracts.IInstalledApplications.Weather;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>

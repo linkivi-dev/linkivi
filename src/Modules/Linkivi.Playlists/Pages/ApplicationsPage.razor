@@ -1,5 +1,6 @@
 @page "/settings/apps"
-@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. *@
+@* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. Those that are not
+   standard are installed and uninstalled in the Store (rules 17 ter, 61 to 63). *@
 @inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
@@ -16,9 +17,13 @@
       }
     </Action>
   </SettingsTabs>
-  @if (Done is "on" or "off" && Known(App))
+  @if (DoneKey is { } done && Known(App))
   {
-    <div class="alert alert-success" role="status">@T[Done == "on" ? "DoneEnabled" : "DoneDisabled", Name(App!)]</div>
+    <div class="alert alert-success" role="status">@T[done, Name(App!)]</div>
+  }
+  else if (Done == "notinplan" && Known(App))
+  {
+    <div class="alert alert-error" role="alert">@T["InstallNotInPlan", Name(App!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
   <h2 class="app-group-title">@T["GroupMedia"]</h2>
@@ -49,7 +54,29 @@
 @if (Add)
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
-               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync" />
+               Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync"
+               NotInstalled="notInstalled" Locked="!mayInstall" Removable="removable" />
+}
+else if (Access.CanManage && Uninstall is { } removed && removable.Contains(removed))
+{
+  <div class="overlay">
+    <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="uninstall-title" @formname="uninstall-app" @onsubmit="UninstallAsync">
+      <AntiforgeryToken />
+      <input type="hidden" name="app" value="@removed" />
+      <div class="modal-head">
+        <h2 id="uninstall-title">@T["UninstallTitle", Name(removed)]</h2>
+        <a class="modal-close" href="@Path?add=true&app=@Catalogue.KeyOf(removed)" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      </div>
+      <div class="modal-body">
+        <p>@T["UninstallText", Name(removed)]</p>
+        <p class="muted">@T["UninstallKeeps"]</p>
+      </div>
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="@Path?add=true&app=@Catalogue.KeyOf(removed)">@T["Cancel"]</a>
+        <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Uninstall"]</button>
+      </div>
+    </form>
+  </div>
 }
 else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable && a.Enabled) is { } target)
 {
@@ -88,6 +115,9 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "disable")]
   private string? Disable { get; set; }
 
+  [SupplyParameterFromQuery(Name = "uninstall")]
+  private string? Uninstall { get; set; }
+
   [SupplyParameterFromQuery(Name = "done")]
   private string? Done { get; set; }
 
@@ -97,6 +127,9 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private IReadOnlyList<ApplicationUse> apps = [];
   private IReadOnlySet<string> disabled = new HashSet<string>();
   private Dictionary<string, string> uses = [];
+  private IReadOnlySet<string> notInstalled = new HashSet<string>();
+  private IReadOnlySet<string> removable = new HashSet<string>();
+  private bool mayInstall;
 
   protected override async Task OnInitializedAsync()
   {
@@ -109,6 +142,9 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     apps = await Apps.ListAsync();
     disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
     uses = apps.ToDictionary(a => a.Application, Use);
+    removable = ApplicationSettings.ToInstall.Where(a => apps.Any(u => u.Application == a)).ToHashSet();
+    notInstalled = ApplicationSettings.ToInstall.Where(a => !removable.Contains(a)).ToHashSet();
+    mayInstall = await Apps.MayInstallAsync();
   }
 
   /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
@@ -130,14 +166,38 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     await SetAsync(app, enable);
   }
 
-  /// <summary>« Installer » in the Store: the application is turned on for the company (rule 18).</summary>
+  /// <summary>
+  /// « Installer » in the Store: a standard application is turned on again (rule 18), another is installed for the company (rules 17 ter
+  /// and 61), unless the offer is Free (rule 62).
+  /// </summary>
   private async Task InstallAsync()
   {
-    if (Access.CanManage && Form("app") is { } app && Known(app))
+    if (!Access.CanManage || Form("app") is not { } app || !Known(app))
+    {
+      return;
+    }
+
+    if (!ApplicationSettings.ToInstall.Contains(app))
     {
       await SetAsync(app, true);
+      return;
+    }
+
+    var outcome = await Apps.InstallAsync(app);
+    Navigation.NavigateTo($"{Path}?done={(outcome == InstallOutcome.Done ? "install" : "notinplan")}&app={app}");
+  }
+
+  /// <summary>« Désinstaller », confirmed (rule 63).</summary>
+  private async Task UninstallAsync()
+  {
+    if (Access.CanManage && Form("app") is { } app && ApplicationSettings.ToInstall.Contains(app))
+    {
+      await Apps.UninstallAsync(app);
+      Navigation.NavigateTo($"{Path}?done=uninstall&app={app}");
     }
   }
+
+  private string? DoneKey => Done switch { "on" => "DoneEnabled", "off" => "DoneDisabled", "install" => "DoneInstalled", "uninstall" => "DoneUninstalled", _ => null };
 
   private string StoreSub
   {
@@ -165,7 +225,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;
 
-  private static bool Known(string? app) => app is not null && ApplicationSettings.Installed.Contains(app);
+  private static bool Known(string? app) => app is not null && (ApplicationSettings.Installed.Contains(app) || ApplicationSettings.ToInstall.Contains(app));
 
   private string Name(string app) => T[AppNames.Name(app)];
 

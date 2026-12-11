@@ -42,3 +42,4 @@ src/Linkivi.Host/data/
 src/Linkivi.Host/wwwroot/player/
 src/Linkivi.Host/wwwroot/player-sw.js
 src/Linkivi.Host/wwwroot/composer/
+src/Linkivi.Host/wwwroot/weather/

@@ -91,6 +91,17 @@ internal static class PlayerEndpoints
             })
             .Produces<byte[]>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp", "image/gif")
             .WithSummary("The image of an article of a feed the screen shows, with the token, read by the server (the screen never reaches the feed's site).");
+        api.MapGet("/weather/{key}", async Task<Results<Ok<PlayerWeather>, NotFound, UnauthorizedHttpResult>> (string key, PlayerSession session, PlayerWeatherService weather, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                http.Response.Headers.CacheControl = "no-store";
+                return await weather.ForecastAsync(screen, key, cancellationToken) is { } forecast ? TypedResults.Ok(forecast) : TypedResults.NotFound();
+            })
+            .WithSummary("The forecast of a place a weather widget of the screen shows, with the token; ask again every 30 minutes and keep it. Not found: no forecast yet.");
         api.MapGet("/events", async Task<Results<EmptyHttpResult, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenSignals signals, IOptions<PlayerOptions> options, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)

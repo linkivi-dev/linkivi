@@ -1,5 +1,6 @@
 using Linkivi.Feeds.Contracts;
 using System.Text.Json;
+using Linkivi.Playlists.Contracts;
 using Linkivi.Screens.Player;
 
 namespace Linkivi.Screens.Widgets;
@@ -30,6 +31,7 @@ internal static class WidgetRules
     {
         WidgetKind.Clock => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         WidgetKind.Ticker or WidgetKind.Rss => new(kind, false, WidgetPlace.BandBottom, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        WidgetKind.Weather => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         _ => new(kind, false, WidgetPlace.BottomLeft, WidgetSize.Medium, WidgetLook.Light, new WidgetSettings()),
     };
 
@@ -47,8 +49,8 @@ internal static class WidgetRules
             kind == WidgetKind.Clock ? settings.Face : null,
             kind == WidgetKind.Clock ? settings.Date : null,
             kind != WidgetKind.Clock || settings.Hour24,
-            kind is WidgetKind.Clock or WidgetKind.Rss ? null : settings.Text,
-            kind is WidgetKind.Ticker or WidgetKind.Rss && settings.Label.Length > 0 ? settings.Label : null,
+            kind is WidgetKind.Clock or WidgetKind.Rss or WidgetKind.Weather ? null : settings.Text,
+            kind is WidgetKind.Ticker or WidgetKind.Rss or WidgetKind.Weather && settings.Label.Length > 0 ? settings.Label : null,
             kind is WidgetKind.Ticker or WidgetKind.Rss ? settings.Speed : null,
             kind is not (WidgetKind.Ticker or WidgetKind.Rss) && IsBand(place) ? settings.Align : null)
         {
@@ -56,7 +58,15 @@ internal static class WidgetRules
             Count = kind == WidgetKind.Rss ? settings.Count : null,
             Separator = kind == WidgetKind.Rss ? settings.Separator : null,
             Time = kind == WidgetKind.Rss ? settings.Time : null,
+            Weather = kind == WidgetKind.Weather && settings.WeatherPlace is { } spot ? WeatherUrl(spot.Key) : null,
+            Show = kind == WidgetKind.Weather ? settings.Show : null,
+            MinMax = kind == WidgetKind.Weather ? settings.MinMax : null,
+            Wind = kind == WidgetKind.Weather ? settings.Wind : null,
+            Unit = kind == WidgetKind.Weather ? settings.Unit : null,
         };
+
+    /// <summary>Where a screen asks for the weather of a place, by the key of its point (applications.md, rule 68; ADR 0030).</summary>
+    public static string WeatherUrl(string key) => $"{PlayerEndpoints.Prefix}/weather/{key}";
 
     /// <summary>Where a screen asks for the articles of a feed, by the feed's key (ADR 0024).</summary>
     public static string FeedUrl(string address) => $"{PlayerEndpoints.Prefix}/feeds/{FeedAddress.KeyOf(address)}";
@@ -73,9 +83,35 @@ internal static class WidgetRules
     /// <summary>A ticker and a feed run in a band only (rules 26 and 58); the clock and the message go anywhere.</summary>
     public static bool Fits(WidgetKind kind, WidgetPlace place) => kind is not (WidgetKind.Ticker or WidgetKind.Rss) || IsBand(place);
 
-    /// <summary>The kinds the company keeps on that it may use: the feed only while the Flux RSS application is installed (rule 17 bis).</summary>
-    public static HashSet<WidgetKind> Usable(IEnumerable<WidgetKind> enabled, bool rssInstalled) =>
-        enabled.Where(k => k != WidgetKind.Rss || rssInstalled).ToHashSet();
+    /// <summary>
+    /// The kinds the company keeps on that it may use: the feed only while the Flux RSS application is installed, the weather only while
+    /// Météo is (rule 17 bis).
+    /// </summary>
+    public static HashSet<WidgetKind> Usable(IEnumerable<WidgetKind> enabled, IReadOnlySet<WidgetKind> offered) =>
+        enabled.Where(offered.Contains).ToHashSet();
+
+    /// <summary>The application each widget comes with, for those that come with one (rule 17 bis).</summary>
+    public static string? ApplicationOf(WidgetKind kind) => kind switch
+    {
+        WidgetKind.Rss => IInstalledApplications.Rss,
+        WidgetKind.Weather => IInstalledApplications.Weather,
+        _ => null,
+    };
+
+    /// <summary>The kinds the company may see: those of no application, and those whose application is installed and on (rule 17 bis).</summary>
+    public static async Task<IReadOnlySet<WidgetKind>> OfferedAsync(IInstalledApplications applications, CancellationToken cancellationToken)
+    {
+        var offered = new HashSet<WidgetKind>();
+        foreach (var kind in Enum.GetValues<WidgetKind>())
+        {
+            if (ApplicationOf(kind) is not { } application || await applications.IsOnAsync(application, cancellationToken).ConfigureAwait(false))
+            {
+                offered.Add(kind);
+            }
+        }
+
+        return offered;
+    }
 
     public static string Kind(WidgetKind kind) => Lower(kind);
 

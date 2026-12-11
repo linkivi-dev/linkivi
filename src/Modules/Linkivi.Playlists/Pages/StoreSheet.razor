@@ -40,7 +40,15 @@
       </div>
     }
   </div>
+  @if (State == StoreState.Locked)
+  {
+    <p class="store-locked"><Icon Name="lock" /><span><b>@T["StoreLocked"]</b>@T["StoreLockedText"]</span></p>
+  }
   <div class="store-sheet-foot">
+    @if (State == StoreState.Installed && Uninstall is not null && CanInstall)
+    {
+      <a class="btn btn-danger-outline" href="@Uninstall"><Icon Name="trash" Class="i-sm" />@T["Uninstall"]</a>
+    }
     @if (State == StoreState.Installed && Manage is not null)
     {
       <a class="btn btn-secondary" href="@Manage"><Icon Name="sliders" Class="i-sm" />@T["ManageInSettings"]</a>
@@ -74,4 +82,8 @@
 
   [Parameter]
   public string? Manage { get; set; }
+
+  /// <summary>Where « Désinstaller » asks first, for an application installed from the Store (rule 63).</summary>
+  [Parameter]
+  public string? Uninstall { get; set; }
 }

@@ -67,6 +67,7 @@ else
       <span class="wd-col"><b class="wd-time">@Local.ToString(Widget.Hour24 ? "HH:mm" : "h:mm tt", System.Globalization.CultureInfo.CurrentCulture)</b><small class="wd-date">@DateText</small></span>
     </span>,
     "qr" => @<span class="wd-qr" aria-hidden="true"></span>,
+    "weather" => @<span class="wd-weather"></span>,
     _ => @<span class="wd-text">@Widget.Text</span>,
   };
 

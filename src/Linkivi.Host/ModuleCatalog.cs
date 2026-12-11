@@ -6,6 +6,7 @@ using Linkivi.Notifications;
 using Linkivi.Organizations;
 using Linkivi.Playlists;
 using Linkivi.Screens;
+using Linkivi.Weather;
 
 namespace Linkivi.Host;
 
@@ -18,6 +19,7 @@ internal static class ModuleCatalog
     [
         new NotificationsModule(),
         new FeedsModule(),
+        new WeatherModule(),
         new OrganizationsModule(),
         new MediaModule(),
         new PlaylistModule(),
