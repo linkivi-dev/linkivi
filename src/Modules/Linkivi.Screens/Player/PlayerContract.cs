@@ -180,7 +180,37 @@ public sealed record PlayerWidget(
 
     /// <summary>For a feed: whether each title shows the time of its article.</summary>
     public bool? Time { get; init; }
+
+    /// <summary>
+    /// For the weather (« weather »): where to ask the forecast of its place, with the token, every 30 minutes (applications.md, rules 66 to
+    /// 69); its name on the screen is <see cref="PlayerWidget.Label"/>.
+    /// </summary>
+    public string? Weather { get; init; }
+
+    /// <summary>For the weather: « now » (the sky and the temperature) or « days » (and the next 3 days).</summary>
+    public string? Show { get; init; }
+
+    /// <summary>For the weather: whether the lowest and highest temperatures of the day show.</summary>
+    public bool? MinMax { get; init; }
+
+    /// <summary>For the weather: whether the wind shows.</summary>
+    public bool? Wind { get; init; }
+
+    /// <summary>For the weather: « c » (°C and km/h) or « f » (°F and mph).</summary>
+    public string? Unit { get; init; }
 }
+
+/// <summary>
+/// The forecast of a place (applications.md, rules 68 to 70): the hours in UTC from the current one, each with the temperature in °C, the
+/// sky (« clear », « partly », « cloudy », « fog », « rain », « sleet », « snow », « storm »), night or day, the wind in
+/// km/h; then the days at the company's time. The player takes the hour that holds the present moment, even without network.
+/// </summary>
+public sealed record PlayerWeather(DateTimeOffset ReadAt, IReadOnlyList<PlayerWeatherHour> Hours, IReadOnlyList<PlayerWeatherDay> Days);
+
+public sealed record PlayerWeatherHour(DateTimeOffset At, double Temperature, string Sky, bool Night, double Wind);
+
+/// <summary>A day: its date (« 2026-12-11 »), lowest and highest temperatures in °C, its sky.</summary>
+public sealed record PlayerWeatherDay(string Date, double Min, double Max, string Sky);
 
 /// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
 public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);

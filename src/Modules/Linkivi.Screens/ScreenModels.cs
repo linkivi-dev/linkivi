@@ -69,6 +69,9 @@ internal enum ScreenOutcome
     WidgetRefused,
     WidgetAddressInvalid,
     WidgetNotAFeed,
+
+    /// <summary>A weather widget without a place (applications.md, rule 65).</summary>
+    WidgetPlaceMissing,
     WidgetCountInvalid,
 
     /// <summary>A layout or a format that does not exist (scenes.md, rule 5).</summary>

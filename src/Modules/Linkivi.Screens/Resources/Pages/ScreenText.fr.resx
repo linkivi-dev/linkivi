@@ -263,7 +263,8 @@
   <data name="DoneCopiedLeft" xml:space="preserve"><value>Laissés de côté, sa place y étant prise : {0}.</value></data>
   <data name="WidgetTextMissing" xml:space="preserve"><value>Un widget allumé a besoin de son texte (onglet Widgets).</value></data>
   <data name="WidgetTextTooLong" xml:space="preserve"><value>Le texte d’un widget est trop long (onglet Widgets).</value></data>
-  <data name="WidgetLabelTooLong" xml:space="preserve"><value>L’étiquette du texte défilant a {0} caractères au plus.</value></data>
+  <data name="WidgetPlaceMissing" xml:space="preserve"><value>Choisissez le lieu de la météo (onglet Widgets).</value></data>
+  <data name="WidgetLabelTooLong" xml:space="preserve"><value>L’étiquette d’un widget a {0} caractères au plus.</value></data>
   <data name="WidgetPlaceTaken" xml:space="preserve"><value>Deux widgets sont à la même place : déplacez l’un d’eux.</value></data>
   <data name="WidgetNoRoom" xml:space="preserve"><value>Il ne reste pas de place sur cet écran pour ce widget : coupez-en ou déplacez-en un autre.</value></data>
   <data name="WidgetRefused" xml:space="preserve"><value>Cette place ne convient pas à ce widget.</value></data>

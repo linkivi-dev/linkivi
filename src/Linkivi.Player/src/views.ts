@@ -1,5 +1,6 @@
 // What the device shows: the images and videos and the neutral screen (decisions 6 and 7 of ecrans.md).
 import type { News } from "./feed/news.ts";
+import type { Forecast } from "./weather/forecast.ts";
 import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
@@ -173,8 +174,8 @@ export class Stage {
   }
 
   /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
-  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>): void {
-    this.widgets.show(widgets, zone, news);
+  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>): void {
+    this.widgets.show(widgets, zone, news, forecast);
   }
 
   /**

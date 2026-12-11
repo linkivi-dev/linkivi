@@ -129,6 +129,27 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .wd-clock[data-face="digital"] .wd-dial { display: none; }
 .wd-clock[data-face="analog"] .wd-time { display: none; }
 .wd-clock[data-face="analog"] .wd-date { font-size: 0.42em; }
+/* Weather (applications.md, rules 66 and 67): the sky in colour, the temperature, the place; in a band everything on one line, each next day with its sky. */
+.wd-weather { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }
+.wd-icon { display: flex; flex: none; }
+.wd-sky { width: 1.7em; height: 1.7em; }
+.wd-temp { font-weight: 500; font-variant-numeric: tabular-nums; }
+.wd-where { font-size: 0.36em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-minmax { display: flex; flex-direction: column; font-size: 0.34em; opacity: 0.85; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wd-wind { font-size: 0.34em; opacity: 0.85; white-space: nowrap; }
+.wd-days { display: flex; gap: calc(1.4 * var(--u)); padding-left: calc(1.4 * var(--u)); border-left: 1px solid rgba(255, 255, 255, 0.25); }
+.wd-light .wd-days { border-color: rgba(11, 31, 58, 0.2); }
+.wd-day { display: flex; flex-direction: column; align-items: center; font-size: 0.34em; line-height: 1.15; }
+.wd-day .wd-sky { width: 2.2em; height: 2.2em; }
+.wd-day b { font-weight: 500; }
+.wd-band > .wd-weather { padding: 0 calc(3 * var(--u)); gap: calc(2 * var(--u)); }
+.wd-band .wd-sky { width: 1.5em; height: 1.5em; }
+.wd-band .wd-weather .wd-col { flex-direction: row; align-items: baseline; gap: calc(1.6 * var(--u)); }
+.wd-band .wd-where, .wd-band .wd-minmax, .wd-band .wd-wind { font-size: 0.8em; }
+.wd-band .wd-minmax { flex-direction: row; gap: 0.6em; }
+.wd-band .wd-days { gap: calc(2.4 * var(--u)); padding-left: calc(2 * var(--u)); }
+.wd-band .wd-day { flex-direction: row; gap: 0.35em; font-size: 0.8em; }
+.wd-band .wd-day .wd-sky { width: 1.4em; height: 1.4em; }
 .wd-corner > .wd-text { font-size: 0.6em; font-weight: 500; overflow-wrap: anywhere; }
 .neutral-screen { position: absolute; inset: 0; background: #111821; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; opacity: 0; transition: opacity 0.8s ease; }
 .neutral-screen.visible { opacity: 1; }

@@ -57,7 +57,38 @@
     const isOn = (kind) => form.querySelector(`#won-${kind}`)?.checked === true;
     const placeOf = (kind) => value(field(kind, "Place"));
 
+    // The weather of the preview: the forecast of the chosen place, asked once, drawn as the screen draws it (weather/weather.js).
+    const forecasts = new Map();
+    const zone = () => form.querySelector("[data-tz]")?.dataset.tz || undefined;
+    function weather(kind) {
+      const lat = value(field(kind, "Latitude"));
+      const lon = value(field(kind, "Longitude"));
+      const look = window.LinkiviWeather;
+      if (!lat || !lon || !look) return `<span class="wd-weather"></span>`;
+      const key = `${lat},${lon}`;
+      if (!forecasts.has(key)) {
+        forecasts.set(key, null);
+        const query = new URLSearchParams({ lat, lon, tz: zone() || "UTC" });
+        fetch(`/weather/forecast?${query}`, { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null)
+          .then((forecast) => { forecasts.set(key, forecast); if (forecast) draw(); });
+      }
+      const settings = { show: value(field(kind, "Show")), minMax: value(field(kind, "MinMax")) !== "false", wind: value(field(kind, "Wind")) === "true", unit: value(field(kind, "Unit")) };
+      const view = look.weatherView(settings, forecasts.get(key), new Date(), zone(), lang);
+      if (!view) return `<span class="wd-weather"></span>`;
+      const label = value(field(kind, "Label")).trim();
+      const icon = (sky, night) => `<span class="wd-icon">${look.skyIcon(sky, night)}</span>`;
+      return `<span class="wd-weather">${icon(view.sky, view.night)}<span class="wd-col"><b class="wd-temp">${escape(view.temperature)}</b>`
+        + (label ? `<small class="wd-where">${escape(label)}</small>` : "") + "</span>"
+        + (view.min !== null && view.max !== null ? `<span class="wd-minmax"><span>↓ ${escape(view.min)}</span><span>↑ ${escape(view.max)}</span></span>` : "")
+        + (view.wind ? `<span class="wd-wind">${escape(view.wind)}</span>` : "")
+        + (view.days.length ? `<span class="wd-days">${view.days.map((d) => `<span class="wd-day"><small>${escape(d.name)}</small>${icon(d.sky, false)}<b>${escape(d.max)}</b></span>`).join("")}</span>` : "")
+        + "</span>";
+    }
+
     function inner(kind) {
+      if (kind === "Weather") return weather(kind);
       if (kind !== "Clock") return `<span class="wd-text">${escape(value(field(kind, "Text")))}</span>`;
       return `<span class="wd-clock" data-face="${escape(value(field(kind, "Face")))}" data-date="${escape(value(field(kind, "Date")))}" data-hour24="${escape(value(field(kind, "Hour24")))}">`
         + `<svg class="wd-dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><line class="h" x1="50" y1="50" x2="50" y2="26" /><line class="m" x1="50" y1="50" x2="50" y2="14" /></svg>`
@@ -177,6 +208,77 @@
       dragged = null;
       form.querySelectorAll(".wd-slots.is-dragging").forEach((slots) => slots.classList.remove("is-dragging"));
       form.querySelectorAll(".wd-slot.is-over").forEach((over) => over.classList.remove("is-over"));
+    });
+    // The place of the weather (applications.md, rule 65): searched on « Rechercher » or Enter only, never while typing.
+    async function search(box) {
+      const query = box.querySelector("[data-wx-query]");
+      const status = box.querySelector("[data-wx-status]");
+      const results = box.querySelector("[data-wx-results]");
+      const text = query.value.trim();
+      results.hidden = true;
+      results.replaceChildren();
+      if (!text) { status.textContent = box.dataset.invalid; return; }
+      status.textContent = box.dataset.searching;
+      let answer = null;
+      try {
+        const response = await fetch(`/weather/places?${new URLSearchParams({ q: text, lang: lang || "fr" })}`, { credentials: "same-origin" });
+        answer = response.ok ? await response.json() : null;
+      } catch { answer = null; }
+      const places = answer?.places ?? [];
+      if (places.length === 0) {
+        status.textContent = answer?.status === "Unreachable" || answer?.status === 3 || answer === null ? box.dataset.down : box.dataset.none;
+        return;
+      }
+      status.textContent = box.dataset.found;
+      places.forEach((place) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.wxPick = "";
+        button.place = place;
+        const name = document.createElement("b");
+        name.textContent = place.name;
+        const region = document.createElement("small");
+        region.textContent = place.region;
+        button.append(name, region);
+        item.append(button);
+        results.append(item);
+      });
+      results.hidden = false;
+    }
+
+    function choose(box, place) {
+      const set = (name, text) => { box.querySelector(`[data-wx="${name}"]`).value = text; };
+      const before = box.querySelector('[data-wx="name"]').value;
+      set("name", place.name);
+      set("region", place.region);
+      set("lat", String(place.latitude));
+      set("lon", String(place.longitude));
+      box.querySelector('[data-wx-show="name"]').textContent = place.name;
+      box.querySelector('[data-wx-show="region"]').textContent = place.region;
+      box.querySelector("[data-wx-found]").hidden = false;
+      box.querySelector("[data-wx-search-box]").hidden = true;
+      const label = box.closest(".wg-inline")?.querySelector("[data-wx-label]");
+      if (label && (label.value.trim() === "" || label.value.trim() === before)) label.value = place.name.slice(0, label.maxLength > 0 ? label.maxLength : 20);
+      box.querySelector('[data-wx="lat"]').dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    form.addEventListener("click", (event) => {
+      const box = event.target.closest?.("[data-wx-place]");
+      if (!box) return;
+      if (event.target.closest("[data-wx-search]")) void search(box);
+      if (event.target.closest("[data-wx-change]")) {
+        box.querySelector("[data-wx-found]").hidden = true;
+        box.querySelector("[data-wx-search-box]").hidden = false;
+        box.querySelector("[data-wx-query]").focus();
+      }
+      const picked = event.target.closest("[data-wx-pick]");
+      if (picked?.place) choose(box, picked.place);
+    });
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !event.target.matches?.("[data-wx-query]")) return;
+      event.preventDefault();
+      void search(event.target.closest("[data-wx-place]"));
     });
     if (kinds.length > 0) draw();
   }

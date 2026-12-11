@@ -82,7 +82,7 @@ public class WidgetTests(PostgresFixture postgres)
 
         Assert.Contains("Cette place ne convient pas à ce widget.", corner, StringComparison.Ordinal);
         Assert.Contains("Un widget allumé a besoin de son texte", empty, StringComparison.Ordinal);
-        Assert.Contains("L’étiquette du texte défilant a 20 caractères au plus.", label, StringComparison.Ordinal);
+        Assert.Contains("L’étiquette d’un widget a 20 caractères au plus.", label, StringComparison.Ordinal);
         Assert.Contains("Le texte d’un widget est trop long", tooLong, StringComparison.Ordinal);
         Assert.Equal("/screens?done=SavedPending", moved.Headers.Location?.PathAndQuery);
         Assert.Contains("Deux widgets sont à la même place", clash, StringComparison.Ordinal);

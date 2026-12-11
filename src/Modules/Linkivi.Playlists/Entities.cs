@@ -78,5 +78,15 @@ internal sealed class DisabledApplication : IOrganizationOwned
     public required string Application { get; set; }
 }
 
+/// <summary>An application that is not standard, installed by the organization from the Store (applications.md, rule 17 ter; ADR 0031).</summary>
+internal sealed class InstalledApplication : IOrganizationOwned
+{
+    public Guid OrganizationId { get; set; }
+
+    public required string Application { get; set; }
+
+    public DateTimeOffset InstalledAt { get; set; }
+}
+
 /// <summary>A content as published.</summary>
 internal sealed record PublishedItem(string Application, int DurationSeconds, string Settings);

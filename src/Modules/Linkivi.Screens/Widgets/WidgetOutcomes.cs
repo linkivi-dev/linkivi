@@ -13,6 +13,7 @@ internal static class WidgetOutcomes
         WidgetOutcome.AddressInvalid => ScreenOutcome.WidgetAddressInvalid,
         WidgetOutcome.NotAFeed => ScreenOutcome.WidgetNotAFeed,
         WidgetOutcome.CountInvalid => ScreenOutcome.WidgetCountInvalid,
+        WidgetOutcome.PlaceMissing => ScreenOutcome.WidgetPlaceMissing,
         _ => ScreenOutcome.WidgetRefused,
     };
 }

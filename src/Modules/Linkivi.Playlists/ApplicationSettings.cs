@@ -1,3 +1,4 @@
+using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -5,17 +6,40 @@ namespace Linkivi.Playlists;
 /// <summary>An application of Linkivi in Réglages > Applications: whether the organization offers it, and where it is used (applications.md, rule 15).</summary>
 public sealed record ApplicationUse(string Application, bool Enabled, int Contents, int Playlists);
 
+/// <summary>What « Installer » and « Désinstaller » did (applications.md, rules 17 ter, 61 to 63).</summary>
+public enum InstallOutcome
+{
+    Done,
+
+    /// <summary>Not an application to install.</summary>
+    Unknown,
+
+    /// <summary>The Free offer has the standard applications only (facturation.md, rule 3).</summary>
+    NotInPlan,
+}
+
 /// <summary>
-/// The applications the organization offers in its playlists (applications.md, rules 15 to 17; ADR 0019): all of them unless
-/// the owner or an administrator turned one off. Turning one off never touches the contents already placed.
+/// The applications the organization offers in its playlists (applications.md, rules 15 to 17 ter; ADR 0019 and 0031): the standard ones
+/// unless the owner or an administrator turned one off, and those installed from the Store. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access) : Linkivi.Playlists.Contracts.IInstalledApplications
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IPlanLimits plans, TimeProvider clock) : Linkivi.Playlists.Contracts.IInstalledApplications
 {
     public async Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default) =>
-        Installed.Contains(application) && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
+        (Installed.Contains(application) || (ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
+        && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
 
-    /// <summary>The applications installed in Linkivi, in the order of the playlists' column.</summary>
+    /// <summary>The standard applications, installed for every company (rule 17 ter), in the order of the playlists' column.</summary>
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
+
+    /// <summary>The applications installed and uninstalled in the Store only (rule 17 ter; ADR 0031).</summary>
+    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather];
+
+    /// <summary>The standard applications, then those the organization installed.</summary>
+    public async Task<IReadOnlyList<string>> AllAsync(CancellationToken cancellationToken = default)
+    {
+        var added = await db.InstalledApplications.Select(i => i.Application).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return Installed.Concat(ToInstall.Where(added.Contains)).ToList();
+    }
 
     public async Task<IReadOnlyList<ApplicationUse>> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -24,7 +48,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         var uses = await db.Items.GroupBy(i => i.Application)
             .Select(g => new { Application = g.Key, Contents = g.Count(), Playlists = g.Select(i => i.PlaylistId).Distinct().Count() })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return Installed.Select(app =>
+        return (await AllAsync(cancellationToken).ConfigureAwait(false)).Select(app =>
         {
             var use = uses.FirstOrDefault(u => u.Application == app);
             return new ApplicationUse(app, !disabled.Contains(app), use?.Contents ?? 0, use?.Playlists ?? 0);
@@ -42,11 +66,74 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         return Installed.Where(a => !disabled.Contains(a)).ToList();
     }
 
-    /// <summary>Turns an installed application on or off for the whole organization (rule 16); false for an unknown one.</summary>
+    /// <summary>Whether the organization's offer lets it install the applications to install: not in Free (rule 62).</summary>
+    public async Task<bool> MayInstallAsync(CancellationToken cancellationToken = default) =>
+        (await plans.CurrentAsync(cancellationToken).ConfigureAwait(false)).Plan != Plan.Free;
+
+    /// <summary>
+    /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once. Refused in Free (rule 62).
+    /// </summary>
+    public async Task<InstallOutcome> InstallAsync(string application, CancellationToken cancellationToken = default)
+    {
+        access.DemandManage();
+        if (!ToInstall.Contains(application))
+        {
+            return InstallOutcome.Unknown;
+        }
+
+        if (!await MayInstallAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return InstallOutcome.NotInPlan;
+        }
+
+        if (!await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false))
+        {
+            db.InstalledApplications.Add(new InstalledApplication { Application = application, InstalledAt = clock.GetUtcNow() });
+        }
+
+        await ForgetOffAsync(application, cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return InstallOutcome.Done;
+    }
+
+    /// <summary>
+    /// « Désinstaller » in the Store (rule 63): the application leaves the company. What it brought to the screens leaves them at the next
+    /// « Publier »; its settings there are kept for a new install.
+    /// </summary>
+    public async Task<InstallOutcome> UninstallAsync(string application, CancellationToken cancellationToken = default)
+    {
+        access.DemandManage();
+        if (!ToInstall.Contains(application))
+        {
+            return InstallOutcome.Unknown;
+        }
+
+        if (await db.InstalledApplications.SingleOrDefaultAsync(i => i.Application == application, cancellationToken).ConfigureAwait(false) is { } row)
+        {
+            db.InstalledApplications.Remove(row);
+        }
+
+        await ForgetOffAsync(application, cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return InstallOutcome.Done;
+    }
+
+    public Task<bool> IsInstalledAsync(string application, CancellationToken cancellationToken = default) =>
+        db.InstalledApplications.AnyAsync(i => i.Application == application, cancellationToken);
+
+    private async Task ForgetOffAsync(string application, CancellationToken cancellationToken)
+    {
+        if (await db.DisabledApplications.SingleOrDefaultAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false) is { } off)
+        {
+            db.DisabledApplications.Remove(off);
+        }
+    }
+
+    /// <summary>Turns an installed application on or off for the whole organization (rule 16); false for an unknown or uninstalled one.</summary>
     public async Task<bool> SetAsync(string application, bool enabled, CancellationToken cancellationToken = default)
     {
         access.DemandManage();
-        if (!Installed.Contains(application))
+        if (!Installed.Contains(application) && !(ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
         {
             return false;
         }

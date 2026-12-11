@@ -3,6 +3,7 @@ import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
 import { feedsOf, filesOf, oldFeedImages, staleImages } from "./offline.ts";
 import { forgetOtherFeeds } from "./feed/news.ts";
+import { forgetOtherWeather } from "./weather/forecast.ts";
 import { everyImage, everyWidget } from "./parts.ts";
 
 const stateKey = "linkivi.screen-state";
@@ -87,6 +88,7 @@ export async function purge(state: PlayerState): Promise<void> {
   const shown = everyImage(state);
   const feeds = [...shown.flatMap(feedsOf), ...everyWidget(state).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
+  forgetOtherWeather(everyWidget(state).map((w) => w.weather).filter((f): f is string => !!f));
   const cache = await media();
   if (!cache) {
     return;
@@ -110,6 +112,7 @@ export async function dropOldFeedImages(feed: string, current: readonly string[]
 export async function forget(): Promise<void> {
   nativeBridge()?.forget();
   forgetOtherFeeds([]);
+  forgetOtherWeather([]);
   try {
     localStorage.removeItem(stateKey);
   } catch {

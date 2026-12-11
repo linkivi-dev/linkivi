@@ -3,6 +3,8 @@
 import type { components } from "./contract.ts";
 import type { News } from "./feed/news.ts";
 import { refreshMs } from "./feed/when.ts";
+import { weatherView, type Forecast, type WeatherView } from "./weather/forecast.ts";
+import { skyIcon } from "./weather/sky.ts";
 
 export type Widget = components["schemas"]["PlayerWidget"];
 
@@ -98,6 +100,37 @@ function dial(): SVGSVGElement {
   return face;
 }
 
+/** The weather of a widget: sky, temperature and place, lowest and highest, wind, then each next day with its own sky. */
+export function weatherBox(view: WeatherView, label: string | null | undefined): HTMLElement {
+  const box = node("span", "wd-weather");
+  const sky = (name: string, night: boolean) => {
+    const holder = node("span", "wd-icon");
+    holder.innerHTML = skyIcon(name, night);
+    return holder;
+  };
+  const column = node("span", "wd-col");
+  column.append(node("b", "wd-temp", view.temperature));
+  const place = (label ?? "").trim();
+  if (place) column.append(node("small", "wd-where", place));
+  box.append(sky(view.sky, view.night), column);
+  if (view.min !== null && view.max !== null) {
+    const range = node("span", "wd-minmax");
+    range.append(node("span", "", `↓ ${view.min}`), node("span", "", `↑ ${view.max}`));
+    box.append(range);
+  }
+  if (view.wind) box.append(node("span", "wd-wind", view.wind));
+  if (view.days.length > 0) {
+    const days = node("span", "wd-days");
+    for (const day of view.days) {
+      const item = node("span", "wd-day");
+      item.append(node("small", "", day.name), sky(day.sky, false), node("b", "", day.max));
+      days.append(item);
+    }
+    box.append(days);
+  }
+  return box;
+}
+
 /** The layer of widgets of the stage. */
 export class WidgetLayer {
   private readonly stage: HTMLElement;
@@ -107,6 +140,8 @@ export class WidgetLayer {
   private timer: number | undefined;
   private feedTimer: number | undefined;
   private news: ((url: string) => Promise<News | null>) | undefined;
+  private weatherTimer: number | undefined;
+  private forecast: ((url: string) => Promise<Forecast | null>) | undefined;
 
   constructor(stage: HTMLElement) {
     this.stage = stage;
@@ -116,9 +151,10 @@ export class WidgetLayer {
   }
 
   /** Lays the published widgets; nothing changes when they are the same. */
-  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>): void {
+  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>): void {
     const next = widgets ?? [];
     this.news = news ?? this.news;
+    this.forecast = forecast ?? this.forecast;
     if (JSON.stringify(next) === JSON.stringify(this.widgets) && (zone ?? undefined) === this.zone) {
       return;
     }
@@ -130,6 +166,11 @@ export class WidgetLayer {
     if (next.some((w) => w.kind === "rss")) {
       void this.feeds();
       this.feedTimer = window.setInterval(() => void this.feeds(), Math.min(refreshMs, 60_000));
+    }
+    window.clearInterval(this.weatherTimer);
+    if (next.some((w) => w.kind === "weather")) {
+      void this.weathers();
+      this.weatherTimer = window.setInterval(() => void this.weathers(), 60_000);
     }
     window.clearInterval(this.timer);
     if (next.some((w) => w.kind === "clock")) {
@@ -163,6 +204,23 @@ export class WidgetLayer {
     this.pace();
   }
 
+  /**
+   * The sky and the temperatures of each weather widget at the current hour, its forecast asked again when due (applications.md,
+   * rules 66 to 69); hidden while it has no forecast for the current hour.
+   */
+  private async weathers(): Promise<void> {
+    const lang = document.documentElement.lang || navigator.language;
+    const boxes = [...this.layer.children] as (HTMLElement & { widget?: Widget })[];
+    for (const box of boxes) {
+      const widget = box.widget;
+      if (widget?.kind !== "weather" || !widget.weather || !this.forecast) continue;
+      const view = weatherView(widget, await this.forecast(widget.weather), new Date(), this.zone, lang);
+      box.hidden = view === null;
+      if (view) box.replaceChildren(weatherBox(view, widget.label));
+    }
+    this.band();
+  }
+
   private draw(widget: Widget): HTMLElement {
     const band = widget.place.startsWith("band");
     const box = node("div", band ? `wd-band wd-${widget.place} wd-${widget.look}${widget.align ? ` wd-align-${widget.align}` : ""}` : `wd-corner wd-${widget.place} wd-${widget.size} wd-${widget.look}`);
@@ -185,6 +243,9 @@ export class WidgetLayer {
       text.dataset.speed = widget.speed ?? "normal";
       run.append(text);
       box.append(run);
+    } else if (widget.kind === "weather") {
+      box.hidden = true;
+      (box as HTMLElement & { widget?: Widget }).widget = widget;
     } else if (widget.kind === "clock") {
       const clock = node("span", "wd-clock");
       clock.dataset.face = widget.face ?? "digital";

@@ -458,4 +458,24 @@
   <data name="SlidePeriodHint" xml:space="preserve"><value>Hors de ces dates, l’élément est sauté ; le diaporama continue.</value></data>
   <data name="ErrorSlideSettings" xml:space="preserve"><value>Un réglage d’un élément est à corriger : il est marqué en rouge.</value></data>
   <data name="BadgeOwnSettings" xml:space="preserve"><value>Réglages par élément</value></data>
+  <data name="AppWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="AppWeatherHint" xml:space="preserve"><value>La météo d’un lieu</value></data>
+  <data name="AppWeatherAbout" xml:space="preserve"><value>La météo d’un lieu en widget sur vos écrans, maintenant ou sur 3 jours. Elle se met à jour seule.</value></data>
+  <data name="CatWeather" xml:space="preserve"><value>Météo</value></data>
+  <data name="CatWeatherHint" xml:space="preserve"><value>La météo d’un lieu, maintenant et les jours suivants.</value></data>
+  <data name="CatWeatherLong" xml:space="preserve"><value>La température et le ciel d’un lieu, en widget dans un coin ou un bandeau de vos écrans, avec les jours suivants si vous le voulez. Elle se met à jour seule et reste affichée si le réseau tombe. Données MET Norway, lieux © OpenStreetMap.</value></data>
+  <data name="HintHalfHour" xml:space="preserve"><value>Mise à jour 30 min</value></data>
+  <data name="SetWeatherPlace" xml:space="preserve"><value>Lieu, cherché par son nom</value></data>
+  <data name="SetWeatherShow" xml:space="preserve"><value>Maintenant, ou maintenant et 3 jours</value></data>
+  <data name="SetWeatherUnit" xml:space="preserve"><value>°C · km/h ou °F · mph</value></data>
+  <data name="SetWeatherSpot" xml:space="preserve"><value>Coin ou bandeau, taille, apparence</value></data>
+  <data name="StoreLocked" xml:space="preserve"><value>Pas dans l’offre Free</value></data>
+  <data name="StoreLockedText" xml:space="preserve"><value>Cette application fait partie de l’offre Essentiel, qui arrive bientôt.</value></data>
+  <data name="Uninstall" xml:space="preserve"><value>Désinstaller</value></data>
+  <data name="UninstallTitle" xml:space="preserve"><value>Désinstaller « {0} » ?</value></data>
+  <data name="UninstallText" xml:space="preserve"><value>« {0} » ne sera plus proposée, et son widget quitte les écrans qui l’ont au prochain « Publier ».</value></data>
+  <data name="UninstallKeeps" xml:space="preserve"><value>Ses réglages sont gardés : si vous la réinstallez, ils reviennent tels quels.</value></data>
+  <data name="DoneInstalled" xml:space="preserve"><value>« {0} » est installée.</value></data>
+  <data name="DoneUninstalled" xml:space="preserve"><value>« {0} » est désinstallée.</value></data>
+  <data name="InstallNotInPlan" xml:space="preserve"><value>« {0} » n’est pas dans l’offre Free. L’offre Essentiel arrive bientôt.</value></data>
 </root>

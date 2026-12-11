@@ -44,6 +44,7 @@ public sealed class ScreensModule : IModule
         services.AddScoped<PlayerSession>();
         services.AddScoped<PairingService>();
         services.AddScoped<PlayerService>();
+        services.AddScoped<PlayerWeatherService>();
         services.AddOpenApi(PlayerDocument, options =>
         {
             options.ShouldInclude = description =>

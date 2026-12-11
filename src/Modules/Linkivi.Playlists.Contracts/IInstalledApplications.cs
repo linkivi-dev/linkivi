@@ -9,5 +9,8 @@ public interface IInstalledApplications
     /// <summary>The Flux RSS application, as named in the published contents (<see cref="PublishedContent.Rss"/>).</summary>
     const string Rss = PublishedContent.Rss;
 
+    /// <summary>The Météo application, installed from the Store (applications.md, rules 61 to 63).</summary>
+    const string Weather = "weather";
+
     Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default);
 }

@@ -458,4 +458,24 @@
   <data name="SlidePeriodHint" xml:space="preserve"><value>Outside these dates, the item is skipped; the slideshow goes on.</value></data>
   <data name="ErrorSlideSettings" xml:space="preserve"><value>A setting of an item needs fixing: it is marked in red.</value></data>
   <data name="BadgeOwnSettings" xml:space="preserve"><value>Settings per item</value></data>
+  <data name="AppWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="AppWeatherHint" xml:space="preserve"><value>The weather of a place</value></data>
+  <data name="AppWeatherAbout" xml:space="preserve"><value>The weather of a place as a widget on your screens, now or over 3 days. It updates by itself.</value></data>
+  <data name="CatWeather" xml:space="preserve"><value>Weather</value></data>
+  <data name="CatWeatherHint" xml:space="preserve"><value>The weather of a place, now and the next days.</value></data>
+  <data name="CatWeatherLong" xml:space="preserve"><value>The temperature and the sky of a place, as a widget in a corner or a band of your screens, with the next days if you want. It updates by itself and stays on screen if the network drops. Data MET Norway, places © OpenStreetMap.</value></data>
+  <data name="HintHalfHour" xml:space="preserve"><value>Updated every 30 min</value></data>
+  <data name="SetWeatherPlace" xml:space="preserve"><value>Place, searched by its name</value></data>
+  <data name="SetWeatherShow" xml:space="preserve"><value>Now, or now and 3 days</value></data>
+  <data name="SetWeatherUnit" xml:space="preserve"><value>°C · km/h or °F · mph</value></data>
+  <data name="SetWeatherSpot" xml:space="preserve"><value>Corner or band, size, look</value></data>
+  <data name="StoreLocked" xml:space="preserve"><value>Not in the Free offer</value></data>
+  <data name="StoreLockedText" xml:space="preserve"><value>This application belongs to the Essential offer, coming soon.</value></data>
+  <data name="Uninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="UninstallTitle" xml:space="preserve"><value>Uninstall “{0}”?</value></data>
+  <data name="UninstallText" xml:space="preserve"><value>“{0}” will no longer be offered, and its widget leaves the screens that have it at the next “Publish”.</value></data>
+  <data name="UninstallKeeps" xml:space="preserve"><value>Its settings are kept: if you install it again, they come back as they were.</value></data>
+  <data name="DoneInstalled" xml:space="preserve"><value>“{0}” is installed.</value></data>
+  <data name="DoneUninstalled" xml:space="preserve"><value>“{0}” is uninstalled.</value></data>
+  <data name="InstallNotInPlan" xml:space="preserve"><value>“{0}” is not in the Free offer. The Essential offer is coming soon.</value></data>
 </root>

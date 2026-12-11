@@ -104,4 +104,23 @@
   <data name="FeedTime" xml:space="preserve"><value>Time of the article</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="WeatherPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="WeatherSearchPlaceholder" xml:space="preserve"><value>Town or village</value></data>
+  <data name="WeatherSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="WeatherSearchHint" xml:space="preserve"><value>Write the name, then « Search ».</value></data>
+  <data name="WeatherChange" xml:space="preserve"><value>Change</value></data>
+  <data name="WeatherSearching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="WeatherNone" xml:space="preserve"><value>No place found. Try another name.</value></data>
+  <data name="WeatherDown" xml:space="preserve"><value>The search does not answer. Try again in a moment.</value></data>
+  <data name="WeatherInvalid" xml:space="preserve"><value>Write the name of a place.</value></data>
+  <data name="WeatherFound" xml:space="preserve"><value>Choose the right place:</value></data>
+  <data name="WeatherLabel" xml:space="preserve"><value>Name on the screen</value></data>
+  <data name="WeatherLabelHint" xml:space="preserve"><value>Empty: no name on the screen.</value></data>
+  <data name="WeatherShow" xml:space="preserve"><value>Show</value></data>
+  <data name="WeatherNow" xml:space="preserve"><value>Now</value></data>
+  <data name="WeatherDays" xml:space="preserve"><value>And 3 days</value></data>
+  <data name="WeatherMinMax" xml:space="preserve"><value>Low and high</value></data>
+  <data name="WeatherWind" xml:space="preserve"><value>Wind</value></data>
+  <data name="WeatherUnit" xml:space="preserve"><value>Units</value></data>
+  <data name="WeatherCredit" xml:space="preserve"><value>Data MET Norway · places © OpenStreetMap</value></data>
 </root>
