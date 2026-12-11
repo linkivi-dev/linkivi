@@ -54,7 +54,7 @@
   }
   @if (shown.Count > 0 || folderCards.Count > 0)
   {
-    <ul class="comp-grid" aria-label="@T["Title"]">
+    <FolderRow Count="folderCards.Count" Items="Compositions" ItemsCount="@(AtRoot ? shown.Count : 0)">
       @foreach (var card in folderCards)
       {
         <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
@@ -73,6 +73,8 @@
           </Mosaic>
         </FolderCard>
       }
+    </FolderRow>
+    <ul class="comp-grid" aria-label="@T["Title"]">
       @foreach (var card in shown)
       {
         <li class="comp-card" data-testid="composition-card" data-folder-item="@card.Id" data-folder-label="@card.Name">

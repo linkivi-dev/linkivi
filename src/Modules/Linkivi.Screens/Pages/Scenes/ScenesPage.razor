@@ -63,24 +63,26 @@
     {
       <SceneCards Scenes="shown" Open="@(id => Link($"open={id}"))" Where="@(id => folder is null && !AtRoot ? shelf.Of(id)?.Name : null)">
         <Folders>
-          @foreach (var card in folderCards)
-          {
-            <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
-              <Mosaic>
-                @for (var i = 0; i < 4; i++)
-                {
-                  @if (i < card.Inside.Count)
+          <FolderRow Count="folderCards.Count" Items="Scenes" ItemsCount="@(AtRoot ? shown.Count : 0)">
+            @foreach (var card in folderCards)
+            {
+              <FolderCard Id="card.Id" Name="@card.Name" CountText="@CountOf(card.Count)" Href="@Here(card.Id)" Renaming="@(RenameFolder == card.Id && Access.CanEdit)" OnRename="RenameFolderAsync">
+                <Mosaic>
+                  @for (var i = 0; i < 4; i++)
                   {
-                    <span class="folder-cell"><SceneDrawing Layout="card.Inside[i].Layout" Portrait="@(card.Inside[i].Orientation == ScreenOrientation.Portrait)" /></span>
+                    @if (i < card.Inside.Count)
+                    {
+                      <span class="folder-cell"><SceneDrawing Layout="card.Inside[i].Layout" Portrait="@(card.Inside[i].Orientation == ScreenOrientation.Portrait)" /></span>
+                    }
+                    else
+                    {
+                      <span class="folder-cell is-empty"></span>
+                    }
                   }
-                  else
-                  {
-                    <span class="folder-cell is-empty"></span>
-                  }
-                }
-              </Mosaic>
-            </FolderCard>
-          }
+                </Mosaic>
+              </FolderCard>
+            }
+          </FolderRow>
         </Folders>
       </SceneCards>
     }

@@ -57,6 +57,7 @@ public class FolderPagesTests(RunningLinkivi linkivi)
         var picker = page.GetByRole(AriaRole.Dialog);
         var tile = picker.Locator(".tile[data-name='Composition 1']");
         await Assertions.Expect(tile).ToBeHiddenAsync();
+        await RunningLinkivi.CaptureAsync(page, "dossiers-fenetre-choix-racine");
         await picker.GetByRole(AriaRole.Button, new() { Name = "Ouvrir le dossier « Campagnes »" }).ClickAsync();
         await Assertions.Expect(tile).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "dossiers-fenetre-choix");

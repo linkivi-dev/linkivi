@@ -258,3 +258,8 @@ for (const fold of document.querySelectorAll("details[data-zone-fold]")) {
   if (localStorage.getItem(key) === "closed") fold.open = false;
   fold.addEventListener("toggle", () => { if (fold.open) localStorage.removeItem(key); else localStorage.setItem(key, "closed"); });
 }
+
+// On a phone, « Voir les 7 dossiers » shows the folders past the fifth (interface.md, rule 31).
+for (const more of document.querySelectorAll("[data-folder-row-more]")) {
+  more.addEventListener("click", () => more.closest(".folder-section")?.classList.add("is-open"));
+}

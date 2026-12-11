@@ -1,8 +1,8 @@
 @* The scenes as cards (scenes.md, rule 3): the layout drawn, the name, layout, parts and widgets, the screens that show it. *@
 @inject IStringLocalizer<SceneText> T
 
+@Folders
 <ul class="scene-grid" aria-label="@T["Title"]">
-  @Folders
   @foreach (var scene in Scenes)
   {
     var portrait = scene.Orientation == ScreenOrientation.Portrait;
