@@ -42,15 +42,15 @@
         }
         <div class="field sched-when-list">
           <label for="schedule-playlist">@T["SchedulePlaylist"]</label>
-          <select id="schedule-playlist" name="playlist" class="@(Scenes.Count > 0 ? "select-tabs" : null)">
+          <select id="schedule-playlist" name="playlist" class="select-rich @(Scenes.Count > 0 ? "select-tabs" : null)">
             @if (Scenes.Count > 0)
             {
               <optgroup label="@T["TabPlaylists"]">@PlaylistOptions</optgroup>
               <optgroup label="@T["TabScenes"]">
                 @foreach (var scene in Scenes)
                 {
-                  var value = ScreenShow.ScenePrefix + scene.Id;
-                  <option value="@value" selected="@(value == Form.Playlist)" data-hint="@T["Layout" + scene.Layout] · @T[scene.Orientation == ScreenOrientation.Portrait ? "Portrait" : "Landscape"]">@scene.Name</option>
+                  <SceneOption Scene="scene" Selected="ScreenShow.ScenePrefix + scene.Id == Form.Playlist"
+                               Hint="@($"{T["Layout" + scene.Layout]} · {T[scene.Orientation == ScreenOrientation.Portrait ? "Portrait" : "Landscape"]}")" />
                 }
               </optgroup>
             }
@@ -141,7 +141,7 @@
   private RenderFragment PlaylistOptions =>@<text>
     @foreach (var playlist in Playlists)
     {
-      <option value="@playlist.Id" selected="@(playlist.Id.ToString() == Form.Playlist)">@playlist.Name</option>
+      <PlaylistOption Playlist="playlist" Selected="playlist.Id.ToString() == Form.Playlist" />
     }
   </text>;
 

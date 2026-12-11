@@ -256,8 +256,20 @@ input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 2
 .select-text b, .select-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select-text b { font-weight: 500; }
 .select-text small { font-size: 12px; color: var(--text-2); font-weight: 400; }
-.select-list li .select-thumb { width: 44px; height: 28px; }
-.select-list li:has(.select-thumb) { min-height: 44px; }
+.select-list li .select-thumb { width: 48px; height: 30px; }
+.select-list li:has(.select-thumb) { min-height: 46px; }
+/* The pictures of a rich list (interface.md, rule 13): wide enough for the picture and a name on one line, cut with « … », the whole name in a tooltip. */
+.select-list.is-rich { right: auto; width: max(100%, 300px); }
+.select-list li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-thumb.is-none { background: transparent; border: 1px dashed var(--border-strong); }
+.select-thumb.is-none::after { display: none; }
+.select-button .select-thumb.is-none { display: none; }
+.select-button.rich:has(.select-thumb.is-none) { padding-left: 12px; }
+.select-thumb-page { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.select-thumb-scene { display: flex; gap: 1px; width: 100%; height: 100%; background: #000; }
+.select-thumb-scene.is-portrait { flex-direction: column; }
+.select-thumb-scene i { position: relative; flex: 1; min-width: 0; min-height: 0; background: #2a3442; overflow: hidden; }
+.select-thumb-scene img { position: absolute; inset: 0; }
 
 /* Filtres en pastilles (Tout / Images / Vidéos) et barre d'avancement (envoi, conversion). */
 .chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }

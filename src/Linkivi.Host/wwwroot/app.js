@@ -98,6 +98,42 @@
     refresh();
   }
 
+  // The picture of a choice (interface.md, rule 13): a thumbnail (data-thumb), a composition drawn by the composer (data-thumb-page),
+  // or a scene drawn small with the picture of each part (data-thumb-weights, data-thumb-parts); an empty frame otherwise, dashed for « nothing chosen ».
+  const thumbOf = (option) => {
+    const thumb = document.createElement("span");
+    thumb.className = "select-thumb" + (option.value === "" ? " is-none" : "");
+    const picture = (src) => {
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = "";
+      image.loading = "lazy";
+      return image;
+    };
+    if (option.dataset.thumb) {
+      thumb.appendChild(picture(option.dataset.thumb));
+    } else if (option.dataset.thumbPage) {
+      const page = document.createElement("span");
+      page.className = "select-thumb-page";
+      page.dataset.composition = option.dataset.thumbPage;
+      page.dataset.still = "true";
+      thumb.appendChild(page);
+    } else if (option.dataset.thumbWeights) {
+      const parts = (option.dataset.thumbParts || "").split(" ");
+      const scene = document.createElement("span");
+      scene.className = "select-thumb-scene" + (option.dataset.thumbPortrait ? " is-portrait" : "");
+      option.dataset.thumbWeights.split(",").forEach((weight, index) => {
+        const part = document.createElement("i");
+        part.style.flex = weight;
+        if (parts[index] && parts[index] !== "-") part.appendChild(picture(parts[index]));
+        scene.appendChild(part);
+      });
+      thumb.appendChild(scene);
+    }
+    return thumb;
+  };
+  const drawPages = () => document.dispatchEvent(new Event("linkivi:drawings"));
+
   // Drop-down list drawn by Linkivi: the browser's own list stays in the page, hidden, and keeps the value posted.
   // A long list (more than 10 choices) gets a filter field on top.
   let selectCount = 0;
@@ -134,7 +170,7 @@
     wrapper.insertBefore(button, select);
 
     const pop = document.createElement("div");
-    pop.className = "select-list";
+    pop.className = "select-list" + (rich ? " is-rich" : "");
     pop.hidden = true;
     const filter = select.options.length > 10 ? document.createElement("input") : null;
     if (filter) {
@@ -183,15 +219,12 @@
         text.append(title, hint);
         return [text];
       }
-      if (!rich) return [document.createTextNode(option.textContent)];
-      const thumb = document.createElement("span");
-      thumb.className = "select-thumb";
-      if (option.dataset.thumb) {
-        const image = document.createElement("img");
-        image.src = option.dataset.thumb;
-        image.alt = "";
-        thumb.appendChild(image);
+      if (!rich) {
+        const text = document.createElement("span");
+        text.textContent = option.textContent;
+        return [text];
       }
+      const thumb = thumbOf(option);
       const text = document.createElement("span");
       text.className = "select-text";
       const title = document.createElement("b");
@@ -210,6 +243,8 @@
     const sync = () => {
       const chosen = select.options[select.selectedIndex];
       shown.replaceChildren(...(chosen ? label(chosen) : []));
+      button.title = chosen?.textContent.trim() ?? "";
+      if (rich) drawPages();
       button.disabled = select.disabled;
     };
     const render = () => {
@@ -221,6 +256,7 @@
         item.setAttribute("aria-selected", String(option.selected));
         if (option.lang) item.lang = option.lang;
         item.replaceChildren(...label(option, true));
+        item.title = option.textContent.trim();
         if (rich) item.setAttribute("aria-label", option.textContent);
         item.hidden = !inTab(option);
         if (option.disabled) { item.classList.add("is-disabled"); item.setAttribute("aria-disabled", "true"); }
@@ -229,6 +265,7 @@
         return item;
       }));
       tabBar?.querySelectorAll("button").forEach((button, index) => button.setAttribute("aria-selected", String(index === tab)));
+      if (rich) drawPages();
     };
     const highlight = (position) => {
       const items = visible();
@@ -252,6 +289,13 @@
       const up = below < Math.min(pop.scrollHeight, 280) && above > below;
       pop.classList.toggle("is-up", up);
       pop.style.maxHeight = `${Math.max(120, Math.min(280, up ? above : below))}px`;
+      // Never past the sides either: a wide list (select-rich) moves back inside.
+      pop.style.translate = "";
+      pop.style.maxWidth = `${Math.max(200, Math.min(box.right, window.innerWidth) - Math.max(box.left, 0) - 16)}px`;
+      const sides = pop.getBoundingClientRect();
+      const right = Math.min(box.right, window.innerWidth) - 8, left = Math.max(box.left, 0) + 8;
+      const shift = sides.right > right ? right - sides.right : sides.left < left ? left - sides.left : 0;
+      if (shift) pop.style.translate = `${Math.round(Math.max(shift, left - sides.left))}px 0`;
     };
     const open = () => {
       if (select.disabled) return;

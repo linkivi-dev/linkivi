@@ -93,3 +93,4 @@ function ready(): void {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
 else ready();
 document.addEventListener("enhancedload", ready);
+document.addEventListener("linkivi:drawings", drawings);

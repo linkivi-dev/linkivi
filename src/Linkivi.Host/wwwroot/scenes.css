@@ -45,7 +45,7 @@
 .scene-part-badge { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--primary-text); font-size: 12px; font-weight: 600; }
 .scene-part-badge { position: absolute; left: 8px; top: 8px; z-index: 4; }
 .scene-pick { width: min(220px, 84%); }
-.scene-pick .select-list { left: 50%; right: auto; width: max(100%, min(260px, 92cqw)); transform: translateX(-50%); }
+.scene-pick .select-list { left: 50%; right: auto; width: max(100%, 300px); transform: translateX(-50%); }
 .scene-modal .scene-part .playlist-pick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .scene-modal:has(#screen-tab-widgets:checked) .scene-part-badge { display: none; }
 .scene-modal:has([name="Input.Layout"][value="Full"]:checked) .scene-part:is([data-part="2"], [data-part="3"]),

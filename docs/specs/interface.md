@@ -36,6 +36,12 @@ Page Écrans ouverte → le réseau tombe → écran d'attente → recharger la 
 ### P2 — Filtrer une page
 Listes → « Filtres » → « Trier par : Nom » → « Diffusion : Sur au moins un écran » → l'étiquette apparaît → la croix la retire.
 
+### Listes déroulantes avec aperçu
+13. Chaque liste déroulante où l'on choisit une liste, un média, une composition ou une scène montre, devant chaque choix, une vignette de 48 × 30 px : la première image ou vidéo d'une liste (cadre vide si elle n'en a pas), la vignette d'un média, la composition dessinée, une scène dessinée petite avec la vignette de chaque partie. Sous le nom, une ligne grise : le nombre de contenus d'une liste (« Aucun contenu », « 1 contenu », « 4 contenus »), le type d'un média ou d'une composition fixe, le découpage d'une scène.
+14. Le nom tient sur une ligne, coupé par « … » ; le nom entier s'affiche en info-bulle au survol, dans la liste comme sur le bouton. Toute liste déroulante coupe ainsi ses noms.
+15. La liste ouverte fait au moins 300 px de large (plus large que son bouton s'il le faut), sans jamais dépasser l'aperçu ou la fenêtre qui la contient : elle se décale pour rester entière. Le bouton montre la vignette du choix fait ; posé sur un aperçu (fenêtre d'un écran, partie d'une scène), il garde sa forme de pilule, avec la vignette et le nom sans la ligne grise.
+16. Menus concernés : partie d'une scène (Listes, Médias, Compositions), liste ou scène d'un écran, liste à programmer, liste de « Connecter un écran », « Ajouter à une liste… » d'une composition. Les menus de zones, d'écrans, de langue ou de réglages restent sans vignette.
+
 ## Cas limites et erreurs
 - Serveur qui répond mais base indisponible : `/health` répond une erreur, l'écran d'attente reste.
 - Valeur inconnue dans l'adresse (`?state=xyz`) : ignorée, comme si rien n'était choisi.

@@ -8,6 +8,12 @@ public sealed record PlaylistSummary(Guid Id, string Name, int? Revision, bool T
 {
     /// <summary>The scenes its draft plays as contents (scenes.md, rule 18): such a playlist may not play in a part of a scene (rule 7 ter).</summary>
     public IReadOnlyList<Guid> Scenes { get; init; } = [];
+
+    /// <summary>The first image or video of its draft, shown beside its name wherever a playlist is chosen (interface.md, rule 13); null when it has none.</summary>
+    public Guid? Cover { get; init; }
+
+    /// <summary>The number of contents of its draft.</summary>
+    public int Contents { get; init; }
 }
 
 /// <summary>

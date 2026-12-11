@@ -33,6 +33,10 @@ public class SceneTests(RunningLinkivi linkivi)
         var stage = await dialog.Locator(".preview-stage").BoundingBoxAsync();
         var shown = await list.BoundingBoxAsync();
         Assert.True(shown!.Y >= stage!.Y && shown.Y + shown.Height <= stage.Y + stage.Height + 1, "La liste déroulante d'une partie reste dans l'aperçu.");
+        Assert.True(shown.Width >= 299 && shown.X >= stage.X - 1 && shown.X + shown.Width <= stage.X + stage.Width + 1, "Elle est assez large pour l'aperçu et le nom, sans sortir de l'aperçu.");
+        await Assertions.Expect(list.GetByRole(AriaRole.Option, new() { Name = "Bienvenue" }).Locator(".select-thumb img")).ToHaveJSPropertyAsync("complete", true);
+        await Assertions.Expect(list.GetByRole(AriaRole.Option, new() { Name = "Bienvenue" })).ToContainTextAsync("1 contenu");
+        await Assertions.Expect(list.GetByRole(AriaRole.Option, new() { Name = "Bienvenue" })).ToHaveAttributeAsync("title", "Bienvenue");
         await RunningLinkivi.CaptureAsync(page, "scene-liste-ouverte");
         await page.Keyboard.PressAsync("Escape");
         await AccountJourneys.ChooseAsync(dialog, "Liste de la partie 1", "Bienvenue");
@@ -58,6 +62,7 @@ public class SceneTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Accueil 1", Exact = true }).ClickAsync();
         await dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste ou scène" }).And(dialog.Locator(".select-button")).ClickAsync();
         await dialog.GetByRole(AriaRole.Tab, new() { Name = "Scènes" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Option, new() { Name = "Accueil partagé" }).Locator(".select-thumb-scene i")).ToHaveCountAsync(2);
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "ecran-choix-scene");
         await dialog.GetByRole(AriaRole.Option, new() { Name = "Accueil partagé" }).ClickAsync();

@@ -44,6 +44,10 @@ public class ListSchedulingTests(RunningLinkivi linkivi)
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/schedules\\?new=true&playlist="));
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Programmer");
         await Assertions.Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste" })).ToContainTextAsync("Promo");
+        await dialog.GetByRole(AriaRole.Combobox, new() { Name = "Liste" }).And(dialog.Locator(".select-button")).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Option, new() { Name = "Promo" }).Locator(".select-thumb img")).ToHaveJSPropertyAsync("complete", true);
+        await RunningLinkivi.CaptureAsync(page, "programmation-liste-ouverte");
+        await page.Keyboard.PressAsync("Escape");
         await dialog.GetByText("Des écrans", new() { Exact = true }).ClickAsync();
         var screens = dialog.Locator(".sched-sub[data-when=screens]");
         await screens.Locator("summary").ClickAsync();
