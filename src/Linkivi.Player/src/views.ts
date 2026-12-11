@@ -11,6 +11,7 @@ import { fontsOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
+import { drawWeatherPage, type WeatherPageShow, type WeatherTexts } from "./weather/page.ts";
 
 export function element(tag: string, className: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -148,6 +149,27 @@ export class Stage {
     this.reveal(back);
     window.clearInterval(this.feedTimer);
     if (articles.length > 1) this.feedTimer = window.setInterval(draw, show.secondsPerArticle * 1000);
+  }
+
+  /**
+   * Draws the weather of a place (applications.md, rules 72 to 75) in a hidden layer and fades it in, then draws it again every minute so
+   * that the hour follows; returns false when the forecast holds no current hour.
+   */
+  showWeather(show: WeatherPageShow, forecast: Forecast, zone: string | undefined, texts: WeatherTexts): boolean {
+    const back = this.pages[1 - this.frontPage];
+    const draw = () => {
+      const width = back.clientWidth || window.innerWidth;
+      const height = back.clientHeight || window.innerHeight;
+      const page = drawWeatherPage({ show, forecast, now: new Date(), zone, lang: document.documentElement.lang, texts, portrait: height > width }, width);
+      if (page) back.replaceChildren(page);
+      return !!page;
+    };
+    if (!draw()) return false;
+    this.frontPage = 1 - this.frontPage;
+    this.reveal(back);
+    window.clearInterval(this.feedTimer);
+    this.feedTimer = window.setInterval(draw, 60_000);
+    return true;
   }
 
   /**

@@ -22,6 +22,11 @@ internal static class ContentBadges
             return RssBadges.Of(rss, text);
         }
 
+        if (content.Weather is { } weather)
+        {
+            return WeatherBadges.Of(weather, text);
+        }
+
         if (content.Slides is { } slides)
         {
             return Slideshow(content, slides, text);

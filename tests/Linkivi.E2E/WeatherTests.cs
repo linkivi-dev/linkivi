@@ -79,4 +79,62 @@ public class WeatherTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.Locator(".page-full")).Not.ToContainTextAsync("Météo");
     }
+
+    [Fact]
+    public async Task A_weather_content_is_previewed_added_to_a_list_and_played_full_page_by_the_screen()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await page.GotoAsync("/settings/apps");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
+        await dialog.Locator(".store-name", new() { HasText = "Météo" }).ClickAsync();
+        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Météo » est installée.");
+        await page.GotoAsync("/playlists?new=true");
+        await dialog.GetByLabel("Nom").FillAsync("Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Météo" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("Choisissez un lieu pour voir sa météo ici.");
+        await dialog.GetByLabel("Lieu").FillAsync("Lausanne");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Rechercher" }).ClickAsync();
+        await dialog.Locator(".wx-results button", new() { HasText = "Lausanne" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".wx-found")).ToContainTextAsync("Vaud, Suisse");
+        await Assertions.Expect(dialog.GetByLabel("Nom dans la liste")).ToHaveValueAsync("Météo · Lausanne");
+        var preview = dialog.Locator("[data-weather-preview]");
+        await Assertions.Expect(preview.Locator(".wxp-place")).ToHaveTextAsync("Lausanne");
+        await Assertions.Expect(preview.Locator(".wxp-day")).ToHaveCountAsync(4);
+        await Assertions.Expect(preview.Locator(".wxp-temp b")).ToHaveTextAsync(new Regex(@"^-?\d+°$"));
+        await Assertions.Expect(dialog.Locator("[data-weather-note]")).ToContainTextAsync("Données réelles de Lausanne");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await RunningLinkivi.CaptureAsync(page, "meteo-fenetre");
+        await dialog.Locator(".weather-looks label", new() { HasText = "Grand, le temps qu’il fait" }).ClickAsync();
+        await Assertions.Expect(preview.Locator(".wxp.is-today")).ToBeVisibleAsync();
+        await Assertions.Expect(preview.Locator(".wxp-day")).ToHaveCountAsync(0);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter à la liste" }).ClickAsync();
+
+        var row = page.Locator(".content-row");
+        await Assertions.Expect(row).ToContainTextAsync("Météo · Lausanne");
+        await Assertions.Expect(row).ToContainTextAsync("Aujourd’hui");
+        await RunningLinkivi.CaptureAsync(page, "meteo-liste");
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(1280, 720);
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
+
+        await Assertions.Expect(player.Locator(".wxp .wxp-place")).ToHaveTextAsync("Lausanne", new() { Timeout = 15_000 });
+        await Assertions.Expect(player.Locator(".wxp .wxp-temp b")).ToHaveTextAsync(new Regex(@"^-?\d+°$"));
+        await Assertions.Expect(player.Locator(".boot-screen")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
+        await RunningLinkivi.CaptureAsync(player, "meteo-player");
+    }
 }

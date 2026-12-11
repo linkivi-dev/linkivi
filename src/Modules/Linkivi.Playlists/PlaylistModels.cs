@@ -51,6 +51,9 @@ public sealed record ContentView(
     /// <summary>A Flux RSS content (applications.md, rules 46 to 57).</summary>
     public bool IsRss => Application == Applications.Rss;
 
+    /// <summary>A Météo content (applications.md, rules 71 to 76).</summary>
+    public bool IsWeather => Application == Applications.Weather;
+
     /// <summary>A scene played for its duration (scenes.md, rule 18).</summary>
     public bool IsScene => Application == Applications.Scene;
 
@@ -61,6 +64,9 @@ public sealed record ContentView(
 
     /// <summary>The settings of a Flux RSS content; null for another content.</summary>
     public RssSettings? Rss { get; init; }
+
+    /// <summary>The settings of a Météo content; null for another content.</summary>
+    public WeatherSettings? Weather { get; init; }
 
     /// <summary>The settings of a slideshow; null for another content.</summary>
     public SlideshowSettings? Slides { get; init; }

@@ -20,6 +20,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<PlaylistEditor>();
         services.AddScoped<SlideshowEditor>();
         services.AddScoped<RssEditor>();
+        services.AddScoped<WeatherEditor>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();

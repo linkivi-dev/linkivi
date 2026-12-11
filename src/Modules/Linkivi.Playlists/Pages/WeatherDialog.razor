@@ -1,0 +1,160 @@
+@* The window of a Météo content, new or saved: settings on the left, the weather of the place drawn as on the screen on the right
+   (applications.md, rules 71 to 74; maquettes/applications-meteo.html, D). weather-place.js finds the place; the composer bundle draws the
+   preview with the forecast of /weather/forecast. *@
+@using System.Text.Json
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <form class="modal modal-preview rss-window weather-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="weather-settings" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.Weather" Small />@Title</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body settings">
+        <fieldset class="rss-fields" disabled="@(!CanEdit)">
+        <div class="set">
+          <PlacePicker Name="@Values.Location" Region="@Values.Region" Latitude="Values.Latitude" Longitude="Values.Longitude" Editable="CanEdit" Missing="@Errors.ContainsKey("Place")" />
+        </div>
+        <div class="set field line @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label for="content-name">@T["NameInPlaylist"]</label>
+          <input id="content-name" name="Name" value="@Values.Name" placeholder="@DefaultName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off"
+                 data-wx-label="@T["WeatherDefaultName", "{0}"]" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@T["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <div class="set line @(Errors.ContainsKey("Duration") ? "invalid" : "")">
+          <label class="line-label" for="weather-duration">@T["RssSeconds"]</label>
+          <span class="row-inline"><Stepper Id="weather-duration" Name="Duration" Value="@Values.Duration" Kind="duration" Min="Applications.MinSeconds" Max="Applications.MaxSeconds" Step="5"
+                   MinusLabel="@T["DurationLess"]" PlusLabel="@T["DurationMore"]" /></span>
+          @if (Errors.ContainsKey("Duration"))
+          {
+            <span class="error">@T["DurationInvalid"]</span>
+          }
+        </div>
+        <fieldset class="set rss-looks-field">
+          <legend class="set-title"><b>@T["WeatherPresentation"]</b></legend>
+          <div class="rss-looks weather-looks">
+            @foreach (var (value, key) in new[] { (WeatherSettings.Today, "WeatherToday"), (WeatherSettings.Days, "WeatherDays") })
+            {
+              <label class="rss-look"><input class="sr-only" type="radio" name="Presentation" value="@value" checked="@(Values.Presentation == value)" />
+                <b>@T[key]</b><small>@T[key + "Hint"]</small></label>
+            }
+          </div>
+        </fieldset>
+        <div class="set line">
+          <span class="line-label">@T["WeatherAlso"]</span>
+          <span class="checks">
+            <label class="check"><input type="checkbox" name="Wind" value="on" checked="@Values.Wind" />@T["WeatherWindOption"]</label>
+            <label class="check"><input type="checkbox" name="Rain" value="on" checked="@Values.Rain" />@T["WeatherRainOption"]</label>
+            <label class="check"><input type="checkbox" name="Humidity" value="on" checked="@Values.Humidity" />@T["WeatherHumidityOption"]</label>
+            <label class="check"><input type="checkbox" name="Time" value="on" checked="@Values.Time" />@T["WeatherTimeOption"]</label>
+          </span>
+        </div>
+        <div class="set line">
+          <span class="line-label">@T["WeatherUnit"]</span>
+          <SegmentedChoice Name="Unit" Legend="@T["WeatherUnit"]" LegendClass="sr-only" Value="@Values.Unit"
+                           Options="@([(WeatherSettings.Celsius, "°C · km/h"), (WeatherSettings.Fahrenheit, "°F · mph")])" />
+        </div>
+        <div class="set line">
+          <span class="line-label">@T["RssLook"]</span>
+          <SegmentedChoice Name="Look" Legend="@T["RssLook"]" LegendClass="sr-only" Value="@Values.Look"
+                           Options="@([(RssSettings.Dark, T["LookDark"].Value), (RssSettings.Light, T["LookLight"].Value), (RssSettings.Color, T["LookColor"].Value)])" />
+        </div>
+        <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
+        <div class="set"><p class="refresh-note"><Icon Name="rotate-cw" Class="i-sm" /><span>@T["WeatherRefreshNote"]</span></p></div>
+        </fieldset>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@T["Preview"]</h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@T["PreviewFormat"]</legend>
+              @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@icon" Class="i-sm" />@T[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        <div class="preview-stage weather-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-weather-preview data-tz="@Zone">
+          <div class="rss-wait" data-weather-wait data-empty="@T["WeatherWaitEmpty"]" data-none="@T["WeatherWaitNone"]">
+            <Icon Name="cloud-sun" />
+            <span data-weather-wait-text>@T["WeatherWaitEmpty"]</span>
+          </div>
+        </div>
+        <p class="muted weather-note" data-weather-note data-template="@T["WeatherPreviewNote", "{0}", "{1}"]"></p>
+        <script type="application/json" data-weather-texts>@((MarkupString)Texts)</script>
+      </div>
+    </div>
+    @if (!CanEdit)
+    {
+      <div class="modal-foot"><span class="muted">@T["ReadOnlyNote"]</span><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    }
+    else
+    {
+    <div class="modal-foot split">
+      @if (IsNew)
+      {
+        <span></span>
+      }
+      else
+      {
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove" formnovalidate><Icon Name="trash" Class="i-sm" />@T["RemoveFromPlaylist"]</button>
+      }
+      <span class="row-actions">
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-primary" type="submit" name="act" value="save">@T[IsNew ? "RssAdd" : "Save"]</button>
+      </span>
+    </div>
+    }
+  </form>
+</div>
+
+@code {
+  /// <summary>The words of the drawing, the same as the player's.</summary>
+  public static readonly string[] TextKeys =
+    ["SkyClear", "SkyClearNight", "SkyPartly", "SkyCloudy", "SkyFog", "SkyRain", "SkySleet", "SkySnow", "SkyStorm", "WeatherWind", "WeatherRain", "WeatherHumidity", "WeatherUpdated", "WeatherCredit"];
+
+  [Parameter]
+  public bool IsNew { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public WeatherValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  /// <summary>The company's time zone (IANA): the date and the hours of the preview, as on the screens.</summary>
+  [Parameter]
+  public string? Zone { get; set; }
+
+  private string DefaultName => Values.Location.Length > 0 ? T["WeatherDefaultName", Values.Location] : T["AppWeather"];
+
+  private string Texts => JsonSerializer.Serialize(TextKeys.ToDictionary(k => k, k => T[k].Value)).Replace("<", "\\u003c", StringComparison.Ordinal);
+}

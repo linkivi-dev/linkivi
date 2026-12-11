@@ -29,6 +29,9 @@ internal sealed class WeatherCache
         return entry;
     }
 
+    /// <summary>The point as it is, without counting it as used; null when it was never asked.</summary>
+    public PointEntry? Peek(string key) => points.GetValueOrDefault(key);
+
     public IReadOnlyList<WeatherPlace>? Found(string query, DateTimeOffset now) =>
         searches.TryGetValue(query, out var found) && now - found.At < TimeSpan.FromDays(1) ? found.Places : null;
 

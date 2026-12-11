@@ -17,4 +17,18 @@
   <data name="FeedHours" xml:space="preserve"><value>{0} h ago</value></data>
   <data name="FeedYesterday" xml:space="preserve"><value>yesterday</value></data>
   <data name="FeedRead" xml:space="preserve"><value>Read the article</value></data>
+  <data name="SkyClear" xml:space="preserve"><value>Sunny</value></data>
+  <data name="SkyClearNight" xml:space="preserve"><value>Clear sky</value></data>
+  <data name="SkyPartly" xml:space="preserve"><value>Sunny spells</value></data>
+  <data name="SkyCloudy" xml:space="preserve"><value>Cloudy</value></data>
+  <data name="SkyFog" xml:space="preserve"><value>Fog</value></data>
+  <data name="SkyRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="SkySleet" xml:space="preserve"><value>Sleet</value></data>
+  <data name="SkySnow" xml:space="preserve"><value>Snow</value></data>
+  <data name="SkyStorm" xml:space="preserve"><value>Thunderstorm</value></data>
+  <data name="WeatherWind" xml:space="preserve"><value>Wind</value></data>
+  <data name="WeatherRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="WeatherHumidity" xml:space="preserve"><value>Humidity</value></data>
+  <data name="WeatherUpdated" xml:space="preserve"><value>Updated at {0}</value></data>
+  <data name="WeatherCredit" xml:space="preserve"><value>Data MET Norway</value></data>
 </root>

@@ -1,0 +1,66 @@
+@* The place of the weather (applications.md, rules 65 and 71): the place chosen, or the search that finds it with « Rechercher » (never
+   while typing). The fields Location, Region, Latitude and Longitude follow Field; weather-place.js asks the places and fills them. *@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<PlacePicker> T
+
+<div class="field wx-place @(Missing ? "invalid" : "")" data-wx-place data-searching="@T["Searching"]" data-none="@T["None"]" data-down="@T["Down"]"
+     data-invalid="@T["Invalid"]" data-found="@T["Found"]">
+  <span class="field-label">@T["Place"]</span>
+  <input type="hidden" name="@(Field)Location" value="@Name" data-wx="name" />
+  <input type="hidden" name="@(Field)Region" value="@Region" data-wx="region" />
+  <input type="hidden" name="@(Field)Latitude" value="@Degrees(Latitude)" data-wx="lat" />
+  <input type="hidden" name="@(Field)Longitude" value="@Degrees(Longitude)" data-wx="lon" />
+  <div class="wx-found" data-wx-found hidden="@(!Chosen)">
+    <Icon Name="pin" Class="i-sm" />
+    <span class="app-row-text"><b data-wx-show="name">@Name</b><small data-wx-show="region">@Region</small></span>
+    @if (Editable)
+    {
+      <button class="btn btn-secondary btn-small" type="button" data-wx-change>@T["Change"]</button>
+    }
+  </div>
+  @if (Editable)
+  {
+    <div class="wx-search" data-wx-search-box hidden="@Chosen">
+      <span class="wx-search-row">
+        <input id="@(Field)Query" type="search" maxlength="80" placeholder="@T["Placeholder"]" autocomplete="off" aria-label="@T["Place"]" data-wx-query />
+        <button class="btn btn-secondary btn-small" type="button" data-wx-search>@T["Search"]</button>
+      </span>
+      <span class="hint" data-wx-status>@T["Hint"]</span>
+      <ul class="wx-results" data-wx-results hidden></ul>
+    </div>
+  }
+  @if (Missing)
+  {
+    <span class="error">@T["Missing"]</span>
+  }
+</div>
+
+@code {
+  /// <summary>The start of the names of the fields, « Input.W.Weather. » or empty.</summary>
+  [Parameter]
+  public string Field { get; set; } = "";
+
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public string? Region { get; set; }
+
+  [Parameter]
+  public double? Latitude { get; set; }
+
+  [Parameter]
+  public double? Longitude { get; set; }
+
+  [Parameter]
+  public bool Editable { get; set; }
+
+  /// <summary>« Choisissez un lieu » under the field: saving was refused without a place.</summary>
+  [Parameter]
+  public bool Missing { get; set; }
+
+  private bool Chosen => !string.IsNullOrWhiteSpace(Name) && Latitude is not null && Longitude is not null;
+
+  private static string Degrees(double? value) => value?.ToString("0.####", CultureInfo.InvariantCulture) ?? "";
+}

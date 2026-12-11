@@ -1,7 +1,7 @@
 // What the page /player gives the player: delays, back-office address and texts in the browser's language.
 import type { FeedTexts } from "./feed/when.ts";
 
-export interface Texts extends FeedTexts {
+export interface Texts extends FeedTexts, Record<string, string> {
   CodeInstruction: string;
   ScanCode: string;
   NoConnection: string;

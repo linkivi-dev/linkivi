@@ -22,6 +22,7 @@ public enum ContentError
     NotAFeed,
     ArticlesInvalid,
     RssTooLong,
+    PlaceMissing,
 }
 
 /// <summary>

@@ -106,6 +106,9 @@ public partial class PlaylistPage
 
     private IReadOnlyDictionary<string, DateTimeOffset> feedsDown = new Dictionary<string, DateTimeOffset>();
 
+    /// <summary>Since when the forecast of each place of the list fails, by key (applications.md, rule 75).</summary>
+    private IReadOnlyDictionary<string, DateTimeOffset> weatherDown = new Dictionary<string, DateTimeOffset>();
+
     /// <summary>The step of « Pour commencer » the message proposes after an addition (spec accueil.md, rule 15).</summary>
     private StartStep? next;
 
@@ -120,6 +123,7 @@ public partial class PlaylistPage
         await FolderLabels.ReadAsync();
         view = await Playlists.FindAsync(Id);
         feedsDown = Feeds.Failing(view?.Contents.Select(c => c.Rss?.Address).OfType<string>() ?? []);
+        weatherDown = Weather.Failing(view?.Contents.Select(c => c.Weather?.Place?.Key).OfType<string>() ?? []);
         if (view?.Contents.Any(c => c.IsComposition) == true)
         {
             parts = (await SceneContents.ListAsync())
@@ -131,6 +135,11 @@ public partial class PlaylistPage
         if (view is not null && Done == "Added")
         {
             next = await Start.NextAsync();
+        }
+
+        if (AddApp == Applications.Weather || Opened is { IsWeather: true })
+        {
+            zone = (await Organizations.CurrentAsync())?.TimeZone;
         }
 
         if (Opened is { IsRss: true, Rss: { } rss } && !HttpMethods.IsPost(Http?.Request.Method ?? ""))
@@ -171,7 +180,7 @@ public partial class PlaylistPage
         {
             sceneChoices = await SceneContents.ListAsync();
         }
-        else if (AddApp != Applications.Rss && (Add || Changed is not null || Appended is not null))
+        else if (AddApp is not (Applications.Rss or Applications.Weather) && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Changed is { IsSlideshow: true } ? Slide : Changed?.MediaId;

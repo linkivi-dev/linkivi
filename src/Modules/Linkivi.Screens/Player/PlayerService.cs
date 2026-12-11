@@ -1,4 +1,5 @@
 using Linkivi.Feeds.Contracts;
+using Linkivi.Weather.Contracts;
 using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
@@ -151,6 +152,15 @@ internal sealed class PlayerService(
             ? await feeds.ImageAsync(address, image, cancellationToken).ConfigureAwait(false)
             : null;
 
+    /// <summary>
+    /// Whether the screen shows the forecast of this point in a Météo content of its published playlists (applications.md, rule 75); its
+    /// widgets are read by <see cref="PlayerWeatherService"/>.
+    /// </summary>
+    public async Task<bool> ShowsWeatherAsync(Screen screen, string key, CancellationToken cancellationToken = default) =>
+        (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
+            .SelectMany(p => p.Contents)
+            .Any(c => c.Weather is { } weather && WeatherPoint.KeyOf(weather.Latitude, weather.Longitude) == key);
+
     /// <summary>The address of a feed the screen shows by its key: a content or a composition element of its playlists, or its published feed widget.</summary>
     private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken)
     {
@@ -188,9 +198,17 @@ internal sealed class PlayerService(
         new[] { content }
             .Where(c => (c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
                 || (c.Application == PublishedContent.Composition && c.Page is not null)
-                || (c.Application == PublishedContent.Rss && c.Feed is not null))
+                || (c.Application == PublishedContent.Rss && c.Feed is not null)
+                || c.Weather is not null)
             .Select(c => c.Application == PublishedContent.Composition
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl, FeedUrl), Media: c.Media.Select(MediaUrl).ToList())
+                : c.Weather is { } weather
+                ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To)
+                {
+                    Weather = new PlayerWeatherShow(
+                        WidgetRules.WeatherUrl(WeatherPoint.KeyOf(weather.Latitude, weather.Longitude)), weather.Place, weather.Presentation, weather.Wind,
+                        weather.Rain, weather.Humidity, weather.Time, weather.Unit, weather.Look),
+                }
                 : c.Feed is { } feed
                 ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(
                     FeedUrl(feed.Address), feed.Presentation, feed.Articles, feed.SecondsPerArticle, feed.Image, feed.Summary, feed.Date, feed.Source, feed.Qr, feed.Look))

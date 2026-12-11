@@ -274,6 +274,7 @@
   <data name="WidgetNotAFeed" xml:space="preserve"><value>Ce lien n’est pas un flux RSS.</value></data>
   <data name="WidgetCountInvalid" xml:space="preserve"><value>De 1 à {0} titres.</value></data>
   <data name="PreviewFeed" xml:space="preserve"><value>Flux RSS</value></data>
+  <data name="PreviewWeather" xml:space="preserve"><value>Météo</value></data>
   <data name="Mirror" xml:space="preserve"><value>Retourner l'image</value></data>
   <data name="MirrorXTip" xml:space="preserve"><value>Effet miroir : gauche ↔ droite</value></data>
   <data name="MirrorYTip" xml:space="preserve"><value>Tête en bas : haut ↕ bas</value></data>

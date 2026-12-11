@@ -88,7 +88,7 @@ export async function purge(state: PlayerState): Promise<void> {
   const shown = everyImage(state);
   const feeds = [...shown.flatMap(feedsOf), ...everyWidget(state).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
-  forgetOtherWeather(everyWidget(state).map((w) => w.weather).filter((f): f is string => !!f));
+  forgetOtherWeather([...everyWidget(state).map((w) => w.weather), ...shown.map((image) => image.weather?.url)].filter((f): f is string => !!f));
   const cache = await media();
   if (!cache) {
     return;

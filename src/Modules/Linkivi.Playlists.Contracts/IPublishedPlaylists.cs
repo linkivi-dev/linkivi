@@ -48,6 +48,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     /// <summary>A Flux RSS content: the feed and how its articles are shown (applications.md, rules 46 to 54); null otherwise.</summary>
     public FeedShow? Feed { get; init; }
 
+    /// <summary>A Météo content: the place and how its weather is shown (applications.md, rules 71 to 75); null otherwise.</summary>
+    public WeatherShow? Weather { get; init; }
+
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
 
@@ -72,6 +75,14 @@ public sealed record ContentLook(
 /// </summary>
 public sealed record FeedShow(
     string Address, string Presentation, int Articles, int SecondsPerArticle, bool Image, bool Summary, bool Date, bool Source, bool Qr, string Look);
+
+/// <summary>
+/// How a Météo content shows the weather of a place (applications.md, rules 72 to 75): its <paramref name="Place"/> name and point;
+/// <paramref name="Presentation"/> « today » or « days » (and the next 4 days); the wind, the rain, the humidity and the time of the reading
+/// shown or not; <paramref name="Unit"/> « c » or « f »; <paramref name="Look"/> « dark », « light » or « color ».
+/// </summary>
+public sealed record WeatherShow(
+    string Place, double Latitude, double Longitude, string Presentation, bool Wind, bool Rain, bool Humidity, bool Time, string Unit, string Look);
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>
 public sealed record PublishedPlaylist(Guid Id, string Name, int Revision, IReadOnlyList<PublishedContent> Contents);
