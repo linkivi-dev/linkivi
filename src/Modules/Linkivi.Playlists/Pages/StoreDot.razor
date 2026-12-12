@@ -1,6 +1,10 @@
 @* The coloured round mark of an application of the Store, with its letters or its icon (charte, « Icônes d'applications »). *@
 
-<span class="app-dot @Class" style="background:@Item.Color" aria-hidden="true">@if (Item.Letters is { } letters)
+<span class="app-dot @Class @(Item.Installed == Applications.Canva ? "is-brand" : "")" style="background:@Item.Color" aria-hidden="true">@if (Item.Installed == Applications.Canva)
+  {
+    <CanvaLogo />
+  }
+  else if (Item.Letters is { } letters)
   {
     <span class="dot-letters">@letters</span>
   }
