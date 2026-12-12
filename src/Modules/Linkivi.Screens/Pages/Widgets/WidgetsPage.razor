@@ -15,42 +15,39 @@
     <div class="alert alert-success" role="status">@done</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "Lead" : "LeadView"]</p>
-  <h2 class="app-group-title">@T["GroupReady"]</h2>
   <form method="post" @formname="widget-switch" @onsubmit="SwitchAsync">
     <AntiforgeryToken />
-    <ul class="app-rows widget-rows" aria-label="@T["Title"]">
-      @foreach (var row in listing.Rows)
-      {
-        var tile = WidgetCatalogue.Of(row.Kind);
-        <li class="app-row @(row.Enabled ? "" : "is-off")">
-          <WidgetDot Tile="tile" />
-          <span class="app-row-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
-          <span class="app-row-use">@Use(row)</span>
-          @if (Access.CanManage)
-          {
-            <button class="app-switch" type="submit" role="switch" name="act" value="@($"{row.Kind}:{(row.Enabled ? "off" : "on")}")"
-                    aria-checked="@(row.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", T["Widget" + tile.Key]]"><span class="track" aria-hidden="true"></span></button>
-          }
-          else
-          {
-            <span class="tag @(row.Enabled ? "tag-ok" : "")">@T[row.Enabled ? "On" : "Off"]</span>
-          }
-        </li>
-      }
-    </ul>
-  </form>
-  <h2 class="app-group-title">@T["GroupSoon"]</h2>
-  <ul class="app-rows widget-rows" aria-label="@T["GroupSoon"]">
-    @foreach (var tile in WidgetCatalogue.Tiles.Where(t => t.Kind is null))
+    @foreach (var (group, rows) in new[] { ("On", listing.Rows.Where(r => r.Enabled).ToList()), ("Off", listing.Rows.Where(r => !r.Enabled).ToList()) })
     {
-      <li class="app-row is-soon">
-        <WidgetDot Tile="tile" />
-        <span class="app-row-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
-        <span class="app-row-use"></span>
-        <span class="tag">@T["Soon"]</span>
-      </li>
+      <section class="widget-group" data-group="@group.ToLowerInvariant()">
+        <h2 class="app-group-title">@T["Group" + group] · @rows.Count</h2>
+        <ul class="app-rows widget-rows" aria-label="@T["Group" + group]">
+          @if (rows.Count == 0 && group == "On")
+          {
+            <li class="widget-rows-empty">@T["GroupOnEmpty"]</li>
+          }
+          @foreach (var row in rows)
+          {
+            var tile = WidgetCatalogue.Of(row.Kind);
+            <li class="app-row @(row.Enabled ? "" : "is-off")" data-kind="@row.Kind">
+              <WidgetDot Tile="tile" />
+              <span class="app-row-text"><b>@T["Widget" + tile.Key]</b><small>@T["Widget" + tile.Key + "Hint"]</small></span>
+              <span class="app-row-use">@(row.Enabled ? Use(row) : "")</span>
+              @if (Access.CanManage)
+              {
+                <button class="app-switch" type="submit" role="switch" name="act" value="@($"{row.Kind}:{(row.Enabled ? "off" : "on")}")"
+                        aria-checked="@(row.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", T["Widget" + tile.Key]]"><span class="track" aria-hidden="true"></span></button>
+              }
+              else
+              {
+                <span class="tag @(row.Enabled ? "tag-ok" : "")">@T[row.Enabled ? "On" : "Off"]</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
     }
-  </ul>
+  </form>
 </div>
 
 @if (Access.CanManage && listing.Rows.FirstOrDefault(r => r.Kind == Off && r.Enabled && r.Screens.Count > 0) is { } target)

@@ -4,9 +4,12 @@ import qrcode from "qrcode-generator";
 import { icons } from "./icons.ts";
 import { cornerOf, fonts, isLink, spacings, type Element, type Page } from "./page.ts";
 import { rss, type RssDrawing } from "./rss.ts";
+import { countdown } from "./countdown.ts";
 import { weather, type WeatherDrawing } from "./weather.ts";
 
 export interface DrawOptions extends RssDrawing, WeatherDrawing {
+  /** The feed's words, and the units of a countdown (« j|h|min|s|J-{0} »). */
+  texts?: RssDrawing["texts"] & { CountdownUnits?: string };
   /** The address of a media of the page (an element's or the background's); null when it has none. */
   source?: (media: string | null | undefined, src: string | undefined) => string | null;
   /** Videos show their first image and do not play (composer, thumbnails). */
@@ -94,6 +97,9 @@ export function fill(node: HTMLElement, el: Element, options: DrawOptions = {}):
       break;
     case "weather":
       weather(node, el, options);
+      break;
+    case "countdown":
+      countdown(node, el, options);
       break;
     case "icon":
       node.append(svg(24, 24, icons[el.icon ?? ""] ?? icons["star"] ?? "", `fill:none;stroke:${hex(el.color, "#0B1F3A")};stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible`));
@@ -188,7 +194,7 @@ export function qr(el: Pick<Element, "url" | "color" | "back">): SVGSVGElement {
     return svg(100, 100, `<rect width="100" height="100" fill="${light}" stroke="${dark}" stroke-width="2"/><path d="M0 0L100 100M100 0L0 100" stroke="${dark}" stroke-width="2"/>`);
   }
   const code = qrcode(0, "M");
-  code.addData(el.url ?? "");
+  code.addData(asciiLink(el.url ?? ""));
   code.make();
   const count = code.getModuleCount();
   const margin = 2;
@@ -224,4 +230,13 @@ export async function fontsReady(families: readonly string[]): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
   const loads = families.reduce<Promise<unknown>[]>((all, family) => all.concat([400, 700].map((weight) => document.fonts.load(`${weight} 40px ${family}`).catch(() => []))), []);
   await Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, 2000))]);
+}
+
+/** A link written in ASCII (Punycode, %XX), so that every phone opens the same address; any other text as it is. */
+function asciiLink(text: string): string {
+  try {
+    return new URL(text).href;
+  } catch {
+    return text;
+  }
 }

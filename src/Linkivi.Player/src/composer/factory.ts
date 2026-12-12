@@ -91,6 +91,13 @@ export function makeWeather(id: string, page: Page): Element {
     minMax: true, wind: false, font: "plex", size: round(48 * u), align: "left", color: inkFor(page) };
 }
 
+/** A Compte à rebours element (rule 11 quinquies): IBM Plex Sans 64 px in the page's ink, aligned left, on a transparent background, waiting for its date. */
+export function makeCountdown(id: string, page: Page): Element {
+  const u = unitOf(page);
+  return { ...base(id, "countdown", Math.min(page.w * 0.9, 640 * u), Math.min(page.h * 0.9, 200 * u), page), text: "", at: "", display: "dhm", after: "hide", done: "",
+    font: "plex", size: round(64 * u), align: "left", color: inkFor(page) };
+}
+
 /** An image or a video of the library, half the page at most, in its own proportions. */
 export function makeMedia(id: string, media: MediaItem, page: Page): Element {
   const ratio = media.w > 0 && media.h > 0 ? media.w / media.h : 16 / 9;

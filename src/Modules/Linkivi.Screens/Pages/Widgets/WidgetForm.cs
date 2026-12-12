@@ -39,7 +39,11 @@ internal static class WidgetForm
                 Value("Show") is { Length: > 0 } show ? show : old.Settings.Show,
                 Value("MinMax") is { Length: > 0 } minMax ? minMax == "true" : old.Settings.MinMax,
                 Value("Wind") is { Length: > 0 } wind ? wind == "true" : old.Settings.Wind,
-                Value("Unit") is { Length: > 0 } unit ? unit : old.Settings.Unit);
+                Value("Unit") is { Length: > 0 } unit ? unit : old.Settings.Unit,
+                Form($"Input.W.{kind}.At") ?? old.Settings.At,
+                Value("Display") is { Length: > 0 } display ? display : old.Settings.Display,
+                Value("After") is { Length: > 0 } after ? after : old.Settings.After,
+                Form($"Input.W.{kind}.Done") ?? old.Settings.Done);
             posted.Add(new ScreenWidget(
                 kind, Value("On") == "true", Named<WidgetPlace>(Form($"Input.W.{kind}.Place")) ?? old.Place, Named<WidgetSize>(Form($"Input.W.{kind}.Size")) ?? old.Size,
                 Named<WidgetLook>(Form($"Input.W.{kind}.Look")) ?? old.Look, settings));

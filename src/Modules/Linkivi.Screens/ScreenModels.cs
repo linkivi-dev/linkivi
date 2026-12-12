@@ -74,6 +74,12 @@ internal enum ScreenOutcome
     WidgetPlaceMissing,
     WidgetCountInvalid,
 
+    /// <summary>A QR code widget without a link it can open (applications.md, rule 80).</summary>
+    WidgetLinkInvalid,
+
+    /// <summary>A countdown widget without its date and time (applications.md, rule 81).</summary>
+    WidgetDateMissing,
+
     /// <summary>A layout or a format that does not exist (scenes.md, rule 5).</summary>
     LayoutRefused,
 

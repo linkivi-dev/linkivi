@@ -163,6 +163,18 @@ public sealed record CompositionElement
 
     /// <summary>Météo: the wind.</summary>
     public bool? Wind { get; init; }
+
+    /// <summary>Compte à rebours (rule 11 quinquies): the moment, « 2027-03-01T09:00 » at the company's time, or empty; its title is <see cref="Text"/>.</summary>
+    public string? At { get; init; }
+
+    /// <summary>Compte à rebours: « dhm », « days » or « dhms ».</summary>
+    public string? Display { get; init; }
+
+    /// <summary>Compte à rebours: after the date, « hide » or « text ».</summary>
+    public string? After { get; init; }
+
+    /// <summary>Compte à rebours: the text after the date, until midnight.</summary>
+    public string? Done { get; init; }
 }
 
 /// <summary>The closed lists of the document (compositions.md, rules 9 to 12).</summary>
@@ -176,8 +188,9 @@ public static class CompositionTypes
     public const string Icon = "icon";
     public const string Rss = "rss";
     public const string Weather = "weather";
+    public const string Countdown = "countdown";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon, Rss, Weather };
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { Text, Shape, Image, Video, Qr, Icon, Rss, Weather, Countdown };
 
     public static readonly IReadOnlySet<string> Presentations = new HashSet<string>(StringComparer.Ordinal) { "list", "article", "ticker" };
 

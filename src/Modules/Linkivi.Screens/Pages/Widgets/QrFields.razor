@@ -1,0 +1,25 @@
+@* The settings of a QR code widget written in the Widgets tab (applications.md, rule 80): its link and the short text under it. *@
+@inject IStringLocalizer<WidgetText> T
+
+<div class="field">
+  <label for="@(Field)Address">@T["QrLink"]</label>
+  <input id="@(Field)Address" name="@(Field)Address" value="@Settings.Address" placeholder="https://" maxlength="@WidgetSettings.LinkMaxLength" inputmode="url" spellcheck="false" autocomplete="off" disabled="@(!Editable)" />
+  <span class="hint">@T["QrLinkHint"]</span>
+</div>
+<div class="field">
+  <label for="@(Field)Text">@T["QrText"]</label>
+  <input id="@(Field)Text" name="@(Field)Text" value="@Settings.Text" maxlength="@WidgetSettings.QrTextMaxLength" placeholder="@T["QrTextPlaceholder"]" disabled="@(!Editable)" data-counter="@(Field)Count" />
+  <div class="meta"><span></span><span class="counter" id="@(Field)Count">@Settings.Text.Length / @WidgetSettings.QrTextMaxLength</span></div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public WidgetSettings Settings { get; set; } = new();
+
+  /// <summary>« Input.W.QrCode. », the start of the names of its fields.</summary>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = "";
+
+  [Parameter]
+  public bool Editable { get; set; }
+}

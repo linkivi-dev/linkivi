@@ -134,6 +134,7 @@ public static partial class CompositionCleaner
             },
             CompositionTypes.Rss => Feed(el, node),
             CompositionTypes.Weather => Weather(el, node),
+            CompositionTypes.Countdown => Countdown(el, node),
             CompositionTypes.Qr => el with
             {
                 Url = Text(node["url"], CompositionTypes.UrlMaxLength) ?? "",
@@ -206,6 +207,21 @@ public static partial class CompositionCleaner
             Fill = Colour(node["fill"]),
         };
     }
+
+    /// <summary>A Compte à rebours element (rule 11 quinquies): a moment that is not one is forgotten (the element then shows an example).</summary>
+    private static CompositionElement Countdown(CompositionElement el, JsonObject node) => el with
+    {
+        Text = Text(node["text"], 30)?.Trim() ?? "",
+        At = Text(node["at"], 16) is { } at && DateTime.TryParseExact(at, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? at : "",
+        Display = OneOf(node["display"], ["dhm", "days", "dhms"], "dhm"),
+        After = OneOf(node["after"], ["hide", "text"], "hide"),
+        Done = Text(node["done"], 40)?.Trim() ?? "",
+        Font = OneOf(node["font"], CompositionTypes.Fonts, "plex"),
+        Size = Number(node["size"], 8, 1000, 64),
+        Align = OneOf(node["align"], ["left", "center", "right"], "left"),
+        Color = Colour(node["color"]) ?? "#FFFFFF",
+        Fill = Colour(node["fill"]),
+    };
 
     /// <summary>A link a QR code may hold: an http or https address.</summary>
     public static bool IsLink(string? url) =>

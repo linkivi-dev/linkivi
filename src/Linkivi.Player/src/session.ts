@@ -126,7 +126,7 @@ export class Session {
     const slots = next.slots ?? [];
     this.asleep = this.slot >= 0 && slots[this.slot].sleep;
     const showing = showingOf(next, this.slot);
-    this.stage.lay(showing.widgets, next.timeZone, (url) => newsOf(this.token, url), (url) => forecastOf(this.token, url));
+    this.stage.lay(showing.widgets, next.timeZone, (url) => newsOf(this.token, url), (url) => forecastOf(this.token, url), this.config.texts.CountdownUnits);
     this.parts.forEach((part) => part.dispose());
     this.parts = [];
     if (this.asleep) {

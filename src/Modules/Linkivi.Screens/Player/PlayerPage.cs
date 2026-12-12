@@ -22,7 +22,7 @@ internal static class PlayerPage
 {
     private static readonly string[] TextKeys = ["CodeInstruction", "ScanCode", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting", "Suspended", "SuspendedHint", "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead",
         "SkyClear", "SkyClearNight", "SkyPartly", "SkyCloudy", "SkyFog", "SkyRain", "SkySleet", "SkySnow", "SkyStorm", "WeatherWind", "WeatherRain", "WeatherHumidity",
-        "WeatherUpdated", "WeatherCredit"];
+        "WeatherUpdated", "WeatherCredit", "CountdownUnits"];
 
     public static void Map(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/player", (HttpContext http, IOptions<PlayerOptions> options, IStringLocalizer<PlayerText> texts, PlayerBuild build) =>
