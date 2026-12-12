@@ -1,0 +1,579 @@
+<!--
+  Maquette : console de la plateforme (équipe Linkivi, super-administrateur unique) : liste des clients, création d'un client et invitation du propriétaire, fiche client, prolonger Free, changement d'offre, suspension.
+  Statut : validée le 2026-12-12, avec les choix proposés dans « Décisions à prendre » (version 3 : modèle d'offres du 2026-12-12, facturation.md règles 1 à 5 : Free = essai de 7 jours avec toutes les fonctions de Pro, offres payantes sans fin, client suspendu à la fin de Free et données supprimées 30 jours après).
+  Spec : docs/specs/administration.md (« Liste des organisations, suspendre / réactiver ») ; docs/specs/facturation.md (règles 1 à 5, questions ouvertes 3 à 5).
+  Hors maquette (hors V1) : entrer dans un client, revendeurs, réglages de la plateforme, supervision de tous les écrans, tableau de bord.
+  Classes reprises du back-office : app, side-nav, nav-item, page-full, page-head, intro, toolbar, field search, filter-menu, btn-filter, chip, chip-x, count-right, list, tag (tag-ok, tag-sync, tag-warn), dot-ok / dot-off, facts, section, block-title, back, empty, alert, toasts, overlay, modal*, top.
+  Nouvelles classes : plan (plan-free, plan-essential, plan-pro, plan-onprem), plan-option, cell-note, org-row, fleet-row, list-head, skeleton, cell-sub, off-count, quick-dates. Nouvelles icônes : building, server.
+  Les cadres étroits utilisent des requêtes de conteneur pour simuler le téléphone ; le code utilisera des media queries.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — console de la plateforme, clients</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Jetons (app.css, thème clair) */
+  :root {
+    --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+    --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+    --border: #e3e8ee; --border-strong: #c5ced9;
+    --primary: #0b1f3a; --primary-text: #ffffff;
+    --accent: #2f6fad; --focus: #3b82c4; --brand: #cc8400;
+    --ok: #1e8e5a; --ok-bg: #e1f0e8; --ok-text: #155a38;
+    --warn: #b7791f; --warn-bg: #fbf0dc; --warn-text: #7a4f12;
+    --info-bg: #e3eef8; --info-text: #1f5a8f;
+    --danger: #c8372d; --danger-bg: #fbe4e2; --danger-text: #8a231c;
+    --shadow-float: 0 8px 24px rgba(11, 31, 58, 0.12), 0 1px 3px rgba(11, 31, 58, 0.08);
+    --veil: rgba(11, 31, 58, 0.4);
+    --r-sm: 4px; --r: 6px; --r-lg: 10px; --h: 36px; --h-sm: 28px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: var(--text); background: #e4e9ef; }
+
+  /* Planche de maquettes */
+  .sheet-head { padding: 32px 32px 0; max-width: 900px; }
+  .sheet-head h1 { font-size: 26px; font-weight: 500; margin: 0 0 8px; }
+  .sheet-head p { margin: 0; color: var(--text-2); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 24px 32px; align-items: start; }
+  .frame { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; container-type: inline-size; position: relative; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; }
+  .frame-label { font-size: 12px; color: var(--text-2); padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .frame-label b { font-weight: 500; color: var(--text); }
+  .proposal { outline: 1.5px dashed var(--border-strong); outline-offset: 4px; border-radius: var(--r); }
+
+  /* Composants déjà codés (app.css, shell.css) */
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i-sm { width: 16px; height: 16px; }
+  .wordmark { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; color: var(--text); }
+  .wordmark b { font-weight: 500; color: var(--brand); }
+  .muted { color: var(--text-2); font-size: 13px; margin: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn-primary { background: var(--primary); color: var(--primary-text); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-ghost { background: transparent; color: var(--text); }
+  .btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
+  .icon-btn { display: inline-grid; place-items: center; width: var(--h-sm); height: var(--h-sm); border-radius: var(--r); color: var(--text-2); }
+  .link { color: var(--accent); text-decoration: none; font-size: 13px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label, .field-label { font-size: 13px; color: var(--text-2); }
+  .field input, .field textarea { font: inherit; font-size: 14px; height: var(--h); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text); width: 100%; }
+  .field textarea { height: 64px; padding: 8px 12px; resize: none; }
+  .field .hint { font-size: 12px; color: var(--text-2); }
+  .field.invalid input { border-color: var(--danger); }
+  .field .error { font-size: 12px; color: var(--danger-text); }
+  .field.search { position: relative; }
+  .field.search > .i { position: absolute; left: 12px; top: 10px; color: var(--text-3); }
+  .field.search input { padding-left: 36px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .tag-sync { background: var(--info-bg); color: var(--info-text); }
+  .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+  .dot-ok { background: var(--ok); } .dot-off { background: var(--danger); }
+  .alert { font-size: 13px; padding: 12px 14px; border-radius: var(--r); line-height: 1.45; margin: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .alert-error { background: var(--danger-bg); color: var(--danger-text); }
+  .alert-success { background: var(--ok-bg); color: var(--ok-text); }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .alert-neutral { background: var(--surface-2); color: var(--text); }
+  .toasts { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); width: min(420px, 90%); z-index: 30; }
+  .toasts .alert { box-shadow: var(--shadow-float); }
+  .empty { background: var(--surface); border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); padding: 32px 24px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .empty b { font-weight: 500; font-size: 16px; }
+  .empty p { margin: 0; color: var(--text-2); font-size: 14px; max-width: 360px; }
+  .empty-icon { width: 52px; height: 52px; border-radius: var(--r-lg); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); }
+  .empty-icon .i { width: 24px; height: 24px; }
+  .facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 24px; font-size: 14px; align-items: center; }
+  .facts dt { color: var(--text-2); } .facts dd { margin: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 560px; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 12px; background: var(--surface); border-right: 1px solid var(--border); }
+  .side-nav .wordmark { padding: 2px 10px 4px; }
+  .nav-group { font-size: 12px; color: var(--text-3); padding: 0 10px 14px; }
+  .nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+  .nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+  .page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .page-full h1 { font-size: 26px; font-weight: 500; line-height: 1.2; margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .page-head .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .intro { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); text-decoration: none; }
+  .block-title { font-size: 16px; font-weight: 500; margin: 0 0 -8px; }
+  .section { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .toolbar .search { flex: 0 1 340px; }
+  .filter-menu { position: relative; }
+  .btn-filter .count { min-width: 18px; height: 18px; background: var(--primary); color: var(--primary-text); font-size: 11px; }
+  .filter-pop { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+  .filter-group { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .filter-group:first-child { border-top: 0; }
+  .filter-group b { font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: var(--h-sm); padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 13px; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+  .chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+  .filter-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; }
+  .chip-x { height: var(--h-sm); padding: 0 6px 0 12px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+  .count-right { margin-left: auto; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .list > li + li { border-top: 1px solid var(--border); }
+  .overlay { position: absolute; inset: 37px 0 0; background: var(--veil); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-float); width: 100%; max-width: 480px; }
+  .modal-head { padding: 18px 16px 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h2 { font-size: 18px; font-weight: 500; margin: 0; }
+  .modal-close { font-size: 22px; color: var(--text-2); width: var(--h); text-align: center; }
+  .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .modal-body p { margin: 0; font-size: 14px; }
+  .modal-body ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .modal-foot { padding: 14px 20px 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .top { display: none; }
+
+  /* Nouveau composant : pastille d'offre (couleurs de la charte, une icône par offre) */
+  .plan { --plan: var(--text-2); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap;
+          color: color-mix(in srgb, var(--plan) 78%, #0b1f3a); background: color-mix(in srgb, var(--plan) 13%, var(--surface)); }
+  .plan .i { width: 14px; height: 14px; stroke: var(--plan); }
+  .plan-free { --plan: #5a6b80; }       /* Acier */
+  .plan-essential { --plan: #2f6fad; }  /* Signal */
+  .plan-pro { --plan: #7b5cc4; }        /* violet des vidéos */
+  .plan-onprem { --plan: #3a9399; }     /* sarcelle des pages web */
+  .cell-note { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); margin-top: 3px; white-space: nowrap; }
+  .plan-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .plan-option { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font-size: 12px; color: var(--text-2); position: relative; }
+  .plan-option[aria-checked="true"] { border-color: var(--focus); outline: 1px solid var(--focus); background: var(--selected); }
+  .plan-option .current { position: absolute; top: 10px; right: 10px; font-size: 11px; color: var(--text-3); }
+  .quick-dates { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Lignes à colonnes de la console */
+  .org-row, .fleet-row { display: grid; gap: 16px; align-items: center; padding: 12px 16px; color: var(--text); text-decoration: none; }
+  .org-row { grid-template-columns: minmax(200px, 2.2fr) 150px 120px 110px 190px 20px; }
+  .fleet-row { grid-template-columns: minmax(160px, 1.6fr) 1fr 110px 110px 190px; }
+  .list-head { font-size: 12px; color: var(--text-3); padding-top: 10px; padding-bottom: 10px; }
+  a.org-row:hover { background: var(--hover); }
+  .org-row.off .cell-main, .org-row.off .cell-num { color: var(--text-2); }
+  .org-row.new { background: color-mix(in srgb, var(--selected) 60%, var(--surface)); }
+  .cell-main { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cell-sub { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+  .cell-num { font-size: 14px; }
+  .cell-num small { color: var(--text-3); font-size: 13px; }
+  .off-count { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--danger-text); }
+  .since { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .since.is-off { color: var(--danger-text); }
+  .chev { color: var(--text-3); }
+  .skeleton { display: block; height: 12px; border-radius: var(--r-sm); background: var(--surface-2); }
+
+  /* Téléphone (simulé par requête de conteneur) : barre du haut, menu ☰, pas de barre d'onglets (une seule page) */
+  @container (max-width: 480px) {
+    .app { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .side-nav { display: none; }
+    .top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 12px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .page-full { padding: 20px 16px; gap: 16px; }
+    .page-full h1 { font-size: 22px; }
+    .toolbar .search { flex: 1 1 100%; }
+    .list-head { display: none; }
+    .org-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main state" "meta meta"; gap: 6px 12px; }
+    .org-row .cell-main { grid-area: main; }
+    .org-row .cell-state { grid-area: state; }
+    .org-row .cell-meta { grid-area: meta; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-2); flex-wrap: wrap; }
+    .org-row .cell-plan, .org-row .cell-num, .org-row .chev { display: none; }
+  }
+  @container (min-width: 481px) { .cell-meta { display: none; } }
+
+  .decisions { margin: 8px 32px 48px; max-width: 900px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px 32px; }
+  .decisions h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+  .decisions ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .decisions li span { color: var(--text-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></symbol>
+  <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1 2.4-.5 4.6-1.9 5.8-3.9"/></symbol>
+  <symbol id="check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+  <symbol id="wifi-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5M12 20h.01"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></symbol>
+  <symbol id="log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<header class="sheet-head">
+  <h1>Console de la plateforme : clients</h1>
+  <p>Réservée à l'équipe Linkivi. Une seule page, « Clients », et la fiche de chaque client. Free est l'essai (7 jours, toutes les fonctions) ; Essentiel, Pro et On premise n'ont pas de fin.</p>
+</header>
+
+<div class="board">
+
+  <!-- 1. Clients, rempli -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>1. Clients</b> · rempli, tri par nom ; « Nouveau client » est le seul bouton principal</div>
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu de la console">
+        <span class="wordmark">linkiv<b>i</b></span>
+        <span class="nav-group">Console de la plateforme</span>
+        <a class="nav-item" href="#" aria-current="page"><svg class="i"><use href="#building"/></svg>Clients</a>
+        <div class="nav-bottom"><a class="nav-item" href="#"><svg class="i"><use href="#log-out"/></svg>Se déconnecter</a></div>
+      </nav>
+      <main class="page-full">
+        <div class="page-head">
+          <div><h1>Clients</h1><p class="intro">10 clients · 47 écrans, dont 4 hors ligne.</p></div>
+          <a class="btn btn-primary" href="#nouveau"><svg class="i i-sm"><use href="#plus"/></svg>Nouveau client</a>
+        </div>
+        <div class="toolbar">
+          <div class="field search"><svg class="i i-sm"><use href="#search"/></svg><input type="search" placeholder="Nom ou e-mail" aria-label="Rechercher un client"></div>
+          <div class="filter-menu"><button class="btn btn-secondary btn-filter"><svg class="i i-sm"><use href="#filter"/></svg>Filtres</button></div>
+          <span class="muted count-right">10 clients</span>
+        </div>
+        <ul class="list">
+          <li class="org-row list-head"><span>Client</span><span>Offre</span><span>Écrans en ligne</span><span>Créé le</span><span>État</span><span></span></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Atelier Nova<span class="cell-sub">claire.martin@ateliernova.ch</span></span><span class="cell-plan"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></span><span class="cell-num">3 <small>/ 3</small></span><span class="cell-num">14 mars 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Bureau Altis<span class="cell-sub">contact@altis.fr</span></span><span class="cell-plan"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span class="cell-note">5 j restants</span></span><span class="cell-num">1 <small>/ 1</small></span><span class="cell-num">10 déc. 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Cabinet Orion<span class="cell-sub">p.favre@orion-conseil.ch</span></span><span class="cell-plan"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></span><span class="cell-num">2 <small>/ 4</small><span class="off-count"><svg class="i i-sm"><use href="#wifi-off"/></svg>2 hors ligne</span></span><span class="cell-num">8 juil. 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Groupe Delta<span class="cell-sub">it@groupe-delta.com</span></span><span class="cell-plan"><span class="plan plan-onprem"><svg class="i"><use href="#server"/></svg>On premise</span></span><span class="cell-num">18 <small>/ 18</small></span><span class="cell-num">3 févr. 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Horizon SA<span class="cell-sub">marc.dupuis@horizon-sa.ch</span></span><span class="cell-plan"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span></span><span class="cell-num">4 <small>/ 6</small><span class="off-count"><svg class="i i-sm"><use href="#wifi-off"/></svg>2 hors ligne</span></span><span class="cell-num">21 janv. 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche-invitation"><span class="cell-main">Maison Lumen<span class="cell-sub">hello@maisonlumen.fr</span></span><span class="cell-plan"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span class="cell-note">5 j restants</span></span><span class="cell-num">0 <small>/ 0</small></span><span class="cell-num">10 déc. 2026</span><span class="cell-state"><span class="tag tag-sync">Invitation envoyée</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row off" href="#fiche-suspendue"><span class="cell-main">Polaris Services<span class="cell-sub">admin@polaris-services.ch</span></span><span class="cell-plan"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></span><span class="cell-num">0 <small>/ 5</small></span><span class="cell-num">30 avr. 2026</span><span class="cell-state"><span class="tag">Suspendu par l'équipe</span><span class="cell-note">Depuis le 2 déc.</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row off" href="#fiche-fin-free"><span class="cell-main">Studio Kappa<span class="cell-sub">lea@studiokappa.ch</span></span><span class="cell-plan"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span class="cell-note">Terminé le 26 nov.</span></span><span class="cell-num">0 <small>/ 1</small></span><span class="cell-num">19 nov. 2026</span><span class="cell-state"><span class="tag tag-warn">Suspendu · fin de Free</span><span class="cell-note">Données supprimées le 26 déc.</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Vertex Partners<span class="cell-sub">s.keller@vertex-partners.com</span></span><span class="cell-plan"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span></span><span class="cell-num">7 <small>/ 7</small></span><span class="cell-num">5 mai 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+          <li><a class="org-row" href="#fiche"><span class="cell-main">Zénith Immobilier<span class="cell-sub">direction@zenith-im.ch</span></span><span class="cell-plan"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></span><span class="cell-num">2 <small>/ 2</small></span><span class="cell-num">27 sept. 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+  <!-- 2. Filtres ouverts -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>2. Clients</b> · filtres ouverts (barre de filtres du back-office), un filtre choisi</div>
+    <main class="page-full" style="min-height: 460px">
+      <div class="toolbar">
+        <div class="field search"><svg class="i i-sm"><use href="#search"/></svg><input type="search" placeholder="Nom ou e-mail" aria-label="Rechercher un client"></div>
+        <div class="filter-menu">
+          <button class="btn btn-secondary btn-filter" style="background: var(--hover)"><svg class="i i-sm"><use href="#filter"/></svg>Filtres<span class="count">1</span></button>
+          <div class="filter-pop">
+            <div class="filter-group"><b>État</b><span class="chips"><span class="chip" aria-pressed="false">Actif</span><span class="chip" aria-pressed="false">Invitation envoyée</span><span class="chip" aria-pressed="false">Suspendu par l'équipe</span><span class="chip" aria-pressed="false">Fin de Free</span></span></div>
+            <div class="filter-group"><b>Offre</b><span class="chips"><span class="chip" aria-pressed="true">Free</span><span class="chip" aria-pressed="false">Essentiel</span><span class="chip" aria-pressed="false">Pro</span><span class="chip" aria-pressed="false">On premise</span></span></div>
+            <div class="filter-group"><b>Écrans</b><span class="chips"><span class="chip" aria-pressed="false">Avec écrans hors ligne</span></span></div>
+            <div class="filter-foot"><span class="btn btn-ghost btn-small">Effacer</span><span class="muted">Appliqué à chaque clic</span></div>
+          </div>
+        </div>
+        <span class="chip-x">Free<svg class="i i-sm"><use href="#x"/></svg></span>
+        <span class="muted count-right">3 clients</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- 3. Nouveau client, Free par défaut -->
+  <section class="frame" id="nouveau" style="min-height: 760px">
+    <div class="frame-label"><b>3. Nouveau client</b> · fenêtre, Free par défaut avec sa date de fin</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="n-title">
+        <div class="modal-head"><h2 id="n-title">Nouveau client</h2><span class="modal-close">×</span></div>
+        <div class="modal-body">
+          <div class="field"><label for="n-name">Nom du client</label><input id="n-name" value="Atelier Sirius"></div>
+          <div class="field"><label for="n-mail">E-mail du propriétaire</label><input id="n-mail" type="email" value="julie.blanc@ateliersirius.ch"></div>
+          <div class="field"><span class="field-label">Offre</span>
+            <div class="plan-options" role="radiogroup" aria-label="Offre">
+              <span class="plan-option" role="radio" aria-checked="true"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span>Essai, toutes les fonctions</span>
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span>Payante, sans fin</span>
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span>Payante, sans fin</span>
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-onprem"><svg class="i"><use href="#server"/></svg>On premise</span>Installée chez le client</span>
+            </div>
+          </div>
+          <div class="field"><label for="n-end">Fin de Free</label><input id="n-end" value="19/12/2026">
+            <span class="quick-dates"><span class="chip" aria-pressed="true">7 j</span><span class="chip">14 j</span><span class="chip">30 j</span></span></div>
+          <p class="muted">Le propriétaire recevra un e-mail pour choisir son mot de passe et se connecter.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary"><svg class="i i-sm"><use href="#send"/></svg>Créer et inviter</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Nouveau client, offre payante, erreur -->
+  <section class="frame" style="min-height: 760px">
+    <div class="frame-label"><b>4. Nouveau client</b> · offre payante (pas de date), e-mail déjà utilisé</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="e-title">
+        <div class="modal-head"><h2 id="e-title">Nouveau client</h2><span class="modal-close">×</span></div>
+        <div class="modal-body">
+          <div class="field"><label for="e-name">Nom du client</label><input id="e-name" value="Horizon Logistique"></div>
+          <div class="field invalid"><label for="e-mail">E-mail du propriétaire</label><input id="e-mail" type="email" value="marc.dupuis@horizon-sa.ch"><span class="error">Cette adresse a déjà un compte Linkivi, chez Horizon SA. Utilisez une autre adresse.</span></div>
+          <div class="field"><span class="field-label">Offre</span>
+            <div class="plan-options" role="radiogroup" aria-label="Offre">
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span>Essai, toutes les fonctions</span>
+              <span class="plan-option" role="radio" aria-checked="true"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span>Payante, sans fin</span>
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span>Payante, sans fin</span>
+              <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-onprem"><svg class="i"><use href="#server"/></svg>On premise</span>Installée chez le client</span>
+            </div>
+          </div>
+          <p class="muted">Le propriétaire recevra un e-mail pour choisir son mot de passe et se connecter.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary"><svg class="i i-sm"><use href="#send"/></svg>Créer et inviter</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Après création -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>5. Après création</b> · message en haut au centre, le nouveau client apparaît (surligné un instant)</div>
+    <div class="toasts"><p class="alert alert-success"><span>Invitation envoyée à julie.blanc@ateliersirius.ch.</span><svg class="i i-sm"><use href="#x"/></svg></p></div>
+    <main class="page-full">
+      <div class="page-head"><div><h1>Clients</h1><p class="intro">11 clients · 47 écrans, dont 4 hors ligne.</p></div><span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Nouveau client</span></div>
+      <ul class="list">
+        <li class="org-row list-head"><span>Client</span><span>Offre</span><span>Écrans en ligne</span><span>Créé le</span><span>État</span><span></span></li>
+        <li><a class="org-row" href="#fiche"><span class="cell-main">Atelier Nova<span class="cell-sub">claire.martin@ateliernova.ch</span></span><span class="cell-plan"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></span><span class="cell-num">3 <small>/ 3</small></span><span class="cell-num">14 mars 2026</span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+        <li><a class="org-row new" href="#fiche-invitation"><span class="cell-main">Atelier Sirius<span class="cell-sub">julie.blanc@ateliersirius.ch</span></span><span class="cell-plan"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span class="cell-note">7 j restants</span></span><span class="cell-num">0 <small>/ 0</small></span><span class="cell-num">12 déc. 2026</span><span class="cell-state"><span class="tag tag-sync">Invitation envoyée</span></span><svg class="i i-sm chev"><use href="#chevron-right"/></svg></a></li>
+      </ul>
+    </main>
+  </section>
+
+  <!-- 6. Fiche client, offre payante -->
+  <section class="frame frame-full" id="fiche">
+    <div class="frame-label"><b>6. Fiche client</b> · page, retour à la liste ; offre payante (pas de « Prolonger Free »)</div>
+    <main class="page-full">
+      <a class="back" href="#"><svg class="i i-sm"><use href="#arrow-left"/></svg>Clients</a>
+      <div class="page-head">
+        <h1>Horizon SA <span class="tag tag-ok">Actif</span></h1>
+        <div class="actions">
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#star"/></svg>Changer d'offre</button>
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#ban"/></svg>Suspendre</button>
+        </div>
+      </div>
+      <div class="section">
+        <dl class="facts">
+          <dt>Offre</dt><dd><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span></dd>
+          <dt>Propriétaire</dt><dd>Marc Dupuis · <a class="link" href="#">marc.dupuis@horizon-sa.ch</a></dd>
+          <dt>Membres</dt><dd>5 personnes</dd>
+          <dt>Écrans</dt><dd>6 écrans dans 3 zones · 4 en ligne, 2 hors ligne</dd>
+          <dt>Créé le</dt><dd>21 janvier 2026</dd>
+        </dl>
+      </div>
+      <h2 class="block-title">Écrans</h2>
+      <ul class="list">
+        <li class="fleet-row list-head"><span>Écran</span><span>Zone</span><span>Appareil</span><span>Ajouté le</span><span>État</span></li>
+        <li class="fleet-row"><span class="cell-main">Hall d'entrée</span><span class="cell-num">Accueil</span><span class="cell-num">Android</span><span class="cell-num">22 janv. 2026</span><span class="since is-off"><span class="dot dot-off"></span>Hors ligne depuis 3 h</span></li>
+        <li class="fleet-row"><span class="cell-main">Salle de réunion 2</span><span class="cell-num">Siège</span><span class="cell-num">Raspberry Pi</span><span class="cell-num">4 févr. 2026</span><span class="since is-off"><span class="dot dot-off"></span>Hors ligne depuis 2 jours</span></li>
+        <li class="fleet-row"><span class="cell-main">Accueil principal</span><span class="cell-num">Accueil</span><span class="cell-num">Windows</span><span class="cell-num">22 janv. 2026</span><span class="since"><span class="dot dot-ok"></span>En ligne</span></li>
+        <li class="fleet-row"><span class="cell-main">Couloir est</span><span class="cell-num">Siège</span><span class="cell-num">Web</span><span class="cell-num">10 mars 2026</span><span class="since"><span class="dot dot-ok"></span>En ligne</span></li>
+        <li class="fleet-row"><span class="cell-main">Vitrine</span><span class="cell-num">Annexe</span><span class="cell-num">Raspberry Pi</span><span class="cell-num">2 juin 2026</span><span class="since"><span class="dot dot-ok"></span>En ligne</span></li>
+      </ul>
+    </main>
+  </section>
+
+  <!-- 7. Fiche, suspendu par fin de Free -->
+  <section class="frame" id="fiche-fin-free">
+    <div class="frame-label"><b>7. Fiche client</b> · suspendu par fin de Free</div>
+    <main class="page-full">
+      <a class="back" href="#"><svg class="i i-sm"><use href="#arrow-left"/></svg>Clients</a>
+      <div class="page-head">
+        <h1>Studio Kappa <span class="tag tag-warn">Suspendu · fin de Free</span></h1>
+        <div class="actions">
+          <button class="btn btn-primary"><svg class="i i-sm"><use href="#star"/></svg>Changer d'offre</button>
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#timer"/></svg>Prolonger Free</button>
+        </div>
+      </div>
+      <p class="alert alert-warn">Free terminé le 26 novembre 2026. Données supprimées le 26 décembre 2026 si aucune offre n'est choisie. Changer d'offre ou prolonger Free réactive le client.</p>
+      <div class="section"><dl class="facts">
+        <dt>Offre</dt><dd><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span>Terminé le 26 novembre 2026</dd>
+        <dt>Propriétaire</dt><dd>Léa Moret · <a class="link" href="#">lea@studiokappa.ch</a></dd>
+        <dt>Écrans</dt><dd>1 écran · affiche « Compte suspendu »</dd>
+      </dl></div>
+    </main>
+  </section>
+
+  <!-- 8. Fiche, suspendu par l'équipe -->
+  <section class="frame" id="fiche-suspendue">
+    <div class="frame-label"><b>8. Fiche client</b> · suspendu par l'équipe, réactiver en un clic</div>
+    <main class="page-full">
+      <a class="back" href="#"><svg class="i i-sm"><use href="#arrow-left"/></svg>Clients</a>
+      <div class="page-head">
+        <h1>Polaris Services <span class="tag">Suspendu par l'équipe</span></h1>
+        <div class="actions"><button class="btn btn-primary"><svg class="i i-sm"><use href="#refresh"/></svg>Réactiver</button></div>
+      </div>
+      <p class="alert alert-neutral">Suspendu par l'équipe Linkivi le 2 décembre 2026. Motif : facture impayée. Aucune donnée n'est supprimée.</p>
+      <div class="section"><dl class="facts">
+        <dt>Offre</dt><dd><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></dd>
+        <dt>Propriétaire</dt><dd>Nadia Roux · <a class="link" href="#">admin@polaris-services.ch</a></dd>
+        <dt>Écrans</dt><dd>5 écrans · affichent « Compte suspendu »</dd>
+      </dl></div>
+    </main>
+  </section>
+
+  <!-- 9. Fiche, invitation envoyée -->
+  <section class="frame" id="fiche-invitation">
+    <div class="frame-label"><b>9. Fiche client</b> · en Free, propriétaire pas encore connecté</div>
+    <main class="page-full">
+      <a class="back" href="#"><svg class="i i-sm"><use href="#arrow-left"/></svg>Clients</a>
+      <div class="page-head">
+        <h1>Maison Lumen <span class="tag tag-sync">Invitation envoyée</span></h1>
+        <div class="actions">
+          <button class="btn btn-primary"><svg class="i i-sm"><use href="#send"/></svg>Renvoyer l'invitation</button>
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#timer"/></svg>Prolonger Free</button>
+          <button class="btn btn-secondary"><svg class="i i-sm"><use href="#star"/></svg>Changer d'offre</button>
+        </div>
+      </div>
+      <p class="alert alert-neutral">Invitation envoyée à hello@maisonlumen.fr le 10 décembre 2026. Le propriétaire ne s'est pas encore connecté.</p>
+      <div class="section"><dl class="facts">
+        <dt>Offre</dt><dd><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span>Jusqu'au 17 décembre 2026, 5 jours restants</dd>
+        <dt>Écrans</dt><dd>Aucun pour l'instant</dd>
+      </dl></div>
+    </main>
+  </section>
+
+  <!-- 10. Prolonger Free -->
+  <section class="frame" style="min-height: 460px">
+    <div class="frame-label"><b>10. Prolonger Free</b> · fenêtre, client suspendu par fin de Free</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="p-title">
+        <div class="modal-head"><h2 id="p-title">Prolonger Free pour Studio Kappa</h2><span class="modal-close">×</span></div>
+        <div class="modal-body">
+          <p>Free s'est terminé le 26 novembre 2026. Le prolonger réactive le client tout de suite.</p>
+          <div class="field"><label for="p-end">Nouvelle date de fin</label><input id="p-end" value="19/12/2026">
+            <span class="quick-dates"><span class="chip" aria-pressed="true">+7 j</span><span class="chip">+14 j</span><span class="chip">+30 j</span></span>
+            <span class="hint">Comptés depuis aujourd'hui, Free étant terminé.</span></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Prolonger et réactiver</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Changer d'offre -->
+  <section class="frame" style="min-height: 460px">
+    <div class="frame-label"><b>11. Changer d'offre</b> · fenêtre, de Free terminé à Essentiel</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="c-title">
+        <div class="modal-head"><h2 id="c-title">Changer l'offre de Studio Kappa</h2><span class="modal-close">×</span></div>
+        <div class="modal-body">
+          <div class="plan-options" role="radiogroup" aria-label="Offre">
+            <span class="plan-option" role="radio" aria-checked="false"><span class="current">Actuelle</span><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span>Essai, toutes les fonctions</span>
+            <span class="plan-option" role="radio" aria-checked="true"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span>Payante, sans fin</span>
+            <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span>Payante, sans fin</span>
+            <span class="plan-option" role="radio" aria-checked="false"><span class="plan plan-onprem"><svg class="i"><use href="#server"/></svg>On premise</span>Installée chez le client</span>
+          </div>
+          <p class="alert alert-neutral proposal">Tout de suite, sans date de fin. Le client est réactivé : l'accès complet revient, les écrans reprennent à leur prochain contact.</p>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Passer à Essentiel</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Suspendre -->
+  <section class="frame" style="min-height: 460px">
+    <div class="frame-label"><b>12. Suspendre</b> · fenêtre de confirmation (suspension par l'équipe)</div>
+    <div class="overlay">
+      <div class="modal" role="dialog" aria-labelledby="s-title">
+        <div class="modal-head"><h2 id="s-title">Suspendre Horizon SA ?</h2><span class="modal-close">×</span></div>
+        <div class="modal-body">
+          <ul>
+            <li class="proposal">Les 5 membres passent en lecture seule, dès leur prochaine action.</li>
+            <li>Les 6 écrans affichent « Compte suspendu ».</li>
+            <li>Rien n'est supprimé. Vous pourrez réactiver le client à tout moment.</li>
+          </ul>
+          <div class="field proposal"><label for="reason">Motif (facultatif)</label><textarea id="reason" placeholder="Ex. : facture impayée"></textarea><span class="hint">Visible seulement par l'équipe Linkivi.</span></div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Suspendre</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 à 16. États -->
+  <section class="frame">
+    <div class="frame-label"><b>13. Clients</b> · aucun client</div>
+    <main class="page-full">
+      <div class="page-head"><h1>Clients</h1><span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Nouveau client</span></div>
+      <div class="empty"><span class="empty-icon"><svg class="i"><use href="#building"/></svg></span><b>Aucun client pour l'instant</b><p>Créez le premier, ou attendez la première inscription.</p></div>
+    </main>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>14. Clients</b> · recherche sans résultat</div>
+    <main class="page-full">
+      <div class="toolbar"><div class="field search" style="flex: 1 1 100%"><svg class="i i-sm"><use href="#search"/></svg><input type="search" value="zeta" aria-label="Rechercher un client"></div></div>
+      <div class="empty"><span class="empty-icon"><svg class="i"><use href="#search"/></svg></span><b>Aucun client ne correspond à « zeta »</b><p>Cherchez un nom de client ou l'e-mail de son propriétaire.</p><span class="btn btn-secondary btn-small">Effacer la recherche</span></div>
+    </main>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>15. Clients</b> · chargement</div>
+    <main class="page-full" aria-busy="true">
+      <h1>Clients</h1>
+      <ul class="list" aria-label="Chargement">
+        <li class="org-row"><span><span class="skeleton" style="width: 60%"></span><span class="skeleton" style="width: 80%; margin-top: 8px; height: 10px"></span></span><span class="skeleton"></span><span class="skeleton"></span><span></span><span></span><span></span></li>
+        <li class="org-row"><span><span class="skeleton" style="width: 45%"></span><span class="skeleton" style="width: 70%; margin-top: 8px; height: 10px"></span></span><span class="skeleton"></span><span class="skeleton"></span><span></span><span></span><span></span></li>
+      </ul>
+    </main>
+  </section>
+
+  <section class="frame">
+    <div class="frame-label"><b>16. Clients</b> · erreur</div>
+    <main class="page-full">
+      <h1>Clients</h1>
+      <p class="alert alert-error"><span>La liste n'a pas pu être chargée.</span><span class="btn btn-secondary btn-small">Réessayer</span></p>
+    </main>
+  </section>
+
+  <!-- 17. Téléphone -->
+  <section class="frame frame-phone">
+    <div class="frame-label"><b>17. Clients</b> · téléphone (menu ☰ : Clients, Se déconnecter)</div>
+    <header class="top"><span class="wordmark">linkiv<b>i</b></span><span class="icon-btn"><svg class="i"><use href="#menu"/></svg></span></header>
+    <div class="app">
+      <main class="page-full">
+        <div class="page-head"><h1>Clients</h1><span class="btn btn-primary btn-small"><svg class="i i-sm"><use href="#plus"/></svg>Nouveau client</span></div>
+        <div class="toolbar">
+          <div class="field search"><svg class="i i-sm"><use href="#search"/></svg><input type="search" placeholder="Nom ou e-mail" aria-label="Rechercher un client"></div>
+          <button class="btn btn-secondary btn-filter"><svg class="i i-sm"><use href="#filter"/></svg>Filtres</button>
+          <span class="muted count-right">10 clients</span>
+        </div>
+        <ul class="list">
+          <li><a class="org-row" href="#"><span class="cell-main">Atelier Nova<span class="cell-sub">claire.martin@ateliernova.ch</span></span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><span class="cell-meta"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span><span>3 / 3 écrans</span></span></a></li>
+          <li><a class="org-row" href="#"><span class="cell-main">Bureau Altis<span class="cell-sub">contact@altis.fr</span></span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><span class="cell-meta"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span>5 j restants</span><span>1 / 1 écran</span></span></a></li>
+          <li><a class="org-row" href="#"><span class="cell-main">Cabinet Orion<span class="cell-sub">p.favre@orion-conseil.ch</span></span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><span class="cell-meta"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span><span>2 / 4 écrans</span><span class="off-count"><svg class="i i-sm"><use href="#wifi-off"/></svg>2 hors ligne</span></span></a></li>
+          <li><a class="org-row" href="#"><span class="cell-main">Groupe Delta<span class="cell-sub">it@groupe-delta.com</span></span><span class="cell-state"><span class="tag tag-ok">Actif</span></span><span class="cell-meta"><span class="plan plan-onprem"><svg class="i"><use href="#server"/></svg>On premise</span><span>18 / 18 écrans</span></span></a></li>
+          <li><a class="org-row off" href="#"><span class="cell-main">Studio Kappa<span class="cell-sub">lea@studiokappa.ch</span></span><span class="cell-state"><span class="tag tag-warn">Fin de Free</span></span><span class="cell-meta"><span class="plan plan-free"><svg class="i"><use href="#leaf"/></svg>Free</span><span>Données supprimées le 26 déc.</span></span></a></li>
+        </ul>
+      </main>
+    </div>
+  </section>
+
+</div>
+
+<section class="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol>
+    <li><b>On premise : ce qui le distingue de Pro et comment il est facturé</b> (facturation.md, question 3). <span>Proposé : mêmes fonctions que Pro, installé sur un serveur du client, licence annuelle hors Stripe. Dans la console, il se choisit comme les autres offres.</span></li>
+    <li><b>Lecture seule pendant une suspension</b> (question 4). <span>Pour une fin de Free, la spec donne la lecture seule au propriétaire et aux administrateurs. Éditeurs et lecteurs : proposé, la page « accès suspendu ». Suspension par l'équipe : proposé, la même règle que la fin de Free (fenêtre 12), ou aucun accès du tout.</span></li>
+    <li><b>Rappel avant la suppression des données</b> (question 5). <span>Proposé : e-mail au propriétaire à J-7 et J-1. La console montre la date de suppression dans la liste et la fiche.</span></li>
+    <li><b>Suspension par l'équipe : les données sont-elles aussi supprimées après 30 jours ?</b> <span>Proposé : non, conservées jusqu'à la réactivation ; seule la fin de Free compte les 30 jours.</span></li>
+    <li><b>Deux états de suspension distincts.</b> <span>Proposé : « Suspendu par l'équipe » (gris, réactiver en un clic) et « Suspendu · fin de Free » (orange pâle, date de suppression, se lève en changeant d'offre ou en prolongeant Free).</span></li>
+    <li><b>Prolonger un Free terminé : depuis quand compter.</b> <span>Proposé : depuis aujourd'hui pour un Free terminé, depuis la fin prévue pour un Free en cours.</span></li>
+    <li><b>Changer d'offre : tout de suite ou à l'échéance, lien avec Stripe.</b> <span>Proposé : tout de suite dans la console (geste de l'équipe, sans paiement) ; une fois Stripe en place, la console change l'abonnement Stripe et une baisse prend effet à l'échéance.</span></li>
+    <li><b>Repasser une offre payante en Free.</b> <span>Proposé : possible, avec une nouvelle date de fin de 7 jours ; la fenêtre le dit en une phrase.</span></li>
+    <li><b>Créer un client depuis la console et inscription libre.</b> <span>Proposé : les deux restent possibles ; un client créé par Linkivi est identique à un client inscrit seul.</span></li>
+    <li><b>Validité du lien d'invitation.</b> <span>Proposé : 7 jours, comme les invitations de membres ; « Renvoyer l'invitation » donne un nouveau lien et invalide l'ancien. Les jours de Free courent dès la création, même avant la première connexion.</span></li>
+    <li><b>Couleurs et icônes des offres.</b> <span>Proposé : Free en Acier (feuille), Essentiel en Signal (coche), Pro en violet (étoile), On premise en sarcelle (serveur). Pas de légende : chaque pastille porte son nom.</span></li>
+    <li><b>Motif d'une suspension par l'équipe.</b> <span>Proposé : facultatif, visible seulement par l'équipe Linkivi, rappelé en haut de la fiche.</span></li>
+    <li><b>Réactiver sans confirmation.</b> <span>Proposé : un clic et un message ; réactiver ne fait rien perdre.</span></li>
+    <li><b>Boutons « Suspendre » et « Changer d'offre » neutres, pas rouges.</b> <span>Proposé : rien n'est supprimé sur le moment (charte : rouge = on enlève des données).</span></li>
+    <li><b>Tri par défaut des clients.</b> <span>Proposé : par nom. Ou les fins de Free les plus proches d'abord.</span></li>
+    <li><b>Alerte douce d'une ligne.</b> <span>Proposé : seulement le texte rouge « 2 hors ligne » sous le nombre d'écrans, sans fond coloré.</span></li>
+    <li><b>Colonne « Dernière connexion » du propriétaire.</b> <span>Proposé : pas dans la liste ; dans la fiche si on la veut.</span></li>
+    <li><b>Téléphone avec une seule page.</b> <span>Proposé : pas de barre d'onglets en bas ; menu ☰ avec Clients et Se déconnecter.</span></li>
+    <li><b>Nouvelles icônes « building » et « server ».</b> <span>Proposé : les ajouter au sprite, au même trait que les autres.</span></li>
+  </ol>
+</section>
+</body>
+</html>
