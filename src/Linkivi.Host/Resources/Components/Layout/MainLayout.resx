@@ -46,4 +46,5 @@
     <value>Compositions</value>
   </data>
   <data name="Scenes" xml:space="preserve"><value>Scenes</value></data>
+  <data name="CountdownUnits" xml:space="preserve"><value>d|h|min|s|D-{0}</value></data>
 </root>

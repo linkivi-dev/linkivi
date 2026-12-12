@@ -23,10 +23,12 @@ export function layerName(editor: Editor, el: Element): string {
       return editor.feedRead(el.url ?? "")?.title || t("KindRss");
     case "weather":
       return el.text ? `${t("KindWeather")} · ${el.text}` : t("KindWeather");
+    case "countdown":
+      return el.text ? `${t("KindCountdown")} · ${el.text}` : t("KindCountdown");
   }
 }
 
-const glyphs: Readonly<Record<Element["type"], string>> = { text: "type", image: "image", video: "play", shape: "shapes", qr: "qr", icon: "star", rss: "rss", weather: "cloud-sun" };
+const glyphs: Readonly<Record<Element["type"], string>> = { text: "type", image: "image", video: "play", shape: "shapes", qr: "qr", icon: "star", rss: "rss", weather: "cloud-sun", countdown: "timer" };
 
 export class Side {
   readonly root: HTMLElement;

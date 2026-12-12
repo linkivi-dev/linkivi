@@ -252,11 +252,14 @@
 .ce-wrow .pastille.is-rss { background: #f2541b; }
 .ce-kind .k.is-rss { background: #f2541b; color: #fff; border-radius: 50%; }
 .ce-input.is-invalid { border-color: var(--danger); }
+.ce-sec > .ce-input { flex: none; }
 .ce-feed-ok { font-size: 12px; color: var(--ok-text); background: var(--ok-bg); border-radius: var(--r); padding: 5px 8px; display: flex; gap: 6px; align-items: center; margin: 0; }
 .ce-feed-ok, .ce-feed-err { overflow-wrap: anywhere; }
 /* Élément Météo (maquette applications-meteo.html, PR 3). */
 .ce-wrow .pastille.is-weather { background: #3d63f2; }
 .ce-kind .k.is-weather { background: #3d63f2; color: #fff; border-radius: 50%; }
+.ce-wrow .pastille.is-countdown { background: #7c3aed; }
+.ce-kind .k.is-countdown { background: #7c3aed; color: #fff; border-radius: 50%; }
 .ce-wx-search { display: flex; flex-direction: column; gap: 6px; }
 .ce-wx-results { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .ce-wx-results[hidden] { display: none; }

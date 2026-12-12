@@ -11,7 +11,7 @@
   <Wordmark Href="/" />
   <label for="nav-toggle" class="icon-btn nav-button" title="@L["Menu"]"><Icon Name="menu" /></label>
 </header>
-<div class="app">
+<div class="app" data-countdown-units="@L["CountdownUnits"]" data-tz="@zone">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
     <Wordmark Href="/" />
     <a class="nav-item" href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
@@ -68,7 +68,7 @@
   <main>
     @if (ready)
     {
-      <OfferBanner Offer="offer" Membership="Person.Organization" Zone="zone" />
+      <OfferBanner Offer="offer" Membership="Person.Organization" Zone="offerZone" />
       @Body
     }
   </main>
@@ -88,13 +88,16 @@
   /// <summary>Something waits for « Publier » on the Screens page (ecrans.md, rule 18).</summary>
   private bool pending;
 
+  /// <summary>The company's time zone: the previews of the compositions count at its time.</summary>
+  private string? zone;
+
   /// <summary>The page waits for the mark: both read the same database contexts, one at a time.</summary>
   private bool ready;
 
   /// <summary>The offer of the company, for the banner and the menu (facturation.md, rules 3 and 4).</summary>
   private OfferStatus? offer;
 
-  private TimeZoneInfo zone = TimeZoneInfo.Utc;
+  private TimeZoneInfo offerZone = TimeZoneInfo.Utc;
 
   protected override async Task OnInitializedAsync()
   {
@@ -102,7 +105,8 @@
     if (Person.Organization is not null)
     {
       offer = await Offers.CurrentAsync();
-      zone = await Organizations.CurrentAsync() is { } company && TimeZoneInfo.TryFindSystemTimeZoneById(company.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+      zone = (await Organizations.CurrentAsync())?.TimeZone;
+      offerZone = zone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var found) ? found : TimeZoneInfo.Utc;
     }
 
     ready = true;

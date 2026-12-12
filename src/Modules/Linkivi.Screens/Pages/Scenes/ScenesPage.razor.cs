@@ -232,6 +232,8 @@ public sealed partial class ScenesPage
     {
         ScreenOutcome.WidgetTextMissing => S["WidgetTextMissing"].Value,
         ScreenOutcome.WidgetPlaceMissing => S["WidgetPlaceMissing"].Value,
+        ScreenOutcome.WidgetLinkInvalid => S["WidgetLinkInvalid"].Value,
+        ScreenOutcome.WidgetDateMissing => S["WidgetDateMissing"].Value,
         ScreenOutcome.WidgetTextTooLong => S["WidgetTextTooLong"].Value,
         ScreenOutcome.WidgetLabelTooLong => S["WidgetLabelTooLong", WidgetSettings.LabelMaxLength].Value,
         ScreenOutcome.WidgetPlaceTaken => S["WidgetPlaceTaken"].Value,

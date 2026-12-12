@@ -1,7 +1,8 @@
 /* Réglages > Widgets (applications.md, rules 19 to 22; maquettes/widgets-par-ecran.html). */
-.widget-rows .app-row.is-soon .app-dot { filter: grayscale(1); opacity: 0.5; }
-.widget-rows .app-row.is-soon .app-row-text b { color: var(--text-2); }
-.widget-rows + .app-group-title, form + .app-group-title { margin-top: 24px; }
+.widget-group { display: flex; flex-direction: column; gap: 8px; }
+.widget-group + .widget-group { margin-top: 24px; }
+.widget-group .app-group-title { margin: 0; }
+.widget-rows-empty { padding: 16px 20px; font-size: 14px; color: var(--text-2); list-style: none; }
 
 /* The window of a screen: two tabs on the left (ecrans.md, rule 49). */
 .screen-tabs { flex: none; gap: 20px; margin-top: -8px; }
@@ -70,6 +71,8 @@
 .wd-slot.is-taken { pointer-events: none; border: 2px solid #e5484d; background: rgba(150, 28, 34, 0.78); color: #fff; font-weight: 500; }
 .wd-slots.is-dragging .wd-slot.is-taken { pointer-events: auto; cursor: not-allowed; }
 .wd-slot-ban { display: none; }
+.wd-slot.is-unfit { pointer-events: none; border: 2px dashed rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.03); color: rgba(255, 255, 255, 0.55); font-weight: 400; }
+.wd-slot.is-unfit .wd-slot-ban { display: block; flex: none; width: calc(3.4 * var(--u)); height: calc(3.4 * var(--u)); color: rgba(255, 255, 255, 0.55); stroke-width: 2.2; }
 .wd-slot.is-taken .wd-slot-ban { display: block; flex: none; width: calc(4 * var(--u)); height: calc(4 * var(--u)); padding: calc(0.5 * var(--u)); border-radius: 50%; background: #e5484d; color: #fff; stroke-width: 2.6; }
 .wd-slot-top-left, .wd-slot-top-right, .wd-slot-bottom-left, .wd-slot-bottom-right { width: 26%; height: 20%; }
 .wd-slot-top-left { left: calc(3 * var(--u)); top: calc(3 * var(--u)); }
@@ -151,9 +154,23 @@
 .wd-clock[data-face="analog"] .wd-date { font-size: 0.42em; }
 .wd-corner > .wd-text { font-size: 0.6em; font-weight: 500; overflow-wrap: anywhere; white-space: normal; }
 
-.wd-qr { display: block; width: 1.8em; height: 1.8em; background-color: #0b1f3a;
-  -webkit-mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 25% 25%;
-  mask: conic-gradient(#000 25%, transparent 0 50%, #000 0 75%, transparent 0) 0 0 / 25% 25%; }
+
+/* QR code (applications.md, rule 80): always black on white in its square, the look colours the frame and the text. */
+.wd-corner.wd-stack { flex-direction: column; gap: calc(0.9 * var(--u)); padding: calc(1.4 * var(--u)); }
+.wd-qr { display: block; flex: none; width: 2.4em; height: 2.4em; padding: 0.14em; background: #fff; border-radius: calc(0.8 * var(--u)); box-sizing: border-box; position: relative; }
+.wd-qr svg { display: block; width: 100%; height: 100%; }
+.wd-qr-text { font-size: 0.3em; font-weight: 500; line-height: 1.1; text-align: center; max-width: 8em; overflow-wrap: anywhere; }
+.wd-qr.is-broken svg { opacity: 0.25; }
+.wd-qr.is-broken::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 0.07em; background: #c8372d; transform: rotate(-45deg); border-radius: 1px; }
+.wd-qr-fix { font-size: 0.3em; font-weight: 500; color: #fff; background: #c8372d; padding: 0.15em 0.5em; border-radius: 0.3em; }
+
+/* Countdown (applications.md, rules 81 and 82). */
+.wd-countdown { display: flex; flex-direction: column; gap: 0.12em; min-width: 0; }
+.wd-cd-title { font-size: 0.3em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-cd-value { display: flex; align-items: baseline; gap: 0.22em; font-size: 0.62em; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wd-cd-value i { font-style: normal; font-weight: 400; font-size: 0.55em; opacity: 0.8; margin-left: -0.12em; }
+.wd-cd-value.is-days { font-size: 0.95em; letter-spacing: -0.02em; }
+.wd-cd-value.is-after { font-size: 0.5em; white-space: normal; }
 
 /* Weather (applications.md, rules 66 and 67), drawn as the player draws it (player.css). */
 .wd-weather { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }
@@ -190,3 +207,6 @@
 .wx-results button:hover, .wx-results button:focus-visible { background: var(--selected); }
 .wx-results small { color: var(--text-3); font-size: 12px; }
 .wx-credit { margin: 0; font-size: 12px; color: var(--text-3); }
+.wg-inline .hint.is-warn { color: var(--warn-text); }
+.wd-corner.is-past { opacity: 0.45; }
+.wg-inline [data-done][hidden] { display: none; }

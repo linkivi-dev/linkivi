@@ -1,6 +1,6 @@
 // The page of a composition (compositions.md; ADR 0022), as the server keeps it: pure data and pure logic, tested with node --test.
 
-export type ElementType = "text" | "shape" | "image" | "video" | "qr" | "icon" | "rss" | "weather";
+export type ElementType = "text" | "shape" | "image" | "video" | "qr" | "icon" | "rss" | "weather" | "countdown";
 export type FeedPresentation = "list" | "article" | "ticker";
 export type Speed = "slow" | "normal" | "fast";
 export type ShapeKind = "rect" | "ellipse" | "pill" | "frame" | "line" | "arrow";
@@ -62,6 +62,11 @@ export interface Element {
   wind?: boolean;
   /** Météo: where the player asks for the forecast of its place, added by the server. */
   weather?: string;
+  /** Compte à rebours (rule 11 quinquies): « 2027-03-01T09:00 » at the company's time, or empty; `text` is its title. */
+  at?: string;
+  display?: "dhm" | "days" | "dhms";
+  after?: "hide" | "text";
+  done?: string;
 }
 
 export interface Page {
@@ -120,7 +125,7 @@ export function resize(page: Page, w: number, h: number): Page {
     w,
     h,
     els: page.els.map((el) => {
-      const keepsRatio = el.type === "shape" ? el.kind === "ellipse" || el.kind === "pill" : el.type !== "rss" && el.type !== "weather";
+      const keepsRatio = el.type === "shape" ? el.kind === "ellipse" || el.kind === "pill" : el.type !== "rss" && el.type !== "weather" && el.type !== "countdown";
       const width = keepsRatio && el.type !== "text" ? el.w * s : el.w * sx;
       const height = keepsRatio && el.type !== "text" ? el.h * s : el.h * sy;
       const cx = (el.x + el.w / 2) * sx;
@@ -150,7 +155,7 @@ export function coloursOf(page: Page): string[] {
 
 /** The fonts the page writes with, to load them before showing it. */
 export function fontsOf(page: Page): string[] {
-  return [...new Set(page.els.filter((el) => (el.type === "text" || el.type === "rss" || el.type === "weather") && !el.hidden).map((el) => fonts[el.font ?? "plex"]?.family ?? fonts.plex.family))];
+  return [...new Set(page.els.filter((el) => (el.type === "text" || el.type === "rss" || el.type === "weather" || el.type === "countdown") && !el.hidden).map((el) => fonts[el.font ?? "plex"]?.family ?? fonts.plex.family))];
 }
 
 /** The addresses of the media the page shows, for the player to keep them. */

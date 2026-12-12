@@ -189,7 +189,8 @@ public sealed record PlayerSlot(int Days, int Start, int End, DateOnly? From, Da
 }
 
 /// <summary>
-/// A widget (applications.md, rules 22 to 27): <paramref name="Kind"/> « clock », « ticker » or « message »; <paramref name="Place"/>
+/// A widget (applications.md, rules 22 to 27 and 78 to 82): <paramref name="Kind"/> « clock », « ticker », « message », « countdown »,
+/// « qrcode », « weather » or « rss »; <paramref name="Place"/>
 /// « top-left », « top-right », « bottom-left », « bottom-right », « band-top » or « band-bottom »; <paramref name="Size"/> « small »,
 /// « medium » or « large »; <paramref name="Look"/> « dark », « light » or « color ». A clock has its <paramref name="Face"/> (« digital »,
 /// « analog »), its <paramref name="Date"/> (« none », « short », « long ») and <paramref name="Hour24"/>; a ticker or a message its
@@ -230,6 +231,24 @@ public sealed record PlayerWidget(
 
     /// <summary>For the weather: « c » (°C and km/h) or « f » (°F and mph).</summary>
     public string? Unit { get; init; }
+
+    /// <summary>For a QR code (« qrcode »): the http or https link it opens (applications.md, rule 80); its text under it is <see cref="PlayerWidget.Text"/>.</summary>
+    public string? Link { get; init; }
+
+    /// <summary>
+    /// For a countdown (« countdown »): the moment it counts to, « 2027-03-01T09:00 » at the company's time (applications.md, rules 81 and
+    /// 82); its title is <see cref="PlayerWidget.Text"/>.
+    /// </summary>
+    public string? At { get; init; }
+
+    /// <summary>For a countdown: « dhm » (days, hours, minutes), « days » (« J-12 ») or « dhms » (and the seconds).</summary>
+    public string? Display { get; init; }
+
+    /// <summary>For a countdown: after the date, « hide » or « text » (<see cref="Done"/> until midnight of that day, then hidden).</summary>
+    public string? After { get; init; }
+
+    /// <summary>For a countdown whose <see cref="After"/> is « text »: what it shows after the date.</summary>
+    public string? Done { get; init; }
 }
 
 /// <summary>

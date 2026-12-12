@@ -296,4 +296,19 @@
   <data name="WeatherWind" xml:space="preserve"><value>Wind</value></data>
   <data name="WeatherUnit" xml:space="preserve"><value>Unit</value></data>
   <data name="WeatherCredit" xml:space="preserve"><value>Data MET Norway · places © OpenStreetMap</value></data>
+  <data name="KindCountdown" xml:space="preserve"><value>Countdown</value></data>
+  <data name="CountdownHint" xml:space="preserve"><value>The days and hours before a date</value></data>
+  <data name="CountdownTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="CountdownTitlePlaceholder" xml:space="preserve"><value>Opening of the head office</value></data>
+  <data name="CountdownAt" xml:space="preserve"><value>Date and time</value></data>
+  <data name="CountdownAtHint" xml:space="preserve"><value>At the company's time ({0}).</value></data>
+  <data name="CountdownDhm" xml:space="preserve"><value>d h min</value></data>
+  <data name="CountdownDays" xml:space="preserve"><value>D-12</value></data>
+  <data name="CountdownDhms" xml:space="preserve"><value>d h min s</value></data>
+  <data name="CountdownAfter" xml:space="preserve"><value>After the date</value></data>
+  <data name="CountdownHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="CountdownText" xml:space="preserve"><value>Show a text</value></data>
+  <data name="CountdownDone" xml:space="preserve"><value>Text after the date</value></data>
+  <data name="CountdownDonePlaceholder" xml:space="preserve"><value>It's today!</value></data>
+  <data name="CountdownUnits" xml:space="preserve"><value>d|h|min|s|D-{0}</value></data>
 </root>
