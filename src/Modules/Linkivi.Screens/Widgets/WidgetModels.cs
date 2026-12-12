@@ -123,6 +123,7 @@ internal static class WidgetChecks
                 Display = WidgetSettings.Displays.Contains(posted.Display) ? posted.Display : standard.Display,
                 After = WidgetSettings.Afters.Contains(posted.After) ? posted.After : standard.After,
                 Done = posted.Done.Trim(),
+                Align = Aligned(posted.Align),
             },
             _ => standard with { Text = posted.Text.Trim(), Align = Aligned(posted.Align) },
         };

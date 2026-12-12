@@ -43,26 +43,38 @@
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Clock:checked) .wd-layer > [data-wd="clock"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Ticker:checked) .wd-layer > [data-wd="ticker"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Message:checked) .wd-layer > [data-wd="message"],
-.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked) .wd-layer > [data-wd="weather"] { outline: calc(0.6 * var(--u)) solid #f2a81d; outline-offset: calc(0.5 * var(--u)); }
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked) .wd-layer > [data-wd="weather"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Rss:checked) .wd-layer > [data-wd="rss"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Countdown:checked) .wd-layer > [data-wd="countdown"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-QrCode:checked) .wd-layer > [data-wd="qrcode"] { outline: calc(0.6 * var(--u)) solid #f2a81d; outline-offset: calc(0.5 * var(--u)); }
 .wd-layer > .wd-band { outline-offset: calc(-0.6 * var(--u)) !important; }
 .wd-slots-layer { position: absolute; inset: 0; pointer-events: none; }
 .wd-slots, .wd-bar { display: none; }
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Clock:checked):has(#won-Clock:checked) [data-slots="Clock"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Ticker:checked):has(#won-Ticker:checked) [data-slots="Ticker"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Message:checked):has(#won-Message:checked) [data-slots="Message"],
-.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked):has(#won-Weather:checked) [data-slots="Weather"] { display: block; }
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked):has(#won-Weather:checked) [data-slots="Weather"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Rss:checked):has(#won-Rss:checked) [data-slots="Rss"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Countdown:checked):has(#won-Countdown:checked) [data-slots="Countdown"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-QrCode:checked):has(#won-QrCode:checked) [data-slots="QrCode"] { display: block; }
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Clock:checked):has(#won-Clock:checked) [data-bar="Clock"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Ticker:checked):has(#won-Ticker:checked) [data-bar="Ticker"],
 .screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Message:checked):has(#won-Message:checked) [data-bar="Message"],
-.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked):has(#won-Weather:checked) [data-bar="Weather"] { display: flex; }
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Weather:checked):has(#won-Weather:checked) [data-bar="Weather"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Rss:checked):has(#won-Rss:checked) [data-bar="Rss"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-Countdown:checked):has(#won-Countdown:checked) [data-bar="Countdown"],
+.screen-modal:has(#screen-tab-widgets:checked):has(#wsel-QrCode:checked):has(#won-QrCode:checked) [data-bar="QrCode"] { display: flex; }
 .screen-modal:has([name="Input.W.Clock.Place"][value^="Band"]:checked) [data-bar="Clock"] .wd-bar-size,
 .screen-modal:has([name="Input.W.Ticker.Place"][value^="Band"]:checked) [data-bar="Ticker"] .wd-bar-size,
 .screen-modal:has([name="Input.W.Message.Place"][value^="Band"]:checked) [data-bar="Message"] .wd-bar-size,
-.screen-modal:has([name="Input.W.Weather.Place"][value^="Band"]:checked) [data-bar="Weather"] .wd-bar-size { display: none; }
+.screen-modal:has([name="Input.W.Weather.Place"][value^="Band"]:checked) [data-bar="Weather"] .wd-bar-size,
+.screen-modal:has([name="Input.W.Rss.Place"][value^="Band"]:checked) [data-bar="Rss"] .wd-bar-size,
+.screen-modal:has([name="Input.W.Countdown.Place"][value^="Band"]:checked) [data-bar="Countdown"] .wd-bar-size { display: none; }
 .wd-bar .wd-bar-align { display: none; }
 .screen-modal:has([name="Input.W.Clock.Place"][value^="Band"]:checked) [data-bar="Clock"] .wd-bar-align,
 .screen-modal:has([name="Input.W.Message.Place"][value^="Band"]:checked) [data-bar="Message"] .wd-bar-align,
-.screen-modal:has([name="Input.W.Weather.Place"][value^="Band"]:checked) [data-bar="Weather"] .wd-bar-align { display: inline-flex; }
+.screen-modal:has([name="Input.W.Weather.Place"][value^="Band"]:checked) [data-bar="Weather"] .wd-bar-align,
+.screen-modal:has([name="Input.W.Countdown.Place"][value^="Band"]:checked) [data-bar="Countdown"] .wd-bar-align { display: inline-flex; }
 .wd-slots { position: absolute; inset: 0; }
 .wd-slot { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: calc(1.2 * var(--u)); border: 2px dashed rgba(255, 255, 255, 0.6); border-radius: calc(1.8 * var(--u)); background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.92); font-size: calc(2.6 * var(--u)); text-align: center; line-height: 1.1; cursor: pointer; }
 .wd-slot:hover, .wd-slot.is-over { border-style: solid; border-color: #f2a81d; background: rgba(242, 168, 29, 0.22); }
@@ -171,6 +183,9 @@
 .wd-cd-value i { font-style: normal; font-weight: 400; font-size: 0.55em; opacity: 0.8; margin-left: -0.12em; }
 .wd-cd-value.is-days { font-size: 0.95em; letter-spacing: -0.02em; }
 .wd-cd-value.is-after { font-size: 0.5em; white-space: normal; }
+.wd-band > .wd-countdown { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); padding: 0 calc(3 * var(--u)); }
+.wd-band .wd-cd-title { font-size: 0.8em; }
+.wd-band .wd-cd-value, .wd-band .wd-cd-value.is-days, .wd-band .wd-cd-value.is-after { font-size: 1em; white-space: nowrap; }
 
 /* Weather (applications.md, rules 66 and 67), drawn as the player draws it (player.css). */
 .wd-weather { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }

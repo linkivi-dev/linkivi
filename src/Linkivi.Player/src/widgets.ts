@@ -310,6 +310,7 @@ export class WidgetLayer {
       box.hidden = view === null;
       if (view) box.replaceChildren(countdownBox(view, box.widget.text));
     });
+    this.band();
   }
 
   private tick(): void {

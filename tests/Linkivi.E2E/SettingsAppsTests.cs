@@ -72,6 +72,8 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-fiche");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Toutes" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".store-feature")).ToBeVisibleAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.Locator("[data-app-filter]").FillAsync("google");
         await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(2);
         await Assertions.Expect(page.Locator(".store-feature")).ToBeHiddenAsync();
