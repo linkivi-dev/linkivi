@@ -88,13 +88,13 @@ internal static class WidgetRules
     public static bool IsBand(WidgetPlace place) => place is WidgetPlace.BandTop or WidgetPlace.BandBottom;
 
     /// <summary>
-    /// A ticker and a feed run in a band only (rules 26 and 58), a countdown and a QR code sit in a corner only (rule 79); the clock, the
-    /// message and the weather go anywhere.
+    /// A ticker and a feed run in a band only (rules 26 and 58), a QR code, too high for a band, sits in a corner only (rule 79); the
+    /// clock, the message, the weather and the countdown go anywhere.
     /// </summary>
     public static bool Fits(WidgetKind kind, WidgetPlace place) => kind switch
     {
         WidgetKind.Ticker or WidgetKind.Rss => IsBand(place),
-        WidgetKind.Countdown or WidgetKind.QrCode => !IsBand(place),
+        WidgetKind.QrCode => !IsBand(place),
         _ => true,
     };
 

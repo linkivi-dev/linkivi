@@ -69,6 +69,12 @@ public class CornerWidgetTests(RunningLinkivi linkivi)
         await dialog.GetByLabel("Texte sous le QR code").FillAsync("Scannez-moi");
         await Assertions.Expect(qr.Locator(".wd-qr")).Not.ToHaveClassAsync(new Regex(@"\bis-broken\b"));
         await Assertions.Expect(qr.Locator(".wd-qr-text")).ToHaveTextAsync("Scannez-moi");
+        await Assertions.Expect(dialog.Locator("[data-slots=QrCode]")).ToBeVisibleAsync();
+        await qr.DragToAsync(dialog.Locator("[data-slots=QrCode] .wd-slot[data-place=BottomRight]"));
+        await Assertions.Expect(qr).ToHaveClassAsync(new Regex(@"\bwd-bottom-right\b"));
+        await dialog.Locator("[data-bar=QrCode] .wd-bar-size").GetByText("L", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(qr).ToHaveClassAsync(new Regex(@"\bwd-large\b"));
+        await Assertions.Expect(dialog.Locator("[data-bar=QrCode] .wd-bar-align")).ToBeHiddenAsync();
         await dialog.Locator(".wg-item[data-kind=Countdown] label.switch").ClickAsync();
         await dialog.GetByLabel("Titre", new() { Exact = true }).FillAsync("Ouverture du Siège");
         await dialog.GetByLabel("Date et heure").FillAsync("2099-03-01T09:00");
@@ -76,15 +82,20 @@ public class CornerWidgetTests(RunningLinkivi linkivi)
         var count = dialog.Locator(".wd-layer > [data-wd=countdown]");
         await Assertions.Expect(count).ToHaveClassAsync(new Regex(@"\bwd-top-left\b"));
         await Assertions.Expect(count.Locator(".wd-cd-value")).ToContainTextAsync(new Regex(@"^\d+j \d{2}h \d{2}min$"));
+        await count.DragToAsync(dialog.Locator("[data-slots=Countdown] .wd-slot[data-place=BandBottom]"));
+        await Assertions.Expect(count).ToHaveClassAsync(new Regex(@"\bwd-band-bottom\b"));
+        await Assertions.Expect(dialog.Locator("[data-bar=Countdown] .wd-bar-size")).ToBeHiddenAsync();
+        await dialog.Locator("[data-bar=Countdown] .wd-bar-align").GetByText("Centre", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(count).ToHaveClassAsync(new Regex(@"\bwd-align-center\b"));
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "ecran-widgets-qr-compte-a-rebours");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.Locator(".screen-pending")).ToHaveTextAsync("À publier");
         await ScreenTests.PublishScreensAsync(page, "Publié sur 1 écran.");
 
-        await Assertions.Expect(player.Locator(".widgets .wd-top-right .wd-qr svg")).ToHaveCountAsync(1);
-        await Assertions.Expect(player.Locator(".widgets .wd-top-right .wd-qr-text")).ToHaveTextAsync("Scannez-moi");
-        await Assertions.Expect(player.Locator(".widgets .wd-top-left .wd-cd-value")).ToContainTextAsync(new Regex(@"^\d+j \d{2}h \d{2}min$"));
+        await Assertions.Expect(player.Locator(".widgets .wd-bottom-right.wd-large .wd-qr svg")).ToHaveCountAsync(1);
+        await Assertions.Expect(player.Locator(".widgets .wd-bottom-right .wd-qr-text")).ToHaveTextAsync("Scannez-moi");
+        await Assertions.Expect(player.Locator(".widgets .wd-band-bottom.wd-align-center .wd-cd-value")).ToContainTextAsync(new Regex(@"^\d+j \d{2}h \d{2}min$"));
         await Assertions.Expect(player.Locator(".page-layer.visible .cx-countdown")).ToContainTextAsync(new Regex(@"J-\d+"));
         await player.WaitForTimeoutAsync(1000);
         await RunningLinkivi.CaptureAsync(player, "player-qr-compte-a-rebours");

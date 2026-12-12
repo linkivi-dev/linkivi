@@ -15,7 +15,7 @@ public class CornerWidgetTests(PostgresFixture postgres)
     private const string Owner = "claire@horizon-sa.test";
 
     [Fact]
-    public async Task On_Free_the_QR_code_and_the_countdown_are_turned_on_set_in_a_corner_and_given_to_the_screen()
+    public async Task On_Free_the_QR_code_goes_in_a_corner_the_countdown_also_in_a_band_and_both_reach_the_screen()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync(), ("Plans:NewAccounts", "Free"));
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
@@ -34,7 +34,7 @@ public class CornerWidgetTests(PostgresFixture postgres)
             [.. Qr(("Address", "https://horizon-sa.ch/visite"), ("Place", "BandTop"))]));
         var saved = await SaveAsync(host, owner, horizon, hall, zone,
             [.. Qr(("Address", "https://horizon-sa.ch/visite"), ("Text", "Scannez-moi")),
-             .. Countdown(("Text", "Ouverture du Siège"), ("At", "2027-03-01T09:00"), ("Display", "days"), ("After", "text"), ("Done", "C'est aujourd'hui !"))]);
+             .. Countdown(("Text", "Ouverture du Siège"), ("At", "2027-03-01T09:00"), ("Display", "days"), ("After", "text"), ("Done", "C'est aujourd'hui !"), ("Place", "BandBottom"), ("Align", "center"))]);
         var window = await PageAsync(owner, $"/screens?open={hall}");
         await PublishScreensAsync(owner);
         var widgets = (await StateAsync(Device(host, token))).Widgets!;
@@ -47,8 +47,8 @@ public class CornerWidgetTests(PostgresFixture postgres)
         Assert.Contains("Coins seulement", window, StringComparison.Ordinal);
         var countdown = Assert.Single(widgets, w => w.Kind == "countdown");
         var qr = Assert.Single(widgets, w => w.Kind == "qrcode");
-        Assert.Equal(("top-left", "Ouverture du Siège", "2027-03-01T09:00", "days", "text", "C'est aujourd'hui !"),
-            (countdown.Place, countdown.Text, countdown.At, countdown.Display, countdown.After, countdown.Done));
+        Assert.Equal(("band-bottom", "center", "Ouverture du Siège", "2027-03-01T09:00", "days", "text", "C'est aujourd'hui !"),
+            (countdown.Place, countdown.Align, countdown.Text, countdown.At, countdown.Display, countdown.After, countdown.Done));
         Assert.Equal(("top-right", "https://horizon-sa.ch/visite", "Scannez-moi", (string?)null), (qr.Place, qr.Link, qr.Text, qr.At));
     }
 

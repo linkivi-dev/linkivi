@@ -168,6 +168,9 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .wd-cd-value i { font-style: normal; font-weight: 400; font-size: 0.55em; opacity: 0.8; margin-left: -0.12em; }
 .wd-cd-value.is-days { font-size: 0.95em; letter-spacing: -0.02em; }
 .wd-cd-value.is-after { font-size: 0.5em; white-space: normal; }
+.wd-band > .wd-countdown { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); padding: 0 calc(3 * var(--u)); }
+.wd-band .wd-cd-title { font-size: 0.8em; }
+.wd-band .wd-cd-value, .wd-band .wd-cd-value.is-days, .wd-band .wd-cd-value.is-after { font-size: 1em; white-space: nowrap; }
 .neutral-screen { position: absolute; inset: 0; background: #111821; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; opacity: 0; transition: opacity 0.8s ease; }
 .neutral-screen.visible { opacity: 1; }
 .neutral-screen .wordmark { font-size: 7vh; }
