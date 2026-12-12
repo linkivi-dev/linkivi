@@ -62,7 +62,9 @@ public class ConsoleRulesTests(PostgresFixture postgres)
 
         var posted = await owner.PostAsync(new Uri($"/console/clients/{horizon}", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["_handler"] = "suspend", ["__RequestVerificationToken"] = token, ["Reason"] = "x",
+            ["_handler"] = "suspend",
+            ["__RequestVerificationToken"] = token,
+            ["Reason"] = "x",
         }), TestContext.Current.CancellationToken);
         await using var scope = host.Request();
         var actions = ActivatorUtilities.CreateInstance<ClientActions>(scope.ServiceProvider, new PlatformAccess(new Person(false)));
