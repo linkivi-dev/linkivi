@@ -64,7 +64,6 @@ internal sealed class OrganizationDirectory(
         (await db.Memberships.Where(m => m.IsActive && !m.AllZones).Select(m => m.ZoneIds).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Count(zones => zones.Contains(left) && !zones.Contains(joined));
 
-
     /// <summary>
     /// A new organization and its default zone, to be saved with its first member or the invitation of its owner.
     /// <paramref name="freeEndsAt"/> applies to Free only (facturation.md, rule 2).
@@ -93,6 +92,7 @@ internal sealed class OrganizationDirectory(
         });
         return created;
     }
+
     private string DefaultZoneName(string language)
     {
         var previous = CultureInfo.CurrentUICulture;

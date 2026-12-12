@@ -26,14 +26,22 @@ internal static class ClientWords
     /// <summary>Under the pill of Free: the days left, or the day it ended.</summary>
     public static string? Note(ClientRow client, IStringLocalizer t, DateTimeOffset now) => client.Offer switch
     {
-        { Suspension: Suspension.FreeEnded, FreeEndsAt: { } ended } => t["EndedOn", Day(ended)].Value,
+        { Suspension: Suspension.FreeEnded, FreeEndsAt: { } ended } => t["EndedOn", Day(ended, client.TimeZone)].Value,
         _ when client.Offer.DaysLeft(now) is { } days => t["DaysLeft", days].Value,
         _ => null,
     };
 
-    public static string Day(DateTimeOffset at) => at.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+    /// <summary>A day as the client lives it, in its time zone.</summary>
+    public static string Day(DateTimeOffset at, string timeZone) => Local(at, timeZone).ToString("d MMM yyyy", CultureInfo.CurrentCulture);
 
-    public static string LongDay(DateTimeOffset? at) => at?.ToString("D", CultureInfo.CurrentCulture) ?? "";
+    public static string LongDay(DateTimeOffset? at, string timeZone) => at is { } day ? Local(day, timeZone).ToString("D", CultureInfo.CurrentCulture) : "";
+
+    public static DateTimeOffset Local(DateTimeOffset at, string timeZone) =>
+        TimeZoneInfo.ConvertTime(at, TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var zone) ? zone : TimeZoneInfo.Utc);
+
+    /// <summary>The device a player says it is (« web », « android »…), or its own word for one the console does not know.</summary>
+    public static string Device(string? device, IStringLocalizer t) => device is null ? t["DeviceUnknown"]
+        : t["Device_" + device] is { ResourceNotFound: false } known ? known.Value : device;
 
     public static IReadOnlyList<ClientRow> Filter(IReadOnlyList<ClientRow> clients, FilterQuery query)
     {

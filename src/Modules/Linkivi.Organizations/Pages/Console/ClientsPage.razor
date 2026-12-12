@@ -67,7 +67,7 @@
                 {
                   <span class="off-count"><Icon Name="wifi-off" Class="i-sm" />@T["OfflineCount", client.Offline]</span>
                 }</span>
-              <span class="cell-num">@ClientWords.Day(client.CreatedAt)</span>
+              <span class="cell-num">@ClientWords.Day(client.CreatedAt, client.TimeZone)</span>
               <span class="cell-state"><span class="@ClientWords.Tag(client.State)">@T["State_" + client.State]</span></span>
               <span class="cell-meta"><PlanPill Plan="client.Offer.Plan" />@(client.Screens - client.Offline) / @client.Screens</span>
               <Icon Name="chevron-right" Class="i-sm chev" />

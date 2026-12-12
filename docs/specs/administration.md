@@ -43,6 +43,9 @@ Reprises de la maquette validée le 2026-12-12.
 - « Cette adresse a déjà un compte Linkivi » ne nomme pas l'entreprise de ce compte.
 - La fenêtre « Changer d'offre » garde le bouton « Changer d'offre » quelle que soit l'offre choisie (pas « Passer à Essentiel »).
 - La date de suppression des données est sur la fiche, pas dans la liste.
+- Si le compte de l'équipe est aussi membre d'une entreprise, il arrive dans cette entreprise après sa connexion ; la console reste ouverte à `/console`.
+- Pendant une suspension par l'équipe, ni l'offre ni la fin de Free ne changent. Réactiver un client Free dont la fin est passée entre-temps le remet en « fin de Free » dans les 5 minutes ; « Prolonger Free » ou « Changer d'offre » lui rend alors l'accès.
+- « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

@@ -2,15 +2,23 @@ using Linkivi.Accounts.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Management;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 
 namespace Linkivi.Organizations.Console;
 
-/// <summary>What the Linkivi team does to a client (administration.md, rules 3 to 6). Every change applies at once.</summary>
+/// <summary>
+/// What the Linkivi team does to a client (administration.md, rules 3 to 6). Every change applies at once. It works outside
+/// any current organization: the team may also be a member of one, and the rows it changes belong to the client.
+/// </summary>
 internal sealed class ClientActions(
-    OrganizationsDbContext db, OrganizationDirectory organizations, IAccountDirectory accounts, IInvitationMailer mailer, PlatformAccess access,
-    IStringLocalizer<Pages.Console.ConsoleText> text, TimeProvider clock)
+    IServiceScopeFactory scopes, IAccountDirectory accounts, IInvitationMailer mailer, PlatformAccess access,
+    IStringLocalizer<Pages.Console.ConsoleText> text, TimeProvider clock) : IAsyncDisposable
 {
+    private readonly AsyncServiceScope scope = scopes.CreateAsyncScope();
+
+    private OrganizationsDbContext Db => scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+
     /// <summary>The time zone of a client created here until its owner changes it in Réglages › Entreprise.</summary>
     public const string TimeZone = "Europe/Zurich";
 
@@ -21,6 +29,11 @@ internal sealed class ClientActions(
         var team = access.TeamMember;
         var name = client.Name?.Trim() ?? "";
         if (name.Length is 0 or > IOrganizationDirectory.NameMaxLength)
+        {
+            return (CreateOutcome.NameInvalid, Guid.Empty);
+        }
+
+        if (!Enum.IsDefined(client.Plan))
         {
             return (CreateOutcome.NameInvalid, Guid.Empty);
         }
@@ -47,8 +60,8 @@ internal sealed class ClientActions(
             freeEndsAt = end;
         }
 
-        var created = organizations.Add(name, TimeZone, null, client.Plan, freeEndsAt, now);
-        var invitation = db.Invitations.Add(new Invitation
+        var created = scope.ServiceProvider.GetRequiredService<OrganizationDirectory>().Add(name, TimeZone, null, client.Plan, freeEndsAt, now);
+        var invitation = Db.Invitations.Add(new Invitation
         {
             Id = Guid.CreateVersion7(),
             OrganizationId = created.Id,
@@ -60,11 +73,11 @@ internal sealed class ClientActions(
         }).Entity;
         if (!await SendAsync(invitation, name, cancellationToken).ConfigureAwait(false))
         {
-            db.ChangeTracker.Clear();
+            Db.ChangeTracker.Clear();
             return (CreateOutcome.TooManyEmails, Guid.Empty);
         }
 
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return (CreateOutcome.Created, created.Id);
     }
 
@@ -77,22 +90,35 @@ internal sealed class ClientActions(
             return ClientChange.NotFound;
         }
 
-        var invitation = await db.Invitations.IgnoreQueryFilters()
+        var invitation = await Db.Invitations.IgnoreQueryFilters()
             .Where(i => i.OrganizationId == id && i.Role == MemberRole.Owner && i.Status == InvitationStatus.Pending)
             .OrderByDescending(i => i.CreatedAt).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        if (invitation is null || await db.Memberships.IgnoreQueryFilters().AnyAsync(m => m.OrganizationId == id, cancellationToken).ConfigureAwait(false))
+        if (invitation is null || await Db.Memberships.IgnoreQueryFilters().AnyAsync(m => m.OrganizationId == id, cancellationToken).ConfigureAwait(false))
         {
             return ClientChange.NotAllowed;
+        }
+
+        if (await accounts.FindByEmailAsync(invitation.Email, cancellationToken).ConfigureAwait(false) is not null)
+        {
+            return ClientChange.HasAccount;
         }
 
         (invitation.InvitedBy, invitation.CreatedAt) = (team, clock.GetUtcNow());
         if (!await SendAsync(invitation, client.Name, cancellationToken).ConfigureAwait(false))
         {
-            db.ChangeTracker.Clear();
+            Db.ChangeTracker.Clear();
             return ClientChange.TooManyEmails;
         }
 
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ClientChange.NotAllowed;
+        }
+
         return ClientChange.Done;
     }
 
@@ -117,17 +143,27 @@ internal sealed class ClientActions(
 
         client.FreeEndsAt = end;
         Lift(client, Suspension.FreeEnded);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ClientChange.Done;
     }
 
-    /// <summary>At once (rule 5): a paid offer has no end and lifts the end of Free; Free again gets seven new days.</summary>
+    /// <summary>At once (rule 5): a paid offer has no end and lifts the end of Free; Free again gets seven new days. Not while the team suspends it.</summary>
     public async Task<ClientChange> ChangePlanAsync(Guid id, Plan plan, CancellationToken cancellationToken = default)
     {
         access.Demand();
+        if (!Enum.IsDefined(plan))
+        {
+            return ClientChange.NotAllowed;
+        }
+
         if (await ClientAsync(id, cancellationToken).ConfigureAwait(false) is not { } client)
         {
             return ClientChange.NotFound;
+        }
+
+        if (client.Suspension == Suspension.Team)
+        {
+            return ClientChange.NotAllowed;
         }
 
         if (client.Plan == plan)
@@ -138,7 +174,7 @@ internal sealed class ClientActions(
         client.Plan = plan;
         client.FreeEndsAt = plan == Plan.Free ? clock.GetUtcNow().AddDays(OfferStatus.FreeDays) : null;
         Lift(client, Suspension.FreeEnded);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ClientChange.Done;
     }
 
@@ -159,7 +195,7 @@ internal sealed class ClientActions(
         var trimmed = reason?.Trim();
         (client.Suspension, client.SuspendedAt) = (Suspension.Team, clock.GetUtcNow());
         client.SuspensionReason = string.IsNullOrEmpty(trimmed) ? null : trimmed[..Math.Min(trimmed.Length, Organization.SuspensionReasonMaxLength)];
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ClientChange.Done;
     }
 
@@ -178,7 +214,7 @@ internal sealed class ClientActions(
         }
 
         Lift(client, Suspension.Team);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ClientChange.Done;
     }
 
@@ -205,8 +241,10 @@ internal sealed class ClientActions(
         (client.Suspension, client.SuspendedAt, client.SuspensionReason, client.RemindersSent) = (Suspension.None, null, null, 0);
     }
 
+    public ValueTask DisposeAsync() => scope.DisposeAsync();
+
     private Task<Organization?> ClientAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Organizations.IgnoreQueryFilters().SingleOrDefaultAsync(o => o.Id == id, cancellationToken);
+        Db.Organizations.IgnoreQueryFilters().SingleOrDefaultAsync(o => o.Id == id, cancellationToken);
 
     private Task<bool> SendAsync(Invitation invitation, string organizationName, CancellationToken cancellationToken)
     {

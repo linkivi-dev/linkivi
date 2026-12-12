@@ -56,14 +56,14 @@
     @switch (row.State)
     {
       case ClientState.FreeEnded:
-        <p class="alert alert-warn">@T["FreeEndedAlert", ClientWords.LongDay(row.Offer.FreeEndsAt), ClientWords.LongDay(row.Offer.ErasedAt)]</p>
+        <p class="alert alert-warn">@T["FreeEndedAlert", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone), ClientWords.LongDay(row.Offer.ErasedAt, row.TimeZone)]</p>
         break;
       case ClientState.SuspendedByTeam:
         <p class="alert alert-neutral">@(client.SuspensionReason is { } reason
-          ? T["TeamAlertReason", ClientWords.LongDay(row.Offer.SuspendedAt), reason] : T["TeamAlert", ClientWords.LongDay(row.Offer.SuspendedAt)])</p>
+          ? T["TeamAlertReason", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone), reason] : T["TeamAlert", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone)])</p>
         break;
       case ClientState.Invited:
-        <p class="alert alert-neutral">@T["InvitedAlert", row.OwnerEmail ?? "", ClientWords.LongDay(client.InvitedAt)]</p>
+        <p class="alert alert-neutral">@T["InvitedAlert", row.OwnerEmail ?? "", ClientWords.LongDay(client.InvitedAt, row.TimeZone)]</p>
         break;
     }
     <div class="section">
@@ -80,7 +80,7 @@
         <dt>@T["Screens"]</dt>
         <dd>@ScreensFact(row)</dd>
         <dt>@T["Created_On"]</dt>
-        <dd>@ClientWords.LongDay(row.CreatedAt)</dd>
+        <dd>@ClientWords.LongDay(row.CreatedAt, row.TimeZone)</dd>
       </dl>
     </div>
     @if (client.Screens.Count > 0)
@@ -95,8 +95,8 @@
           <li class="fleet-row">
             <span class="cell-main">@screen.Name</span>
             <span class="cell-num">@screen.Zone</span>
-            <span class="cell-num">@(screen.Device is { } device ? T["Device_" + device] : T["DeviceUnknown"])</span>
-            <span class="cell-num">@ClientWords.Day(screen.PairedAt)</span>
+            <span class="cell-num">@ClientWords.Device(screen.Device, T)</span>
+            <span class="cell-num">@ClientWords.Day(screen.PairedAt, row.TimeZone)</span>
             <span class="since @(screen.Offline ? "is-off" : "")"><span class="usage-dot @(screen.Offline ? "dot-off" : "dot-ok")"></span>@T[screen.Offline ? "Offline" : "Online"]</span>
           </li>
         }
@@ -129,8 +129,8 @@
 
   private string OfferNote(ClientRow row) => row.Offer switch
   {
-    { Suspension: Suspension.FreeEnded } => T["EndedOn", ClientWords.LongDay(row.Offer.FreeEndsAt)],
-    _ when row.Offer.DaysLeft(Clock.GetUtcNow()) is { } days => T["FreeUntil", ClientWords.LongDay(row.Offer.FreeEndsAt), days],
+    { Suspension: Suspension.FreeEnded } => T["EndedOn", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone)],
+    _ when row.Offer.DaysLeft(Clock.GetUtcNow()) is { } days => T["FreeUntil", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone), days],
     _ => "",
   };
 
@@ -153,6 +153,11 @@
       return;
     }
 
-    failure = T[change == ClientChange.TooManyEmails ? "TooManyEmails" : "NotAllowed"];
+    failure = T[change switch
+    {
+      ClientChange.TooManyEmails => "TooManyEmails",
+      ClientChange.HasAccount => "ResendHasAccount",
+      _ => "NotAllowed",
+    }];
   }
 }

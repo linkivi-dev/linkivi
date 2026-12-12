@@ -8,7 +8,7 @@
 {
   var ended = Client.Row.State == ClientState.FreeEnded;
   <Dialog Title="@T["ExtendTitle", Client.Row.Name]" FormName="extend-free" Submit="@T[ended ? "ExtendAndReactivate" : "Extend"]" CloseUrl="@Back" OnSubmit="ExtendAsync">
-    <p>@T[ended ? "ExtendEnded" : "ExtendRunning", ClientWords.LongDay(Client.Row.Offer.FreeEndsAt)]</p>
+    <p>@T[ended ? "ExtendEnded" : "ExtendRunning", ClientWords.LongDay(Client.Row.Offer.FreeEndsAt, Client.Row.TimeZone)]</p>
     <div class="field @(dateError ? "invalid" : "")">
       <label for="free-end">@T["NewEnd"]</label>
       <input id="free-end" name="LastDay" type="date" value="@((LastDay ?? From.AddDays(Days ?? OfferStatus.FreeDays)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" />
@@ -107,7 +107,7 @@ else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.I
     {
       var now = Clock.GetUtcNow();
       var end = Client.Row.Offer.FreeEndsAt is { } planned && planned > now ? planned.AddTicks(-1) : now.AddDays(-1);
-      return DateOnly.FromDateTime(end.ToOffset(TimeSpan.Zero).UtcDateTime);
+      return DateOnly.FromDateTime(ClientWords.Local(end, Client.Row.TimeZone).DateTime);
     }
   }
 

@@ -64,7 +64,7 @@ internal sealed class ClientReader(OrganizationsDbContext db, IAccountDirectory 
             };
             return new ClientRow(
                 o.Id, o.Name, owner?.DisplayName, owner?.Email ?? invited.GetValueOrDefault(o.Id), o.Offer,
-                mine.Count, mine.Count(s => s.Offline), o.CreatedAt, state);
+                mine.Count, mine.Count(s => s.Offline), o.CreatedAt, state, o.TimeZone);
         })];
     }
 

@@ -1,13 +1,19 @@
+using Linkivi.Accounts.Contracts;
 using Linkivi.Screens.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
 
 /// <summary>Every screen with its last contact, across organizations, for the platform's console (administration.md, rule 1).</summary>
-internal sealed class ScreenCensus(ScreensDbContext db, TimeProvider clock) : IScreenCensus
+internal sealed class ScreenCensus(ScreensDbContext db, ISignedInPerson person, TimeProvider clock) : IScreenCensus
 {
     public async Task<IReadOnlyList<CensusScreen>> ListAsync(Guid? organizationId = null, CancellationToken cancellationToken = default)
     {
+        if (person.Account is not { IsSuperAdmin: true })
+        {
+            throw new UnauthorizedAccessException("Only the Linkivi team lists the screens of every organization.");
+        }
+
         var silentSince = clock.GetUtcNow() - IScreenCensus.OfflineAfter;
         var screens = db.Screens.IgnoreQueryFilters().AsNoTracking();
         var contacts = db.Contacts.IgnoreQueryFilters().AsNoTracking();

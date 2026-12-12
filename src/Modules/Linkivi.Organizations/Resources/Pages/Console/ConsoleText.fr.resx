@@ -52,6 +52,7 @@
   <data name="EmailInvalid" xml:space="preserve"><value>Saisissez une adresse e-mail valable.</value></data>
   <data name="HasAccount" xml:space="preserve"><value>Cette adresse a déjà un compte Linkivi. Utilisez une autre adresse.</value></data>
   <data name="DateInvalid" xml:space="preserve"><value>Choisissez une date à venir.</value></data>
+  <data name="ResendHasAccount" xml:space="preserve"><value>Cette adresse a créé son propre compte Linkivi entre-temps : elle ne peut plus devenir propriétaire de ce client.</value></data>
   <data name="TooManyEmails" xml:space="preserve"><value>Cette adresse a reçu trop d'e-mails ces dernières minutes. Réessayez plus tard.</value></data>
   <data name="Created" xml:space="preserve"><value>Invitation envoyée à {0}.</value></data>
   <data name="Back" xml:space="preserve"><value>Clients</value></data>
@@ -79,7 +80,7 @@
   <data name="ColAdded" xml:space="preserve"><value>Ajouté le</value></data>
   <data name="Online" xml:space="preserve"><value>En ligne</value></data>
   <data name="Offline" xml:space="preserve"><value>Hors ligne</value></data>
-  <data name="Device_browser" xml:space="preserve"><value>Navigateur</value></data>
+  <data name="Device_web" xml:space="preserve"><value>Navigateur</value></data>
   <data name="Device_android" xml:space="preserve"><value>Android</value></data>
   <data name="Device_androidtv" xml:space="preserve"><value>Android TV</value></data>
   <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
@@ -94,7 +95,6 @@
   <data name="Extend" xml:space="preserve"><value>Prolonger</value></data>
   <data name="ExtendAndReactivate" xml:space="preserve"><value>Prolonger et réactiver</value></data>
   <data name="PlusDays" xml:space="preserve"><value>+{0} j</value></data>
-  <data name="Days" xml:space="preserve"><value>{0} j</value></data>
   <data name="PlanTitle" xml:space="preserve"><value>Changer l'offre de {0}</value></data>
   <data name="Current" xml:space="preserve"><value>Actuelle</value></data>
   <data name="PlanNote" xml:space="preserve"><value>Tout de suite. Une offre payante n'a pas de date de fin ; Free reçoit une nouvelle fin dans 7 jours.</value></data>

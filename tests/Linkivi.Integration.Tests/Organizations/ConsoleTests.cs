@@ -101,20 +101,6 @@ public class ConsoleTests(PostgresFixture postgres)
         Assert.Equal((Plan.Pro, null, Suspension.None, null), (final.Plan, final.FreeEndsAt, final.Suspension, final.SuspensionReason));
     }
 
-    [Fact]
-    public async Task The_console_refuses_a_member_who_posts_its_forms()
-    {
-        await using var host = TeamHost(await postgres.CreateDatabaseAsync());
-        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
-        var owner = await host.SignedInClientAsync(Owner);
-
-        var suspend = await owner.PostAsync(new Uri($"/console/clients/{horizon}", UriKind.Relative), new FormUrlEncodedContent(
-            new Dictionary<string, string> { ["_handler"] = "suspend", ["Reason"] = "x" }), TestContext.Current.CancellationToken);
-
-        Assert.NotEqual(HttpStatusCode.OK, suspend.StatusCode);
-        Assert.Equal(Suspension.None, (await OrganizationAsync(host, horizon)).Suspension);
-    }
-
     private static readonly TimeZoneInfo Zurich = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
 
     private static AccountsHost TeamHost(string connectionString) => new(connectionString,

@@ -52,6 +52,7 @@
   <data name="EmailInvalid" xml:space="preserve"><value>Enter a valid e-mail address.</value></data>
   <data name="HasAccount" xml:space="preserve"><value>This address already has a Linkivi account. Use another address.</value></data>
   <data name="DateInvalid" xml:space="preserve"><value>Choose a date in the future.</value></data>
+  <data name="ResendHasAccount" xml:space="preserve"><value>This address has since made its own Linkivi account: it can no longer own this client.</value></data>
   <data name="TooManyEmails" xml:space="preserve"><value>This address got too many e-mails in the last minutes. Try again later.</value></data>
   <data name="Created" xml:space="preserve"><value>Invitation sent to {0}.</value></data>
   <data name="Back" xml:space="preserve"><value>Clients</value></data>
@@ -79,7 +80,7 @@
   <data name="ColAdded" xml:space="preserve"><value>Added</value></data>
   <data name="Online" xml:space="preserve"><value>Online</value></data>
   <data name="Offline" xml:space="preserve"><value>Offline</value></data>
-  <data name="Device_browser" xml:space="preserve"><value>Browser</value></data>
+  <data name="Device_web" xml:space="preserve"><value>Browser</value></data>
   <data name="Device_android" xml:space="preserve"><value>Android</value></data>
   <data name="Device_androidtv" xml:space="preserve"><value>Android TV</value></data>
   <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
@@ -94,7 +95,6 @@
   <data name="Extend" xml:space="preserve"><value>Extend</value></data>
   <data name="ExtendAndReactivate" xml:space="preserve"><value>Extend and reactivate</value></data>
   <data name="PlusDays" xml:space="preserve"><value>+{0} d</value></data>
-  <data name="Days" xml:space="preserve"><value>{0} d</value></data>
   <data name="PlanTitle" xml:space="preserve"><value>Change the offer of {0}</value></data>
   <data name="Current" xml:space="preserve"><value>Current</value></data>
   <data name="PlanNote" xml:space="preserve"><value>At once. A paid offer has no end date; Free gets a new end in 7 days.</value></data>

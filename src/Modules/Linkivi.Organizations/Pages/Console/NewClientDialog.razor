@@ -66,7 +66,6 @@
 
   private CreateOutcome? error;
 
-  /// <summary>Today and 7 days, in the time zone given to a new client.</summary>
   /// <summary>The last day of a 7-day Free, today counted.</summary>
   private DateOnly DefaultEnd => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Clock.GetUtcNow().AddDays(OfferStatus.FreeDays - 1),
     TimeZoneInfo.TryFindSystemTimeZoneById(ClientActions.TimeZone, out var zone) ? zone : TimeZoneInfo.Utc).DateTime);

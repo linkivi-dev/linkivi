@@ -17,7 +17,8 @@ public enum ClientState
 
 /// <summary>A line of « Clients » (administration.md, rule 1). The owner is the invited address while the client has none.</summary>
 public sealed record ClientRow(
-    Guid Id, string Name, string? OwnerName, string? OwnerEmail, OfferStatus Offer, int Screens, int Offline, DateTimeOffset CreatedAt, ClientState State);
+    Guid Id, string Name, string? OwnerName, string? OwnerEmail, OfferStatus Offer, int Screens, int Offline, DateTimeOffset CreatedAt, ClientState State,
+    string TimeZone);
 
 /// <summary>A screen on the page of a client.</summary>
 public sealed record ClientScreen(string Name, string Zone, string? Device, DateTimeOffset PairedAt, bool Offline);
@@ -52,5 +53,9 @@ public enum ClientChange
     NotAllowed,
 
     DateInvalid,
+
+    /// <summary>The invited address has made its own account since: it can no longer own this client.</summary>
+    HasAccount,
+
     TooManyEmails,
 }
