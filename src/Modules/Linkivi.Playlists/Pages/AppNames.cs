@@ -12,8 +12,25 @@ internal static class AppNames
         Applications.Rss => "AppRss",
         Applications.Scene => "AppScene",
         Applications.Weather => "AppWeather",
+        Applications.Canva => "AppCanva",
         _ => "AppImage",
     };
+
+    /// <summary>
+    /// The applications in their groups, as in the Store (applications.md, rule 18): Médias, Créer, Web et infos, Documents; a group
+    /// without application is left out.
+    /// </summary>
+    public static IEnumerable<(string Group, IReadOnlyList<T> Items)> Grouped<T>(IEnumerable<T> items, Func<T, string> app)
+    {
+        var all = items.ToList();
+        return new (string Group, IReadOnlyList<T> Items)[]
+        {
+            ("GroupMedia", all.Where(i => app(i) is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides).ToList()),
+            ("GroupCreate", all.Where(i => app(i) == Applications.Composition).ToList()),
+            ("GroupWeb", all.Where(i => app(i) is Applications.Rss or Applications.Weather).ToList()),
+            ("GroupDocuments", all.Where(i => app(i) == Applications.Canva).ToList()),
+        }.Where(g => g.Items.Count > 0);
+    }
 
     public static string Hint(string app) => Name(app) + "Hint";
 

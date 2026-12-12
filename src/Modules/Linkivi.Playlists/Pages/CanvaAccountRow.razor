@@ -1,0 +1,46 @@
+@* The Canva account, under the line of Canva in Réglages › Applications (connexions.md, « Compte Canva », rule 2): the owner and the
+   administrators connect and disconnect it, the others see it. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+@if (Account is { } account)
+{
+  <li class="app-account" data-canva-account>
+    <span class="account-avatar" aria-hidden="true">@Initials(account.DisplayName)</span>
+    <span class="account-text"><b>@account.DisplayName</b><small>@T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)]</small></span>
+    @if (CanManage)
+    {
+      <span class="row-actions">
+        <a class="btn btn-secondary btn-small" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["CanvaSee"]</a>
+        <a class="btn btn-ghost btn-small" href="/settings/apps?disconnect=canva">@T["CanvaDisconnect"]</a>
+      </span>
+    }
+  </li>
+}
+else
+{
+  <li class="app-account" data-canva-account>
+    <span class="account-avatar" aria-hidden="true"><Icon Name="lock" Class="i-sm" /></span>
+    <span class="account-text"><b>@T["CanvaNone"]</b><small>@T["CanvaNoneText"]</small></span>
+    @if (CanManage)
+    {
+      <span class="row-actions"><a class="btn btn-secondary btn-small" href="/settings/apps?connect=canva">@T["CanvaConnectAccount"]</a></span>
+    }
+  </li>
+}
+
+@code {
+  [Parameter]
+  public CanvaAccountView? Account { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>The company's time zone: the day is the one it saw.</summary>
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  /// <summary>The first letters of the first two words (« Horizon SA · Communication » → « HS »).</summary>
+  private static string Initials(string name) =>
+    string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetterOrDigit(w[0])).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+}

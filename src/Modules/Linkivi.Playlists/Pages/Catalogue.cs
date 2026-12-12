@@ -72,6 +72,11 @@ internal static class Catalogue
         ]),
         new("GroupDocuments", "journal",
         [
+            new("Canva", "image", "#00A3B4", "pv-canva", "C", Playlists.Applications.Canva)
+            {
+                Hints = [("lock", "HintCanva"), Offline, ("rotate-cw", "HintOnDemand")],
+                Settings = ["CanvaDesign", "CanvaPages", "PageDuration", "Transition", "Period", "Framing", "ContentName"],
+            },
             new("GoogleDocs", "journal", "#1A73E8", "pv-doc") { Hints = [("lock", "HintGoogle"), Live] },
             new("GoogleSlides", "landscape", "#F4B400", "pv-slide") { Hints = [("lock", "HintGoogle"), Live] },
         ]),

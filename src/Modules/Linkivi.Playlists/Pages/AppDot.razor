@@ -1,5 +1,12 @@
-@* The coloured round mark of an application (charte, « Icônes d'applications »). *@
-<span class="@Classes" aria-hidden="true"><Icon Name="@(App switch { "video" or "slideshow-videos" => "play", "composition" => "apps", "rss" => "rss", "weather" => "cloud-sun", "scene" => "layout", _ => "image" })" /></span>
+@* The coloured round mark of an application (charte, « Icônes d'applications »): Canva has its letter, the others their icon. *@
+<span class="@Classes" aria-hidden="true">@if (App == Applications.Canva)
+  {
+    <span class="dot-letters">C</span>
+  }
+  else
+  {
+    <Icon Name="@(App switch { "video" or "slideshow-videos" => "play", "composition" => "apps", "rss" => "rss", "weather" => "cloud-sun", "scene" => "layout", _ => "image" })" />
+  }</span>
 
 @code {
   /// <summary>The application: « image », « video », « composition », « rss »….</summary>
