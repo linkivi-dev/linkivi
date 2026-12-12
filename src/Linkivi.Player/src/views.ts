@@ -204,8 +204,8 @@ export class Stage {
   }
 
   /** The widgets over everything the screen shows, at the company's time (players.md, rule 19); hidden in standby. */
-  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>): void {
-    this.widgets.show(widgets, zone, news, forecast);
+  lay(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>, units?: string): void {
+    this.widgets.show(widgets, zone, news, forecast, units);
   }
 
   /**

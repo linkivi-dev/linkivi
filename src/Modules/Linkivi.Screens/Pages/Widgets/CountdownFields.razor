@@ -1,0 +1,54 @@
+@* The settings of a countdown widget written in the Widgets tab (applications.md, rule 81): its title, the date and time at the company's
+   time, and what it does after the date. Its display is set under the preview (WidgetBars). *@
+@inject IStringLocalizer<WidgetText> T
+@inject TimeProvider Clock
+
+<div class="field">
+  <label for="@(Field)Text">@T["CountdownTitle"]</label>
+  <input id="@(Field)Text" name="@(Field)Text" value="@Settings.Text" maxlength="@WidgetSettings.TitleMaxLength" placeholder="@T["CountdownTitlePlaceholder"]" disabled="@(!Editable)" data-counter="@(Field)Count" />
+  <div class="meta"><span></span><span class="counter" id="@(Field)Count">@Settings.Text.Length / @WidgetSettings.TitleMaxLength</span></div>
+</div>
+<div class="field">
+  <label for="@(Field)At">@T["CountdownAt"]</label>
+  <input id="@(Field)At" name="@(Field)At" type="datetime-local" value="@Settings.At" disabled="@(!Editable)" />
+  <span class="hint @(IsPast ? "is-warn" : "")" data-hint="@T["CountdownAtHint", Zone]" data-past-hint="@T["CountdownPast"]">@(IsPast ? T["CountdownPast"] : T["CountdownAtHint", Zone])</span>
+</div>
+<Choice Name="@(Field + "After")" Label="@T["CountdownAfter"]" Value="@Settings.After" Options="@([("hide", T["AfterHide"].Value), ("text", T["AfterText"].Value)])" Disabled="!Editable" />
+<div class="field" data-done hidden="@(Settings.After != "text")">
+  <label for="@(Field)Done">@T["CountdownDone"]</label>
+  <input id="@(Field)Done" name="@(Field)Done" value="@Settings.Done" maxlength="@WidgetSettings.DoneMaxLength" placeholder="@T["CountdownDonePlaceholder"]" disabled="@(!Editable)" data-counter="@(Field)DoneCount" />
+  <div class="meta"><span></span><span class="counter" id="@(Field)DoneCount">@Settings.Done.Length / @WidgetSettings.DoneMaxLength</span></div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public WidgetSettings Settings { get; set; } = new();
+
+  /// <summary>« Input.W.Countdown. », the start of the names of its fields.</summary>
+  [Parameter, EditorRequired]
+  public string Field { get; set; } = "";
+
+  [Parameter]
+  public bool Editable { get; set; }
+
+  /// <summary>The company's time zone (IANA): the date is at its time.</summary>
+  [Parameter]
+  public string Zone { get; set; } = "UTC";
+
+  private bool IsPast => Settings.Moment is { } moment && moment < Now;
+
+  private DateTime Now
+  {
+    get
+    {
+      try
+      {
+        return TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Clock.GetUtcNow().UtcDateTime, Zone);
+      }
+      catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException)
+      {
+        return Clock.GetUtcNow().UtcDateTime;
+      }
+    }
+  }
+}

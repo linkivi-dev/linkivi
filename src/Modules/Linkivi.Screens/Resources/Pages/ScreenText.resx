@@ -265,6 +265,8 @@
   <data name="WidgetTextMissing" xml:space="preserve"><value>A widget that is on needs its text (Widgets tab).</value></data>
   <data name="WidgetTextTooLong" xml:space="preserve"><value>The text of a widget is too long (Widgets tab).</value></data>
   <data name="WidgetPlaceMissing" xml:space="preserve"><value>Choose the place of the weather (Widgets tab).</value></data>
+  <data name="WidgetLinkInvalid" xml:space="preserve"><value>QR code link to correct: an http or https address (Widgets tab).</value></data>
+  <data name="WidgetDateMissing" xml:space="preserve"><value>Choose the date and time of the countdown (Widgets tab).</value></data>
   <data name="WidgetLabelTooLong" xml:space="preserve"><value>The label of a widget has {0} characters at most.</value></data>
   <data name="WidgetPlaceTaken" xml:space="preserve"><value>Two widgets are at the same place: move one of them.</value></data>
   <data name="WidgetNoRoom" xml:space="preserve"><value>No place is left on this screen for this widget: switch off or move another one.</value></data>

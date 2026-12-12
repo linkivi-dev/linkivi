@@ -103,4 +103,19 @@ public class CompositionCleanerTests
         Assert.Equal(("ticker", 3, 10, "fast", true, "#0B1F3A"), (ticker.Pres, ticker.Count, ticker.Seconds, ticker.Speed, ticker.ShowSummary, ticker.Fill));
         Assert.Empty(doc.Media());
     }
+
+    [Fact]
+    public void A_countdown_keeps_its_moment_and_choices_and_forgets_what_is_not_one()
+    {
+        var doc = Clean("""
+            {"v":1,"w":1920,"h":1080,"bg":"#0B1F3A","els":[
+              {"id":"c1","type":"countdown","x":96,"y":96,"w":640,"h":200,"rot":0,"opacity":1,"text":"Ouverture du Siège","at":"2027-03-01T09:00","display":"days","after":"text","done":"C'est aujourd'hui !","size":64,"color":"#FFFFFF"},
+              {"id":"c2","type":"countdown","x":0,"y":0,"w":640,"h":200,"rot":0,"opacity":1,"text":"Un titre bien plus long que trente caractères","at":"1.3.2027 09:00","display":"weeks","after":"show"}]}
+            """);
+
+        var kept = doc.Els[0];
+        Assert.Equal(("Ouverture du Siège", "2027-03-01T09:00", "days", "text", "C'est aujourd'hui !", 64d, "#FFFFFF"), (kept.Text, kept.At, kept.Display, kept.After, kept.Done, kept.Size, kept.Color));
+        var fixedUp = doc.Els[1];
+        Assert.Equal((30, "", "dhm", "hide", "", (string?)null), (fixedUp.Text!.Length, fixedUp.At, fixedUp.Display, fixedUp.After, fixedUp.Done, fixedUp.Fill));
+    }
 }

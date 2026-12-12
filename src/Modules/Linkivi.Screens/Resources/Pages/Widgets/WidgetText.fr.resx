@@ -7,9 +7,6 @@
   <data name="Title" xml:space="preserve"><value>Widgets</value></data>
   <data name="Lead" xml:space="preserve"><value>Activez ici les widgets que votre entreprise utilise ; ensuite, ajoutez-les écran par écran, dans la fenêtre de chaque écran, onglet « Widgets ».</value></data>
   <data name="LeadView" xml:space="preserve"><value>Les widgets que votre entreprise utilise. Ils s’ajoutent écran par écran, dans la fenêtre de chaque écran, onglet « Widgets ».</value></data>
-  <data name="GroupReady" xml:space="preserve"><value>Disponibles</value></data>
-  <data name="GroupSoon" xml:space="preserve"><value>Bientôt</value></data>
-  <data name="Soon" xml:space="preserve"><value>Bientôt</value></data>
   <data name="On" xml:space="preserve"><value>Activé</value></data>
   <data name="Off" xml:space="preserve"><value>Coupé</value></data>
   <data name="SwitchLabel" xml:space="preserve"><value>« {0} » pour l’entreprise</value></data>
@@ -28,8 +25,6 @@
   <data name="WidgetRssHint" xml:space="preserve"><value>Les derniers titres d’un flux, en bandeau.</value></data>
   <data name="WidgetCountdown" xml:space="preserve"><value>Compte à rebours</value></data>
   <data name="WidgetCountdownHint" xml:space="preserve"><value>Les jours et heures avant une date.</value></data>
-  <data name="WidgetLogo" xml:space="preserve"><value>Logo</value></data>
-  <data name="WidgetLogoHint" xml:space="preserve"><value>Votre logo ou une image, dans un coin.</value></data>
   <data name="WidgetQrCode" xml:space="preserve"><value>QR code</value></data>
   <data name="WidgetQrCodeHint" xml:space="preserve"><value>Un lien à ouvrir avec le téléphone.</value></data>
   <data name="Done_on" xml:space="preserve"><value>« {0} » est activé. Ajoutez-le dans la fenêtre d’un écran, onglet « Widgets ».</value></data>
@@ -123,4 +118,29 @@
   <data name="WeatherWind" xml:space="preserve"><value>Vent</value></data>
   <data name="WeatherUnit" xml:space="preserve"><value>Unités</value></data>
   <data name="WeatherCredit" xml:space="preserve"><value>Données MET Norway · lieux © OpenStreetMap</value></data>
+  <data name="GroupOn" xml:space="preserve"><value>Actifs</value></data>
+  <data name="GroupOff" xml:space="preserve"><value>Inactifs</value></data>
+  <data name="GroupOnEmpty" xml:space="preserve"><value>Aucun widget actif pour l’instant : allumez-en un ci-dessous.</value></data>
+  <data name="PlaceUnfitCorners" xml:space="preserve"><value>Coins seulement</value></data>
+  <data name="PlaceUnfitBands" xml:space="preserve"><value>Bandeaux seulement</value></data>
+  <data name="QrLink" xml:space="preserve"><value>Lien</value></data>
+  <data name="QrLinkHint" xml:space="preserve"><value>Une adresse http ou https, ouverte par le téléphone qui scanne.</value></data>
+  <data name="QrText" xml:space="preserve"><value>Texte sous le QR code</value></data>
+  <data name="QrTextPlaceholder" xml:space="preserve"><value>Scannez-moi</value></data>
+  <data name="QrFix" xml:space="preserve"><value>Lien à corriger</value></data>
+  <data name="CountdownTitle" xml:space="preserve"><value>Titre</value></data>
+  <data name="CountdownTitlePlaceholder" xml:space="preserve"><value>Ouverture du Siège</value></data>
+  <data name="CountdownAt" xml:space="preserve"><value>Date et heure</value></data>
+  <data name="CountdownAtHint" xml:space="preserve"><value>À l’heure de l’entreprise ({0}).</value></data>
+  <data name="CountdownPast" xml:space="preserve"><value>Cette date est passée : le widget suit le choix « Après la date ».</value></data>
+  <data name="CountdownAfter" xml:space="preserve"><value>Après la date</value></data>
+  <data name="AfterHide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="AfterText" xml:space="preserve"><value>Afficher un texte</value></data>
+  <data name="CountdownDone" xml:space="preserve"><value>Texte après la date</value></data>
+  <data name="CountdownDonePlaceholder" xml:space="preserve"><value>C’est aujourd’hui !</value></data>
+  <data name="Display" xml:space="preserve"><value>Affichage</value></data>
+  <data name="DisplayDhm" xml:space="preserve"><value>j h min</value></data>
+  <data name="DisplayDays" xml:space="preserve"><value>J-12</value></data>
+  <data name="DisplayDhms" xml:space="preserve"><value>j h min s</value></data>
+  <data name="CountdownUnits" xml:space="preserve"><value>j|h|min|s|J-{0}</value></data>
 </root>

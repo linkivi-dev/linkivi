@@ -32,6 +32,8 @@ internal static class WidgetRules
         WidgetKind.Clock => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         WidgetKind.Ticker or WidgetKind.Rss => new(kind, false, WidgetPlace.BandBottom, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         WidgetKind.Weather => new(kind, false, WidgetPlace.BottomRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        WidgetKind.QrCode => new(kind, false, WidgetPlace.TopRight, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
+        WidgetKind.Countdown => new(kind, false, WidgetPlace.TopLeft, WidgetSize.Medium, WidgetLook.Dark, new WidgetSettings()),
         _ => new(kind, false, WidgetPlace.BottomLeft, WidgetSize.Medium, WidgetLook.Light, new WidgetSettings()),
     };
 
@@ -63,6 +65,11 @@ internal static class WidgetRules
             MinMax = kind == WidgetKind.Weather ? settings.MinMax : null,
             Wind = kind == WidgetKind.Weather ? settings.Wind : null,
             Unit = kind == WidgetKind.Weather ? settings.Unit : null,
+            Link = kind == WidgetKind.QrCode ? settings.Address : null,
+            At = kind == WidgetKind.Countdown ? settings.At : null,
+            Display = kind == WidgetKind.Countdown ? settings.Display : null,
+            After = kind == WidgetKind.Countdown ? settings.After : null,
+            Done = kind == WidgetKind.Countdown && settings.After == "text" ? settings.Done : null,
         };
 
     /// <summary>Where a screen asks for the weather of a place, by the key of its point (applications.md, rule 68; ADR 0030).</summary>
@@ -80,8 +87,16 @@ internal static class WidgetRules
 
     public static bool IsBand(WidgetPlace place) => place is WidgetPlace.BandTop or WidgetPlace.BandBottom;
 
-    /// <summary>A ticker and a feed run in a band only (rules 26 and 58); the clock and the message go anywhere.</summary>
-    public static bool Fits(WidgetKind kind, WidgetPlace place) => kind is not (WidgetKind.Ticker or WidgetKind.Rss) || IsBand(place);
+    /// <summary>
+    /// A ticker and a feed run in a band only (rules 26 and 58), a countdown and a QR code sit in a corner only (rule 79); the clock, the
+    /// message and the weather go anywhere.
+    /// </summary>
+    public static bool Fits(WidgetKind kind, WidgetPlace place) => kind switch
+    {
+        WidgetKind.Ticker or WidgetKind.Rss => IsBand(place),
+        WidgetKind.Countdown or WidgetKind.QrCode => !IsBand(place),
+        _ => true,
+    };
 
     /// <summary>
     /// The kinds the company keeps on that it may use: the feed only while the Flux RSS application is installed, the weather only while

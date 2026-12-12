@@ -29,7 +29,7 @@
   /// <summary>Météo is installed and on: its element is offered in « Dynamique » (compositions.md, rule 11 quater).</summary>
   private bool weather;
 
-  /// <summary>The company's time zone, for the hours of the weather.</summary>
+  /// <summary>The company's time zone, for the hours of the weather and the moment of a countdown.</summary>
   private string? zone;
 
   /// <summary>« new », or the composition.</summary>
@@ -87,7 +87,7 @@
     var enabled = await Apps.EnabledAsync();
     rss = enabled.Contains(Applications.Rss);
     weather = enabled.Contains(Applications.Weather);
-    zone = weather ? (await Organizations.CurrentAsync())?.TimeZone : null;
+    zone = (await Organizations.CurrentAsync())?.TimeZone;
     if (id is null && Playlist is not null && !enabled.Contains(Applications.Composition))
     {
       Navigation.NavigateTo(Back);

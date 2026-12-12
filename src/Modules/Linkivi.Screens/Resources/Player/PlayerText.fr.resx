@@ -31,4 +31,5 @@
   <data name="WeatherHumidity" xml:space="preserve"><value>Humidité</value></data>
   <data name="WeatherUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
   <data name="WeatherCredit" xml:space="preserve"><value>Données MET Norway</value></data>
+  <data name="CountdownUnits" xml:space="preserve"><value>j|h|min|s|J-{0}</value></data>
 </root>
