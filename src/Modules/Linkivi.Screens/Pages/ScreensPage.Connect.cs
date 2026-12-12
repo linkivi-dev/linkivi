@@ -39,10 +39,6 @@ public sealed partial class ScreensPage
         if (ConnectOpen && CanConnect)
         {
             connectOptions = await Connection.OptionsAsync();
-            if (await Connection.FullAsync())
-            {
-                dialogError = T["PlanScreens"];
-            }
         }
         else if (ConnectedId is { } id)
         {

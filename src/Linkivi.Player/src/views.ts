@@ -43,6 +43,7 @@ export class Stage {
   private readonly backdrops = new Map<HTMLElement, HTMLElement>();
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
+  private readonly hint: HTMLElement;
   private readonly badge: HTMLElement;
   private readonly note: HTMLElement;
   private readonly noteText: HTMLElement;
@@ -84,7 +85,9 @@ export class Stage {
     });
     this.neutral = element("div", "neutral-screen");
     this.name = element("span", "name");
-    this.neutral.append(wordmark(), this.name);
+    this.hint = element("span", "hint");
+    this.hint.hidden = true;
+    this.neutral.append(wordmark(), this.name, this.hint);
     this.badge = element("span", "offline-badge", offline);
     this.badge.hidden = true;
     this.note = element("div", "status-note");
@@ -298,10 +301,20 @@ export class Stage {
     this.badge.hidden = !isOffline;
   }
 
+  /** The screen of a suspended organization (facturation.md, rule 4): « Compte suspendu » in place of the content. */
+  showSuspended(title: string, hint: string): void {
+    this.showNeutral(title);
+    this.neutral.classList.add("suspended");
+    this.hint.textContent = hint;
+    this.hint.hidden = false;
+  }
+
   showNeutral(name: string): void {
     this.parts(null);
     this.stage.classList.remove("asleep");
     this.name.textContent = name;
+    this.neutral.classList.remove("suspended");
+    this.hint.hidden = true;
     this.neutral.classList.add("visible");
     this.reveal(null);
   }

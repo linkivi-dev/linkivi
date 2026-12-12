@@ -128,11 +128,3 @@ kbd { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; p
   .kbd-hint { display: none; }
   .viewer .preview { order: -1; }
 }
-
-/* Offer gauge (facturation.md, rule 4) */
-.plan-gauge { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 13px; color: var(--text-2); }
-.plan-gauge-name { font-weight: 600; color: var(--text); }
-.plan-gauge-item { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
-.plan-gauge-warn { border-color: color-mix(in srgb, var(--warn) 55%, transparent); background: var(--warn-bg); color: var(--warn-text); }
-.plan-gauge-warn .progress > span { background: var(--warn); }
-.plan-gauge-full { flex-basis: 100%; font-weight: 600; }

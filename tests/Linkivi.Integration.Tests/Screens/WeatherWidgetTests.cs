@@ -10,7 +10,7 @@ using static Linkivi.Integration.Tests.Screens.ScreenSteps;
 namespace Linkivi.Integration.Tests.Screens;
 
 /// <summary>
-/// The Météo application (applications.md, rules 17 ter and 61 to 69): installed from the Store but not in Free, its widget set with a
+/// The Météo application (applications.md, rules 17 ter and 61 to 69): installed from the Store, its widget set with a
 /// place, the forecast given only to a screen that shows it, and uninstalled.
 /// </summary>
 public class WeatherWidgetTests(PostgresFixture postgres)
@@ -86,19 +86,17 @@ public class WeatherWidgetTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Free_cannot_install_the_weather_and_another_company_never_sees_it()
+    public async Task Free_installs_the_weather_like_any_offer()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync(), ("Plans:NewAccounts", "Free"));
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
         var owner = await host.SignedInClientAsync(Owner);
 
-        var store = await PageAsync(owner, "/settings/apps?add=true&app=Weather");
-        using var refused = await InstallAsync(owner);
+        using var installed = await InstallAsync(owner);
         var apps = await PageAsync(owner, "/settings/apps");
 
-        Assert.Contains("store-locked", store, StringComparison.Ordinal);
-        Assert.Equal("/settings/apps?done=notinplan&app=weather", refused.Headers.Location?.PathAndQuery);
-        Assert.DoesNotContain("data-app=\"weather\"", apps, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps?done=install&app=weather", installed.Headers.Location?.PathAndQuery);
+        Assert.Contains("Météo", apps, StringComparison.Ordinal);
     }
 
     [Fact]

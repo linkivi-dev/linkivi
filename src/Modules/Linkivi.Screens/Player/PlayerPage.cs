@@ -20,7 +20,7 @@ public sealed class PlayerText;
 /// </summary>
 internal static class PlayerPage
 {
-    private static readonly string[] TextKeys = ["CodeInstruction", "ScanCode", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting", "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead",
+    private static readonly string[] TextKeys = ["CodeInstruction", "ScanCode", "NoConnection", "Offline", "Loading", "Downloading", "LocalCopy", "Starting", "Suspended", "SuspendedHint", "FeedNow", "FeedMinutes", "FeedHours", "FeedYesterday", "FeedRead",
         "SkyClear", "SkyClearNight", "SkyPartly", "SkyCloudy", "SkyFog", "SkyRain", "SkySleet", "SkySnow", "SkyStorm", "WeatherWind", "WeatherRain", "WeatherHumidity",
         "WeatherUpdated", "WeatherCredit", "CountdownUnits"];
 

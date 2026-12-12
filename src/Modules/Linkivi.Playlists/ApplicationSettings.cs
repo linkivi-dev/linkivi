@@ -1,4 +1,3 @@
-using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -13,16 +12,13 @@ public enum InstallOutcome
 
     /// <summary>Not an application to install.</summary>
     Unknown,
-
-    /// <summary>The Free offer has the standard applications only (facturation.md, rule 3).</summary>
-    NotInPlan,
 }
 
 /// <summary>
 /// The applications the organization offers in its playlists (applications.md, rules 15 to 17 ter; ADR 0019 and 0031): the standard ones
 /// unless the owner or an administrator turned one off, and those installed from the Store. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IPlanLimits plans, TimeProvider clock) : Linkivi.Playlists.Contracts.IInstalledApplications
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, TimeProvider clock) : Linkivi.Playlists.Contracts.IInstalledApplications
 {
     public async Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default) =>
         (Installed.Contains(application) || (ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
@@ -80,13 +76,9 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     /// <summary>The applications whose contents and elements leave the screens with them (rule 57, an exception to rule 17).</summary>
     public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather];
 
-    /// <summary>Whether the organization's offer lets it install the applications to install: not in Free (rule 62).</summary>
-    public async Task<bool> MayInstallAsync(CancellationToken cancellationToken = default) =>
-        (await plans.CurrentAsync(cancellationToken).ConfigureAwait(false)).Plan != Plan.Free;
-
     /// <summary>
     /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once; what it had brought to the
-    /// screens before an uninstall comes back at the next « Publier ». Refused in Free (rule 62).
+    /// screens before an uninstall comes back at the next « Publier ».
     /// </summary>
     public async Task<InstallOutcome> InstallAsync(string application, CancellationToken cancellationToken = default)
     {
@@ -94,11 +86,6 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         if (!ToInstall.Contains(application))
         {
             return InstallOutcome.Unknown;
-        }
-
-        if (!await MayInstallAsync(cancellationToken).ConfigureAwait(false))
-        {
-            return InstallOutcome.NotInPlan;
         }
 
         if (!await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false))

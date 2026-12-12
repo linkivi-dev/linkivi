@@ -16,7 +16,6 @@ public sealed class OrganizationsModule : IModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<OrganizationsDbContext>();
         services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
-        services.AddScoped<IPlanLimits, CurrentPlan>();
         services.AddSingleton<NewAccountPlan>();
         services.AddScoped<OrganizationAccess>();
         services.AddScoped<ZoneService>();
@@ -29,6 +28,9 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<IActivityJournal, ActivityJournal>();
         services.AddScoped<OwnershipService>();
         services.AddHostedService<JournalCleanup>();
+        services.AddScoped<IOffers, CurrentOffer>();
+        services.AddScoped<Offers.OfferReader>();
+        services.AddHostedService<Offers.OfferWorker>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

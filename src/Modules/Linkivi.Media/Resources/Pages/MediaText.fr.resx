@@ -156,14 +156,4 @@
   <data name="UsageScreensOne" xml:space="preserve"><value>sur 1 écran</value></data>
   <data name="UsageScreensMany" xml:space="preserve"><value>sur {0} écrans</value></data>
   <data name="UsageMore" xml:space="preserve"><value>et {0} autres</value></data>
-  <data name="RefusalLibraryFull" xml:space="preserve"><value>Médiathèque pleine pour votre offre</value></data>
-  <data name="RefusalMediaLimit" xml:space="preserve"><value>Nombre de médias de votre offre atteint</value></data>
-  <data name="PlanName" xml:space="preserve"><value>Offre {0}</value></data>
-  <data name="PlanFree" xml:space="preserve"><value>Free</value></data>
-  <data name="PlanEssential" xml:space="preserve"><value>Essentiel</value></data>
-  <data name="PlanPro" xml:space="preserve"><value>Pro</value></data>
-  <data name="GaugeSpace" xml:space="preserve"><value>{0} sur {1}</value></data>
-  <data name="GaugeCount" xml:space="preserve"><value>{0} médias sur {1}</value></data>
-  <data name="GaugeFull" xml:space="preserve"><value>Votre médiathèque est pleine. Supprimez les médias qui ne servent plus ; l'offre Essentiel arrive bientôt.</value></data>
-  <data name="GaugeCountOne" xml:space="preserve"><value>{0} média sur {1}</value></data>
 </root>

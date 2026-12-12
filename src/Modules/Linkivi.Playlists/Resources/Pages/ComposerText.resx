@@ -278,7 +278,6 @@
   <data name="PartUse3" xml:space="preserve"><value>2/3 + 1/3</value></data>
   <data name="PartList" xml:space="preserve"><value>{0} · part {1}</value></data>
   <data name="CopyName" xml:space="preserve"><value>{0} ({1})</value></data>
-  <data name="PlanCompositions" xml:space="preserve"><value>Your Free offer holds 10 compositions: this one is not saved. Delete a composition you no longer use; the Essential offer is coming soon.</value></data>
   <data name="KindWeather" xml:space="preserve"><value>Weather</value></data>
   <data name="WeatherHint" xml:space="preserve"><value>The weather of a place</value></data>
   <data name="WeatherPlace" xml:space="preserve"><value>Place</value></data>

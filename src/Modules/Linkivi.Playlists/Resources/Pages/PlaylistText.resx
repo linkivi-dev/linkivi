@@ -446,7 +446,6 @@
   <data name="OddShape" xml:space="preserve"><value>Different shape</value></data>
   <data name="OddShapeIn" xml:space="preserve"><value>Shrunk with bands in part {0} of « {1} »</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Create a copy at the part’s format</value></data>
-  <data name="PlanPlaylists" xml:space="preserve"><value>Your Free offer holds 10 playlists. Delete one you no longer use; the Essential offer is coming soon.</value></data>
   <data name="SlidesAll" xml:space="preserve"><value>Whole slideshow</value></data>
   <data name="SlidesAllHint" xml:space="preserve"><value>Starting values for each item; an item can have its own.</value></data>
   <data name="SlideRankVideo" xml:space="preserve"><value>Video {0} of {1}</value></data>
@@ -471,15 +470,12 @@
   <data name="SetWeatherShow" xml:space="preserve"><value>Now, or now and 3 days</value></data>
   <data name="SetWeatherUnit" xml:space="preserve"><value>°C · km/h or °F · mph</value></data>
   <data name="SetWeatherSpot" xml:space="preserve"><value>Corner or band, size, look</value></data>
-  <data name="StoreLocked" xml:space="preserve"><value>Not in the Free offer</value></data>
-  <data name="StoreLockedText" xml:space="preserve"><value>This application belongs to the Essential offer, coming soon.</value></data>
   <data name="Uninstall" xml:space="preserve"><value>Uninstall</value></data>
   <data name="UninstallTitle" xml:space="preserve"><value>Uninstall “{0}”?</value></data>
   <data name="UninstallText" xml:space="preserve"><value>“{0}” will no longer be offered, and its widget leaves the screens that have it at the next “Publish”.</value></data>
   <data name="UninstallKeeps" xml:space="preserve"><value>Its settings are kept: if you install it again, they come back as they were.</value></data>
   <data name="DoneInstalled" xml:space="preserve"><value>“{0}” is installed.</value></data>
   <data name="DoneUninstalled" xml:space="preserve"><value>“{0}” is uninstalled.</value></data>
-  <data name="InstallNotInPlan" xml:space="preserve"><value>“{0}” is not in the Free offer. The Essential offer is coming soon.</value></data>
   <data name="WeatherNew" xml:space="preserve"><value>New weather</value></data>
   <data name="WeatherDefaultName" xml:space="preserve"><value>Weather · {0}</value></data>
   <data name="WeatherPresentation" xml:space="preserve"><value>Presentation</value></data>

@@ -71,5 +71,4 @@
   <data name="Part_row3" xml:space="preserve"><value>Wide row</value></data>
   <data name="FilterParts" xml:space="preserve"><value>Scene parts</value></data>
   <data name="DeleteRefusedScene" xml:space="preserve"><value>It is shown in a fixed part of the scene {0}. First choose something else for that part.</value></data>
-  <data name="PlanCompositions" xml:space="preserve"><value>Your Free offer holds 10 compositions. Delete one you no longer use; the Essential offer is coming soon.</value></data>
 </root>

@@ -36,6 +36,6 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Borne interactive | `Kiosk` | Écran tactile avec des listes interactives. |
 | Alerte d'urgence | `Emergency` | Message prioritaire envoyé à des écrans, au-dessus de tout. |
 | Approbation | `Approval` | Validation d'une publication avant diffusion (plan Pro). |
-| Offre | `Plan` | Offre commerciale de l'entreprise : Free (gratuite, limitée), Essentiel ou Pro (`facturation.md`). |
+| Offre | `Plan` | Offre commerciale de l'entreprise : Free (essai de 7 jours avec toutes les fonctions de Pro), Essentiel ou Pro (`facturation.md`). |
 | Mode Simple / Expert | `UiMode` | Deux niveaux d'interface. Le Simple montre toutes les applications mais cache les réglages avancés. |
 | Relais | `Relay` | Petit service installé chez le client pour joindre ce qui n'est pas sur Internet (Home Assistant, bases locales). |

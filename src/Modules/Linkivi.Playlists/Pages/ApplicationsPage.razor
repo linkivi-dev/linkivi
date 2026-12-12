@@ -1,6 +1,7 @@
 @page "/settings/apps"
 @* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. Those that are not
    standard are installed and uninstalled in the Store (rules 17 ter, 61 to 63). *@
+@inject Linkivi.Accounts.Contracts.ISignedInPerson Person
 @inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
@@ -9,7 +10,7 @@
 <PageTitle>@T["AppsTitle"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="Access.CanManage">
+  <SettingsTabs ManagesOrganization="@(Person.Organization is { } member && Linkivi.Organizations.Contracts.MemberRoles.ManagesOrganization(member.Role))">
     <Action>
       @if (Access.CanManage)
       {
@@ -20,10 +21,6 @@
   @if (DoneKey is { } done && Known(App))
   {
     <div class="alert alert-success" role="status">@T[done, Name(App!)]</div>
-  }
-  else if (Done == "notinplan" && Known(App))
-  {
-    <div class="alert alert-error" role="alert">@T["InstallNotInPlan", Name(App!)]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
   <h2 class="app-group-title">@T["GroupMedia"]</h2>
@@ -55,7 +52,7 @@
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
                Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync"
-               NotInstalled="notInstalled" Locked="!mayInstall" Removable="removable" />
+               NotInstalled="notInstalled" Removable="removable" />
 }
 else if (Access.CanManage && Uninstall is { } removed && removable.Contains(removed))
 {
@@ -129,7 +126,6 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private Dictionary<string, string> uses = [];
   private IReadOnlySet<string> notInstalled = new HashSet<string>();
   private IReadOnlySet<string> removable = new HashSet<string>();
-  private bool mayInstall;
 
   protected override async Task OnInitializedAsync()
   {
@@ -144,7 +140,6 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     uses = apps.ToDictionary(a => a.Application, Use);
     removable = ApplicationSettings.ToInstall.Where(a => apps.Any(u => u.Application == a)).ToHashSet();
     notInstalled = ApplicationSettings.ToInstall.Where(a => !removable.Contains(a)).ToHashSet();
-    mayInstall = await Apps.MayInstallAsync();
   }
 
   /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
@@ -168,7 +163,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   /// <summary>
   /// « Installer » in the Store: a standard application is turned on again (rule 18), another is installed for the company (rules 17 ter
-  /// and 61), unless the offer is Free (rule 62).
+  /// and 61).
   /// </summary>
   private async Task InstallAsync()
   {
@@ -183,8 +178,8 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       return;
     }
 
-    var outcome = await Apps.InstallAsync(app);
-    Navigation.NavigateTo($"{Path}?done={(outcome == InstallOutcome.Done ? "install" : "notinplan")}&app={app}");
+    await Apps.InstallAsync(app);
+    Navigation.NavigateTo($"{Path}?done=install&app={app}");
   }
 
   /// <summary>« Désinstaller », confirmed (rule 63).</summary>

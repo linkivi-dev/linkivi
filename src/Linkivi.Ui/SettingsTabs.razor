@@ -1,5 +1,6 @@
 @* The page Réglages and its tabs (comptes.md, rule 15; organisations.md): the person's own tabs, then, after a line, those
-   of the company for the owner and the administrators. Each module draws its tab's page under this head. *@
+   of the company for the owner and the administrators, and the offer for every member (facturation.md, rule 4 ter). Each
+   module draws its tab's page under this head. *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<SettingsTabs> T
 @inject NavigationManager Navigation
@@ -13,12 +14,16 @@
   <a href="@Applications" aria-current="@Current(Applications)">@T["ApplicationsTab"]</a>
   <a href="@Widgets" aria-current="@Current(Widgets)">@T["WidgetsTab"]</a>
   <a href="@Players" aria-current="@Current(Players)">@T["PlayersTab"]</a>
+  <span class="tabs-sep" aria-hidden="true"></span>
   @if (ManagesOrganization)
   {
-    <span class="tabs-sep" aria-hidden="true"></span>
     <a href="@Members" aria-current="@Current(Members)">@T["MembersTab"]@if (MemberCount is { } members) { @(" ")<span class="count">@members</span> }</a>
     <a href="@Zones" aria-current="@Current(Zones)">@T["ZonesTab"]@if (ZoneCount is { } zones) { @(" ")<span class="count">@zones</span> }</a>
     <a href="@Company" aria-current="@Current(Company)">@T["CompanyTab"]</a>
+  }
+  <a href="@Offer" aria-current="@Current(Offer)">@T["OfferTab"]</a>
+  @if (ManagesOrganization)
+  {
     <a href="@Journal" aria-current="@Current(Journal)">@T["JournalTab"]</a>
   }
 </nav>
@@ -32,6 +37,7 @@
   public const string Zones = "/organization/zones";
   public const string Company = "/organization/settings";
   public const string Journal = "/organization/journal";
+  public const string Offer = "/organization/offer";
 
   /// <summary>The owner and the administrators also see the company's tabs.</summary>
   [Parameter]

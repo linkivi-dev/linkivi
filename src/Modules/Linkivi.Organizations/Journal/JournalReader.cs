@@ -18,7 +18,7 @@ internal sealed class JournalReader(OrganizationsDbContext db, OrganizationAcces
 
     public async Task<JournalView> ReadAsync(int count, CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         count = Math.Clamp(count, PageSize, MaxLines);
         var timeZone = await db.Organizations.Select(o => o.TimeZone).SingleAsync(cancellationToken).ConfigureAwait(false);
         var zone = TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var found) ? found : TimeZoneInfo.Utc;

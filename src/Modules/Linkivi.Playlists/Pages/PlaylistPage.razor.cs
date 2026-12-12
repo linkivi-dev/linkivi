@@ -101,9 +101,6 @@ public partial class PlaylistPage
 
     private IReadOnlyList<string> enabledApps = [];
 
-    /// <summary>Scenes are in the offer (facturation.md, rule 3).</summary>
-    private bool scenesOffered = true;
-
     private IReadOnlyDictionary<string, DateTimeOffset> feedsDown = new Dictionary<string, DateTimeOffset>();
 
     /// <summary>Since when the forecast of each place of the list fails, by key (applications.md, rule 75).</summary>
@@ -166,8 +163,7 @@ public partial class PlaylistPage
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
         enabledApps = await Apps.EnabledAsync();
-        scenesOffered = (await Plans.CurrentAsync()).Scenes;
-        if (Add && (AddApp == Applications.Scene ? !scenesOffered : !enabledApps.Contains(AddApp!)))
+        if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;
         }

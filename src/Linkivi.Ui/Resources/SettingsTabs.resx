@@ -13,4 +13,5 @@
   <data name="ZonesTab" xml:space="preserve"><value>Zones</value></data>
   <data name="CompanyTab" xml:space="preserve"><value>Company</value></data>
   <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
+  <data name="OfferTab" xml:space="preserve"><value>Offer</value></data>
 </root>

@@ -43,6 +43,7 @@ public sealed class AccountsModule : IModule
         services.AddScoped<InvitationAccounts>();
         services.AddScoped<IPasswordConfirmation, PasswordConfirmation>();
         services.AddScoped<IOwnershipMailer, OwnershipMailer>();
+        services.AddScoped<IOfferMailer, OfferMailer>();
         services.AddScoped<Pages.FieldCheck>();
         services.AddHostedService<SuperAdminSeeder>();
     }

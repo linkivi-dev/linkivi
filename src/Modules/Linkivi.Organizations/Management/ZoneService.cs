@@ -22,7 +22,7 @@ internal sealed class ZoneService(OrganizationsDbContext db, OrganizationAccess 
     /// <summary>The default zone first, then the others by name.</summary>
     public async Task<IReadOnlyList<ZoneRow>> ListAsync(CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         return await db.Zones
             .OrderByDescending(z => z.IsDefault).ThenBy(z => z.NormalizedName)
             .Select(z => new ZoneRow(z.Id, z.Name, z.IsDefault, z.SyncScreens))

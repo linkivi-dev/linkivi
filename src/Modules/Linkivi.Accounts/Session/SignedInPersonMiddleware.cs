@@ -45,7 +45,7 @@ public static class SignedInPersonMiddleware
             return;
         }
 
-        if (!membership.IsActive)
+        if (!membership.IsActive || (membership.ReadOnly && !membership.Role.ManagesOrganization()))
         {
             person.Suspended = membership;
             return;

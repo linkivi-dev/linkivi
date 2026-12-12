@@ -36,4 +36,10 @@ Si vous ne connaissez pas cette personne, ignorez cet e-mail.</value></data>
 {3} vous a transféré la propriété de {2} sur Linkivi. Vous gérez désormais l'abonnement et pouvez supprimer l'entreprise ; {3} devient administrateur.
 
 Ouvrir Linkivi : {1}</value></data>
+  <data name="ErasureSubject" xml:space="preserve"><value>Les données de {0} seront supprimées le {1}</value></data>
+  <data name="ErasureBody" xml:space="preserve"><value>Bonjour {0},
+
+L'essai de {2} sur Linkivi est terminé et le compte est suspendu. Ses données (médias, listes, écrans) seront supprimées le {3}.
+
+Pour les garder, choisissez une offre : {1}</value></data>
 </root>

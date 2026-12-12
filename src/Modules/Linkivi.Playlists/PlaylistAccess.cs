@@ -10,12 +10,12 @@ internal sealed class PlaylistAccess(ISignedInPerson person)
 {
     public bool CanView => person.Organization is not null;
 
-    public bool CanEdit => person.Organization?.Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
+    public bool CanEdit => person.Organization?.CanEdit == true;
 
     public Guid AccountId => person.Account?.Id ?? Guid.Empty;
 
     /// <summary>The owner and the administrators turn the organization's applications on or off (applications.md, rule 16).</summary>
-    public bool CanManage => person.Organization?.Role.ManagesOrganization() == true;
+    public bool CanManage => person.Organization?.CanManage == true;
 
     /// <summary>Whether the person sees the screens of this zone by name (listes.md, rule 17; ecrans.md, « Droits »).</summary>
     public bool Sees(Guid zoneId) =>

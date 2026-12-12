@@ -40,10 +40,6 @@
       </div>
     }
   </div>
-  @if (State == StoreState.Locked)
-  {
-    <p class="store-locked"><Icon Name="lock" /><span><b>@T["StoreLocked"]</b>@T["StoreLockedText"]</span></p>
-  }
   <div class="store-sheet-foot">
     @if (State == StoreState.Installed && Uninstall is not null && CanInstall)
     {

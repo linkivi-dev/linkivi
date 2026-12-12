@@ -30,7 +30,10 @@ public sealed record HomeView(
     /// <summary>« Pour commencer » until a screen is connected (rule 14).</summary>
     public bool Starting => Screens.Total == 0;
 
-    public bool CanEdit => Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
+    /// <summary>A suspended organization is seen, not changed (facturation.md, rule 4).</summary>
+    public bool ReadOnly { get; init; }
+
+    public bool CanEdit => !ReadOnly && Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
 
     /// <summary>Whether « À faire » has something: otherwise « Tout tourne » (rule 9).</summary>
     public bool HasTodo => Screens.Offline.Count > 0 || Screens.Pending.Count > 0 || Screens.Publications.Count > 0 || Media.Failed.Count > 0
@@ -60,6 +63,9 @@ public sealed class HomeReader(
         var recent = screenOverview.Total == 0 && mediaOverview.Count > 0
             ? await library.ListAsync(null, HomeView.RecentMedia, cancellationToken: cancellationToken).ConfigureAwait(false)
             : [];
-        return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails, recent);
+        return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails, recent)
+        {
+            ReadOnly = membership.ReadOnly,
+        };
     }
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Plan_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plan_Essential" xml:space="preserve"><value>Essential</value></data>
+  <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Plan_OnPremise" xml:space="preserve"><value>On premise</value></data>
+  <data name="Title" xml:space="preserve"><value>Offer</value></data>
+  <data name="FreeUntil" xml:space="preserve"><value>Every feature until {0}.</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="FreeThen" xml:space="preserve"><value>Then the account is suspended: you can look, not change. Your data is kept 30 days.</value></data>
+  <data name="NoEnd" xml:space="preserve"><value>No end date.</value></data>
+  <data name="OnPremiseNote" xml:space="preserve"><value>Managed by your IT department.</value></data>
+  <data name="SuspendedFree" xml:space="preserve"><value>Your trial has ended. The account is suspended: you can look, not change. Your data will be erased on {0}.</value></data>
+  <data name="SuspendedTeam" xml:space="preserve"><value>The account is suspended by the Linkivi team: you can look, not change.</value></data>
+  <data name="Includes" xml:space="preserve"><value>What it includes</value></data>
+  <data name="FreePoint1" xml:space="preserve"><value>Every feature of Pro</value></data>
+  <data name="FreePoint2" xml:space="preserve"><value>Screens, media and playlists without limit</value></data>
+  <data name="FreePoint3" xml:space="preserve"><value>Nothing is charged</value></data>
+  <data name="ChooseOffer" xml:space="preserve"><value>Choose an offer</value></data>
+  <data name="ChangeOffer" xml:space="preserve"><value>Change offer</value></data>
+  <data name="AskOwner" xml:space="preserve"><value>To change the offer, contact {0}, the owner.</value></data>
+  <data name="Option_Essential" xml:space="preserve"><value>The essentials, priced per screen</value></data>
+  <data name="Option_Pro" xml:space="preserve"><value>Every feature</value></data>
+  <data name="Option_OnPremise" xml:space="preserve"><value>Installed on your servers</value></data>
+  <data name="Current" xml:space="preserve"><value>Current</value></data>
+  <data name="CardPayment" xml:space="preserve"><value>Card payment</value></data>
+  <data name="Soon" xml:space="preserve"><value>Soon</value></data>
+  <data name="ChooseNote" xml:space="preserve"><value>Until online payment, the Linkivi team changes your offer.</value></data>
+  <data name="ContactLinkivi" xml:space="preserve"><value>Contact Linkivi</value></data>
+  <data name="ContactSubject" xml:space="preserve"><value>Choosing an offer for {0}</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="BannerFree" xml:space="preserve"><value>Free: {0} days left.</value></data>
+  <data name="BannerLastDay" xml:space="preserve"><value>Last day of Free: tomorrow, the account will be suspended.</value></data>
+  <data name="NavDaysLeft" xml:space="preserve"><value>{0} d left</value></data>
+  <data name="NavSuspended" xml:space="preserve"><value>Suspended</value></data>
+</root>

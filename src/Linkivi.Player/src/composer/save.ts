@@ -93,9 +93,6 @@ export class Saver {
         case "gone":
           this.stop(t("Gone"));
           break;
-        case "plan":
-          this.stop(t("PlanCompositions"));
-          break;
         default:
           this.show("failed");
       }

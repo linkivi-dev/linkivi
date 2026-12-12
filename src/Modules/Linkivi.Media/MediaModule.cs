@@ -16,9 +16,9 @@ public sealed class MediaModule : IModule
         services.Configure<MediaOptions>(configuration.GetSection("Media"));
         services.AddModuleDbContext<MediaDbContext>();
         services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
+        services.AddScoped<Linkivi.Modularity.IOrganizationDataEraser, MediaFilesEraser>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
-        services.AddScoped<MediaQuota>();
         services.AddScoped<MediaRetouch>();
         services.AddScoped<MediaUses>();
         services.AddScoped<IMediaOverview, MediaOverviewReader>();

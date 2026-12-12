@@ -25,6 +25,7 @@ public static class ModuleDatabases
                 npgsql => npgsql.MigrationsHistoryTable(SchemaName.MigrationsHistoryTable, TContext.Schema))
             .UseSnakeCaseNamingConvention());
         services.AddSingleton(new ModuleDatabase(typeof(TContext), TContext.Schema));
+        services.AddScoped<IOrganizationDataEraser, ModuleDataEraser<TContext>>();
         return services;
     }
 

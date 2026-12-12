@@ -1,0 +1,44 @@
+@using Linkivi.Organizations.Offers
+@inject IStringLocalizer<OfferText> T
+
+@* « Choisir une offre » (maquette reglages-offre.html, frame 8): until online payment, the owner writes to Linkivi. *@
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="choose-title" data-choose-offer>
+    <div class="modal-head">
+      <h2 id="choose-title">@T["ChooseOffer"]</h2>
+      <a class="modal-close" href="/organization/offer" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="plan-options">
+        @foreach (var plan in Paid)
+        {
+          <div class="plan-option">
+            <PlanPill Plan="plan" />
+            <span>@T["Option_" + plan]</span>
+            @if (plan == View.Offer.Plan)
+            {
+              <span class="current">@T["Current"]</span>
+            }
+          </div>
+        }
+      </div>
+      <p class="muted">@T["CardPayment"] <span class="soon">@T["Soon"]</span> · @T["ChooseNote"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/organization/offer">@T["Cancel"]</a>
+      @if (View.ContactEmail is not null)
+      {
+        <a class="btn btn-primary" href="@Mailto"><Icon Name="mail" />@T["ContactLinkivi"]</a>
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  private static readonly Plan[] Paid = [Plan.Essential, Plan.Pro, Plan.OnPremise];
+
+  [Parameter, EditorRequired]
+  public OfferView View { get; set; } = default!;
+
+  private string Mailto => $"mailto:{View.ContactEmail}?subject={Uri.EscapeDataString(T["ContactSubject", View.OrganizationName])}";
+}

@@ -94,12 +94,6 @@ internal enum ScreenOutcome
 
     /// <summary>The scene is shown, programmed or in a playlist (scenes.md, rules 12 and 16).</summary>
     InUse,
-
-    /// <summary>The company has as many screens as its offer allows (facturation.md, rule 2).</summary>
-    PlanScreens,
-
-    /// <summary>Scenes are not in the offer of the company (facturation.md, rule 3).</summary>
-    PlanScenes,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>

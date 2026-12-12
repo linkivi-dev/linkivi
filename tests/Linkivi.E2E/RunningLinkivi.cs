@@ -60,6 +60,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Media:Converter", "Fake")
                 .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake")
                 .UseSetting("Plans:NewAccounts", "Essential")
+                .UseSetting("Platform:ContactEmail", "contact@linkivi.test")
                 .UseSetting("Android:Apk", apk)
                 .UseSetting("RaspberryPi:Folder", raspberryPi));
         host.UseKestrel(0);
@@ -125,6 +126,24 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }
 
+
+    /// <summary>Puts the company of this account in Free, ending in <paramref name="left"/>, or suspended at its end when <paramref name="left"/> is not positive (facturation.md, rules 2 and 4).</summary>
+    public async Task GiveFreeAsync(string email, TimeSpan left)
+    {
+        await using var connection = new Npgsql.NpgsqlConnection(postgres.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new Npgsql.NpgsqlCommand(
+            """
+            UPDATE organizations.organizations o SET plan = 'Free', free_ends_at = now() + @left,
+              suspension = CASE WHEN @left > interval '0' THEN 'None' ELSE 'FreeEnded' END,
+              suspended_at = CASE WHEN @left > interval '0' THEN NULL ELSE now() END
+            FROM organizations.memberships m JOIN accounts."AspNetUsers" u ON u.id = m.account_id
+            WHERE m.organization_id = o.id AND u.normalized_email = upper(@email)
+            """, connection);
+        command.Parameters.AddWithValue("left", left);
+        command.Parameters.AddWithValue("email", email);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
+    }
     public static Task CaptureAsync(IPage page, string name) =>
         page.ScreenshotAsync(new() { Path = Path.Combine(CapturesFolder, name + ".png"), FullPage = true });
 

@@ -103,17 +103,13 @@ public partial class CompositionsPage
 
     private async Task DuplicateAsync()
     {
-        var (outcome, copy) = Guid.TryParse(Form("duplicate"), out var id) ? await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) : (PlaylistOutcome.NotFound, null);
-        if (outcome != PlaylistOutcome.Done)
+        if (!Guid.TryParse(Form("duplicate"), out var id) || await Library.DuplicateAsync(id, name => T["CopyOf", name].Value) is not { } made)
         {
-            error = outcome == PlaylistOutcome.PlanLimit ? T["PlanCompositions"].Value : T["Gone"].Value;
+            error = T["Gone"].Value;
             return;
         }
 
-        if (copy is { } made)
-        {
-            await desk.FollowAsync(id, made);
-        }
+        await desk.FollowAsync(id, made);
 
         Navigation.NavigateTo(Here(folder?.Id, "done=Duplicated"));
     }

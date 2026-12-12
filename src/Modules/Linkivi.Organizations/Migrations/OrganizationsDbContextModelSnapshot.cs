@@ -225,6 +225,10 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("default_content_seconds");
 
+                    b.Property<DateTimeOffset?>("FreeEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("free_ends_at");
+
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(8)
@@ -243,11 +247,30 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("plan");
 
+                    b.Property<int>("RemindersSent")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminders_sent");
+
                     b.Property<string>("ScreenSettingsCode")
                         .IsRequired()
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)")
                         .HasColumnName("screen_settings_code");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suspended_at");
+
+                    b.Property<string>("Suspension")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("suspension");
+
+                    b.Property<string>("SuspensionReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("suspension_reason");
 
                     b.Property<string>("TimeZone")
                         .IsRequired()

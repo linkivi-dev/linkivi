@@ -446,7 +446,6 @@
   <data name="OddShape" xml:space="preserve"><value>Forme différente</value></data>
   <data name="OddShapeIn" xml:space="preserve"><value>Réduite avec des bandes dans la partie {0} de « {1} »</value></data>
   <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
-  <data name="PlanPlaylists" xml:space="preserve"><value>Votre offre Free contient 10 listes. Supprimez-en une qui ne sert plus ; l'offre Essentiel arrive bientôt.</value></data>
   <data name="SlidesAll" xml:space="preserve"><value>Tout le diaporama</value></data>
   <data name="SlidesAllHint" xml:space="preserve"><value>Valeurs de départ de chaque élément ; un élément peut avoir les siennes.</value></data>
   <data name="SlideRankVideo" xml:space="preserve"><value>Vidéo {0} sur {1}</value></data>
@@ -471,15 +470,12 @@
   <data name="SetWeatherShow" xml:space="preserve"><value>Maintenant, ou maintenant et 3 jours</value></data>
   <data name="SetWeatherUnit" xml:space="preserve"><value>°C · km/h ou °F · mph</value></data>
   <data name="SetWeatherSpot" xml:space="preserve"><value>Coin ou bandeau, taille, apparence</value></data>
-  <data name="StoreLocked" xml:space="preserve"><value>Pas dans l’offre Free</value></data>
-  <data name="StoreLockedText" xml:space="preserve"><value>Cette application fait partie de l’offre Essentiel, qui arrive bientôt.</value></data>
   <data name="Uninstall" xml:space="preserve"><value>Désinstaller</value></data>
   <data name="UninstallTitle" xml:space="preserve"><value>Désinstaller « {0} » ?</value></data>
   <data name="UninstallText" xml:space="preserve"><value>« {0} » ne sera plus proposée, et son widget quitte les écrans qui l’ont au prochain « Publier ».</value></data>
   <data name="UninstallKeeps" xml:space="preserve"><value>Ses réglages sont gardés : si vous la réinstallez, ils reviennent tels quels.</value></data>
   <data name="DoneInstalled" xml:space="preserve"><value>« {0} » est installée.</value></data>
   <data name="DoneUninstalled" xml:space="preserve"><value>« {0} » est désinstallée.</value></data>
-  <data name="InstallNotInPlan" xml:space="preserve"><value>« {0} » n’est pas dans l’offre Free. L’offre Essentiel arrive bientôt.</value></data>
   <data name="WeatherNew" xml:space="preserve"><value>Nouvelle météo</value></data>
   <data name="WeatherDefaultName" xml:space="preserve"><value>Météo · {0}</value></data>
   <data name="WeatherPresentation" xml:space="preserve"><value>Présentation</value></data>

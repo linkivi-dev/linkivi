@@ -36,4 +36,10 @@ If you do not know this person, ignore this e-mail.</value></data>
 {3} has transferred to you the ownership of {2} on Linkivi. You now manage the subscription and can delete the company; {3} becomes an administrator.
 
 Open Linkivi: {1}</value></data>
+  <data name="ErasureSubject" xml:space="preserve"><value>The data of {0} will be erased on {1}</value></data>
+  <data name="ErasureBody" xml:space="preserve"><value>Hello {0},
+
+The trial of {2} on Linkivi has ended and the account is suspended. Its data (media, playlists, screens) will be erased on {3}.
+
+To keep it, choose an offer: {1}</value></data>
 </root>

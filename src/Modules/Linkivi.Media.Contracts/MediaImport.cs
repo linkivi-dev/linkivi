@@ -10,12 +10,6 @@ public enum ImportRefusal
     StorageFailed,
     TooLong,
     VideosUnavailable,
-
-    /// <summary>The media library holds as many bytes as the offer allows (facturation.md, rule 2).</summary>
-    LibraryFull,
-
-    /// <summary>The media library holds as many media as the offer allows.</summary>
-    MediaLimit,
 }
 
 /// <summary>What one import takes.</summary>

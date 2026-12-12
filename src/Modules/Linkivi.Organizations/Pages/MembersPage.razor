@@ -12,7 +12,10 @@
 <ManagersOnly>
   <div class="page-full">
     <OrganizationTabs MemberCount="members.Count">
-      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Members + "?invite=true")"><Icon Name="plus" Class="i-sm" />@T["InviteMember"]</a></Action>
+      <Action>@if (Access.CanManage)
+        {
+          <a class="btn btn-primary" href="@(OrganizationTabs.Members + "?invite=true")"><Icon Name="plus" Class="i-sm" />@T["InviteMember"]</a>
+        }</Action>
     </OrganizationTabs>
     @if (Done is not null)
     {
@@ -38,7 +41,7 @@
             {
               <span class="muted" title="@T["YourRoleHint"]">@T["YourRole"]</span>
             }
-            else if (member.Role != MemberRole.Owner)
+            else if (member.Role != MemberRole.Owner && Access.CanManage)
             {
               @if (member.IsActive)
               {
@@ -78,7 +81,10 @@
     }
   </div>
 
-  <MemberDialogs Members_="members" Zones="zones" />
+  @if (Access.CanManage)
+  {
+    <MemberDialogs Members_="members" Zones="zones" />
+  }
 </ManagersOnly>
 
 @code {
@@ -91,7 +97,7 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (!Access.CanManage)
+    if (!Access.CanView)
     {
       return;
     }

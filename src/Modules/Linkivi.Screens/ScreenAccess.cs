@@ -11,10 +11,10 @@ internal sealed class ScreenAccess(ISignedInPerson person)
 {
     public bool CanView => person.Organization is not null;
 
-    public bool CanEdit => person.Organization?.Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
+    public bool CanEdit => person.Organization?.CanEdit == true;
 
     /// <summary>The owner and the administrators: they aim schedules at every screen (ecrans.md, rule 40).</summary>
-    public bool CanManage => person.Organization?.Role.ManagesOrganization() == true;
+    public bool CanManage => person.Organization?.CanManage == true;
 
     public Guid AccountId => person.Account?.Id ?? Guid.Empty;
 

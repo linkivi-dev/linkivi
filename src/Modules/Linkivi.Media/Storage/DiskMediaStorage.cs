@@ -69,6 +69,15 @@ internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvi
         }
     }
 
+    public void DeleteOrganization(Guid organizationId)
+    {
+        var folder = PathOf(organizationId.ToString("N"));
+        if (Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     public string? LocalFile(string key)
     {
         var path = PathOf(key);

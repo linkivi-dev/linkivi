@@ -1,0 +1,43 @@
+@inject IStringLocalizer<OfferText> T
+@inject TimeProvider Clock
+
+@* At the top of every page for the owner and the administrators (facturation.md, rules 3, 4 and 4 bis): the days left of Free, grey,
+   then orange from 3 days, bold the last day; the suspension, with the day the data is erased. *@
+@if (Offer is { } offer && Membership?.Role.ManagesOrganization() == true)
+{
+  @if (offer.Suspended)
+  {
+    <div class="alert alert-warn plan-banner plan-banner-suspended" role="status" data-offer-banner="suspended">
+      <Icon Name="pause" />
+      <span>@(offer.Suspension == Suspension.FreeEnded ? T["SuspendedFree", Day(offer.ErasedAt)] : T["SuspendedTeam"])</span>
+      @if (offer.Suspension == Suspension.FreeEnded)
+      {
+        <a class="btn btn-primary" href="@ChooseHref">@T["ChooseOffer"]</a>
+      }
+    </div>
+  }
+  else if (offer.DaysLeft(Clock.GetUtcNow()) is { } days)
+  {
+    <div class="alert @(days <= 3 ? "alert-warn" : "alert-neutral") plan-banner @(days <= 1 ? "plan-banner-last" : "")" role="status" data-offer-banner="@days">
+      <Icon Name="timer" />
+      <span>@(days <= 1 ? T["BannerLastDay"] : T["BannerFree", days])</span>
+      <a class="btn @(days <= 3 ? "btn-primary" : "btn-secondary")" href="@ChooseHref">@T["ChooseOffer"]</a>
+    </div>
+  }
+}
+
+@code {
+  [Parameter]
+  public OfferStatus? Offer { get; set; }
+
+  [Parameter]
+  public MembershipSummary? Membership { get; set; }
+
+  [Parameter]
+  public TimeZoneInfo? Zone { get; set; }
+
+  private string ChooseHref => Membership?.Role == MemberRole.Owner ? "/organization/offer?choose=1" : "/organization/offer";
+
+  private string Day(DateTimeOffset? at) =>
+    at is { } moment ? TimeZoneInfo.ConvertTime(moment, Zone ?? TimeZoneInfo.Utc).ToString("D", System.Globalization.CultureInfo.CurrentCulture) : "";
+}

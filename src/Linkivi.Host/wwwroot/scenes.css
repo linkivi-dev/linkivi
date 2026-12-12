@@ -79,7 +79,3 @@
 .scene-odd-list p { margin: 0 0 4px; }
 .scene-odd-list p:last-child { margin-bottom: 0; }
 .scene-modal:has(#screen-tab-widgets:checked) :is(.scene-compose, .scene-odd) { display: none; }
-
-/* Scenes outside the offer (facturation.md, rule 3) */
-.scenes-locked-drawings { display: flex; gap: 12px; margin-bottom: 8px; }
-.scenes-locked-drawings .scene-layout-box { display: block; width: 96px; height: 54px; }

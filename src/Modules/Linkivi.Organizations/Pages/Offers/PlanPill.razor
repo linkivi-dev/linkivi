@@ -1,0 +1,29 @@
+@* An offer as a coloured pill with its icon (maquettes reglages-offre.html and admin-console-clients.html). *@
+@using Linkivi.Organizations.Contracts
+@inject IStringLocalizer<OfferText> T
+
+<span class="plan @Css @(Large ? "plan-lg" : "")"><Icon Name="@IconName" />@T["Plan_" + Plan]</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+
+  [Parameter]
+  public bool Large { get; set; }
+
+  private string Css => Plan switch
+  {
+    Plan.Free => "plan-free",
+    Plan.Essential => "plan-essential",
+    Plan.Pro => "plan-pro",
+    _ => "plan-onprem",
+  };
+
+  private string IconName => Plan switch
+  {
+    Plan.Free => "leaf",
+    Plan.Essential => "check-circle",
+    Plan.Pro => "star",
+    _ => "server",
+  };
+}

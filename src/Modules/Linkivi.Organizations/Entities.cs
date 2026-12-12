@@ -27,7 +27,24 @@ internal sealed class Organization
     /// <summary>The offer (facturation.md, rule 1); the accounts made before the offers stayed in Essential.</summary>
     public Plan Plan { get; set; }
 
+    /// <summary>The end of Free (facturation.md, rule 2); null for a paid offer.</summary>
+    public DateTimeOffset? FreeEndsAt { get; set; }
+
+    public Suspension Suspension { get; set; }
+
+    public DateTimeOffset? SuspendedAt { get; set; }
+
+    public const int SuspensionReasonMaxLength = 200;
+
+    /// <summary>The optional reason of a suspension by the Linkivi team, seen by the team only (administration.md, rule 6).</summary>
+    public string? SuspensionReason { get; set; }
+
+    /// <summary>The days a reminder of the coming erasure was e-mailed, so that each is sent once (facturation.md, rule 4).</summary>
+    public int RemindersSent { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
+
+    public OfferStatus Offer => new(Plan, FreeEndsAt, Suspension, SuspendedAt);
 }
 
 /// <summary>The code that opens the hidden settings of the screens' shells (rule 4 bis; players.md, rule 25).</summary>

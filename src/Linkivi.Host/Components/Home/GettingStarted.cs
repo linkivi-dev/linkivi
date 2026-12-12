@@ -1,5 +1,4 @@
 using Linkivi.Accounts.Contracts;
-using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists;
 using Linkivi.Screens;
 using Linkivi.Ui;
@@ -11,7 +10,7 @@ public sealed class GettingStarted(ISignedInPerson person, IScreenOverview scree
 {
     public async Task<StartStep?> NextAsync(CancellationToken cancellationToken = default)
     {
-        if (person.Organization?.Role is not (MemberRole.Owner or MemberRole.Admin or MemberRole.Editor)
+        if (person.Organization?.CanEdit != true
             || (await screens.ReadAsync(cancellationToken).ConfigureAwait(false)).Total > 0)
         {
             return null;

@@ -1,6 +1,5 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Folders.Contracts;
-using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Folders;
@@ -219,7 +218,7 @@ internal sealed class FolderService(FoldersDbContext db, ISignedInPerson person,
 
     private void DemandEdit()
     {
-        if (person.Organization?.Role is not (MemberRole.Owner or MemberRole.Admin or MemberRole.Editor))
+        if (person.Organization?.CanEdit != true)
         {
             throw new UnauthorizedAccessException("Only those who change the pages put items in folders.");
         }
