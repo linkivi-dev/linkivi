@@ -109,6 +109,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .app-dot .i { width: 18px; height: 18px; stroke-width: 2; }
 .app-dot.sm { width: 22px; height: 22px; }
 .app-dot.sm .i { width: 12px; height: 12px; }
+.app-dot.is-brand { background: none !important; }
+.app-dot.is-brand .brand-logo { width: 100%; height: 100%; display: block; }
 .app-image, .app-slideshow-images { background: #f0a92e; }
 .app-video, .app-slideshow-videos { background: #7b5cc4; }
 .app-composition { background: #4f6bed; }
