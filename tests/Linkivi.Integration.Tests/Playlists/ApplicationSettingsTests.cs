@@ -103,7 +103,7 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_catalogue_shows_the_coming_applications_and_widgets()
+    public async Task The_catalogue_shows_the_coming_applications_and_the_widgets_on_and_off()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
@@ -115,8 +115,12 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         Assert.Contains("LinkedIn", apps, StringComparison.Ordinal);
         Assert.Contains("Bientôt", apps, StringComparison.Ordinal);
         Assert.Contains("Installée", apps, StringComparison.Ordinal);
-        Assert.Contains("Sur aucun écran", widgets, StringComparison.Ordinal);
-        Assert.Contains("Bientôt", widgets, StringComparison.Ordinal);
+        Assert.Contains("Actifs · 0", widgets, StringComparison.Ordinal);
+        Assert.Contains("Inactifs · 6", widgets, StringComparison.Ordinal);
+        Assert.Contains("Compte à rebours", widgets, StringComparison.Ordinal);
+        Assert.Contains("QR code", widgets, StringComparison.Ordinal);
+        Assert.DoesNotContain("Bientôt", widgets, StringComparison.Ordinal);
+        Assert.DoesNotContain("Logo", widgets, StringComparison.Ordinal);
     }
 
     [Fact]

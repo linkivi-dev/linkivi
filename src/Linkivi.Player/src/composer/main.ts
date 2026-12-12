@@ -74,7 +74,14 @@ function drawings(): void {
       return;
     }
     box.dataset.drawn = "1";
-    const drawn = drawPage(page, { source: (media, src) => (media ? `/media/${media}${box.dataset.still ? "/thumbnail" : ""}` : src ?? null), still: !!box.dataset.still });
+    const units = box.closest<HTMLElement>("[data-countdown-units]")?.dataset.countdownUnits;
+    const zone = box.closest<HTMLElement>("[data-tz]")?.dataset.tz || undefined;
+    const drawn = drawPage(page, {
+      source: (media, src) => (media ? `/media/${media}${box.dataset.still ? "/thumbnail" : ""}` : src ?? null),
+      still: !!box.dataset.still,
+      zone,
+      ...(units ? { texts: { CountdownUnits: units } } : {}),
+    });
     box.replaceChildren(drawn);
     const fit = () => fitInto(drawn, page, box.clientWidth, box.clientHeight);
     fit();

@@ -89,6 +89,8 @@ public sealed partial class ScreensPage
     {
         ScreenOutcome.WidgetTextMissing => T["WidgetTextMissing"].Value,
         ScreenOutcome.WidgetPlaceMissing => T["WidgetPlaceMissing"].Value,
+        ScreenOutcome.WidgetLinkInvalid => T["WidgetLinkInvalid"].Value,
+        ScreenOutcome.WidgetDateMissing => T["WidgetDateMissing"].Value,
         ScreenOutcome.WidgetTextTooLong => T["WidgetTextTooLong"].Value,
         ScreenOutcome.WidgetLabelTooLong => T["WidgetLabelTooLong", WidgetSettings.LabelMaxLength].Value,
         ScreenOutcome.WidgetPlaceTaken => T["WidgetPlaceTaken"].Value,

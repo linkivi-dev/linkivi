@@ -32,7 +32,7 @@
         var key = WidgetCatalogue.Of(kind).Key;
         var name = T["Widget" + key];
         var field = $"Input.W.{kind}.";
-        <div class="wg-item" data-kind="@kind" data-titles="@(kind == WidgetKind.Rss ? Titles : null)">
+        <div class="wg-item" data-kind="@kind" data-titles="@(kind == WidgetKind.Rss ? Titles : null)" data-units="@(kind == WidgetKind.Countdown ? T["CountdownUnits"].Value : null)" data-fix="@(kind == WidgetKind.QrCode ? T["QrFix"].Value : null)">
           <input class="sr-only wg-pick" type="radio" name="widget-selected" id="wsel-@kind" value="@kind" checked="@(kind == Selected)" />
           @if (Editable)
           {
@@ -104,6 +104,14 @@
             else if (kind == WidgetKind.Weather)
             {
               <WeatherFields Settings="widget.Settings" Field="@field" Editable="Editable" />
+            }
+            else if (kind == WidgetKind.QrCode)
+            {
+              <QrFields Settings="widget.Settings" Field="@field" Editable="Editable" />
+            }
+            else if (kind == WidgetKind.Countdown)
+            {
+              <CountdownFields Settings="widget.Settings" Field="@field" Editable="Editable" Zone="@Zone" />
             }
             else
             {

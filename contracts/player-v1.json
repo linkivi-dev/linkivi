@@ -1134,9 +1134,44 @@
               "string"
             ],
             "description": "For the weather: \u00AB c \u00BB (\u00B0C and km/h) or \u00AB f \u00BB (\u00B0F and mph)."
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a QR code (\u00AB qrcode \u00BB): the http or https link it opens (applications.md, rule 80); its text under it is string? PlayerWidget.Text."
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a countdown (\u00AB countdown \u00BB): the moment it counts to, \u00AB 2027-03-01T09:00 \u00BB at the company\u0027s time (applications.md, rules 81 and\n82); its title is string? PlayerWidget.Text."
+          },
+          "display": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a countdown: \u00AB dhm \u00BB (days, hours, minutes), \u00AB days \u00BB (\u00AB J-12 \u00BB) or \u00AB dhms \u00BB (and the seconds)."
+          },
+          "after": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a countdown: after the date, \u00AB hide \u00BB or \u00AB text \u00BB (string? PlayerWidget.Done until midnight of that day, then hidden)."
+          },
+          "done": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a countdown whose string? PlayerWidget.After is \u00AB text \u00BB: what it shows after the date."
           }
         },
-        "description": "A widget (applications.md, rules 22 to 27): Kind \u00AB clock \u00BB, \u00AB ticker \u00BB or \u00AB message \u00BB; Place\n\u00AB top-left \u00BB, \u00AB top-right \u00BB, \u00AB bottom-left \u00BB, \u00AB bottom-right \u00BB, \u00AB band-top \u00BB or \u00AB band-bottom \u00BB; Size \u00AB small \u00BB,\n\u00AB medium \u00BB or \u00AB large \u00BB; Look \u00AB dark \u00BB, \u00AB light \u00BB or \u00AB color \u00BB. A clock has its Face (\u00AB digital \u00BB,\n\u00AB analog \u00BB), its Date (\u00AB none \u00BB, \u00AB short \u00BB, \u00AB long \u00BB) and Hour24; a ticker or a message its\nText (a blank line between two messages of a ticker), a ticker its Label and Speed\n(\u00AB slow \u00BB, \u00AB normal \u00BB, \u00AB fast \u00BB). A clock or a message in a band has its Align (\u00AB left \u00BB, \u00AB center \u00BB, \u00AB right \u00BB);\nnone means \u00AB left \u00BB."
+        "description": "A widget (applications.md, rules 22 to 27 and 78 to 82): Kind \u00AB clock \u00BB, \u00AB ticker \u00BB, \u00AB message \u00BB, \u00AB countdown \u00BB,\n\u00AB qrcode \u00BB, \u00AB weather \u00BB or \u00AB rss \u00BB; Place\n\u00AB top-left \u00BB, \u00AB top-right \u00BB, \u00AB bottom-left \u00BB, \u00AB bottom-right \u00BB, \u00AB band-top \u00BB or \u00AB band-bottom \u00BB; Size \u00AB small \u00BB,\n\u00AB medium \u00BB or \u00AB large \u00BB; Look \u00AB dark \u00BB, \u00AB light \u00BB or \u00AB color \u00BB. A clock has its Face (\u00AB digital \u00BB,\n\u00AB analog \u00BB), its Date (\u00AB none \u00BB, \u00AB short \u00BB, \u00AB long \u00BB) and Hour24; a ticker or a message its\nText (a blank line between two messages of a ticker), a ticker its Label and Speed\n(\u00AB slow \u00BB, \u00AB normal \u00BB, \u00AB fast \u00BB). A clock or a message in a band has its Align (\u00AB left \u00BB, \u00AB center \u00BB, \u00AB right \u00BB);\nnone means \u00AB left \u00BB."
       },
       "Stream": {
         "type": "string",

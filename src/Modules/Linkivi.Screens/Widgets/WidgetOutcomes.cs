@@ -14,6 +14,8 @@ internal static class WidgetOutcomes
         WidgetOutcome.NotAFeed => ScreenOutcome.WidgetNotAFeed,
         WidgetOutcome.CountInvalid => ScreenOutcome.WidgetCountInvalid,
         WidgetOutcome.PlaceMissing => ScreenOutcome.WidgetPlaceMissing,
+        WidgetOutcome.LinkInvalid => ScreenOutcome.WidgetLinkInvalid,
+        WidgetOutcome.DateMissing => ScreenOutcome.WidgetDateMissing,
         _ => ScreenOutcome.WidgetRefused,
     };
 }

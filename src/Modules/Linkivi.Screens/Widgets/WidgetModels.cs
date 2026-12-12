@@ -19,6 +19,12 @@ public enum WidgetOutcome
 
     /// <summary>A weather widget without a place (rule 65).</summary>
     PlaceMissing,
+
+    /// <summary>A QR code without a link it can open (rule 80).</summary>
+    LinkInvalid,
+
+    /// <summary>A countdown without its date and time (rule 81).</summary>
+    DateMissing,
 }
 
 /// <summary>A line of Réglages > Widgets (applications.md, rule 19): the kind, whether it is on, and the screens it is on.</summary>
@@ -55,7 +61,11 @@ internal static class WidgetChecks
         return widget.Kind == WidgetKind.Weather && widget.Settings.WeatherPlace is null ? WidgetOutcome.PlaceMissing
             : widget.Kind == WidgetKind.Rss && FeedAddress.Normalize(widget.Settings.Address) is null ? WidgetOutcome.AddressInvalid
             : widget.Kind == WidgetKind.Rss && widget.Settings.Count is < 1 or > WidgetSettings.MaxTitles ? WidgetOutcome.CountInvalid
-            : widget.Kind is not (WidgetKind.Clock or WidgetKind.Rss or WidgetKind.Weather) && text.Length == 0 ? WidgetOutcome.TextMissing
+            : widget.Kind == WidgetKind.QrCode && !WidgetSettings.IsLink(widget.Settings.Address.Trim()) ? WidgetOutcome.LinkInvalid
+            : widget.Kind == WidgetKind.QrCode && text.Length > WidgetSettings.QrTextMaxLength ? WidgetOutcome.TextTooLong
+            : widget.Kind == WidgetKind.Countdown && widget.Settings.Moment is null ? WidgetOutcome.DateMissing
+            : widget.Kind == WidgetKind.Countdown && (text.Length > WidgetSettings.TitleMaxLength || widget.Settings.Done.Trim().Length > WidgetSettings.DoneMaxLength) ? WidgetOutcome.TextTooLong
+            : widget.Kind is WidgetKind.Ticker or WidgetKind.Message && text.Length == 0 ? WidgetOutcome.TextMissing
             : widget.Kind == WidgetKind.Ticker && text.Length > WidgetSettings.TickerMaxLength ? WidgetOutcome.TextTooLong
             : widget.Kind == WidgetKind.Message && text.Length > WidgetSettings.MessageMaxLength ? WidgetOutcome.TextTooLong
             : widget.Kind is WidgetKind.Ticker or WidgetKind.Rss or WidgetKind.Weather && widget.Settings.Label.Trim().Length > WidgetSettings.LabelMaxLength ? WidgetOutcome.LabelTooLong
@@ -104,6 +114,15 @@ internal static class WidgetChecks
                 Wind = posted.Wind,
                 Unit = WidgetSettings.Units.Contains(posted.Unit) ? posted.Unit : standard.Unit,
                 Align = Aligned(posted.Align),
+            },
+            WidgetKind.QrCode => standard with { Address = posted.Address.Trim(), Text = posted.Text.Trim() },
+            WidgetKind.Countdown => standard with
+            {
+                Text = posted.Text.Trim(),
+                At = posted.At.Trim(),
+                Display = WidgetSettings.Displays.Contains(posted.Display) ? posted.Display : standard.Display,
+                After = WidgetSettings.Afters.Contains(posted.After) ? posted.After : standard.After,
+                Done = posted.Done.Trim(),
             },
             _ => standard with { Text = posted.Text.Trim(), Align = Aligned(posted.Align) },
         };
