@@ -39,7 +39,7 @@ public static class SignedInPersonMiddleware
         var person = http.RequestServices.GetRequiredService<SignedInPerson>();
         var membership = await http.RequestServices.GetRequiredService<IOrganizationDirectory>()
             .MembershipAsync(account.Id, http.RequestAborted).ConfigureAwait(false);
-        person.Account = new AccountSummary(account.Id, account.DisplayName, account.Email!, account.Language, account.Theme);
+        person.Account = new AccountSummary(account.Id, account.DisplayName, account.Email!, account.Language, account.Theme, account.IsSuperAdmin);
         if (membership is null)
         {
             return;

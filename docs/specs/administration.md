@@ -1,6 +1,6 @@
 # Console d'administration et revendeurs
 
-- **Statut** : console Clients validée en maquette le 2026-12-12 ; règles détaillées à rédiger
+- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
 - **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
@@ -27,13 +27,25 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 | Compte super-administrateur de la plateforme, créé au premier démarrage | garder | Un seul compte, créé depuis la configuration du serveur ; aucun compte du POC repris. |
 
 ## Règles
-Reprises de la maquette validée le 2026-12-12 ; le détail (messages, cas limites) est à rédiger avant de coder.
+Reprises de la maquette validée le 2026-12-12.
 1. **Clients** : une seule page. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Free, Essentiel, Pro, On premise ; sous Free, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
 2. **États** : Actif ; Invitation envoyée (le propriétaire ne s'est pas encore connecté) ; Suspendu · fin de Free (avec la date de suppression des données, `facturation.md` règle 4) ; Suspendu par l'équipe.
 3. **Créer un client** : nom, e-mail du propriétaire, offre (Free par défaut, fin à 7 jours modifiable ; pas de date pour une offre payante). « Créer et inviter » envoie au propriétaire un e-mail pour choisir son mot de passe ; le lien vaut 7 jours, « Renvoyer l'invitation » en donne un nouveau et annule l'ancien. Les jours de Free comptent dès la création. Un e-mail qui a déjà un compte est refusé. L'inscription libre reste possible ; les deux donnent le même client.
 4. **Prolonger Free** : pour un client en Free seulement. Comptée depuis la fin prévue, ou depuis aujourd'hui si Free est terminé ; prolonger un Free terminé réactive le client.
 5. **Changer d'offre** : effet immédiat en attendant Stripe. Passer à une offre payante réactive un client suspendu par fin de Free. Repasser un client payant en Free lui donne une nouvelle fin à 7 jours.
 6. **Suspendre** : fenêtre de confirmation avec un motif facultatif, vu de l'équipe seule. Mêmes effets que la fin de Free (écrans « Compte suspendu », propriétaire et administrateurs en lecture seule), mais les données sont gardées jusqu'à la réactivation. Réactiver se fait en un clic, sans fenêtre. Ni « Suspendre » ni « Changer d'offre » ne sont rouges : rien n'est supprimé.
+7. **Accès** : la console est à `/console`, pour le super-administrateur seul (`Platform__SuperAdmin__*`, avec `__Language` facultatif). Après sa connexion, il y arrive directement ; toute autre personne est refusée, et une requête envoyée à la main est refusée par le serveur.
+8. **Écrans hors ligne** : un écran compte hors ligne après 6 minutes sans contact, pour ne jamais compter un écran en veille (qui se signale toutes les 5 minutes).
+9. **Client créé par l'équipe** : fuseau Europe/Zurich et langue des écrans par défaut, que le propriétaire change dans Réglages › Entreprise. Sa fin de Free est la fin du jour choisi, à l'heure de ce fuseau.
+
+Écarts du code :
+- Pas d'état « chargement » ni « erreur » : les pages sont rendues par le serveur en une fois.
+- « Cette adresse a déjà un compte Linkivi » ne nomme pas l'entreprise de ce compte.
+- La fenêtre « Changer d'offre » garde le bouton « Changer d'offre » quelle que soit l'offre choisie (pas « Passer à Essentiel »).
+- La date de suppression des données est sur la fiche, pas dans la liste.
+- Si le compte de l'équipe est aussi membre d'une entreprise, il arrive dans cette entreprise après sa connexion ; la console reste ouverte à `/console`.
+- Pendant une suspension par l'équipe, ni l'offre ni la fin de Free ne changent. Réactiver un client Free dont la fin est passée entre-temps le remet en « fin de Free » dans les 5 minutes ; « Prolonger Free » ou « Changer d'offre » lui rend alors l'accès.
+- « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

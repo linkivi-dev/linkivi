@@ -15,5 +15,5 @@ public interface ISignedInPerson
     MembershipSummary? Organization { get; }
 }
 
-/// <summary>Theme is « system », « light » or « dark » (charte « Thème »).</summary>
-public sealed record AccountSummary(Guid Id, string DisplayName, string Email, string Language, string Theme = "system");
+/// <summary>Theme is « system », « light » or « dark » (charte « Thème »). The super-administrator is the Linkivi team (administration.md).</summary>
+public sealed record AccountSummary(Guid Id, string DisplayName, string Email, string Language, string Theme = "system", bool IsSuperAdmin = false);

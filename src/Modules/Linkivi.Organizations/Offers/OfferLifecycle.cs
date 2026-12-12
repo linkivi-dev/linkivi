@@ -83,6 +83,11 @@ internal static partial class OfferLifecycle
         var directory = services.GetRequiredService<IAccountDirectory>();
         foreach (var organization in ended)
         {
+            if (!await EndedFree(db).AnyAsync(o => o.Id == organization && o.SuspendedAt <= limit, cancellationToken).ConfigureAwait(false))
+            {
+                continue;
+            }
+
             var accounts = await db.Memberships.IgnoreQueryFilters().Where(m => m.OrganizationId == organization)
                 .Select(m => m.AccountId).ToListAsync(cancellationToken).ConfigureAwait(false);
             foreach (var account in accounts)

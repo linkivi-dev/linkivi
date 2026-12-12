@@ -1,0 +1,163 @@
+@page "/console/clients/{Id:guid}"
+@layout ConsoleLayout
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = AccessPolicies.Platform)]
+@inject ClientReader Clients
+@inject ClientActions Actions
+@inject IStringLocalizer<ConsoleText> T
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@* The page of a client (administration.md, rules 2 to 6; maquette admin-console-clients.html, frames 6 to 12). *@
+<PageTitle>@(client?.Row.Name ?? T["Clients"]) · Linkivi</PageTitle>
+
+<div class="page-full">
+  <a class="back" href="/console"><Icon Name="arrow-left" Class="i-sm" />@T["Back"]</a>
+  @if (client is { Row: var row } && row is not null)
+  {
+    <div class="page-head">
+      <h1>@row.Name <span class="@ClientWords.Tag(row.State)" data-client-state="@row.State">@T["State_" + row.State]</span></h1>
+      <div class="actions">
+        @if (row.State == ClientState.SuspendedByTeam)
+        {
+          <form method="post" @formname="reactivate" @onsubmit="ReactivateAsync">
+            <AntiforgeryToken />
+            <button class="btn btn-primary" type="submit"><Icon Name="refresh" Class="i-sm" />@T["Reactivate"]</button>
+          </form>
+        }
+        else
+        {
+          @if (row.State == ClientState.Invited)
+          {
+            <form method="post" @formname="resend" @onsubmit="ResendAsync">
+              <AntiforgeryToken />
+              <button class="btn btn-primary" type="submit"><Icon Name="send" Class="i-sm" />@T["Resend"]</button>
+            </form>
+          }
+          @if (row.Offer.Plan == Plan.Free)
+          {
+            <a class="btn btn-secondary" href="@Here("extend=1")"><Icon Name="timer" Class="i-sm" />@T["ExtendFree"]</a>
+          }
+          <a class="btn @(row.State == ClientState.FreeEnded ? "btn-primary" : "btn-secondary")" href="@Here("plan=1")"><Icon Name="star" Class="i-sm" />@T["ChangePlan"]</a>
+          @if (row.State is ClientState.Active or ClientState.Invited)
+          {
+            <a class="btn btn-secondary" href="@Here("suspend=1")"><Icon Name="ban" Class="i-sm" />@T["Suspend"]</a>
+          }
+        }
+      </div>
+    </div>
+    @if (Done is { } done && ClientDialogs.Messages.Contains(done))
+    {
+      <div class="alert alert-success" role="status">@T["Done_" + done]</div>
+    }
+    @if (failure is not null)
+    {
+      <div class="alert alert-error" role="alert">@failure</div>
+    }
+    @switch (row.State)
+    {
+      case ClientState.FreeEnded:
+        <p class="alert alert-warn">@T["FreeEndedAlert", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone), ClientWords.LongDay(row.Offer.ErasedAt, row.TimeZone)]</p>
+        break;
+      case ClientState.SuspendedByTeam:
+        <p class="alert alert-neutral">@(client.SuspensionReason is { } reason
+          ? T["TeamAlertReason", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone), reason] : T["TeamAlert", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone)])</p>
+        break;
+      case ClientState.Invited:
+        <p class="alert alert-neutral">@T["InvitedAlert", row.OwnerEmail ?? "", ClientWords.LongDay(client.InvitedAt, row.TimeZone)]</p>
+        break;
+    }
+    <div class="section">
+      <dl class="facts">
+        <dt>@T["Plan"]</dt>
+        <dd><PlanPill Plan="row.Offer.Plan" /> @OfferNote(row)</dd>
+        @if (row.OwnerName is not null)
+        {
+          <dt>@T["Owner"]</dt>
+          <dd>@row.OwnerName · <a class="link" href="mailto:@row.OwnerEmail">@row.OwnerEmail</a></dd>
+          <dt>@T["Members"]</dt>
+          <dd>@(client.Members == 1 ? T["OneMember"] : T["MembersCount", client.Members])</dd>
+        }
+        <dt>@T["Screens"]</dt>
+        <dd>@ScreensFact(row)</dd>
+        <dt>@T["Created_On"]</dt>
+        <dd>@ClientWords.LongDay(row.CreatedAt, row.TimeZone)</dd>
+      </dl>
+    </div>
+    @if (client.Screens.Count > 0)
+    {
+      <h2 class="block-title">@T["Screens"]</h2>
+      <ul class="list" aria-label="@T["Screens"]">
+        <li class="fleet-row list-head" aria-hidden="true">
+          <span>@T["ColScreen"]</span><span>@T["ColZone"]</span><span>@T["ColDevice"]</span><span>@T["ColAdded"]</span><span>@T["ColState"]</span>
+        </li>
+        @foreach (var screen in client.Screens)
+        {
+          <li class="fleet-row">
+            <span class="cell-main">@screen.Name</span>
+            <span class="cell-num">@screen.Zone</span>
+            <span class="cell-num">@ClientWords.Device(screen.Device, T)</span>
+            <span class="cell-num">@ClientWords.Day(screen.PairedAt, row.TimeZone)</span>
+            <span class="since @(screen.Offline ? "is-off" : "")"><span class="usage-dot @(screen.Offline ? "dot-off" : "dot-ok")"></span>@T[screen.Offline ? "Offline" : "Online"]</span>
+          </li>
+        }
+      </ul>
+    }
+    <ClientDialogs Client="client" OnFailure="f => failure = f" />
+  }
+</div>
+
+@code {
+  [Parameter]
+  public Guid Id { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  private ClientDetails? client;
+  private string? failure;
+
+  protected override async Task OnInitializedAsync()
+  {
+    client = await Clients.FindAsync(Id);
+    if (client is null)
+    {
+      Navigation.NavigateTo("/console");
+    }
+  }
+
+  private string Here(string query) => $"/console/clients/{Id}?{query}";
+
+  private string OfferNote(ClientRow row) => row.Offer switch
+  {
+    { Suspension: Suspension.FreeEnded } => T["EndedOn", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone)],
+    _ when row.Offer.DaysLeft(Clock.GetUtcNow()) is { } days => T["FreeUntil", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone), days],
+    _ => "",
+  };
+
+  private string ScreensFact(ClientRow row) => row switch
+  {
+    { Screens: 0 } => T["ScreensNone"],
+    { Offer.Suspended: true } => T["ScreensSuspended", row.Screens],
+    _ => T["ScreensFacts", row.Screens, client!.Zones, row.Screens - row.Offline, row.Offline],
+  };
+
+  private async Task ResendAsync() => Finish(await Actions.ResendAsync(Id), "Resent");
+
+  private async Task ReactivateAsync() => Finish(await Actions.ReactivateAsync(Id), "Reactivated");
+
+  private void Finish(ClientChange change, string done)
+  {
+    if (change == ClientChange.Done)
+    {
+      Navigation.NavigateTo(Here("done=" + done));
+      return;
+    }
+
+    failure = T[change switch
+    {
+      ClientChange.TooManyEmails => "TooManyEmails",
+      ClientChange.HasAccount => "ResendHasAccount",
+      _ => "NotAllowed",
+    }];
+  }
+}

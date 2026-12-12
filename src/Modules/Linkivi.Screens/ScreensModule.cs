@@ -21,6 +21,7 @@ public sealed class ScreensModule : IModule
         services.AddModuleDbContext<ScreensDbContext>();
         services.AddSingleton<ScreenSignals>();
         services.AddSingleton<PlayerBuild>();
+        services.AddScoped<Linkivi.Screens.Contracts.IScreenCensus, ScreenCensus>();
         services.AddSingleton<CodeAttempts>();
         services.AddScoped<ScreenAccess>();
         services.AddScoped<ScreenDirectory>();

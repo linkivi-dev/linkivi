@@ -1,0 +1,111 @@
+@page "/console"
+@layout ConsoleLayout
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = AccessPolicies.Platform)]
+@inject ClientReader Clients
+@inject IStringLocalizer<ConsoleText> T
+@inject IStringLocalizer<OfferText> Offers
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@* « Clients » (administration.md, rules 1 to 3; maquette admin-console-clients.html, frames 1 to 5 and 13 to 17). *@
+<PageTitle>@T["Clients"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <div>
+      <h1>@T["Clients"]</h1>
+      <p class="intro">@T["Summary", ClientCount(clients.Count), clients.Sum(c => c.Screens), clients.Sum(c => c.Offline)]</p>
+    </div>
+    <a class="btn btn-primary" href="/console?new=1"><Icon Name="plus" Class="i-sm" />@T["NewClient"]</a>
+  </div>
+  @if (CreatedClient is { } created)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status">@T["Created", created.OwnerEmail ?? ""]</p></div>
+  }
+  @if (clients.Count == 0)
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="building" /></span>
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+    </div>
+  }
+  else
+  {
+    <FilterBar Action="/console" Query="query" Groups="ClientWords.Groups(query, T, Offers)" SearchId="client-search" SearchLabel="@T["Search"]"
+               Placeholder="@T["SearchPlaceholder"]" Count="@ClientCount(shown.Count)" />
+    @if (shown.Count == 0 && query.Search is { } search)
+    {
+      <div class="empty">
+        <span class="empty-icon"><Icon Name="search" /></span>
+        <b>@T["NoMatchTitle", search]</b>
+        <p>@T["NoMatchText"]</p>
+        <a class="btn btn-secondary btn-small" href="@query.With(FilterQuery.SearchKey, null)">@T["ClearSearch"]</a>
+      </div>
+    }
+    else if (shown.Count == 0)
+    {
+      <p class="muted">@T["NoFilterMatch"]</p>
+    }
+    else
+    {
+      <ul class="list" aria-label="@T["Clients"]">
+        <li class="org-row list-head" aria-hidden="true">
+          <span>@T["ColClient"]</span><span>@T["ColPlan"]</span><span>@T["ColScreens"]</span><span>@T["ColCreated"]</span><span>@T["ColState"]</span><span></span>
+        </li>
+        @foreach (var client in shown)
+        {
+          var off = client.State is ClientState.FreeEnded or ClientState.SuspendedByTeam;
+          <li>
+            <a class="org-row @(off ? "off" : "") @(client.Id == Created ? "new" : "")" href="/console/clients/@client.Id" data-client="@client.Name">
+              <span class="cell-main">@client.Name<span class="cell-sub">@client.OwnerEmail</span></span>
+              <span class="cell-plan"><PlanPill Plan="client.Offer.Plan" />@if (ClientWords.Note(client, T, now) is { } note)
+                {
+                  <span class="cell-note">@note</span>
+                }</span>
+              <span class="cell-num">@(client.Screens - client.Offline) <small>/ @client.Screens</small>@if (client.Offline > 0 && !off)
+                {
+                  <span class="off-count"><Icon Name="wifi-off" Class="i-sm" />@T["OfflineCount", client.Offline]</span>
+                }</span>
+              <span class="cell-num">@ClientWords.Day(client.CreatedAt, client.TimeZone)</span>
+              <span class="cell-state"><span class="@ClientWords.Tag(client.State)">@T["State_" + client.State]</span></span>
+              <span class="cell-meta"><PlanPill Plan="client.Offer.Plan" />@(client.Screens - client.Offline) / @client.Screens</span>
+              <Icon Name="chevron-right" Class="i-sm chev" />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
+@if (New)
+{
+  <NewClientDialog />
+}
+
+@code {
+  [SupplyParameterFromQuery(Name = "new")]
+  private int? NewQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "created")]
+  private Guid? Created { get; set; }
+
+  private bool New => NewQuery == 1;
+
+  private IReadOnlyList<ClientRow> clients = [];
+  private IReadOnlyList<ClientRow> shown = [];
+  private string ClientCount(int count) => count == 1 ? T["OneCount"] : T["Count", count];
+
+  private FilterQuery query = null!;
+  private DateTimeOffset now;
+
+  private ClientRow? CreatedClient => clients.FirstOrDefault(c => c.Id == Created);
+
+  protected override async Task OnInitializedAsync()
+  {
+    now = Clock.GetUtcNow();
+    query = FilterQuery.Read("/console", Navigation.Uri, ClientWords.Keys);
+    clients = await Clients.ListAsync();
+    shown = ClientWords.Filter(clients, query);
+  }
+}

@@ -19,7 +19,7 @@ internal sealed class ScreenDirectory(
     public static readonly TimeSpan OnlineFor = TimeSpan.FromSeconds(90);
 
     /// <summary>A sleeping screen gives a sign of life every 5 minutes (rule 44).</summary>
-    public static readonly TimeSpan AsleepFor = TimeSpan.FromMinutes(6);
+    public static readonly TimeSpan AsleepFor = Contracts.IScreenCensus.OfflineAfter;
 
     public async Task<Snapshot> ReadAsync(CancellationToken cancellationToken = default)
     {

@@ -22,5 +22,6 @@
     <ProjectReference Include="..\Linkivi.Media.Contracts\Linkivi.Media.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Playlists.Contracts\Linkivi.Playlists.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Screens.Contracts\Linkivi.Screens.Contracts.csproj" />
   </ItemGroup>
 </Project>

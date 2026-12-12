@@ -23,9 +23,11 @@ public sealed class AccountsModule : IModule
             .AddRequirements(new OrganizationMemberRequirement()).Build();
         services.AddAuthorizationBuilder()
             .AddPolicy(AccessPolicies.SignedIn, policy => policy.RequireAuthenticatedUser())
+            .AddPolicy(AccessPolicies.Platform, policy => policy.RequireAuthenticatedUser().AddRequirements(new PlatformTeamRequirement()))
             .SetDefaultPolicy(member)
             .SetFallbackPolicy(member);
         services.AddScoped<IAuthorizationHandler, OrganizationMemberHandler>();
+        services.AddScoped<IAuthorizationHandler, PlatformTeamHandler>();
 
         services.AddScoped<SignedInPerson>();
         services.AddScoped<ISignedInPerson>(provider => provider.GetRequiredService<SignedInPerson>());
