@@ -8,4 +8,7 @@ public static class AccessPolicies
 {
     /// <summary>Signed in, with or without an organization chosen (account and organization pages).</summary>
     public const string SignedIn = "signed-in";
+
+    /// <summary>The Linkivi team, on the platform's console (administration.md).</summary>
+    public const string Platform = "platform";
 }

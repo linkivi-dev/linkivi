@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Platform console</value></data>
+  <data name="Clients" xml:space="preserve"><value>Clients</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Team" xml:space="preserve"><value>The Linkivi team</value></data>
+  <data name="Summary" xml:space="preserve"><value>{0} · {1} screens, {2} of them offline.</value></data>
+  <data name="Count" xml:space="preserve"><value>{0} clients</value></data>
+  <data name="OneCount" xml:space="preserve"><value>1 client</value></data>
+  <data name="NewClient" xml:space="preserve"><value>New client</value></data>
+  <data name="Search" xml:space="preserve"><value>Search for a client</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Name or e-mail</value></data>
+  <data name="ColClient" xml:space="preserve"><value>Client</value></data>
+  <data name="ColPlan" xml:space="preserve"><value>Offer</value></data>
+  <data name="ColScreens" xml:space="preserve"><value>Screens online</value></data>
+  <data name="ColCreated" xml:space="preserve"><value>Created</value></data>
+  <data name="ColState" xml:space="preserve"><value>Status</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="Plan" xml:space="preserve"><value>Offer</value></data>
+  <data name="Screens" xml:space="preserve"><value>Screens</value></data>
+  <data name="WithOffline" xml:space="preserve"><value>With offline screens</value></data>
+  <data name="State_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="State_Invited" xml:space="preserve"><value>Invitation sent</value></data>
+  <data name="State_FreeEnded" xml:space="preserve"><value>Suspended · end of Free</value></data>
+  <data name="State_SuspendedByTeam" xml:space="preserve"><value>Suspended by the team</value></data>
+  <data name="OfflineCount" xml:space="preserve"><value>{0} offline</value></data>
+  <data name="DaysLeft" xml:space="preserve"><value>{0} d left</value></data>
+  <data name="EndedOn" xml:space="preserve"><value>Ended on {0}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No clients yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Create the first one, or wait for the first sign-up.</value></data>
+  <data name="NoMatchTitle" xml:space="preserve"><value>No client matches “{0}”</value></data>
+  <data name="NoMatchText" xml:space="preserve"><value>Search for a client name or its owner's e-mail.</value></data>
+  <data name="NoFilterMatch" xml:space="preserve"><value>No client with these filters.</value></data>
+  <data name="ClearSearch" xml:space="preserve"><value>Clear the search</value></data>
+  <data name="ClientName" xml:space="preserve"><value>Client name</value></data>
+  <data name="OwnerEmail" xml:space="preserve"><value>Owner's e-mail</value></data>
+  <data name="FreeEnd" xml:space="preserve"><value>End of Free</value></data>
+  <data name="Option_Free" xml:space="preserve"><value>Trial, every feature</value></data>
+  <data name="Option_Essential" xml:space="preserve"><value>Paid, no end</value></data>
+  <data name="Option_Pro" xml:space="preserve"><value>Paid, no end</value></data>
+  <data name="Option_OnPremise" xml:space="preserve"><value>Installed at the client's</value></data>
+  <data name="InviteNote" xml:space="preserve"><value>The owner will get an e-mail to choose a password and sign in.</value></data>
+  <data name="CreateAndInvite" xml:space="preserve"><value>Create and invite</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="NameInvalid" xml:space="preserve"><value>Give the client a name.</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Enter a valid e-mail address.</value></data>
+  <data name="HasAccount" xml:space="preserve"><value>This address already has a Linkivi account. Use another address.</value></data>
+  <data name="DateInvalid" xml:space="preserve"><value>Choose a date in the future.</value></data>
+  <data name="TooManyEmails" xml:space="preserve"><value>This address got too many e-mails in the last minutes. Try again later.</value></data>
+  <data name="Created" xml:space="preserve"><value>Invitation sent to {0}.</value></data>
+  <data name="Back" xml:space="preserve"><value>Clients</value></data>
+  <data name="ChangePlan" xml:space="preserve"><value>Change offer</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Suspend</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>Reactivate</value></data>
+  <data name="ExtendFree" xml:space="preserve"><value>Extend Free</value></data>
+  <data name="Resend" xml:space="preserve"><value>Resend the invitation</value></data>
+  <data name="Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="MembersCount" xml:space="preserve"><value>{0} people</value></data>
+  <data name="OneMember" xml:space="preserve"><value>1 person</value></data>
+  <data name="ScreensFacts" xml:space="preserve"><value>{0} screens in {1} zones · {2} online, {3} offline</value></data>
+  <data name="ScreensNone" xml:space="preserve"><value>None yet</value></data>
+  <data name="ScreensSuspended" xml:space="preserve"><value>{0} screens · showing “Account suspended”</value></data>
+  <data name="Created_On" xml:space="preserve"><value>Created</value></data>
+  <data name="FreeUntil" xml:space="preserve"><value>Until {0}, {1} days left</value></data>
+  <data name="FreeEndedAlert" xml:space="preserve"><value>Free ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer or extending Free reactivates the client.</value></data>
+  <data name="TeamAlert" xml:space="preserve"><value>Suspended by the Linkivi team on {0}. No data is erased.</value></data>
+  <data name="TeamAlertReason" xml:space="preserve"><value>Suspended by the Linkivi team on {0}. Reason: {1}. No data is erased.</value></data>
+  <data name="InvitedAlert" xml:space="preserve"><value>Invitation sent to {0} on {1}. The owner has not signed in yet.</value></data>
+  <data name="ColScreen" xml:space="preserve"><value>Screen</value></data>
+  <data name="ColZone" xml:space="preserve"><value>Zone</value></data>
+  <data name="ColDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="ColAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Device_browser" xml:space="preserve"><value>Browser</value></data>
+  <data name="Device_android" xml:space="preserve"><value>Android</value></data>
+  <data name="Device_androidtv" xml:space="preserve"><value>Android TV</value></data>
+  <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Device_raspberry" xml:space="preserve"><value>Raspberry Pi</value></data>
+  <data name="DeviceUnknown" xml:space="preserve"><value>—</value></data>
+  <data name="ExtendTitle" xml:space="preserve"><value>Extend Free for {0}</value></data>
+  <data name="ExtendEnded" xml:space="preserve"><value>Free ended on {0}. Extending it reactivates the client at once.</value></data>
+  <data name="ExtendRunning" xml:space="preserve"><value>Free ends on {0}.</value></data>
+  <data name="NewEnd" xml:space="preserve"><value>New end date</value></data>
+  <data name="FromToday" xml:space="preserve"><value>Counted from today, Free having ended.</value></data>
+  <data name="FromEnd" xml:space="preserve"><value>Counted from the planned end.</value></data>
+  <data name="Extend" xml:space="preserve"><value>Extend</value></data>
+  <data name="ExtendAndReactivate" xml:space="preserve"><value>Extend and reactivate</value></data>
+  <data name="PlusDays" xml:space="preserve"><value>+{0} d</value></data>
+  <data name="Days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="PlanTitle" xml:space="preserve"><value>Change the offer of {0}</value></data>
+  <data name="Current" xml:space="preserve"><value>Current</value></data>
+  <data name="PlanNote" xml:space="preserve"><value>At once. A paid offer has no end date; Free gets a new end in 7 days.</value></data>
+  <data name="PlanReactivates" xml:space="preserve"><value>The client is reactivated: full access comes back, the screens resume at their next contact.</value></data>
+  <data name="SuspendTitle" xml:space="preserve"><value>Suspend {0}?</value></data>
+  <data name="SuspendMembers" xml:space="preserve"><value>The members switch to read only at their next action.</value></data>
+  <data name="SuspendScreens" xml:space="preserve"><value>The screens show “Account suspended”.</value></data>
+  <data name="SuspendKept" xml:space="preserve"><value>Nothing is erased. You can reactivate the client at any time.</value></data>
+  <data name="Reason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="ReasonPlaceholder" xml:space="preserve"><value>E.g. unpaid invoice</value></data>
+  <data name="ReasonHint" xml:space="preserve"><value>Visible to the Linkivi team only.</value></data>
+  <data name="Done_Resent" xml:space="preserve"><value>Invitation sent again.</value></data>
+  <data name="Done_Extended" xml:space="preserve"><value>Free extended.</value></data>
+  <data name="Done_Plan" xml:space="preserve"><value>Offer changed.</value></data>
+  <data name="Done_Suspended" xml:space="preserve"><value>Client suspended.</value></data>
+  <data name="Done_Reactivated" xml:space="preserve"><value>Client reactivated.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>This client changed in the meantime: reload the page.</value></data>
+</root>

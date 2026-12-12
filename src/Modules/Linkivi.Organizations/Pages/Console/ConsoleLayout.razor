@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<ConsoleText> T
+
+@* The platform's console, for the Linkivi team (administration.md; maquette admin-console-clients.html): one page, Clients. *@
+<input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@T["Menu"]" />
+<header class="top">
+  <Wordmark Href="/console" />
+  <label for="nav-toggle" class="icon-btn nav-button" title="@T["Menu"]"><Icon Name="menu" /></label>
+</header>
+<div class="app">
+  <nav class="side-nav" aria-label="@T["Title"]">
+    <Wordmark Href="/console" />
+    <div class="nav-group">@T["Title"]</div>
+    <a class="nav-item" href="/console" aria-current="page"><Icon Name="building" />@T["Clients"]</a>
+    <div class="nav-bottom">
+      <form method="post" action="/logout">
+        <AntiforgeryToken />
+        <button type="submit" class="nav-item sign-out"><Icon Name="log-out" />@T["SignOut"]</button>
+      </form>
+    </div>
+  </nav>
+  <main>@Body</main>
+</div>

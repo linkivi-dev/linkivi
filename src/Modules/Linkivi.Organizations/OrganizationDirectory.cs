@@ -19,26 +19,7 @@ internal sealed class OrganizationDirectory(
         }
 
         var now = clock.GetUtcNow();
-        var created = new Organization
-        {
-            Id = Guid.CreateVersion7(),
-            Name = name,
-            TimeZone = KnownTimeZoneOrUtc(organization.TimeZone),
-            Language = Cultures.IsSupported(organization.Language) ? organization.Language.ToLowerInvariant() : Cultures.Default,
-            Plan = newPlan.Plan,
-            FreeEndsAt = newPlan.Plan == Plan.Free ? now.AddDays(OfferStatus.FreeDays) : null,
-            CreatedAt = now,
-        };
-        var defaultZone = DefaultZoneName(organization.Language);
-        db.Organizations.Add(created);
-        db.Zones.Add(new Zone
-        {
-            Id = Guid.CreateVersion7(),
-            OrganizationId = created.Id,
-            Name = defaultZone,
-            NormalizedName = defaultZone.ToUpperInvariant(),
-            IsDefault = true,
-        });
+        var created = Add(name, organization.TimeZone, organization.Language, newPlan.Plan, now.AddDays(OfferStatus.FreeDays), now);
         db.Memberships.Add(new Membership
         {
             Id = Guid.CreateVersion7(),
@@ -83,6 +64,35 @@ internal sealed class OrganizationDirectory(
         (await db.Memberships.Where(m => m.IsActive && !m.AllZones).Select(m => m.ZoneIds).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Count(zones => zones.Contains(left) && !zones.Contains(joined));
 
+
+    /// <summary>
+    /// A new organization and its default zone, to be saved with its first member or the invitation of its owner.
+    /// <paramref name="freeEndsAt"/> applies to Free only (facturation.md, rule 2).
+    /// </summary>
+    internal Organization Add(string name, string? timeZone, string? language, Plan plan, DateTimeOffset freeEndsAt, DateTimeOffset now)
+    {
+        var created = new Organization
+        {
+            Id = Guid.CreateVersion7(),
+            Name = name,
+            TimeZone = KnownTimeZoneOrUtc(timeZone ?? ""),
+            Language = Cultures.IsSupported(language) ? language!.ToLowerInvariant() : Cultures.Default,
+            Plan = plan,
+            FreeEndsAt = plan == Plan.Free ? freeEndsAt : null,
+            CreatedAt = now,
+        };
+        var defaultZone = DefaultZoneName(created.Language);
+        db.Organizations.Add(created);
+        db.Zones.Add(new Zone
+        {
+            Id = Guid.CreateVersion7(),
+            OrganizationId = created.Id,
+            Name = defaultZone,
+            NormalizedName = defaultZone.ToUpperInvariant(),
+            IsDefault = true,
+        });
+        return created;
+    }
     private string DefaultZoneName(string language)
     {
         var previous = CultureInfo.CurrentUICulture;

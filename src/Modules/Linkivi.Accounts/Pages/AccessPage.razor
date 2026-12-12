@@ -5,8 +5,9 @@
 @inject IOrganizationDirectory Organizations
 @inject IAccountDirectory Accounts
 @inject IStringLocalizer<AuthText> T
+@inject NavigationManager Navigation
 
-@* Where a signed-in person lands without access: deactivated in their organization, an editor or a viewer of a suspended organization
+@* Where a signed-in person lands without access (the Linkivi team goes on to its console): deactivated in their organization, an editor or a viewer of a suspended organization
    (facturation.md, rule 4), or belonging to none (comptes.md, rule 12). *@
 <PageTitle>@T[TitleKey] · Linkivi</PageTitle>
 
@@ -47,6 +48,12 @@
 
   protected override async Task OnInitializedAsync()
   {
+    if (Person.Account?.IsSuperAdmin == true && Person.Organization is null)
+    {
+      Navigation.NavigateTo("/console");
+      return;
+    }
+
     if (Person.Suspended is { IsActive: true } suspended && await Organizations.OwnerAsync(suspended.OrganizationId) is { } ownerId)
     {
       owner = (await Accounts.FindAsync([ownerId])).GetValueOrDefault(ownerId);

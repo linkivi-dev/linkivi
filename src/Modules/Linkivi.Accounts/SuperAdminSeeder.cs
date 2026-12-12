@@ -9,7 +9,7 @@ namespace Linkivi.Accounts;
 
 /// <summary>
 /// Creates the super-administrator from the server's variables (<c>Platform__SuperAdmin__Email</c>,
-/// <c>Platform__SuperAdmin__Password</c>) when no account has that address (spec comptes.md, rule 17).
+/// <c>Platform__SuperAdmin__Password</c>, optionally <c>__Name</c> and <c>__Language</c>) when no account has that address (spec comptes.md, rule 17).
 /// </summary>
 internal sealed class SuperAdminSeeder(IServiceScopeFactory scopes, IConfiguration configuration) : IHostedService
 {
@@ -36,7 +36,7 @@ internal sealed class SuperAdminSeeder(IServiceScopeFactory scopes, IConfigurati
             Email = email.Trim(),
             EmailConfirmed = true,
             DisplayName = configuration["Platform:SuperAdmin:Name"] ?? "Super admin",
-            Language = Cultures.Default,
+            Language = Cultures.IsSupported(configuration["Platform:SuperAdmin:Language"]) ? configuration["Platform:SuperAdmin:Language"]!.ToLowerInvariant() : Cultures.Default,
             IsSuperAdmin = true,
         };
         var result = await users.CreateAsync(account, password).ConfigureAwait(false);

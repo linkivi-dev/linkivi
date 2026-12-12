@@ -1,0 +1,137 @@
+@inject ClientActions Actions
+@inject IStringLocalizer<ConsoleText> T
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@* The windows of a client's page (administration.md, rules 4 to 6; maquette, frames 10 to 12): « Prolonger Free », « Changer d'offre », « Suspendre ». *@
+@if (Extend == 1 && Client.Row.Offer.Plan == Plan.Free && Client.Row.State != ClientState.SuspendedByTeam)
+{
+  var ended = Client.Row.State == ClientState.FreeEnded;
+  <Dialog Title="@T["ExtendTitle", Client.Row.Name]" FormName="extend-free" Submit="@T[ended ? "ExtendAndReactivate" : "Extend"]" CloseUrl="@Back" OnSubmit="ExtendAsync">
+    <p>@T[ended ? "ExtendEnded" : "ExtendRunning", ClientWords.LongDay(Client.Row.Offer.FreeEndsAt)]</p>
+    <div class="field @(dateError ? "invalid" : "")">
+      <label for="free-end">@T["NewEnd"]</label>
+      <input id="free-end" name="LastDay" type="date" value="@((LastDay ?? From.AddDays(Days ?? OfferStatus.FreeDays)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" />
+      <span class="quick-dates">
+        @foreach (var days in QuickDays)
+        {
+          <a class="chip" href="@($"{Back}?extend=1&days={days}")" aria-pressed="@((Days ?? OfferStatus.FreeDays) == days ? "true" : "false")">@T["PlusDays", days]</a>
+        }
+      </span>
+      @if (dateError)
+      {
+        <span class="error">@T["DateInvalid"]</span>
+      }
+      <span class="hint">@T[ended ? "FromToday" : "FromEnd"]</span>
+    </div>
+  </Dialog>
+}
+else if (PlanQuery == 1 && Client.Row.State != ClientState.SuspendedByTeam)
+{
+  <Dialog Title="@T["PlanTitle", Client.Row.Name]" FormName="change-plan" Submit="@T["ChangePlan"]" CloseUrl="@Back" OnSubmit="ChangePlanAsync">
+    <div class="plan-options">
+      @foreach (var plan in Enum.GetValues<Plan>())
+      {
+        <label class="plan-option">
+          <input type="radio" name="Chosen" value="@plan" checked="@(plan == Client.Row.Offer.Plan)" />
+          <PlanPill Plan="plan" />@T["Option_" + plan]@if (plan == Client.Row.Offer.Plan)
+          {
+            <span class="current">@T["Current"]</span>
+          }
+        </label>
+      }
+    </div>
+    <p class="alert alert-neutral">@T["PlanNote"]@if (Client.Row.State == ClientState.FreeEnded)
+      {
+        @(" ")@T["PlanReactivates"]
+      }</p>
+  </Dialog>
+}
+else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.Invited)
+{
+  <Dialog Title="@T["SuspendTitle", Client.Row.Name]" FormName="suspend" Submit="@T["Suspend"]" CloseUrl="@Back" OnSubmit="SuspendAsync">
+    <ul>
+      <li>@T["SuspendMembers"]</li>
+      <li>@T["SuspendScreens"]</li>
+      <li>@T["SuspendKept"]</li>
+    </ul>
+    <div class="field">
+      <label for="suspend-reason">@T["Reason"]</label>
+      <textarea id="suspend-reason" name="Reason" maxlength="@Organization.SuspensionReasonMaxLength" placeholder="@T["ReasonPlaceholder"]"></textarea>
+      <span class="hint">@T["ReasonHint"]</span>
+    </div>
+  </Dialog>
+}
+
+@code {
+  /// <summary>What « Done » may say after a change, on the client's page.</summary>
+  public static readonly IReadOnlySet<string> Messages = new HashSet<string>(StringComparer.Ordinal) { "Resent", "Extended", "Plan", "Suspended", "Reactivated" };
+
+  private static readonly int[] QuickDays = [7, 14, 30];
+
+  [Parameter, EditorRequired]
+  public ClientDetails Client { get; set; } = null!;
+
+  [Parameter]
+  public EventCallback<string> OnFailure { get; set; }
+
+  [SupplyParameterFromQuery(Name = "extend")]
+  private int? Extend { get; set; }
+
+  [SupplyParameterFromQuery(Name = "days")]
+  private int? Days { get; set; }
+
+  [SupplyParameterFromQuery(Name = "plan")]
+  private int? PlanQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "suspend")]
+  private int? Suspend { get; set; }
+
+  [SupplyParameterFromForm(FormName = "extend-free")]
+  private DateOnly? LastDay { get; set; }
+
+  [SupplyParameterFromForm(FormName = "change-plan")]
+  private Plan? Chosen { get; set; }
+
+  [SupplyParameterFromForm(FormName = "suspend")]
+  private string? Reason { get; set; }
+
+  private bool dateError;
+
+  private string Back => $"/console/clients/{Client.Row.Id}";
+
+  /// <summary>The day the added days follow: the planned last day, or yesterday once Free has ended so that today counts (rule 4).</summary>
+  private DateOnly From
+  {
+    get
+    {
+      var now = Clock.GetUtcNow();
+      var end = Client.Row.Offer.FreeEndsAt is { } planned && planned > now ? planned.AddTicks(-1) : now.AddDays(-1);
+      return DateOnly.FromDateTime(end.ToOffset(TimeSpan.Zero).UtcDateTime);
+    }
+  }
+
+  private async Task ExtendAsync()
+  {
+    var change = LastDay is { } day ? await Actions.ExtendFreeAsync(Client.Row.Id, day) : ClientChange.DateInvalid;
+    dateError = change == ClientChange.DateInvalid;
+    await FinishAsync(change, "Extended");
+  }
+
+  private async Task ChangePlanAsync() =>
+    await FinishAsync(Chosen is { } plan ? await Actions.ChangePlanAsync(Client.Row.Id, plan) : ClientChange.NotAllowed, "Plan");
+
+  private async Task SuspendAsync() => await FinishAsync(await Actions.SuspendAsync(Client.Row.Id, Reason), "Suspended");
+
+  private async Task FinishAsync(ClientChange change, string done)
+  {
+    if (change == ClientChange.Done)
+    {
+      Navigation.NavigateTo($"{Back}?done={done}");
+    }
+    else if (change != ClientChange.DateInvalid)
+    {
+      await OnFailure.InvokeAsync(T["NotAllowed"]);
+    }
+  }
+}

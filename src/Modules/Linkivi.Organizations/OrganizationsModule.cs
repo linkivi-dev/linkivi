@@ -15,7 +15,8 @@ public sealed class OrganizationsModule : IModule
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<OrganizationsDbContext>();
-        services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+        services.AddScoped<OrganizationDirectory>();
+        services.AddScoped<IOrganizationDirectory>(provider => provider.GetRequiredService<OrganizationDirectory>());
         services.AddSingleton<NewAccountPlan>();
         services.AddScoped<OrganizationAccess>();
         services.AddScoped<ZoneService>();
@@ -30,6 +31,9 @@ public sealed class OrganizationsModule : IModule
         services.AddHostedService<JournalCleanup>();
         services.AddScoped<IOffers, CurrentOffer>();
         services.AddScoped<Offers.OfferReader>();
+        services.AddScoped<Console.PlatformAccess>();
+        services.AddScoped<Console.ClientReader>();
+        services.AddScoped<Console.ClientActions>();
         services.AddHostedService<Offers.OfferWorker>();
     }
 

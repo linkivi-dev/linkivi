@@ -18,3 +18,19 @@ internal sealed class OrganizationMemberHandler(ICurrentOrganization current) : 
         return Task.CompletedTask;
     }
 }
+
+/// <summary>The signed-in person is the Linkivi team (administration.md, « Droits »).</summary>
+internal sealed class PlatformTeamRequirement : IAuthorizationRequirement;
+
+internal sealed class PlatformTeamHandler(Linkivi.Accounts.Contracts.ISignedInPerson person) : AuthorizationHandler<PlatformTeamRequirement>
+{
+    protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, PlatformTeamRequirement requirement)
+    {
+        if (person.Account?.IsSuperAdmin == true)
+        {
+            context.Succeed(requirement);
+        }
+
+        return Task.CompletedTask;
+    }
+}

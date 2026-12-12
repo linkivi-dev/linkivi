@@ -1,0 +1,96 @@
+@inject ClientActions Actions
+@inject IStringLocalizer<ConsoleText> T
+@inject IStringLocalizer<OfferText> Offers
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+
+@* « Nouveau client » (administration.md, rule 3; maquette, frames 3 and 4): Free by default, its end 7 days ahead. *@
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="new-client-title" @formname="new-client" @onsubmit="CreateAsync">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="new-client-title">@T["NewClient"]</h2>
+      <a class="modal-close" href="/console" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="field @(error == CreateOutcome.NameInvalid ? "invalid" : "")">
+        <label for="client-name">@T["ClientName"]</label>
+        <input id="client-name" name="Input.Name" value="@Input!.Name" maxlength="@IOrganizationDirectory.NameMaxLength" autofocus />
+        @if (error == CreateOutcome.NameInvalid)
+        {
+          <span class="error">@T["NameInvalid"]</span>
+        }
+      </div>
+      <div class="field @(error is CreateOutcome.EmailInvalid or CreateOutcome.HasAccount or CreateOutcome.TooManyEmails ? "invalid" : "")">
+        <label for="client-email">@T["OwnerEmail"]</label>
+        <input id="client-email" name="Input.Email" type="email" value="@Input!.Email" />
+        @if (error is CreateOutcome.EmailInvalid or CreateOutcome.HasAccount or CreateOutcome.TooManyEmails)
+        {
+          <span class="error">@T[error.ToString()!]</span>
+        }
+      </div>
+      <fieldset class="field">
+        <legend class="field-label">@T["Plan"]</legend>
+        <div class="plan-options">
+          @foreach (var plan in Enum.GetValues<Plan>())
+          {
+            <label class="plan-option">
+              <input type="radio" name="Input.Plan" value="@plan" checked="@(Input!.Plan == plan)" />
+              <PlanPill Plan="plan" />@T["Option_" + plan]
+            </label>
+          }
+        </div>
+      </fieldset>
+      <div class="field @(error == CreateOutcome.DateInvalid ? "invalid" : "")" data-free-end>
+        <label for="client-end">@T["FreeEnd"]</label>
+        <input id="client-end" name="Input.FreeEndsOn" type="date" value="@((Input!.FreeEndsOn ?? DefaultEnd).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" />
+        @if (error == CreateOutcome.DateInvalid)
+        {
+          <span class="error">@T["DateInvalid"]</span>
+        }
+      </div>
+      <p class="muted">@T["InviteNote"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/console">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit"><Icon Name="send" Class="i-sm" />@T["CreateAndInvite"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [SupplyParameterFromForm(FormName = "new-client")]
+  private NewClientForm? Input { get; set; }
+
+  protected override void OnInitialized() => Input ??= new();
+
+  private CreateOutcome? error;
+
+  /// <summary>Today and 7 days, in the time zone given to a new client.</summary>
+  /// <summary>The last day of a 7-day Free, today counted.</summary>
+  private DateOnly DefaultEnd => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Clock.GetUtcNow().AddDays(OfferStatus.FreeDays - 1),
+    TimeZoneInfo.TryFindSystemTimeZoneById(ClientActions.TimeZone, out var zone) ? zone : TimeZoneInfo.Utc).DateTime);
+
+  private async Task CreateAsync()
+  {
+    var (outcome, id) = await Actions.CreateAsync(new NewClient(Input!.Name, Input.Email, Input.Plan, Input.FreeEndsOn));
+    if (outcome == CreateOutcome.Created)
+    {
+      Navigation.NavigateTo($"/console?created={id}");
+      return;
+    }
+
+    error = outcome;
+  }
+
+  public sealed class NewClientForm
+  {
+    public string? Name { get; set; }
+
+    public string? Email { get; set; }
+
+    public Plan Plan { get; set; } = Plan.Free;
+
+    public DateOnly? FreeEndsOn { get; set; }
+  }
+}

@@ -23,6 +23,9 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
     private IPlaywright? playwright;
     private readonly string mediaRoot = Path.Combine(Path.GetTempPath(), "linkivi-e2e", Guid.NewGuid().ToString("N"));
 
+    /// <summary>The Linkivi team, on the platform's console.</summary>
+    public const string TeamEmail = "equipe@linkivi.test";
+
     public Uri BaseAddress { get; private set; } = null!;
 
     public IBrowser Browser { get; private set; } = null!;
@@ -61,6 +64,8 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake")
                 .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Platform:ContactEmail", "contact@linkivi.test")
+                .UseSetting("Platform:SuperAdmin:Email", TeamEmail).UseSetting("Platform:SuperAdmin:Password", AccountJourneys.Password)
+                .UseSetting("Platform:SuperAdmin:Name", "Équipe Linkivi").UseSetting("Platform:SuperAdmin:Language", "fr")
                 .UseSetting("Android:Apk", apk)
                 .UseSetting("RaspberryPi:Folder", raspberryPi));
         host.UseKestrel(0);
