@@ -12,5 +12,8 @@ public interface IInstalledApplications
     /// <summary>The Météo application, installed from the Store (applications.md, rules 61 to 63).</summary>
     const string Weather = "weather";
 
+    /// <summary>The Canva application, installed from the Store (applications.md, rules 85 to 97).</summary>
+    const string Canva = "canva";
+
     Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default);
 }

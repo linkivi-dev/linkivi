@@ -508,4 +508,48 @@
   <data name="WeatherHumidity" xml:space="preserve"><value>Humidité</value></data>
   <data name="WeatherUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
   <data name="WeatherCredit" xml:space="preserve"><value>Données MET Norway</value></data>
+  <data name="AppCanva" xml:space="preserve"><value>Canva</value></data>
+  <data name="AppCanvaHint" xml:space="preserve"><value>Vos designs Canva</value></data>
+  <data name="AppCanvaAbout" xml:space="preserve"><value>Vos designs Canva, en images ou en vidéo.</value></data>
+  <data name="CatCanva" xml:space="preserve"><value>Canva</value></data>
+  <data name="CatCanvaHint" xml:space="preserve"><value>Vos designs Canva sur les écrans, page par page.</value></data>
+  <data name="CatCanvaLong" xml:space="preserve"><value>Un design de votre compte Canva : présentation, affiche, publication ou vidéo. Chaque page devient une image, montrée à la suite comme un diaporama ; un design vidéo passe comme une vidéo. Modifié dans Canva, il se met à jour en un clic.</value></data>
+  <data name="HintCanva" xml:space="preserve"><value>Compte Canva</value></data>
+  <data name="HintOnDemand" xml:space="preserve"><value>Mise à jour à la demande</value></data>
+  <data name="SetCanvaDesign" xml:space="preserve"><value>Design</value></data>
+  <data name="SetCanvaPages" xml:space="preserve"><value>Pages diffusées</value></data>
+  <data name="SetPageDuration" xml:space="preserve"><value>Durée par page</value></data>
+  <data name="CanvaDayFormat" xml:space="preserve"><value>d MMM yyyy</value></data>
+  <data name="CanvaConnectedOn" xml:space="preserve"><value>Connecté le {0}</value></data>
+  <data name="CanvaManagedBy" xml:space="preserve"><value>Connecté le {0} · géré par les administrateurs</value></data>
+  <data name="CanvaSee" xml:space="preserve"><value>Voir le compte</value></data>
+  <data name="CanvaDisconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="CanvaNone" xml:space="preserve"><value>Aucun compte Canva connecté</value></data>
+  <data name="CanvaNoneText" xml:space="preserve"><value>Sans compte, on ne peut pas ajouter de design dans les listes.</value></data>
+  <data name="CanvaConnectAccount" xml:space="preserve"><value>Connecter un compte</value></data>
+  <data name="CanvaConnectTitle" xml:space="preserve"><value>Connecter votre compte Canva</value></data>
+  <data name="CanvaConnectText" xml:space="preserve"><value>Pour choisir vos designs, Linkivi doit accéder au compte Canva. Ce compte sert à toute l’entreprise {0}.</value></data>
+  <data name="CanvaCan" xml:space="preserve"><value>Linkivi pourra</value></data>
+  <data name="CanvaCan1" xml:space="preserve"><value>Voir vos designs et leurs pages</value></data>
+  <data name="CanvaCan2" xml:space="preserve"><value>Les exporter en images ou en vidéo pour vos écrans</value></data>
+  <data name="CanvaCan3" xml:space="preserve"><value>Lire le nom du compte</value></data>
+  <data name="CanvaNever" xml:space="preserve"><value>Linkivi ne pourra jamais</value></data>
+  <data name="CanvaNever1" xml:space="preserve"><value>Modifier, supprimer ou partager un design</value></data>
+  <data name="CanvaNever2" xml:space="preserve"><value>Publier quoi que ce soit en votre nom</value></data>
+  <data name="CanvaTip" xml:space="preserve"><value>Conseil : connectez le compte Canva de l’équipe plutôt qu’un compte personnel. Tous les éditeurs verront ses designs.</value></data>
+  <data name="CanvaLater" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="CanvaSignIn" xml:space="preserve"><value>Se connecter à Canva</value></data>
+  <data name="CanvaRetry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="CanvaRefused" xml:space="preserve"><value>L’accès a été refusé dans Canva. Aucun compte n’est connecté.</value></data>
+  <data name="CanvaRefusedText" xml:space="preserve"><value>Sans accès, Linkivi ne peut pas montrer vos designs. Vous pourrez réessayer à tout moment.</value></data>
+  <data name="CanvaFailed" xml:space="preserve"><value>Canva ne répond pas. Réessayez dans un moment.</value></data>
+  <data name="CanvaFailedText" xml:space="preserve"><value>Aucun compte n’est connecté pour l’instant. Canva reste installée.</value></data>
+  <data name="CanvaUnavailable" xml:space="preserve"><value>Canva n’est pas encore branché sur ce serveur.</value></data>
+  <data name="CanvaUnavailableText" xml:space="preserve"><value>Demandez à l’équipe Linkivi de le brancher. Canva reste installée.</value></data>
+  <data name="CanvaDoneConnected" xml:space="preserve"><value>Le compte Canva « {0} » est connecté.</value></data>
+  <data name="CanvaDoneDisconnected" xml:space="preserve"><value>Le compte Canva est déconnecté.</value></data>
+  <data name="CanvaDisconnectTitle" xml:space="preserve"><value>Déconnecter le compte Canva ?</value></data>
+  <data name="CanvaDisconnectText" xml:space="preserve"><value>Sans compte, plus de mise à jour ni de nouveau design. Les contenus Canva déjà placés continuent de passer.</value></data>
+  <data name="CanvaDisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, les designs de celui-ci ne pourront plus être mis à jour.</value></data>
+  <data name="CanvaUninstallDisconnects" xml:space="preserve"><value>Le compte Canva est aussi déconnecté.</value></data>
 </root>

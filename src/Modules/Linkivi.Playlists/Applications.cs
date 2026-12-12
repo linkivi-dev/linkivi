@@ -30,6 +30,9 @@ internal static class Applications
     /// <summary>The weather of a place (applications.md, rules 61 to 70), installed from the Store: its widget and its full-page content.</summary>
     public const string Weather = Contracts.IInstalledApplications.Weather;
 
+    /// <summary>The designs of the company's Canva account (applications.md, rules 85 to 97), installed from the Store.</summary>
+    public const string Canva = Contracts.IInstalledApplications.Canva;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>

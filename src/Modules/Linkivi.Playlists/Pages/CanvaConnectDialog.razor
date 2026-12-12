@@ -1,0 +1,60 @@
+@* « Connecter votre compte Canva » (applications.md, rule 86; maquette applications-canva.html, section 2): opened right after « Installer »,
+   from Réglages › Applications, and again when Canva refused or did not answer. « Se connecter à Canva » leaves for Canva. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<PlaylistText> T
+
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+    <div class="modal-head">
+      <h2 id="connect-title" class="with-dot"><AppDot App="@Applications.Canva" Small="true" />@T["CanvaConnectTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Problem is { } problem)
+      {
+        <p class="alert alert-error" role="alert">@T["Canva" + problem]</p>
+        <p>@T["Canva" + problem + "Text"]</p>
+      }
+      else
+      {
+        <div class="connect-pair" aria-hidden="true"><span class="app-icon">li</span><span class="link-dots"></span><AppDot App="@Applications.Canva" /></div>
+        <p>@T["CanvaConnectText", Organization]</p>
+        <div>
+          <p class="can-title">@T["CanvaCan"]</p>
+          <ul class="can-list">
+            <li><Icon Name="check" Class="i-sm" />@T["CanvaCan1"]</li>
+            <li><Icon Name="check" Class="i-sm" />@T["CanvaCan2"]</li>
+            <li><Icon Name="check" Class="i-sm" />@T["CanvaCan3"]</li>
+          </ul>
+        </div>
+        <div>
+          <p class="can-title">@T["CanvaNever"]</p>
+          <ul class="can-list never">
+            <li><Icon Name="ban" Class="i-sm" />@T["CanvaNever1"]</li>
+            <li><Icon Name="ban" Class="i-sm" />@T["CanvaNever2"]</li>
+          </ul>
+        </div>
+        <p class="muted">@T["CanvaTip"]</p>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["CanvaLater"]</a>
+      @if (Problem != "Unavailable")
+      {
+        <a class="btn btn-primary" href="@ICanvaAccount.ConnectPath">@T[Problem is null ? "CanvaSignIn" : "CanvaRetry"]</a>
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Organization { get; set; } = "";
+
+  /// <summary>« Refused », « Failed » or « Unavailable » after a try; null before.</summary>
+  [Parameter]
+  public string? Problem { get; set; }
+}

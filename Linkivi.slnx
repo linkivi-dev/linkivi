@@ -9,6 +9,8 @@
     <Project Path="src/Modules/Linkivi.Accounts/Linkivi.Accounts.csproj" />
     <Project Path="src/Modules/Linkivi.Feeds.Contracts/Linkivi.Feeds.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Feeds/Linkivi.Feeds.csproj" />
+    <Project Path="src/Modules/Linkivi.Canva.Contracts/Linkivi.Canva.Contracts.csproj" />
+    <Project Path="src/Modules/Linkivi.Canva/Linkivi.Canva.csproj" />
     <Project Path="src/Modules/Linkivi.Folders.Contracts/Linkivi.Folders.Contracts.csproj" />
     <Project Path="src/Modules/Linkivi.Folders/Linkivi.Folders.csproj" />
     <Project Path="src/Modules/Linkivi.Weather.Contracts/Linkivi.Weather.Contracts.csproj" />

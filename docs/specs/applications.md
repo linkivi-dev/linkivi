@@ -1,6 +1,6 @@
 # Applications, widgets, bandeaux, Store
 
-- **Statut** : Image et Vidéo validées le 2026-12-02 (maquette `applications-image-video.html`) ; les autres applications : inventaire fait (à valider)
+- **Statut** : Image et Vidéo validées le 2026-12-02 (maquette `applications-image-video.html`) ; Canva validée le 2026-12-12 (maquette `applications-canva.html` ; règles 85 à 87 codées, le reste à venir) ; les autres applications : inventaire fait (à valider)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert (options avancées en Expert)
 - **Maquettes** : `maquettes/applications-image-video.html` (Image et Vidéo, validée le 2026-12-02), `maquettes/applications-video-scenes.html` (images de la vidéo dans l'extrait, validée le 2026-12-03) ; pour les autres applications, à reprendre du POC : `contenus.html`, `detail-contenu.html`, `assistant-ajout-simplifie.html`
@@ -30,7 +30,8 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 | Store, Mes applications, installation par organisation, interrupteurs, « Nouveau » | simplifier | V1 : applications de base activées d'office, désactivables par entreprise ; catalogue des applications prévues marquées « Bientôt » (règles 15 à 19) ; le Store revient avec les applications payantes ou partenaires. |
 | Versions d'applications, instances épinglées sur une version | abandonner | Hors V1. |
 | Logos officiels des fournisseurs | garder |  |
-| Canva, Drives, Immich, PDF, présentations | abandonner | Hors V1, voir `connexions.md` et `medias.md`. |
+| Canva | simplifier | Après la V1 : un design Canva dans une liste (règles 85 à 97). |
+| Drives, Immich, PDF, présentations | abandonner | Hors V1, voir `connexions.md` et `medias.md`. |
 | Facebook, Instagram, LinkedIn, Microsoft Teams | abandonner | Hors V1 ; API soumises à approbation, jetons courts, jamais essayées en vrai. |
 | Célébrations et nouveaux arrivants | abandonner | Hors V1. |
 | Football (club, journée, live, « But ! », classement) | abandonner | Hors V1 ; garder comme exemple d'application « événements en direct » pour plus tard. |
@@ -162,6 +163,21 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 83. Ordre des widgets partout : Date et heure, Texte défilant, Message, Compte à rebours, QR code, Météo, Flux RSS.
 84. **Dans une composition** : le QR code reste l'élément de l'onglet « Éléments » (`compositions.md`, règle 11) ; le **Compte à rebours** est la 3ᵉ tuile de l'onglet « Dynamique » (`compositions.md`, règle 11 quinquies), proposée **toujours**, même si le widget est coupé dans Réglages : ce n'est pas une application.
 
+### Canva (maquette `applications-canva.html`, validée le 2026-12-12 avec les 19 recommandations ; règles 85 à 87 codées, ADR 0034)
+85. **Installée depuis le Store**, rubrique **Documents** (avec Google Docs et Google Slides), dans **toutes les offres**, Free comprise. Propriétaire et administrateurs l'installent et la désinstallent (règles 17 ter et 61). Pastille ronde `#00A3B4` avec la lettre « C », sans le logo officiel.
+86. **Un compte Canva par entreprise** (`connexions.md`, règles 1 à 4) : la fenêtre « Connecter votre compte Canva » s'ouvre juste après « Installer », avec « Plus tard » ; sinon depuis Réglages › Applications ou depuis la fenêtre d'ajout. Elle dit ce que Linkivi lit (les designs) et ce qu'il ne fera jamais (modifier, publier) et conseille un compte d'équipe plutôt qu'un compte personnel.
+87. **Rôles et mode** : propriétaire et administrateurs connectent, reconnectent et déconnectent le compte ; éditeurs ajoutent des designs et les mettent à jour ; lecteurs voient. Tout est visible en mode Simple ; aucun réglage n'est réservé à l'Expert.
+88. **Fenêtre d'ajout** : les designs du compte en vignettes, avec recherche, filtres par type, type, nombre de pages et format ; un design d'un autre format que les écrans porte « Pas au format des écrans », jamais refusé. Pour un design de plusieurs pages, les pages à diffuser se cochent, toutes par défaut. États : chargement, « Aucun design dans ce compte », « Canva ne répond pas », compte à reconnecter, pas de compte.
+89. **Ce qui est diffusé** : un design devient une image par page, sans ses animations ; un **design vidéo** devient une vidéo (son coupé par défaut, « Lire » de 1 à 10 fois, durée de la vidéo, comme la règle 4).
+90. **Pages** : « Toutes les pages » suit le design (une page ajoutée dans Canva arrive à la mise à jour) ; « Pages choisies » fige la sélection. Ordre de Canva ; une seule durée pour toutes les pages. De 1 à 100 pages, 60 minutes au plus pour le contenu (comme un diaporama, règle 33) ; au-delà, refusé sous le champ.
+91. **Fenêtre du contenu**, de haut en bas : design (vignette, « Changer de design… »), « Depuis Canva » (« Exporté le 10 déc. à 14 h 32 », « Mettre à jour depuis Canva »), nom dans la liste, pages, durée par page avec le total, transition (Fondu par défaut, Glisser, Aucune, comme la règle 39), période de diffusion, cadrage (page entière sur fond flouté par défaut, comme une image). Aperçu paysage / portrait et bande des pages à droite.
+92. **Mise à jour à la demande seulement** : « Mettre à jour depuis Canva » refait l'export, avec la progression par page (« Page 3 sur 6 ») ; les écrans gardent les pages d'avant jusqu'au **« Publier »** suivant. La ligne dit « Modifié dans Canva » quand le design a changé depuis l'export (à vérifier dans la documentation de Canva : date de modification d'un design). Pas de mise à jour automatique en V1.
+93. **Pages exportées** : gardées avec le contenu, **pas dans la médiathèque** ; une mise à jour remplace les anciennes. Pour réutiliser une page ailleurs, on ajoute le design une deuxième fois.
+94. **Design supprimé dans Canva** : les pages déjà exportées passent toujours, la ligne dit « Supprimé dans Canva » et « Changer de design… » est proposé ; jamais retiré tout seul d'une liste.
+95. **Désinstaller** : confirmation avec le nombre de contenus et de listes ; ensuite comme Météo (règle 63).
+96. **Mots** : « design » et « Exporté le… » ; jamais de nom de format de fichier ni de jargon technique.
+97. **Livraison en 3 PR** : (1) Store, compte connecté, faux fournisseur ; (2) fenêtre d'ajout, export, diffusion ; (3) fenêtre du contenu, mise à jour, états.
+
 ## Parcours
 ### P1 — Régler une image
 Éditeur : liste « Bienvenue » → + de l'application Image → choisir « Façade » → Ajouter → ouvrir « Façade » → Remplir l'écran, zoom avant, période du 1er au 31 décembre → Enregistrer → la ligne montre « Remplir », « Zoom avant » et la période.
@@ -193,6 +209,7 @@ Propriétaire : Store → Météo → Installer. Éditeur : + de l'application M
 - Météo : la confirmation de « Désinstaller » ne nomme pas les écrans qui ont le widget (le module des listes ne lit pas les écrans) ; ces écrans passent bien « À publier ». Le lieu par défaut (la ville de l'adresse de l'entreprise, décision 5) n'est pas fait : l'entreprise n'a pas encore d'adresse. L'aperçu de la carte du Store reste un dessin fixe. Contenu pleine page : l'aperçu ne montre pas les deux formats côte à côte, il passe de l'un à l'autre ; « non mise à jour depuis » est oublié quand le serveur redémarre.
 - Widget Flux RSS : pas de bouton « Vérifier » séparé dans l'onglet Widgets ; l'adresse est contrôlée à « Enregistrer » (pas un flux ou mal écrite : refusée ; injoignable : acceptée) et la ligne d'état (titre du flux, nombre d'articles) s'affiche après l'enregistrement. La confirmation de Réglages > Applications compte les contenus et les listes mais ne nomme pas encore les écrans qui ont le widget ; ces écrans passent bien « À publier ».
 - Le réglage du son par écran n'existe pas encore : le son d'un contenu est joué partout où l'appareil le permet.
+- Canva (PR 1 sur 3, règles 85 à 87 seulement) : la connexion se fait dans la page même, pas dans une fenêtre à part, donc sans état « En attente de Canva » ; le compte montre le nom que donne Canva, sans adresse e-mail (Canva ne la donne pas) ni « par Claire Martin » ; « Compte à reconnecter » et l’« À faire » de l’Accueil viennent avec la PR 2, la première qui interroge Canva après la connexion.
 
 ## Droits
 Propriétaire, Administrateur et Éditeur : créent et configurent des contenus d'applications. Lecteur : voit seulement. Seuls Propriétaire et Administrateur gèrent les comptes connectés, qui relèvent des réglages.

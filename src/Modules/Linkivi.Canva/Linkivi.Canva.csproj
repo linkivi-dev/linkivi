@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
+    <ProjectReference Include="..\Linkivi.Accounts.Contracts\Linkivi.Accounts.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Canva.Contracts\Linkivi.Canva.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Playlists.Contracts\Linkivi.Playlists.Contracts.csproj" />
+  </ItemGroup>
+</Project>

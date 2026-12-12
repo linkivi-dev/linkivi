@@ -28,7 +28,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
 
     /// <summary>The applications installed and uninstalled in the Store only (rule 17 ter; ADR 0031).</summary>
-    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather];
+    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather, Applications.Canva];
 
     /// <summary>The standard applications, then those the organization installed.</summary>
     public async Task<IReadOnlyList<string>> AllAsync(CancellationToken cancellationToken = default)

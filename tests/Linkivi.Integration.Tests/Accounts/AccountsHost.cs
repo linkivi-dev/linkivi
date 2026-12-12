@@ -35,6 +35,9 @@ internal sealed partial class AccountsHost(string connectionString, params (stri
 
     public FakeEmailOutbox Outbox => Factory.Services.GetRequiredService<FakeEmailOutbox>();
 
+    /// <summary>A singleton of the running host (a fake provider, to see what it was asked).</summary>
+    public T Service<T>() where T : notnull => Factory.Services.GetRequiredService<T>();
+
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 

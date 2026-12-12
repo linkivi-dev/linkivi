@@ -162,7 +162,7 @@ public partial class PlaylistPage
         }
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
-        enabledApps = await Apps.EnabledAsync();
+        enabledApps = (await Apps.EnabledAsync()).Where(a => a != Applications.Canva).ToList(); // Canva joins the column with its add window (rule 88).
         if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;

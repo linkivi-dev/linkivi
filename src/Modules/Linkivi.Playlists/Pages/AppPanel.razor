@@ -59,7 +59,7 @@
   private IEnumerable<(string Group, IReadOnlyList<string> Apps)> Groups =>
     new (string Group, IReadOnlyList<string> Apps)[]
     {
-      ("GroupMedia", Enabled.Where(a => a is not (Applications.Composition or Applications.Rss or Applications.Weather)).ToList()),
+      ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
       ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
     }.Where(g => g.Apps.Count > 0);

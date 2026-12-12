@@ -21,6 +21,7 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Appairage | `Pairing` | Associer un appareil à un écran avec le code affiché par le player. |
 | Média | `Media` | Fichier importé : image, vidéo, PDF, présentation… |
 | Médiathèque | `MediaLibrary` | L'ensemble des médias d'une organisation, rangés en dossiers. |
+| Design | `CanvaDesign` | Ce qu'on crée dans Canva (une ou plusieurs pages, ou une vidéo), choisi dans le compte Canva de l'entreprise pour devenir un contenu de liste. Le mot de Canva, gardé tel quel. |
 | Dossier | `Folder` | Rangement d'un seul niveau sur Médias, Compositions, Listes ou Scènes, partagé par toute l'entreprise. Supprimer un dossier ne supprime jamais son contenu. Écrans se range par zones, pas par dossiers. |
 | Liste de lecture | `Playlist` | Suite ordonnée de contenus diffusée sur un ou plusieurs écrans. |
 | Composition | `Composition` | Mise en page libre (découpage, éléments, données) créée dans l'éditeur. |

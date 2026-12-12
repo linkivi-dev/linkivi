@@ -13,7 +13,8 @@ public sealed class PostgresFixture : IAsyncLifetime
 {
     public const string Image = "postgres:19";
 
-    private readonly PostgreSqlContainer container = new PostgreSqlBuilder(Image).Build();
+    /// <summary>Tests run in parallel, each host keeping a connection pool per module context: the default 100 connections are not enough.</summary>
+    private readonly PostgreSqlContainer container = new PostgreSqlBuilder(Image).WithCommand("-c", "max_connections=400").Build();
 
     public async ValueTask InitializeAsync() => await container.StartAsync();
 

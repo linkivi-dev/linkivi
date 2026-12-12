@@ -1,9 +1,9 @@
 # Comptes connectés, drives, sources de données
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : compte Canva validé le 2026-12-12 (maquette `applications-canva.html`) ; le reste : inventaire fait (à valider)
 - **Plan minimum** : Essential
-- **Mode** : Expert seulement
-- **Maquettes** : à reprendre du POC : `assistant-drive-selection.html`, `modeles-sources-de-donnees.html`
+- **Mode** : compte Canva en Simple et Expert ; le reste en Expert seulement
+- **Maquettes** : `maquettes/applications-canva.html` (compte Canva, validée le 2026-12-12) ; à reprendre du POC : `assistant-drive-selection.html`, `modeles-sources-de-donnees.html`
 
 ## But
 Brancher Linkivi sur les services du client (stockage en ligne, calendriers, bases de données) pour que les écrans suivent tout seuls.
@@ -14,32 +14,47 @@ Brancher Linkivi sur les services du client (stockage en ligne, calendriers, bas
 | Compte connecté par fournisseur (Microsoft, Google, Dropbox…), partagé par les applications de ce fournisseur | garder | Hors V1, mais le modèle (un compte par fournisseur et par organisation) est à garder. |
 | OAuth avec PKCE, jetons chiffrés, reconnexion signalée | garder | Hors V1. |
 | Google Drive, OneDrive, Dropbox, Nextcloud, SFTP : dossier synchronisé vers la médiathèque | simplifier | Hors V1 ; au retour, un seul modèle « source de fichiers synchronisée ». Jamais essayé sur de vrais serveurs. |
-| Canva : dossiers synchronisés, assistant d'ajout | abandonner | Hors V1 ; premier candidat au retour. Jamais essayé avec un vrai compte. |
+| Canva : dossiers synchronisés, assistant d'ajout | simplifier | Après la V1 ; un design choisi dans une liste, sans dossier synchronisé (`applications.md`, règles 85 à 97). Jamais essayé avec un vrai compte. |
 | Immich | abandonner | Hors V1. |
 | Sources de données (SQL Server, PostgreSQL, MySQL, API, fichiers), jeux de données, historique | abandonner | Hors V1 (plan Pro). |
 | Relais installé chez le client (sortant seulement, lecture seule) | abandonner | Hors V1 ; vient avec les sources de données et Home Assistant. |
 | Faux fournisseur pour chaque service externe | garder | Règle du projet. |
 
 ## Questions ouvertes
-1. Après la V1, quel connecteur d'abord : Canva, Microsoft 365 ou Google ?
+1. Après la V1, quel connecteur d'abord : Canva, Microsoft 365 ou Google ? (Canva a sa maquette validée.)
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+### Compte Canva (maquette `applications-canva.html`, validée le 2026-12-12)
+1. **Un compte Canva par entreprise**, partagé par tous ses membres : tous les éditeurs voient ses designs. Linkivi lit seulement (designs, leur contenu, le profil) ; il ne modifie et ne publie jamais rien dans Canva. Les jetons sont chiffrés.
+2. **Connecter, reconnecter, déconnecter** : propriétaire et administrateurs, dans Réglages › Applications (ligne Canva : avatar, adresse, « Voir le compte », « Déconnecter »). Éditeurs : voient le compte, sans bouton.
+3. **Déconnecter** : bouton non rouge, confirmation courte ; rien n'est effacé, les contenus passent avec les pages déjà exportées, plus de mise à jour ni d'ajout. Avec un autre compte, les designs de l'ancien ne se mettent plus à jour (« Design introuvable dans ce compte »).
+4. **Compte perdu** (accès retiré dans Canva, expiré) : « À reconnecter » dans Réglages, dans les « À faire » de l'Accueil du propriétaire et des administrateurs, sur les lignes des listes et dans les fenêtres ; les écrans continuent. Pas d'e-mail en V1.
+5. Un faux fournisseur Canva sert aux tests et aux données de démo.
 
 ## Parcours
-À rédiger une fois l'inventaire validé.
+### P1 — Connecter le compte Canva
+Propriétaire : Réglages › Applications → Ajouter une application → Documents → Canva → Installer → « Connecter votre compte Canva » → Se connecter à Canva → Canva : Autoriser → retour dans Réglages : « Le compte Canva « Horizon SA · Communication » est connecté. », le compte sous la ligne Canva → Déconnecter → confirmer → « Aucun compte Canva connecté ».
 
 ## Cas limites et erreurs
-À rédiger une fois l'inventaire validé.
+- Canva refuse l'accès ou ne répond pas pendant la connexion : la fenêtre le dit (« Accès refusé », « Canva ne répond pas ») et propose de réessayer ; rien n'est enregistré.
+- Retour de Canva sans l'état donné à ce navigateur pour cette entreprise (lien forgé, plus de 10 minutes, autre entreprise) : traité comme « Canva ne répond pas » ; rien n'est enregistré.
+- Serveur sans application Canva déclarée : « Canva n'est pas encore branché sur ce serveur », sans bouton pour réessayer ; Canva reste installée.
+- Un éditeur ou un lecteur qui ouvre l'adresse de connexion revient sur Réglages › Applications sans rien changer.
+- Désinstaller Canva déconnecte aussi le compte.
+- Reconnecter (un autre compte ou le même) remplace le compte et révoque l'accès précédent chez Canva.
+- Deux réponses de Canva au même moment pour la même entreprise (double clic sur « Autoriser ») : la seconde est traitée comme « Canva ne répond pas ».
+- L'adresse de connexion ne sert que si Canva est installée et activée ; sinon retour à Réglages › Applications.
 
 ## Droits
-Administrateur seulement.
+Propriétaire et administrateurs.
 
 ## Dépendances
 Dépend de : `organisations`. Expose : comptes et fichiers synchronisés à `medias` et `applications`.
 
 ## Hors périmètre
 - Tous les connecteurs en V1
+- Canva : mise à jour automatique, un compte par personne, dossiers synchronisés
 
 ## Vérifications réelles
 - Chaque connecteur avec un vrai compte, avant sa mise en vente
+- Canva : intégration validée par Canva avant la mise en vente

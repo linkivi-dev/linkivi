@@ -175,3 +175,23 @@
 .scene-mini i:nth-child(3) { background: #f0a92e; }
 .scene-row-thumb { display: block; overflow: hidden; }
 .scene-tile-thumb { display: block; overflow: hidden; }
+/* Compte connecté, sous la ligne de l'application dans Réglages › Applications. */
+.app-account { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 20px 14px 72px; }
+.app-account + .app-row { border-top: 1px solid var(--border); }
+.account-avatar { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 500; border: 1px solid var(--border); }
+.account-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: 13px; }
+.account-text b { font-weight: 500; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.account-text small { font-size: 12px; color: var(--text-2); }
+.app-account .row-actions { margin-left: auto; }
+
+/* Fenêtre « Connecter votre compte » : ce que Linkivi pourra faire et ne fera jamais. */
+.connect-pair { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 0; }
+.connect-pair .app-icon { width: 40px; height: 40px; border-radius: 10px; background: #0b1f3a; display: grid; place-items: center; color: #fff; font-weight: 500; font-size: 17px; letter-spacing: -0.03em; position: relative; }
+.connect-pair .app-icon::after { content: ""; position: absolute; right: 12px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: #f2a81d; }
+.connect-pair .link-dots { width: 56px; border-top: 2px dashed var(--border-strong); }
+.connect-pair .app-dot { width: 40px; height: 40px; }
+.can-title { font-size: 13px; color: var(--text-2); margin: 0 0 8px; }
+.can-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.can-list li { display: flex; gap: 10px; align-items: flex-start; }
+.can-list .i { margin-top: 2px; color: var(--ok); }
+.can-list.never .i { color: var(--text-3); }
