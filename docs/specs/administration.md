@@ -1,12 +1,12 @@
 # Console d'administration et revendeurs
 
-- **Statut** : inventaire fait (à valider)
+- **Statut** : console Clients validée en maquette le 2026-12-12 ; règles détaillées à rédiger
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
-- **Maquettes** : à reprendre du POC : `admin-refonte-facturation-pub-reglages.html`, `admin-carte-ecrans.html`
+- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
 
 ## But
-Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les organisations, superviser les écrans et dépanner sans aller sur place.
+Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger Free, changer d'offre, suspendre et réactiver.
 
 ## Inventaire du POC
 | Fonction du POC | Décision | Remarque |
@@ -15,9 +15,9 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les organ
 | Revendeur déduit du nom de domaine (sous-domaine) | abandonner | Hors V1 (décision du 2026-11-30). |
 | Domaines propres (CNAME, certificat émis à la demande) | abandonner | Hors V1 (décision du 2026-11-30). |
 | Marque par revendeur (nom, couleur, logo, adresse d'envoi, « Propulsé par ») | abandonner | Hors V1 (décision du 2026-11-30). Marque Linkivi seule. |
-| Liste des organisations, suspendre / réactiver | garder |  |
+| Liste des organisations, suspendre / réactiver | garder | Page « Clients » (2026-12-12), seule page de la console. S'y ajoutent : créer un client, prolonger Free, changer d'offre. |
 | Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30), y compris pour le support de l'équipe Linkivi. |
-| Supervision des écrans de toute la plateforme | garder |  |
+| Supervision des écrans de toute la plateforme | simplifier | Pas de page Écrans (2026-12-12) : la fiche d'un client montre ses écrans, la liste compte ceux hors ligne. |
 | Tableau de bord, carte du monde des écrans, géolocalisation IP | abandonner | Définitif pour l'instant. |
 | Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Variables d'environnement en V1. |
 | Espace revendeur : clients, marque, équipe, abonnement, méthodes de connexion | abandonner | Hors V1 (décision du 2026-11-30). |
@@ -27,7 +27,13 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les organ
 | Compte super-administrateur de la plateforme, créé au premier démarrage | garder | Un seul compte, créé depuis la configuration du serveur ; aucun compte du POC repris. |
 
 ## Règles
-À rédiger une fois l'inventaire validé.
+Reprises de la maquette validée le 2026-12-12 ; le détail (messages, cas limites) est à rédiger avant de coder.
+1. **Clients** : une seule page. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Free, Essentiel, Pro, On premise ; sous Free, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
+2. **États** : Actif ; Invitation envoyée (le propriétaire ne s'est pas encore connecté) ; Suspendu · fin de Free (avec la date de suppression des données, `facturation.md` règle 4) ; Suspendu par l'équipe.
+3. **Créer un client** : nom, e-mail du propriétaire, offre (Free par défaut, fin à 7 jours modifiable ; pas de date pour une offre payante). « Créer et inviter » envoie au propriétaire un e-mail pour choisir son mot de passe ; le lien vaut 7 jours, « Renvoyer l'invitation » en donne un nouveau et annule l'ancien. Les jours de Free comptent dès la création. Un e-mail qui a déjà un compte est refusé. L'inscription libre reste possible ; les deux donnent le même client.
+4. **Prolonger Free** : pour un client en Free seulement. Comptée depuis la fin prévue, ou depuis aujourd'hui si Free est terminé ; prolonger un Free terminé réactive le client.
+5. **Changer d'offre** : effet immédiat en attendant Stripe. Passer à une offre payante réactive un client suspendu par fin de Free. Repasser un client payant en Free lui donne une nouvelle fin à 7 jours.
+6. **Suspendre** : fenêtre de confirmation avec un motif facultatif, vu de l'équipe seule. Mêmes effets que la fin de Free (écrans « Compte suspendu », propriétaire et administrateurs en lecture seule), mais les données sont gardées jusqu'à la réactivation. Réactiver se fait en un clic, sans fenêtre. Ni « Suspendre » ni « Changer d'offre » ne sont rouges : rien n'est supprimé.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.
