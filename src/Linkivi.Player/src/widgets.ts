@@ -1,8 +1,10 @@
 // The widgets laid over what the screen shows (players.md, rule 19; applications.md, rules 22 to 27): the corners float over the
 // picture, a band takes its own room and the picture shrinks; the clock keeps the company's time without network; hidden in standby.
 import type { components } from "./contract.ts";
+import { countdownPace, countdownView, unitsOf, type CountdownView } from "./countdown.ts";
 import type { News } from "./feed/news.ts";
 import { refreshMs } from "./feed/when.ts";
+import { isQrLink, qrSvg } from "./qr.ts";
 import { weatherView, type Forecast, type WeatherView } from "./weather/forecast.ts";
 import { skyIcon } from "./weather/sky.ts";
 
@@ -131,6 +133,30 @@ export function weatherBox(view: WeatherView, label: string | null | undefined):
   return box;
 }
 
+/** The time left of a countdown, its numbers each followed by its unit; the text after the date; or the days left. */
+export function countdownBox(view: Exclude<CountdownView, null>, title: string | null | undefined): HTMLElement {
+  const box = node("span", "wd-countdown");
+  const words = (title ?? "").trim();
+  if (words) box.append(node("small", "wd-cd-title", words));
+  const value = node("b", `wd-cd-value${view.kind === "days" ? " is-days" : view.kind === "after" ? " is-after" : ""}`);
+  if (view.kind === "count") {
+    view.parts.forEach(([number, unit], i) => value.append(i > 0 ? ` ${number}` : number, node("i", "", unit)));
+  } else {
+    value.textContent = view.text;
+  }
+  box.append(value);
+  return box;
+}
+
+/** A QR code, black on white whatever the look, with its text under it (applications.md, rule 80). */
+export function qrBox(box: HTMLElement, link: string | null | undefined, text: string | null | undefined): void {
+  const square = node("span", "wd-qr");
+  square.innerHTML = isQrLink(link) ? qrSvg(link!, "#000") : "";
+  box.append(square);
+  const words = (text ?? "").trim();
+  if (words) box.append(node("small", "wd-qr-text", words));
+}
+
 /** The layer of widgets of the stage. */
 export class WidgetLayer {
   private readonly stage: HTMLElement;
@@ -142,6 +168,8 @@ export class WidgetLayer {
   private news: ((url: string) => Promise<News | null>) | undefined;
   private weatherTimer: number | undefined;
   private forecast: ((url: string) => Promise<Forecast | null>) | undefined;
+  private units = unitsOf(undefined);
+  private countTimer: number | undefined;
 
   constructor(stage: HTMLElement) {
     this.stage = stage;
@@ -151,8 +179,9 @@ export class WidgetLayer {
   }
 
   /** Lays the published widgets; nothing changes when they are the same. */
-  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>): void {
+  show(widgets: readonly Widget[] | null | undefined, zone: string | null | undefined, news?: (url: string) => Promise<News | null>, forecast?: (url: string) => Promise<Forecast | null>, units?: string): void {
     const next = widgets ?? [];
+    if (units !== undefined) this.units = unitsOf(units);
     this.news = news ?? this.news;
     this.forecast = forecast ?? this.forecast;
     if (JSON.stringify(next) === JSON.stringify(this.widgets) && (zone ?? undefined) === this.zone) {
@@ -171,6 +200,12 @@ export class WidgetLayer {
     if (next.some((w) => w.kind === "weather")) {
       void this.weathers();
       this.weatherTimer = window.setInterval(() => void this.weathers(), 60_000);
+    }
+    window.clearInterval(this.countTimer);
+    const counts = next.filter((w) => w.kind === "countdown");
+    if (counts.length > 0) {
+      this.count();
+      this.countTimer = window.setInterval(() => this.count(), Math.min(...counts.map((w) => countdownPace(w.display))));
     }
     window.clearInterval(this.timer);
     if (next.some((w) => w.kind === "clock")) {
@@ -246,6 +281,12 @@ export class WidgetLayer {
     } else if (widget.kind === "weather") {
       box.hidden = true;
       (box as HTMLElement & { widget?: Widget }).widget = widget;
+    } else if (widget.kind === "qrcode") {
+      box.classList.add("wd-stack");
+      qrBox(box, widget.link, widget.text);
+    } else if (widget.kind === "countdown") {
+      box.hidden = true;
+      (box as HTMLElement & { widget?: Widget }).widget = widget;
     } else if (widget.kind === "clock") {
       const clock = node("span", "wd-clock");
       clock.dataset.face = widget.face ?? "digital";
@@ -258,6 +299,17 @@ export class WidgetLayer {
       box.append(node("span", "wd-text", widget.text ?? ""));
     }
     return box;
+  }
+
+  /** Each countdown at the present moment (rule 82); hidden when it has nothing to show (after the date). */
+  private count(): void {
+    const now = new Date();
+    this.layer.querySelectorAll<HTMLElement & { widget?: Widget }>("[data-wd=countdown]").forEach((box) => {
+      if (!box.widget) return;
+      const view = countdownView(box.widget, now, this.zone, this.units);
+      box.hidden = view === null;
+      if (view) box.replaceChildren(countdownBox(view, box.widget.text));
+    });
   }
 
   private tick(): void {

@@ -47,6 +47,51 @@
   pace();
   window.addEventListener("resize", () => pace());
 
+  // QR codes (applications.md, rule 80): black on white; a link that cannot be opened shows a crossed-out code.
+  function qrs(root = document) {
+    const look = window.LinkiviQr;
+    if (!look) return;
+    root.querySelectorAll(".wd-qr[data-link]").forEach((square) => {
+      if (square.dataset.drawn === square.dataset.link) return;
+      square.dataset.drawn = square.dataset.link;
+      const ok = look.isQrLink(square.dataset.link);
+      square.innerHTML = look.qrSvg(ok ? square.dataset.link : "https://linkivi.app", "#000");
+      square.classList.toggle("is-broken", !ok);
+    });
+  }
+
+  // Countdowns (rules 81 and 82), at the company's time; past the date, the preview shows it pale at zero rather than hiding it.
+  function counts(root = document) {
+    const look = window.LinkiviCountdown;
+    if (!look) return;
+    const now = new Date();
+    root.querySelectorAll(".wd-countdown[data-at]").forEach((box) => {
+      const data = box.dataset;
+      const units = look.unitsOf(data.units);
+      const zone = box.closest("[data-tz]")?.dataset.tz || undefined;
+      const view = look.countdownView({ at: data.at, display: data.display, after: data.after, done: data.done }, now, zone, units)
+        ?? { kind: "count", parts: [["00", units.h], ["00", units.min]] };
+      const past = !data.at || look.countdownView({ at: data.at, display: "dhm" }, now, zone, units) === null;
+      const value = view.kind === "count" ? view.parts.map(([n, u]) => `${escape(n)}<i>${escape(u)}</i>`).join(" ") : escape(view.text);
+      const kind = view.kind === "days" ? " is-days" : view.kind === "after" ? " is-after" : "";
+      const html = (data.title ? `<small class="wd-cd-title">${escape(data.title)}</small>` : "") + `<b class="wd-cd-value${kind}">${value}</b>`;
+      if (box.innerHTML !== html) box.innerHTML = html;
+      box.closest(".wd-corner")?.classList.toggle("is-past", past && view.kind !== "after");
+    });
+    root.querySelectorAll("[data-past-hint]").forEach((hint) => {
+      const at = hint.previousElementSibling?.value;
+      const zone = hint.closest("[data-tz]")?.dataset.tz || undefined;
+      const past = !!at && look.countdownView({ at, display: "dhm" }, now, zone, look.unitsOf("")) === null;
+      const text = past ? hint.dataset.pastHint : hint.dataset.hint;
+      if (hint.textContent !== text) hint.textContent = text;
+      hint.classList.toggle("is-warn", past);
+    });
+  }
+
+  qrs();
+  counts();
+  window.setInterval(() => counts(), 1000);
+
   // The Widgets tab of the window of a screen (ecrans.md, rule 49): the preview follows every setting, a widget is picked in the list or
   // on the preview, and dragged onto a free place; a place another widget takes refuses it. Without this script the tab is a plain form.
   const form = document.querySelector("form[data-screen-widgets]");
@@ -89,6 +134,18 @@
 
     function inner(kind) {
       if (kind === "Weather") return weather(kind);
+      const item = form.querySelector(`.wg-item[data-kind="${kind}"]`);
+      if (kind === "QrCode") {
+        const link = value(field(kind, "Address")).trim();
+        const text = value(field(kind, "Text")).trim();
+        const under = window.LinkiviQr && !window.LinkiviQr.isQrLink(link) ? `<small class="wd-qr-fix">${escape(item?.dataset.fix ?? "")}</small>`
+          : text ? `<small class="wd-qr-text">${escape(text)}</small>` : "";
+        return `<span class="wd-qr" data-link="${escape(link)}"></span>${under}`;
+      }
+      if (kind === "Countdown") {
+        const data = { at: value(field(kind, "At")), display: value(field(kind, "Display")), after: value(field(kind, "After")), done: value(field(kind, "Done")).trim(), title: value(field(kind, "Text")).trim(), units: item?.dataset.units ?? "" };
+        return `<span class="wd-countdown" ${Object.entries(data).map(([k, v]) => `data-${k}="${escape(v)}"`).join(" ")}></span>`;
+      }
       if (kind !== "Clock") return `<span class="wd-text">${escape(value(field(kind, "Text")))}</span>`;
       return `<span class="wd-clock" data-face="${escape(value(field(kind, "Face")))}" data-date="${escape(value(field(kind, "Date")))}" data-hour24="${escape(value(field(kind, "Hour24")))}">`
         + `<svg class="wd-dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><line class="h" x1="50" y1="50" x2="50" y2="26" /><line class="m" x1="50" y1="50" x2="50" y2="14" /></svg>`
@@ -117,14 +174,15 @@
         const align = kind === "Ticker" ? "" : ` wd-align-${escape(value(field(kind, "Align")) || "left")}`;
         return `<span class="wd-band wd-${kebab(place)} wd-${look}${align}" data-wd="${kind.toLowerCase()}" data-speed="${escape(value(field(kind, "Speed")))}" draggable="true"${hidden}>${body}</span>`;
       }
-      return `<span class="wd-corner wd-${kebab(place)} wd-${value(field(kind, "Size")).toLowerCase()} wd-${look}" data-wd="${kind.toLowerCase()}" draggable="true"${hidden}>${inner(kind)}</span>`;
+      const stack = kind === "QrCode" ? " wd-stack" : "";
+      return `<span class="wd-corner wd-${kebab(place)} wd-${value(field(kind, "Size")).toLowerCase()} wd-${look}${stack}" data-wd="${kind.toLowerCase()}" draggable="true"${hidden}>${inner(kind)}</span>`;
     }
 
     // A place another widget of the screen takes is red and cannot be chosen.
     function hatch() {
       kinds.forEach((kind) => {
         const taken = kinds.filter((other) => other !== kind && isOn(other)).map(placeOf);
-        form.querySelectorAll(`[data-slots="${kind}"] .wd-slot`).forEach((slot) => {
+        form.querySelectorAll(`[data-slots="${kind}"] .wd-slot:not(.is-unfit)`).forEach((slot) => {
           const radio = slot.querySelector("input");
           const isTaken = taken.includes(slot.dataset.place) && !radio.checked;
           slot.classList.toggle("is-taken", isTaken);
@@ -143,9 +201,12 @@
         if (summary && label) summary.textContent = isOn(kind) ? label : summary.dataset.off;
       });
       form.querySelector("#screen-tab-widgets + label .count")?.replaceChildren(String(kinds.filter(isOn).length));
+      form.querySelectorAll(".wg-item[data-kind=Countdown] [data-done]").forEach((done) => { done.hidden = value(field("Countdown", "After")) !== "text"; });
       hatch();
       tick(form);
       pace(form);
+      qrs(form);
+      counts(form);
     }
 
     function pick(kind) {
@@ -158,7 +219,7 @@
       pick(kind);
       const taken = kinds.filter((other) => other !== kind && isOn(other)).map(placeOf);
       if (!taken.includes(placeOf(kind))) return;
-      const free = [...form.querySelectorAll(`[data-slots="${kind}"] .wd-slot`)].find((slot) => !taken.includes(slot.dataset.place));
+      const free = [...form.querySelectorAll(`[data-slots="${kind}"] .wd-slot:not(.is-unfit)`)].find((slot) => !taken.includes(slot.dataset.place));
       if (free) free.querySelector("input").checked = true;
     }
 
@@ -188,7 +249,7 @@
     form.addEventListener("dragover", (event) => {
       const slot = event.target.closest?.(".wd-slot");
       form.querySelectorAll(".wd-slot.is-over").forEach((over) => over.classList.remove("is-over"));
-      if (!dragged || !slot || slot.closest("[data-slots]").dataset.slots !== dragged) return;
+      if (!dragged || !slot || slot.classList.contains("is-unfit") || slot.closest("[data-slots]").dataset.slots !== dragged) return;
       if (slot.classList.contains("is-taken")) { event.dataTransfer.dropEffect = "none"; return; }
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
@@ -196,7 +257,7 @@
     });
     form.addEventListener("drop", (event) => {
       const slot = event.target.closest?.(".wd-slot");
-      if (!dragged || !slot || slot.classList.contains("is-taken")) return;
+      if (!dragged || !slot || slot.classList.contains("is-taken") || slot.classList.contains("is-unfit")) return;
       event.preventDefault();
       const radio = slot.querySelector("input");
       if (!radio.disabled) {

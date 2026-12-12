@@ -4,13 +4,14 @@
 @inject NavigationManager Navigation
 @inject Linkivi.Screens.IScreenPublication Publication
 @inject Linkivi.Organizations.Contracts.IPlanLimits Plans
+@inject Linkivi.Organizations.Contracts.IOrganizationDirectory Organizations
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
   <Wordmark Href="/" />
   <label for="nav-toggle" class="icon-btn nav-button" title="@L["Menu"]"><Icon Name="menu" /></label>
 </header>
-<div class="app">
+<div class="app" data-countdown-units="@L["CountdownUnits"]" data-tz="@zone">
   <nav class="side-nav" aria-label="@L["MainMenu"]">
     <Wordmark Href="/" />
     <a class="nav-item" href="/" aria-current="@Current("/")"><Icon Name="home" />@L["Home"]</a>
@@ -92,12 +93,16 @@
   private bool scenesLocked;
 
   /// <summary>The page waits for the mark: both read the same database contexts, one at a time.</summary>
+  /// <summary>The company's time zone: the previews of the compositions count at its time.</summary>
+  private string? zone;
+
   private bool ready;
 
   protected override async Task OnInitializedAsync()
   {
     pending = Person.Organization is not null && await Publication.HasPendingAsync();
     scenesLocked = Person.Organization is not null && !(await Plans.CurrentAsync()).Scenes;
+    zone = Person.Organization is null ? null : (await Organizations.CurrentAsync())?.TimeZone;
     ready = true;
   }
 

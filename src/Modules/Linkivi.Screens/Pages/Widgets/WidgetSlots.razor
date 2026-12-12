@@ -1,17 +1,23 @@
 @* The places of the picked widget on the preview (ecrans.md, rule 49): free ones dotted, to click or to drop the widget on; one another
-   widget of the screen takes is red with the « no » sign and refuses it. widgets.js keeps them right as widgets move. *@
+   widget of the screen takes is red with the « no » sign and refuses it; one that does not suit the widget is greyed with its reason
+   (applications.md, rules 23 and 79). widgets.js keeps them right as widgets move. *@
 @inject IStringLocalizer<WidgetText> T
 
 @foreach (var widget in Widgets)
 {
   var taken = Widgets.Where(w => w.On && w.Kind != widget.Kind).Select(w => w.Place).ToHashSet();
   <span class="wd-slots" data-slots="@widget.Kind" role="radiogroup" aria-label="@T["PlaceOf", T["Widget" + WidgetCatalogue.Of(widget.Kind).Key]]">
-    @foreach (var place in Enum.GetValues<WidgetPlace>().Where(p => WidgetRules.Fits(widget.Kind, p)))
+    @foreach (var place in Enum.GetValues<WidgetPlace>())
     {
-      var isTaken = taken.Contains(place);
-      <label class="wd-slot wd-slot-@WidgetRules.Place(place) @(isTaken ? "is-taken" : "")" data-place="@place" title="@T["Place" + place]">
-        <input class="sr-only" type="radio" name="@($"Input.W.{widget.Kind}.Place")" value="@place" checked="@(place == widget.Place)" disabled="@(!Editable || (isTaken && place != widget.Place))" />
-        <span class="wd-slot-text">@T["Place" + place]</span>
+      var fits = WidgetRules.Fits(widget.Kind, place);
+      var isTaken = fits && taken.Contains(place);
+      var text = fits ? T["Place" + place] : T[WidgetRules.IsBand(place) ? "PlaceUnfitCorners" : "PlaceUnfitBands"];
+      <label class="wd-slot wd-slot-@WidgetRules.Place(place) @(isTaken ? "is-taken" : "") @(fits ? "" : "is-unfit")" data-place="@place" title="@text">
+        @if (fits)
+        {
+          <input class="sr-only" type="radio" name="@($"Input.W.{widget.Kind}.Place")" value="@place" checked="@(place == widget.Place)" disabled="@(!Editable || (isTaken && place != widget.Place))" />
+        }
+        <span class="wd-slot-text">@text</span>
         <Icon Name="ban" Class="wd-slot-ban" />
       </label>
     }

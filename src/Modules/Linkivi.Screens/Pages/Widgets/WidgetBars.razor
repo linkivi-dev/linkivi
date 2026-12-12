@@ -1,4 +1,4 @@
-@* Under the preview, the settings of the picked widget that are seen rather than written (ecrans.md, rule 49): display, size S, M, L,
+@* Under the preview, the settings of the picked widget that are seen rather than written (ecrans.md, rule 49): display (clock, countdown), size S, M, L,
    speed, alignment in a band and look. *@
 @inject IStringLocalizer<WidgetText> T
 
@@ -11,6 +11,10 @@
     @if (kind == WidgetKind.Clock)
     {
       <Choice Name="@(field + "Face")" Label="@T["Face"]" HideLabel="true" Value="@widget.Settings.Face" Options="@([("digital", T["FaceDigital"]), ("analog", T["FaceAnalog"])])" Disabled="!Editable" />
+    }
+    @if (kind == WidgetKind.Countdown)
+    {
+      <Choice Name="@(field + "Display")" Label="@T["Display"]" HideLabel="true" Value="@widget.Settings.Display" Options="@([("dhm", T["DisplayDhm"]), ("days", T["DisplayDays"]), ("dhms", T["DisplayDhms"])])" Disabled="!Editable" />
     }
     @if (kind is WidgetKind.Ticker or WidgetKind.Rss)
     {

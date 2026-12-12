@@ -38,7 +38,7 @@ export interface Boot {
   rss: boolean;
   /** The Météo application is installed and on: its element is offered in « Dynamique » (compositions.md, rule 11 quater). */
   weather?: boolean;
-  /** The company's time zone (IANA), for the weather. */
+  /** The company's time zone (IANA), for the weather and the countdowns. */
   zone?: string | null;
   /** The format a new one starts at, for a part of a scene (compositions.md, rule 2 bis); null: from the screens of the list. */
   size: { w: number; h: number } | null;
@@ -132,7 +132,7 @@ export class Editor {
 
   /** How the composer draws the page: library files, nothing moves, the feeds as the server read them. */
   get drawing(): DrawOptions {
-    return { source: this.source, still: true, feed: this.feedOf, weather: this.weatherOf, zone: this.boot.zone ?? undefined, texts: { FeedNow: t("FeedNow"), FeedMinutes: t("FeedMinutes"), FeedHours: t("FeedHours"), FeedYesterday: t("FeedYesterday"), FeedToCheck: t("FeedToCheck") }, lang: document.documentElement.lang };
+    return { source: this.source, still: true, feed: this.feedOf, weather: this.weatherOf, zone: this.boot.zone ?? undefined, texts: { CountdownUnits: t("CountdownUnits"), FeedNow: t("FeedNow"), FeedMinutes: t("FeedMinutes"), FeedHours: t("FeedHours"), FeedYesterday: t("FeedYesterday"), FeedToCheck: t("FeedToCheck") }, lang: document.documentElement.lang };
   }
 
   /** The page as the screen shows it: videos play, articles turn, a feed to check leaves its element empty. */

@@ -37,9 +37,11 @@ public class WidgetTests(RunningLinkivi linkivi)
 
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Ajouter un widget" })).ToHaveCountAsync(0);
-        await Assertions.Expect(page.Locator(".widget-rows .app-row.is-soon")).ToHaveCountAsync(3);
+        await Assertions.Expect(page.Locator("[data-group=on] .widget-rows-empty")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("[data-group=off] .app-row")).ToHaveCountAsync(6);
         await page.GetByRole(AriaRole.Switch, new() { Name = "« Date et heure » pour l’entreprise" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Date et heure » est activé.");
+        await Assertions.Expect(page.Locator("[data-group=on] .app-row[data-kind=Clock]")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Switch, new() { Name = "« Texte défilant » pour l’entreprise" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Switch, new() { Name = "« Texte défilant » pour l’entreprise" })).ToHaveAttributeAsync("aria-checked", "true");
         await RunningLinkivi.CaptureAsync(page, "widgets-liste");
