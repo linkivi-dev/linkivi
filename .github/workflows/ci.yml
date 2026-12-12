@@ -206,11 +206,12 @@ jobs:
           path: src/Linkivi.RaspberryPi/dist/*.deb
           retention-days: 30
 
-  # Le contrôle obligatoire sur main : vert si chaque tâche a réussi ou n'avait pas à tourner.
+  # Le contrôle obligatoire sur main : vert si chaque tâche a réussi ou n'avait pas à tourner. Un passage annulé par un plus récent
+  # (ouverture de la PR et étiquette « e2e » en même temps, nouveau push) ne rend pas de verdict : le plus récent le rend.
   verifier:
     name: Vérifier
     needs: [changements, format, tests, e2e, android, raspberrypi]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Verdict
