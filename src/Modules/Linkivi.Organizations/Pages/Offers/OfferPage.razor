@@ -10,7 +10,7 @@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="@(Person.Organization?.CanManage == true)" />
+  <SettingsTabs ManagesOrganization="@(Person.Organization?.Role.ManagesOrganization() == true)" />
   @if (view is { } v)
   {
     var offer = v.Offer;

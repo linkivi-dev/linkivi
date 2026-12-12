@@ -1,6 +1,7 @@
 @page "/settings/apps"
 @* Réglages > Applications (applications.md, rules 15 to 18): the applications of Linkivi, on or off for the company. Those that are not
    standard are installed and uninstalled in the Store (rules 17 ter, 61 to 63). *@
+@inject Linkivi.Accounts.Contracts.ISignedInPerson Person
 @inject ApplicationSettings Apps
 @inject PlaylistAccess Access
 @inject IStringLocalizer<PlaylistText> T
@@ -9,7 +10,7 @@
 <PageTitle>@T["AppsTitle"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="Access.CanManage">
+  <SettingsTabs ManagesOrganization="@(Person.Organization is { } member && Linkivi.Organizations.Contracts.MemberRoles.ManagesOrganization(member.Role))">
     <Action>
       @if (Access.CanManage)
       {

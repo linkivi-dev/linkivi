@@ -1,5 +1,6 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Modularity;
+using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -59,6 +60,7 @@ internal sealed partial class ScheduledPublisher(IServiceScopeFactory scopes, Ti
         return due.Count;
     }
 
+    /// <summary>A suspended organization publishes nothing: its publications wait for the reactivation (facturation.md, rule 4).</summary>
     private async Task RunAsync(Due due, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -68,6 +70,11 @@ internal sealed partial class ScheduledPublisher(IServiceScopeFactory scopes, Ti
         {
             services.GetRequiredService<CurrentOrganization>().Enter(due.Organization);
             await scheduling.FailAsync(due.Id, PublicationFailure.NotAllowed, null, now, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        if (await services.GetRequiredService<IOffers>().CurrentAsync(cancellationToken).ConfigureAwait(false) is { Suspended: true })
+        {
             return;
         }
 

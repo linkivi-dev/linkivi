@@ -119,6 +119,59 @@ public class OfferTests(PostgresFixture postgres)
         Assert.DoesNotContain("data-offer-banner", page, StringComparison.Ordinal);
     }
 
+
+    [Fact]
+    public async Task A_client_given_a_paid_offer_once_suspended_is_reactivated_and_never_erased_and_a_team_suspension_is_never_erased()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var (horizon, _) = await FreeTeamAsync(host, DateTimeOffset.UtcNow.AddMinutes(-1));
+        var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync("lea@atlas.test", "Atlas"));
+        await RunAsync(host, DateTimeOffset.UtcNow);
+        await InAsync(host, horizon, db => db.Organizations.ExecuteUpdateAsync(o => o.SetProperty(x => x.Plan, Plan.Pro), TestContext.Current.CancellationToken));
+        await InAsync(host, atlas, db => db.Organizations.ExecuteUpdateAsync(
+            o => o.SetProperty(x => x.Suspension, Suspension.Team).SetProperty(x => x.SuspendedAt, DateTimeOffset.UtcNow), TestContext.Current.CancellationToken));
+
+        await RunAsync(host, DateTimeOffset.UtcNow.AddDays(OfferStatus.KeptDays + 1));
+
+        Assert.Equal(Suspension.None, (await OrganizationAsync(host, horizon)).Suspension);
+        Assert.Equal(Suspension.Team, (await OrganizationAsync(host, atlas)).Suspension);
+        Assert.Equal(0, Reminders(host));
+    }
+
+    [Fact]
+    public async Task A_suspended_owner_still_sees_the_members_zones_and_company_but_changes_nothing()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await FreeTeamAsync(host, DateTimeOffset.UtcNow.AddMinutes(-1));
+        await RunAsync(host, DateTimeOffset.UtcNow);
+        var owner = await host.SignedInClientAsync(Owner);
+
+        var members = await PageAsync(owner, "/organization/members");
+        var zones = await PageAsync(owner, "/organization/zones");
+        var company = await PageAsync(owner, "/organization/settings");
+        var invite = await PostAsync(owner, "/organization/members?invite=true", "invite", ("Input.Email", "lucas@horizon-sa.test"), ("Input.Role", "Editor"));
+
+        Assert.Contains(Paul, members, StringComparison.Ordinal);
+        Assert.DoesNotContain("Inviter un membre", members, StringComparison.Ordinal);
+        Assert.Contains("Accueil", zones, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nouvelle zone", zones, StringComparison.Ordinal);
+        Assert.Contains("<fieldset class=\"fields\" disabled", company, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Enregistrer<", company, StringComparison.Ordinal);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, invite.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(MemberRole.Owner, false, true, true)]
+    [InlineData(MemberRole.Owner, true, false, false)]
+    [InlineData(MemberRole.Admin, true, false, false)]
+    [InlineData(MemberRole.Editor, false, true, false)]
+    [InlineData(MemberRole.Viewer, false, false, false)]
+    public void Read_only_takes_away_editing_and_managing_whatever_the_role(MemberRole role, bool readOnly, bool canEdit, bool canManage)
+    {
+        var membership = new MembershipSummary(Guid.NewGuid(), "Horizon SA", role, true, true, [], readOnly);
+
+        Assert.Equal((canEdit, canManage), (membership.CanEdit, membership.CanManage));
+    }
     /// <summary>Claire owns Horizon SA in Free until <paramref name="freeEndsAt"/>; Paul is its editor. Returns Horizon SA and Claire, then Paul.</summary>
     private static async Task<(Guid Horizon, Guid Claire)> FreeTeamAsync(AccountsHost host, DateTimeOffset freeEndsAt) =>
         (await FreeTeamWithPaulAsync(host, freeEndsAt)) is var (horizon, claire, _) ? (horizon, claire) : default;

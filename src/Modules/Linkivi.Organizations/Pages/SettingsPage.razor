@@ -21,7 +21,7 @@
     <form class="section" method="post" novalidate @formname="settings" @onsubmit="SaveAsync">
       <AntiforgeryToken />
       <h2>@T["SettingsTab"]</h2>
-      <div class="fields">
+      <fieldset class="fields" disabled="@(!Access.CanManage)">
         <div class="field @(nameError is null ? "" : "invalid")">
           <label for="org-name">@T["CompanyName"]</label>
           <input id="org-name" name="Input.Name" value="@Input.Name" maxlength="@IOrganizationDirectory.NameMaxLength" data-counter="org-name-counter" />
@@ -62,8 +62,11 @@
                    Min="@Organization.ContentSecondsMin" Max="@Organization.ContentSecondsMax" Unit="@T["SecondsUnit"]"
                    MinusLabel="@T["SecondLess"]" PlusLabel="@T["SecondMore"]" />
         </Field>
-      </div>
-      <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+      </fieldset>
+      @if (Access.CanManage)
+      {
+        <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+      }
     </form>
     @if (screenCode is not null)
     {
@@ -73,7 +76,10 @@
         <p class="intro">@T["ScreenCodeText"]</p>
         <div class="screen-code-row">
           <span class="screen-code" aria-label="@T["ScreenCode"]">@screenCode</span>
-          <button class="btn btn-secondary" type="submit" name="change" value="code">@T["ChangeScreenCode"]</button>
+          @if (Access.CanManage)
+          {
+            <button class="btn btn-secondary" type="submit" name="change" value="code">@T["ChangeScreenCode"]</button>
+          }
         </div>
       </form>
     }
@@ -108,7 +114,7 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (!Access.CanManage)
+    if (!Access.CanView)
     {
       loaded = true;
       return;
@@ -132,6 +138,11 @@
 
   private async Task SaveAsync()
   {
+    if (!Access.CanManage)
+    {
+      return;
+    }
+
     var name = Input.Name?.Trim() ?? "";
     nameError = name.Length == 0 ? T["NameMissing"].Value
       : name.Length > IOrganizationDirectory.NameMaxLength ? T["TooLong", IOrganizationDirectory.NameMaxLength].Value
@@ -152,6 +163,11 @@
 
   private async Task ChangeCodeAsync()
   {
+    if (!Access.CanManage)
+    {
+      return;
+    }
+
     await Settings.ChangeScreenSettingsCodeAsync();
     Navigation.NavigateTo(OrganizationTabs.Settings + "?code=true");
   }

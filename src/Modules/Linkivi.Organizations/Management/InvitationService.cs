@@ -35,7 +35,7 @@ internal sealed class InvitationService(
     /// <summary>Pending invitations, expired ones included, the soonest to expire first.</summary>
     public async Task<IReadOnlyList<InvitationRow>> ListPendingAsync(CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         var now = clock.GetUtcNow();
         var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
         var pending = await db.Invitations.Where(i => i.Status == InvitationStatus.Pending)

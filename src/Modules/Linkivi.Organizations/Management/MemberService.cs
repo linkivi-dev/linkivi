@@ -30,7 +30,7 @@ internal sealed class MemberService(
     /// <summary>The owner first, then active members by name, then deactivated ones.</summary>
     public async Task<IReadOnlyList<MemberRow>> ListAsync(CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         var memberships = await db.Memberships.ToListAsync(cancellationToken).ConfigureAwait(false);
         var zones = await db.Zones.ToDictionaryAsync(z => z.Id, z => z.Name, cancellationToken).ConfigureAwait(false);
         var people = await accounts.FindAsync(memberships.Select(m => m.AccountId), cancellationToken).ConfigureAwait(false);

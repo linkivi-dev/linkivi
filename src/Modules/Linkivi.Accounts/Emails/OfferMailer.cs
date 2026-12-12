@@ -12,7 +12,8 @@ internal sealed class OfferMailer(UserManager<Account> users, AccountEmails emai
         ArgumentNullException.ThrowIfNull(reminder);
         if (await users.FindByIdAsync(reminder.OwnerId.ToString()).ConfigureAwait(false) is { } account)
         {
-            var day = reminder.ErasedAt.ToString("D", CultureInfo.GetCultureInfo(account.Language));
+            var zone = TimeZoneInfo.TryFindSystemTimeZoneById(reminder.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+            var day = TimeZoneInfo.ConvertTime(reminder.ErasedAt, zone).ToString("D", CultureInfo.GetCultureInfo(account.Language));
             await emails.SendErasureReminderAsync(account, reminder.OrganizationName, day, links.Page("/organization/offer"), cancellationToken)
                 .ConfigureAwait(false);
         }

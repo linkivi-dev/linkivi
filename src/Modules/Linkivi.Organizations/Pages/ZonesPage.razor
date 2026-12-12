@@ -10,7 +10,10 @@
 <ManagersOnly>
   <div class="page-full">
     <OrganizationTabs ZoneCount="zones.Count">
-      <Action><a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")"><Icon Name="plus" Class="i-sm" />@T["NewZone"]</a></Action>
+      <Action>@if (Access.CanManage)
+        {
+          <a class="btn btn-primary" href="@(OrganizationTabs.Zones + "?new=true")"><Icon Name="plus" Class="i-sm" />@T["NewZone"]</a>
+        }</Action>
     </OrganizationTabs>
     <p class="intro">@T["ZonesIntro"]</p>
     @if (Deleted)
@@ -32,6 +35,8 @@
       {
         <li class="zone-row">
           <div class="zone-name"><span>@zone.Name</span>@if (zone.IsDefault) { @(" ")<span class="tag">@T["DefaultZoneTag"]</span> }</div>
+          @if (Access.CanManage)
+          {
           <div class="row-actions">
             <span class="zone-sync" title="@T["ZoneSyncHint"]">
               <span>@T["ZoneSync"]</span>
@@ -44,6 +49,7 @@
               <a class="btn btn-danger-ghost btn-small" href="@($"{OrganizationTabs.Zones}?delete={zone.Id}")" aria-label="@T["DeleteZoneLabel", zone.Name]"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
             }
           </div>
+          }
         </li>
       }
     </ul>
@@ -58,7 +64,10 @@
     }
   </div>
 
-  @if (New)
+  @if (!Access.CanManage)
+  {
+  }
+  else if (New)
   {
     <ZoneNameDialog Title="@T["NewZone"]" FormName="create-zone" Button="@T["Create"]" Name="@Input.Name" Error="@error" OnSubmit="CreateAsync" Hint="@T["ZoneNameHint"]" Back="@AfterNew" />
   }
@@ -142,7 +151,7 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (!Access.CanManage)
+    if (!Access.CanView)
     {
       return;
     }

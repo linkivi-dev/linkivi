@@ -44,9 +44,11 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 5. **Changer d'offre** : en attendant Stripe, l'équipe Linkivi change l'offre d'une entreprise depuis la console de la plateforme (`administration.md`).
 
 Écarts du code (brique `brique/offres-free-essai`, ADR 0033) :
-- En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient les pages comme un lecteur. Une seule règle pour tout le back-office, sans état « grisé » à tenir page par page.
+- En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient tout (y compris Membres, Zones, Entreprise et Journal), sans bouton pour modifier ; le formulaire Entreprise est désactivé.
 - Pas de montant : les prix ne sont pas encore fixés. La pastille du menu du compte n'est pas codée ; celle du bas du menu latéral l'est.
-- Un écran déjà allumé passe à « Compte suspendu » au plus tard une minute après la suspension (il redemande son état chaque minute).
+- Un écran déjà allumé passe à « Compte suspendu » au plus tard une minute après la suspension (il redemande son état chaque minute) ; un écran en veille programmée, à son réveil.
+- Pendant une suspension, les publications planifiées attendent : elles partent dès la réactivation. Une invitation envoyée avant la suspension reste valable.
+- Une entreprise passée à une offre payante est réactivée au plus tard 5 minutes après, quelle que soit la façon dont l'offre a changé.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

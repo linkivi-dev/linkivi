@@ -11,7 +11,7 @@ internal sealed class OrganizationSettings(OrganizationsDbContext db, Organizati
 {
     public async Task<SettingsValues> GetAsync(CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         return await db.Organizations
             .Select(o => new SettingsValues(o.Name, o.TimeZone, o.DefaultContentSeconds, o.Language))
             .SingleAsync(cancellationToken).ConfigureAwait(false);
@@ -20,7 +20,7 @@ internal sealed class OrganizationSettings(OrganizationsDbContext db, Organizati
     /// <summary>The code of the screens' hidden settings (rule 4 bis).</summary>
     public async Task<string> ScreenSettingsCodeAsync(CancellationToken cancellationToken = default)
     {
-        access.Demand();
+        access.DemandView();
         return await db.Organizations.Select(o => o.ScreenSettingsCode).SingleAsync(cancellationToken).ConfigureAwait(false);
     }
 

@@ -46,7 +46,7 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (Access.CanManage)
+    if (Access.CanView)
     {
       Count = Math.Clamp(Count, JournalReader.PageSize, JournalReader.MaxLines);
       view = await Reader.ReadAsync(Count);

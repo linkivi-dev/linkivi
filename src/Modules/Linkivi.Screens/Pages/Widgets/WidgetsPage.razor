@@ -1,5 +1,6 @@
 @page "/settings/widgets"
 @* Réglages > Widgets (applications.md, rules 19 to 22; maquettes/widgets-par-ecran.html): the base widgets, each on or off for the company. *@
+@inject Linkivi.Accounts.Contracts.ISignedInPerson Person
 @inject WidgetService Widgets
 @inject ScreenAccess Access
 @inject IStringLocalizer<WidgetText> T
@@ -8,7 +9,7 @@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="Access.CanManage" />
+  <SettingsTabs ManagesOrganization="@(Person.Organization?.Role.ManagesOrganization() == true)" />
   @if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status">@done</div>

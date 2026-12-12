@@ -9,7 +9,7 @@
 <PageTitle>@T["MyAccountTitle"] · Linkivi</PageTitle>
 
 <div class="page-full">
-  <SettingsTabs ManagesOrganization="@(Person.Organization?.CanManage == true)" />
+  <SettingsTabs ManagesOrganization="@(Person.Organization?.Role.ManagesOrganization() == true)" />
   <div class="settings-col">
 
   <EditForm Model="Profile" FormName="profile" OnSubmit="SaveProfileAsync" class="section">

@@ -5,7 +5,7 @@
 @inject IStringLocalizer<OrganizationText> T
 @using Microsoft.EntityFrameworkCore
 
-@if (Access.CanManage)
+@if (Access.CanView)
 {
   @ChildContent
 }
@@ -34,7 +34,7 @@ else if (Person.Organization is { } organization)
 
   protected override async Task OnInitializedAsync()
   {
-    if (Access.CanManage || Person.Organization is not { } organization)
+    if (Access.CanView || Person.Organization is not { } organization)
     {
       return;
     }
