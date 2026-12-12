@@ -148,11 +148,17 @@ public class ScreenTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
     }
 
-    /// <summary>The orange « Publier » of the Screens page, left of « Connecter un écran ».</summary>
+    /// <summary>
+    /// The orange « Publier » of the Screens page, left of « Connecter un écran ». On a busy machine the page can be measured
+    /// before its style sheets apply, when the buttons are still stacked: the order is read once the page is laid out.
+    /// </summary>
     internal static async Task PublishScreensAsync(IPage page, string done)
     {
         var publish = page.Locator(".page-head").GetByRole(AriaRole.Button, new() { Name = "Publier", Exact = true });
         var connect = page.Locator(".page-head").GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" });
+        await publish.WaitForAsync();
+        await page.WaitForLoadStateAsync(LoadState.Load);
+        await page.WaitForFunctionAsync("getComputedStyle(document.querySelector('.page-head')).display === 'flex'");
         Assert.True((await publish.BoundingBoxAsync())!.X < (await connect.BoundingBoxAsync())!.X);
         await publish.ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync(done);

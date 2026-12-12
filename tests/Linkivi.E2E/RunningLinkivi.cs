@@ -165,6 +165,24 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         Assert.True(width <= 375, $"The page is {width} px wide. {wide}");
     }
 
+    /// <summary>
+    /// Checks that the page has no sideways scrolling in its window, waiting up to 5 seconds for the layout to settle:
+    /// on a busy machine the first check can come before the style sheets are applied.
+    /// </summary>
+    public static async Task AssertFitsTheWindowAsync(IPage page)
+    {
+        try
+        {
+            await page.WaitForFunctionAsync("document.documentElement.scrollWidth <= window.innerWidth", null, new() { Timeout = 5_000 });
+        }
+        catch (System.TimeoutException)
+        {
+            var wide = await page.EvaluateAsync<string>(
+                "Array.from(document.querySelectorAll('*')).filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right)).slice(0, 15).join(' | ')");
+            Assert.Fail($"The page is wider than its window. {wide}");
+        }
+    }
+
     [GeneratedRegex(@"https?://\S+")]
     private static partial Regex Link();
 }

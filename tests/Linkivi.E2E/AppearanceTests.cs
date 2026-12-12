@@ -59,7 +59,7 @@ public class AppearanceTests(RunningLinkivi linkivi)
         await bar.GetByRole(AriaRole.Link, new() { Name = "Écrans" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/screens$"));
         await Assertions.Expect(page.GetByRole(AriaRole.Navigation, new() { Name = "Menu principal" })).ToBeHiddenAsync();
-        Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= window.innerWidth"));
+        await RunningLinkivi.AssertFitsTheWindowAsync(page);
         await RunningLinkivi.CaptureAsync(page, "telephone-ecrans");
 
         await page.Locator(".nav-button").ClickAsync();
