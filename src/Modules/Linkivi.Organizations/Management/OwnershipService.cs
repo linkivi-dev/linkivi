@@ -22,7 +22,7 @@ internal sealed class OwnershipService(
     OrganizationsDbContext db, ISignedInPerson person, IAccountDirectory accounts, IPasswordConfirmation passwords,
     IOwnershipMailer mailer, JournalWriter journal)
 {
-    public bool IsOwner => person.Organization?.Role == MemberRole.Owner;
+    public bool IsOwner => person.Organization is { Role: MemberRole.Owner, ReadOnly: false };
 
     /// <summary>The active administrators, by name.</summary>
     public async Task<IReadOnlyList<OwnerCandidate>> CandidatesAsync(CancellationToken cancellationToken = default)

@@ -2,16 +2,28 @@
 @layout AuthLayout
 @attribute [Authorize(Policy = AccessPolicies.SignedIn)]
 @inject ISignedInPerson Person
+@inject IOrganizationDirectory Organizations
+@inject IAccountDirectory Accounts
 @inject IStringLocalizer<AuthText> T
 
-@* Where a signed-in person lands without access: deactivated in their organization, or belonging to none (comptes.md, rule 12). *@
-<PageTitle>@T[Person.Suspended is null ? "NoOrganizationTitle" : "SuspendedTitle"] · Linkivi</PageTitle>
+@* Where a signed-in person lands without access: deactivated in their organization, an editor or a viewer of a suspended organization
+   (facturation.md, rule 4), or belonging to none (comptes.md, rule 12). *@
+<PageTitle>@T[TitleKey] · Linkivi</PageTitle>
 
 <div class="auth-card">
-  @if (Person.Suspended is { } suspended)
+  @if (Person.Suspended is { IsActive: true } suspended)
+  {
+    <AuthHead Title="@T["OrganizationSuspendedTitle"]" />
+    <p data-organization-suspended>@T["OrganizationSuspendedText", suspended.OrganizationName, owner?.DisplayName ?? ""]</p>
+    @if (owner is not null)
+    {
+      <p><a href="mailto:@owner.Email">@owner.Email</a></p>
+    }
+  }
+  else if (Person.Suspended is { } deactivated)
   {
     <AuthHead Title="@T["SuspendedTitle"]" />
-    <p>@T["SuspendedText", suspended.OrganizationName]</p>
+    <p>@T["SuspendedText", deactivated.OrganizationName]</p>
   }
   else
   {
@@ -22,3 +34,22 @@
 <div class="auth-footer">
   <form method="post" action="/logout"><AntiforgeryToken /><button class="link-button" type="submit">@T["SignOut"]</button></form>
 </div>
+
+@code {
+  private AccountSummary? owner;
+
+  private string TitleKey => Person.Suspended switch
+  {
+    { IsActive: true } => "OrganizationSuspendedTitle",
+    not null => "SuspendedTitle",
+    _ => "NoOrganizationTitle",
+  };
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Person.Suspended is { IsActive: true } suspended && await Organizations.OwnerAsync(suspended.OrganizationId) is { } ownerId)
+    {
+      owner = (await Accounts.FindAsync([ownerId])).GetValueOrDefault(ownerId);
+    }
+  }
+}

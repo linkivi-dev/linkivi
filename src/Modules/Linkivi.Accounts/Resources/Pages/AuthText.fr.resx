@@ -83,6 +83,8 @@
   <data name="LockedOutShort" xml:space="preserve"><value>Trop d'essais. Réessayez plus tard, ou choisissez un nouveau mot de passe.</value></data>
   <data name="SuspendedTitle" xml:space="preserve"><value>Votre accès est suspendu</value></data>
   <data name="SuspendedText" xml:space="preserve"><value>Un administrateur de {0} a suspendu votre accès. Contactez-le pour le retrouver.</value></data>
+  <data name="OrganizationSuspendedTitle" xml:space="preserve"><value>Accès suspendu</value></data>
+  <data name="OrganizationSuspendedText" xml:space="preserve"><value>Le compte de {0} est suspendu. Pour le réactiver, contactez {1}, propriétaire.</value></data>
   <data name="NoOrganizationTitle" xml:space="preserve"><value>Aucun accès</value></data>
   <data name="OtherOrganization" xml:space="preserve"><value>Votre compte appartient déjà à une autre entreprise. Un compte ne peut appartenir qu'à une seule : demandez une invitation à une autre adresse.</value></data>
   <data name="SignInLead" xml:space="preserve"><value>Accédez à votre espace Linkivi.</value></data>

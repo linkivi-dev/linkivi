@@ -71,5 +71,4 @@
   <data name="Part_row3" xml:space="preserve"><value>Rangée large</value></data>
   <data name="FilterParts" xml:space="preserve"><value>Parties de scène</value></data>
   <data name="DeleteRefusedScene" xml:space="preserve"><value>Elle est affichée en partie fixe dans la scène {0}. Choisissez d’abord autre chose dans cette partie.</value></data>
-  <data name="PlanCompositions" xml:space="preserve"><value>Votre offre Free contient 10 compositions. Supprimez-en une qui ne sert plus ; l'offre Essentiel arrive bientôt.</value></data>
 </root>

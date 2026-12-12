@@ -26,6 +26,7 @@ internal sealed class OrganizationDirectory(
             TimeZone = KnownTimeZoneOrUtc(organization.TimeZone),
             Language = Cultures.IsSupported(organization.Language) ? organization.Language.ToLowerInvariant() : Cultures.Default,
             Plan = newPlan.Plan,
+            FreeEndsAt = newPlan.Plan == Plan.Free ? now.AddDays(OfferStatus.FreeDays) : null,
             CreatedAt = now,
         };
         var defaultZone = DefaultZoneName(organization.Language);
@@ -53,8 +54,15 @@ internal sealed class OrganizationDirectory(
     public async Task<MembershipSummary?> MembershipAsync(Guid accountId, CancellationToken cancellationToken = default) =>
         await db.Memberships.IgnoreQueryFilters()
             .Where(m => m.AccountId == accountId)
-            .Join(db.Organizations.IgnoreQueryFilters(), m => m.OrganizationId, o => o.Id, (m, o) => new { o.Id, o.Name, m.Role, m.IsActive, m.AllZones, m.ZoneIds })
-            .Select(m => new MembershipSummary(m.Id, m.Name, m.Role, m.IsActive, m.AllZones, m.ZoneIds))
+            .Join(db.Organizations.IgnoreQueryFilters(), m => m.OrganizationId, o => o.Id, (m, o) => new { o.Id, o.Name, m.Role, m.IsActive, m.AllZones, m.ZoneIds, o.Suspension })
+            .Select(m => new MembershipSummary(m.Id, m.Name, m.Role, m.IsActive, m.AllZones, m.ZoneIds, m.Suspension != Suspension.None))
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+    public async Task<Guid?> OwnerAsync(Guid organizationId, CancellationToken cancellationToken = default) =>
+        await db.Memberships.IgnoreQueryFilters()
+            .Where(m => m.OrganizationId == organizationId && m.Role == MemberRole.Owner)
+            .Select(m => (Guid?)m.AccountId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 

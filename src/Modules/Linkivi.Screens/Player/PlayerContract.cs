@@ -88,6 +88,12 @@ public sealed record PlayerState(
 
     /// <summary>With <see cref="Parts"/>: « columns » (side by side, landscape) or « rows » (one above the other, portrait).</summary>
     public string? Split { get; init; }
+
+    /// <summary>
+    /// The organization is suspended (facturation.md, rule 4; ADR 0033): the player shows « Compte suspendu » in place of the content, with
+    /// no widget. A player that does not know it shows its neutral screen, the loop being empty.
+    /// </summary>
+    public bool? Suspended { get; init; }
 }
 
 /// <summary>A part of a scene: its share of the screen (<paramref name="Weight"/> 1 or 2, counted against the others) and its loop.</summary>

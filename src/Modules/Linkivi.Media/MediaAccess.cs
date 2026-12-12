@@ -1,5 +1,4 @@
 using Linkivi.Accounts.Contracts;
-using Linkivi.Organizations.Contracts;
 
 namespace Linkivi.Media;
 
@@ -8,7 +7,7 @@ internal sealed class MediaAccess(ISignedInPerson person)
 {
     public bool CanView => person.Organization is not null;
 
-    public bool CanEdit => person.Organization?.Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
+    public bool CanEdit => person.Organization?.CanEdit == true;
 
     public Guid AccountId => person.Account?.Id ?? Guid.Empty;
 

@@ -1,0 +1,16 @@
+@inject IStringLocalizer<OfferText> T
+@inject TimeProvider Clock
+
+@* The offer at the bottom of the menu, during Free and a suspension (facturation.md, rule 4 bis; maquette reglages-offre.html). *@
+@if (Offer is { } offer && (offer.Suspended || offer.Plan == Plan.Free))
+{
+  <a class="nav-plan" href="/organization/offer" data-offer-nav>
+    <PlanPill Plan="offer.Plan" />
+    @(offer.Suspended ? T["NavSuspended"] : T["NavDaysLeft", offer.DaysLeft(Clock.GetUtcNow()) ?? 0])
+  </a>
+}
+
+@code {
+  [Parameter]
+  public OfferStatus? Offer { get; set; }
+}

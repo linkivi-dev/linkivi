@@ -173,3 +173,6 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 
 /* Pointeur caché tant que la souris ne bouge pas (players.md, règle 11 bis). */
 html.cursor-idle, html.cursor-idle * { cursor: none !important; }
+.neutral-screen.suspended .name { order: 1; color: #ffffff; font-size: 7vh; font-weight: 600; }
+.neutral-screen.suspended .hint { order: 2; color: #9fb0c3; font-size: 3vh; }
+.neutral-screen.suspended .wordmark { position: absolute; bottom: 6vh; font-size: 3vh; }

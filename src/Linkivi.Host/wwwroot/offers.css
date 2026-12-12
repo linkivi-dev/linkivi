@@ -1,0 +1,37 @@
+/* The offer of a company (facturation.md; maquettes reglages-offre.html and admin-console-clients.html). */
+.plan { --plan: var(--text-2); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap;
+        color: color-mix(in srgb, var(--plan) 78%, var(--text)); background: color-mix(in srgb, var(--plan) 13%, var(--surface)); }
+.plan .i { width: 14px; height: 14px; stroke: var(--plan); }
+.plan-free { --plan: #5a6b80; }
+.plan-essential { --plan: #2f6fad; }
+.plan-pro { --plan: #7b5cc4; }
+.plan-onprem { --plan: #3a9399; }
+.plan-lg { height: 36px; padding: 0 16px 0 12px; border-radius: 18px; font-size: 16px; gap: 8px; }
+.plan-lg .i { width: 18px; height: 18px; }
+.plan-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-option { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font-size: 12px; color: var(--text-2); cursor: pointer; }
+.plan-option:has(input:checked) { border-color: var(--focus); outline: 1px solid var(--focus); background: var(--selected); }
+.plan-option input { position: absolute; opacity: 0; pointer-events: none; }
+.plan-option .current { font-size: 11px; color: var(--text-2); }
+
+.offer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.offer-head .who { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.offer-head .who p { margin: 0; font-size: 15px; }
+.offer-head .who p.muted { font-size: 13px; }
+.offer-head .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.offer-points { list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.offer-points li { display: flex; gap: 10px; align-items: flex-start; }
+.offer-points .i { color: var(--ok); margin-top: 2px; }
+.soon { font-size: 11px; font-weight: 500; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-sm); padding: 1px 6px; }
+.owner-note { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+.owner-note .i { color: var(--text-2); }
+
+.plan-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.plan-banner > .i { flex: none; }
+.plan-banner > span { flex: 1; }
+.plan-banner-last { font-weight: 500; }
+.plan-banner-suspended b { font-weight: 500; display: block; }
+.nav-plan { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-size: 12px; color: var(--text-2); text-decoration: none; border-radius: var(--r); }
+.nav-plan:hover { background: var(--surface-2); }
+@media (max-width: 720px) { .plan-banner { align-items: flex-start; } .plan-options { grid-template-columns: 1fr; } }
+.alert-neutral { background: var(--surface-2); color: var(--text); }

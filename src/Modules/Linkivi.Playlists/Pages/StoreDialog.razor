@@ -105,13 +105,9 @@
   [Parameter]
   public bool CanInstall { get; set; }
 
-  /// <summary>The applications to install that the company has not installed: « Disponible », or « Pas dans l'offre Free » when <see cref="Locked"/>.</summary>
+  /// <summary>The applications to install that the company has not installed: « Disponible ».</summary>
   [Parameter]
   public IReadOnlySet<string> NotInstalled { get; set; } = new HashSet<string>();
-
-  /// <summary>The company's offer does not let it install (applications.md, rule 62).</summary>
-  [Parameter]
-  public bool Locked { get; set; }
 
   /// <summary>The applications installed from the Store, which « Désinstaller » takes away (rule 63).</summary>
   [Parameter]
@@ -135,8 +131,7 @@
 
   private StoreState StateOf(CatalogueItem item) =>
     item.Installed is not { } app ? StoreState.Soon
-    : NotInstalled.Contains(app) ? Locked ? StoreState.Locked : StoreState.Available
-    : Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
+    : NotInstalled.Contains(app) || Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
 
   private string? UseOf(CatalogueItem item) => item.Installed is { } app ? Uses.GetValueOrDefault(app) : null;
 

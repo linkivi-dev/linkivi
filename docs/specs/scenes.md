@@ -1,7 +1,7 @@
 # Scènes
 
 - **Statut** : validée le 2026-12-08 (maquette `scenes-decoupage-widgets.html`, 12 décisions, menu placé après Listes)
-- **Plan minimum** : Essentiel (pas dans Free, `facturation.md` règle 3)
+- **Plan minimum** : Free (toutes les offres, `facturation.md` règle 2)
 - **Mode** : pas de mode Simple / Expert
 - **Maquettes** : `maquettes/scenes-decoupage-widgets.html`
 
@@ -19,8 +19,8 @@ Un écran diffuse une liste ou une **scène**. Une scène découpe l'écran en 1
 | Compositions par zone, murs d'écrans | abandonner | Plus tard. |
 
 ## Règles
-1. **Visibilité** (utilisateur, 2026-12-08, remplace la règle précédente) : Scènes est un menu de base, **toujours visible**, comme l'onglet Scènes des choix d'un écran ou d'une programmation. Il ne dépend ni des widgets ni d'une application. En offre Free, le menu porte un cadenas et la page présente les scènes sans permettre d'en créer (`facturation.md`, règle 3).
-2. **Découpage selon l'offre** (utilisateur, 2026-12-09, remplace « inclus pour toutes les offres ») : découper une scène en 2 ou 3 parties est inclus dans Essentiel et Pro, pas dans Free. L'application « Découpage d'écran » n'existe plus (ni Store ni Réglages › Applications).
+1. **Visibilité** (utilisateur, 2026-12-08, remplace la règle précédente) : Scènes est un menu de base, **toujours visible**, comme l'onglet Scènes des choix d'un écran ou d'une programmation. Il ne dépend ni des widgets ni d'une application, ni de l'offre (`facturation.md`, règle 2).
+2. **Découpage dans toutes les offres** (2026-12-12, remplace la décision du 2026-12-09) : découper une scène en 2 ou 3 parties est inclus dans toutes les offres, Free comprise (`facturation.md`, règle 2). L'application « Découpage d'écran » n'existe plus (ni Store ni Réglages › Applications).
 3. Le menu **Scènes** est dans le groupe Contenu, après Listes (`/scenes`). Une carte par scène : découpage dessiné, format, nombre de parties et de widgets, écrans qui la diffusent (« Aucun écran » sinon). Recherche par nom. État vide : une phrase et « Nouvelle scène ».
 4. Une scène a un nom (60 caractères au plus, obligatoire, pas forcément unique ; « Scène 1 », « Scène 2 »… proposé), un format (paysage ou portrait), un découpage et, pour chaque partie, une liste, un média fixe (règle 7 bis) ou rien.
 4 bis. **Dupliquer** (bouton du pied de la fenêtre) crée « {nom} (copie) », même format, découpage, listes, médias fixes et widgets ; la copie n'est diffusée ni programmée nulle part et s'ouvre dans sa fenêtre.

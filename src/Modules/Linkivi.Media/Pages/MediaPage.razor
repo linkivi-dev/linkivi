@@ -5,7 +5,6 @@
 @inject MediaService Media
 @inject MediaRetouch Retoucher
 @inject MediaUses Uses
-@inject MediaQuota Quota
 @inject MediaAccess Access
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
@@ -40,10 +39,6 @@
   @if (FolderError is not null)
   {
     <FolderToast Text="@FolderWords.Error(F, FolderError)" Error="true" />
-  }
-  @if (use is { Limited: true })
-  {
-    <MediaGauge Use="use" />
   }
   @if (Done is not null)
   {
@@ -222,7 +217,6 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private string? importError;
   private string? error;
   private bool gone;
-  private MediaUse? use;
 
   private int Shown => Math.Max(MediaService.PageSize, Count ?? 0);
 
@@ -275,7 +269,6 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   {
     page = await Media.ListAsync(Scoped(MediaFilters.Of(query)), Shown);
     users = await Uses.ReadAsync();
-    use = await Quota.UseAsync();
   }
 
   private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;

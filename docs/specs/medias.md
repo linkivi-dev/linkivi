@@ -30,7 +30,7 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 | Origine d'un média synchronisé (Drive, Canva) et dossier « nom_médias » | abandonner | Hors V1, voir `connexions.md`. |
 
 ## Questions ouvertes
-1. Quota de stockage par offre : fixé le 2026-12-09 pour Free (150 Mo, 30 médias, `facturation.md` règles 2 à 6) ; Essentiel et Pro sans limite pour l'instant.
+1. Pas de quota de stockage par offre : aucune offre, Free comprise, ne limite la médiathèque (`facturation.md`, règle 2).
 
 ## Règles
 Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 à 10, images seulement. Les vidéos (règle 11) sont codées depuis le 2026-12-01 (ADR 0012) ; l'import par adresse web (règle 12) viendra plus tard.
@@ -49,7 +49,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 ### Supprimer
 8. Supprimer un média demande une confirmation et efface le fichier.
 9. Un média utilisé dans une liste (brouillon ou version publiée, y compris dans un diaporama) ne peut pas être supprimé : la fenêtre nomme les listes qui l'utilisent.
-10. La médiathèque compte dans les limites de l'offre de l'entreprise (`facturation.md`, règles 2 à 6) : en Free, une jauge en haut de la page Médias ; un fichier qui dépasse est refusé à l'import avec sa raison.
+10. La médiathèque n'a pas de limite liée à l'offre (`facturation.md`, règle 2) : seules les limites par fichier des règles 1 et 2 s'appliquent.
 
 ### Vidéos
 11. Vidéos (maquette `maquettes/listes-applications-videos.html`, validée le 2026-12-01) : on importe images et vidéos dans la même fenêtre. Formats MP4, MOV, WebM, AVI, MKV, M4V, reconnus au contenu ; 2 Go et 2 heures au plus par vidéo. Le serveur convertit chaque vidéo en MP4 (H.264, son AAC, 1080p et 30 images par seconde au plus, orientation corrigée), derrière une interface avec un faux convertisseur pour les tests ; une vidéo déjà dans ce format est seulement vérifiée. Seule la version convertie est gardée. La vignette est prise à la première seconde ; la durée et les dimensions sont relevées. Une bande de 10 images prises à intervalles égaux est faite en même temps, pour la barre de l'extrait (`applications.md`, règle 4 bis ; ADR 0018) ; les vidéos importées avant reçoivent la leur une fois, en arrière-plan, au démarrage du serveur. Si elle ne peut pas être faite, la vidéo reste utilisable. La conversion se fait en arrière-plan : la fenêtre d'import et la vignette montrent son avancement, la vidéo n'est utilisable qu'une fois prête ; si elle échoue, la vignette le dit et propose de supprimer. Sur les écrans, les vidéos sont jouées sans son (réglage par écran plus tard).

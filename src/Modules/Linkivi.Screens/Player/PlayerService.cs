@@ -12,7 +12,8 @@ namespace Linkivi.Screens.Player;
 
 /// <summary>What a paired device reads and tells, within its screen's organization (ADR 0010).</summary>
 internal sealed class PlayerService(
-    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock, PlayerBuild build)
+    ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock, PlayerBuild build,
+    IOffers offers)
 {
     /// <summary>
     /// The published name, format, playlist or scene and agenda: the programmed playlists come with their images (ADR 0020), a scene with the
@@ -21,6 +22,11 @@ internal sealed class PlayerService(
     /// </summary>
     public async Task<PlayerState> StateAsync(Screen screen, CancellationToken cancellationToken = default)
     {
+        if (await offers.CurrentAsync(cancellationToken).ConfigureAwait(false) is { Suspended: true })
+        {
+            return await SuspendedAsync(screen, cancellationToken).ConfigureAwait(false);
+        }
+
         var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
         var own = screen.PublishedPlaylistId is { } id ? shown.GetValueOrDefault(id) : null;
         var agenda = Agenda.Read(screen.PublishedAgenda);
@@ -80,6 +86,25 @@ internal sealed class PlayerService(
                 };
             }).ToList(),
             AwakeUntil = screen.AwakeUntil,
+        };
+    }
+
+    /// <summary>
+    /// The screen of a suspended organization shows « Compte suspendu » in place of its content (facturation.md, rule 4; ADR 0033); a player
+    /// that does not know <see cref="PlayerState.Suspended"/> shows its neutral screen, the loop being empty.
+    /// </summary>
+    private async Task<PlayerState> SuspendedAsync(Screen screen, CancellationToken cancellationToken)
+    {
+        var organization = await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false);
+        var shape = screen.PublishedShape;
+        return new PlayerState(screen.PublishedName, "suspended", [], shape.IsPortrait ? PlayerState.Portrait : PlayerState.Landscape, shape.Degrees)
+        {
+            Suspended = true,
+            SettingsCode = organization?.ScreenSettingsCode,
+            Build = build.Current,
+            Language = organization?.Language,
+            MirrorX = shape.MirrorX ? true : null,
+            MirrorY = shape.MirrorY ? true : null,
         };
     }
 

@@ -71,6 +71,11 @@ export class Playback {
         this.onShown(state.revision);
       }
     };
+    if (state.suspended) {
+      this.stage.showSuspended(this.texts.Suspended, this.texts.SuspendedHint);
+      shown();
+      return;
+    }
     if (state.sync) {
       this.playInStep(state, generation, shown);
       return;

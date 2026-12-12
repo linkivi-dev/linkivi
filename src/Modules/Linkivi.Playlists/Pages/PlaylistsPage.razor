@@ -201,7 +201,6 @@ else if (New && Access.CanEdit)
     {
       PlaylistOutcome.Done => null,
       PlaylistOutcome.NameTooLong => T["NameTooLong", Playlist.NameMaxLength].Value,
-      PlaylistOutcome.PlanLimit => T["PlanPlaylists"].Value,
       _ => T["NameMissing"].Value,
     };
     if (error is null)

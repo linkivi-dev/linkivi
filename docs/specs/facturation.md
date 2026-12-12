@@ -43,7 +43,10 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 4 ter. **Réglages › Offre** : onglet après Entreprise, visible par tous les rôles. Le propriétaire voit le montant et « Choisir une offre » ou « Changer d'offre » ; les autres voient l'offre sans montant ni bouton, avec le nom du propriétaire. Avant Stripe, « Choisir une offre » finit par « Contacter Linkivi » et le paiement par carte est marqué « Bientôt ». On premise affiche « Géré par votre service informatique ».
 5. **Changer d'offre** : en attendant Stripe, l'équipe Linkivi change l'offre d'une entreprise depuis la console de la plateforme (`administration.md`).
 
-Le code actuel applique encore l'ancien modèle (Free sans fin, limité en quantités : ADR 0029, `MediaQuota`, `CurrentPlan`) ; il sera remplacé par la brique qui code ces règles.
+Écarts du code (brique `brique/offres-free-essai`, ADR 0033) :
+- En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient les pages comme un lecteur. Une seule règle pour tout le back-office, sans état « grisé » à tenir page par page.
+- Pas de montant : les prix ne sont pas encore fixés. La pastille du menu du compte n'est pas codée ; celle du bas du menu latéral l'est.
+- Un écran déjà allumé passe à « Compte suspendu » au plus tard une minute après la suspension (il redemande son état chaque minute).
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

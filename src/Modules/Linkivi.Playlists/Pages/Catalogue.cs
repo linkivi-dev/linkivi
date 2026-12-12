@@ -99,7 +99,4 @@ public enum StoreState
 
     /// <summary>Planned, not there yet: no button.</summary>
     Soon,
-
-    /// <summary>To install, but not in the company's offer (applications.md, rule 62): « Pas dans l'offre Free ».</summary>
-    Locked,
 }

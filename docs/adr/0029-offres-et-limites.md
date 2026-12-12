@@ -1,6 +1,6 @@
 # ADR 0029 — Offres et limites : Free, Essentiel, Pro
 
-- **Statut** : acceptée (2026-12-09)
+- **Statut** : remplacée par l'ADR 0033 (2026-12-12)
 - **Date** : 2026-12-09
 - **Décidé par** : Ludovic Prieur (analyse « Linkivi : analyse du pack Free », 2026-12-09 : « Un seul écran dans le free avec 150 Mo et 30 médias max… Pour le reste ok avec tes recommandations », puis « peux-tu implémenter la règle des plans free ») ; mise en œuvre proposée par Claude
 

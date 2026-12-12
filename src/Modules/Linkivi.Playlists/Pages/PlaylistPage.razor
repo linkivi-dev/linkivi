@@ -17,7 +17,6 @@
 @inject ApplicationSettings Apps
 @inject IMediaLibrary Library
 @inject IOrganizationDirectory Organizations
-@inject IPlanLimits Plans
 @inject IStringLocalizer<PlaylistText> T
 @inject NavigationManager Navigation
 @inject IGettingStarted Start
@@ -79,7 +78,7 @@
 </div>
 @if (view is not null && Access.CanEdit)
 {
-  <AppPanel Back="@Back" Enabled="enabledApps" Scenes="scenesOffered" />
+  <AppPanel Back="@Back" Enabled="enabledApps" />
 }
 </div>
 

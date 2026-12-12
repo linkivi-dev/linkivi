@@ -22,9 +22,6 @@ public sealed partial class ScenesPage
     private DateTimeOffset now;
     private TimeZoneInfo zone = TimeZoneInfo.Utc;
     private string? error;
-
-    /// <summary>Scenes are not in the offer (facturation.md, rule 3): the page presents them instead.</summary>
-    private bool locked;
     private string? nameError;
     private string? dialogError;
     private string? deleteRefused;
@@ -75,12 +72,6 @@ public sealed partial class ScenesPage
         }
 
         MakeDesk();
-        if (!(await Plans.CurrentAsync()).Scenes)
-        {
-            locked = true;
-            return;
-        }
-
         now = Clock.GetUtcNow();
         zone = ScreenFormat.Zone((await Organizations.CurrentAsync())?.TimeZone);
         scenes = await Scenes.ListAsync();
@@ -206,9 +197,6 @@ public sealed partial class ScenesPage
                 break;
             case ScreenOutcome.LayoutRefused:
                 dialogError = T["LayoutRefused"];
-                break;
-            case ScreenOutcome.PlanScenes:
-                dialogError = T["PlanScenes"];
                 break;
             case ScreenOutcome.PlaylistRefused:
                 dialogError = T["PlaylistRefused"];

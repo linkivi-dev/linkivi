@@ -10,6 +10,8 @@ export interface Texts extends FeedTexts, Record<string, string> {
   Downloading: string;
   LocalCopy: string;
   Starting: string;
+  Suspended: string;
+  SuspendedHint: string;
 }
 
 export interface Config {

@@ -77,6 +77,10 @@ public class MediaStorageFailureTests(PostgresFixture postgres)
 
         public void Delete(string key) => Deleted.Add(key);
 
+        public void DeleteOrganization(Guid organizationId)
+        {
+        }
+
         public string? LocalFile(string key) => null;
     }
 }

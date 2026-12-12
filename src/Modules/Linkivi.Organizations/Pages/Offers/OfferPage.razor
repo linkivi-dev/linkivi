@@ -1,0 +1,86 @@
+@page "/organization/offer"
+@using System.Globalization
+@using Linkivi.Organizations.Offers
+@inject OfferReader Reader
+@inject ISignedInPerson Person
+@inject TimeProvider Clock
+@inject IStringLocalizer<OfferText> T
+
+@* Réglages › Offre (facturation.md, rules 2 to 4 ter; maquette reglages-offre.html): every member sees the offer, the owner chooses one. *@
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <SettingsTabs ManagesOrganization="@(Person.Organization?.CanManage == true)" />
+  @if (view is { } v)
+  {
+    var offer = v.Offer;
+    <section class="section" data-offer="@offer.Plan">
+      <div class="offer-head">
+        <div class="who">
+          <PlanPill Plan="offer.Plan" Large />
+          @if (offer.Suspension == Suspension.FreeEnded)
+          {
+            <p data-offer-state="suspended">@T["SuspendedFree", Day(offer.ErasedAt)]</p>
+          }
+          else if (offer.Suspension == Suspension.Team)
+          {
+            <p data-offer-state="suspended">@T["SuspendedTeam"]</p>
+          }
+          else if (offer.Plan == Plan.Free)
+          {
+            <p>@T["FreeUntil", Day(offer.FreeEndsAt)]</p>
+            <p class="muted" data-days-left="@offer.DaysLeft(Clock.GetUtcNow())">@DaysLeft(offer)</p>
+          }
+          else
+          {
+            <p>@T["NoEnd"]</p>
+            @if (offer.Plan == Plan.OnPremise)
+            {
+              <p class="muted">@T["OnPremiseNote"]</p>
+            }
+          }
+        </div>
+        @if (v.IsOwner && offer.Plan != Plan.OnPremise && offer.Suspension != Suspension.Team)
+        {
+          <div class="actions">
+            <a class="btn @(offer.Plan == Plan.Free ? "btn-primary" : "btn-secondary")" href="?choose=1">@T[offer.Plan == Plan.Free ? "ChooseOffer" : "ChangeOffer"]</a>
+          </div>
+        }
+      </div>
+      @if (offer.Plan == Plan.Free && !offer.Suspended)
+      {
+        <ul class="offer-points" aria-label="@T["Includes"]">
+          <li><Icon Name="check" />@T["FreePoint1"]</li>
+          <li><Icon Name="check" />@T["FreePoint2"]</li>
+          <li><Icon Name="check" />@T["FreePoint3"]</li>
+        </ul>
+        <p class="muted">@T["FreeThen"]</p>
+      }
+      @if (!v.IsOwner && v.OwnerName is { } owner)
+      {
+        <p class="owner-note"><Icon Name="user" /><span>@T["AskOwner", owner] <a href="mailto:@v.OwnerEmail">@v.OwnerEmail</a></span></p>
+      }
+    </section>
+    @if (Choose && v.IsOwner)
+    {
+      <ChooseOfferDialog View="v" />
+    }
+  }
+</div>
+
+@code {
+  private OfferView? view;
+
+  [SupplyParameterFromQuery(Name = "choose")]
+  private int? ChooseQuery { get; set; }
+
+  private bool Choose => ChooseQuery == 1;
+
+  protected override async Task OnInitializedAsync() => view = await Reader.ReadAsync();
+
+  private string Day(DateTimeOffset? at) =>
+    at is { } moment && view is { } v ? TimeZoneInfo.ConvertTime(moment, v.Zone).ToString("D", CultureInfo.CurrentCulture) : "";
+
+  private string DaysLeft(OfferStatus offer) =>
+    offer.DaysLeft(Clock.GetUtcNow()) is { } days and > 1 ? T["DaysLeft", days] : T["LastDay"];
+}

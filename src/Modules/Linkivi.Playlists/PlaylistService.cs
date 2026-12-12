@@ -8,7 +8,7 @@ namespace Linkivi.Playlists;
 /// <summary>The playlists of the current organization: list, create, rename, delete (spec listes.md); they are published from the Screens page.</summary>
 internal sealed class PlaylistService(
     PlaylistsDbContext db, PlaylistAccess access, PlaylistChanges changes, IMediaLibrary library, IEnumerable<IPlaylistUsage> usages,
-    Compositions.CompositionLibrary compositions, SceneContents sceneContents, IActivityJournal journal, IPlanLimits plans, TimeProvider clock)
+    Compositions.CompositionLibrary compositions, SceneContents sceneContents, IActivityJournal journal, TimeProvider clock)
 {
     /// <summary>All the playlists, by name; the page filters and sorts them (rule 5).</summary>
     public async Task<IReadOnlyList<PlaylistCard>> ListAsync(CancellationToken cancellationToken = default)
@@ -96,12 +96,6 @@ internal sealed class PlaylistService(
         if (Check(name, out var trimmed) is { } refused)
         {
             return (refused, Guid.Empty);
-        }
-
-        var limits = await plans.CurrentAsync(cancellationToken).ConfigureAwait(false);
-        if (limits.Playlists is not null && PlanLimits.Full(limits.Playlists, await db.Playlists.CountAsync(cancellationToken).ConfigureAwait(false)))
-        {
-            return (PlaylistOutcome.PlanLimit, Guid.Empty);
         }
 
         var now = clock.GetUtcNow();

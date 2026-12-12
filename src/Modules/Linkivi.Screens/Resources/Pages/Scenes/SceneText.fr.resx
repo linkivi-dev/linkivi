@@ -80,8 +80,4 @@
   <data name="OddShapeCopy" xml:space="preserve"><value>Créer une copie au format de la partie</value></data>
   <data name="TabCompositions" xml:space="preserve"><value>Compositions</value></data>
   <data name="FixedComposition" xml:space="preserve"><value>Composition fixe</value></data>
-  <data name="LockedTitle" xml:space="preserve"><value>Les scènes viennent avec l'offre Essentiel</value></data>
-  <data name="LockedText" xml:space="preserve"><value>Une scène découpe l'écran en 2 ou 3 parties : une liste d'un côté, un logo, une vidéo ou une composition de l'autre, avec des widgets partagés. Elle n'est pas dans l'offre Free.</value></data>
-  <data name="LockedSoon" xml:space="preserve"><value>L'offre Essentiel arrive bientôt.</value></data>
-  <data name="PlanScenes" xml:space="preserve"><value>Les scènes ne sont pas dans l'offre Free.</value></data>
 </root>

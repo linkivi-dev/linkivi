@@ -19,6 +19,9 @@ internal interface IMediaStorage
 
     void Delete(string key);
 
+    /// <summary>Deletes every file of the organization (facturation.md, rule 4).</summary>
+    void DeleteOrganization(Guid organizationId);
+
     /// <summary>The path of the file on this server, for a program such as ffmpeg to read it; null when it does not exist.</summary>
     string? LocalFile(string key);
 }
