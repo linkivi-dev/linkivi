@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Linkivi.Integrations.Contracts;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -19,27 +20,23 @@ internal sealed partial class WebCanvaProvider : ICanvaProvider, IDisposable
     private const string Scopes = "design:meta:read design:content:read profile:read";
 
     private readonly HttpClient client;
-    private readonly CanvaOptions options;
     private readonly ILogger<WebCanvaProvider> logger;
 
     public WebCanvaProvider(IOptions<CanvaOptions> options, ILogger<WebCanvaProvider> logger)
     {
-        this.options = options.Value;
         this.logger = logger;
         client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
         {
-            Timeout = TimeSpan.FromSeconds(Math.Max(1, this.options.TimeoutSeconds)),
+            Timeout = TimeSpan.FromSeconds(Math.Max(1, options.Value.TimeoutSeconds)),
         };
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
 
-    public bool IsReady => !string.IsNullOrWhiteSpace(options.ClientId) && !string.IsNullOrWhiteSpace(options.ClientSecret);
-
-    public string AuthorizeAddress(string state, string challenge, string redirect) =>
-        $"{Authorize}?code_challenge_method=s256&response_type=code&client_id={Uri.EscapeDataString(options.ClientId ?? "")}"
+    public string AuthorizeAddress(ProviderCredentials credentials, string state, string challenge, string redirect) =>
+        $"{Authorize}?code_challenge_method=s256&response_type=code&client_id={Uri.EscapeDataString(credentials.ClientId)}"
         + $"&scope={Uri.EscapeDataString(Scopes)}&redirect_uri={Uri.EscapeDataString(redirect)}&state={Uri.EscapeDataString(state)}&code_challenge={challenge}";
 
-    public async Task<CanvaGrant?> ExchangeAsync(string code, string verifier, string redirect, CancellationToken cancellationToken)
+    public async Task<CanvaGrant?> ExchangeAsync(ProviderCredentials credentials, string code, string verifier, string redirect, CancellationToken cancellationToken)
     {
         try
         {
@@ -53,7 +50,7 @@ internal sealed partial class WebCanvaProvider : ICanvaProvider, IDisposable
                     ["redirect_uri"] = redirect,
                 }),
             };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{options.ClientId}:{options.ClientSecret}")));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{credentials.ClientId}:{credentials.ClientSecret}")));
             using var tokens = await ReadAsync(request, cancellationToken).ConfigureAwait(false);
             if (tokens is null || Text(tokens.RootElement, "access_token") is not { } access || Text(tokens.RootElement, "refresh_token") is not { } refresh)
             {
@@ -77,14 +74,14 @@ internal sealed partial class WebCanvaProvider : ICanvaProvider, IDisposable
         }
     }
 
-    public async Task RevokeAsync(string refreshToken, CancellationToken cancellationToken)
+    public async Task RevokeAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{Api}/oauth/revoke")
         {
             Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["client_id"] = options.ClientId ?? "",
-                ["client_secret"] = options.ClientSecret ?? "",
+                ["client_id"] = credentials.ClientId,
+                ["client_secret"] = credentials.ClientSecret,
                 ["token"] = refreshToken,
             }),
         };

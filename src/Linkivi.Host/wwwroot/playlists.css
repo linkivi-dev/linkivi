@@ -195,3 +195,12 @@
 .can-list li { display: flex; gap: 10px; align-items: flex-start; }
 .can-list .i { margin-top: 2px; color: var(--ok); }
 .can-list.never .i { color: var(--text-3); }
+/* Application locked (applications.md, rule 98): Réglages › Applications and the column of the playlists. */
+.app-row.is-locked .app-dot { filter: grayscale(1); opacity: 0.55; }
+.app-row.is-locked .app-row-text b { color: var(--text-2); }
+.app-account.is-locked .account-avatar { opacity: 0.5; }
+.app-item.is-locked { cursor: default; }
+.app-item.is-locked:hover { background: none; }
+.app-item.is-locked .app-dot { filter: grayscale(1); opacity: 0.5; }
+.app-item.is-locked b { color: var(--text-2); }
+.app-item.is-locked .lock-mark { width: var(--h-sm); height: var(--h-sm); display: grid; place-items: center; color: var(--text-3); }

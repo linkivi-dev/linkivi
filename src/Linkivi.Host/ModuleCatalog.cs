@@ -2,6 +2,7 @@ using Linkivi.Accounts;
 using Linkivi.Canva;
 using Linkivi.Feeds;
 using Linkivi.Folders;
+using Linkivi.Integrations;
 using Linkivi.Media;
 using Linkivi.Modularity;
 using Linkivi.Notifications;
@@ -23,6 +24,7 @@ internal static class ModuleCatalog
         new FeedsModule(),
         new FoldersModule(),
         new WeatherModule(),
+        new IntegrationsModule(),
         new CanvaModule(),
         new OrganizationsModule(),
         new MediaModule(),

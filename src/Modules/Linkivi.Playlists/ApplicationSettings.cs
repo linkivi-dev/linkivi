@@ -1,3 +1,4 @@
+using Linkivi.Integrations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -12,17 +13,50 @@ public enum InstallOutcome
 
     /// <summary>Not an application to install.</summary>
     Unknown,
+
+    /// <summary>Locked: its provider is not plugged in the console (rule 98).</summary>
+    Locked,
 }
 
 /// <summary>
 /// The applications the organization offers in its playlists (applications.md, rules 15 to 17 ter; ADR 0019 and 0031): the standard ones
 /// unless the owner or an administrator turned one off, and those installed from the Store. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, TimeProvider clock) : Linkivi.Playlists.Contracts.IInstalledApplications
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IIntegrations integrations, TimeProvider clock)
+    : Linkivi.Playlists.Contracts.IInstalledApplications
 {
+    /// <summary>A locked application is never on: nothing connects nor adds it (rule 98).</summary>
     public async Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default) =>
         (Installed.Contains(application) || (ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
-        && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false);
+        && !await db.DisabledApplications.AnyAsync(d => d.Application == application, cancellationToken).ConfigureAwait(false)
+        && !await IsLockedAsync(application, cancellationToken).ConfigureAwait(false);
+
+    /// <summary>The applications tied to an account, with the provider of the console that unlocks them (applications.md, rule 98).</summary>
+    public static readonly IReadOnlyDictionary<string, string> Providers = new Dictionary<string, string>
+    {
+        [Applications.Canva] = IIntegrations.Canva,
+    };
+
+    /// <summary>
+    /// The applications locked for every company: their provider is not plugged in the console with « Applications » on (rule 98). Their
+    /// card in the Store, their line in Réglages and in the column of the playlists show a padlock; their contents keep playing.
+    /// </summary>
+    public async Task<IReadOnlySet<string>> LockedAsync(CancellationToken cancellationToken = default)
+    {
+        var locked = new HashSet<string>();
+        foreach (var (application, provider) in Providers)
+        {
+            if (!await integrations.IsOnAsync(provider, ProviderUse.Apps, cancellationToken).ConfigureAwait(false))
+            {
+                locked.Add(application);
+            }
+        }
+
+        return locked;
+    }
+
+    public async Task<bool> IsLockedAsync(string application, CancellationToken cancellationToken = default) =>
+        Providers.TryGetValue(application, out var provider) && !await integrations.IsOnAsync(provider, ProviderUse.Apps, cancellationToken).ConfigureAwait(false);
 
     /// <summary>The standard applications, installed for every company (rule 17 ter), in the order of the playlists' column.</summary>
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
@@ -88,6 +122,11 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
             return InstallOutcome.Unknown;
         }
 
+        if (await IsLockedAsync(application, cancellationToken).ConfigureAwait(false))
+        {
+            return InstallOutcome.Locked;
+        }
+
         if (!await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false))
         {
             db.InstalledApplications.Add(new InstalledApplication { Application = application, InstalledAt = clock.GetUtcNow() });
@@ -137,7 +176,8 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     public async Task<bool> SetAsync(string application, bool enabled, CancellationToken cancellationToken = default)
     {
         access.DemandManage();
-        if (!Installed.Contains(application) && !(ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
+        if ((!Installed.Contains(application) && !(ToInstall.Contains(application) && await IsInstalledAsync(application, cancellationToken).ConfigureAwait(false)))
+            || await IsLockedAsync(application, cancellationToken).ConfigureAwait(false))
         {
             return false;
         }

@@ -72,7 +72,7 @@ internal static class Catalogue
         ]),
         new("GroupDocuments", "journal",
         [
-            new("Canva", "image", "#00A3B4", "pv-canva", "C", Playlists.Applications.Canva)
+            new("Canva", "image", "#00A3B4", "pv-canva", Installed: Playlists.Applications.Canva)
             {
                 Hints = [("lock", "HintCanva"), Offline, ("rotate-cw", "HintOnDemand")],
                 Settings = ["CanvaDesign", "CanvaPages", "PageDuration", "Transition", "Period", "Framing", "ContentName"],
@@ -104,4 +104,10 @@ public enum StoreState
 
     /// <summary>Planned, not there yet: no button.</summary>
     Soon,
+
+    /// <summary>Exists, but its provider is not plugged in the console: padlock, no « Installer » (rule 98).</summary>
+    Locked,
+
+    /// <summary>Installed, but its provider was unplugged: padlock, « Désinstaller » stays (rule 98).</summary>
+    Unavailable,
 }

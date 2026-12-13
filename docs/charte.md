@@ -92,7 +92,7 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Composition | `#4F6BED` | grille |
 | Vidéo · Diaporama vidéos | `#7B5CC4` | lecture |
 | YouTube | `#E3261D` | lecture |
-| Canva | `#00A3B4` | lettre « C » (sans le logo officiel) |
+| Canva | `#00A3B4` (repli) | logo de Canva : rond en dégradé `#00C4CC` → `#7D2AE8` et « C » blanc (`CanvaLogo.razor`), tel quel |
 | Autre / inconnue | `#5A6B80` (Acier) | emoji du manifeste |
 
 ## Player (fond Nuit)

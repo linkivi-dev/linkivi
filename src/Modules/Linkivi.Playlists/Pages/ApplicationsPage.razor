@@ -37,11 +37,15 @@
       <ul class="app-rows" aria-label="@T[group]">
         @foreach (var app in rows)
         {
-          <li class="app-row @(app.Enabled ? "" : "is-off")">
+          <li class="app-row @(app.Enabled ? "" : "is-off") @(locked.Contains(app.Application) ? "is-locked" : "")" data-app-row="@app.Application">
             <AppDot App="@app.Application" />
             <span class="app-row-text"><b>@Name(app.Application)</b><small>@T[About(app.Application)]</small></span>
             <span class="app-row-use">@Use(app)</span>
-            @if (Access.CanManage)
+            @if (locked.Contains(app.Application))
+            {
+              <span class="tag tag-lock"><Icon Name="lock" />@T["AppUnavailable"]</span>
+            }
+            else if (Access.CanManage)
             {
               <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app.Application}:{(app.Enabled ? "off" : "on")}")"
                       aria-checked="@(app.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", Name(app.Application)]"><span class="track" aria-hidden="true"></span></button>
@@ -53,7 +57,7 @@
           </li>
           @if (app.Application == Applications.Canva)
           {
-            <CanvaAccountRow Account="canvaAccount" CanManage="Access.CanManage" Zone="zone" />
+            <CanvaAccountRow Account="canvaAccount" CanManage="Access.CanManage" Zone="zone" Locked="locked.Contains(Applications.Canva)" />
           }
         }
       </ul>
@@ -65,7 +69,7 @@
 {
   <StoreDialog Sub="@StoreSub" Placeholder="@T["SearchCatalogueApps"]" Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App"
                Featured="@Catalogue.Featured" Manage="@Path" Disabled="disabled" Uses="uses" CanInstall="Access.CanManage" OnInstall="InstallAsync"
-               NotInstalled="notInstalled" Removable="removable" />
+               NotInstalled="notInstalled" Removable="removable" Locked="locked" />
 }
 else if (Access.CanManage && Uninstall is { } removed && removable.Contains(removed))
 {
@@ -91,11 +95,11 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
     </form>
   </div>
 }
-else if (Access.CanManage && removable.Contains(Applications.Canva) && Canva?.Problem is var problem && (Connect == Applications.Canva || problem is not null))
+else if (Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva) && Canva?.Problem is var problem && (Connect == Applications.Canva || problem is not null))
 {
   <CanvaConnectDialog Back="@Path" Organization="@(Person.Organization?.OrganizationName ?? "")" Problem="@problem" />
 }
-else if (Access.CanManage && Disconnect == Applications.Canva && canvaAccount is not null)
+else if (Access.CanManage && Disconnect == Applications.Canva && canvaAccount is not null && !locked.Contains(Applications.Canva))
 {
   <CanvaDisconnectDialog Back="@Path" OnDisconnect="DisconnectCanvaAsync" />
 }
@@ -161,6 +165,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private Dictionary<string, string> uses = [];
   private IReadOnlySet<string> notInstalled = new HashSet<string>();
   private IReadOnlySet<string> removable = new HashSet<string>();
+  private IReadOnlySet<string> locked = new HashSet<string>();
   private Linkivi.Canva.Contracts.CanvaAccountView? canvaAccount;
   private TimeZoneInfo zone = TimeZoneInfo.Utc;
 
@@ -173,6 +178,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     }
 
     apps = await Apps.ListAsync();
+    locked = await Apps.LockedAsync();
     disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
     uses = apps.ToDictionary(a => a.Application, Use);
     removable = ApplicationSettings.ToInstall.Where(a => apps.Any(u => u.Application == a)).ToHashSet();
@@ -220,7 +226,12 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       return;
     }
 
-    await Apps.InstallAsync(app);
+    if (await Apps.InstallAsync(app) == InstallOutcome.Locked)
+    {
+      Navigation.NavigateTo($"{Path}?add=true&app={Catalogue.KeyOf(app)}");
+      return;
+    }
+
     if (app == Applications.Canva && await CanvaAccounts.GetAsync() is null)
     {
       Navigation.NavigateTo($"{Path}?done=install&app={app}&connect={app}");
@@ -236,7 +247,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     if (Access.CanManage && Form("app") is { } app && ApplicationSettings.ToInstall.Contains(app))
     {
       await Apps.UninstallAsync(app);
-      if (app == Applications.Canva)
+      if (app == Applications.Canva && !locked.Contains(app))
       {
         await CanvaAccounts.DisconnectAsync();
       }
@@ -261,7 +272,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   /// <summary>« Déconnecter », confirmed (connexions.md, « Compte Canva », rule 3).</summary>
   private async Task DisconnectCanvaAsync()
   {
-    if (Access.CanManage)
+    if (Access.CanManage && !locked.Contains(Applications.Canva))
     {
       await CanvaAccounts.DisconnectAsync();
       Navigation.NavigateTo($"{Path}?canva=disconnected");
@@ -288,8 +299,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
   private async Task SetAsync(string app, bool enable)
   {
-    await Apps.SetAsync(app, enable);
-    Navigation.NavigateTo($"{Path}?done={(enable ? "on" : "off")}&app={app}");
+    Navigation.NavigateTo(await Apps.SetAsync(app, enable) ? $"{Path}?done={(enable ? "on" : "off")}&app={app}" : Path);
   }
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;

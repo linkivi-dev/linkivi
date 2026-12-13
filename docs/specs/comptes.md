@@ -1,6 +1,6 @@
 # Comptes, connexion, inscription, essai
 
-- **Statut** : validée le 2026-11-30
+- **Statut** : validée le 2026-11-30 ; connexion avec un fournisseur proposée le 2026-12-13 (règles 19 à 26, à valider)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : `maquettes/comptes-connexion.html` (validée le 2026-11-30)
@@ -69,6 +69,16 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 17. Au démarrage, si les variables du serveur donnent une adresse et un mot de passe de super-administrateur et qu'aucun compte n'a cette adresse, le compte est créé. Il n'appartient à aucune organisation.
 18. Le super-administrateur se connecte comme tout le monde ; la console qu'il utilise vient avec la brique administration.
 
+### Connexion avec un fournisseur (proposé le 2026-12-13, à valider ; maquette à faire)
+19. **Boutons automatiques** : la page de connexion montre un bouton « Se connecter avec <fournisseur> » (logo officiel, nom) pour chaque fournisseur branché dans la console avec « Connexion » activée (`administration.md`, règles 10 à 17), sous le formulaire e-mail et mot de passe, qui reste toujours là. Aucun fournisseur actif : aucun bouton ni séparateur. Ajouter ou retirer un fournisseur ne demande ni code de page ni redéploiement.
+20. **Liste ouverte** : Microsoft, Google, Apple, GitHub, GitLab, LinkedIn, Facebook et Slack livrés préremplis (`administration.md`, règle 17), mais la liste n'est pas fermée : tout fournisseur OpenID Connect ou OAuth 2.0 s'ajoute depuis la console, sans code (`administration.md`, règle 17), et son bouton apparaît. La page, le compte et les tables ne changent pas : un compte garde la liste de ses identités liées (fournisseur + identifiant de la personne chez lui).
+21. **Reconnaître la personne** : au retour, Linkivi cherche l'identité liée ; sinon, un compte avec la même adresse e-mail, **seulement si le fournisseur garantit que l'adresse est vérifiée** (sinon : refus avec « Connectez-vous avec votre mot de passe, puis liez votre compte dans Mon compte »). L'identité est alors liée au compte, qui est vérifié (règle 7).
+22. **Adresse inconnue : un espace est créé** (décision du 2026-12-13) : au retour du fournisseur, une page courte demande seulement le **nom de l'entreprise** (le nom de la personne et son adresse viennent du fournisseur, modifiables) ; puis tout se crée comme à l'inscription (règles 4 et 5 : compte vérifié, entreprise, zone « Défaut », propriétaire, Free). Fermer cette page ne crée rien. Exception : une invitation en attente pour cette adresse ; elle s'accepte alors par le fournisseur comme par mot de passe, sans créer d'espace.
+23. **Mon compte › Connexion** : liste des identités liées avec « Retirer », et « Lier » pour chaque fournisseur actif. On ne peut pas retirer la dernière façon de se connecter (pas de mot de passe et une seule identité). Ce bloc « Connexion » remplace le bloc « Mot de passe » de Mon compte : il contient aussi la ligne mot de passe (« Changer », ou « Choisir un mot de passe », qui envoie un lien par e-mail, s'il n'y en a pas) ; « Retirer » grisé est expliqué par une phrase (maquette `console-integrations.html`, validée le 2026-12-13).
+24. **Sans mot de passe** : un compte créé par un fournisseur n'a pas de mot de passe ; « Mot de passe oublié » lui en crée un. Fournisseur désactivé ou débranché : ses boutons disparaissent, les identités restent liées, la personne passe par « Mot de passe oublié ».
+25. **Règles de session inchangées** : même session de 14 jours (règle 10), même contrôle à chaque requête (compte ou entreprise suspendus). Les 5 échecs (règle 9) ne s'appliquent qu'au mot de passe. Le **super-administrateur** se connecte seulement par mot de passe.
+26. **Connexion ≠ applications** : se connecter avec Microsoft ne donne à Linkivi aucun accès aux fichiers de la personne ; seule l'identité est demandée. Les applications liées à un compte demandent leur propre autorisation (`connexions.md`).
+
 ### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).
 - Sans choix enregistré, la langue est celle du navigateur si elle est proposée, sinon l'anglais.
@@ -101,8 +111,8 @@ Toute personne peut créer un espace. Seul le titulaire du compte modifie son mo
 Exposé : identité de la personne connectée, sa langue. Dépend de : `organisations` (création de l'organisation et du propriétaire à l'inscription), `notifications` (envoi des e-mails, avec un faux fournisseur dans les tests), plus tard `facturation` (plan d'essai).
 
 ## Hors périmètre
-- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, connexion Microsoft et Google, console du super-administrateur
-- Connexion LinkedIn, GitHub
+- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, console du super-administrateur (connexion par fournisseur : règles 19 à 26, brique à part)
+- Rien : tout fournisseur OpenID Connect ou OAuth 2.0 s'ajoute depuis la console (règle 20)
 - Codes d'essai
 - Offre Entreprise
 

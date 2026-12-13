@@ -113,6 +113,10 @@
   [Parameter]
   public IReadOnlySet<string> Removable { get; set; } = new HashSet<string>();
 
+  /// <summary>The applications whose provider is not plugged in the console (rule 98).</summary>
+  [Parameter]
+  public IReadOnlySet<string> Locked { get; set; } = new HashSet<string>();
+
   [Parameter]
   public EventCallback OnInstall { get; set; }
 
@@ -131,6 +135,7 @@
 
   private StoreState StateOf(CatalogueItem item) =>
     item.Installed is not { } app ? StoreState.Soon
+    : Locked.Contains(app) ? NotInstalled.Contains(app) ? StoreState.Locked : StoreState.Unavailable
     : NotInstalled.Contains(app) || Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
 
   private string? UseOf(CatalogueItem item) => item.Installed is { } app ? Uses.GetValueOrDefault(app) : null;

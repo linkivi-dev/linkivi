@@ -6,13 +6,10 @@
 
 @if (Account is { } account)
 {
-  <li class="app-account" data-canva-account>
+  <li class="app-account @(Locked ? "is-locked" : "")" data-canva-account>
     <span class="account-avatar" aria-hidden="true">@Initials(account.DisplayName)</span>
-    <span class="account-text"><b>@account.DisplayName</b><small>@T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)]</small>@if (account.Lost)
-      {
-        <small class="account-lost" data-canva-lost>@CanvaText["AccountLost"]</small>
-      }</span>
-    @if (CanManage)
+    <span class="account-text"><b>@account.DisplayName</b><small>@(Locked ? T["CanvaKeptLocked"] : T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)])</small></span>
+    @if (CanManage && !Locked)
     {
       <span class="row-actions">
         @if (account.Lost)
@@ -27,10 +24,10 @@
 }
 else
 {
-  <li class="app-account" data-canva-account>
+  <li class="app-account @(Locked ? "is-locked" : "")" data-canva-account>
     <span class="account-avatar" aria-hidden="true"><Icon Name="lock" Class="i-sm" /></span>
-    <span class="account-text"><b>@T["CanvaNone"]</b><small>@T["CanvaNoneText"]</small></span>
-    @if (CanManage)
+    <span class="account-text"><b>@T["CanvaNone"]</b><small>@T[Locked ? "CanvaNoneLocked" : "CanvaNoneText"]</small></span>
+    @if (CanManage && !Locked)
     {
       <span class="row-actions"><a class="btn btn-secondary btn-small" href="/settings/apps?connect=canva">@T["CanvaConnectAccount"]</a></span>
     }
@@ -43,6 +40,10 @@ else
 
   [Parameter]
   public bool CanManage { get; set; }
+
+  /// <summary>Canva is unplugged in the console: the account is kept, without buttons (applications.md, rule 98).</summary>
+  [Parameter]
+  public bool Locked { get; set; }
 
   /// <summary>The company's time zone: the day is the one it saw.</summary>
   [Parameter]

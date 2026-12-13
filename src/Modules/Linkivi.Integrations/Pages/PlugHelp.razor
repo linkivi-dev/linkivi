@@ -1,0 +1,48 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* The right of the window: how to declare Linkivi at the provider, with the return address to copy; once plugged, the address and the
+   journal (rule 15, never a value). *@
+<div class="preview">
+  @if (Details.Line.State == ProviderState.NotPlugged)
+  {
+    <h3>@T["At", Provider.Name]</h3>
+    <ol class="help-steps">
+      <li>@((MarkupString)T[Provider.IsApple ? "HelpAppleCreate" : "HelpCreate", Encode(Provider.Portal)].Value)</li>
+      <li>@T["HelpCallback"]<Address Callback="@Callback" /></li>
+      <li>@T[Provider.IsApple ? "HelpAppleKey" : "HelpSecret"]</li>
+    </ol>
+    <a class="link" href="@Provider.PortalAddress" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" /> @T["Open", Provider.Portal]</a>
+  }
+  else
+  {
+    <h3>@T["Callback"]</h3>
+    <Address Callback="@Callback" />
+    @if (Details.Line.State == ProviderState.Server)
+    {
+      <p class="muted">@T["ServerNote"]</p>
+    }
+    @if (Details.Events.Count > 0)
+    {
+      <h3>@T["Journal"]</h3>
+      <dl class="facts" data-journal>
+        @foreach (var entry in Details.Events)
+        {
+          <dt>@ProviderWords.Day(entry.At, T)</dt>
+          <dd>@T["Event_" + entry.Action] · @entry.By</dd>
+        }
+      </dl>
+    }
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ProviderDetails Details { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Callback { get; set; } = "";
+
+  private ShippedProvider Provider => Details.Line.Provider;
+
+  private static string Encode(string text) => System.Net.WebUtility.HtmlEncode(text);
+}
