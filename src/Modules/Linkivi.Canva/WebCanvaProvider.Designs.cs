@@ -129,7 +129,8 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
             item.TryGetProperty("page_count", out var pages) && pages.TryGetInt32(out var count) ? Math.Max(1, count) : 1,
             Number(thumbnail, "width"),
             Number(thumbnail, "height"),
-            Text(thumbnail, "url"));
+            Text(thumbnail, "url"),
+            item.TryGetProperty("updated_at", out var updated) && updated.TryGetInt64(out var seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null);
     }
 
     private static int Number(JsonElement element, string name) =>

@@ -23,6 +23,8 @@ public enum ContentError
     ArticlesInvalid,
     RssTooLong,
     PlaceMissing,
+    NoPage,
+    PagesTooLong,
 }
 
 /// <summary>

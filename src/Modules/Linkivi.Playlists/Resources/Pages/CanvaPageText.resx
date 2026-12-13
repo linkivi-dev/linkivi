@@ -73,4 +73,43 @@
   <data name="ProblemGone" xml:space="preserve"><value>Deleted in Canva</value></data>
   <data name="ProblemRefused" xml:space="preserve"><value>Export refused by Canva</value></data>
   <data name="AccountLost" xml:space="preserve"><value>To reconnect: Canva no longer accepts the access. The contents already placed keep playing.</value></data>
+  <data name="UseDesign" xml:space="preserve"><value>Use this design</value></data>
+  <data name="ReplacesDesign" xml:space="preserve"><value>Replaces the design of the content; its settings stay.</value></data>
+  <data name="PagesOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="TotalPages" xml:space="preserve"><value>{0} pages × {1}</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>· page {0} of {1}</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Design" xml:space="preserve"><value>Design</value></data>
+  <data name="ChangeDesign" xml:space="preserve"><value>Change design…</value></data>
+  <data name="GoneText" xml:space="preserve"><value>This design is no longer in the Canva account. The {0} pages already exported keep playing; remove the content or change design.</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="AllPagesChoice" xml:space="preserve"><value>All pages</value></data>
+  <data name="SomePages" xml:space="preserve"><value>Chosen pages</value></data>
+  <data name="NoPage" xml:space="preserve"><value>Choose at least one page.</value></data>
+  <data name="PagesHint" xml:space="preserve"><value>Tick the pages to show under the preview; the order is Canva's.</value></data>
+  <data name="SecondsPerPage" xml:space="preserve"><value>Duration per page</value></data>
+  <data name="SecondsHint" xml:space="preserve"><value>The same for every page.</value></data>
+  <data name="NoPagesYet" xml:space="preserve"><value>The pages arrive as soon as the export is done.</value></data>
+  <data name="SeePage" xml:space="preserve"><value>See page {0}</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="PagePasses" xml:space="preserve"><value>Show page {0}</value></data>
+  <data name="StripHint" xml:space="preserve"><value>A click shows the page; the tick says whether it plays.</value></data>
+  <data name="FromCanva" xml:space="preserve"><value>From Canva</value></data>
+  <data name="UpdatingPage" xml:space="preserve"><value>Updating · page {0} of {1}</value></data>
+  <data name="UpdatingHint" xml:space="preserve"><value>The current pages play until it is done; the new ones go out at the next « Publish ».</value></data>
+  <data name="ChangedOn" xml:space="preserve"><value>Changed in Canva on {0}</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>The update did not succeed: {0}. The current pages keep playing.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>The export did not succeed: {0}.</value></data>
+  <data name="LostUpdate" xml:space="preserve"><value>Canva account to reconnect: the update waits. The current pages keep playing.</value></data>
+  <data name="NoAccountUpdate" xml:space="preserve"><value>No Canva account is connected: the update waits.</value></data>
+  <data name="Update" xml:space="preserve"><value>Update from Canva</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Makes the pages again from the design; they go out at the next « Publish ».</value></data>
+  <data name="ExportedLongFormat" xml:space="preserve"><value>MMM d 'at' h:mm tt</value></data>
+  <data name="BadgeSomePages" xml:space="preserve"><value>{0} pages of {1}</value></data>
+  <data name="BadgeChanged" xml:space="preserve"><value>Changed in Canva</value></data>
+  <data name="UpdateUnreachable" xml:space="preserve"><value>Canva does not answer. Nothing changed; try again in a moment.</value></data>
+  <data name="UpdateEnded" xml:space="preserve"><value>Export finished: close the window to see the pages.</value></data>
+  <data name="WindowMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
+  <data name="WindowMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
 </root>

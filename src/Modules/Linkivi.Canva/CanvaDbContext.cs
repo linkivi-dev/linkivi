@@ -12,6 +12,8 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
 
     public DbSet<CanvaExport> Exports => Set<CanvaExport>();
 
+    public DbSet<CheckedDesign> DesignChecks => Set<CheckedDesign>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CanvaAccount>(account =>
@@ -32,6 +34,12 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
             export.Property(e => e.State).HasConversion<string>().HasMaxLength(16);
             export.Property(e => e.Problem).HasConversion<string>().HasMaxLength(16);
             export.HasIndex(e => e.State);
+        });
+        modelBuilder.Entity<CheckedDesign>(check =>
+        {
+            check.ToTable("design_checks");
+            check.HasKey(c => new { c.OrganizationId, c.DesignId });
+            check.Property(c => c.DesignId).HasMaxLength(CanvaAccount.IdMaxLength);
         });
     }
 }

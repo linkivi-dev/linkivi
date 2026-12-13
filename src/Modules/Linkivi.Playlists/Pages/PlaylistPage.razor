@@ -57,7 +57,7 @@
     <div class="playlist-content">
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" CanvaZone="canvaZone" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" CanvaChecks="canvaChecks" CanvaZone="canvaZone" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -100,7 +100,8 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
 else if (view is not null && Access.CanEdit && AddApp == Applications.Canva)
 {
   <CanvaPicker Back="@Back" Version="view.Version" Designs="canvaDesigns" Search="@Search" Type="@CanvaType" Position="Position" Formats="PreviewFormat.Of(view.Screens)"
-               DefaultSeconds="defaultSeconds" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickCanvaAsync" />
+               DefaultSeconds="defaultSeconds" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickCanvaAsync"
+               ContentId="@(Opened is { IsCanva: true } changing ? changing.Id : null)" />
 }
 else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
 {
@@ -128,6 +129,12 @@ else if (view is not null && Opened is { IsWeather: true } weather)
 {
   <WeatherDialog CanEdit="Access.CanEdit" Title="@weather.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
                  Values="@(weatherPosted ?? WeatherValues.Of(weather.Weather!, weather.DurationSeconds))" Errors="contentErrors" OnSubmit="() => SaveWeatherAsync(weather)" />
+}
+else if (view is not null && Opened is { Canva: { } canva } designed)
+{
+  <CanvaDialog Content="designed" Shown="@(postedCanva ?? canva)" Errors="contentErrors" State="CanvaState.Of(canva, canvaExports, canvaChecks)" Zone="canvaZone"
+               Back="@Back" CanEdit="Access.CanEdit" CanManage="Access.CanManage" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Error="@dialogError"
+               OnSubmit="() => SaveCanvaAsync(designed)" />
 }
 else if (view is not null && Opened is { IsCanva: false } content)
 {

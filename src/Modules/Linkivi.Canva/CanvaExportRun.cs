@@ -68,6 +68,7 @@ internal sealed class CanvaExportRun(
                 return CanvaExportProblem.Gone;
             }
 
+            export.DesignUpdatedAt = design.UpdatedAt;
             var job = await FinishedAsync(access, await source.StartExportAsync(access, design, cancellationToken).ConfigureAwait(false), cancellationToken)
                 .ConfigureAwait(false);
             if (job.State != CanvaJobState.Done || job.Files.Count == 0)

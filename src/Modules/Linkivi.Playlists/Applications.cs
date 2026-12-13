@@ -59,7 +59,7 @@ internal static class Applications
 
     /// <summary>The media an Image or Video content shows, or the first of a slideshow or of a Canva design (its thumbnail); null for another application.</summary>
     public static Guid? MediaOf(string application, string settings) =>
-        application == Canva ? ReadCanva(application, settings) is { Pages: [var page, ..] } ? page : null
+        application == Canva ? ReadCanva(application, settings) is { Played: [var page, ..] } ? page : null
         : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
     /// <summary>The settings of a slideshow content; null for another application.</summary>

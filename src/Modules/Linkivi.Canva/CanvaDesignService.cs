@@ -10,8 +10,8 @@ namespace Linkivi.Canva;
 /// the owner, the administrators and the editors read the designs and export them, while Canva is installed and on.
 /// </summary>
 internal sealed class CanvaDesignService(
-    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, CanvaExportQueue queue, ISignedInPerson person, IInstalledApplications applications,
-    TimeProvider clock) : ICanvaDesigns
+    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, CanvaExportQueue queue, CanvaDesignChecker checker, ISignedInPerson person,
+    IInstalledApplications applications, TimeProvider clock) : ICanvaDesigns
 {
     public async Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default)
     {
@@ -67,6 +67,9 @@ internal sealed class CanvaDesignService(
 
         await db.Exports.Where(e => e.Id == exportId && e.State == CanvaExportState.Waiting).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    public Task<CanvaDesignChecks> CheckAsync(IEnumerable<string> designIds, CancellationToken cancellationToken = default) =>
+        checker.CheckAsync(designIds, cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, CanvaExportView>> FindExportsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
     {

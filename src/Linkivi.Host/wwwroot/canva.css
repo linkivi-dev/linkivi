@@ -8,3 +8,21 @@
 .tile-warn[hidden] { display: none; }
 .picker-foot-note [data-canva-note] { margin-right: 8px; }
 .app-account .account-lost { display: block; color: var(--warn-text); }
+
+/* The window of a Canva content (maquette applications-canva, section 5): the export from Canva, the pages ticked under the preview. */
+.export { display: flex; flex-direction: column; gap: 10px; }
+.export-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.export-line b { font-weight: 500; color: var(--text); }
+.export .btn { align-self: flex-start; }
+.export .alert .btn { align-self: auto; }
+.canva-window .slide-chip { position: relative; }
+.canva-stage-wait { display: grid; place-items: center; gap: 8px; height: 100%; color: var(--text-2); font-size: 13px; text-align: center; }
+.slide-chip.is-out .slide-chip-art > * { opacity: 0.35; }
+.slide-chip.is-out .slide-chip-foot { color: var(--text-3); text-decoration: line-through; }
+.page-tick { position: absolute; top: 6px; right: 6px; z-index: 1; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--focus); border: 1.5px solid var(--focus); }
+.page-tick::after { pointer-events: none; content: ""; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.page-tick input { position: absolute; inset: 0; z-index: 1; margin: 0; opacity: 0; cursor: pointer; }
+.slide-chip.is-out .page-tick { background: rgba(255, 255, 255, 0.92); border-color: rgba(11, 31, 58, 0.35); }
+.slide-chip.is-out .page-tick::after { display: none; }
+.page-tick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.canva-window fieldset.settings { border: 0; margin: 0; min-width: 0; }

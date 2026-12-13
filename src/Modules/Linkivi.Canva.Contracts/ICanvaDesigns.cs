@@ -10,9 +10,10 @@ public enum CanvaDesignKind
 
 /// <summary>
 /// A design of the company's Canva account, as the add window shows it (applications.md, rule 88): <paramref name="Width"/> and
-/// <paramref name="Height"/> give its shape only; <paramref name="Thumbnail"/> is a short-lived address given by Canva.
+/// <paramref name="Height"/> give its shape only; <paramref name="Thumbnail"/> is a short-lived address given by Canva; <paramref name="UpdatedAt"/>
+/// is when it was last changed in Canva (applications.md, rule 92).
 /// </summary>
-public sealed record CanvaDesign(string Id, string Title, CanvaDesignKind Kind, int Pages, int Width, int Height, string? Thumbnail);
+public sealed record CanvaDesign(string Id, string Title, CanvaDesignKind Kind, int Pages, int Width, int Height, string? Thumbnail, DateTimeOffset? UpdatedAt = null);
 
 /// <summary>Whether Canva could be read: no account connected, the account to reconnect, or Canva not answering (applications.md, rule 88).</summary>
 public enum CanvaReach
@@ -46,11 +47,21 @@ public enum CanvaExportProblem
 
 /// <summary>
 /// The export of a design in the background (applications.md, rules 89 and 93): its <paramref name="Pages"/> are media kept with the content,
-/// never in the library, in Canva's order; a video design gives one, of <paramref name="VideoSeconds"/>.
+/// never in the library, in Canva's order; a video design gives one, of <paramref name="VideoSeconds"/>. <paramref name="DesignUpdatedAt"/> is
+/// when the design exported was last changed in Canva.
 /// </summary>
 public sealed record CanvaExportView(
     Guid Id, string DesignId, CanvaExportState State, int PagesDone, int PageCount, IReadOnlyList<Guid> Pages, bool IsVideo, int VideoSeconds,
-    DateTimeOffset? ExportedAt, CanvaExportProblem Problem);
+    DateTimeOffset? ExportedAt, CanvaExportProblem Problem, DateTimeOffset? DesignUpdatedAt = null);
+
+/// <summary>A design as Canva gives it now (applications.md, rules 92 and 94): when it was last changed, or no longer in the account.</summary>
+public sealed record CanvaDesignCheck(string DesignId, DateTimeOffset? UpdatedAt, bool Gone);
+
+/// <summary>
+/// What Canva says of some designs, read at most every 10 minutes: <see cref="Reach"/> tells whether the account can be read; the designs
+/// never read are missing.
+/// </summary>
+public sealed record CanvaDesignChecks(CanvaReach Reach, IReadOnlyDictionary<string, CanvaDesignCheck> Designs);
 
 /// <summary>An export asked for: the design as Canva gives it now (null when it is no longer in the account), and the export that started.</summary>
 public sealed record CanvaExportStart(CanvaReach Reach, CanvaDesign? Design, Guid ExportId);
@@ -69,6 +80,9 @@ public interface ICanvaDesigns
 
     /// <summary>Runs a prepared export in the background (<paramref name="keep"/>), or drops it; <see cref="ICanvaExportListener"/> hears when it is done.</summary>
     Task StartAsync(Guid exportId, bool keep, CancellationToken cancellationToken = default);
+
+    /// <summary>Whether these designs changed or left the account since they were exported (rules 92 and 94); every member.</summary>
+    Task<CanvaDesignChecks> CheckAsync(IEnumerable<string> designIds, CancellationToken cancellationToken = default);
 
     /// <summary>Those of these exports that belong to the current organization.</summary>
     Task<IReadOnlyDictionary<Guid, CanvaExportView>> FindExportsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);

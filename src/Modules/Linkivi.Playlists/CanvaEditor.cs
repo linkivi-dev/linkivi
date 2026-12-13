@@ -1,10 +1,11 @@
 using Linkivi.Canva.Contracts;
+using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
 
-/// <summary>What « Ajouter ce design » did (applications.md, rule 88).</summary>
+/// <summary>What « Ajouter ce design », « Changer de design… » or « Mettre à jour depuis Canva » did (applications.md, rules 88, 91 and 92).</summary>
 internal enum CanvaAddOutcome
 {
     Done,
@@ -17,28 +18,119 @@ internal enum CanvaAddOutcome
 }
 
 /// <summary>
-/// The Canva contents of a playlist's draft (applications.md, rules 88 to 90; ADR 0036): a design added starts its export in the background;
-/// its pages join the content when the export is done, and the playlist then waits for « Publier ».
+/// The Canva contents of a playlist's draft (applications.md, rules 88 to 94; ADR 0036 and 0037): a design added, changed or updated starts
+/// its export in the background, joined to the content by <see cref="CanvaJoin"/> when it is done; until then the pages shown stay.
 /// </summary>
 internal sealed class CanvaEditor(
-    PlaylistsDbContext db, ApplicationSettings applications, PlaylistChanges changes, ICanvaDesigns designs, IOrganizationDirectory organizations)
-    : ICanvaExportListener
+    PlaylistsDbContext db, ApplicationSettings applications, PlaylistChanges changes, ICanvaDesigns designs, IOrganizationDirectory organizations,
+    IAttachedMedia attached)
 {
+    /// <summary>
+    /// A design joins the list, or takes the place of the design of <paramref name="contentId"/>: its settings stay, all the pages of the new
+    /// design will pass, and the pages shown stay until its export is done (rule 91; ADR 0037).
+    /// </summary>
     public async Task<(CanvaAddOutcome Outcome, CanvaReach Reach)> AddAsync(
-        Guid id, uint version, string designId, int? position = null, CancellationToken cancellationToken = default)
+        Guid id, uint version, string designId, int? position = null, Guid? contentId = null, CancellationToken cancellationToken = default)
     {
-        if (!await applications.IsOnAsync(Applications.Canva, cancellationToken).ConfigureAwait(false)
-            || await db.Playlists.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { } playlist)
+        if (await ReadyAsync(id, version, cancellationToken).ConfigureAwait(false) is { } refused)
+        {
+            return (refused, CanvaReach.Ready);
+        }
+
+        var seconds = Math.Clamp((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10, Applications.MinSeconds, Applications.MaxSeconds);
+        return await ExportAsync(id, version, designId, (start, design, items) =>
+        {
+            if (contentId is null)
+            {
+                return Insert(id, items, Fresh(start, design) with { SecondsPerPage = seconds }, position);
+            }
+
+            if (items.Find(i => i.Id == contentId) is not { Application: Applications.Canva } item || Applications.ReadCanva(item.Application, item.Settings) is not { } old)
+            {
+                return null;
+            }
+
+            return Keep(item, old with
+            {
+                DesignId = design.Id,
+                Title = design.Title,
+                Width = design.Width,
+                Height = design.Height,
+                UpdateId = start.ExportId,
+                AllPages = true,
+                Chosen = [],
+            });
+        }, touchesDraft: true, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// « Mettre à jour depuis Canva » (rule 92): the settings of the window are kept, then the design is exported again; the pages shown stay
+    /// until the export is done. The draft waits for « Publier » only when a setting changed.
+    /// </summary>
+    public async Task<(CanvaAddOutcome Outcome, CanvaReach Reach)> UpdateAsync(
+        Guid id, Guid contentId, uint version, CanvaSettings settings, CancellationToken cancellationToken = default)
+    {
+        if (await ReadyAsync(id, version, cancellationToken).ConfigureAwait(false) is { } refused)
+        {
+            return (refused, CanvaReach.Ready);
+        }
+
+        var item = await db.Items.AsNoTracking().SingleOrDefaultAsync(i => i.Id == contentId && i.PlaylistId == id, cancellationToken).ConfigureAwait(false);
+        if (item is null || Applications.ReadCanva(item.Application, item.Settings) is not { } canva)
         {
             return (CanvaAddOutcome.NotFound, CanvaReach.Ready);
         }
 
-        if (playlist.Version != version)
+        var changed = Applications.Write(settings with { UpdateId = null }) != Applications.Write(canva with { UpdateId = null });
+        return await ExportAsync(id, version, canva.DesignId, (start, _, items) =>
+            items.Find(i => i.Id == contentId) is { Application: Applications.Canva } kept
+                ? Keep(kept, settings with { UpdateId = start.ExportId })
+                : null,
+            changed, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The settings of the window of a Canva content (rules 90 and 91).</summary>
+    public Task<PlaylistOutcome> SaveAsync(Guid id, Guid contentId, uint version, CanvaSettings settings, CancellationToken cancellationToken = default) =>
+        changes.ApplyAsync(id, version, (_, items) =>
         {
-            return (CanvaAddOutcome.Changed, CanvaReach.Ready);
+            if (items.Find(i => i.Id == contentId) is not { Application: Applications.Canva } item)
+            {
+                return Task.FromResult(PlaylistOutcome.NotFound);
+            }
+
+            item.Settings = Applications.Write(settings);
+            item.DurationSeconds = settings.TotalSeconds;
+            return Task.FromResult(PlaylistOutcome.Done);
+        }, cancellationToken: cancellationToken);
+
+    /// <summary>The pages no content uses any more, once a content is removed or its design changed (rule 93).</summary>
+    public Task TidyAsync(CancellationToken cancellationToken = default) => attached.ForgetUnusedAsync(cancellationToken);
+
+    /// <summary>From 1 to 100 pages, 60 minutes at most (rule 90): the design announced by Canva, before its export.</summary>
+    public static CanvaAddOutcome? Refusal(CanvaSettings settings) =>
+        !settings.IsVideo && settings.PageCount > CanvaSettings.MaxPages ? CanvaAddOutcome.TooMany
+        : !settings.IsVideo && settings.TotalSeconds > Applications.MaxSeconds ? CanvaAddOutcome.TooLong
+        : null;
+
+    private async Task<CanvaAddOutcome?> ReadyAsync(Guid id, uint version, CancellationToken cancellationToken)
+    {
+        if (!await applications.IsOnAsync(Applications.Canva, cancellationToken).ConfigureAwait(false)
+            || await db.Playlists.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { } playlist)
+        {
+            return CanvaAddOutcome.NotFound;
         }
 
-        var seconds = Math.Clamp((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10, Applications.MinSeconds, Applications.MaxSeconds);
+        return playlist.Version != version ? CanvaAddOutcome.Changed : null;
+    }
+
+    /// <summary>
+    /// Prepares the export of the design, applies <paramref name="place"/> (the settings it gives, refused when too long) and starts the export
+    /// only once the change is saved; otherwise the export is dropped.
+    /// </summary>
+    private async Task<(CanvaAddOutcome, CanvaReach)> ExportAsync(
+        Guid id, uint version, string designId, Func<CanvaExportStart, CanvaDesign, List<PlaylistItem>, CanvaSettings?> place, bool touchesDraft,
+        CancellationToken cancellationToken)
+    {
         var start = await designs.ExportAsync(designId, cancellationToken).ConfigureAwait(false);
         if (start.Reach != CanvaReach.Ready)
         {
@@ -50,104 +142,59 @@ internal sealed class CanvaEditor(
             return (CanvaAddOutcome.Gone, CanvaReach.Ready);
         }
 
-        var settings = new CanvaSettings
-        {
-            ExportId = start.ExportId,
-            DesignId = design.Id,
-            Title = design.Title,
-            IsVideo = design.Kind == CanvaDesignKind.Video,
-            PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages,
-            Width = design.Width,
-            Height = design.Height,
-            SecondsPerPage = seconds,
-        };
-        if (Refusal(settings) is { } refused)
-        {
-            await designs.StartAsync(start.ExportId, keep: false, cancellationToken).ConfigureAwait(false);
-            return (refused, CanvaReach.Ready);
-        }
-
+        CanvaAddOutcome? refused = null;
         var outcome = await changes.ApplyAsync(id, version, (_, items) =>
         {
-            var item = new PlaylistItem
+            if (place(start, design, items) is not { } settings)
             {
-                Id = Guid.CreateVersion7(),
-                PlaylistId = id,
-                Application = Applications.Canva,
-                DurationSeconds = settings.TotalSeconds,
-                Settings = Applications.Write(settings),
-            };
-            db.Items.Add(item);
-            items.Insert(Math.Clamp(position ?? items.Count, 0, items.Count), item);
-            return Task.FromResult(PlaylistOutcome.Done);
-        }, cancellationToken: cancellationToken).ConfigureAwait(false);
+                return Task.FromResult(PlaylistOutcome.NotFound);
+            }
+
+            refused = Refusal(settings with { Pages = [], IsVideo = design.Kind == CanvaDesignKind.Video, PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages });
+            return Task.FromResult(refused is null ? PlaylistOutcome.Done : PlaylistOutcome.TooLong);
+        }, touchesDraft, cancellationToken).ConfigureAwait(false);
         await designs.StartAsync(start.ExportId, keep: outcome == PlaylistOutcome.Done, cancellationToken).ConfigureAwait(false);
-        if (outcome != PlaylistOutcome.Done)
+        return outcome switch
         {
-            return (outcome == PlaylistOutcome.NotFound ? CanvaAddOutcome.NotFound : CanvaAddOutcome.Changed, CanvaReach.Ready);
-        }
-
-        return (CanvaAddOutcome.Done, CanvaReach.Ready);
+            PlaylistOutcome.Done => (CanvaAddOutcome.Done, CanvaReach.Ready),
+            PlaylistOutcome.TooLong when refused is { } why => (why, CanvaReach.Ready),
+            PlaylistOutcome.NotFound => (CanvaAddOutcome.NotFound, CanvaReach.Ready),
+            _ => (CanvaAddOutcome.Changed, CanvaReach.Ready),
+        };
     }
 
-    /// <summary>From 1 to 100 pages, 60 minutes at most (rule 90): the design announced by Canva, before its export.</summary>
-    public static CanvaAddOutcome? Refusal(CanvaSettings settings) =>
-        !settings.IsVideo && settings.PageCount > CanvaSettings.MaxPages ? CanvaAddOutcome.TooMany
-        : !settings.IsVideo && settings.TotalSeconds > Applications.MaxSeconds ? CanvaAddOutcome.TooLong
-        : null;
-
-    /// <summary>
-    /// An export is done: its pages join every content of the company that waits for it, and their playlists wait for « Publier »; a failed
-    /// export changes nothing. Saved again when a playlist changed meanwhile.
-    /// </summary>
-    public async Task ExportedAsync(CanvaExportView done, CancellationToken cancellationToken = default)
+    /// <summary>A design as Canva gives it now, waiting for its pages.</summary>
+    private static CanvaSettings Fresh(CanvaExportStart start, CanvaDesign design) => new()
     {
-        ArgumentNullException.ThrowIfNull(done);
-        if (done.State != CanvaExportState.Done)
-        {
-            return;
-        }
+        ExportId = start.ExportId,
+        DesignId = design.Id,
+        Title = design.Title,
+        IsVideo = design.Kind == CanvaDesignKind.Video,
+        PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages,
+        Width = design.Width,
+        Height = design.Height,
+    };
 
-        for (var attempt = 1; ; attempt++)
+    private CanvaSettings Insert(Guid id, List<PlaylistItem> items, CanvaSettings settings, int? position)
+    {
+        var item = new PlaylistItem
         {
-            try
-            {
-                await JoinAsync(done, cancellationToken).ConfigureAwait(false);
-                return;
-            }
-            catch (DbUpdateConcurrencyException) when (attempt < 5)
-            {
-                db.ChangeTracker.Clear();
-            }
-        }
+            Id = Guid.CreateVersion7(),
+            PlaylistId = id,
+            Application = Applications.Canva,
+            Settings = Applications.Write(settings),
+            DurationSeconds = settings.TotalSeconds,
+        };
+        db.Items.Add(item);
+        items.Insert(Math.Clamp(position ?? items.Count, 0, items.Count), item);
+        return settings;
     }
 
-    private async Task JoinAsync(CanvaExportView done, CancellationToken cancellationToken)
+    private static CanvaSettings Keep(PlaylistItem item, CanvaSettings settings)
     {
-        var waiting = (await db.Items.Where(i => i.Application == Applications.Canva).ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Select(i => (Item: i, Settings: Applications.ReadCanva(i.Application, i.Settings)!))
-            .Where(x => x.Settings.ExportId == done.Id && x.Settings.ExportedAt is null)
-            .ToList();
-        if (waiting.Count == 0)
-        {
-            return;
-        }
+        item.Settings = Applications.Write(settings);
+        item.DurationSeconds = settings.TotalSeconds;
 
-        foreach (var (item, settings) in waiting)
-        {
-            var changed = settings with { Pages = done.Pages, PageCount = done.PageCount, VideoSeconds = done.VideoSeconds, ExportedAt = done.ExportedAt };
-            item.Settings = Applications.Write(changed);
-            item.DurationSeconds = changed.TotalSeconds;
-        }
-
-        var ids = waiting.Select(x => x.Item.PlaylistId).Distinct().ToList();
-        foreach (var playlist in await db.Playlists.Where(p => ids.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
-        {
-            playlist.DraftRevision++;
-            var items = await db.Items.Where(i => i.PlaylistId == playlist.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
-            await changes.KeepMediaLinksAsync(playlist, items, cancellationToken).ConfigureAwait(false);
-        }
-
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return settings;
     }
 }

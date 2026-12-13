@@ -13,6 +13,12 @@ public partial class PlaylistPage
 
     private TimeZoneInfo canvaZone = TimeZoneInfo.Utc;
 
+    /// <summary>Whether the designs of the list changed or left Canva, and whether the account can be read (rules 92 and 94).</summary>
+    private CanvaDesignChecks canvaChecks = new(CanvaReach.Ready, new Dictionary<string, CanvaDesignCheck>());
+
+    /// <summary>The settings posted in the window of a Canva content, when one was refused.</summary>
+    private CanvaSettings? postedCanva;
+
     [Inject]
     private ICanvaDesigns CanvaDesigns { get; set; } = null!;
 
@@ -23,13 +29,14 @@ public partial class PlaylistPage
     [SupplyParameterFromQuery(Name = "type")]
     private string? CanvaType { get; set; }
 
-    /// <summary>The exports of the list's Canva contents.</summary>
+    /// <summary>The exports of the list's Canva contents, first ones and updates, and what Canva says of their designs.</summary>
     private async Task ReadCanvaExportsAsync()
     {
-        var ids = view?.Contents.Select(c => c.Canva?.ExportId).OfType<Guid>().ToList() ?? [];
-        if (ids.Count > 0)
+        var canva = view?.Contents.Select(c => c.Canva).OfType<CanvaSettings>().ToList() ?? [];
+        if (canva.Count > 0)
         {
-            canvaExports = await CanvaDesigns.FindExportsAsync(ids);
+            canvaExports = await CanvaDesigns.FindExportsAsync(canva.Select(c => c.ExportId).Concat(canva.Select(c => c.UpdateId).OfType<Guid>()));
+            canvaChecks = await CanvaDesigns.CheckAsync(canva.Select(c => c.DesignId));
             canvaZone = (await Organizations.CurrentAsync())?.TimeZone is { } zoneId && TimeZoneInfo.TryFindSystemTimeZoneById(zoneId, out var found) ? found : TimeZoneInfo.Utc;
         }
     }
@@ -64,14 +71,67 @@ public partial class PlaylistPage
             return;
         }
 
-        var (outcome, _) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1);
+        var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.IsCanva) == true ? Content : null;
+        var (outcome, _) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing);
         switch (outcome)
         {
+            case CanvaAddOutcome.Done when changing is { } changed:
+                Navigation.NavigateTo($"{Back}?content={changed}");
+                break;
             case CanvaAddOutcome.Done:
                 Navigation.NavigateTo($"{Back}?done=Added");
                 break;
             case CanvaAddOutcome.Unreachable or CanvaAddOutcome.Gone or CanvaAddOutcome.TooMany or CanvaAddOutcome.TooLong:
                 dialogError = CanvaText[outcome.ToString()].Value;
+                break;
+            default:
+                await AfterAsync(outcome == CanvaAddOutcome.NotFound ? PlaylistOutcome.NotFound : PlaylistOutcome.Changed, "");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The window of a Canva content (rules 89 to 94): « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Canva », which keeps
+    /// the settings first; a refused setting is told under its field and nothing is saved.
+    /// </summary>
+    private async Task SaveCanvaAsync(ContentView content)
+    {
+        var act = Form("act");
+        if (act == "remove")
+        {
+            var removed = await Editor.RemoveAsync(Id, content.Id, PostedVersion);
+            if (removed == PlaylistOutcome.Done)
+            {
+                await CanvaContents.TidyAsync();
+            }
+
+            await AfterAsync(removed, "");
+            return;
+        }
+
+        var read = CanvaForm.Read(Form, Many, content.Canva!);
+        if (read.Errors.Count > 0)
+        {
+            contentErrors = read.Errors;
+            postedCanva = read.Settings;
+            return;
+        }
+
+        if (act != "update")
+        {
+            await AfterAsync(await CanvaContents.SaveAsync(Id, content.Id, PostedVersion, read.Settings), "?done=Saved");
+            return;
+        }
+
+        var (outcome, _) = await CanvaContents.UpdateAsync(Id, content.Id, PostedVersion, read.Settings);
+        switch (outcome)
+        {
+            case CanvaAddOutcome.Done:
+                Navigation.NavigateTo($"{Back}?content={content.Id}");
+                break;
+            case CanvaAddOutcome.Unreachable or CanvaAddOutcome.Gone or CanvaAddOutcome.TooMany or CanvaAddOutcome.TooLong:
+                postedCanva = read.Settings;
+                dialogError = CanvaText[outcome == CanvaAddOutcome.Unreachable ? "UpdateUnreachable" : outcome.ToString()].Value;
                 break;
             default:
                 await AfterAsync(outcome == CanvaAddOutcome.NotFound ? PlaylistOutcome.NotFound : PlaylistOutcome.Changed, "");
