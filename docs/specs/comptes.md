@@ -77,7 +77,6 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 23. **Mon compte › Connexion** : liste des identités liées avec « Retirer », et « Lier » pour chaque fournisseur actif. On ne peut pas retirer la dernière façon de se connecter (pas de mot de passe et une seule identité).
 24. **Sans mot de passe** : un compte créé par un fournisseur n'a pas de mot de passe ; « Mot de passe oublié » lui en crée un. Fournisseur désactivé ou débranché : ses boutons disparaissent, les identités restent liées, la personne passe par « Mot de passe oublié ».
 25. **Règles de session inchangées** : même session de 14 jours (règle 10), même contrôle à chaque requête (compte ou entreprise suspendus). Les 5 échecs (règle 9) ne s'appliquent qu'au mot de passe. Le **super-administrateur** se connecte seulement par mot de passe.
-25 bis. **Liaison permanente** (décision du 2026-12-13) : une identité liée le reste sans limite de durée ; Linkivi ne demande jamais de la relier. Elle ne se défait que par « Retirer » dans Mon compte, ou si le fournisseur est supprimé de la console (la personne garde alors son mot de passe ou ses autres identités).
 26. **Connexion ≠ applications** : se connecter avec Microsoft ne donne à Linkivi aucun accès aux fichiers de la personne ; seule l'identité est demandée. Les applications liées à un compte demandent leur propre autorisation (`connexions.md`).
 
 ### Choix de la langue sans compte (livré avec le squelette)
