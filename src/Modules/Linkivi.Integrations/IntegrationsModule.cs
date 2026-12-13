@@ -1,18 +1,25 @@
 using Linkivi.Integrations.Checks;
 using Linkivi.Integrations.Console;
 using Linkivi.Integrations.Contracts;
+using Linkivi.Integrations.SignIn;
 using Linkivi.Modularity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Linkivi.Integrations;
 
-/// <summary>The services plugged for the whole platform in the console (ADR 0035). Other modules reach them through <see cref="IIntegrations"/>.</summary>
+/// <summary>
+/// The services plugged for the whole platform in the console (ADR 0035). Other modules reach them through <see cref="IIntegrations"/> and
+/// <see cref="ISignInProviders"/>.
+/// </summary>
 public sealed class IntegrationsModule : IModule
 {
     public const string SourceKey = "Integrations:Source";
+
+    private bool fake;
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
@@ -20,14 +27,27 @@ public sealed class IntegrationsModule : IModule
         services.AddModuleDbContext<IntegrationsDbContext>();
         services.AddSingleton<ServerSettings>();
         services.AddScoped<IIntegrations, IntegrationReader>();
+        services.AddScoped<ISignInProviders, SignInProviders>();
         services.AddScoped<ProviderSettings>();
         switch (configuration[SourceKey] ?? "Web")
         {
             case "Web":
                 services.AddSingleton<ICredentialsCheck, WebCredentialsCheck>();
+                services.AddSingleton<IIdentityExchange, WebIdentityExchange>();
+                services.AddHttpClient(WebIdentityExchange.Client, client =>
+                    {
+                        client.Timeout = TimeSpan.FromSeconds(10);
+                        client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Linkivi");
+                    })
+                    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
                 break;
+            case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
+                throw new InvalidOperationException($"{SourceKey} 'Fake' lets anyone sign in as anyone: it is refused in Production.");
             case "Fake":
+                fake = true;
                 services.AddSingleton<ICredentialsCheck, FakeCredentialsCheck>();
+                services.AddSingleton<IIdentityExchange, FakeIdentityExchange>();
                 break;
             case var other:
                 throw new InvalidOperationException($"{SourceKey} '{other}' is unknown: use 'Web' or 'Fake'.");
@@ -36,5 +56,9 @@ public sealed class IntegrationsModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        if (fake)
+        {
+            FakeSignInPage.Map(endpoints);
+        }
     }
 }

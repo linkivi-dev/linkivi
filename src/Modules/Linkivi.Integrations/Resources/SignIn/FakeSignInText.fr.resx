@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Lang" xml:space="preserve"><value>fr</value></data>
+  <data name="Title" xml:space="preserve"><value>Fournisseur de test : {0}</value></data>
+  <data name="Text" xml:space="preserve"><value>Se connecter en tant que… Aucun vrai compte n'est utilisé : cette page remplace le fournisseur dans les tests et la démo.</value></data>
+  <data name="Email" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="Verified" xml:space="preserve"><value>Le fournisseur garantit cette adresse</value></data>
+  <data name="Continue" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="Refuse" xml:space="preserve"><value>Annuler</value></data>
+</root>

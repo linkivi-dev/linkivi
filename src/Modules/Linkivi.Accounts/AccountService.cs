@@ -162,7 +162,7 @@ public sealed class AccountService(
     }
 
     /// <summary>Rule 16: at the first sign-in, the language already chosen in the browser becomes the account's.</summary>
-    private async Task AdoptFirstLanguageAsync(Account account, string? browserLanguage)
+    internal async Task AdoptFirstLanguageAsync(Account account, string? browserLanguage)
     {
         if (account.HasSignedIn)
         {
@@ -178,7 +178,7 @@ public sealed class AccountService(
         await users.UpdateAsync(account).ConfigureAwait(false);
     }
 
-    private async Task SendVerificationAsync(Account account, CancellationToken cancellationToken)
+    internal async Task SendVerificationAsync(Account account, CancellationToken cancellationToken)
     {
         var code = await users.GenerateEmailConfirmationTokenAsync(account).ConfigureAwait(false);
         await emails.SendVerificationAsync(account, links.VerifyEmail(account.Id, code), cancellationToken).ConfigureAwait(false);

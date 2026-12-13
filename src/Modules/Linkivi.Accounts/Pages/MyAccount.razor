@@ -2,7 +2,6 @@
 @attribute [Authorize(Policy = AccessPolicies.SignedIn)]
 @inject ISignedInPerson Person
 @inject AccountPreferences Preferences
-@inject PasswordService Passwords
 @inject IStringLocalizer<AuthText> T
 @inject NavigationManager Navigation
 
@@ -37,20 +36,7 @@
     <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
   </EditForm>
 
-  <EditForm Model="NewPassword" FormName="password" OnSubmit="ChangePasswordAsync" class="section">
-    <h2>@T["PasswordSection"]</h2>
-    @if (passwordChanged)
-    {
-      <div class="alert alert-success" role="status">@T["PasswordChanged"]</div>
-    }
-    <Field Id="current-password" Label="@T["CurrentPassword"]" Error="@currentError">
-      <InputText id="current-password" type="password" autocomplete="current-password" @bind-Value="NewPassword.Current" />
-    </Field>
-    <Field Id="new-password" Label="@T["NewPassword"]" Error="@newError" Hint="@T["NewPasswordHint"]">
-      <InputText id="new-password" type="password" autocomplete="new-password" @bind-Value="NewPassword.Next" />
-    </Field>
-    <div class="actions"><button class="btn btn-secondary" type="submit">@T["ChangePassword"]</button></div>
-  </EditForm>
+  <SignInMethodsSection />
   </div>
 </div>
 
@@ -63,11 +49,6 @@
 
   private ProfileInput Profile => PostedProfile ??= new();
 
-  [SupplyParameterFromForm(FormName = "password", Name = "NewPassword")]
-  private PasswordInput? PostedNewPassword { get; set; }
-
-  private PasswordInput NewPassword => PostedNewPassword ??= new();
-
   [SupplyParameterFromQuery]
   private bool Saved { get; set; }
 
@@ -75,9 +56,6 @@
   private FieldCheck Check { get; set; } = default!;
 
   private string? nameError;
-  private string? currentError;
-  private string? newError;
-  private bool passwordChanged;
 
   protected override void OnInitialized()
   {
@@ -102,40 +80,10 @@
     Navigation.NavigateTo("/account?saved=true");
   }
 
-  private async Task ChangePasswordAsync()
-  {
-    currentError = string.IsNullOrEmpty(NewPassword.Current) ? T["Required"].Value : null;
-    newError = Check.NewPassword(NewPassword.Next);
-    if (currentError is not null || newError is not null || Person.Account is null)
-    {
-      return;
-    }
-
-    switch (await Passwords.ChangeAsync(Person.Account.Id, NewPassword.Current!, NewPassword.Next!))
-    {
-      case PasswordOutcome.Done:
-        passwordChanged = true;
-        break;
-      case PasswordOutcome.WrongPassword:
-        currentError = T["WrongPassword"];
-        break;
-      default:
-        newError = T["PasswordRules"];
-        break;
-    }
-  }
-
   private sealed class ProfileInput
   {
     public string? DisplayName { get; set; }
 
     public string? Language { get; set; }
-  }
-
-  private sealed class PasswordInput
-  {
-    public string? Current { get; set; }
-
-    public string? Next { get; set; }
   }
 }

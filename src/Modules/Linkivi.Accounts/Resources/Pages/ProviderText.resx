@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Or" xml:space="preserve"><value>or</value></data>
+  <data name="SignInWith" xml:space="preserve"><value>Sign in with {0}</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Continue with {0}</value></data>
+  <data name="Unverified" xml:space="preserve"><value>A Linkivi account already uses this address. Sign in with your password (or « Forgot password » if you have none), then link your {0} account in My account.</value></data>
+  <data name="NoEmail" xml:space="preserve"><value>{0} gave no e-mail address. Sign in with your password, or create a space with your e-mail.</value></data>
+  <data name="SuperAdmin" xml:space="preserve"><value>This account signs in with its password only.</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>Your address is not verified yet: open the link you received by e-mail.</value></data>
+  <data name="Failed" xml:space="preserve"><value>Signing in with {0} did not work. Try again.</value></data>
+  <data name="CompanyTitle" xml:space="preserve"><value>Your company's name</value></data>
+  <data name="CompanyLead" xml:space="preserve"><value>Last step to create your Linkivi space.</value></data>
+  <data name="ConnectedWith" xml:space="preserve"><value>Signed in with {0}</value></data>
+  <data name="OtherEmailHint" xml:space="preserve"><value>Another address will have to be verified by e-mail.</value></data>
+  <data name="CancelToSignIn" xml:space="preserve"><value>Cancel and go back to sign-in</value></data>
+  <data name="SignInSection" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="PasswordSet" xml:space="preserve"><value>Set</value></data>
+  <data name="PasswordNone" xml:space="preserve"><value>None</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="ChoosePassword" xml:space="preserve"><value>Choose a password</value></data>
+  <data name="ChoosePasswordHint" xml:space="preserve"><value>“Choose a password” sends a link to {0}.</value></data>
+  <data name="PasswordLinkSent" xml:space="preserve"><value>Link sent to {0}. It is valid for 1 hour.</value></data>
+  <data name="NotLinked" xml:space="preserve"><value>Not linked</value></data>
+  <data name="Linked" xml:space="preserve"><value>Linked</value></data>
+  <data name="NoLongerOffered" xml:space="preserve"><value>No longer offered for now</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="LastWay" xml:space="preserve"><value>It is your only way to sign in. Choose a password or link another account before removing it.</value></data>
+  <data name="NoFileAccess" xml:space="preserve"><value>Signing in with a provider gives Linkivi no access to your files.</value></data>
+  <data name="LinkedToast" xml:space="preserve"><value>{0} account linked. You can sign in with it.</value></data>
+  <data name="RemovedToast" xml:space="preserve"><value>{0} account removed.</value></data>
+  <data name="LinkTaken" xml:space="preserve"><value>This {0} account is already linked to another Linkivi account.</value></data>
+  <data name="LinkFailed" xml:space="preserve"><value>Linking {0} did not work. Try again.</value></data>
+  <data name="InvitationWaiting" xml:space="preserve"><value>An invitation is waiting for this address: open the link you received by e-mail to join.</value></data>
+  <data name="OtherIdentity" xml:space="preserve"><value>Your account is already linked to another {0} account. Sign in with that one, or remove it in My account.</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>This {0} account is no longer linked.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+</root>

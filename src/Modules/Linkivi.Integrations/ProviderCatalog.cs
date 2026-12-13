@@ -54,7 +54,7 @@ internal static class ProviderCatalog
         {
             Applications = [Playlists.Contracts.IInstalledApplications.Canva],
         },
-        new("facebook", "Facebook", Protocol.OAuth2, "https://graph.facebook.com/v21.0/oauth/access_token", SignIn: true, AppNames: null,
+        new("facebook", "Facebook", Protocol.OAuth2, "https://graph.facebook.com/v27.0/oauth/access_token", SignIn: true, AppNames: null,
             "Meta for Developers", "https://developers.facebook.com/apps", TokenAuth.Query),
         new("github", "GitHub", Protocol.OAuth2, "https://github.com/login/oauth/access_token", SignIn: true, AppNames: null,
             "GitHub › Developer settings", "https://github.com/settings/developers"),

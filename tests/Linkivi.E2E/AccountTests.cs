@@ -89,6 +89,7 @@ public class AccountTests(RunningLinkivi linkivi)
         await AccountJourneys.SignInAsync(signedInElsewhere, email, AccountJourneys.Password);
         await Assertions.Expect(signedInElsewhere.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Home");
 
+        await page.GetByRole(AriaRole.Link, new() { Name = "Change", Exact = true }).ClickAsync();
         await page.Locator("#current-password").FillAsync(AccountJourneys.Password);
         await page.Locator("#new-password").FillAsync("nouveau-2026");
         await page.GetByRole(AriaRole.Button, new() { Name = "Change password" }).ClickAsync();

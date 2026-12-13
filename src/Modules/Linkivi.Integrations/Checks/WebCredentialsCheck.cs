@@ -1,6 +1,4 @@
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
-using System.Text;
 using Linkivi.Integrations.Contracts;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
@@ -31,7 +29,7 @@ internal sealed partial class WebCredentialsCheck(TimeProvider clock, ILogger<We
             ["code"] = "linkivi-test-" + Base64UrlTextEncoder.Encode(RandomNumberGenerator.GetBytes(12)),
             ["redirect_uri"] = callback,
         };
-        using var request = Build(provider, credentials.ClientId, secret, fields);
+        using var request = TokenRequest.Build(provider, credentials.ClientId, secret, fields);
         try
         {
             using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
@@ -46,30 +44,6 @@ internal sealed partial class WebCredentialsCheck(TimeProvider clock, ILogger<We
     }
 
     public void Dispose() => client.Dispose();
-
-    private static HttpRequestMessage Build(ShippedProvider provider, string clientId, string secret, Dictionary<string, string> fields)
-    {
-        if (provider.Auth == TokenAuth.Query)
-        {
-            fields["client_id"] = clientId;
-            fields["client_secret"] = secret;
-            return new HttpRequestMessage(HttpMethod.Get, QueryHelpers.AddQueryString(provider.TokenAddress, fields!));
-        }
-
-        if (provider.Auth == TokenAuth.Form)
-        {
-            fields["client_id"] = clientId;
-            fields["client_secret"] = secret;
-        }
-
-        var request = new HttpRequestMessage(HttpMethod.Post, provider.TokenAddress) { Content = new FormUrlEncodedContent(fields) };
-        if (provider.Auth == TokenAuth.Basic)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{clientId}:{secret}")));
-        }
-
-        return request;
-    }
 
     private static HttpClient CreateClient()
     {
