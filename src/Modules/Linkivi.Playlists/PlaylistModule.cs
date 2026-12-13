@@ -22,7 +22,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<RssEditor>();
         services.AddScoped<WeatherEditor>();
         services.AddScoped<CanvaEditor>();
-        services.AddScoped<Linkivi.Canva.Contracts.ICanvaExportListener>(provider => provider.GetRequiredService<CanvaEditor>());
+        services.AddScoped<Linkivi.Canva.Contracts.ICanvaExportListener, CanvaJoin>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();

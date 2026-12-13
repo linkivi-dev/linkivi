@@ -558,4 +558,5 @@
   <data name="AppUnavailableHint" xml:space="preserve"><value>Comes back by itself. Its contents keep playing with what is already exported.</value></data>
   <data name="CanvaKeptLocked" xml:space="preserve"><value>Kept; comes back as soon as Canva is available again. The contents play with the pages already exported.</value></data>
   <data name="CanvaNoneLocked" xml:space="preserve"><value>Canva is unavailable for now.</value></data>
+  <data name="CanvaUninstallUsed" xml:space="preserve"><value>Canva is used by {0} in {1}: these contents leave the screens at the next « Publish ».</value></data>
 </root>

@@ -69,13 +69,13 @@
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
           }@if (content.Canva is { } canva)
           {
-            @foreach (var (badge, warn) in CanvaBadges.Of(canva, CanvaExports.GetValueOrDefault(canva.ExportId), CanvaText, T))
+            @foreach (var (badge, warn) in CanvaBadges.Of(canva, CanvaOf(canva), CanvaText, T))
             {
               <span class="badge@(warn ? " badge-warn" : "")">@badge</span>
             }
-            @if (CanvaBadges.Progress(canva, CanvaExports.GetValueOrDefault(canva.ExportId)) is { } progress)
+            @if (CanvaBadges.Progress(canva, CanvaOf(canva)) is { } progress)
             {
-              <span class="badge" data-canva-progress data-template="@CanvaText["BadgePreparing", "{0}", "{1}"]">@CanvaText["BadgePreparing", progress.Page, progress.Total]</span>
+              <span class="badge" data-canva-progress data-template="@CanvaText[progress.Key, "{0}", "{1}"]">@CanvaText[progress.Key, progress.Page, progress.Total]</span>
             }
           }@if (WeatherDownFor(content) is { } late)
           {
@@ -97,7 +97,7 @@
         {
           <small>@T["StartsAt", Durations.Clock(content.StartsAt)]</small>
         }
-        @if (content.Canva is { } exported && CanvaBadges.When(exported, CanvaExports.GetValueOrDefault(exported.ExportId), CanvaZone, CanvaText) is { } when)
+        @if (content.Canva is { } exported && CanvaBadges.When(exported, CanvaOf(exported), CanvaZone, CanvaText) is { } when)
         {
           <small>@when</small>
         }
@@ -180,18 +180,21 @@
   [Parameter]
   public IReadOnlyDictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView> CanvaExports { get; set; } = new Dictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView>();
 
+  /// <summary>What Canva says of the designs of the list (rules 92 and 94).</summary>
+  [Parameter]
+  public Linkivi.Canva.Contracts.CanvaDesignChecks CanvaChecks { get; set; } = new(Linkivi.Canva.Contracts.CanvaReach.Ready, new Dictionary<string, Linkivi.Canva.Contracts.CanvaDesignCheck>());
+
   /// <summary>The company's time zone, for « Exporté le… ».</summary>
   [Parameter]
   public TimeZoneInfo CanvaZone { get; set; } = TimeZoneInfo.Utc;
 
-  /// <summary>The export of a Canva content still being prepared, followed by the page (playlists.js); null otherwise.</summary>
-  private string? Preparing(ContentView content) =>
-    content.Canva is { ExportedAt: null } canva && CanvaExports.GetValueOrDefault(canva.ExportId) is { State: Linkivi.Canva.Contracts.CanvaExportState.Waiting or Linkivi.Canva.Contracts.CanvaExportState.Running }
-      ? canva.ExportId.ToString() : null;
+  /// <summary>The export of a Canva content still being prepared, first one or update, followed by the page (canva.js); null otherwise.</summary>
+  private string? Preparing(ContentView content) => content.Canva is { } canva ? CanvaOf(canva).Running(canva)?.Id.ToString() : null;
 
-  /// <summary>A composition opens the composer for whoever edits; a Canva content has no window yet (applications.md, rule 91); the window of the content otherwise.</summary>
+  private CanvaState CanvaOf(CanvaSettings canva) => CanvaState.Of(canva, CanvaExports, CanvaChecks);
+
+  /// <summary>A composition opens the composer for whoever edits; the window of the content otherwise.</summary>
   private string? OpenHref(ContentView content) =>
-    content.IsCanva ? null :
     content.IsComposition && CanEdit ? $"/compositions/{content.CompositionId}?playlist={View.Id}"
     : content.IsScene ? $"/scenes?open={content.SceneId}"
     : $"/playlists/{View.Id}?content={content.Id}";

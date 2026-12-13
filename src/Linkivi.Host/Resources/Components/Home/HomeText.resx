@@ -140,4 +140,7 @@
   <data name="CopyAddress" xml:space="preserve"><value>Copy the address</value></data>
   <data name="Copied" xml:space="preserve"><value>Address copied</value></data>
   <data name="Act_ScreenDeviceReplaced" xml:space="preserve"><value>replaced the device of {0}</value></data>
+  <data name="CanvaLost" xml:space="preserve"><value>Canva account to reconnect</value></data>
+  <data name="CanvaLostText" xml:space="preserve"><value>Canva no longer accepts the access; the pages already exported keep playing.</value></data>
+  <data name="CanvaReconnect" xml:space="preserve"><value>Reconnect</value></data>
 </root>

@@ -73,4 +73,43 @@
   <data name="ProblemGone" xml:space="preserve"><value>Supprimé dans Canva</value></data>
   <data name="ProblemRefused" xml:space="preserve"><value>Export refusé par Canva</value></data>
   <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Canva n’accepte plus l’accès. Les contenus déjà placés continuent de passer.</value></data>
+  <data name="UseDesign" xml:space="preserve"><value>Utiliser ce design</value></data>
+  <data name="ReplacesDesign" xml:space="preserve"><value>Remplace le design du contenu ; ses réglages restent.</value></data>
+  <data name="PagesOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="TotalPages" xml:space="preserve"><value>{0} pages × {1}</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>· page {0} sur {1}</value></data>
+  <data name="Settings" xml:space="preserve"><value>Réglages</value></data>
+  <data name="Design" xml:space="preserve"><value>Design</value></data>
+  <data name="ChangeDesign" xml:space="preserve"><value>Changer de design…</value></data>
+  <data name="GoneText" xml:space="preserve"><value>Ce design n’est plus dans le compte Canva. Les {0} pages déjà exportées continuent de passer ; retirez le contenu ou changez de design.</value></data>
+  <data name="Duration" xml:space="preserve"><value>Durée</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="AllPagesChoice" xml:space="preserve"><value>Toutes les pages</value></data>
+  <data name="SomePages" xml:space="preserve"><value>Pages choisies</value></data>
+  <data name="NoPage" xml:space="preserve"><value>Choisissez au moins une page.</value></data>
+  <data name="PagesHint" xml:space="preserve"><value>Cochez les pages à diffuser sous l’aperçu ; l’ordre est celui de Canva.</value></data>
+  <data name="SecondsPerPage" xml:space="preserve"><value>Durée par page</value></data>
+  <data name="SecondsHint" xml:space="preserve"><value>La même pour chaque page.</value></data>
+  <data name="NoPagesYet" xml:space="preserve"><value>Les pages arrivent dès que l’export est fini.</value></data>
+  <data name="SeePage" xml:space="preserve"><value>Voir la page {0}</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="PagePasses" xml:space="preserve"><value>Diffuser la page {0}</value></data>
+  <data name="StripHint" xml:space="preserve"><value>Un clic montre la page ; la coche dit si elle passe.</value></data>
+  <data name="FromCanva" xml:space="preserve"><value>Depuis Canva</value></data>
+  <data name="UpdatingPage" xml:space="preserve"><value>Mise à jour · page {0} sur {1}</value></data>
+  <data name="UpdatingHint" xml:space="preserve"><value>Les pages actuelles passent jusqu’à la fin ; les nouvelles partiront au prochain « Publier ».</value></data>
+  <data name="ChangedOn" xml:space="preserve"><value>Modifié dans Canva le {0}</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>La mise à jour n’a pas abouti : {0}. Les pages actuelles continuent de passer.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>L’export n’a pas abouti : {0}.</value></data>
+  <data name="LostUpdate" xml:space="preserve"><value>Compte Canva à reconnecter : la mise à jour attend. Les pages actuelles continuent de passer.</value></data>
+  <data name="NoAccountUpdate" xml:space="preserve"><value>Aucun compte Canva n’est connecté : la mise à jour attend.</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour depuis Canva</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Refait les pages depuis le design ; elles partent au prochain « Publier ».</value></data>
+  <data name="ExportedLongFormat" xml:space="preserve"><value>d MMM 'à' H 'h' mm</value></data>
+  <data name="BadgeSomePages" xml:space="preserve"><value>{0} pages sur {1}</value></data>
+  <data name="BadgeChanged" xml:space="preserve"><value>Modifié dans Canva</value></data>
+  <data name="UpdateUnreachable" xml:space="preserve"><value>Canva ne répond pas. Rien n’a changé ; réessayez dans un moment.</value></data>
+  <data name="UpdateEnded" xml:space="preserve"><value>Export fini : fermez la fenêtre pour voir les pages.</value></data>
+  <data name="WindowMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
+  <data name="WindowMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
 </root>

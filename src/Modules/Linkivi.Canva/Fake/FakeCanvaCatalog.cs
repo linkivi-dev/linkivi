@@ -11,6 +11,9 @@ internal static class FakeCanvaCatalog
 {
     public const string Thumbnails = "/canva/fake/designs";
 
+    /// <summary>When every design of the fake Canva was last changed, until a test changes one.</summary>
+    public static readonly DateTimeOffset Changed = new(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+
     private static readonly (CanvaDesign Design, string Color, string[] Titles)[] All =
     [
         (Design("fake-welcome", "Bienvenue au Siège", CanvaDesignKind.Presentation, 6, 1920, 1080), "#1F2A44",
@@ -60,5 +63,5 @@ internal static class FakeCanvaCatalog
         ?? throw new InvalidOperationException("The video of the fake Canva is missing.");
 
     private static CanvaDesign Design(string id, string title, CanvaDesignKind kind, int pages, int width, int height) =>
-        new(id, title, kind, pages, width, height, $"{Thumbnails}/{id}.png");
+        new(id, title, kind, pages, width, height, $"{Thumbnails}/{id}.png", Changed);
 }
