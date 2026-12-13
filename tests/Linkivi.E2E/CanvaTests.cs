@@ -50,6 +50,7 @@ public class CanvaTests(RunningLinkivi linkivi)
     [Fact]
     public async Task A_design_is_chosen_in_the_add_window_and_its_pages_join_the_list()
     {
+        await IntegrationJourneys.PlugCanvaAsync(linkivi);
         var page = await linkivi.NewPageAsync("fr-CH");
         await page.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());

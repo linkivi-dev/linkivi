@@ -168,7 +168,7 @@ public partial class PlaylistPage
         var enabled = await Apps.EnabledAsync();
         var locked = await Apps.LockedAsync();
         lockedApps = enabled.Where(locked.Contains).ToList();
-        enabledApps = enabled.Where(a => a != Applications.Canva && !locked.Contains(a)).ToList(); // Canva joins the column with its add window (rule 88).
+        enabledApps = enabled.Where(a => !locked.Contains(a)).ToList();
         if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;

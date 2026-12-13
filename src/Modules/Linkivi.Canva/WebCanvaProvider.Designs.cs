@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 
 namespace Linkivi.Canva;
 
@@ -16,13 +17,13 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
     /// <summary>The files of an export are heavier and slower than the calls: a client of their own, without the short timeout.</summary>
     private static readonly HttpClient Files = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromMinutes(10) };
 
-    public async Task<CanvaTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+    public async Task<CanvaTokens?> RefreshAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{Api}/oauth/token")
         {
             Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken }),
         };
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{options.ClientId}:{options.ClientSecret}")));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{credentials.ClientId}:{credentials.ClientSecret}")));
         using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
         if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized)
         {

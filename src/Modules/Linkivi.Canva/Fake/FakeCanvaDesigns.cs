@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 
 namespace Linkivi.Canva;
 
@@ -25,7 +26,7 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     /// <summary>How many access tokens were given, for the tests.</summary>
     public int Refreshed => spent.Count;
 
-    public Task<CanvaTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+    public Task<CanvaTokens?> RefreshAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken)
     {
         Fail(withAccess: false);
         return Task.FromResult(!Lost && refreshToken.StartsWith("fake-refresh-", StringComparison.Ordinal) && spent.TryAdd(refreshToken, true)

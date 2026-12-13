@@ -8,7 +8,10 @@
 {
   <li class="app-account @(Locked ? "is-locked" : "")" data-canva-account>
     <span class="account-avatar" aria-hidden="true">@Initials(account.DisplayName)</span>
-    <span class="account-text"><b>@account.DisplayName</b><small>@(Locked ? T["CanvaKeptLocked"] : T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)])</small></span>
+    <span class="account-text"><b>@account.DisplayName</b><small>@(Locked ? T["CanvaKeptLocked"] : T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)])</small>@if (account.Lost && !Locked)
+      {
+        <small class="account-lost" data-canva-lost>@CanvaText["AccountLost"]</small>
+      }</span>
     @if (CanManage && !Locked)
     {
       <span class="row-actions">

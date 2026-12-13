@@ -1,6 +1,5 @@
 using Linkivi.Canva;
 using Linkivi.Canva.Contracts;
-using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +24,7 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
     [Fact]
     public async Task An_export_refused_by_Canva_is_said_on_the_row_and_the_screens_skip_the_content()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var zone = (await ZonesAsync(host, horizon))[0];
         var owner = await host.SignedInClientAsync(Owner);
@@ -51,7 +50,7 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
     [Fact]
     public async Task A_design_not_added_is_never_exported_and_a_viewer_adds_nothing()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync("lucas@horizon-sa.test", "Lucas"), MemberRole.Viewer);
         var owner = await host.SignedInClientAsync(Owner);
@@ -73,7 +72,7 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
     [Fact]
     public async Task Two_pages_asking_Canva_at_once_spend_the_refresh_token_once()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
         var id = await CreateAsync(owner, "Bienvenue");

@@ -1,6 +1,5 @@
 using System.Net;
 using Linkivi.Canva.Contracts;
-using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Playlists;
 using Linkivi.Screens.Player;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +25,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
     [Fact]
     public async Task A_design_is_exported_in_the_background_and_its_pages_shown_by_the_screens()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var zone = (await ZonesAsync(host, horizon))[0];
         var owner = await host.SignedInClientAsync(Owner);
@@ -87,7 +86,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
     [Fact]
     public async Task A_video_design_becomes_one_video_that_leaves_the_screens_once_Canva_is_uninstalled()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var zone = (await ZonesAsync(host, horizon))[0];
         var owner = await host.SignedInClientAsync(Owner);
@@ -117,7 +116,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
     [Fact]
     public async Task Without_an_account_with_Canva_down_or_with_the_access_withdrawn_the_window_says_so_and_nothing_is_added()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync("paul@horizon-sa.test", "Paul"), Linkivi.Organizations.Contracts.MemberRole.Editor);
         var owner = await host.SignedInClientAsync(Owner);
@@ -159,7 +158,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
     [Fact]
     public async Task The_refresh_token_is_replaced_at_each_refresh_and_the_access_token_kept_meanwhile()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
         var id = await CreateAsync(owner, "Bienvenue");
@@ -179,7 +178,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
     [Fact]
     public async Task Another_company_never_sees_the_exports_nor_their_pages()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync("lea@atlas.test", "Atlas"));
         var owner = await host.SignedInClientAsync(Owner);
