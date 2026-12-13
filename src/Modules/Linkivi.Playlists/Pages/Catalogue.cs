@@ -104,4 +104,10 @@ public enum StoreState
 
     /// <summary>Planned, not there yet: no button.</summary>
     Soon,
+
+    /// <summary>Exists, but its provider is not plugged in the console: padlock, no « Installer » (rule 98).</summary>
+    Locked,
+
+    /// <summary>Installed, but its provider was unplugged: padlock, « Désinstaller » stays (rule 98).</summary>
+    Unavailable,
 }

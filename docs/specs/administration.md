@@ -1,6 +1,6 @@
 # Console d'administration et revendeurs
 
-- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations proposées le 2026-12-13 (règles 10 à 17, à valider)
+- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`), règle 17 à venir
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
 - **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
@@ -48,7 +48,7 @@ Reprises de la maquette validée le 2026-12-12.
 - « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
 
 
-### Intégrations (proposé le 2026-12-13, à valider ; maquette à faire)
+### Intégrations (validé le 2026-12-13 ; règles 10 à 16 codées, 17 à venir)
 Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **une fois pour toute la plateforme**, dans la console, sans fichier sur le serveur ni redémarrage. La console ne garde que la **déclaration de Linkivi chez chaque fournisseur** (identifiant et secret de l'application Linkivi), **commune à tous les clients et à tous les utilisateurs** ; elle ne contient jamais le compte d'un client ni d'une personne. Les comptes des entreprises (leur Canva, leur Microsoft, pour afficher leurs documents) se connectent dans leurs Réglages (`connexions.md`) et les personnes se connectent avec leur propre compte (`comptes.md`), toujours à travers cette déclaration commune.
 
 10. **Page « Intégrations »** de la console, pour le super-administrateur seul : une ligne par **fournisseur** connu de Linkivi (logo, nom, état). États : **Non branché** ; **Branché** ; **Identifiants refusés** (le dernier essai a été refusé par le fournisseur). Une ligne dit aussi à quoi sert le fournisseur : « Connexion », « Applications » (avec leur nom : PowerPoint, Excel…), ou les deux.
@@ -58,6 +58,9 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 14. **Débrancher** : confirmation qui dit l'effet (applications verrouillées pour N entreprises, bouton de connexion retiré) ; rien n'est effacé chez les clients : comptes connectés, contenus et identités liées sont gardés et reviennent dès qu'on rebranche.
 15. **Journal** : brancher, remplacer le secret, activer, désactiver, débrancher sont notés (qui, quand), jamais la valeur du secret.
 16. **La console suffit** (décision du 2026-12-13) : Linkivi fonctionne avec les seules valeurs de la console ; rien n'est à poser sur le serveur. **En secours** seulement (restauration, console inaccessible), une valeur posée dans la configuration du serveur (par exemple `Canva__ClientId`, `Canva__ClientSecret`) l'emporte sur la console, qui l'affiche alors « Réglé sur le serveur » sans permettre de la changer. Le choix vrai / faux fournisseur (`Canva:Source`, tests et démo) reste dans la configuration du serveur.
+
+**Écarts de la première brique (règles 10 à 16)** : l'adresse de retour des fournisseurs de connexion est `/login/provider/<fournisseur>/callback` (ADR 0035), celle de Canva reste `/canva/callback` ; les interrupteurs « Connexion » s'enregistrent mais n'ont pas d'effet tant que la page de connexion ne propose pas les fournisseurs (`comptes.md`, brique suivante) ; pas de compteur « N personnes » ; l'aide de chaque fournisseur est courte et générique ; un secret testé mais pas encore enregistré est gardé chiffré 30 minutes et son champ réapparaît vide ; la confirmation de débranchement parle d'« applications » au singulier pour Canva et Microsoft.
+
 17. **Ajouter un fournisseur de connexion, facilement et sans limite de liste** (décision du 2026-12-13) : « Ajouter un fournisseur » dans la console, **sans code ni redéploiement**, avec un nom, un logo (fichier envoyé) et l'un de ces modèles :
     - **OpenID Connect** (Microsoft, Google, Apple, Okta, Keycloak, Auth0, un annuaire d'entreprise…) : l'adresse de découverte suffit ; Linkivi en tire les adresses et lit l'identité (identifiant, e-mail vérifié, nom) de façon standard ;
     - **OAuth 2.0** (GitHub, GitLab, LinkedIn, Discord…) : adresses d'autorisation, de jeton et d'information sur la personne, droits demandés, et le nom des champs où lire l'identifiant, l'e-mail, « e-mail vérifié » et le nom.

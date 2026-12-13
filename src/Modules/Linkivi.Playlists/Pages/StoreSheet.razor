@@ -41,7 +41,7 @@
     }
   </div>
   <div class="store-sheet-foot">
-    @if (State == StoreState.Installed && Uninstall is not null && CanInstall)
+    @if (State is StoreState.Installed or StoreState.Unavailable && Uninstall is not null && CanInstall)
     {
       <a class="btn btn-danger-outline" href="@Uninstall"><Icon Name="trash" Class="i-sm" />@T["Uninstall"]</a>
     }
@@ -56,6 +56,10 @@
     else if (State == StoreState.Soon)
     {
       <span class="muted">@T["SoonShort"]</span>
+    }
+    else if (State is StoreState.Locked or StoreState.Unavailable)
+    {
+      <span class="store-lock"><Icon Name="lock" />@T[State == StoreState.Locked ? "StoreLockedHint" : "AppUnavailableHint"]</span>
     }
   </div>
 </aside>

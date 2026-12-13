@@ -1,6 +1,6 @@
 # Comptes connectés, drives, sources de données
 
-- **Statut** : compte Canva validé le 2026-12-12 (maquette `applications-canva.html`) ; modèle commun des comptes connectés proposé le 2026-12-13 (règles 6 à 10, à valider) ; le reste : inventaire fait (à valider)
+- **Statut** : compte Canva validé le 2026-12-12 (maquette `applications-canva.html`) ; modèle commun des comptes connectés validé le 2026-12-13 (règles 6 à 10 ; déclaration commune dans Console › Intégrations codée) ; le reste : inventaire fait (à valider)
 - **Plan minimum** : Essential
 - **Mode** : compte Canva en Simple et Expert ; le reste en Expert seulement
 - **Maquettes** : `maquettes/applications-canva.html` (compte Canva, validée le 2026-12-12) ; à reprendre du POC : `assistant-drive-selection.html`, `modeles-sources-de-donnees.html`

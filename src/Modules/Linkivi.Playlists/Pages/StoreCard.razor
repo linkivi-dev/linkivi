@@ -1,7 +1,7 @@
 @* A card of the Store (rule 18): what the application shows, its mark, name, use, hints and state; the name opens its sheet. *@
 @inject IStringLocalizer<PlaylistText> T
 
-<li class="cat-tile store-card is-@State.ToString().ToLowerInvariant() @(Picked ? "is-picked" : "")">
+<li class="cat-tile store-card is-@State.ToString().ToLowerInvariant() @(State is StoreState.Locked or StoreState.Unavailable ? "is-locked" : "") @(Picked ? "is-picked" : "")">
   <span class="store-shot"><StorePreview Kind="@Item.Preview" /></span>
   <StoreStatus State="State" Class="store-status" />
   <span class="store-body">
@@ -24,6 +24,10 @@
     else if (State == StoreState.Available && CanInstall)
     {
       <button class="btn btn-primary btn-small store-install" type="submit" name="app" value="@Item.Installed"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
+    }
+    else if (State == StoreState.Locked)
+    {
+      <span class="store-lock"><Icon Name="lock" />@T["StoreLockedHint"]</span>
     }
   </span>
 </li>

@@ -1,0 +1,10 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* The return address, read only, with « Copier » (rule 11). *@
+<div class="pi-command" data-callback><code>@Callback</code><button class="btn btn-secondary btn-small" type="button" data-copy="@Callback" data-copied="@T["Copied"]"
+  data-copied-text="@T["Copied"]" aria-label="@T["Copy"]" title="@T["Copy"]">@T["Copy"]</button></div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Callback { get; set; } = "";
+}

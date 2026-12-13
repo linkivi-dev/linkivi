@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Intégrations</value></data>
+  <data name="Intro" xml:space="preserve"><value>Les services externes branchés pour toute la plateforme. Les comptes des clients se connectent dans leurs Réglages.</value></data>
+  <data name="NonePlugged" xml:space="preserve"><value>Aucun fournisseur branché. La page de connexion ne propose que l'e-mail et le mot de passe, et les applications liées à un compte (Canva…) sont verrouillées chez tous les clients.</value></data>
+  <data name="Shipped" xml:space="preserve"><value>Livrés avec Linkivi</value></data>
+  <data name="ColProvider" xml:space="preserve"><value>Fournisseur</value></data>
+  <data name="ColUses" xml:space="preserve"><value>Sert à</value></data>
+  <data name="ColState" xml:space="preserve"><value>État</value></data>
+  <data name="Shipped_OpenIdConnect" xml:space="preserve"><value>Prérempli · OpenID Connect</value></data>
+  <data name="Shipped_OAuth2" xml:space="preserve"><value>Prérempli · OAuth 2.0</value></data>
+  <data name="Shipped_SignInWithApple" xml:space="preserve"><value>Prérempli · Sign in with Apple</value></data>
+  <data name="UseSignIn" xml:space="preserve"><value>Connexion</value></data>
+  <data name="UseApps" xml:space="preserve"><value>Applications</value></data>
+  <data name="UseOff" xml:space="preserve"><value>coupée</value></data>
+  <data name="State_NotPlugged" xml:space="preserve"><value>Non branché</value></data>
+  <data name="State_Plugged" xml:space="preserve"><value>Branché</value></data>
+  <data name="State_Refused" xml:space="preserve"><value>Identifiants refusés</value></data>
+  <data name="State_Server" xml:space="preserve"><value>Réglé sur le serveur</value></data>
+  <data name="Plug" xml:space="preserve"><value>Brancher</value></data>
+  <data name="Fix" xml:space="preserve"><value>Corriger</value></data>
+  <data name="Settings" xml:space="preserve"><value>Régler</value></data>
+  <data name="PlugLabel" xml:space="preserve"><value>Brancher {0}</value></data>
+  <data name="FixLabel" xml:space="preserve"><value>Corriger {0}</value></data>
+  <data name="SettingsLabel" xml:space="preserve"><value>Régler {0}</value></data>
+  <data name="JournalNote" xml:space="preserve"><value>Les changements sont notés dans le journal de la plateforme (qui, quand), jamais la valeur d'un secret.</value></data>
+  <data name="Done_plugged" xml:space="preserve"><value>{0} est branché.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>Les réglages de {0} sont enregistrés.</value></data>
+  <data name="Done_unplugged" xml:space="preserve"><value>{0} est débranché.</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>d MMM</value></data>
+  <data name="CompaniesOne" xml:space="preserve"><value>1 entreprise</value></data>
+  <data name="CompaniesMany" xml:space="preserve"><value>{0} entreprises</value></data>
+  <data name="Since" xml:space="preserve"><value>Depuis le {0}</value></data>
+  <data name="LastTry" xml:space="preserve"><value>Dernier essai le {0}</value></data>
+  <data name="PlugTitle" xml:space="preserve"><value>Brancher {0}</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="ServerText" xml:space="preserve"><value>L'identifiant et le secret viennent de la configuration du serveur ({0}) et l'emportent sur la console. Retirez-les du serveur pour les régler ici.</value></data>
+  <data name="RefusedSaved" xml:space="preserve"><value>{0} a refusé les identifiants enregistrés le {1}. Remplacez le secret ou corrigez l'identifiant, puis testez à nouveau.</value></data>
+  <data name="SecretRefused" xml:space="preserve"><value>{0} refuse cet identifiant ou ce secret.</value></data>
+  <data name="KeyInvalid" xml:space="preserve"><value>Ce fichier n'est pas une clé privée .p8.</value></data>
+  <data name="UseFor" xml:space="preserve"><value>Utiliser pour</value></data>
+  <data name="SignInWith" xml:space="preserve"><value>Connexion avec {0}</value></data>
+  <data name="SignInHint" xml:space="preserve"><value>Bouton sur la page de connexion</value></data>
+  <data name="AppsOf" xml:space="preserve"><value>Applications {0}</value></data>
+  <data name="AppsHint" xml:space="preserve"><value>{0} dans le Store</value></data>
+  <data name="AppsUsedOne" xml:space="preserve"><value>Installées dans 1 entreprise</value></data>
+  <data name="AppsUsedMany" xml:space="preserve"><value>Installées dans {0} entreprises</value></data>
+  <data name="Test" xml:space="preserve"><value>Tester</value></data>
+  <data name="TestAgain" xml:space="preserve"><value>Tester à nouveau</value></data>
+  <data name="Unplug" xml:space="preserve"><value>Débrancher</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Accepted" xml:space="preserve"><value>{0} accepte cet identifiant et ce secret. Rien n'est encore enregistré.</value></data>
+  <data name="AcceptedSaved" xml:space="preserve"><value>{0} accepte les identifiants enregistrés.</value></data>
+  <data name="Refused" xml:space="preserve"><value>Refusé par {0} : {1}. Vérifiez que vous avez copié la valeur du secret et qu'il n'a pas expiré. Rien n'est enregistré.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>{0} n'a pas répondu ({1}). Rien n'est enregistré ; réessayez dans un instant.</value></data>
+  <data name="Missing" xml:space="preserve"><value>Remplissez l'identifiant et le secret.</value></data>
+  <data name="MissingApple" xml:space="preserve"><value>Remplissez les trois identifiants et choisissez la clé privée.</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Identifiant client</value></data>
+  <data name="ClientIdHint" xml:space="preserve"><value>Donné par {0} pour l'application « Linkivi ».</value></data>
+  <data name="ServiceId" xml:space="preserve"><value>Identifiant de service</value></data>
+  <data name="ServiceIdHint" xml:space="preserve"><value>« Services ID », pas l'identifiant de l'app.</value></data>
+  <data name="TeamId" xml:space="preserve"><value>Identifiant d'équipe</value></data>
+  <data name="KeyId" xml:space="preserve"><value>Identifiant de clé</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Secret client</value></data>
+  <data name="PrivateKey" xml:space="preserve"><value>Clé privée</value></data>
+  <data name="SavedOn" xml:space="preserve"><value>Enregistré le {0}</value></data>
+  <data name="Replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="SecretNeverShown" xml:space="preserve"><value>Chiffré ; il ne s'affiche plus jamais, ni ici, ni dans le journal.</value></data>
+  <data name="SecretHint" xml:space="preserve"><value>La « valeur » du secret, pas son identifiant. Il ne sera plus jamais affiché.</value></data>
+  <data name="SecretPending" xml:space="preserve"><value>Gardé, sans être affiché, jusqu'à l'enregistrement. Tapez-en un autre pour le remplacer.</value></data>
+  <data name="SecretPendingPlaceholder" xml:space="preserve"><value>Saisi et testé</value></data>
+  <data name="NoKeyFile" xml:space="preserve"><value>Aucun fichier choisi</value></data>
+  <data name="KeyPending" xml:space="preserve"><value>Clé choisie et testée, gardée jusqu'à l'enregistrement</value></data>
+  <data name="ChooseFile" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="KeyHint" xml:space="preserve"><value>Chiffrée, jamais relue, comme un secret. Linkivi en tire tout seul le secret qu'Apple demande : il n'y a rien à renouveler.</value></data>
+  <data name="At" xml:space="preserve"><value>Chez {0}</value></data>
+  <data name="HelpCreate" xml:space="preserve"><value>Dans &lt;b&gt;{0}&lt;/b&gt;, créez l'application « Linkivi ».</value></data>
+  <data name="HelpAppleCreate" xml:space="preserve"><value>Dans &lt;b&gt;{0}&lt;/b&gt;, créez un &lt;b&gt;Services ID&lt;/b&gt; avec « Sign in with Apple ».</value></data>
+  <data name="HelpCallback" xml:space="preserve"><value>Ajoutez cette adresse de retour :</value></data>
+  <data name="HelpSecret" xml:space="preserve"><value>Créez un secret ; copiez sa valeur et l'identifiant client à gauche.</value></data>
+  <data name="HelpAppleKey" xml:space="preserve"><value>Dans « Keys », créez une clé « Sign in with Apple » et téléchargez le fichier .p8 (une seule fois possible).</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir {0}</value></data>
+  <data name="Callback" xml:space="preserve"><value>Adresse de retour</value></data>
+  <data name="ServerNote" xml:space="preserve"><value>Ces valeurs sont un secours (restauration, console inaccessible). En temps normal, tout se règle ici.</value></data>
+  <data name="Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Event_Plugged" xml:space="preserve"><value>Branché</value></data>
+  <data name="Event_ClientIdChanged" xml:space="preserve"><value>Identifiant changé</value></data>
+  <data name="Event_SecretReplaced" xml:space="preserve"><value>Secret remplacé</value></data>
+  <data name="Event_SignInOn" xml:space="preserve"><value>Connexion activée</value></data>
+  <data name="Event_SignInOff" xml:space="preserve"><value>Connexion coupée</value></data>
+  <data name="Event_AppsOn" xml:space="preserve"><value>Applications activées</value></data>
+  <data name="Event_AppsOff" xml:space="preserve"><value>Applications coupées</value></data>
+  <data name="Event_Unplugged" xml:space="preserve"><value>Débranché</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copiée</value></data>
+  <data name="UnplugTitle" xml:space="preserve"><value>Débrancher {0} ?</value></data>
+  <data name="UnplugAppsNone" xml:space="preserve"><value>{0} est verrouillée dans le Store. Aucune entreprise ne l'a installée.</value></data>
+  <data name="UnplugAppsOne" xml:space="preserve"><value>{0} est verrouillée pour 1 entreprise. Ses contenus continuent de passer avec ce qui est déjà exporté.</value></data>
+  <data name="UnplugAppsMany" xml:space="preserve"><value>{0} est verrouillée pour {1} entreprises. Leurs contenus continuent de passer avec ce qui est déjà exporté.</value></data>
+  <data name="UnplugSignIn" xml:space="preserve"><value>Le bouton « Se connecter avec {0} » disparaît de la page de connexion.</value></data>
+  <data name="UnplugKept" xml:space="preserve"><value>Rien n'est effacé chez les clients : comptes connectés, contenus et identités liées reviennent dès que vous rebranchez.</value></data>
+  <data name="UnplugCredentials" xml:space="preserve"><value>L'identifiant et le secret sont retirés de Linkivi.</value></data>
+</root>

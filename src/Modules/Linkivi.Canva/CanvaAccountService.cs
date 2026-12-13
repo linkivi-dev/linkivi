@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -12,7 +13,7 @@ namespace Linkivi.Canva;
 /// administrators connect and disconnect it.
 /// </summary>
 internal sealed partial class CanvaAccountService(
-    CanvaDbContext db, ISignedInPerson person, ICanvaProvider provider, IDataProtectionProvider protection, TimeProvider clock, ILogger<CanvaAccountService> logger)
+    CanvaDbContext db, ISignedInPerson person, ICanvaProvider provider, IIntegrations integrations, IDataProtectionProvider protection, TimeProvider clock, ILogger<CanvaAccountService> logger)
     : ICanvaAccount
 {
     private readonly IDataProtector tokens = protection.CreateProtector("Linkivi.Canva.RefreshToken");
@@ -74,12 +75,21 @@ internal sealed partial class CanvaAccountService(
         await RevokeAsync(account.RefreshToken, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Asks Canva to forget an access Linkivi no longer keeps; a failure only leaves a line in the log.</summary>
+    /// <summary>
+    /// Asks Canva to forget an access Linkivi no longer keeps; a failure only leaves a line in the log, and nothing is asked while Canva
+    /// is unplugged in the console.
+    /// </summary>
     private async Task RevokeAsync(string protectedToken, CancellationToken cancellationToken)
     {
+        if (await integrations.GetAsync(IIntegrations.Canva, cancellationToken).ConfigureAwait(false) is not { } credentials)
+        {
+            LogRevokeSkipped(logger);
+            return;
+        }
+
         try
         {
-            await provider.RevokeAsync(tokens.Unprotect(protectedToken), cancellationToken).ConfigureAwait(false);
+            await provider.RevokeAsync(credentials, tokens.Unprotect(protectedToken), cancellationToken).ConfigureAwait(false);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or CryptographicException)
         {
@@ -96,6 +106,9 @@ internal sealed partial class CanvaAccountService(
             throw new UnauthorizedAccessException("Only the owner and the administrators connect or disconnect the Canva account.");
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Canva is unplugged in the console: the access of a disconnected account was not revoked.")]
+    private static partial void LogRevokeSkipped(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Canva did not revoke the access of a disconnected account.")]
     private static partial void LogRevokeFailed(ILogger logger, Exception exception);

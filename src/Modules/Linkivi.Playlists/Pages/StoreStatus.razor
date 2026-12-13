@@ -1,10 +1,15 @@
-@* « Installée », « Disponible » or « Bientôt » (rule 18). *@
+@* « Installée », « Disponible », « Bientôt » (rule 18), or a padlock with « Pas encore disponible » / « Indisponible pour le moment » (rule 98). *@
 @inject IStringLocalizer<PlaylistText> T
 
-<span class="tag @Class @(State switch { StoreState.Installed => "tag-ok", StoreState.Available => "tag-info", _ => "" })">@T[State switch
+<span class="tag @Class @(State switch { StoreState.Installed => "tag-ok", StoreState.Available => "tag-info", StoreState.Locked or StoreState.Unavailable => "tag-lock", _ => "" })">@if (State is StoreState.Locked or StoreState.Unavailable)
+  {
+    <Icon Name="lock" />
+  }@T[State switch
 {
   StoreState.Installed => "AppInstalled",
   StoreState.Available => "StoreAvailable",
+  StoreState.Locked => "StoreLocked",
+  StoreState.Unavailable => "AppUnavailable",
   _ => "Soon",
 }]</span>
 

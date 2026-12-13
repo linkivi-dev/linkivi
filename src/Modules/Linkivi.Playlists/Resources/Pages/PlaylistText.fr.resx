@@ -552,4 +552,10 @@
   <data name="CanvaDisconnectText" xml:space="preserve"><value>Sans compte, plus de mise à jour ni de nouveau design. Les contenus Canva déjà placés continuent de passer.</value></data>
   <data name="CanvaDisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, les designs de celui-ci ne pourront plus être mis à jour.</value></data>
   <data name="CanvaUninstallDisconnects" xml:space="preserve"><value>Le compte Canva est aussi déconnecté.</value></data>
+  <data name="StoreLocked" xml:space="preserve"><value>Pas encore disponible</value></data>
+  <data name="StoreLockedHint" xml:space="preserve"><value>Bientôt proposée sur votre espace</value></data>
+  <data name="AppUnavailable" xml:space="preserve"><value>Indisponible pour le moment</value></data>
+  <data name="AppUnavailableHint" xml:space="preserve"><value>Revient toute seule. Ses contenus continuent de passer avec ce qui est déjà exporté.</value></data>
+  <data name="CanvaKeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Canva est de nouveau disponible. Les contenus passent avec les pages déjà exportées.</value></data>
+  <data name="CanvaNoneLocked" xml:space="preserve"><value>Canva est indisponible pour le moment.</value></data>
 </root>
