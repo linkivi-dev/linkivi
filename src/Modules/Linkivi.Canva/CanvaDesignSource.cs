@@ -23,8 +23,8 @@ internal interface ICanvaDesignSource
 
     Task<CanvaJob> JobAsync(string access, string jobId, CancellationToken cancellationToken);
 
-    /// <summary>The file of a page, from an address the job gave.</summary>
-    Task<Stream> DownloadAsync(string address, CancellationToken cancellationToken);
+    /// <summary>The file of a page, from an address the job gave; <see cref="CanvaFileRefusedException"/> past <paramref name="maxBytes"/> or outside Canva.</summary>
+    Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken);
 }
 
 internal sealed record CanvaTokens(string Access, string Refresh, TimeSpan Life);
