@@ -101,6 +101,8 @@ public partial class PlaylistPage
 
     private IReadOnlyList<string> enabledApps = [];
 
+    private IReadOnlyList<string> lockedApps = [];
+
     private IReadOnlyDictionary<string, DateTimeOffset> feedsDown = new Dictionary<string, DateTimeOffset>();
 
     /// <summary>Since when the forecast of each place of the list fails, by key (applications.md, rule 75).</summary>
@@ -162,7 +164,10 @@ public partial class PlaylistPage
         }
 
         defaultSeconds = (await Organizations.CurrentAsync())?.DefaultContentSeconds ?? 10;
-        enabledApps = (await Apps.EnabledAsync()).Where(a => a != Applications.Canva).ToList(); // Canva joins the column with its add window (rule 88).
+        var enabled = await Apps.EnabledAsync();
+        var locked = await Apps.LockedAsync();
+        lockedApps = enabled.Where(locked.Contains).ToList();
+        enabledApps = enabled.Where(a => a != Applications.Canva && !locked.Contains(a)).ToList(); // Canva joins the column with its add window (rule 88).
         if (Add && AddApp != Applications.Scene && !enabledApps.Contains(AddApp!))
         {
             AddApp = null;

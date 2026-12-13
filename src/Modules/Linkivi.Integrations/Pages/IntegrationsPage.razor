@@ -1,0 +1,103 @@
+@page "/console/integrations"
+@layout ConsoleLayout
+@attribute [Authorize(Policy = AccessPolicies.Platform)]
+@inject ProviderSettings Settings
+@inject IStringLocalizer<IntegrationText> T
+
+@* Console › Intégrations (administration.md, rules 10 to 16; maquette console-integrations.html, frames 1, 2 and 4): the providers
+   shipped with Linkivi, by name, with what they serve for and their state. « Brancher » or « Régler » opens the window. *@
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
+  </div>
+  @if (DoneText is { } done)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status">@done</p></div>
+  }
+  @if (lines.Count > 0 && lines.All(l => !l.IsPlugged))
+  {
+    <p class="alert alert-neutral">@T["NonePlugged"]</p>
+  }
+  <h2 class="block-title provider-group">@T["Shipped"]</h2>
+  <ul class="list" aria-label="@T["Shipped"]">
+    <li class="org-row provider-row list-head" aria-hidden="true"><span></span><span>@T["ColProvider"]</span><span>@T["ColUses"]</span><span>@T["ColState"]</span><span></span></li>
+    @foreach (var line in lines)
+    {
+      var provider = line.Provider;
+      <li class="org-row provider-row" data-provider="@provider.Key">
+        <span class="provider-tile"><ProviderLogo Key="@provider.Key" /></span>
+        <span class="cell-main">@provider.Name<span class="cell-sub">@T["Shipped_" + provider.Protocol]</span></span>
+        <span class="uses">
+          @if (provider.SignIn)
+          {
+            <span class="use @(line.IsPlugged && !line.SignInOn ? "is-off" : "")"><Icon Name="user" /><b>@T["UseSignIn"]</b>@if (line.IsPlugged && !line.SignInOn)
+              {
+                @(" · " + T["UseOff"])
+              }</span>
+          }
+          @if (provider.Apps)
+          {
+            <span class="use @(line.IsPlugged && !line.AppsOn ? "is-off" : "")"><Icon Name="apps" /><b>@T["UseApps"]</b>@($" · {provider.AppNames}")@if (line.IsPlugged && !line.AppsOn)
+              {
+                @(" · " + T["UseOff"])
+              }</span>
+          }
+        </span>
+        <span class="cell-state"><span class="@ProviderWords.Tag(line.State)" data-provider-state>@T["State_" + line.State]</span>@if (ProviderWords.Note(line, T) is { } note)
+          {
+            <span class="cell-note">@note</span>
+          }</span>
+        <span class="row-actions">
+          <a class="btn btn-small @(line.State == ProviderState.Plugged || line.State == ProviderState.Server ? "btn-ghost" : "btn-secondary")" href="@Path?plug=@provider.Key"
+             aria-label="@T[ProviderWords.Action(line.State) + "Label", provider.Name]">@T[ProviderWords.Action(line.State)]</a>
+        </span>
+      </li>
+    }
+  </ul>
+  <p class="muted">@T["JournalNote"]</p>
+</div>
+@if (Plug is { } plug && details is { } shown && shown.Line.Provider.Key == plug)
+{
+  <PlugDialog Details="shown" Back="@Path" Replace="Replace == 1" />
+}
+else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged or ProviderState.Refused } plugged && plugged.Line.Provider.Key == unplug)
+{
+  <UnplugDialog Line="plugged.Line" Back="@($"{Path}?plug={unplug}")" />
+}
+
+@code {
+  private const string Path = ConsoleLayout.IntegrationsPath;
+
+  [SupplyParameterFromQuery(Name = "plug")]
+  private string? Plug { get; set; }
+
+  [SupplyParameterFromQuery(Name = "replace")]
+  private int? Replace { get; set; }
+
+  [SupplyParameterFromQuery(Name = "unplug")]
+  private string? Unplug { get; set; }
+
+  /// <summary>« plugged », « saved » or « unplugged », after a change of the provider <see cref="Key"/>.</summary>
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromQuery(Name = "key")]
+  private string? Key { get; set; }
+
+  private IReadOnlyList<ProviderLine> lines = [];
+  private ProviderDetails? details;
+
+  private string? DoneText => lines.FirstOrDefault(l => l.Provider.Key == Key) is { } line && Done is "plugged" or "saved" or "unplugged"
+    ? T["Done_" + Done, line.Provider.Name].Value : null;
+
+  protected override async Task OnInitializedAsync()
+  {
+    lines = await Settings.ListAsync();
+    if ((Plug ?? Unplug) is { } key)
+    {
+      details = await Settings.DetailsAsync(key);
+    }
+  }
+}

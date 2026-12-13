@@ -7,11 +7,13 @@ namespace Linkivi.E2E;
 /// the Store, the account connected through the fake Canva, shown in Réglages › Applications, then disconnected.
 /// </summary>
 [Trait("Category", "E2E")]
+[Collection(IntegrationJourneys.Collection)]
 public class CanvaTests(RunningLinkivi linkivi)
 {
     [Fact]
     public async Task Canva_is_installed_from_the_Store_its_account_connected_then_disconnected()
     {
+        await IntegrationJourneys.PlugCanvaAsync(linkivi);
         var page = await linkivi.NewPageAsync("fr-CH");
         await page.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());

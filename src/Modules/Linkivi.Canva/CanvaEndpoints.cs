@@ -1,12 +1,12 @@
 using System.Text.Encodings.Web;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 using Linkivi.Playlists.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 
 namespace Linkivi.Canva;
 
@@ -27,7 +27,7 @@ internal static class CanvaEndpoints
     public static void Map(IEndpointRouteBuilder endpoints, bool fake)
     {
         endpoints.MapGet(ICanvaAccount.ConnectPath, async (HttpContext http, ISignedInPerson person, IInstalledApplications applications, ICanvaProvider provider,
-            CanvaConnection connection, IOptions<CanvaOptions> options, CancellationToken cancellationToken) =>
+            CanvaConnection connection, IIntegrations integrations, CancellationToken cancellationToken) =>
         {
             if (person.Organization is not { CanManage: true } member
                 || !await applications.IsOnAsync(IInstalledApplications.Canva, cancellationToken).ConfigureAwait(false))
@@ -35,16 +35,16 @@ internal static class CanvaEndpoints
                 return Results.Redirect(Settings);
             }
 
-            if (!provider.IsReady)
+            if (await CredentialsAsync(integrations, cancellationToken).ConfigureAwait(false) is not { } credentials)
             {
                 return Back("unavailable");
             }
 
             var (state, challenge) = connection.Start(http, member.OrganizationId);
-            return Results.Redirect(provider.AuthorizeAddress(state, challenge, Redirect(http, options.Value)));
+            return Results.Redirect(provider.AuthorizeAddress(credentials, state, challenge, Redirect(http, integrations)));
         });
         endpoints.MapGet(CallbackPath, async (string? code, string? state, string? error, HttpContext http, ISignedInPerson person, CanvaConnection connection,
-            ICanvaProvider provider, CanvaAccountService accounts, IOptions<CanvaOptions> options, CancellationToken cancellationToken) =>
+            ICanvaProvider provider, CanvaAccountService accounts, IIntegrations integrations, CancellationToken cancellationToken) =>
         {
             if (person.Organization is not { CanManage: true } member)
             {
@@ -61,7 +61,12 @@ internal static class CanvaEndpoints
                 return Back(error == "access_denied" ? "refused" : "failed");
             }
 
-            if (await provider.ExchangeAsync(code, verifier, Redirect(http, options.Value), cancellationToken).ConfigureAwait(false) is not { } grant)
+            if (await CredentialsAsync(integrations, cancellationToken).ConfigureAwait(false) is not { } credentials)
+            {
+                return Back("unavailable");
+            }
+
+            if (await provider.ExchangeAsync(credentials, code, verifier, Redirect(http, integrations), cancellationToken).ConfigureAwait(false) is not { } grant)
             {
                 return Back("failed");
             }
@@ -74,10 +79,16 @@ internal static class CanvaEndpoints
         }
     }
 
+    /// <summary>Linkivi's registration at Canva, while Canva is plugged in the console with « Applications » on (applications.md, rule 98).</summary>
+    private static async Task<ProviderCredentials?> CredentialsAsync(IIntegrations integrations, CancellationToken cancellationToken) =>
+        await integrations.IsOnAsync(IIntegrations.Canva, ProviderUse.Apps, cancellationToken).ConfigureAwait(false)
+            ? await integrations.GetAsync(IIntegrations.Canva, cancellationToken).ConfigureAwait(false)
+            : null;
+
     private static IResult Back(string outcome) => Results.Redirect($"{Settings}?canva={outcome}");
 
-    private static string Redirect(HttpContext http, CanvaOptions options) =>
-        options.RedirectUri is { Length: > 0 } configured ? configured : $"{http.Request.Scheme}://{http.Request.Host}{CallbackPath}";
+    private static string Redirect(HttpContext http, IIntegrations integrations) =>
+        integrations.Callback(IIntegrations.Canva, $"{http.Request.Scheme}://{http.Request.Host}");
 
     private static string FakePage(string state, IStringLocalizer<CanvaText> t)
     {

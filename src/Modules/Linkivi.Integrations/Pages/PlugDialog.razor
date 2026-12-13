@@ -1,0 +1,68 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* The window of a provider (administration.md, rules 11 to 16; maquette console-integrations.html, frame 2, states A to E): settings on
+   the left, the help and the return address on the right. « Tester » asks the provider, « Enregistrer » asks again and saves. *@
+<div class="overlay">
+  <form class="modal modal-wide plug-modal" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true" aria-labelledby="plug-title"
+        @formname="plug" @onsubmit="SubmitAsync">
+    <AntiforgeryToken />
+    @if (pending is not null)
+    {
+      <input type="hidden" name="Pending" value="@pending" />
+    }
+    <div class="modal-head">
+      <h2 id="plug-title" class="with-dot"><ProviderLogo Key="@Provider.Key" />@(State == ProviderState.NotPlugged ? T["PlugTitle", Provider.Name] : Provider.Name)@if (State != ProviderState.NotPlugged)
+        {
+          <span class="@ProviderWords.Tag(State)">@T["State_" + State]</span>
+        }</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (State == ProviderState.Server)
+        {
+          <p class="alert alert-neutral"><Icon Name="server" Class="i-sm" /> @T["ServerText", ServerSettings.Variables(Provider.Key)]</p>
+        }
+        else if (State == ProviderState.Refused && outcome is null && Line.Row?.CheckedAt is { } refusedAt)
+        {
+          <p class="alert alert-error" role="alert">@T["RefusedSaved", Provider.Name, ProviderWords.Day(refusedAt, T)]</p>
+        }
+        <PlugFields Details="Details" Values="values" Replace="Replace" Pending="pending is not null" SecretError="@(outcome?.Outcome == SaveOutcome.Refused ? T["SecretRefused", Provider.Name].Value : null)"
+                    KeyError="@(outcome?.Outcome == SaveOutcome.KeyInvalid ? T["KeyInvalid"].Value : null)" ReplaceHref="@($"{Back}?plug={Provider.Key}&replace=1")" />
+        <div class="field">
+          <span class="field-label">@T["UseFor"]</span>
+          <div class="toggle-rows">
+            @if (Provider.SignIn)
+            {
+              <label class="toggle-row"><span><b>@T["SignInWith", Provider.Name]</b><small>@T["SignInHint"]</small></span>
+                <input type="checkbox" class="switch" role="switch" name="SignIn" value="on" checked="@values.SignIn" /></label>
+            }
+            @if (Provider.Apps)
+            {
+              <label class="toggle-row"><span><b>@T["AppsOf", Provider.Name]</b><small>@AppsHint</small></span>
+                <input type="checkbox" class="switch" role="switch" name="Apps" value="on" checked="@values.Apps" /></label>
+            }
+          </div>
+        </div>
+        <div class="test-block">
+          <button class="btn btn-secondary" type="submit" name="Do" value="test"><Icon Name="@(outcome?.Outcome == SaveOutcome.Refused ? "refresh" : "check-circle")" Class="i-sm" />@T[outcome?.Outcome == SaveOutcome.Refused ? "TestAgain" : "Test"]</button>
+          @if (Message is { } message)
+          {
+            <p class="alert @(outcome!.Outcome == SaveOutcome.Saved ? "alert-success" : "alert-error")" role="@(outcome.Outcome == SaveOutcome.Saved ? "status" : "alert")">@message</p>
+          }
+        </div>
+      </div>
+      <PlugHelp Details="Details" Callback="@callback" />
+    </div>
+    <div class="modal-foot @(CanUnplug ? "split" : "")">
+      @if (CanUnplug)
+      {
+        <a class="btn btn-danger-outline" href="@($"{Back}?unplug={Provider.Key}")"><Icon Name="trash" Class="i-sm" />@T["Unplug"]</a>
+      }
+      <span class="actions">
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-primary" type="submit" name="Do" value="save">@T["Save"]</button>
+      </span>
+    </div>
+  </form>
+</div>

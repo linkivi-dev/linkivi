@@ -1,7 +1,7 @@
-@* The coloured round mark of an application (charte, « Icônes d'applications »): Canva has its letter, the others their icon. *@
+@* The coloured round mark of an application (charte, « Icônes d'applications »): Canva shows its own logo, the others their icon. *@
 <span class="@Classes" aria-hidden="true">@if (App == Applications.Canva)
   {
-    <span class="dot-letters">C</span>
+    <CanvaLogo />
   }
   else
   {
@@ -16,5 +16,5 @@
   [Parameter]
   public bool Small { get; set; }
 
-  private string Classes => $"app-dot app-{App}" + (Small ? " sm" : "");
+  private string Classes => $"app-dot app-{App}" + (App == Applications.Canva ? " is-brand" : "") + (Small ? " sm" : "");
 }

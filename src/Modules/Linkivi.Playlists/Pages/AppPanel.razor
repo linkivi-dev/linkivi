@@ -21,11 +21,22 @@
         @foreach (var app in apps)
         {
           var name = T[AppNames.Name(app)];
-          <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
-            <AppDot App="@app" />
-            <span><b>@name</b><small>@T[AppNames.Hint(app)]</small></span>
-            <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
-          </li>
+          @if (Locked.Contains(app))
+          {
+            <li class="app-item is-locked" aria-disabled="true" data-app-locked="@app">
+              <AppDot App="@app" />
+              <span><b>@name</b><small>@T["AppUnavailable"]</small></span>
+              <span class="lock-mark" title="@T["AppUnavailable"]"><Icon Name="lock" Class="i-sm" /></span>
+            </li>
+          }
+          else
+          {
+            <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
+              <AppDot App="@app" />
+              <span><b>@name</b><small>@T[AppNames.Hint(app)]</small></span>
+              <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
+            </li>
+          }
         }
       </ul>
     }
@@ -48,6 +59,10 @@
   [Parameter, EditorRequired]
   public IReadOnlyList<string> Enabled { get; set; } = [];
 
+  /// <summary>Installed applications whose provider is unplugged in the console: a padlock, neither + nor dragging (applications.md, rule 98).</summary>
+  [Parameter]
+  public IReadOnlyList<string> Locked { get; set; } = [];
+
   private string Installed => Enabled.Count switch
   {
     0 => T["InstalledNone"],
@@ -62,6 +77,7 @@
       ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
       ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
+      ("GroupDocuments", Locked.Where(a => a == Applications.Canva).ToList()),
     }.Where(g => g.Apps.Count > 0);
 
   /// <summary>Each application opens its add window: media of the library, or compositions (compositions.md, rule 1 quinquies).</summary>

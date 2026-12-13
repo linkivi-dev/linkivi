@@ -15,6 +15,7 @@
     <ProjectReference Include="..\Linkivi.Feeds.Contracts\Linkivi.Feeds.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Canva.Contracts\Linkivi.Canva.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Folders.Contracts\Linkivi.Folders.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Integrations.Contracts\Linkivi.Integrations.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Media.Contracts\Linkivi.Media.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Playlists.Contracts\Linkivi.Playlists.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />

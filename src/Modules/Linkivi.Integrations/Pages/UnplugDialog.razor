@@ -1,0 +1,58 @@
+@inject IStringLocalizer<IntegrationText> T
+@inject ProviderSettings Settings
+@inject NavigationManager Navigation
+
+@* « Débrancher » (rule 14; maquette, frame 4): red, it says the effect at the companies in numbers; nothing is erased there. *@
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="unplug-title" @formname="unplug" @onsubmit="UnplugAsync">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="unplug-title">@T["UnplugTitle", Provider.Name]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <ul>
+        @if (Provider.Apps)
+        {
+          <li>@(Line.Companies switch
+              {
+                  0 => T["UnplugAppsNone", Provider.AppNames ?? ""],
+                  1 => T["UnplugAppsOne", Provider.AppNames ?? ""],
+                  var n => T["UnplugAppsMany", Provider.AppNames ?? "", n],
+              })</li>
+        }
+        @if (Provider.SignIn)
+        {
+          <li>@T["UnplugSignIn", Provider.Name]</li>
+        }
+        @if (Line.Companies > 0 || Provider.SignIn)
+        {
+          <li>@T["UnplugKept"]</li>
+        }
+        <li>@T["UnplugCredentials"]</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Unplug"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ProviderLine Line { get; set; } = null!;
+
+  /// <summary>The provider's window, which « Annuler » goes back to.</summary>
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  private ShippedProvider Provider => Line.Provider;
+
+  private async Task UnplugAsync()
+  {
+    Navigation.NavigateTo(await Settings.UnplugAsync(Provider.Key)
+        ? $"{ConsoleLayout.IntegrationsPath}?done=unplugged&key={Provider.Key}"
+        : ConsoleLayout.IntegrationsPath);
+  }
+}

@@ -35,6 +35,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<IPublishedPlaylists>(provider => provider.GetRequiredService<PublishedPlaylists>());
         services.AddScoped<SceneContents>();
         services.AddScoped<IInstalledApplications>(provider => provider.GetRequiredService<ApplicationSettings>());
+        services.AddScoped<IApplicationCensus, ApplicationCensus>();
         services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());
     }
 

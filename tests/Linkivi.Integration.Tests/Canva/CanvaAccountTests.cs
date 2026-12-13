@@ -24,7 +24,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task Installed_Canva_asks_for_the_account_and_connecting_it_keeps_the_token_protected()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
 
@@ -49,7 +49,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task Refused_in_Canva_or_with_a_forged_state_no_account_is_kept()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
         using var _ = await InstallAsync(owner);
@@ -71,7 +71,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task An_answer_is_used_once_and_only_by_the_company_that_asked()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Other, "Atlas"));
         var owner = await host.SignedInClientAsync(Owner);
@@ -97,7 +97,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task An_editor_sees_the_account_but_neither_connects_nor_disconnects_it()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Editor, "Paul SA"), MemberRole.Editor);
         var owner = await host.SignedInClientAsync(Owner);
@@ -122,7 +122,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task Reconnecting_disconnecting_or_uninstalling_revokes_the_access_left_behind()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var owner = await host.SignedInClientAsync(Owner);
         using var _ = await InstallAsync(owner);
@@ -153,7 +153,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
     [Fact]
     public async Task Another_company_never_sees_the_account()
     {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await using var host = CanvaHost(await postgres.CreateDatabaseAsync());
         var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
         var atlas = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Other, "Atlas"));
         var owner = await host.SignedInClientAsync(Owner);
@@ -170,21 +170,9 @@ public class CanvaAccountTests(PostgresFixture postgres)
         Assert.NotNull(await AccountAsync(host, horizon));
     }
 
-    [Fact]
-    public async Task Without_a_client_id_the_server_says_Canva_is_not_set_up()
-    {
-        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync(), ("Canva:Source", "Web"));
-        await host.VerifiedAccountAsync(Owner, "Horizon SA");
-        var owner = await host.SignedInClientAsync(Owner);
-        using var _ = await InstallAsync(owner);
-
-        using var connect = await owner.GetAsync(new Uri("/canva/connect", UriKind.Relative), Token);
-        var page = await PageAsync(owner, Where(connect));
-
-        Assert.Equal("/settings/apps?canva=unavailable", Where(connect));
-        Assert.Contains("Canva n’est pas encore branché sur ce serveur.", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/canva/connect\"", page, StringComparison.Ordinal);
-    }
+    /// <summary>A host where the server's configuration plugs Canva (administration.md, rule 16): its application is unlocked.</summary>
+    internal static AccountsHost CanvaHost(string connectionString) =>
+        new(connectionString, ("Canva:ClientId", "fake-canva-client"), ("Canva:ClientSecret", "fake-canva-secret"));
 
     /// <summary>Where a redirect goes, as a path: the pages give an absolute address, the endpoints a relative one.</summary>
     private static string Where(HttpResponseMessage response) =>

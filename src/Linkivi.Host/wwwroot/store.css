@@ -172,3 +172,12 @@
 .pv-qr { background: linear-gradient(180deg, #8fb6d9, #2a3a4f); }
 .pv-qr .qr { right: 8%; bottom: 12%; width: 22%; aspect-ratio: 1; background: #fff; border: 4px solid #fff; background-image: repeating-conic-gradient(#0b1f3a 0 25%, #fff 0 50%); background-size: 25% 25%; }
 .store-feature .pv-rss .title { height: 12%; }
+/* Application locked: its provider is not plugged in the console (applications.md, rule 98; maquette console-integrations.html, frame 8). */
+.tag-lock::before { display: none; }
+.tag-lock .i { width: 12px; height: 12px; }
+.store-card.is-locked .store-shot .pv { filter: saturate(0.3) brightness(0.75); }
+.store-card.is-locked .store-body > .app-dot { filter: grayscale(0.7); opacity: 0.7; }
+.store-card.is-locked .store-name { color: var(--text-2); }
+.store-lock { margin-top: auto; padding-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.store-lock .i { width: 13px; height: 13px; }
+.store-sheet-foot .store-lock { margin-top: 0; padding-top: 0; }

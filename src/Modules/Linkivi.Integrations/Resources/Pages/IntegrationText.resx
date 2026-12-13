@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Integrations</value></data>
+  <data name="Intro" xml:space="preserve"><value>External services plugged in for the whole platform. Clients connect their own accounts in their Settings.</value></data>
+  <data name="NonePlugged" xml:space="preserve"><value>No provider is plugged in. The sign-in page only offers e-mail and password, and the applications tied to an account (Canva…) are locked for every client.</value></data>
+  <data name="Shipped" xml:space="preserve"><value>Shipped with Linkivi</value></data>
+  <data name="ColProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="ColUses" xml:space="preserve"><value>Used for</value></data>
+  <data name="ColState" xml:space="preserve"><value>State</value></data>
+  <data name="Shipped_OpenIdConnect" xml:space="preserve"><value>Prefilled · OpenID Connect</value></data>
+  <data name="Shipped_OAuth2" xml:space="preserve"><value>Prefilled · OAuth 2.0</value></data>
+  <data name="Shipped_SignInWithApple" xml:space="preserve"><value>Prefilled · Sign in with Apple</value></data>
+  <data name="UseSignIn" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="UseApps" xml:space="preserve"><value>Applications</value></data>
+  <data name="UseOff" xml:space="preserve"><value>off</value></data>
+  <data name="State_NotPlugged" xml:space="preserve"><value>Not plugged in</value></data>
+  <data name="State_Plugged" xml:space="preserve"><value>Plugged in</value></data>
+  <data name="State_Refused" xml:space="preserve"><value>Credentials refused</value></data>
+  <data name="State_Server" xml:space="preserve"><value>Set on the server</value></data>
+  <data name="Plug" xml:space="preserve"><value>Plug in</value></data>
+  <data name="Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="PlugLabel" xml:space="preserve"><value>Plug in {0}</value></data>
+  <data name="FixLabel" xml:space="preserve"><value>Fix {0}</value></data>
+  <data name="SettingsLabel" xml:space="preserve"><value>Settings of {0}</value></data>
+  <data name="JournalNote" xml:space="preserve"><value>Changes are written in the platform's journal (who, when), never the value of a secret.</value></data>
+  <data name="Done_plugged" xml:space="preserve"><value>{0} is plugged in.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>The settings of {0} are saved.</value></data>
+  <data name="Done_unplugged" xml:space="preserve"><value>{0} is unplugged.</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>MMM d</value></data>
+  <data name="CompaniesOne" xml:space="preserve"><value>1 company</value></data>
+  <data name="CompaniesMany" xml:space="preserve"><value>{0} companies</value></data>
+  <data name="Since" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="LastTry" xml:space="preserve"><value>Last try on {0}</value></data>
+  <data name="PlugTitle" xml:space="preserve"><value>Plug in {0}</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ServerText" xml:space="preserve"><value>The client id and secret come from the server's configuration ({0}) and win over the console. Remove them from the server to set them here.</value></data>
+  <data name="RefusedSaved" xml:space="preserve"><value>{0} refused the saved credentials on {1}. Replace the secret or fix the client id, then test again.</value></data>
+  <data name="SecretRefused" xml:space="preserve"><value>{0} refuses this client id or this secret.</value></data>
+  <data name="KeyInvalid" xml:space="preserve"><value>This file is not a .p8 private key.</value></data>
+  <data name="UseFor" xml:space="preserve"><value>Use for</value></data>
+  <data name="SignInWith" xml:space="preserve"><value>Sign in with {0}</value></data>
+  <data name="SignInHint" xml:space="preserve"><value>Button on the sign-in page</value></data>
+  <data name="AppsOf" xml:space="preserve"><value>{0} applications</value></data>
+  <data name="AppsHint" xml:space="preserve"><value>{0} in the Store</value></data>
+  <data name="AppsUsedOne" xml:space="preserve"><value>Installed by 1 company</value></data>
+  <data name="AppsUsedMany" xml:space="preserve"><value>Installed by {0} companies</value></data>
+  <data name="Test" xml:space="preserve"><value>Test</value></data>
+  <data name="TestAgain" xml:space="preserve"><value>Test again</value></data>
+  <data name="Unplug" xml:space="preserve"><value>Unplug</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Accepted" xml:space="preserve"><value>{0} accepts this client id and this secret. Nothing is saved yet.</value></data>
+  <data name="AcceptedSaved" xml:space="preserve"><value>{0} accepts the saved credentials.</value></data>
+  <data name="Refused" xml:space="preserve"><value>Refused by {0}: {1}. Check that you copied the value of the secret and that it has not expired. Nothing is saved.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>{0} did not answer ({1}). Nothing is saved; try again in a moment.</value></data>
+  <data name="Missing" xml:space="preserve"><value>Fill in the client id and the secret.</value></data>
+  <data name="MissingApple" xml:space="preserve"><value>Fill in the three ids and choose the private key.</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client id</value></data>
+  <data name="ClientIdHint" xml:space="preserve"><value>Given by {0} for the « Linkivi » application.</value></data>
+  <data name="ServiceId" xml:space="preserve"><value>Service id</value></data>
+  <data name="ServiceIdHint" xml:space="preserve"><value>The « Services ID », not the id of the app.</value></data>
+  <data name="TeamId" xml:space="preserve"><value>Team id</value></data>
+  <data name="KeyId" xml:space="preserve"><value>Key id</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="PrivateKey" xml:space="preserve"><value>Private key</value></data>
+  <data name="SavedOn" xml:space="preserve"><value>Saved on {0}</value></data>
+  <data name="Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="SecretNeverShown" xml:space="preserve"><value>Encrypted; never shown again, here or in the journal.</value></data>
+  <data name="SecretHint" xml:space="preserve"><value>The « value » of the secret, not its id. It will never be shown again.</value></data>
+  <data name="SecretPending" xml:space="preserve"><value>Kept, unseen, until you save. Type another one to replace it.</value></data>
+  <data name="SecretPendingPlaceholder" xml:space="preserve"><value>Typed and tested</value></data>
+  <data name="NoKeyFile" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="KeyPending" xml:space="preserve"><value>Key chosen and tested, kept until you save</value></data>
+  <data name="ChooseFile" xml:space="preserve"><value>Choose…</value></data>
+  <data name="KeyHint" xml:space="preserve"><value>Encrypted, never read back, like a secret. Linkivi makes by itself the secret Apple asks for, so there is nothing to renew.</value></data>
+  <data name="At" xml:space="preserve"><value>At {0}</value></data>
+  <data name="HelpCreate" xml:space="preserve"><value>In &lt;b&gt;{0}&lt;/b&gt;, create the « Linkivi » application.</value></data>
+  <data name="HelpAppleCreate" xml:space="preserve"><value>In &lt;b&gt;{0}&lt;/b&gt;, create a &lt;b&gt;Services ID&lt;/b&gt; with « Sign in with Apple ».</value></data>
+  <data name="HelpCallback" xml:space="preserve"><value>Add this return address:</value></data>
+  <data name="HelpSecret" xml:space="preserve"><value>Create a secret; copy its value and the client id on the left.</value></data>
+  <data name="HelpAppleKey" xml:space="preserve"><value>In « Keys », create a « Sign in with Apple » key and download the .p8 file (possible only once).</value></data>
+  <data name="Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="Callback" xml:space="preserve"><value>Return address</value></data>
+  <data name="ServerNote" xml:space="preserve"><value>These values are a fallback (restore, console out of reach). Normally, everything is set here.</value></data>
+  <data name="Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Event_Plugged" xml:space="preserve"><value>Plugged in</value></data>
+  <data name="Event_ClientIdChanged" xml:space="preserve"><value>Client id changed</value></data>
+  <data name="Event_SecretReplaced" xml:space="preserve"><value>Secret replaced</value></data>
+  <data name="Event_SignInOn" xml:space="preserve"><value>Sign-in turned on</value></data>
+  <data name="Event_SignInOff" xml:space="preserve"><value>Sign-in turned off</value></data>
+  <data name="Event_AppsOn" xml:space="preserve"><value>Applications turned on</value></data>
+  <data name="Event_AppsOff" xml:space="preserve"><value>Applications turned off</value></data>
+  <data name="Event_Unplugged" xml:space="preserve"><value>Unplugged</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="UnplugTitle" xml:space="preserve"><value>Unplug {0}?</value></data>
+  <data name="UnplugAppsNone" xml:space="preserve"><value>{0} is locked in the Store. No company has installed it.</value></data>
+  <data name="UnplugAppsOne" xml:space="preserve"><value>{0} is locked for 1 company. Its contents keep playing with what is already exported.</value></data>
+  <data name="UnplugAppsMany" xml:space="preserve"><value>{0} is locked for {1} companies. Their contents keep playing with what is already exported.</value></data>
+  <data name="UnplugSignIn" xml:space="preserve"><value>The « Sign in with {0} » button leaves the sign-in page.</value></data>
+  <data name="UnplugKept" xml:space="preserve"><value>Nothing is erased at the clients: connected accounts, contents and linked identities come back as soon as you plug it in again.</value></data>
+  <data name="UnplugCredentials" xml:space="preserve"><value>The client id and the secret are removed from Linkivi.</value></data>
+</root>
