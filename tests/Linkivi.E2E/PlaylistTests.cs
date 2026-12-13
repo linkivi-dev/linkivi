@@ -42,6 +42,8 @@ public class PlaylistTests(RunningLinkivi linkivi)
         var rows = page.Locator(".content-row");
         await Assertions.Expect(rows).ToHaveCountAsync(1);
         await apps.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Choisir une image");
+        await ScriptsRunAsync(page);
         await dialog.Locator(".tile", new() { HasText = "Façade" }).DblClickAsync();
         await Assertions.Expect(rows).ToHaveCountAsync(2);
         await Assertions.Expect(rows.First).ToContainTextAsync("Hall");
@@ -76,6 +78,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".playlist-title .tag")).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Publier" })).ToHaveCountAsync(0);
 
+        await ScriptsRunAsync(page);
         var grip = await page.GetByRole(AriaRole.Button, new() { Name = "Déplacer Façade" }).BoundingBoxAsync();
         var first = await rows.First.BoundingBoxAsync();
         await page.Mouse.MoveAsync(grip!.X + (grip.Width / 2), grip.Y + (grip.Height / 2));
@@ -85,6 +88,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "listes-glisser");
         await page.Mouse.UpAsync();
         await Assertions.Expect(rows.First).ToContainTextAsync("Façade");
+        await ScriptsRunAsync(page);
 
         var app = await apps.Locator(".app-item[data-app=\"image\"]").BoundingBoxAsync();
         var second = await rows.Nth(1).BoundingBoxAsync();
@@ -98,6 +102,7 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Mouse.UpAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("add=image&at=2"));
         await Assertions.Expect(dialog).ToContainTextAsync("Ajoutée en position 2");
+        await ScriptsRunAsync(page);
         await page.Locator("#picker-files").SetInputFilesAsync(new FilePayload { Name = "Parvis.jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, SKColors.Goldenrod, SKEncodedImageFormat.Jpeg) });
         await Assertions.Expect(dialog.Locator(".tile", new() { HasText = "Parvis" }).Locator("input")).ToBeCheckedAsync();
         await addButton.ClickAsync();
@@ -145,6 +150,12 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "listes-telephone");
     }
+
+    /// <summary>
+    /// After a page came back from the server, waits until its scripts ran: the rows dragged or the tiles double-clicked do nothing before
+    /// (playlists.js is deferred, so it runs before « DOMContentLoaded »). Its text shows earlier, which is why the page being there is not enough.
+    /// </summary>
+    private static Task ScriptsRunAsync(IPage page) => page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
 
     internal static async Task ImportAsync(IPage page, params (string Name, SKColor Color)[] images)
     {
