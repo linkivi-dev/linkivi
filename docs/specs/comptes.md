@@ -1,6 +1,6 @@
 # Comptes, connexion, inscription, essai
 
-- **Statut** : validée le 2026-11-30
+- **Statut** : validée le 2026-11-30 ; connexion avec un fournisseur proposée le 2026-12-13 (règles 19 à 26, à valider)
 - **Plan minimum** : Essential
 - **Mode** : Simple et Expert
 - **Maquettes** : `maquettes/comptes-connexion.html` (validée le 2026-11-30)
@@ -69,6 +69,16 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. L'essai, les e-m
 17. Au démarrage, si les variables du serveur donnent une adresse et un mot de passe de super-administrateur et qu'aucun compte n'a cette adresse, le compte est créé. Il n'appartient à aucune organisation.
 18. Le super-administrateur se connecte comme tout le monde ; la console qu'il utilise vient avec la brique administration.
 
+### Connexion avec un fournisseur (proposé le 2026-12-13, à valider ; maquette à faire)
+19. **Boutons automatiques** : la page de connexion montre un bouton « Se connecter avec <fournisseur> » (logo officiel, nom) pour chaque fournisseur branché dans la console avec « Connexion » activée (`administration.md`, règles 10 à 17), sous le formulaire e-mail et mot de passe, qui reste toujours là. Aucun fournisseur actif : aucun bouton ni séparateur. Ajouter ou retirer un fournisseur ne demande ni code de page ni redéploiement.
+20. **Extensible** : Microsoft et Google d'abord ; GitHub, Apple ou un fournisseur d'entreprise (OpenID Connect) s'ajoutent par une fiche de fournisseur (`administration.md`, règle 17), sans changer la page, le compte ni les tables : un compte garde la liste de ses identités liées (fournisseur + identifiant de la personne chez lui).
+21. **Reconnaître la personne** : au retour, Linkivi cherche l'identité liée ; sinon, un compte avec la même adresse e-mail, **seulement si le fournisseur garantit que l'adresse est vérifiée** (sinon : refus avec « Connectez-vous avec votre mot de passe, puis liez votre compte dans Mon compte »). L'identité est alors liée au compte, qui est vérifié (règle 7).
+22. **Adresse inconnue** : à décider (maquette) — créer un nouvel espace comme l'inscription (règle 4, nom de l'entreprise demandé ensuite), ou refuser avec un lien vers « Créer votre espace ». Une invitation en attente pour cette adresse s'accepte par le fournisseur comme par mot de passe.
+23. **Mon compte › Connexion** : liste des identités liées avec « Retirer », et « Lier » pour chaque fournisseur actif. On ne peut pas retirer la dernière façon de se connecter (pas de mot de passe et une seule identité).
+24. **Sans mot de passe** : un compte créé par un fournisseur n'a pas de mot de passe ; « Mot de passe oublié » lui en crée un. Fournisseur désactivé ou débranché : ses boutons disparaissent, les identités restent liées, la personne passe par « Mot de passe oublié ».
+25. **Règles de session inchangées** : même session de 14 jours (règle 10), même contrôle à chaque requête (compte ou entreprise suspendus). Les 5 échecs (règle 9) ne s'appliquent qu'au mot de passe. Le **super-administrateur** se connecte seulement par mot de passe.
+26. **Connexion ≠ applications** : se connecter avec Microsoft ne donne à Linkivi aucun accès aux fichiers de la personne ; seule l'identité est demandée. Les applications liées à un compte demandent leur propre autorisation (`connexions.md`).
+
 ### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).
 - Sans choix enregistré, la langue est celle du navigateur si elle est proposée, sinon l'anglais.
@@ -101,8 +111,8 @@ Toute personne peut créer un espace. Seul le titulaire du compte modifie son mo
 Exposé : identité de la personne connectée, sa langue. Dépend de : `organisations` (création de l'organisation et du propriétaire à l'inscription), `notifications` (envoi des e-mails, avec un faux fournisseur dans les tests), plus tard `facturation` (plan d'essai).
 
 ## Hors périmètre
-- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, connexion Microsoft et Google, console du super-administrateur
-- Connexion LinkedIn, GitHub
+- Dans la brique « Comptes et organisation » : essai et plans, e-mails de parcours, console du super-administrateur (connexion par fournisseur : règles 19 à 26, brique à part)
+- Fiches de fournisseurs autres que Microsoft et Google (GitHub, Apple, LinkedIn…) : prévues par la règle 20, ajoutées à la demande
 - Codes d'essai
 - Offre Entreprise
 

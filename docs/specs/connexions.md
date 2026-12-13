@@ -1,6 +1,6 @@
 # Comptes connectés, drives, sources de données
 
-- **Statut** : compte Canva validé le 2026-12-12 (maquette `applications-canva.html`) ; le reste : inventaire fait (à valider)
+- **Statut** : compte Canva validé le 2026-12-12 (maquette `applications-canva.html`) ; modèle commun des comptes connectés proposé le 2026-12-13 (règles 6 à 10, à valider) ; le reste : inventaire fait (à valider)
 - **Plan minimum** : Essential
 - **Mode** : compte Canva en Simple et Expert ; le reste en Expert seulement
 - **Maquettes** : `maquettes/applications-canva.html` (compte Canva, validée le 2026-12-12) ; à reprendre du POC : `assistant-drive-selection.html`, `modeles-sources-de-donnees.html`
@@ -31,6 +31,16 @@ Brancher Linkivi sur les services du client (stockage en ligne, calendriers, bas
 4. **Compte perdu** (accès retiré dans Canva, expiré) : « À reconnecter » dans Réglages, dans les « À faire » de l'Accueil du propriétaire et des administrateurs, sur les lignes des listes et dans les fenêtres ; les écrans continuent. Pas d'e-mail en V1.
 5. Un faux fournisseur Canva sert aux tests et aux données de démo.
 
+
+### Modèle commun des comptes connectés (proposé le 2026-12-13, à valider)
+Canva est le premier ; PowerPoint, Excel, OneDrive (compte Microsoft), Google Slides, Docs, Sheets, Drive (compte Google) suivent le même modèle.
+
+6. **Un compte par fournisseur et par entreprise**, partagé par **toutes les applications de ce fournisseur** : connecter le compte Microsoft une fois sert à PowerPoint, Excel et OneDrive. Réglages › Applications montre le compte sous le groupe de ses applications (comme Canva, règle 2), avec la liste des applications qui s'en servent.
+7. **Droits demandés au fil des applications** : chaque application déclare les droits dont elle a besoin. Connecter demande ceux des applications installées ; installer une nouvelle application du même fournisseur qui demande plus de droits ouvre « Autoriser l'accès à vos <présentations> » (même fenêtre que la connexion, règle 87 d'`applications.md`) ; refuser laisse l'application installée mais « À autoriser ».
+8. **Désinstaller** une application ne déconnecte le compte que si plus aucune application de ce fournisseur n'est installée (Canva : règle 95 d'`applications.md`).
+9. **Ajouter une application liée à un compte** = une fiche d'application (nom, rubrique, fournisseur, droits, aperçu du Store) et son contenu ; la connexion, le stockage chiffré des jetons, « À reconnecter », le verrou et la console sont communs et ne se recodent pas.
+10. **Compte d'entreprise ≠ connexion des personnes** : le compte connecté appartient à l'entreprise (connecté par le propriétaire ou un administrateur), même si cette personne se connecte à Linkivi avec le même fournisseur (`comptes.md`, règle 26). Chez Microsoft, l'administrateur du client peut devoir autoriser Linkivi pour son organisation : la fenêtre le dit (« Votre administrateur Microsoft doit autoriser Linkivi »).
+
 ## Parcours
 ### P1 — Connecter le compte Canva
 Propriétaire : Réglages › Applications → Ajouter une application → Documents → Canva → Installer → « Connecter votre compte Canva » → Se connecter à Canva → Canva : Autoriser → retour dans Réglages : « Le compte Canva « Horizon SA · Communication » est connecté. », le compte sous la ligne Canva → Déconnecter → confirmer → « Aucun compte Canva connecté ».
@@ -39,6 +49,7 @@ Propriétaire : Réglages › Applications → Ajouter une application → Docum
 - Canva refuse l'accès ou ne répond pas pendant la connexion : la fenêtre le dit (« Accès refusé », « Canva ne répond pas ») et propose de réessayer ; rien n'est enregistré.
 - Retour de Canva sans l'état donné à ce navigateur pour cette entreprise (lien forgé, plus de 10 minutes, autre entreprise) : traité comme « Canva ne répond pas » ; rien n'est enregistré.
 - Serveur sans application Canva déclarée : « Canva n'est pas encore branché sur ce serveur », sans bouton pour réessayer ; Canva reste installée.
+- Fournisseur non branché dans la console (`administration.md`, règle 10) : les applications de ce fournisseur sont verrouillées (`applications.md`, règle 98) ; ses comptes déjà connectés sont gardés et reviennent quand on rebranche.
 - Un éditeur ou un lecteur qui ouvre l'adresse de connexion revient sur Réglages › Applications sans rien changer.
 - Désinstaller Canva déconnecte aussi le compte.
 - Reconnecter (un autre compte ou le même) remplace le compte et révoque l'accès précédent chez Canva.

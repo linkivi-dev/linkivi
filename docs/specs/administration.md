@@ -1,6 +1,6 @@
 # Console d'administration et revendeurs
 
-- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`)
+- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations proposées le 2026-12-13 (règles 10 à 17, à valider)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
 - **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
@@ -19,7 +19,7 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 | Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30), y compris pour le support de l'équipe Linkivi. |
 | Supervision des écrans de toute la plateforme | simplifier | Pas de page Écrans (2026-12-12) : la fiche d'un client montre ses écrans, la liste compte ceux hors ligne. |
 | Tableau de bord, carte du monde des écrans, géolocalisation IP | abandonner | Définitif pour l'instant. |
-| Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Variables d'environnement en V1. |
+| Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Les intégrations (Canva, Microsoft, Google…) se règlent dans la console (règles 10 à 17, proposé le 2026-12-13) ; le reste (SMTP, quotas) reste en variables d'environnement. |
 | Espace revendeur : clients, marque, équipe, abonnement, méthodes de connexion | abandonner | Hors V1 (décision du 2026-11-30). |
 | Mise en ligne automatique d'un revendeur dans le proxy | abandonner | Définitif : lié à l'hébergement du POC. |
 | Opportunités (offre Entreprise, pilotes) | abandonner | Définitif : relève d'un CRM. |
@@ -46,6 +46,19 @@ Reprises de la maquette validée le 2026-12-12.
 - Si le compte de l'équipe est aussi membre d'une entreprise, il arrive dans cette entreprise après sa connexion ; la console reste ouverte à `/console`.
 - Pendant une suspension par l'équipe, ni l'offre ni la fin de Free ne changent. Réactiver un client Free dont la fin est passée entre-temps le remet en « fin de Free » dans les 5 minutes ; « Prolonger Free » ou « Changer d'offre » lui rend alors l'accès.
 - « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
+
+
+### Intégrations (proposé le 2026-12-13, à valider ; maquette à faire)
+Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **une fois pour toute la plateforme**, dans la console, sans fichier sur le serveur ni redémarrage.
+
+10. **Page « Intégrations »** de la console, pour le super-administrateur seul : une ligne par **fournisseur** connu de Linkivi (logo, nom, état). États : **Non branché** ; **Branché** ; **Identifiants refusés** (le dernier essai a été refusé par le fournisseur). Une ligne dit aussi à quoi sert le fournisseur : « Connexion », « Applications » (avec leur nom : PowerPoint, Excel…), ou les deux.
+11. **Brancher un fournisseur** : fenêtre de réglages avec l'identifiant client et le secret, et l'**adresse de retour** calculée par Linkivi depuis son adresse publique, en lecture seule avec « Copier », à coller dans le portail du fournisseur. « Tester » vérifie auprès du fournisseur que l'identifiant et le secret sont acceptés, sans rien enregistrer. « Enregistrer » prend effet tout de suite, sans redémarrage.
+12. **Le secret ne se relit jamais** : une fois enregistré, la fenêtre montre « Enregistré le … » et « Remplacer ». Il est chiffré en base ; il n'apparaît dans aucune page, aucun journal, aucun export.
+13. **Interrupteurs par usage** : pour un fournisseur qui le permet, « Connexion avec <fournisseur> » (bouton sur la page de connexion, `comptes.md`) et « Applications <fournisseur> » (Store, `connexions.md`) s'activent séparément, avec la même déclaration.
+14. **Débrancher** : confirmation qui dit l'effet (applications verrouillées pour N entreprises, bouton de connexion retiré) ; rien n'est effacé chez les clients : comptes connectés, contenus et identités liées sont gardés et reviennent dès qu'on rebranche.
+15. **Journal** : brancher, remplacer le secret, activer, désactiver, débrancher sont notés (qui, quand), jamais la valeur du secret.
+16. **Configuration du serveur** : une valeur posée dans la configuration du serveur (par exemple `Canva__ClientId`, `Canva__ClientSecret`) l'emporte sur la console, qui l'affiche alors « Réglé sur le serveur » sans permettre de la changer (secours en cas de restauration). Le choix vrai / faux fournisseur (`Canva:Source`, tests et démo) reste dans la configuration du serveur.
+17. **Ajouter un fournisseur** : un fournisseur est une **fiche** dans le code (nom, logo, adresses d'autorisation et de jeton, droits demandés, comment lire l'identité, usages possibles) ; l'ajouter ne change ni la console, ni la page de connexion, ni le Store, ni les tables. Un fournisseur qui suit la norme **OpenID Connect** se décrit seulement par son adresse de découverte. Linkivi ne propose que les fournisseurs qui ont une fiche : pas de fournisseur saisi entièrement dans la console en V1.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

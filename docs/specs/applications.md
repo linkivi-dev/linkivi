@@ -177,6 +177,7 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 95. **Désinstaller** : confirmation avec le nombre de contenus et de listes ; ensuite comme Météo (règle 63).
 96. **Mots** : « design » et « Exporté le… » ; jamais de nom de format de fichier ni de jargon technique.
 97. **Livraison en 3 PR** : (1) Store, compte connecté, faux fournisseur ; (2) fenêtre d'ajout, export, diffusion ; (3) fenêtre du contenu, mise à jour, états.
+98. **Application verrouillée** (proposé le 2026-12-13, à valider ; vaut pour toute application liée à un compte : Canva, puis PowerPoint, Excel, Google Slides, Docs…) : tant que son fournisseur n'est pas branché dans la console (`administration.md`, règle 10) avec « Applications » activé, sa carte du Store montre un cadenas et « Pas encore disponible », sans « Installer ». Déjà installée quand le fournisseur est débranché : la ligne de Réglages et l'élément de la colonne des listes montrent le cadenas et « Indisponible pour le moment », sans connecter ni ajouter ; les contenus déjà placés continuent de passer avec ce qu'ils ont déjà exporté ; rien n'est effacé. Tout revient quand le fournisseur est rebranché. Jamais de mot technique (« client », « secret ») pour le client final.
 
 ## Parcours
 ### P1 — Régler une image
