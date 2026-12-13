@@ -15,7 +15,7 @@ namespace Linkivi.Canva;
 internal sealed partial class WebCanvaProvider : ICanvaDesignSource
 {
     /// <summary>The files of an export are heavier and slower than the calls: a client of their own, without the short timeout.</summary>
-    private static readonly HttpClient Files = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromMinutes(10) };
+    private static readonly CanvaFileDownload Files = new();
 
     public async Task<CanvaTokens?> RefreshAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken)
     {
@@ -85,28 +85,7 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
         };
     }
 
-    public async Task<Stream> DownloadAsync(string address, CancellationToken cancellationToken)
-    {
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
-        {
-            throw new HttpRequestException("Canva gave an address that is not https.");
-        }
-
-        using var response = await Files.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
-        try
-        {
-            await response.Content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
-            file.Position = 0;
-            return file;
-        }
-        catch
-        {
-            await file.DisposeAsync().ConfigureAwait(false);
-            throw;
-        }
-    }
+    public Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken) => Files.GetAsync(address, maxBytes, cancellationToken);
 
     /// <summary>A call with the access token: null for « not found », <see cref="CanvaAccessException"/> when the token is refused.</summary>
     private async Task<JsonDocument?> CallAsync(HttpMethod method, string path, string access, HttpContent? content, CancellationToken cancellationToken)

@@ -94,6 +94,10 @@ internal sealed class CanvaExportRun(
 
             return export.IsVideo ? await ReadyAsync(export, cancellationToken).ConfigureAwait(false) : CanvaExportProblem.None;
         }
+        catch (CanvaFileRefusedException)
+        {
+            return CanvaExportProblem.Refused;
+        }
         catch (Exception e) when (e is HttpRequestException or CanvaAccessException or TaskCanceledException or System.Text.Json.JsonException
             && !cancellationToken.IsCancellationRequested)
         {
@@ -124,7 +128,7 @@ internal sealed class CanvaExportRun(
     /// <summary>A file of the export as a media kept with the content; null when the media library refuses it.</summary>
     private async Task<Guid?> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
     {
-        var content = await source.DownloadAsync(file, cancellationToken).ConfigureAwait(false);
+        var content = await source.DownloadAsync(file, export.IsVideo ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes, cancellationToken).ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
             var name = export.IsVideo ? $"{export.Title}.mp4" : $"{export.Title} {export.Pages.Count + 1}.png";
