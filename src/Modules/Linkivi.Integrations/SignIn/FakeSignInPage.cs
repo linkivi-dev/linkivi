@@ -1,4 +1,5 @@
 using System.Text.Encodings.Web;
+using Linkivi.Integrations.Added;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -17,13 +18,14 @@ internal static class FakeSignInPage
 
     public static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/login/provider/{key}/fake", (string key, string? state, IStringLocalizer<FakeSignInText> t) =>
-            ProviderCatalog.Find(key) is { SignIn: true } provider
+        endpoints.MapGet("/login/provider/{key}/fake", async (string key, string? state, IStringLocalizer<FakeSignInText> t, AddedDirectory added) =>
+            await FindAsync(key, added).ConfigureAwait(false) is { } provider
                 ? Results.Content(Page(provider, state ?? "", t), "text/html; charset=utf-8")
                 : Results.NotFound()).AllowAnonymous();
-        endpoints.MapGet("/login/provider/{key}/fake/allow", (string key, string? state, string? email, string? name, string? verified, string? subject) =>
+        endpoints.MapGet("/login/provider/{key}/fake/allow", async (string key, string? state, string? email, string? name, string? verified, string? subject,
+            AddedDirectory added) =>
         {
-            if (ProviderCatalog.Find(key) is not { SignIn: true } provider || string.IsNullOrWhiteSpace(email))
+            if (await FindAsync(key, added).ConfigureAwait(false) is not { } provider || string.IsNullOrWhiteSpace(email))
             {
                 return Results.NotFound();
             }
@@ -32,6 +34,10 @@ internal static class FakeSignInPage
             return Results.Redirect($"{provider.Callback}?state={Uri.EscapeDataString(state ?? "")}&code={Uri.EscapeDataString(code)}");
         }).AllowAnonymous();
     }
+
+    /// <summary>A shipped provider one signs in with, or an added one, drafts included for the team's test.</summary>
+    private static async Task<ShippedProvider?> FindAsync(string key, AddedDirectory added) =>
+        ProviderCatalog.Find(key) is { SignIn: true } shipped ? shipped : (await added.FindAsync(key, test: true).ConfigureAwait(false))?.Provider;
 
     private static string Page(ShippedProvider provider, string state, IStringLocalizer<FakeSignInText> t)
     {

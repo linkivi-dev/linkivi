@@ -2,7 +2,9 @@
 @layout ConsoleLayout
 @attribute [Authorize(Policy = AccessPolicies.Platform)]
 @inject ProviderSettings Settings
+@inject AddedSettings Added
 @inject IStringLocalizer<IntegrationText> T
+@inject IStringLocalizer<AddedText> A
 
 @* Console › Intégrations (administration.md, rules 10 to 16; maquette console-integrations.html, frames 1, 2 and 4): the providers
    shipped with Linkivi, by name, with what they serve for and their state. « Brancher » or « Régler » opens the window. *@
@@ -11,12 +13,13 @@
 <div class="page-full">
   <div class="page-head">
     <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
+    <a class="btn btn-primary" href="@Path?add=new"><Icon Name="plus" Class="i-sm" />@A["Title"]</a>
   </div>
   @if (DoneText is { } done)
   {
     <div class="toasts"><p class="alert alert-success" role="status">@done</p></div>
   }
-  @if (lines.Count > 0 && lines.All(l => !l.IsPlugged))
+  @if (lines.Count > 0 && lines.All(l => !l.IsPlugged) && added.Count == 0)
   {
     <p class="alert alert-neutral">@T["NonePlugged"]</p>
   }
@@ -56,9 +59,18 @@
       </li>
     }
   </ul>
+  <AddedGroup Lines="added" />
   <p class="muted">@T["JournalNote"]</p>
 </div>
-@if (Plug is { } plug && details is { } shown && shown.Line.Provider.Key == plug)
+@if (Add is { } add && (addDetails is not null || (add == "new" && newKey.Length > 0)))
+{
+  <AddDialog Details="addDetails" Key="@(addDetails?.Row.Key ?? newKey)" Back="@Path" />
+}
+else if (Remove is { } && addDetails is { Row.AddedAt: not null } removed)
+{
+  <RemoveDialog Details="removed" Back="@($"{Path}?add={removed.Row.Key}")" />
+}
+else @if (Plug is { } plug && details is { } shown && shown.Line.Provider.Key == plug)
 {
   <PlugDialog Details="shown" Back="@Path" Replace="Replace == 1" />
 }
@@ -86,15 +98,38 @@ else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged 
   [SupplyParameterFromQuery(Name = "key")]
   private string? Key { get; set; }
 
+  /// <summary>« new », or the key of an added provider or of a draft (administration.md, rule 17).</summary>
+  [SupplyParameterFromQuery(Name = "add")]
+  private string? Add { get; set; }
+
+  [SupplyParameterFromQuery(Name = "remove")]
+  private string? Remove { get; set; }
+
   private IReadOnlyList<ProviderLine> lines = [];
   private ProviderDetails? details;
+  private IReadOnlyList<AddedLine> added = [];
+  private AddedDetails? addDetails;
+  private string newKey = "";
 
   private string? DoneText => lines.FirstOrDefault(l => l.Provider.Key == Key) is { } line && Done is "plugged" or "saved" or "unplugged"
-    ? T["Done_" + Done, line.Provider.Name].Value : null;
+    ? T["Done_" + Done, line.Provider.Name].Value
+    : Done is "added" or "saved" && added.FirstOrDefault(a => a.Row.Key == Key) is { } one ? A["Done_" + Done, one.Row.Name].Value
+    : Done == "deleted" ? A["Done_deleted"].Value
+    : null;
 
   protected override async Task OnInitializedAsync()
   {
     lines = await Settings.ListAsync();
+    added = await Added.ListAsync();
+    if ((Remove ?? Add) is { } addKey && addKey != "new")
+    {
+      addDetails = await Added.DetailsAsync(addKey);
+    }
+    else if (Add == "new")
+    {
+      newKey = await Added.NextKeyAsync();
+    }
+
     if ((Plug ?? Unplug) is { } key)
     {
       details = await Settings.DetailsAsync(key);

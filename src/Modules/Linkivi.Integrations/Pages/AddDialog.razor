@@ -1,0 +1,50 @@
+@inject IStringLocalizer<AddedText> T
+
+@* « Ajouter un fournisseur » and the window of a provider added (administration.md, rule 17; maquette console-integrations.html, frame 3):
+   the settings on the left, the return address and the result of the test on the right. « Tester » sends the team to a real sign-in;
+   « Ajouter » waits for a test that read an id and an address. *@
+<div class="overlay">
+  <form class="modal modal-wide add-modal" method="post" enctype="multipart/form-data" role="dialog" aria-modal="true" aria-labelledby="add-title"
+        @formname="add" @onsubmit="SubmitAsync">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot">@if (Added)
+        {
+          <ProviderLogo Key="@Key" />@Details!.Row.Name
+        }
+        else
+        {
+          @T["Title"]
+        }</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <AddFields Key="@Key" Values="values" Errors="errors" HasLogo="@(Details?.Row.Logo is not null)" HasSecret="@(Details?.HasSecret == true)" Added="Added"
+                 DiscoveryFailed="@(outcome == AddedOutcome.DiscoveryFailed)" Tested="@(Details?.Row.TestedAt is not null)"
+                 Identities="@(Details?.Identities ?? 0)" />
+      <AddResult Callback="@callback" Details="Details" />
+    </div>
+    <div class="modal-foot @(Added ? "split" : "")">
+      @if (Added)
+      {
+        <a class="btn btn-danger-outline" href="@($"{Back}?remove={Key}")"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+      }
+      <span class="actions">
+        @if (outcome == AddedOutcome.Busy)
+        {
+          <span class="modal-note error" role="alert">@T["Busy"]</span>
+        }
+        else if (outcome == AddedOutcome.NeedsTest)
+        {
+          <span class="modal-note error" role="alert">@T["NeedsTest"]</span>
+        }
+        else if (!CanAdd)
+        {
+          <span class="modal-note muted">@T["TestFirst"]</span>
+        }
+        <button class="btn btn-secondary" type="submit" name="Do" value="cancel" formnovalidate>@T["Cancel"]</button>
+        <button class="btn btn-primary" type="submit" name="Do" value="save" disabled="@(!CanAdd)">@T[Added ? "Save" : "Add"]</button>
+      </span>
+    </div>
+  </form>
+</div>

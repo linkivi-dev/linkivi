@@ -1,3 +1,4 @@
+using Linkivi.Integrations.Added;
 using Linkivi.Integrations.Checks;
 using Linkivi.Integrations.Console;
 using Linkivi.Integrations.Contracts;
@@ -29,6 +30,8 @@ public sealed class IntegrationsModule : IModule
         services.AddScoped<IIntegrations, IntegrationReader>();
         services.AddScoped<ISignInProviders, SignInProviders>();
         services.AddScoped<ProviderSettings>();
+        services.AddScoped<AddedDirectory>();
+        services.AddScoped<AddedSettings>();
         switch (configuration[SourceKey] ?? "Web")
         {
             case "Web":
@@ -41,6 +44,16 @@ public sealed class IntegrationsModule : IModule
                         client.DefaultRequestHeaders.UserAgent.ParseAdd("Linkivi");
                     })
                     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+                services.AddSingleton<IProviderDiscovery, WebProviderDiscovery>();
+                services.AddHttpClient(WebIdentityExchange.Guarded, client =>
+                    {
+                        client.Timeout = TimeSpan.FromSeconds(10);
+                        client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+                        client.DefaultRequestHeaders.UserAgent.ParseAdd("Linkivi");
+                        client.MaxResponseContentBufferSize = 1024 * 1024;
+                    })
+                    .ConfigurePrimaryHttpMessageHandler(() =>
+                        new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, ConnectCallback = SafeAddress.ConnectAsync });
                 break;
             case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
                 throw new InvalidOperationException($"{SourceKey} 'Fake' lets anyone sign in as anyone: it is refused in Production.");
@@ -48,6 +61,7 @@ public sealed class IntegrationsModule : IModule
                 fake = true;
                 services.AddSingleton<ICredentialsCheck, FakeCredentialsCheck>();
                 services.AddSingleton<IIdentityExchange, FakeIdentityExchange>();
+                services.AddSingleton<IProviderDiscovery, FakeProviderDiscovery>();
                 break;
             case var other:
                 throw new InvalidOperationException($"{SourceKey} '{other}' is unknown: use 'Web' or 'Fake'.");
@@ -56,6 +70,7 @@ public sealed class IntegrationsModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        AddedLogo.Map(endpoints);
         if (fake)
         {
             FakeSignInPage.Map(endpoints);

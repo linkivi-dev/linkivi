@@ -96,6 +96,8 @@
   <data name="Event_AppsOn" xml:space="preserve"><value>Applications turned on</value></data>
   <data name="Event_AppsOff" xml:space="preserve"><value>Applications turned off</value></data>
   <data name="Event_Unplugged" xml:space="preserve"><value>Unplugged</value></data>
+  <data name="Event_Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Event_Deleted" xml:space="preserve"><value>Deleted</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="UnplugTitle" xml:space="preserve"><value>Unplug {0}?</value></data>

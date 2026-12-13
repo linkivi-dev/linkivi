@@ -69,4 +69,8 @@ public enum ProviderAction
     AppsOn,
     AppsOff,
     Unplugged,
+
+    /// <summary>An added provider (rule 17): « Ajouter », then « Supprimer le fournisseur ».</summary>
+    Added,
+    Deleted,
 }

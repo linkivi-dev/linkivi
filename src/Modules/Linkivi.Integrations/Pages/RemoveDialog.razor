@@ -1,0 +1,47 @@
+@inject IStringLocalizer<AddedText> T
+@inject AddedSettings Settings
+@inject NavigationManager Navigation
+
+@* « Supprimer le fournisseur » (administration.md, rule 17; maquette, decision 12): red and confirmed; the identities linked to it are
+   erased, the accounts stay. *@
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="remove-title" @formname="remove" @onsubmit="DeleteAsync">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="remove-title">@T["DeleteTitle", Details.Row.Name]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <ul>
+        <li>@T["DeleteButton", Details.Row.Name]</li>
+        <li>@(Details.Identities switch
+            {
+                0 => T["DeleteNoIdentity"],
+                1 => T["DeleteOneIdentity"],
+                var n => T["DeleteIdentities", n],
+            })</li>
+        <li>@T["DeleteCredentials"]</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public AddedDetails Details { get; set; } = null!;
+
+  /// <summary>The provider's window, which « Annuler » goes back to.</summary>
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  private async Task DeleteAsync()
+  {
+    Navigation.NavigateTo(await Settings.DeleteAsync(Details.Row.Key)
+        ? $"{ConsoleLayout.IntegrationsPath}?done=deleted&key={Details.Row.Key}"
+        : ConsoleLayout.IntegrationsPath);
+  }
+}

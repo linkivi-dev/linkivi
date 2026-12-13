@@ -19,7 +19,7 @@ internal static class ProviderEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/login/provider/{key}", async (string key, bool? link, string? returnUrl, HttpContext http, ISignedInPerson person,
+        endpoints.MapGet("/login/provider/{key}", async (string key, bool? link, bool? test, string? returnUrl, HttpContext http, ISignedInPerson person,
             ProviderCookies cookies, ISignInProviders providers, IIntegrations integrations, CancellationToken cancellationToken) =>
         {
             Guid? linkTo = null;
@@ -33,15 +33,23 @@ internal static class ProviderEndpoints
                 linkTo = account.Id;
             }
 
-            if (!(await providers.ListAsync(cancellationToken).ConfigureAwait(false)).Any(p => p.Key == key && p.IsOn))
+            var testing = test == true;
+            if (testing && person.Account is not { IsSuperAdmin: true })
+            {
+                return Results.LocalRedirect("/login");
+            }
+
+            if (!testing && !(await providers.ListAsync(cancellationToken).ConfigureAwait(false)).Any(p => p.Key == key && p.IsOn))
             {
                 return Back(linkTo is not null, "failed", key);
             }
 
-            var start = cookies.Start(http, key, linkTo, RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl : null);
+            var start = cookies.Start(http, key, linkTo, RedirectHttpResult.IsLocalUrl(returnUrl) ? returnUrl : null, testing);
             var address = await providers.StartAsync(key, new SignInStart(Callback(http, integrations, key), start.State, start.Nonce,
-                ProviderCookies.Challenge(start.Verifier)), cancellationToken).ConfigureAwait(false);
-            return address is null ? Back(linkTo is not null, "failed", key) : Results.Redirect(address);
+                ProviderCookies.Challenge(start.Verifier), testing), cancellationToken).ConfigureAwait(false);
+            return address is not null ? Results.Redirect(address)
+                : testing ? await TestedAsync(providers, key, null, cancellationToken).ConfigureAwait(false)
+                : Back(linkTo is not null, "failed", key);
         }).AllowAnonymous();
 
         endpoints.MapMethods("/login/provider/{key}/callback", [HttpMethods.Get, HttpMethods.Post], CallbackAsync).AllowAnonymous().DisableAntiforgery();
@@ -61,6 +69,11 @@ internal static class ProviderEndpoints
         if (cookies.Finish(http, key, answer.GetValueOrDefault("state")) is not { } start)
         {
             return Back(link: person.Account is not null, "failed", key);
+        }
+
+        if (start.Test)
+        {
+            return await TestAsync(key, http, person, start, answer, providers, integrations, cancellationToken).ConfigureAwait(false);
         }
 
         var linking = start.LinkTo is not null;
@@ -103,6 +116,36 @@ internal static class ProviderEndpoints
             default:
                 return Back(link: false, result.Outcome.ToString().ToLowerInvariant(), key);
         }
+    }
+
+    /// <summary>
+    /// The team's test sign-in with a provider added in the console (administration.md, rule 17): nobody is signed in nor linked, the identity
+    /// read is shown in the console. « Annuler » at the provider records nothing.
+    /// </summary>
+    private static async Task<IResult> TestAsync(string key, HttpContext http, ISignedInPerson person, ProviderStart start,
+        IReadOnlyDictionary<string, string?> answer, ISignInProviders providers, IIntegrations integrations, CancellationToken cancellationToken)
+    {
+        if (person.Account is not { IsSuperAdmin: true })
+        {
+            return Results.LocalRedirect("/login");
+        }
+
+        if (answer.GetValueOrDefault("code") is not { Length: > 0 } code)
+        {
+            return answer.GetValueOrDefault("error") == "access_denied"
+                ? Results.LocalRedirect(ISignInProviders.TestPage(key))
+                : await TestedAsync(providers, key, null, cancellationToken).ConfigureAwait(false);
+        }
+
+        var identity = await providers.FinishAsync(key, new SignInAnswer(code, Callback(http, integrations, key), start.Nonce, start.Verifier,
+            answer.GetValueOrDefault("user"), Test: true), cancellationToken).ConfigureAwait(false);
+        return await TestedAsync(providers, key, identity, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<IResult> TestedAsync(ISignInProviders providers, string key, ProviderIdentity? identity, CancellationToken cancellationToken)
+    {
+        await providers.RecordTestAsync(key, identity, cancellationToken).ConfigureAwait(false);
+        return Results.LocalRedirect(ISignInProviders.TestPage(key));
     }
 
     /// <summary>The address declared at the provider, the one the console shows (administration.md, rule 11).</summary>

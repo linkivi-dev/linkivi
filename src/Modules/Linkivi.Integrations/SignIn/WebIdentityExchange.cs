@@ -17,6 +17,9 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
     /// <summary>The name of the HTTP client: the tests give it a simulated handler.</summary>
     public const string Client = "Linkivi.Integrations.SignIn";
 
+    /// <summary>The HTTP client of the added providers: it connects only to public addresses (administration.md, rule 17).</summary>
+    public const string Guarded = "Linkivi.Integrations.Added";
+
     public string AuthorizeAddress(ShippedProvider provider, SignInRecipe recipe, ProviderCredentials credentials, SignInStart start)
     {
         ArgumentNullException.ThrowIfNull(recipe);
@@ -71,7 +74,8 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
         try
         {
             using var request = TokenRequest.Build(provider, credentials.ClientId, secret, fields);
-            using var tokens = await SendAsync(request, cancellationToken).ConfigureAwait(false);
+            var http = clients.CreateClient(recipe.Guarded ? Guarded : Client);
+            using var tokens = await SendAsync(http, request, cancellationToken).ConfigureAwait(false);
             if (tokens is null)
             {
                 return null;
@@ -80,10 +84,11 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
             var access = IdToken.Text(tokens.RootElement, "access_token");
             return recipe.Source switch
             {
-                IdentitySource.IdToken => FromIdToken(provider, recipe, credentials, answer, tokens.RootElement),
-                IdentitySource.UserInfo when access is not null => await FromUserInfoAsync(provider, recipe, access, cancellationToken).ConfigureAwait(false),
-                IdentitySource.GitHub when access is not null => await FromGitHubAsync(provider, recipe, access, cancellationToken).ConfigureAwait(false),
-                IdentitySource.Facebook when access is not null => await FromFacebookAsync(provider, recipe, access, cancellationToken).ConfigureAwait(false),
+                IdentitySource.IdToken => await FromIdTokenAsync(http, provider, recipe, credentials, answer, tokens.RootElement, cancellationToken).ConfigureAwait(false),
+                IdentitySource.UserInfo when access is not null => await FromUserInfoAsync(http, provider, recipe, access, cancellationToken).ConfigureAwait(false),
+                IdentitySource.GitHub when access is not null => await FromGitHubAsync(http, provider, recipe, access, cancellationToken).ConfigureAwait(false),
+                IdentitySource.Facebook when access is not null => await FromFacebookAsync(http, provider, recipe, access, cancellationToken).ConfigureAwait(false),
+                IdentitySource.Fields when access is not null => await FromFieldsAsync(http, provider, recipe, access, cancellationToken).ConfigureAwait(false),
                 _ => null,
             };
         }
@@ -94,7 +99,8 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
         }
     }
 
-    private ProviderIdentity? FromIdToken(ShippedProvider provider, SignInRecipe recipe, ProviderCredentials credentials, SignInAnswer answer, JsonElement tokens)
+    private async Task<ProviderIdentity?> FromIdTokenAsync(HttpClient http, ShippedProvider provider, SignInRecipe recipe, ProviderCredentials credentials,
+        SignInAnswer answer, JsonElement tokens, CancellationToken cancellationToken)
     {
         if (IdToken.Text(tokens, "id_token") is not { } token
             || IdToken.Read(token, credentials.ClientId, recipe.Nonce ? answer.Nonce : null, recipe.Issuers, clock.GetUtcNow()) is not { } claims)
@@ -105,28 +111,52 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
 
         // Microsoft gives no « email_verified »: only the optional claim « xms_edov » says the domain of the address is verified.
         var verified = IdToken.Flag(claims, "email_verified") || IdToken.Flag(claims, "xms_edov");
-        return new ProviderIdentity(provider.Key, IdToken.Text(claims, "sub")!, IdToken.Text(claims, "email"), verified,
+        var identity = new ProviderIdentity(provider.Key, IdToken.Text(claims, "sub")!, IdToken.Text(claims, "email"), verified,
             IdToken.Text(claims, "name") ?? AppleName(answer.User) ?? JoinName(IdToken.Text(claims, "given_name"), IdToken.Text(claims, "family_name")));
+
+        // An added provider may keep the address for « userinfo »: read there, for the same person only.
+        if (identity.Email is null && recipe.Guarded && recipe.Profile is { } userInfo && IdToken.Text(tokens, "access_token") is { } access
+            && await FromUserInfoAsync(http, provider, recipe with { Profile = userInfo }, access, cancellationToken).ConfigureAwait(false) is { } more
+            && more.Subject == identity.Subject)
+        {
+            return identity with { Email = more.Email, EmailVerified = more.EmailVerified, Name = identity.Name ?? more.Name };
+        }
+
+        return identity;
     }
 
-    private async Task<ProviderIdentity?> FromUserInfoAsync(ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
+    /// <summary>An added OAuth 2.0 provider: the fields the team named in its profile; no « e-mail vérifié » field, never verified.</summary>
+    private async Task<ProviderIdentity?> FromFieldsAsync(HttpClient http, ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
     {
-        using var user = await GetAsync(recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
+        using var profile = await GetAsync(http, recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
+        if (profile is null || recipe.Fields is not { } fields || ProfileField.Text(profile.RootElement, fields.Id) is not { } subject)
+        {
+            return null;
+        }
+
+        return new ProviderIdentity(provider.Key, subject, ProfileField.Text(profile.RootElement, fields.Email),
+            fields.Verified is { } verified && ProfileField.Flag(profile.RootElement, verified),
+            fields.Name is { } name ? ProfileField.Text(profile.RootElement, name) : null);
+    }
+
+    private async Task<ProviderIdentity?> FromUserInfoAsync(HttpClient http, ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
+    {
+        using var user = await GetAsync(http, recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
         return user is not null && IdToken.Text(user.RootElement, "sub") is { } subject
             ? new ProviderIdentity(provider.Key, subject, IdToken.Text(user.RootElement, "email"), IdToken.Flag(user.RootElement, "email_verified"),
                 IdToken.Text(user.RootElement, "name") ?? JoinName(IdToken.Text(user.RootElement, "given_name"), IdToken.Text(user.RootElement, "family_name")))
             : null;
     }
 
-    private async Task<ProviderIdentity?> FromGitHubAsync(ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
+    private async Task<ProviderIdentity?> FromGitHubAsync(HttpClient http, ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
     {
-        using var user = await GetAsync(recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
+        using var user = await GetAsync(http, recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
         if (user is null || !user.RootElement.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.Number)
         {
             return null;
         }
 
-        using var emails = await GetAsync(recipe.Profile + "/emails", access, cancellationToken).ConfigureAwait(false);
+        using var emails = await GetAsync(http, recipe.Profile + "/emails", access, cancellationToken).ConfigureAwait(false);
         var primary = emails?.RootElement.ValueKind == JsonValueKind.Array
             ? emails.RootElement.EnumerateArray().FirstOrDefault(e => e.TryGetProperty("primary", out var p) && p.ValueKind == JsonValueKind.True)
             : default;
@@ -135,26 +165,26 @@ internal sealed partial class WebIdentityExchange(IHttpClientFactory clients, Ti
             IdToken.Text(user.RootElement, "name") ?? IdToken.Text(user.RootElement, "login"));
     }
 
-    private async Task<ProviderIdentity?> FromFacebookAsync(ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
+    private async Task<ProviderIdentity?> FromFacebookAsync(HttpClient http, ShippedProvider provider, SignInRecipe recipe, string access, CancellationToken cancellationToken)
     {
-        using var me = await GetAsync(recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
+        using var me = await GetAsync(http, recipe.Profile!, access, cancellationToken).ConfigureAwait(false);
         return me is not null && IdToken.Text(me.RootElement, "id") is { } id
             ? new ProviderIdentity(provider.Key, id, IdToken.Text(me.RootElement, "email"), EmailVerified: false, IdToken.Text(me.RootElement, "name"))
             : null;
     }
 
-    private Task<JsonDocument?> GetAsync(string address, string access, CancellationToken cancellationToken)
+    private Task<JsonDocument?> GetAsync(HttpClient http, string address, string access, CancellationToken cancellationToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, address);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
-        return SendAsync(request, cancellationToken, dispose: true);
+        return SendAsync(http, request, cancellationToken, dispose: true);
     }
 
-    private async Task<JsonDocument?> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken, bool dispose = false)
+    private async Task<JsonDocument?> SendAsync(HttpClient http, HttpRequestMessage request, CancellationToken cancellationToken, bool dispose = false)
     {
         try
         {
-            using var response = await clients.CreateClient(Client).SendAsync(request, cancellationToken).ConfigureAwait(false);
+            using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 LogRefused(logger, request.RequestUri?.Host, (int)response.StatusCode);

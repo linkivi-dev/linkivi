@@ -1,0 +1,100 @@
+@inject IStringLocalizer<AddedText> T
+
+@* The left of the window (maquette, frame 3 A and B): name, logo, model, then the addresses of the model chosen (the other model's
+   fields are hidden by the style sheet, without script), and the client id and secret. *@
+<div class="modal-body">
+  <div class="field @Invalid("Name")"><label for="add-name">@T["Name"]</label>
+    <input id="add-name" name="Name" value="@Values.Name" maxlength="@AddedProvider.NameMaxLength" autocomplete="off" />
+    <span class="hint">@T["NameHint", Values.Name ?? "…"]</span>@Error("Name")</div>
+  <div class="field @Invalid("Logo")"><span class="field-label">@T["Logo"]</span>
+    <label class="file-drop compact"><span class="provider-tile"><ProviderLogo Key="@(HasLogo ? Key : "generic")" /></span>
+      <span class="file-names">@T[HasLogo ? "LogoSaved" : "LogoNone"]<br /><small>@T["LogoHint"]</small></span>
+      <span class="btn btn-secondary btn-small"><Icon Name="upload" Class="i-sm" />@T["Choose"]</span>
+      <input type="file" name="Logo" accept=".svg,.png,image/svg+xml,image/png" aria-label="@T["Logo"]" /></label>@Error("Logo")</div>
+  <fieldset class="choice"><legend>@T["Model"]</legend>
+    <label class="choice-option"><input type="radio" name="Protocol" value="OpenIdConnect" checked="@(Values.Protocol == AddedProtocol.OpenIdConnect)" />
+      <span><b>@T["Oidc"]</b><span class="hint">@T["OidcHint"]</span></span></label>
+    <label class="choice-option"><input type="radio" name="Protocol" value="OAuth2" checked="@(Values.Protocol == AddedProtocol.OAuth2)" />
+      <span><b>@T["OAuth"]</b><span class="hint">@T["OAuthHint"]</span></span></label>
+  </fieldset>
+  <div class="field only-oidc @Invalid("Discovery")"><label for="add-discovery">@T["Discovery"]</label>
+    <input id="add-discovery" name="Discovery" class="mono" value="@Values.Discovery" placeholder="https://…/.well-known/openid-configuration" spellcheck="false" />
+    <span class="hint">@T["DiscoveryHint"]</span>@if (DiscoveryFailed)
+    {
+      <span class="error">@T["DiscoveryFailed"]</span>
+    }
+    else
+    {
+      @Error("Discovery", "AddressError")
+    }</div>
+  <div class="only-oauth">
+    @foreach (var (name, value) in new[] { ("Authorize", Values.Authorize), ("Token", Values.Token), ("Profile", Values.Profile) })
+    {
+      <div class="field @Invalid(name)"><label for="@($"add-{name}")">@T[name]</label>
+        <input id="@($"add-{name}")" name="@name" class="mono" value="@value" placeholder="https://…" spellcheck="false" />@Error(name, "AddressError")</div>
+    }
+    <div class="grid-2">
+      @foreach (var (name, value) in new[] { ("IdField", Values.IdField), ("EmailField", Values.EmailField), ("VerifiedField", Values.VerifiedField), ("NameField", Values.NameField) })
+      {
+        <div class="field @Invalid(name)"><label for="@($"add-{name}")">@T[name]</label>
+          <input id="@($"add-{name}")" name="@name" class="mono" value="@value" spellcheck="false" />@if (name == "VerifiedField")
+          {
+            <span class="hint">@T["VerifiedHint"]</span>
+          }@Error(name, "FieldError")</div>
+      }
+    </div>
+  </div>
+  <div class="field @Invalid("Scopes")"><label for="add-scopes">@T["Scopes"]</label>
+    <input id="add-scopes" name="Scopes" class="mono" value="@Values.Scopes" placeholder="openid email profile" spellcheck="false" />
+    <span class="hint">@T["ScopesHint"]</span>@Error("Scopes")</div>
+  <div class="field @Invalid("ClientId")"><label for="add-client">@T["ClientId"]</label>
+    <input id="add-client" name="ClientId" class="mono" value="@Values.ClientId" autocomplete="off" spellcheck="false" />@Error("ClientId")</div>
+  <div class="field @Invalid("Secret")"><label for="add-secret">@T["Secret"]</label>
+    <input id="add-secret" name="Secret" type="password" autocomplete="new-password" placeholder="@(HasSecret ? T["SecretSaved"].Value : null)" />
+    <span class="hint">@T[HasSecret ? "SecretKeep" : "SecretHint"]</span>@Error("Secret")</div>
+  @if (Added)
+  {
+    <label class="toggle-row"><span><b>@T["SignIn", Values.Name ?? ""]</b><small>@Users</small></span>
+      <input type="checkbox" class="switch" role="switch" name="SignIn" value="on" checked="@Values.SignIn" /></label>
+  }
+  <div class="test-block">
+    <button class="btn btn-secondary" type="submit" name="Do" value="test"><Icon Name="check-circle" Class="i-sm" />@T[Tested ? "TestAgain" : "Test"]</button>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Key { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public AddValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyCollection<string> Errors { get; set; } = [];
+
+  [Parameter]
+  public bool HasLogo { get; set; }
+
+  [Parameter]
+  public bool HasSecret { get; set; }
+
+  [Parameter]
+  public bool Added { get; set; }
+
+  [Parameter]
+  public bool DiscoveryFailed { get; set; }
+
+  [Parameter]
+  public bool Tested { get; set; }
+
+  [Parameter]
+  public int Identities { get; set; }
+
+  private string Users => Identities switch { 0 => T["UsersNone"], 1 => T["UsersOne"], var n => T["UsersMany", n] };
+
+  private string Invalid(string name) => Errors.Contains(name) || (name == "Discovery" && DiscoveryFailed) ? "invalid" : "";
+
+  private RenderFragment? Error(string name, string? text = null) => Errors.Contains(name)
+    ? @<span class="error">@T[text ?? name + "Error"]</span>
+    : null;
+}

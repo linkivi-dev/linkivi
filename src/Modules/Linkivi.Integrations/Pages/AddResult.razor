@@ -1,0 +1,45 @@
+@inject IStringLocalizer<AddedText> T
+@inject IStringLocalizer<IntegrationText> I
+
+@* The right of the window (maquette, frame 3): the return address to declare before testing, then what the test sign-in read. *@
+<div class="preview" data-test-result>
+  <h3>@T["Callback"]</h3>
+  <Address Callback="@Callback" />
+  <p class="muted">@T["CallbackHint"]</p>
+  <h3>@T["Result"]</h3>
+  @if (Details?.Trying == true)
+  {
+    <p class="alert alert-warn" role="status" data-trying>@T["Trying"]</p>
+  }
+  @if (Details?.Row is not { TestedAt: { } at } row)
+  {
+    <p class="muted">@T["NotTested"]</p>
+  }
+  else if (row.TestPassed)
+  {
+    <p class="alert alert-success" role="status">@T["TestPassed", ProviderWords.Day(at, I), ProviderWords.Hour(at)]</p>
+    <dl class="facts" data-identity>
+      <dt>@T["ReadId"]</dt><dd class="mono">@row.TestedSubject</dd>
+      <dt>@T["ReadEmail"]</dt><dd>@row.TestedEmail</dd>
+      <dt>@T["ReadVerified"]</dt><dd>@T[row.TestedVerified ? "Yes" : "No"]</dd>
+      <dt>@T["ReadName"]</dt><dd>@(row.TestedName ?? "—")</dd>
+    </dl>
+    <p class="muted">@T[row.TestedVerified ? "IdentityOnly" : "NotVerifiedHint"]</p>
+  }
+  else if (row.TestedSubject is not null)
+  {
+    <p class="alert alert-error" role="alert">@T["NoEmail", row.EmailField ?? "email"]</p>
+  }
+  else
+  {
+    <p class="alert alert-error" role="alert">@T["TestFailed"]</p>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Callback { get; set; } = "";
+
+  [Parameter]
+  public AddedDetails? Details { get; set; }
+}

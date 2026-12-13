@@ -14,17 +14,21 @@ internal enum IdentitySource
 
     /// <summary>Facebook's Graph « /me »: the address it gives is not said to be verified.</summary>
     Facebook,
+
+    /// <summary>An added OAuth 2.0 provider: its profile address, read in the fields the team named (administration.md, rule 17).</summary>
+    Fields,
 }
 
 /// <summary>
 /// How a shipped provider is asked for an identity (ADR 0035), from its official documentation (checked on 2026-12-13): authorization
 /// address, scopes, where the identity comes from, whether it supports PKCE and the nonce, and the issuers its identity token may carry.
 /// <c>{tid}</c> in an issuer stands for the « tid » claim of the token (Microsoft, multi-tenant). <see cref="FormPost"/>: the provider posts
-/// its answer to the return address (Apple, when the name and the address are asked).
+/// its answer to the return address (Apple, when the name and the address are asked). <see cref="Guarded"/>: the addresses were typed in the console,
+/// so Linkivi never connects to a private address for them (<see cref="Added.SafeAddress"/>).
 /// </summary>
 internal sealed record SignInRecipe(
     string Authorize, string Scopes, IdentitySource Source, bool Pkce, bool Nonce, IReadOnlyList<string> Issuers, string? Profile = null,
-    bool FormPost = false)
+    bool FormPost = false, IdentityFields? Fields = null, bool Guarded = false)
 {
     public static readonly IReadOnlyDictionary<string, SignInRecipe> Shipped = new Dictionary<string, SignInRecipe>
     {
@@ -46,6 +50,9 @@ internal sealed record SignInRecipe(
             ["https://slack.com"]),
     };
 }
+
+/// <summary>The fields of the profile of an added provider; a dotted name reads inside an object (« data.id »).</summary>
+internal sealed record IdentityFields(string Id, string Email, string? Verified, string? Name);
 
 /// <summary>The order of the buttons (administration.md, rule 17): Microsoft, Google, Apple, then the others by name.</summary>
 internal static class SignInOrder

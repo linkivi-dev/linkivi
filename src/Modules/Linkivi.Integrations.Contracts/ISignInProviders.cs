@@ -17,21 +17,31 @@ public interface ISignInProviders
 
     /// <summary>The person the provider vouches for, once the code is exchanged and the identity checked; null when anything fails.</summary>
     Task<ProviderIdentity?> FinishAsync(string key, SignInAnswer answer, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The team's test sign-in with a provider added in the console (administration.md, rule 17): what it read, or null when it failed. Only
+    /// the Linkivi team may call it; the console shows the result at <see cref="TestPage"/>.
+    /// </summary>
+    Task RecordTestAsync(string key, ProviderIdentity? identity, CancellationToken cancellationToken = default);
+
+    /// <summary>The window of the console where the team sees the result of its test sign-in.</summary>
+    static string TestPage(string key) => $"/console/integrations?add={Uri.EscapeDataString(key)}";
 }
 
 /// <summary>A provider one can sign in with; its button is shown only when <paramref name="IsOn"/>.</summary>
 public sealed record SignInProvider(string Key, string Name, bool IsOn);
 
 /// <summary>
-/// What goes to the provider: the return address, the state, the nonce the identity token must carry, and the PKCE challenge (S256).
+/// What goes to the provider: the return address, the state, the nonce the identity token must carry, and the PKCE challenge (S256). <paramref name="Test"/>: the team's test
+/// sign-in, which may use a provider not added yet (a draft).
 /// </summary>
-public sealed record SignInStart(string Callback, string State, string Nonce, string Challenge);
+public sealed record SignInStart(string Callback, string State, string Nonce, string Challenge, bool Test = false);
 
 /// <summary>
 /// What came back: the code, with the return address, the nonce and the verifier given at the start. <paramref name="User"/> is the
-/// « user » field Apple posts at the first authorization, with the person's name.
+/// « user » field Apple posts at the first authorization, with the person's name. <paramref name="Test"/>: the answer of a test sign-in.
 /// </summary>
-public sealed record SignInAnswer(string Code, string Callback, string Nonce, string Verifier, string? User = null);
+public sealed record SignInAnswer(string Code, string Callback, string Nonce, string Verifier, string? User = null, bool Test = false);
 
 /// <summary>
 /// The person at the provider: <paramref name="Subject"/> is their stable id there. <paramref name="EmailVerified"/> is true only when the

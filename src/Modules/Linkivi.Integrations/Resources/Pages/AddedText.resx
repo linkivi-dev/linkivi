@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Add a provider</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete the provider</value></data>
+  <data name="NeedsTest" xml:space="preserve"><value>Test again: the settings changed since the last test.</value></data>
+  <data name="TestFirst" xml:space="preserve"><value>Test before adding.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Name" xml:space="preserve"><value>Name on the button</value></data>
+  <data name="NameHint" xml:space="preserve"><value>« Sign in with {0} »</value></data>
+  <data name="NameError" xml:space="preserve"><value>Give a name of 60 characters at most.</value></data>
+  <data name="Logo" xml:space="preserve"><value>Logo</value></data>
+  <data name="LogoSaved" xml:space="preserve"><value>Logo sent</value></data>
+  <data name="LogoNone" xml:space="preserve"><value>No file: generic logo</value></data>
+  <data name="LogoHint" xml:space="preserve"><value>Square SVG or PNG, 100 KB at most</value></data>
+  <data name="LogoError" xml:space="preserve"><value>Choose a PNG or an SVG of 100 KB at most.</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Oidc" xml:space="preserve"><value>OpenID Connect</value></data>
+  <data name="OidcHint" xml:space="preserve"><value>Microsoft, Okta, Keycloak, Auth0, a company directory… The discovery address is enough.</value></data>
+  <data name="OAuth" xml:space="preserve"><value>OAuth 2.0</value></data>
+  <data name="OAuthHint" xml:space="preserve"><value>A service without OpenID Connect: say where to read the identity.</value></data>
+  <data name="Discovery" xml:space="preserve"><value>Discovery address</value></data>
+  <data name="DiscoveryHint" xml:space="preserve"><value>Linkivi reads the other addresses from it.</value></data>
+  <data name="DiscoveryFailed" xml:space="preserve"><value>This address gives no readable OpenID Connect configuration.</value></data>
+  <data name="AddressError" xml:space="preserve"><value>Type an https:// address toward a public server.</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Authorization address</value></data>
+  <data name="Token" xml:space="preserve"><value>Token address</value></data>
+  <data name="Profile" xml:space="preserve"><value>Address of the person's information</value></data>
+  <data name="IdField" xml:space="preserve"><value>Id field</value></data>
+  <data name="EmailField" xml:space="preserve"><value>E-mail field</value></data>
+  <data name="VerifiedField" xml:space="preserve"><value>« E-mail verified » field</value></data>
+  <data name="NameField" xml:space="preserve"><value>Name field</value></data>
+  <data name="VerifiedHint" xml:space="preserve"><value>Empty: the e-mail is never taken as verified.</value></data>
+  <data name="FieldError" xml:space="preserve"><value>Type the name of the field (100 characters at most).</value></data>
+  <data name="Scopes" xml:space="preserve"><value>Scopes asked</value></data>
+  <data name="ScopesHint" xml:space="preserve"><value>Separated by spaces. Only the identity. Empty: openid email profile with OpenID Connect.</value></data>
+  <data name="ScopesError" xml:space="preserve"><value>100 characters at most.</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client id</value></data>
+  <data name="ClientIdError" xml:space="preserve"><value>Type the client id.</value></data>
+  <data name="Secret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="SecretSaved" xml:space="preserve"><value>Saved: leave empty to keep it</value></data>
+  <data name="SecretKeep" xml:space="preserve"><value>Encrypted; never shown again. A new secret needs a new test.</value></data>
+  <data name="SecretHint" xml:space="preserve"><value>Encrypted as soon as it is saved; never shown again.</value></data>
+  <data name="SecretError" xml:space="preserve"><value>Type the client secret.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in with {0}</value></data>
+  <data name="Test" xml:space="preserve"><value>Test</value></data>
+  <data name="TestAgain" xml:space="preserve"><value>Test again</value></data>
+  <data name="Callback" xml:space="preserve"><value>Return address</value></data>
+  <data name="CallbackHint" xml:space="preserve"><value>To declare at the provider before testing.</value></data>
+  <data name="Result" xml:space="preserve"><value>Result of the test</value></data>
+  <data name="NotTested" xml:space="preserve"><value>Not tested yet. « Test » saves these settings and sends you to the provider: sign in with your own account, you come back here.</value></data>
+  <data name="TestPassed" xml:space="preserve"><value>Test sign-in succeeded on {0} at {1}.</value></data>
+  <data name="ReadId" xml:space="preserve"><value>Id</value></data>
+  <data name="ReadEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ReadVerified" xml:space="preserve"><value>E-mail verified</value></data>
+  <data name="ReadName" xml:space="preserve"><value>Name</value></data>
+  <data name="Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="No" xml:space="preserve"><value>no</value></data>
+  <data name="IdentityOnly" xml:space="preserve"><value>Nothing but the identity is asked.</value></data>
+  <data name="NotVerifiedHint" xml:space="preserve"><value>The e-mail is not said to be verified: its users cannot join an existing account by their address, they must link their account from My account.</value></data>
+  <data name="NoEmail" xml:space="preserve"><value>No e-mail read in the field {0}.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>The test sign-in did not work. Check the addresses, the client id, the secret and the return address declared at the provider.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>The button « Sign in with {0} » leaves the sign-in page.</value></data>
+  <data name="DeleteNoIdentity" xml:space="preserve"><value>No account is linked to it.</value></data>
+  <data name="DeleteOneIdentity" xml:space="preserve"><value>The linked account is unlinked; the Linkivi account stays. If it had no other way, « Forgot password » gives it one.</value></data>
+  <data name="DeleteIdentities" xml:space="preserve"><value>The {0} linked accounts are unlinked; the Linkivi accounts stay. Those with no other way use « Forgot password ».</value></data>
+  <data name="DeleteCredentials" xml:space="preserve"><value>The client id and secret are erased from Linkivi.</value></data>
+  <data name="Group" xml:space="preserve"><value>Added by the team</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No provider added</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>A company directory or another sign-in service compatible with OpenID Connect or OAuth 2.0 is added here, without code.</value></data>
+  <data name="Sub_OpenIdConnect" xml:space="preserve"><value>Added · OpenID Connect</value></data>
+  <data name="Sub_OAuth2" xml:space="preserve"><value>Added · OAuth 2.0</value></data>
+  <data name="UseSignIn" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="UseOff" xml:space="preserve"><value>off</value></data>
+  <data name="Plugged" xml:space="preserve"><value>Plugged</value></data>
+  <data name="Since" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsLabel" xml:space="preserve"><value>Settings of {0}</value></data>
+  <data name="Done_added" xml:space="preserve"><value>{0} is added. The button « Sign in with {0} » is on the sign-in page.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>{0} is saved.</value></data>
+  <data name="Done_deleted" xml:space="preserve"><value>The provider is deleted.</value></data>
+  <data name="UsersNone" xml:space="preserve"><value>Nobody uses it yet.</value></data>
+  <data name="UsersOne" xml:space="preserve"><value>1 person uses it.</value></data>
+  <data name="UsersMany" xml:space="preserve"><value>{0} people use it.</value></data>
+  <data name="Busy" xml:space="preserve"><value>Another addition took this number at the same moment: close and open the window again.</value></data>
+  <data name="Trying" xml:space="preserve"><value>Settings on trial: sign-in keeps the saved settings until “Save”. “Cancel” forgets them.</value></data>
+</root>
