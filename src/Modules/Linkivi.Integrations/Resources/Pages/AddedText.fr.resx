@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Ajouter un fournisseur</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer le fournisseur</value></data>
+  <data name="NeedsTest" xml:space="preserve"><value>Testez à nouveau : les réglages ont changé depuis le dernier test.</value></data>
+  <data name="TestFirst" xml:space="preserve"><value>Testez avant d'ajouter.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom sur le bouton</value></data>
+  <data name="NameHint" xml:space="preserve"><value>« Se connecter avec {0} »</value></data>
+  <data name="NameError" xml:space="preserve"><value>Donnez un nom de 60 caractères au plus.</value></data>
+  <data name="Logo" xml:space="preserve"><value>Logo</value></data>
+  <data name="LogoSaved" xml:space="preserve"><value>Logo envoyé</value></data>
+  <data name="LogoNone" xml:space="preserve"><value>Aucun fichier : logo générique</value></data>
+  <data name="LogoHint" xml:space="preserve"><value>SVG ou PNG carré, 100 Ko au plus</value></data>
+  <data name="LogoError" xml:space="preserve"><value>Choisissez un PNG ou un SVG de 100 Ko au plus.</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="Model" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Oidc" xml:space="preserve"><value>OpenID Connect</value></data>
+  <data name="OidcHint" xml:space="preserve"><value>Microsoft, Okta, Keycloak, Auth0, un annuaire d'entreprise… L'adresse de découverte suffit.</value></data>
+  <data name="OAuth" xml:space="preserve"><value>OAuth 2.0</value></data>
+  <data name="OAuthHint" xml:space="preserve"><value>Un service sans OpenID Connect : il faut dire où lire l'identité.</value></data>
+  <data name="Discovery" xml:space="preserve"><value>Adresse de découverte</value></data>
+  <data name="DiscoveryHint" xml:space="preserve"><value>Linkivi en tire les autres adresses.</value></data>
+  <data name="DiscoveryFailed" xml:space="preserve"><value>Cette adresse ne donne pas de configuration OpenID Connect lisible.</value></data>
+  <data name="AddressError" xml:space="preserve"><value>Saisissez une adresse en https:// vers un serveur public.</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Adresse d'autorisation</value></data>
+  <data name="Token" xml:space="preserve"><value>Adresse de jeton</value></data>
+  <data name="Profile" xml:space="preserve"><value>Adresse d'information sur la personne</value></data>
+  <data name="IdField" xml:space="preserve"><value>Champ identifiant</value></data>
+  <data name="EmailField" xml:space="preserve"><value>Champ e-mail</value></data>
+  <data name="VerifiedField" xml:space="preserve"><value>Champ « e-mail vérifié »</value></data>
+  <data name="NameField" xml:space="preserve"><value>Champ nom</value></data>
+  <data name="VerifiedHint" xml:space="preserve"><value>Vide : e-mail jamais considéré vérifié.</value></data>
+  <data name="FieldError" xml:space="preserve"><value>Saisissez le nom du champ (100 caractères au plus).</value></data>
+  <data name="Scopes" xml:space="preserve"><value>Droits demandés</value></data>
+  <data name="ScopesHint" xml:space="preserve"><value>Séparés par des espaces. Seulement l'identité. Vide : openid email profile en OpenID Connect.</value></data>
+  <data name="ScopesError" xml:space="preserve"><value>100 caractères au plus.</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Identifiant client</value></data>
+  <data name="ClientIdError" xml:space="preserve"><value>Saisissez l'identifiant client.</value></data>
+  <data name="Secret" xml:space="preserve"><value>Secret client</value></data>
+  <data name="SecretSaved" xml:space="preserve"><value>Enregistré : laissez vide pour le garder</value></data>
+  <data name="SecretKeep" xml:space="preserve"><value>Chiffré ; il ne s'affiche plus jamais. Un nouveau secret demande un nouveau test.</value></data>
+  <data name="SecretHint" xml:space="preserve"><value>Chiffré dès l'enregistrement ; il ne s'affiche plus jamais.</value></data>
+  <data name="SecretError" xml:space="preserve"><value>Saisissez le secret client.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Connexion avec {0}</value></data>
+  <data name="Test" xml:space="preserve"><value>Tester</value></data>
+  <data name="TestAgain" xml:space="preserve"><value>Tester à nouveau</value></data>
+  <data name="Callback" xml:space="preserve"><value>Adresse de retour</value></data>
+  <data name="CallbackHint" xml:space="preserve"><value>À déclarer chez le fournisseur avant de tester.</value></data>
+  <data name="Result" xml:space="preserve"><value>Résultat du test</value></data>
+  <data name="NotTested" xml:space="preserve"><value>Pas encore testé. « Tester » enregistre ces réglages et vous envoie chez le fournisseur : connectez-vous avec votre propre compte, vous revenez ici.</value></data>
+  <data name="TestPassed" xml:space="preserve"><value>Connexion d'essai réussie le {0} à {1}.</value></data>
+  <data name="ReadId" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="ReadEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ReadVerified" xml:space="preserve"><value>E-mail vérifié</value></data>
+  <data name="ReadName" xml:space="preserve"><value>Nom</value></data>
+  <data name="Yes" xml:space="preserve"><value>oui</value></data>
+  <data name="No" xml:space="preserve"><value>non</value></data>
+  <data name="IdentityOnly" xml:space="preserve"><value>Rien d'autre n'est demandé que l'identité.</value></data>
+  <data name="NotVerifiedHint" xml:space="preserve"><value>L'e-mail n'est pas dit vérifié : ses utilisateurs ne pourront pas rejoindre un compte existant par leur adresse, ils devront lier leur compte depuis Mon compte.</value></data>
+  <data name="NoEmail" xml:space="preserve"><value>Aucun e-mail lu dans le champ {0}.</value></data>
+  <data name="TestFailed" xml:space="preserve"><value>La connexion d'essai n'a pas abouti. Vérifiez les adresses, l'identifiant, le secret et l'adresse de retour déclarée chez le fournisseur.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer {0} ?</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Le bouton « Se connecter avec {0} » disparaît de la page de connexion.</value></data>
+  <data name="DeleteNoIdentity" xml:space="preserve"><value>Aucun compte n'y est lié.</value></data>
+  <data name="DeleteOneIdentity" xml:space="preserve"><value>Le compte lié est délié ; le compte Linkivi reste. S'il n'avait que ce moyen, « Mot de passe oublié » lui en donne un autre.</value></data>
+  <data name="DeleteIdentities" xml:space="preserve"><value>Les {0} comptes liés sont déliés ; les comptes Linkivi restent. Ceux qui n'avaient que ce moyen passent par « Mot de passe oublié ».</value></data>
+  <data name="DeleteCredentials" xml:space="preserve"><value>L'identifiant et le secret sont effacés de Linkivi.</value></data>
+  <data name="Group" xml:space="preserve"><value>Ajoutés par l'équipe</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun fournisseur ajouté</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Un annuaire d'entreprise ou un autre service de connexion compatible OpenID Connect ou OAuth 2.0 s'ajoute ici, sans code.</value></data>
+  <data name="Sub_OpenIdConnect" xml:space="preserve"><value>Ajouté · OpenID Connect</value></data>
+  <data name="Sub_OAuth2" xml:space="preserve"><value>Ajouté · OAuth 2.0</value></data>
+  <data name="UseSignIn" xml:space="preserve"><value>Connexion</value></data>
+  <data name="UseOff" xml:space="preserve"><value>coupée</value></data>
+  <data name="Plugged" xml:space="preserve"><value>Branché</value></data>
+  <data name="Since" xml:space="preserve"><value>Depuis le {0}</value></data>
+  <data name="Settings" xml:space="preserve"><value>Régler</value></data>
+  <data name="SettingsLabel" xml:space="preserve"><value>Régler {0}</value></data>
+  <data name="Done_added" xml:space="preserve"><value>{0} est ajouté. Le bouton « Se connecter avec {0} » est sur la page de connexion.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>{0} est enregistré.</value></data>
+  <data name="Done_deleted" xml:space="preserve"><value>Le fournisseur est supprimé.</value></data>
+  <data name="UsersNone" xml:space="preserve"><value>Personne ne l'utilise encore.</value></data>
+  <data name="UsersOne" xml:space="preserve"><value>1 personne l'utilise.</value></data>
+  <data name="UsersMany" xml:space="preserve"><value>{0} personnes l'utilisent.</value></data>
+  <data name="Busy" xml:space="preserve"><value>Un autre ajout a pris ce numéro au même moment : fermez et rouvrez la fenêtre.</value></data>
+  <data name="Trying" xml:space="preserve"><value>Réglages en essai : la connexion garde les réglages enregistrés jusqu'à « Enregistrer ». « Annuler » les oublie.</value></data>
+</root>

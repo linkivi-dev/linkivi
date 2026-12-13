@@ -53,8 +53,8 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--focus); out
 .help-steps b { color: var(--text); font-weight: 500; }
 .help-steps .pi-command { margin-top: 8px; }
 .plug-modal .preview .pi-command code { background: var(--surface); }
-.plug-modal .file-drop.compact { padding: 14px; flex-direction: row; text-align: left; gap: 12px; position: relative; }
-.plug-modal .file-drop.compact .file-names { flex: 1; }
+.plug-modal .file-drop.compact, .add-modal .file-drop.compact { padding: 14px; flex-direction: row; text-align: left; gap: 12px; position: relative; }
+.plug-modal .file-drop.compact .file-names, .add-modal .file-drop.compact .file-names { flex: 1; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 720px) {
   .list-head, .fleet-row .cell-num:nth-child(3), .fleet-row .cell-num:nth-child(4) { display: none; }
@@ -72,3 +72,9 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--focus); out
   .provider-row .row-actions { grid-area: action; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* « Ajouter un fournisseur » (administration.md, rule 17): only the fields of the model chosen, without script. */
+.add-modal .only-oauth { display: contents; }
+.add-modal:has(input[name=Protocol][value=OAuth2]:checked) .only-oidc,
+.add-modal:has(input[name=Protocol][value=OpenIdConnect]:checked) .only-oauth { display: none; }
+img.provider-logo { object-fit: contain; }

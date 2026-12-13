@@ -1,6 +1,6 @@
 # Console d'administration et revendeurs
 
-- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » à venir
+- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
 - **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
@@ -48,7 +48,7 @@ Reprises de la maquette validée le 2026-12-12.
 - « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
 
 
-### Intégrations (validé le 2026-12-13 ; règles 10 à 16 codées, 17 en partie)
+### Intégrations (validé le 2026-12-13 ; règles 10 à 17 codées)
 Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **une fois pour toute la plateforme**, dans la console, sans fichier sur le serveur ni redémarrage. La console ne garde que la **déclaration de Linkivi chez chaque fournisseur** (identifiant et secret de l'application Linkivi), **commune à tous les clients et à tous les utilisateurs** ; elle ne contient jamais le compte d'un client ni d'une personne. Les comptes des entreprises (leur Canva, leur Microsoft, pour afficher leurs documents) se connectent dans leurs Réglages (`connexions.md`) et les personnes se connectent avec leur propre compte (`comptes.md`), toujours à travers cette déclaration commune.
 
 10. **Page « Intégrations »** de la console, pour le super-administrateur seul : une ligne par **fournisseur** connu de Linkivi (logo, nom, état). États : **Non branché** ; **Branché** ; **Identifiants refusés** (le dernier essai a été refusé par le fournisseur). Une ligne dit aussi à quoi sert le fournisseur : « Connexion », « Applications » (avec leur nom : PowerPoint, Excel…), ou les deux.
@@ -68,6 +68,13 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     Livrés **préremplis** (seuls l'identifiant et le secret restent à saisir ; décision du 2026-12-13) : **Microsoft** (comptes professionnels et personnels), **Google**, **Apple** (identifiant de service, d'équipe, de clé et fichier de clé privée au lieu d'un secret ; l'adresse peut être un relais masqué d'Apple), **GitHub** (adresse vérifiée principale lue à part), **GitLab**, **LinkedIn**, **Facebook**, **Slack**. Écarté : X (Twitter), qui ne donne pas l'adresse e-mail. D'autres modèles préremplis s'ajoutent au fil des demandes. Sur la page de connexion, ordre stable : Microsoft, Google, Apple, puis les autres préremplis par ordre alphabétique, puis les fournisseurs ajoutés. « Tester » fait une vraie connexion d'essai avec le compte du super-administrateur et montre l'identité lue, et « Ajouter » ne s'active qu'une fois l'identifiant et l'e-mail lus. Un fournisseur ajouté se retire par « Supprimer le fournisseur » (confirmation) : son bouton disparaît et les identités liées à ce fournisseur sont effacées ; les comptes restent. Les fournisseurs des **applications** (Canva, Microsoft, Google : droits sur les documents) restent décrits dans le code, avec leur application.
 
 **Écarts de la deuxième brique (règle 17, connexion avec les préremplis)** : seuls les 8 fournisseurs préremplis sont codés ; « Ajouter un fournisseur », son test par une vraie connexion et « Supprimer le fournisseur » viennent avec la brique 3. Facebook passe à la version v27.0 de son API (adresses d'autorisation, de jeton et de profil). Les adresses et champs lus chez chaque fournisseur sont dans `comptes.md` (« Lecture de l'identité par fournisseur »).
+
+**Précisions et écarts de la troisième brique (règle 17, ajouter un fournisseur)** :
+- **Sécurité** : les adresses saisies (découverte, autorisation, jeton, profil) et celles tirées de la découverte doivent être en https, sans identifiant dans l'adresse, vers un nom ou une adresse publics (ni `localhost`, ni réseau privé, ni adresse de lien local) ; au moment de l'appel, Linkivi résout le nom et refuse une adresse privée, sans suivre de redirection ni passer par un proxy (réponse de 1 Mo au plus, 10 secondes). Le logo SVG est nettoyé (dessin seul : ni script, ni événement, ni lien externe, ni DTD) et servi comme image avec une politique qui interdit tout script.
+- **Brouillon** : le premier « Tester » enregistre un brouillon (clé `custom-<n>` déjà fixée, pour que l'adresse de retour à déclarer ne change plus) ; il n'est jamais proposé sur la page de connexion ; « Annuler » l'efface, sinon il est oublié après un jour.
+- **Retester un fournisseur en service** : les réglages essayés sont gardés à part ; tout le monde continue avec les réglages enregistrés jusqu'à « Enregistrer » (qui demande un test réussi avec ces réglages) ; « Annuler » oublie l'essai. Le changement d'identifiant client et de secret est noté au journal, comme pour les préremplis.
+- Deux membres de l'équipe qui testent un nouveau fournisseur au même instant : le second lit « fermez et rouvrez la fenêtre ».
+- Écarts à la maquette : logo de **100 Ko** au plus (la maquette dit 512 Ko) ; « Tester » ouvre le fournisseur **dans le même onglet** et revient à la fenêtre (pas un nouvel onglet) ; un test échoué montre un message générique, pas le message brut du fournisseur ; la fenêtre d'un fournisseur ajouté n'a pas de bloc « Journal » (le journal est en base) ; l'adresse de retour est `/login/provider/custom-<n>/callback` (ADR 0035), pas `/connexion/retour/<nom>`.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

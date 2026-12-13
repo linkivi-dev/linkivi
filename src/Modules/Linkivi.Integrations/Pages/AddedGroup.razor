@@ -1,0 +1,42 @@
+@inject IStringLocalizer<AddedText> T
+
+@* The group « Ajoutés par l'équipe » (maquette, frame 1), with its empty state. *@
+<h2 class="block-title provider-group">@T["Group"]</h2>
+@if (Lines.Count == 0)
+{
+  <div class="empty" data-added-empty>
+    <span class="empty-icon"><Icon Name="plug" /></span>
+    <b>@T["EmptyTitle"]</b>
+    <p>@T["EmptyText"]</p>
+    <a class="btn btn-secondary btn-small" href="@($"{Path}?add=new")">@T["Title"]</a>
+  </div>
+}
+else
+{
+  <ul class="list" aria-label="@T["Group"]">
+    @foreach (var line in Lines)
+    {
+      var row = line.Row;
+      <li class="org-row provider-row" data-provider="@row.Key">
+        <span class="provider-tile"><ProviderLogo Key="@row.Key" /></span>
+        <span class="cell-main">@row.Name<span class="cell-sub">@T["Sub_" + row.Protocol]</span></span>
+        <span class="uses"><span class="use @(line.SignInOn ? "" : "is-off")"><Icon Name="user" /><b>@T["UseSignIn"]</b>@if (!line.SignInOn)
+          {
+            @(" · " + T["UseOff"])
+          }</span></span>
+        <span class="cell-state"><span class="tag tag-ok" data-provider-state>@T["Plugged"]</span><span class="cell-note">@T["Since", ProviderWords.Day(row.AddedAt!.Value, I)]</span></span>
+        <span class="row-actions"><a class="btn btn-small btn-ghost" href="@($"{Path}?add={row.Key}")" aria-label="@T["SettingsLabel", row.Name]">@T["Settings"]</a></span>
+      </li>
+    }
+  </ul>
+}
+
+@code {
+  private const string Path = ConsoleLayout.IntegrationsPath;
+
+  [Inject]
+  private IStringLocalizer<IntegrationText> I { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<AddedLine> Lines { get; set; } = [];
+}

@@ -18,6 +18,8 @@ internal static class ProviderWords
         _ => "tag",
     };
 
+    public static string Hour(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone).ToString("HH:mm", CultureInfo.InvariantCulture);
+
     public static string Day(DateTimeOffset at, IStringLocalizer t) =>
         TimeZoneInfo.ConvertTime(at, Zone).ToString(t["DayFormat"], CultureInfo.CurrentCulture);
 

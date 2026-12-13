@@ -23,10 +23,10 @@ public sealed class ProviderCookies(IDataProtectionProvider protection)
     private readonly ITimeLimitedDataProtector protector = protection.CreateProtector("Linkivi.Accounts.Provider").ToTimeLimitedDataProtector();
 
     /// <summary>A new state, nonce and verifier; <paramref name="linkTo"/> is the account to link the identity to, from Mon compte.</summary>
-    public ProviderStart Start(HttpContext http, string key, Guid? linkTo, string? returnUrl)
+    public ProviderStart Start(HttpContext http, string key, Guid? linkTo, string? returnUrl, bool test = false)
     {
         ArgumentNullException.ThrowIfNull(http);
-        var start = new ProviderStart(key, Random(32), Random(32), Random(48), linkTo, returnUrl);
+        var start = new ProviderStart(key, Random(32), Random(32), Random(48), linkTo, returnUrl, test);
         http.Response.Cookies.Append(StateCookie, protector.Protect(JsonSerializer.Serialize(start), Life), StateOptions(http));
         return start;
     }
@@ -97,4 +97,4 @@ public sealed class ProviderCookies(IDataProtectionProvider protection)
 }
 
 /// <summary>A sign-in under way at a provider.</summary>
-public sealed record ProviderStart(string Key, string State, string Nonce, string Verifier, Guid? LinkTo, string? ReturnUrl);
+public sealed record ProviderStart(string Key, string State, string Nonce, string Verifier, Guid? LinkTo, string? ReturnUrl, bool Test = false);

@@ -1,13 +1,13 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Integrations.SignIn;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using static Linkivi.Integration.Tests.Accounts.ProviderSteps;
 using static Linkivi.Integration.Tests.Integrations.IntegrationSteps;
+using static Linkivi.Integration.Tests.Integrations.SimulatedNetwork;
 
 namespace Linkivi.Integration.Tests.Integrations;
 
@@ -117,13 +117,15 @@ public class WebSignInTests(PostgresFixture postgres)
             DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
     }
 
-    private static string Later => DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    private static AccountsHost WebHost(string connectionString, SimulatedNetwork network, params (string Key, string Value)[] settings) =>
+    internal static AccountsHost WebHost(string connectionString, SimulatedNetwork network, params (string Key, string Value)[] settings) =>
         new(connectionString, [("Platform:SuperAdmin:Email", Team), ("Platform:SuperAdmin:Password", "horizon-2026"), ("Integrations:Source", "Web"),
             ("Google:ClientId", "g-id"), ("Google:ClientSecret", "g-secret"), ("Github:ClientId", "gh-id"), ("Github:ClientSecret", "gh-secret"), .. settings])
         {
-            Services = services => services.AddHttpClient(WebIdentityExchange.Client).ConfigurePrimaryHttpMessageHandler(() => network),
+            Services = services =>
+            {
+                services.AddHttpClient(WebIdentityExchange.Client).ConfigurePrimaryHttpMessageHandler(() => network);
+                services.AddHttpClient(WebIdentityExchange.Guarded).ConfigurePrimaryHttpMessageHandler(() => network);
+            },
         };
 
     /// <summary>« Se connecter avec … »: the state and the query Linkivi sends the browser to the provider with (« _address »: the address).</summary>
@@ -134,30 +136,5 @@ public class WebSignInTests(PostgresFixture postgres)
         var query = QueryHelpers.ParseQuery(address.Query);
         query["_address"] = address.ToString();
         return (query["state"]!, query);
-    }
-
-    private static HttpResponseMessage Json(object body) =>
-        new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
-
-    /// <summary>The providers' side of the network: what Linkivi asked, and the answer the test gives.</summary>
-    private sealed class SimulatedNetwork : HttpMessageHandler
-    {
-        public Func<HttpRequestMessage, HttpResponseMessage> Answer { get; set; } = _ => new HttpResponseMessage(HttpStatusCode.NotFound);
-
-        public List<Dictionary<string, string>> Forms { get; } = [];
-
-        public List<(string Address, string? Authorization)> Requests { get; } = [];
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            Requests.Add((request.RequestUri!.ToString(), request.Headers.Authorization?.ToString()));
-            if (request.Content is FormUrlEncodedContent content)
-            {
-                var form = QueryHelpers.ParseQuery(await content.ReadAsStringAsync(cancellationToken));
-                Forms.Add(form.ToDictionary(f => f.Key, f => f.Value.ToString()));
-            }
-
-            return Answer(request);
-        }
     }
 }
