@@ -1,4 +1,5 @@
 using Linkivi.Accounts.Contracts;
+using Linkivi.Canva.Contracts;
 using Linkivi.Media;
 using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
@@ -33,17 +34,20 @@ public sealed record HomeView(
     /// <summary>A suspended organization is seen, not changed (facturation.md, rule 4).</summary>
     public bool ReadOnly { get; init; }
 
+    /// <summary>The Canva account of the company is to reconnect: told to its owner and administrators (applications.md, rule 92; maquette applications-canva).</summary>
+    public bool CanvaLost { get; init; }
+
     public bool CanEdit => !ReadOnly && Role is MemberRole.Owner or MemberRole.Admin or MemberRole.Editor;
 
     /// <summary>Whether « À faire » has something: otherwise « Tout tourne » (rule 9).</summary>
     public bool HasTodo => Screens.Offline.Count > 0 || Screens.Pending.Count > 0 || Screens.Publications.Count > 0 || Media.Failed.Count > 0
-        || Playlists.Ending.Count > 0;
+        || Playlists.Ending.Count > 0 || CanvaLost;
 }
 
 /// <summary>Reads the home page of the signed-in person, limited to their zones.</summary>
 public sealed class HomeReader(
     ISignedInPerson person, IOrganizationDirectory organizations, IScreenOverview screens, IPlaylistOverview playlists, IMediaOverview media,
-    IActivityJournal journal, IMediaLibrary library, TimeProvider clock)
+    IActivityJournal journal, IMediaLibrary library, ICanvaAccount canva, TimeProvider clock)
 {
     public async Task<HomeView?> ReadAsync(CancellationToken cancellationToken = default)
     {
@@ -66,6 +70,8 @@ public sealed class HomeReader(
         return new HomeView(company.Name, zone, now, membership.Role, screenOverview, playlistOverview, mediaOverview, activity, thumbnails, recent)
         {
             ReadOnly = membership.ReadOnly,
+            CanvaLost = !membership.ReadOnly && membership.Role is MemberRole.Owner or MemberRole.Admin
+                && await canva.GetAsync(cancellationToken).ConfigureAwait(false) is { Lost: true },
         };
     }
 }

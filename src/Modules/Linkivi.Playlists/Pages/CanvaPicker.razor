@@ -7,11 +7,15 @@
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="modal-head">
       <h2 id="add-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@T["PickTitle"]</h2>
-      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="picker-bar">
       <form class="field search" method="get" action="@Back" role="search">
         <input type="hidden" name="add" value="@Applications.Canva" />
+        @if (ContentId is { } changing)
+        {
+          <input type="hidden" name="content" value="@changing" />
+        }
         @if (Position is { } at)
         {
           <input type="hidden" name="at" value="@at" />
@@ -127,11 +131,11 @@
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@T["ChosenNone"]">@T["ChosenNone"]</b><span data-canva-note>@(Position is { } slot ? T["AddedAt", slot] : T["AddedAtEnd"])</span>
+        <b data-picker-chosen data-none="@T["ChosenNone"]">@T["ChosenNone"]</b><span data-canva-note>@(ContentId is not null ? T["ReplacesDesign"] : Position is { } slot ? T["AddedAt", slot] : T["AddedAtEnd"])</span>
         <span class="tile-warn" data-canva-warn hidden></span>
       </span>
-      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-canva" disabled="@(Designs.Reach != CanvaReach.Ready || Shown.Count == 0)">@T["Add"]</button>
+      <a class="btn btn-secondary" href="@Close">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-canva" disabled="@(Designs.Reach != CanvaReach.Ready || Shown.Count == 0)">@T[ContentId is null ? "Add" : "UseDesign"]</button>
     </div>
   </div>
 </div>
@@ -178,8 +182,15 @@
 
   private IReadOnlyList<CanvaDesign> Shown => Designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
 
+  /// <summary>« Changer de design… » of the window of this content (rule 91): its settings stay; null for a new content.</summary>
+  [Parameter]
+  public Guid? ContentId { get; set; }
+
+  /// <summary>Back to the list, or to the window of the content whose design changes.</summary>
+  private string Close => ContentId is { } changing ? $"{Back}?content={changing}" : Back;
+
   private string Link(string? type) =>
-    $"{Back}?add={Applications.Canva}" + (Position is { } at ? $"&at={at}" : "") + (string.IsNullOrWhiteSpace(Search) ? "" : $"&q={Uri.EscapeDataString(Search)}")
+    $"{Back}?add={Applications.Canva}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "") + (string.IsNullOrWhiteSpace(Search) ? "" : $"&q={Uri.EscapeDataString(Search)}")
     + (type is null ? "" : $"&type={type}");
 
   private string Meta(CanvaDesign design)

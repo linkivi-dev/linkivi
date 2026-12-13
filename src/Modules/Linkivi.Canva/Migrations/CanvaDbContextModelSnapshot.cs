@@ -83,6 +83,10 @@ namespace Linkivi.Canva.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("design_id");
 
+                    b.Property<DateTimeOffset?>("DesignUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("design_updated_at");
+
                     b.Property<DateTimeOffset?>("ExportedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("exported_at");
@@ -141,6 +145,35 @@ namespace Linkivi.Canva.Migrations
                         .HasDatabaseName("ix_exports_state");
 
                     b.ToTable("exports", "canva");
+                });
+
+            modelBuilder.Entity("Linkivi.Canva.CheckedDesign", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("DesignId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("design_id");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
+                    b.Property<bool>("Gone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("gone");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("OrganizationId", "DesignId")
+                        .HasName("pk_design_checks");
+
+                    b.ToTable("design_checks", "canva");
                 });
 #pragma warning restore 612, 618
         }

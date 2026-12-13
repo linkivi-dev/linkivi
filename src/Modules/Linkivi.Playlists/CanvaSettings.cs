@@ -34,6 +34,26 @@ public sealed record CanvaSettings
 
     public DateTimeOffset? ExportedAt { get; init; }
 
+    /// <summary>When the design exported was last changed in Canva: a later change says « Modifié dans Canva » (rule 92).</summary>
+    public DateTimeOffset? DesignUpdatedAt { get; init; }
+
+    /// <summary>The export of « Mettre à jour depuis Canva » while it runs, or once it failed; the pages shown stay those of <see cref="ExportId"/>.</summary>
+    public Guid? UpdateId { get; init; }
+
+    /// <summary>« Toutes les pages » (the default) follows the design; otherwise only the <see cref="Chosen"/> pages pass (rule 90).</summary>
+    public bool AllPages { get; init; } = true;
+
+    /// <summary>The numbers of the pages chosen, from 1, in Canva's order; a page that leaves the design at an update leaves the choice.</summary>
+    public IReadOnlyList<int> Chosen { get; init; } = [];
+
+    /// <summary><see cref="ContentSettings.Whole"/> (the default) or <see cref="ContentSettings.Fill"/> (rule 91).</summary>
+    public string Fit { get; init; } = ContentSettings.Whole;
+
+    /// <summary>Around a page shown whole: blurred (the default for pages), black (the default for a video) or a colour.</summary>
+    public string? Background { get; init; }
+
+    public string? BackgroundColor { get; init; }
+
     /// <summary>One duration for every page (rule 90).</summary>
     public int SecondsPerPage { get; init; } = 10;
 
@@ -55,20 +75,30 @@ public sealed record CanvaSettings
 
     public string NameShown => Name ?? Title;
 
-    /// <summary>How long the content lasts: the pages exported, or announced while the export runs, each for its duration; the video times its plays.</summary>
+    /// <summary>The pages that pass: all of them, or those chosen, in Canva's order.</summary>
+    public IReadOnlyList<Guid> Played => AllPages ? Pages : Pages.Where((_, i) => Chosen.Contains(i + 1)).ToList();
+
+    /// <summary>How many pages pass: those exported, or announced while the export runs.</summary>
+    public int PlayedCount => AllPages ? (Pages.Count > 0 ? Pages.Count : PageCount) : Chosen.Count(n => n <= (Pages.Count > 0 ? Pages.Count : PageCount));
+
+    public string BackgroundShown => Background ?? (IsVideo ? ContentSettings.Black : ContentSettings.Blur);
+
+    /// <summary>How long the content lasts: the pages that pass, each for its duration; the video times its plays.</summary>
     public int TotalSeconds => IsVideo
         ? Math.Max(Applications.MinSeconds, VideoSeconds) * Plays
-        : Math.Max(1, Pages.Count > 0 ? Pages.Count : PageCount) * SecondsPerPage;
+        : Math.Max(1, PlayedCount) * SecondsPerPage;
 
-    /// <summary>The pages as a Diaporama images or Diaporama vidéos would play them: each page whole on a blurred background, a video on black (rules 89 and 91).</summary>
+    /// <summary>The pages that pass as a Diaporama images or Diaporama vidéos would play them, framed as set (rules 89 and 91).</summary>
     public SlideshowSettings AsSlideshow() => new()
     {
         Media = IsVideo
             ? Pages.Take(1).Select(p => new SlideshowMedia(p, Seconds: Math.Max(Applications.MinSeconds, VideoSeconds)) { Plays = Plays }).ToList()
-            : Pages.Take(MaxPages).Select(p => new SlideshowMedia(p)).ToList(),
+            : Played.Take(MaxPages).Select(p => new SlideshowMedia(p)).ToList(),
         SecondsPerImage = SecondsPerPage,
         Transition = IsVideo ? SlideshowSettings.NoTransition : Transition,
-        Background = IsVideo ? ContentSettings.Black : ContentSettings.Blur,
+        Fit = Fit,
+        Background = BackgroundShown,
+        BackgroundColor = BackgroundColor,
         Volume = Volume,
         From = From,
         To = To,

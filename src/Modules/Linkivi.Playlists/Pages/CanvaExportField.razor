@@ -1,0 +1,102 @@
+@* « Depuis Canva » in the window of a Canva content (applications.md, rules 92 to 94; maquette applications-canva, section 5): when the pages
+   were exported, « Modifié dans Canva » once the design changed since, « Mettre à jour depuis Canva » and its progress, or why it cannot run. *@
+@using System.Globalization
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaPageText> T
+
+<div class="set export" data-canva-export-field>
+  <div class="set-title"><b>@T["FromCanva"]</b></div>
+  @if (Busy is { } running)
+  {
+    var (page, total) = (Math.Min(running.PagesDone + 1, Math.Max(1, running.PageCount)), Math.Max(1, running.PageCount));
+    <div class="export-line" data-canva-export="@running.Id" data-ended="@T["UpdateEnded"]">
+      <b data-canva-progress data-template="@T[Updating ? "UpdatingPage" : "BadgePreparing", "{0}", "{1}"]">@T[Updating ? "UpdatingPage" : "BadgePreparing", page, total]</b>
+      @if (When is { } at)
+      {
+        <span>@at</span>
+      }
+    </div>
+    <span class="progress" aria-hidden="true"><span style="width:@((100 * running.PagesDone / total).ToString(CultureInfo.InvariantCulture))%"></span></span>
+    <span class="hint">@T["UpdatingHint"]</span>
+  }
+  else
+  {
+    @if (When is { } at)
+    {
+      <div class="export-line"><span>@at</span>@if (ChangedOn is { } changed)
+        {
+          <span class="tag tag-warn" data-canva-changed>@T["ChangedOn", changed]</span>
+        }</div>
+    }
+    @if (Failed is { } problem)
+    {
+      <div class="alert alert-error" role="alert"><div class="row-inline"><span>@T[Updating ? "UpdateFailed" : "ExportFailed", T["Problem" + problem]]</span>
+        @if (CanEdit && Reach == CanvaReach.Ready && Check is not { Gone: true })
+        {
+          <button class="btn btn-secondary btn-small" type="submit" name="act" value="update">@T["Retry"]</button>
+        }</div></div>
+    }
+    @if (Reach is CanvaReach.Lost or CanvaReach.NoAccount)
+    {
+      <div class="alert alert-warn" data-canva-lost><div class="row-inline"><span>@T[Reach == CanvaReach.Lost ? "LostUpdate" : "NoAccountUpdate"]</span>
+        @if (CanManage)
+        {
+          <a class="btn btn-secondary btn-small" href="@(Reach == CanvaReach.Lost ? ICanvaAccount.ConnectPath : "/settings/apps?connect=canva")">@T[Reach == CanvaReach.Lost ? "Reconnect" : "Connect"]</a>
+        }
+        else
+        {
+          <span class="muted">@T[Reach == CanvaReach.Lost ? "LostAsk" : "NoneAsk"]</span>
+        }</div></div>
+    }
+    else if (CanEdit && Check is not { Gone: true } && Failed is null)
+    {
+      <button class="btn btn-secondary" type="submit" name="act" value="update" data-canva-update>@T["Update"]</button>
+      <span class="hint">@T["UpdateHint"]</span>
+    }
+  }
+  @if (Error is { } error)
+  {
+    <span class="error" role="alert">@error</span>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public CanvaSettings Settings { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public CanvaState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  /// <summary>An update asked for: its export, rather than the first one, is followed.</summary>
+  private bool Updating => Settings.UpdateId is not null;
+
+  private CanvaReach Reach => State.Reach;
+
+  private CanvaDesignCheck? Check => State.Check;
+
+  private CanvaExportView? Busy => State.Running(Settings);
+
+  private CanvaExportProblem? Failed => State.Followed(Settings) is { State: CanvaExportState.Failed, Problem: var problem } ? problem : null;
+
+  /// <summary>« Exporté le 10 déc. à 14 h 32 ».</summary>
+  private string? When => Settings.ExportedAt is { } at
+    ? T["Exported", TimeZoneInfo.ConvertTime(at, Zone).ToString(T["ExportedLongFormat"].Value, CultureInfo.CurrentCulture)].Value
+    : null;
+
+  /// <summary>The day the design changed in Canva after its export (rule 92); null when it did not, or when Canva does not say.</summary>
+  private string? ChangedOn => State.Changed(Settings) && Check?.UpdatedAt is { } updated
+    ? TimeZoneInfo.ConvertTime(updated, Zone).ToString(T["ExportedFormat"].Value, CultureInfo.CurrentCulture)
+    : null;
+}

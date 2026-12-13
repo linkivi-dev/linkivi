@@ -23,6 +23,12 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     /// <summary>Canva refuses to export: the design needs a licence the account has not.</summary>
     public bool RefusesExports { get; set; }
 
+    /// <summary>The designs changed in Canva since the catalogue, and when.</summary>
+    private readonly ConcurrentDictionary<string, DateTimeOffset> changed = new();
+
+    /// <summary>The designs deleted in Canva.</summary>
+    private readonly ConcurrentDictionary<string, bool> deleted = new();
+
     /// <summary>How many access tokens were given, for the tests.</summary>
     public int Refreshed => spent.Count;
 
@@ -39,13 +45,13 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
         Fail();
         var words = search?.Trim() ?? "";
         return Task.FromResult<IReadOnlyList<CanvaDesign>>(
-            FakeCanvaCatalog.Designs.Where(d => d.Title.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList());
+            FakeCanvaCatalog.Designs.Select(d => Now(d.Id)).OfType<CanvaDesign>().Where(d => d.Title.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList());
     }
 
     public Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken)
     {
         Fail();
-        return Task.FromResult(FakeCanvaCatalog.Find(designId));
+        return Task.FromResult(Now(designId));
     }
 
     public Task<string> StartExportAsync(string access, CanvaDesign design, CancellationToken cancellationToken)
@@ -71,6 +77,17 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
             ? FakeCanvaCatalog.Video()
             : (Stream)new MemoryStream(FakeCanvaCatalog.Page(id, page, thumbnail: false)));
     }
+
+    /// <summary>A design changed in Canva at <paramref name="at"/>: « Modifié dans Canva » for the contents exported before.</summary>
+    public void Change(string designId, DateTimeOffset at) => changed[designId] = at;
+
+    /// <summary>A design deleted in Canva: « Supprimé dans Canva ».</summary>
+    public void Delete(string designId) => deleted[designId] = true;
+
+    /// <summary>The design as Canva gives it now: null once deleted.</summary>
+    private CanvaDesign? Now(string designId) =>
+        deleted.ContainsKey(designId) ? null
+        : FakeCanvaCatalog.Find(designId) is { } design ? design with { UpdatedAt = changed.TryGetValue(designId, out var at) ? at : design.UpdatedAt } : null;
 
     /// <summary>Canva down, or an access token Canva no longer takes once the access is withdrawn.</summary>
     private void Fail(bool withAccess = true)

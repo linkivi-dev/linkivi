@@ -32,6 +32,8 @@
               window.location.reload();
               return;
             }
+            const ended = row.querySelector("[data-canva-progress]");
+            if (ended && row.dataset.ended) ended.textContent = row.dataset.ended;
             continue;
           }
           const badge = row.querySelector("[data-canva-progress]");
@@ -41,5 +43,48 @@
         }
       }
     }, 3000);
+  }
+}
+
+// Window of a Canva content (rules 90 and 91): a click on a page shows it; its tick says whether it passes, and the count, the total and
+// « Toutes les pages » / « Pages choisies » follow. Without script, the form posts the choice and the ticks as they are.
+{
+  const form = document.querySelector("[data-canva-window]");
+  const strip = form?.querySelector("[data-canva-pages]");
+  if (form && strip) {
+    const chips = Array.from(strip.querySelectorAll(".slide-chip"));
+    const ticks = chips.map((chip) => chip.querySelector("input[name=Page]"));
+    const stage = form.querySelector("[data-canva-stage]");
+    const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    const fill = (template, ...values) => values.reduce((text, value, i) => text.replace(`{${i}}`, String(value)), template);
+    const secondsOf = () => {
+      const [minutes, seconds] = (form.querySelector("[name=Seconds]")?.value ?? "0:10").split(":").map(Number);
+      return seconds === undefined ? minutes : minutes * 60 + seconds;
+    };
+
+    const update = () => {
+      const kept = ticks.filter((tick) => tick.checked).length;
+      chips.forEach((chip, i) => chip.classList.toggle("is-out", !ticks[i].checked));
+      form.querySelector("[data-pages-count]").textContent = fill(form.dataset.pagesTemplate, kept, chips.length);
+      const all = form.querySelector(`[name=Pages][value="${kept === chips.length ? "all" : "some"}"]`);
+      if (all) all.checked = true;
+      const seconds = secondsOf();
+      form.querySelector("[data-total-label]").textContent = fill(form.dataset.totalTemplate, kept, form.querySelector("[name=Seconds]")?.value ?? "");
+      form.querySelector("[data-total]").textContent = clock(kept * seconds);
+    };
+
+    strip.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (!go) return;
+      stage.querySelectorAll("img").forEach((img) => { img.src = go.dataset.go; });
+      chips.forEach((chip) => chip.classList.toggle("on", chip.contains(go)));
+      const label = form.querySelector("[data-stage-label]");
+      if (label) label.textContent = fill(form.dataset.stageTemplate, go.closest(".slide-chip").dataset.n, chips.length);
+    });
+    form.addEventListener("change", (event) => {
+      if (event.target.name === "Pages" && event.target.value === "all") ticks.forEach((tick) => { tick.checked = true; });
+      if (["Page", "Pages", "Seconds"].includes(event.target.name)) update();
+    });
+    form.addEventListener("input", (event) => { if (event.target.name === "Seconds") update(); });
   }
 }

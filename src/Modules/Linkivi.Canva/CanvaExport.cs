@@ -41,6 +41,9 @@ internal sealed class CanvaExport : IOrganizationOwned
 
     public DateTimeOffset? ExportedAt { get; set; }
 
+    /// <summary>When the design exported was last changed in Canva, as Canva gave it at the export.</summary>
+    public DateTimeOffset? DesignUpdatedAt { get; set; }
+
     public CanvaExportView View() =>
-        new(Id, DesignId, State, Pages.Count, PageCount, Pages, IsVideo, VideoSeconds, ExportedAt, Problem);
+        new(Id, DesignId, State, Pages.Count, PageCount, Pages, IsVideo, VideoSeconds, ExportedAt, Problem, DesignUpdatedAt);
 }

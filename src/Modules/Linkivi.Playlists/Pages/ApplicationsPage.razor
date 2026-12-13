@@ -83,6 +83,10 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
       </div>
       <div class="modal-body">
         <p>@T["UninstallText", Name(removed)]</p>
+        @if (removed == Applications.Canva && apps.FirstOrDefault(a => a.Application == removed) is { Contents: > 0 } used)
+        {
+          <p data-uninstall-used>@T["CanvaUninstallUsed", Contents(used.Contents), Lists(used.Playlists)]</p>
+        }
         <p class="muted">@T["UninstallKeeps"]@if (removed == Applications.Canva && canvaAccount is not null)
           {
             @(" " + T["CanvaUninstallDisconnects"])

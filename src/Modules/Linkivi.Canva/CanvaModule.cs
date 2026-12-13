@@ -25,6 +25,8 @@ public sealed class CanvaModule : IModule
         services.AddSingleton<CanvaExportQueue>();
         services.AddScoped<CanvaSession>();
         services.AddScoped<CanvaExportRun>();
+        services.AddScoped<CanvaDesignChecker>();
+        services.AddScoped<Linkivi.Media.Contracts.IMediaUsage, CanvaMediaUsage>();
         services.AddScoped<ICanvaDesigns, CanvaDesignService>();
         services.AddHostedService<CanvaExportWorker>();
         switch (section.GetValue<string>(nameof(CanvaOptions.Source)) ?? "Web")

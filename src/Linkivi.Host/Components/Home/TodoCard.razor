@@ -1,4 +1,4 @@
-@* « À faire » (spec accueil.md, rules 8 and 9): offline screens, screens to publish, failed conversions, contents that stop; « Tout tourne » when nothing waits. *@
+@* « À faire » (spec accueil.md, rules 8 and 9): offline screens, screens to publish, failed conversions, contents that stop, the Canva account to reconnect; « Tout tourne » when nothing waits. *@
 @inject IStringLocalizer<HomeText> T
 
 @if (!View.HasTodo)
@@ -101,6 +101,17 @@ else
           }
         </li>
       }
+      @if (View.CanvaLost)
+      {
+        <li class="todo is-warn" data-todo="canva">
+          <span class="todo-icon"><Icon Name="alert" Class="i-sm" /></span>
+          <span class="todo-text">
+            <span><b>@T["CanvaLost"]</b></span>
+            <small>@T["CanvaLostText"]</small>
+          </span>
+          <a class="btn btn-secondary btn-small" href="@Linkivi.Canva.Contracts.ICanvaAccount.ConnectPath">@T["CanvaReconnect"]</a>
+        </li>
+      }
       @foreach (var content in View.Playlists.Ending)
       {
         <li class="todo is-info">
@@ -124,7 +135,7 @@ else
   public HomeView View { get; set; } = null!;
 
   private int Count => Math.Min(View.Screens.Offline.Count, MaxOffline + 1) + (View.Screens.Pending.Count > 0 ? 1 : 0) + View.Screens.Publications.Count
-    + View.Media.Failed.Count + View.Playlists.Ending.Count;
+    + View.Media.Failed.Count + View.Playlists.Ending.Count + (View.CanvaLost ? 1 : 0);
 
   private string FailureText(Linkivi.Screens.ScheduledPublicationView failed)
   {
