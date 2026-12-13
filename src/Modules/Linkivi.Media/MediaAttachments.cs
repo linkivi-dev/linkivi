@@ -13,10 +13,16 @@ internal sealed partial class MediaService : IAttachedMedia
         return ImportOneAsync(file, attached: true, cancellationToken);
     }
 
+    /// <summary>
+    /// A file attached lately is kept: its module may not have noted it yet (a Canva export notes its pages once they are all imported).
+    /// </summary>
+    private static readonly TimeSpan AttachedSettling = TimeSpan.FromMinutes(30);
+
     public async Task<int> ForgetUnusedAsync(CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
-        var attached = await db.Items.Where(i => i.Attached).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var settled = clock.GetUtcNow() - AttachedSettling;
+        var attached = await db.Items.Where(i => i.Attached && i.CreatedAt < settled).ToListAsync(cancellationToken).ConfigureAwait(false);
         if (attached.Count == 0)
         {
             return 0;
@@ -32,7 +38,14 @@ internal sealed partial class MediaService : IAttachedMedia
         foreach (var item in unused)
         {
             queue.Cancel(item.Id);
-            await ForgetAsync(item, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await ForgetAsync(item, cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                db.ChangeTracker.Clear();
+            }
         }
 
         return unused.Count;

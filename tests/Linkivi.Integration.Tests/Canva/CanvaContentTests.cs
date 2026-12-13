@@ -82,6 +82,7 @@ public class CanvaContentTests(PostgresFixture postgres)
         var after = Applications.ReadCanva(Assert.Single(await ItemsAsync(host, horizon, id)).Application, Assert.Single(await ItemsAsync(host, horizon, id)).Settings)!;
         var kept = await InMediaAsync(host, horizon, db => db.Items.Where(i => before.Pages.Contains(i.Id)).CountAsync(Ct));
         await PublishAsync(host, horizon, id);
+        await SettleAsync(host, horizon);
         using var tidy = await AddDesignAsync(owner, id, await VersionAsync(host, horizon, id), "fake-figures");
         await FinishedAsync(host, horizon);
         var swept = await InMediaAsync(host, horizon, db => db.Items.Where(i => before.Pages.Contains(i.Id)).CountAsync(Ct));
@@ -97,6 +98,33 @@ public class CanvaContentTests(PostgresFixture postgres)
         Assert.Equal(0, swept);
         Assert.DoesNotContain("Modifié dans Canva", row, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, update.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_update_whose_export_fails_keeps_the_pages_and_the_window_says_so()
+    {
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        var id = await CreateAsync(owner, "Bienvenue");
+        await ReadyAsync(owner);
+        using var _ = await AddDesignAsync(owner, id, await VersionAsync(host, horizon, id), "fake-welcome");
+        await FinishedAsync(host, horizon);
+        var item = Assert.Single(await ItemsAsync(host, horizon, id));
+        var before = Applications.ReadCanva(item.Application, item.Settings)!;
+        host.Service<FakeCanvaDesigns>().RefusesExports = true;
+
+        using var update = await WindowAsync(owner, id, item.Id, await VersionAsync(host, horizon, id), ("act", "update"), ("Seconds", "0:10"));
+        await FinishedAsync(host, horizon);
+        var after = Applications.ReadCanva(item.Application, Assert.Single(await ItemsAsync(host, horizon, id)).Settings)!;
+        var window = await PageAsync(owner, $"/playlists/{id}?content={item.Id}");
+        var row = await PageAsync(owner, $"/playlists/{id}");
+
+        Assert.Equal(before.Pages, after.Pages);
+        Assert.NotNull(after.UpdateId);
+        Assert.Contains("La mise à jour n’a pas abouti : Export refusé par Canva.", window, StringComparison.Ordinal);
+        Assert.Contains("Export refusé par Canva", row, StringComparison.Ordinal);
+        Assert.Equal(6, await InMediaAsync(host, horizon, db => db.Items.Where(i => before.Pages.Contains(i.Id)).CountAsync(Ct)));
     }
 
     [Fact]
@@ -117,6 +145,7 @@ public class CanvaContentTests(PostgresFixture postgres)
         var row = await PageAsync(owner, $"/playlists/{id}");
         var window = await PageAsync(owner, $"/playlists/{id}?content={item.Id}");
         var picker = await PageAsync(owner, $"/playlists/{id}?add=canva&content={item.Id}");
+        await SettleAsync(host, horizon);
         using var changed = await AddDesignAsync(owner, id, await VersionAsync(host, horizon, id), "fake-week", $"&content={item.Id}");
         await FinishedAsync(host, horizon);
         var now = Assert.Single(await ItemsAsync(host, horizon, id));
@@ -190,6 +219,10 @@ public class CanvaContentTests(PostgresFixture postgres)
     private static Task<HttpResponseMessage> WindowAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>
         PostAsync(client, $"/playlists/{playlist}?content={content}", "canva-content",
             [("Input.Version", version), .. fields.Any(f => f.Key == "act") ? fields : [("act", "save"), .. fields]]);
+
+    /// <summary>The pages attached long ago: a page attached in the last 30 minutes is never deleted (ADR 0037).</summary>
+    private static Task<int> SettleAsync(Linkivi.Integration.Tests.Accounts.AccountsHost host, Guid organization) =>
+        InMediaAsync(host, organization, db => db.Items.Where(i => i.Attached).ExecuteUpdateAsync(s => s.SetProperty(i => i.CreatedAt, i => i.CreatedAt.AddHours(-1)), Ct));
 
     private static int CountOf(string page, string text) => (page.Length - page.Replace(text, "", StringComparison.Ordinal).Length) / text.Length;
 }

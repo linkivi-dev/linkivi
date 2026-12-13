@@ -25,7 +25,7 @@ internal sealed class CanvaJoin(PlaylistsDbContext db, PlaylistChanges changes, 
             {
                 if (await JoinAsync(done, cancellationToken).ConfigureAwait(false))
                 {
-                    await attached.ForgetUnusedAsync(cancellationToken).ConfigureAwait(false);
+                    await TidyAsync(cancellationToken).ConfigureAwait(false);
                 }
 
                 return;
@@ -34,6 +34,18 @@ internal sealed class CanvaJoin(PlaylistsDbContext db, PlaylistChanges changes, 
             {
                 db.ChangeTracker.Clear();
             }
+        }
+    }
+
+    /// <summary>The pages no content uses any more go; secondary, it never fails the export (the member who asked may have lost the right).</summary>
+    private async Task TidyAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await attached.ForgetUnusedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (UnauthorizedAccessException)
+        {
         }
     }
 
@@ -46,7 +58,8 @@ internal sealed class CanvaJoin(PlaylistsDbContext db, PlaylistChanges changes, 
         return settings with
         {
             ExportId = done.Id,
-            UpdateId = null,
+            UpdateId = settings.UpdateId == done.Id ? null : settings.UpdateId,
+            IsVideo = done.IsVideo,
             Pages = done.Pages,
             PageCount = done.PageCount,
             VideoSeconds = done.VideoSeconds,

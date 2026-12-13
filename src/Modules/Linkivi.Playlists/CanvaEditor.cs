@@ -25,7 +25,10 @@ internal sealed class CanvaEditor(
     PlaylistsDbContext db, ApplicationSettings applications, PlaylistChanges changes, ICanvaDesigns designs, IOrganizationDirectory organizations,
     IAttachedMedia attached)
 {
-    /// <summary>A design joins the list, or takes the place of the design of <paramref name="contentId"/>, whose settings stay.</summary>
+    /// <summary>
+    /// A design joins the list, or takes the place of the design of <paramref name="contentId"/>: its settings stay, all the pages of the new
+    /// design will pass, and the pages shown stay until its export is done (rule 91; ADR 0037).
+    /// </summary>
     public async Task<(CanvaAddOutcome Outcome, CanvaReach Reach)> AddAsync(
         Guid id, uint version, string designId, int? position = null, Guid? contentId = null, CancellationToken cancellationToken = default)
     {
@@ -37,10 +40,9 @@ internal sealed class CanvaEditor(
         var seconds = Math.Clamp((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10, Applications.MinSeconds, Applications.MaxSeconds);
         return await ExportAsync(id, version, designId, (start, design, items) =>
         {
-            var fresh = Fresh(start, design);
             if (contentId is null)
             {
-                return Insert(id, items, fresh with { SecondsPerPage = seconds }, position);
+                return Insert(id, items, Fresh(start, design) with { SecondsPerPage = seconds }, position);
             }
 
             if (items.Find(i => i.Id == contentId) is not { Application: Applications.Canva } item || Applications.ReadCanva(item.Application, item.Settings) is not { } old)
@@ -48,18 +50,15 @@ internal sealed class CanvaEditor(
                 return null;
             }
 
-            return Keep(item, fresh with
+            return Keep(item, old with
             {
-                SecondsPerPage = old.SecondsPerPage,
-                Plays = old.Plays,
-                Volume = old.Volume,
-                Transition = old.Transition,
-                From = old.From,
-                To = old.To,
-                Name = old.Name,
-                Fit = old.Fit,
-                Background = old.Background,
-                BackgroundColor = old.BackgroundColor,
+                DesignId = design.Id,
+                Title = design.Title,
+                Width = design.Width,
+                Height = design.Height,
+                UpdateId = start.ExportId,
+                AllPages = true,
+                Chosen = [],
             });
         }, touchesDraft: true, cancellationToken).ConfigureAwait(false);
     }
@@ -151,7 +150,7 @@ internal sealed class CanvaEditor(
                 return Task.FromResult(PlaylistOutcome.NotFound);
             }
 
-            refused = Refusal(settings with { Pages = [], PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages });
+            refused = Refusal(settings with { Pages = [], IsVideo = design.Kind == CanvaDesignKind.Video, PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages });
             return Task.FromResult(refused is null ? PlaylistOutcome.Done : PlaylistOutcome.TooLong);
         }, touchesDraft, cancellationToken).ConfigureAwait(false);
         await designs.StartAsync(start.ExportId, keep: outcome == PlaylistOutcome.Done, cancellationToken).ConfigureAwait(false);

@@ -76,7 +76,6 @@ public partial class PlaylistPage
         switch (outcome)
         {
             case CanvaAddOutcome.Done when changing is { } changed:
-                await CanvaContents.TidyAsync();
                 Navigation.NavigateTo($"{Back}?content={changed}");
                 break;
             case CanvaAddOutcome.Done:

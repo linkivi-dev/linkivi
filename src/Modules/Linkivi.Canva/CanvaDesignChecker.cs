@@ -52,14 +52,8 @@ internal sealed class CanvaDesignChecker(CanvaDbContext db, CanvaSession session
             foreach (var id in stale)
             {
                 var design = await source.FindAsync(access, id, cancellationToken).ConfigureAwait(false);
-                if (known.Find(c => c.DesignId == id) is not { } check)
-                {
-                    check = new CheckedDesign { DesignId = id };
-                    db.DesignChecks.Add(check);
-                    known.Add(check);
-                }
-
-                (check.UpdatedAt, check.Gone, check.CheckedAt) = (design?.UpdatedAt ?? check.UpdatedAt, design is null, now);
+                var check = Checked(id, known, now);
+                (check.UpdatedAt, check.Gone) = (design?.UpdatedAt ?? check.UpdatedAt, design is null);
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or CanvaAccessException or JsonException
@@ -71,10 +65,28 @@ internal sealed class CanvaDesignChecker(CanvaDbContext db, CanvaSession session
             }
 
             reach = CanvaReach.Down;
+            stale.ForEach(id => Checked(id, known, now));
         }
 
         await SaveAsync(cancellationToken).ConfigureAwait(false);
         return reach;
+    }
+
+    /// <summary>
+    /// The reading of a design, noted at <paramref name="now"/> even when Canva did not answer: the next pages wait 10 minutes before
+    /// asking again, rather than waiting for Canva each time.
+    /// </summary>
+    private CheckedDesign Checked(string id, List<CheckedDesign> known, DateTimeOffset now)
+    {
+        if (known.Find(c => c.DesignId == id) is not { } check)
+        {
+            check = new CheckedDesign { DesignId = id };
+            db.DesignChecks.Add(check);
+            known.Add(check);
+        }
+
+        check.CheckedAt = now;
+        return check;
     }
 
     /// <summary>Two pages that read the same designs at once: the second one's reading is dropped, the first one's is kept.</summary>

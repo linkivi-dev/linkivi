@@ -54,10 +54,14 @@
         @if (Shown.IsVideo)
         {
           <SoundField On="@(Shown.Volume > 0)" Volume="@(Shown.Volume > 0 ? Shown.Volume : 100)" />
-          <div class="set field @(Errors.ContainsKey("Plays") ? "invalid" : "")">
+          <div class="set field @(Errors.ContainsKey("Plays") || Errors.ContainsKey("Total") ? "invalid" : "")">
             <div class="set-title"><label for="content-plays"><b>@W["Plays"]</b></label></div>
             <Stepper Id="content-plays" Name="Plays" Value="@Shown.Plays.ToString(System.Globalization.CultureInfo.InvariantCulture)" Min="1" Max="@ContentSettings.MaxPlays"
                      Unit="@W["PlaysUnit"]" MinusLabel="@W["PlaysLess"]" PlusLabel="@W["PlaysMore"]" />
+            @if (Errors.ContainsKey("Total"))
+            {
+              <span class="error">@T["TooLong"]</span>
+            }
             <div class="total"><span>@T["Duration"]</span><b>@Durations.Clock(Shown.TotalSeconds)</b></div>
           </div>
         }
