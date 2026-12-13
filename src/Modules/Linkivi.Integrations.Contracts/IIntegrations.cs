@@ -17,6 +17,12 @@ public interface IIntegrations
 
     /// <summary>True when the provider is plugged, offers this use and its switch is on (rule 13).</summary>
     Task<bool> IsOnAsync(string key, ProviderUse use, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The return address declared at the provider, the one the console shows (rule 11): <c>&lt;Key&gt;:RedirectUri</c> when set, otherwise
+    /// <c>Platform:PublicUrl</c>, otherwise <paramref name="origin"/>, followed by the provider's return path.
+    /// </summary>
+    string Callback(string key, string origin);
 }
 
 /// <summary>What a provider serves for (rule 13): « Connexion avec … » on the sign-in page, its applications in the Store.</summary>

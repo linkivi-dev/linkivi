@@ -177,6 +177,19 @@ internal sealed class ProviderSettings(
         }
     }
 
+    /// <summary>The saved secret, or none when it can no longer be read (Data Protection keys lost): it has to be typed again.</summary>
+    private string? Saved(PluggedProvider row)
+    {
+        try
+        {
+            return secrets.Unprotect(row.Secret!);
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
     private async Task<ProviderLine> LineAsync(ShippedProvider provider, PluggedProvider? row, CancellationToken cancellationToken)
     {
         var state = server.For(provider.Key) is not null ? ProviderState.Server
@@ -197,7 +210,7 @@ internal sealed class ProviderSettings(
             return configured;
         }
 
-        var secret = input.Secret is { Length: > 0 } typed ? typed : row is { HasCredentials: true } ? secrets.Unprotect(row.Secret!) : null;
+        var secret = input.Secret is { Length: > 0 } typed ? typed : row is { HasCredentials: true } ? Saved(row) : null;
         if (string.IsNullOrWhiteSpace(input.ClientId) || secret is null
             || (provider.IsApple && (string.IsNullOrWhiteSpace(input.TeamId) || string.IsNullOrWhiteSpace(input.KeyId))))
         {

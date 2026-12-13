@@ -9,6 +9,9 @@ namespace Linkivi.Integrations.Pages;
 /// </summary>
 public sealed record PlugValues(string? ClientId, string? Secret, string? TeamId, string? KeyId, bool SignIn, bool Apps)
 {
+    /// <summary>Never the secret (rule 12).</summary>
+    public override string ToString() => $"{nameof(PlugValues)} {{ ClientId = {ClientId} }}";
+
     public static PlugValues Of(ProviderLine line)
     {
         ArgumentNullException.ThrowIfNull(line);

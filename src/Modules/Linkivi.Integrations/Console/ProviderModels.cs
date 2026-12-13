@@ -32,7 +32,11 @@ public sealed record ProviderDetails(ProviderLine Line, string? ServerClientId, 
 /// What the window posts. <see cref="Secret"/> is null to keep the saved one; for Apple it is the private key (.p8), with
 /// <see cref="TeamId"/> and <see cref="KeyId"/>.
 /// </summary>
-internal sealed record ProviderInput(string? ClientId, string? Secret, string? TeamId, string? KeyId, bool SignIn, bool Apps);
+internal sealed record ProviderInput(string? ClientId, string? Secret, string? TeamId, string? KeyId, bool SignIn, bool Apps)
+{
+    /// <summary>Never the secret (rule 12).</summary>
+    public override string ToString() => $"{nameof(ProviderInput)} {{ ClientId = {ClientId} }}";
+}
 
 internal enum SaveOutcome
 {

@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 
 namespace Linkivi.Canva;
 
@@ -28,7 +27,7 @@ internal static class CanvaEndpoints
     public static void Map(IEndpointRouteBuilder endpoints, bool fake)
     {
         endpoints.MapGet(ICanvaAccount.ConnectPath, async (HttpContext http, ISignedInPerson person, IInstalledApplications applications, ICanvaProvider provider,
-            CanvaConnection connection, IIntegrations integrations, IOptions<CanvaOptions> options, CancellationToken cancellationToken) =>
+            CanvaConnection connection, IIntegrations integrations, CancellationToken cancellationToken) =>
         {
             if (person.Organization is not { CanManage: true } member
                 || !await applications.IsOnAsync(IInstalledApplications.Canva, cancellationToken).ConfigureAwait(false))
@@ -42,10 +41,10 @@ internal static class CanvaEndpoints
             }
 
             var (state, challenge) = connection.Start(http, member.OrganizationId);
-            return Results.Redirect(provider.AuthorizeAddress(credentials, state, challenge, Redirect(http, options.Value)));
+            return Results.Redirect(provider.AuthorizeAddress(credentials, state, challenge, Redirect(http, integrations)));
         });
         endpoints.MapGet(CallbackPath, async (string? code, string? state, string? error, HttpContext http, ISignedInPerson person, CanvaConnection connection,
-            ICanvaProvider provider, CanvaAccountService accounts, IIntegrations integrations, IOptions<CanvaOptions> options, CancellationToken cancellationToken) =>
+            ICanvaProvider provider, CanvaAccountService accounts, IIntegrations integrations, CancellationToken cancellationToken) =>
         {
             if (person.Organization is not { CanManage: true } member)
             {
@@ -67,7 +66,7 @@ internal static class CanvaEndpoints
                 return Back("unavailable");
             }
 
-            if (await provider.ExchangeAsync(credentials, code, verifier, Redirect(http, options.Value), cancellationToken).ConfigureAwait(false) is not { } grant)
+            if (await provider.ExchangeAsync(credentials, code, verifier, Redirect(http, integrations), cancellationToken).ConfigureAwait(false) is not { } grant)
             {
                 return Back("failed");
             }
@@ -88,8 +87,8 @@ internal static class CanvaEndpoints
 
     private static IResult Back(string outcome) => Results.Redirect($"{Settings}?canva={outcome}");
 
-    private static string Redirect(HttpContext http, CanvaOptions options) =>
-        options.RedirectUri is { Length: > 0 } configured ? configured : $"{http.Request.Scheme}://{http.Request.Host}{CallbackPath}";
+    private static string Redirect(HttpContext http, IIntegrations integrations) =>
+        integrations.Callback(IIntegrations.Canva, $"{http.Request.Scheme}://{http.Request.Host}");
 
     private static string FakePage(string state, IStringLocalizer<CanvaText> t)
     {

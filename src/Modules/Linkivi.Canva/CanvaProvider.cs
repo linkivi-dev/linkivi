@@ -22,8 +22,8 @@ internal interface ICanvaProvider
 internal sealed record CanvaGrant(string RefreshToken, string UserId, string TeamId, string DisplayName);
 
 /// <summary>
-/// The settings of Canva on the server. The client id and secret are no longer here: they are plugged in the console, or set as a
-/// fallback in <c>Canva:ClientId</c> and <c>Canva:ClientSecret</c>, which the Integrations module reads (ADR 0035).
+/// The settings of Canva on the server. The client id, secret and return address are not here: they are plugged in the console, or set
+/// as a fallback in <c>Canva:ClientId</c>, <c>Canva:ClientSecret</c> and <c>Canva:RedirectUri</c>, which the Integrations module reads (ADR 0035).
 /// </summary>
 public sealed class CanvaOptions
 {
@@ -31,9 +31,6 @@ public sealed class CanvaOptions
 
     /// <summary>« Web » (the default) or « Fake » for the tests, the demo and local work.</summary>
     public string Source { get; set; } = "Web";
-
-    /// <summary>The return address declared in Canva's portal; by default this server's « /canva/callback ».</summary>
-    public string? RedirectUri { get; set; }
 
     public int TimeoutSeconds { get; set; } = 10;
 }

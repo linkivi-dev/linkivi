@@ -51,7 +51,8 @@
 
   private async Task UnplugAsync()
   {
-    await Settings.UnplugAsync(Provider.Key);
-    Navigation.NavigateTo($"{ConsoleLayout.IntegrationsPath}?done=unplugged&key={Provider.Key}");
+    Navigation.NavigateTo(await Settings.UnplugAsync(Provider.Key)
+        ? $"{ConsoleLayout.IntegrationsPath}?done=unplugged&key={Provider.Key}"
+        : ConsoleLayout.IntegrationsPath);
   }
 }

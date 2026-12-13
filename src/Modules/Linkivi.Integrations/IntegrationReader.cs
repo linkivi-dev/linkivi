@@ -56,6 +56,9 @@ internal sealed partial class IntegrationReader(IntegrationsDbContext db, Server
         return plugged && (row is null || (use == ProviderUse.SignIn ? row.SignInOn : row.AppsOn));
     }
 
+    public string Callback(string key, string origin) =>
+        server.Callback(ProviderCatalog.Find(key) ?? throw new ArgumentException($"Unknown provider {key}.", nameof(key)), origin);
+
     private Task<PluggedProvider?> FindAsync(string key, CancellationToken cancellationToken) =>
         db.Providers.AsNoTracking().SingleOrDefaultAsync(p => p.Key == key, cancellationToken);
 

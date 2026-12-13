@@ -53,6 +53,9 @@ public class AppLockTests(PostgresFixture postgres)
         var settings = await PageAsync(owner, "/settings/apps");
         var store = await PageAsync(owner, "/settings/apps?add=true&app=Canva");
         var column = await PageAsync(owner, $"/playlists/{playlist}");
+        using var connect = await owner.GetAsync(new Uri("/canva/connect", UriKind.Relative), Token);
+        using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "canva:off"));
+        using var disconnect = await PostAsync(owner, "/settings/apps?disconnect=canva", "canva-disconnect");
         var account = await AccountAsync(host, horizon);
         using var ___ = await PlugAsync(team, "canva", "save", ("ClientId", "OC-abc"), ("Secret", "cnvca-secret"));
         var back = await PageAsync(owner, "/settings/apps");
@@ -66,6 +69,8 @@ public class AppLockTests(PostgresFixture postgres)
         Assert.Contains("Désinstaller", store, StringComparison.Ordinal);
         Assert.Contains("data-app-locked=\"canva\"", column, StringComparison.Ordinal);
         Assert.DoesNotContain("data-app=\"canva\"", column, StringComparison.Ordinal);
+        Assert.Equal("/settings/apps", Where(connect));
+        Assert.Equal("/settings/apps", Where(off));
         Assert.NotNull(account);
         Assert.DoesNotContain("Indisponible pour le moment", back, StringComparison.Ordinal);
         Assert.Contains("?disconnect=canva", back, StringComparison.Ordinal);
