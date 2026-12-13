@@ -40,6 +40,29 @@ public class InterfaceTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".wait-veil")).ToHaveCountAsync(0);
     }
 
+    /// <summary>
+    /// On the server, a proxy answers 502 while the application restarts, for the pages and for their style sheets: the waiting page keeps
+    /// the style the service worker kept, instead of a giant logo on a page without style (interface.md, rule 4).
+    /// </summary>
+    [Fact]
+    public async Task Behind_a_proxy_answering_502_the_waiting_page_keeps_its_style()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/screens");
+        await page.WaitForFunctionAsync("navigator.serviceWorker.controller !== null");
+
+        await page.Context.RouteAsync("**/*", route => route.FulfillAsync(new() { Status = 502, ContentType = "text/html", Body = "<h1>502 Bad Gateway</h1>" }));
+        await page.ReloadAsync();
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Connexion au serveur perdue" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".wait-box")).ToHaveCSSAsync("border-radius", "14px");
+        var logo = await page.Locator(".wait-box .wordmark").BoundingBoxAsync();
+        Assert.True(logo!.Height < 120, $"The logo is {logo.Height} px high: the waiting page lost its style.");
+        await RunningLinkivi.CaptureAsync(page, "attente-proxy-502");
+        await page.Context.UnrouteAllAsync();
+    }
+
     [Fact]
     public async Task The_player_starts_behind_the_logo_then_shows_its_code()
     {

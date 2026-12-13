@@ -45,9 +45,11 @@ async function page(request) {
   }
 }
 
+// The file from the server when it gives it, else the one kept: a proxy answering 502 must not stand for a style sheet.
 async function fresh(request, path) {
   const response = await fetch(request);
-  if (response.ok) await (await caches.open(store)).put(path, response.clone());
+  if (!response.ok) return (await (await caches.open(store)).match(path)) ?? response;
+  await (await caches.open(store)).put(path, response.clone());
   return response;
 }
 
