@@ -42,4 +42,49 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le compte Canva est déconnecté.");
         await Assertions.Expect(documents.Locator("[data-canva-account]")).ToContainTextAsync("Aucun compte Canva connecté");
     }
+
+    /// <summary>
+    /// « Ajouter un design dans une liste » (applications.md, rules 88 to 90; maquette section 4 and 6): the window of the account's designs,
+    /// a design chosen, its pages exported in the background, then the row with its pages and the date of the export.
+    /// </summary>
+    [Fact]
+    public async Task A_design_is_chosen_in_the_add_window_and_its_pages_join_the_list()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await page.GotoAsync("/settings/apps");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
+        await dialog.Locator(".store-name", new() { HasText = "Canva" }).ClickAsync();
+        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre compte Canva" }).GetByRole(AriaRole.Link, new() { Name = "Se connecter à Canva" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Autoriser" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté.");
+
+        await page.GotoAsync("/playlists");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle liste" }).ClickAsync();
+        await dialog.GetByLabel("Nom").FillAsync("Bienvenue");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Canva" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Choisir un design Canva" })).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".picker-count")).ToHaveTextAsync("7 designs");
+        await dialog.Locator(".tile", new() { HasText = "Portes ouvertes" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-warn]")).ToContainTextAsync("montré en entier sur les écrans en paysage");
+        await dialog.Locator(".tile", new() { HasText = "Bienvenue au Siège" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-picker-chosen]")).ToHaveTextAsync("Bienvenue au Siège");
+        await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("6 pages · 10 s chacune · 1:00");
+        await Assertions.Expect(dialog.Locator("[data-canva-warn]")).ToBeHiddenAsync();
+        await RunningLinkivi.CaptureAsync(page, "canva-ajouter-design");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
+
+        var row = page.Locator(".content-row", new() { HasText = "Bienvenue au Siège" });
+        await Assertions.Expect(row).ToContainTextAsync("6 pages");
+        await page.ReloadAsync();
+        await Assertions.Expect(row).ToContainTextAsync("Exporté le", new() { Timeout = 15000 });
+        await Assertions.Expect(row).ToContainTextAsync("10 s chacune");
+        await Assertions.Expect(row.Locator(".content-time")).ToContainTextAsync("1:00");
+        await Assertions.Expect(row.Locator("img.content-thumb")).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "canva-design-dans-la-liste");
+    }
 }

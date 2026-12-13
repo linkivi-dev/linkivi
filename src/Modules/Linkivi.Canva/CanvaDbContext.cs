@@ -10,7 +10,10 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
 
     public DbSet<CanvaAccount> Accounts => Set<CanvaAccount>();
 
-    protected override void ConfigureModel(ModelBuilder modelBuilder) =>
+    public DbSet<CanvaExport> Exports => Set<CanvaExport>();
+
+    protected override void ConfigureModel(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<CanvaAccount>(account =>
         {
             account.ToTable("accounts");
@@ -20,4 +23,15 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
             account.Property(a => a.TeamId).HasMaxLength(CanvaAccount.IdMaxLength);
             account.Property(a => a.DisplayName).HasMaxLength(CanvaAccount.NameMaxLength);
         });
+        modelBuilder.Entity<CanvaExport>(export =>
+        {
+            export.ToTable("exports");
+            export.Property(e => e.Id).ValueGeneratedNever();
+            export.Property(e => e.DesignId).HasMaxLength(CanvaAccount.IdMaxLength);
+            export.Property(e => e.Title).HasMaxLength(CanvaExport.TitleMaxLength);
+            export.Property(e => e.State).HasConversion<string>().HasMaxLength(16);
+            export.Property(e => e.Problem).HasConversion<string>().HasMaxLength(16);
+            export.HasIndex(e => e.State);
+        });
+    }
 }

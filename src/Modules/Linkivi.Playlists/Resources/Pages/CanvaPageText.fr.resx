@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PickTitle" xml:space="preserve"><value>Choisir un design Canva</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Rechercher un design</value></data>
+  <data name="TypeLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="TypeAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="TypePresentations" xml:space="preserve"><value>Présentations</value></data>
+  <data name="TypeVideos" xml:space="preserve"><value>Vidéos</value></data>
+  <data name="TypeOthers" xml:space="preserve"><value>Autres</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 design</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} designs</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="FormatLandscape" xml:space="preserve"><value>Les écrans de cette liste sont en paysage. Les designs d’un autre format sont signalés : ils seront montrés en entier, sur un fond flouté.</value></data>
+  <data name="FormatPortrait" xml:space="preserve"><value>Les écrans de cette liste sont en portrait. Les designs d’un autre format sont signalés : ils seront montrés en entier, sur un fond flouté.</value></data>
+  <data name="Designs" xml:space="preserve"><value>Designs du compte Canva</value></data>
+  <data name="NotScreenFormat" xml:space="preserve"><value>Pas au format des écrans</value></data>
+  <data name="WarnPortrait" xml:space="preserve"><value>Design en portrait : montré en entier sur les écrans en paysage.</value></data>
+  <data name="WarnLandscape" xml:space="preserve"><value>Design en paysage : montré en entier sur les écrans en portrait.</value></data>
+  <data name="WarnSquare" xml:space="preserve"><value>Design carré : montré en entier sur les écrans.</value></data>
+  <data name="KindPresentation" xml:space="preserve"><value>Présentation</value></data>
+  <data name="KindVideo" xml:space="preserve"><value>Vidéo</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Design</value></data>
+  <data name="ShapeLandscape" xml:space="preserve"><value>paysage</value></data>
+  <data name="ShapePortrait" xml:space="preserve"><value>portrait</value></data>
+  <data name="ShapeSquare" xml:space="preserve"><value>carré</value></data>
+  <data name="MetaPages" xml:space="preserve"><value>{0} · {1} pages · {2}</value></data>
+  <data name="MetaOnePage" xml:space="preserve"><value>{0} · 1 page · {1}</value></data>
+  <data name="MetaVideo" xml:space="preserve"><value>Vidéo · {0}</value></data>
+  <data name="NotePages" xml:space="preserve"><value>{0} pages · {1} s chacune · {2}</value></data>
+  <data name="NoteOnePage" xml:space="preserve"><value>1 page · {0} s</value></data>
+  <data name="NoteVideo" xml:space="preserve"><value>Vidéo, lue en entier</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Toutes les pages seront diffusées, dans l’ordre de Canva.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun design dans ce compte</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Créez un design dans Canva, puis actualisez.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucun design ne correspond à « {0} ».</value></data>
+  <data name="DownText" xml:space="preserve"><value>Canva ne répond pas. Vos designs ne peuvent pas être lus pour l’instant.</value></data>
+  <data name="DownKeeps" xml:space="preserve"><value>Les contenus Canva déjà dans vos listes continuent de passer.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Compte Canva à reconnecter</value></data>
+  <data name="LostText" xml:space="preserve"><value>Canva n’accepte plus l’accès de Linkivi. Les contenus déjà placés continuent de passer.</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>Reconnecter</value></data>
+  <data name="LostAsk" xml:space="preserve"><value>Demandez à un administrateur de reconnecter le compte Canva.</value></data>
+  <data name="NoneTitle" xml:space="preserve"><value>Aucun compte Canva connecté</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connectez le compte Canva de l’entreprise pour choisir un design.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter le compte Canva</value></data>
+  <data name="NoneAsk" xml:space="preserve"><value>Demandez à un administrateur de connecter le compte Canva.</value></data>
+  <data name="ChosenNone" xml:space="preserve"><value>Aucun design choisi</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter ce design</value></data>
+  <data name="AddedAtEnd" xml:space="preserve"><value>Ajouté à la fin de la liste ; ses pages sont préparées en arrière-plan.</value></data>
+  <data name="AddedAt" xml:space="preserve"><value>Ajouté en position {0} ; ses pages sont préparées en arrière-plan.</value></data>
+  <data name="NothingChosen" xml:space="preserve"><value>Choisissez un design.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Ce design n’est plus dans le compte Canva.</value></data>
+  <data name="TooMany" xml:space="preserve"><value>Ce design a plus de 100 pages : un contenu Canva en diffuse 100 au plus.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Ce design durerait plus de 60 minutes.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Canva ne répond pas. Rien n’a été ajouté ; réessayez dans un moment.</value></data>
+  <data name="BadgePages" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="BadgeOnePage" xml:space="preserve"><value>1 page</value></data>
+  <data name="BadgeVideo" xml:space="preserve"><value>Vidéo</value></data>
+  <data name="BadgeEach" xml:space="preserve"><value>{0} s chacune</value></data>
+  <data name="BadgePreparing" xml:space="preserve"><value>Préparation · page {0} sur {1}</value></data>
+  <data name="Exported" xml:space="preserve"><value>Exporté le {0}</value></data>
+  <data name="ExportedFormat" xml:space="preserve"><value>d MMM</value></data>
+  <data name="Running" xml:space="preserve"><value>En cours</value></data>
+  <data name="ProblemDown" xml:space="preserve"><value>Export impossible : Canva n’a pas répondu</value></data>
+  <data name="ProblemLost" xml:space="preserve"><value>Compte Canva à reconnecter</value></data>
+  <data name="ProblemGone" xml:space="preserve"><value>Supprimé dans Canva</value></data>
+  <data name="ProblemRefused" xml:space="preserve"><value>Export refusé par Canva</value></data>
+  <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Canva n’accepte plus l’accès. Les contenus déjà placés continuent de passer.</value></data>
+</root>

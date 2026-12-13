@@ -30,7 +30,7 @@ internal sealed class MediaRetouch(
     {
         ArgumentNullException.ThrowIfNull(retouch);
         access.DemandEdit();
-        if (await db.Items.SingleOrDefaultAsync(i => i.Id == id && i.ReplacedById == null, cancellationToken).ConfigureAwait(false) is not { } item)
+        if (await db.Items.SingleOrDefaultAsync(i => i.Id == id && i.ReplacedById == null && !i.Attached, cancellationToken).ConfigureAwait(false) is not { } item)
         {
             return (RetouchOutcome.NotFound, null);
         }
@@ -73,7 +73,7 @@ internal sealed class MediaRetouch(
     public async Task<(RetouchOutcome Outcome, Guid? Id)> RestoreAsync(Guid id, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
-        if (await db.Items.SingleOrDefaultAsync(i => i.Id == id && i.ReplacedById == null, cancellationToken).ConfigureAwait(false) is not { } item)
+        if (await db.Items.SingleOrDefaultAsync(i => i.Id == id && i.ReplacedById == null && !i.Attached, cancellationToken).ConfigureAwait(false) is not { } item)
         {
             return (RetouchOutcome.NotFound, null);
         }

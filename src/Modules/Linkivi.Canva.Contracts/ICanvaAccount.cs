@@ -20,4 +20,8 @@ public interface ICanvaAccount
 }
 
 /// <summary>The account as Réglages › Applications shows it: the name Canva gives, and when it was connected.</summary>
-public sealed record CanvaAccountView(string DisplayName, DateTimeOffset ConnectedAt);
+public sealed record CanvaAccountView(string DisplayName, DateTimeOffset ConnectedAt)
+{
+    /// <summary>Canva refused its access (withdrawn or expired): « À reconnecter » (applications.md, rule 88; ADR 0036).</summary>
+    public bool Lost { get; init; }
+}

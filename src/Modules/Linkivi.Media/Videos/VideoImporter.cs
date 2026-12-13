@@ -10,7 +10,7 @@ namespace Linkivi.Media.Videos;
 /// </summary>
 internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, TimeProvider clock, ILogger<VideoImporter> logger)
 {
-    public async Task<ImportedFile> ImportAsync(UploadedFile file, string format, ReadOnlyMemory<byte> head, Stream rest, CancellationToken cancellationToken)
+    public async Task<ImportedFile> ImportAsync(UploadedFile file, string format, ReadOnlyMemory<byte> head, Stream rest, bool attached, CancellationToken cancellationToken)
     {
         var id = Guid.CreateVersion7();
         var (source, _) = VideoQueue.Files(storage.WorkFolder, id);
@@ -68,6 +68,7 @@ internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess acces
             SourceSize = file.Length,
             CreatedAt = clock.GetUtcNow(),
             CreatedBy = access.AccountId,
+            Attached = attached,
         });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         queue.Enqueue(id);

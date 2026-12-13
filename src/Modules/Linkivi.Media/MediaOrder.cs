@@ -8,8 +8,8 @@ public sealed record MediaRow(int Position, int Total, Guid? Previous, Guid? Nex
 /// <summary>The order of the library and the media it no longer shows (spec medias.md, rules 6, 13 and 14).</summary>
 internal sealed partial class MediaService
 {
-    /// <summary>The media the library shows: not those a retouched image took the place of.</summary>
-    private IQueryable<MediaItem> Library => db.Items.Where(i => i.ReplacedById == null);
+    /// <summary>The media the library shows: not those a retouched image took the place of, nor those kept with a content of another module.</summary>
+    private IQueryable<MediaItem> Library => db.Items.Where(i => i.ReplacedById == null && !i.Attached);
 
     /// <summary>
     /// Where <paramref name="id"/> stands among the media chosen by <paramref name="filter"/>, in the page's order: the

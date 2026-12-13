@@ -7,3 +7,4 @@
 *.woff2 binary
 *.bat text eol=crlf
 *.jar binary
+*.mp4 binary

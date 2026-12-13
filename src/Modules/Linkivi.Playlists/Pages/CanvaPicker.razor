@@ -1,0 +1,197 @@
+@* The add window of the Canva application (applications.md, rule 88; maquette applications-canva, section 4): the designs of the company's
+   account as thumbnails, with search and type; a design of another shape than the screens is flagged, never refused. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaPageText> T
+
+<div class="overlay">
+  <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@T["PickTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="picker-bar">
+      <form class="field search" method="get" action="@Back" role="search">
+        <input type="hidden" name="add" value="@Applications.Canva" />
+        @if (Position is { } at)
+        {
+          <input type="hidden" name="at" value="@at" />
+        }
+        @if (Type is { } kind)
+        {
+          <input type="hidden" name="type" value="@kind" />
+        }
+        <label for="pick-search" class="sr-only">@T["Search"]</label>
+        <Icon Name="search" Class="i-sm" />
+        <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+      </form>
+      <span class="chips" role="group" aria-label="@T["TypeLabel"]">
+        @foreach (var (key, label) in Types)
+        {
+          <a class="chip" href="@Link(key)" aria-current="@(key == Type ? "page" : null)">@T[label]</a>
+        }
+      </span>
+      <span class="spacer"></span>
+      @if (Designs.Reach == CanvaReach.Ready)
+      {
+        <span class="muted picker-count">@(Shown.Count == 1 ? T["CountOne"] : T["CountMany", Shown.Count])</span>
+      }
+      <a class="btn btn-secondary" href="@Link(Type)">@T["Refresh"]</a>
+    </div>
+    <form id="add-canva" class="picker-body" method="post" @formname="add-canva" @onsubmit="OnSubmit" data-picker data-canva-picker>
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @switch (Designs.Reach)
+      {
+        case CanvaReach.Down:
+          <div class="alert alert-error" role="alert" data-canva-state="down"><div class="row-inline"><span>@T["DownText"]</span><a class="btn btn-secondary btn-small" href="@Link(Type)">@T["Retry"]</a></div></div>
+          <p class="muted">@T["DownKeeps"]</p>
+          break;
+        case CanvaReach.Lost:
+          <div class="empty" data-canva-state="lost"><span class="empty-icon"><Icon Name="lock" /></span><b>@T["LostTitle"]</b><p>@T["LostText"]</p>
+            @if (CanManage)
+            {
+              <a class="btn btn-secondary" href="@ICanvaAccount.ConnectPath">@T["Reconnect"]</a>
+            }
+            else
+            {
+              <p class="muted">@T["LostAsk"]</p>
+            }
+          </div>
+          break;
+        case CanvaReach.NoAccount:
+          <div class="empty" data-canva-state="none"><span class="empty-icon"><Icon Name="lock" /></span><b>@T["NoneTitle"]</b><p>@T["NoneText"]</p>
+            @if (CanManage)
+            {
+              <a class="btn btn-secondary" href="/settings/apps?connect=canva">@T["Connect"]</a>
+            }
+            else
+            {
+              <p class="muted">@T["NoneAsk"]</p>
+            }
+          </div>
+          break;
+        default:
+          @if (Shown.Count == 0)
+          {
+            <div class="empty" data-canva-state="empty"><span class="empty-icon"><Icon Name="image" /></span>
+              @if (string.IsNullOrWhiteSpace(Search))
+              {
+                <b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+              }
+              else
+              {
+                <p>@T["NoMatch", Search.Trim()]</p>
+              }
+            </div>
+          }
+          else
+          {
+            @if (Formats != PreviewFormats.Both)
+            {
+              <p class="muted">@T[Formats == PreviewFormats.Portrait ? "FormatPortrait" : "FormatLandscape"]</p>
+            }
+            <ul class="picker-grid" aria-label="@T["Designs"]">
+              @foreach (var design in Shown)
+              {
+                var warn = CanvaShapes.Warning(design, Formats);
+                <li>
+                  <label class="tile" data-name="@design.Title" data-note="@Note(design)" data-warn="@(warn is null ? null : T[warn].Value)">
+                    <input class="sr-only" type="radio" name="DesignId" value="@design.Id" aria-label="@design.Title" />
+                    @if (design.Thumbnail is { } thumbnail)
+                    {
+                      <img class="tile-thumb canva-thumb" src="@thumbnail" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                    }
+                    else
+                    {
+                      <span class="tile-thumb"></span>
+                    }
+                    <span class="check" aria-hidden="true"></span>
+                    <span class="tile-name" title="@design.Title">@design.Title</span>
+                    <span class="tile-meta">@Meta(design)</span>
+                    @if (warn is not null)
+                    {
+                      <span class="tile-warn"><Icon Name="alert" Class="i-sm" />@T["NotScreenFormat"]</span>
+                    }
+                  </label>
+                </li>
+              }
+            </ul>
+            <p class="hint">@T["AllPages"]</p>
+          }
+          break;
+      }
+    </form>
+    <div class="modal-foot">
+      <span class="picker-foot-note" aria-live="polite">
+        <b data-picker-chosen data-none="@T["ChosenNone"]">@T["ChosenNone"]</b><span data-canva-note>@(Position is { } slot ? T["AddedAt", slot] : T["AddedAtEnd"])</span>
+        <span class="tile-warn" data-canva-warn hidden></span>
+      </span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-canva" disabled="@(Designs.Reach != CanvaReach.Ready || Shown.Count == 0)">@T["Add"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  private static readonly (string? Key, string Label)[] Types =
+    [(null, "TypeAll"), ("presentation", "TypePresentations"), ("video", "TypeVideos"), ("other", "TypeOthers")];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter, EditorRequired]
+  public CanvaDesignList Designs { get; set; } = new(CanvaReach.Ready, []);
+
+  [Parameter]
+  public string? Search { get; set; }
+
+  /// <summary>« presentation », « video » or « other »; null for every type.</summary>
+  [Parameter]
+  public string? Type { get; set; }
+
+  /// <summary>Where the design goes, from 1; null for the end.</summary>
+  [Parameter]
+  public int? Position { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  [Parameter]
+  public int DefaultSeconds { get; set; } = 10;
+
+  /// <summary>The owner and the administrators connect and reconnect the account; the others are told to ask them.</summary>
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private IReadOnlyList<CanvaDesign> Shown => Designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
+
+  private string Link(string? type) =>
+    $"{Back}?add={Applications.Canva}" + (Position is { } at ? $"&at={at}" : "") + (string.IsNullOrWhiteSpace(Search) ? "" : $"&q={Uri.EscapeDataString(Search)}")
+    + (type is null ? "" : $"&type={type}");
+
+  private string Meta(CanvaDesign design)
+  {
+    var shape = T[CanvaShapes.ShapeKey(design)];
+    return design.Kind == CanvaDesignKind.Video ? T["MetaVideo", shape]
+      : design.Pages == 1 ? T["MetaOnePage", T[CanvaShapes.KindLabel(design.Kind)], shape]
+      : T["MetaPages", T[CanvaShapes.KindLabel(design.Kind)], design.Pages, shape];
+  }
+
+  private string Note(CanvaDesign design) =>
+    design.Kind == CanvaDesignKind.Video ? T["NoteVideo"]
+    : design.Pages == 1 ? T["NoteOnePage", DefaultSeconds]
+    : T["NotePages", design.Pages, DefaultSeconds, Durations.Clock(design.Pages * DefaultSeconds)];
+}

@@ -83,6 +83,11 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
                 : [];
         }
 
+        if (Applications.ReadCanva(item.Application, item.Settings) is { } canva)
+        {
+            return Slides(canva.SlidesApplication, canva.AsSlideshow(), index);
+        }
+
         return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
             ? Slides(item.Application, slides, index)
             : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];

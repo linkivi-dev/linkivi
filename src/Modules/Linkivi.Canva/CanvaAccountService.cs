@@ -21,7 +21,7 @@ internal sealed partial class CanvaAccountService(
     public async Task<CanvaAccountView?> GetAsync(CancellationToken cancellationToken = default) =>
         person.Organization is null
             ? null
-            : await db.Accounts.AsNoTracking().Select(a => new CanvaAccountView(a.DisplayName, a.ConnectedAt)).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            : await db.Accounts.AsNoTracking().Select(a => new CanvaAccountView(a.DisplayName, a.ConnectedAt) { Lost = a.LostAt != null }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
     /// <summary>
     /// Keeps the account Canva gave, in place of any other: a second connection replaces the first, whose access is revoked. False when
@@ -45,6 +45,7 @@ internal sealed partial class CanvaAccountService(
         account.RefreshToken = tokens.Protect(grant.RefreshToken);
         account.ConnectedAt = clock.GetUtcNow();
         account.ConnectedBy = person.Account!.Id;
+        account.LostAt = null;
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

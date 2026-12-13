@@ -60,6 +60,7 @@ internal sealed class PlaylistService(
             var slides = Applications.ReadSlideshow(item.Application, item.Settings);
             var rss = Applications.ReadRss(item.Application, item.Settings);
             var weather = Applications.ReadWeather(item.Application, item.Settings);
+            var canva = Applications.ReadCanva(item.Application, item.Settings);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
             var mediaName = image?.Name ?? "";
@@ -68,8 +69,8 @@ internal sealed class PlaylistService(
             var scene = SceneContents.SceneOf(item.Application, item.Settings) is { } sid ? scenes.GetValueOrDefault(sid) : null;
             var page = composition is null ? null : Applications.ReadDocument(composition.Document);
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? slides?.Name ?? settings.Name ?? mediaName,
-                image?.Width ?? page?.W ?? 0, image?.Height ?? page?.H ?? 0,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? canva?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName,
+                image?.Width ?? page?.W ?? canva?.Width ?? 0, image?.Height ?? page?.H ?? canva?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
                 CompositionId = compositionId,
@@ -78,6 +79,7 @@ internal sealed class PlaylistService(
                 Slides = slides,
                 Rss = rss,
                 Weather = weather,
+                Canva = canva,
                 Clips = slides is null ? [] : slides.Media.Where(m => media.ContainsKey(m.MediaId))
                     .Select(m => new SlideClip(m, media[m.MediaId].Name, media[m.MediaId].Width, media[m.MediaId].Height, Applications.LengthOf(media[m.MediaId].Duration))).ToList(),
                 Page = composition?.Document,
