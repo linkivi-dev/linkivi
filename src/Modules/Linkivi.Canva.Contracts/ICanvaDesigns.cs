@@ -1,0 +1,88 @@
+namespace Linkivi.Canva.Contracts;
+
+/// <summary>What a design becomes on the screens (applications.md, rule 89): images for a presentation or another design, a video for a video design.</summary>
+public enum CanvaDesignKind
+{
+    Presentation,
+    Video,
+    Other,
+}
+
+/// <summary>
+/// A design of the company's Canva account, as the add window shows it (applications.md, rule 88): <paramref name="Width"/> and
+/// <paramref name="Height"/> give its shape only; <paramref name="Thumbnail"/> is a short-lived address given by Canva.
+/// </summary>
+public sealed record CanvaDesign(string Id, string Title, CanvaDesignKind Kind, int Pages, int Width, int Height, string? Thumbnail);
+
+/// <summary>Whether Canva could be read: no account connected, the account to reconnect, or Canva not answering (applications.md, rule 88).</summary>
+public enum CanvaReach
+{
+    Ready,
+    NoAccount,
+    Lost,
+    Down,
+}
+
+/// <summary>The designs of the account, the most recently changed first; empty unless <see cref="Reach"/> is ready.</summary>
+public sealed record CanvaDesignList(CanvaReach Reach, IReadOnlyList<CanvaDesign> Designs);
+
+public enum CanvaExportState
+{
+    Waiting,
+    Running,
+    Done,
+    Failed,
+}
+
+/// <summary>Why an export failed: Canva not answering, the account to reconnect, the design no longer in the account, or Canva refusing it.</summary>
+public enum CanvaExportProblem
+{
+    None,
+    Down,
+    Lost,
+    Gone,
+    Refused,
+}
+
+/// <summary>
+/// The export of a design in the background (applications.md, rules 89 and 93): its <paramref name="Pages"/> are media kept with the content,
+/// never in the library, in Canva's order; a video design gives one, of <paramref name="VideoSeconds"/>.
+/// </summary>
+public sealed record CanvaExportView(
+    Guid Id, string DesignId, CanvaExportState State, int PagesDone, int PageCount, IReadOnlyList<Guid> Pages, bool IsVideo, int VideoSeconds,
+    DateTimeOffset? ExportedAt, CanvaExportProblem Problem);
+
+/// <summary>An export asked for: the design as Canva gives it now (null when it is no longer in the account), and the export that started.</summary>
+public sealed record CanvaExportStart(CanvaReach Reach, CanvaDesign? Design, Guid ExportId);
+
+/// <summary>The designs of the current organization's Canva account, and their exports (applications.md, rules 88 to 93; ADR 0036).</summary>
+public interface ICanvaDesigns
+{
+    /// <summary>The designs whose title holds <paramref name="search"/>, at most <see cref="MaxDesigns"/>. Owner, administrators and editors.</summary>
+    Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Prepares the export of a design, as Canva gives it now; nothing runs until <see cref="StartAsync"/>, so a content refused or not added
+    /// costs no export. Owner, administrators and editors.
+    /// </summary>
+    Task<CanvaExportStart> ExportAsync(string designId, CancellationToken cancellationToken = default);
+
+    /// <summary>Runs a prepared export in the background (<paramref name="keep"/>), or drops it; <see cref="ICanvaExportListener"/> hears when it is done.</summary>
+    Task StartAsync(Guid exportId, bool keep, CancellationToken cancellationToken = default);
+
+    /// <summary>Those of these exports that belong to the current organization.</summary>
+    Task<IReadOnlyDictionary<Guid, CanvaExportView>> FindExportsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
+
+    const int MaxDesigns = 100;
+
+    /// <summary>At most 100 pages, or a video of 60 minutes at most (applications.md, rule 90).</summary>
+    const int MaxPages = 100;
+
+    const int MaxVideoSeconds = 60 * 60;
+}
+
+/// <summary>Implemented by the module that keeps the contents (the playlists): told once an export is done or has failed, as the member who asked for it.</summary>
+public interface ICanvaExportListener
+{
+    Task ExportedAsync(CanvaExportView done, CancellationToken cancellationToken = default);
+}

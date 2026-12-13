@@ -18,6 +18,7 @@
 @inject IMediaLibrary Library
 @inject IOrganizationDirectory Organizations
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<CanvaPageText> CanvaText
 @inject NavigationManager Navigation
 @inject IGettingStarted Start
 
@@ -56,7 +57,7 @@
     <div class="playlist-content">
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" CanvaZone="canvaZone" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -96,6 +97,11 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Rss)
   <RssDialog IsNew CanEdit Title="@T["RssNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Values="@(rssPosted ?? RssValues.Of(new RssSettings()))"
              Errors="contentErrors" Check="rssCheck" OnSubmit="() => SaveRssAsync(null)" />
 }
+else if (view is not null && Access.CanEdit && AddApp == Applications.Canva)
+{
+  <CanvaPicker Back="@Back" Version="view.Version" Designs="canvaDesigns" Search="@Search" Type="@CanvaType" Position="Position" Formats="PreviewFormat.Of(view.Screens)"
+               DefaultSeconds="defaultSeconds" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickCanvaAsync" />
+}
 else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
 {
   <WeatherDialog IsNew CanEdit Title="@T["WeatherNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
@@ -123,7 +129,7 @@ else if (view is not null && Opened is { IsWeather: true } weather)
   <WeatherDialog CanEdit="Access.CanEdit" Title="@weather.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
                  Values="@(weatherPosted ?? WeatherValues.Of(weather.Weather!, weather.DurationSeconds))" Errors="contentErrors" OnSubmit="() => SaveWeatherAsync(weather)" />
 }
-else if (view is not null && Opened is { } content)
+else if (view is not null && Opened is { IsCanva: false } content)
 {
   <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" DefaultSeconds="defaultSeconds"
                  Values="@(contentErrors.Count > 0 ? ContentValues.Posted(PostedField, content) : ContentValues.Of(content))" Errors="contentErrors"

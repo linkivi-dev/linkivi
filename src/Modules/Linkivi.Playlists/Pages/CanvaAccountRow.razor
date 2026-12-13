@@ -2,15 +2,23 @@
    administrators connect and disconnect it, the others see it. *@
 @using Linkivi.Canva.Contracts
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<CanvaPageText> CanvaText
 
 @if (Account is { } account)
 {
   <li class="app-account" data-canva-account>
     <span class="account-avatar" aria-hidden="true">@Initials(account.DisplayName)</span>
-    <span class="account-text"><b>@account.DisplayName</b><small>@T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)]</small></span>
+    <span class="account-text"><b>@account.DisplayName</b><small>@T[CanManage ? "CanvaConnectedOn" : "CanvaManagedBy", TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["CanvaDayFormat"], System.Globalization.CultureInfo.CurrentCulture)]</small>@if (account.Lost)
+      {
+        <small class="account-lost" data-canva-lost>@CanvaText["AccountLost"]</small>
+      }</span>
     @if (CanManage)
     {
       <span class="row-actions">
+        @if (account.Lost)
+        {
+          <a class="btn btn-primary btn-small" href="@ICanvaAccount.ConnectPath">@CanvaText["Reconnect"]</a>
+        }
         <a class="btn btn-secondary btn-small" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["CanvaSee"]</a>
         <a class="btn btn-ghost btn-small" href="/settings/apps?disconnect=canva">@T["CanvaDisconnect"]</a>
       </span>

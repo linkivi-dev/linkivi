@@ -40,6 +40,7 @@ public sealed class MediaModule : IModule
         services.AddHostedService<VideoWorker>();
         services.AddHostedService<VideoFilmCatchUp>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaLibrary, MediaLibrary>();
+        services.AddScoped<Linkivi.Media.Contracts.IAttachedMedia>(provider => provider.GetRequiredService<MediaService>());
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) => MediaEndpoints.Map(endpoints);

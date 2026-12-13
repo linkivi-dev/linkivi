@@ -1,0 +1,167 @@
+using Linkivi.Canva.Contracts;
+using Linkivi.Media.Contracts;
+using Microsoft.EntityFrameworkCore;
+
+namespace Linkivi.Canva;
+
+/// <summary>
+/// One export, in the scope of the member who asked for it (ADR 0036): Canva makes the files, each page becomes a media kept with the content
+/// (<see cref="IAttachedMedia"/>), the progress is saved page by page, and the module that keeps the contents is told before the export is marked done, so a page that sees « done » sees the pages too.
+/// </summary>
+internal sealed class CanvaExportRun(
+    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, IAttachedMedia attached, IMediaLibrary library,
+    IEnumerable<ICanvaExportListener> listeners, TimeProvider clock)
+{
+    /// <summary>How long Canva may take to make the files, and the converter to make a video ready.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(30);
+
+    private static readonly TimeSpan Pause = TimeSpan.FromSeconds(2);
+
+    public async Task ExportAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (await db.Exports.SingleOrDefaultAsync(e => e.Id == id, cancellationToken).ConfigureAwait(false) is not { } export)
+        {
+            return;
+        }
+
+        export.State = CanvaExportState.Running;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var problem = await MakeAsync(export, cancellationToken).ConfigureAwait(false);
+        if (problem != CanvaExportProblem.None)
+        {
+            await FailAsync(id, problem, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        export.State = CanvaExportState.Done;
+        export.ExportedAt = clock.GetUtcNow();
+        await TellAsync(export, cancellationToken).ConfigureAwait(false);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task FailAsync(Guid id, CanvaExportProblem problem, CancellationToken cancellationToken)
+    {
+        db.ChangeTracker.Clear();
+        if (await db.Exports.SingleOrDefaultAsync(e => e.Id == id, cancellationToken).ConfigureAwait(false) is not { } export)
+        {
+            return;
+        }
+
+        export.State = CanvaExportState.Failed;
+        export.Problem = problem;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await TellAsync(export, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<CanvaExportProblem> MakeAsync(CanvaExport export, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var (reach, access) = await session.AccessAsync(cancellationToken).ConfigureAwait(false);
+            if (access is null)
+            {
+                return reach == CanvaReach.Down ? CanvaExportProblem.Down : CanvaExportProblem.Lost;
+            }
+
+            if (await source.FindAsync(access, export.DesignId, cancellationToken).ConfigureAwait(false) is not { } design)
+            {
+                return CanvaExportProblem.Gone;
+            }
+
+            var job = await FinishedAsync(access, await source.StartExportAsync(access, design, cancellationToken).ConfigureAwait(false), cancellationToken)
+                .ConfigureAwait(false);
+            if (job.State != CanvaJobState.Done || job.Files.Count == 0)
+            {
+                return job.Refused ? CanvaExportProblem.Refused : CanvaExportProblem.Down;
+            }
+
+            if (job.Files.Count > ICanvaDesigns.MaxPages)
+            {
+                return CanvaExportProblem.Refused;
+            }
+
+            export.PageCount = job.Files.Count;
+            foreach (var file in job.Files.Skip(export.Pages.Count))
+            {
+                if (await KeepAsync(export, file, cancellationToken).ConfigureAwait(false) is not { } media)
+                {
+                    return CanvaExportProblem.Refused;
+                }
+
+                export.Pages = [.. export.Pages, media];
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            return export.IsVideo ? await ReadyAsync(export, cancellationToken).ConfigureAwait(false) : CanvaExportProblem.None;
+        }
+        catch (Exception e) when (e is HttpRequestException or CanvaAccessException or TaskCanceledException or System.Text.Json.JsonException
+            && !cancellationToken.IsCancellationRequested)
+        {
+            if (e is CanvaAccessException)
+            {
+                await session.ForgetAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            return CanvaExportProblem.Down;
+        }
+    }
+
+    private async Task<CanvaJob> FinishedAsync(string access, string jobId, CancellationToken cancellationToken)
+    {
+        var until = clock.GetUtcNow() + Patience;
+        while (true)
+        {
+            var job = await source.JobAsync(access, jobId, cancellationToken).ConfigureAwait(false);
+            if (job.State != CanvaJobState.Running || clock.GetUtcNow() > until)
+            {
+                return job;
+            }
+
+            await Task.Delay(Pause, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>A file of the export as a media kept with the content; null when the media library refuses it.</summary>
+    private async Task<Guid?> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
+    {
+        var content = await source.DownloadAsync(file, cancellationToken).ConfigureAwait(false);
+        await using (content.ConfigureAwait(false))
+        {
+            var name = export.IsVideo ? $"{export.Title}.mp4" : $"{export.Title} {export.Pages.Count + 1}.png";
+            var kept = await attached.AttachAsync(new UploadedFile(name, content.Length, () => content), cancellationToken).ConfigureAwait(false);
+            return kept.Id;
+        }
+    }
+
+    /// <summary>The video of a video design, once converted, and its length.</summary>
+    private async Task<CanvaExportProblem> ReadyAsync(CanvaExport export, CancellationToken cancellationToken)
+    {
+        var until = clock.GetUtcNow() + Patience;
+        while (clock.GetUtcNow() <= until)
+        {
+            var found = await library.FindAsync(export.Pages, cancellationToken).ConfigureAwait(false);
+            if (found.Count == 0 || found.Values.Any(m => m.Failed))
+            {
+                return CanvaExportProblem.Refused;
+            }
+
+            if (found.Values.All(m => m.Ready))
+            {
+                export.VideoSeconds = (int)Math.Ceiling(found.Values.Max(m => m.Duration ?? 1));
+                return export.VideoSeconds > ICanvaDesigns.MaxVideoSeconds ? CanvaExportProblem.Refused : CanvaExportProblem.None;
+            }
+
+            await Task.Delay(Pause / 2, cancellationToken).ConfigureAwait(false);
+        }
+
+        return CanvaExportProblem.Down;
+    }
+
+    private async Task TellAsync(CanvaExport export, CancellationToken cancellationToken)
+    {
+        foreach (var listener in listeners)
+        {
+            await listener.ExportedAsync(export.View(), cancellationToken).ConfigureAwait(false);
+        }
+    }
+}

@@ -51,6 +51,9 @@ public sealed record ContentView(
     /// <summary>A Météo content (applications.md, rules 71 to 76).</summary>
     public bool IsWeather => Application == Applications.Weather;
 
+    /// <summary>A design of the company's Canva account (applications.md, rules 88 to 93).</summary>
+    public bool IsCanva => Application == Applications.Canva;
+
     /// <summary>A scene played for its duration (scenes.md, rule 18).</summary>
     public bool IsScene => Application == Applications.Scene;
 
@@ -64,6 +67,9 @@ public sealed record ContentView(
 
     /// <summary>The settings of a Météo content; null for another content.</summary>
     public WeatherSettings? Weather { get; init; }
+
+    /// <summary>The settings of a Canva content; null for another content.</summary>
+    public CanvaSettings? Canva { get; init; }
 
     /// <summary>The settings of a slideshow; null for another content.</summary>
     public SlideshowSettings? Slides { get; init; }

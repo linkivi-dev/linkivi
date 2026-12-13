@@ -76,6 +76,9 @@ internal sealed class MediaItem : IOrganizationOwned
     /// </summary>
     public Guid? ReplacedById { get; set; }
 
+    /// <summary>Kept with a content of another module, such as a page of a Canva design (ADR 0036): never shown in the library.</summary>
+    public bool Attached { get; set; }
+
     /// <summary>PostgreSQL's xmin: two people renaming the same media at once (« Ce média a changé »).</summary>
     public uint Version { get; set; }
 }

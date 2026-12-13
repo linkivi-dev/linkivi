@@ -146,7 +146,7 @@ internal sealed partial class MediaService(
         var results = new List<ImportedFile>();
         foreach (var file in files)
         {
-            results.Add(await ImportOneAsync(file, cancellationToken).ConfigureAwait(false));
+            results.Add(await ImportOneAsync(file, attached: false, cancellationToken).ConfigureAwait(false));
         }
 
         if (results.Where(r => r.Id is not null).ToList() is { Count: > 0 } imported)
@@ -234,7 +234,7 @@ internal sealed partial class MediaService(
         return MediaOutcome.Done;
     }
 
-    private async Task<ImportedFile> ImportOneAsync(UploadedFile file, CancellationToken cancellationToken)
+    private async Task<ImportedFile> ImportOneAsync(UploadedFile file, bool attached, CancellationToken cancellationToken)
     {
         if (file.Length > ImportLimits.MaxVideoBytes)
         {
@@ -246,7 +246,7 @@ internal sealed partial class MediaService(
         var read = await source.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
         if (VideoFormats.Recognize(head.AsSpan(0, read)) is { } format)
         {
-            return await videos.ImportAsync(file, format, head.AsMemory(0, read), source, cancellationToken).ConfigureAwait(false);
+            return await videos.ImportAsync(file, format, head.AsMemory(0, read), source, attached, cancellationToken).ConfigureAwait(false);
         }
 
         if (file.Length > MaxBytes)
@@ -286,6 +286,7 @@ internal sealed partial class MediaService(
             Size = stored.Length,
             CreatedAt = clock.GetUtcNow(),
             CreatedBy = access.AccountId,
+            Attached = attached,
         };
         db.Items.Add(item);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

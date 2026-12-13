@@ -64,7 +64,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
 
     /// <summary>
     /// The applications whose contents leave the screens at « Publier » while they are off or uninstalled (applications.md, rules 57 and 63):
-    /// Flux RSS turned off, Météo not installed or turned off.
+    /// Flux RSS turned off, Météo and Canva not installed or turned off.
     /// </summary>
     public static async Task<IReadOnlySet<string>> LeavingAsync(PlaylistsDbContext db, CancellationToken cancellationToken = default)
     {
@@ -74,7 +74,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     }
 
     /// <summary>The applications whose contents and elements leave the screens with them (rule 57, an exception to rule 17).</summary>
-    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather];
+    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather, Applications.Canva];
 
     /// <summary>
     /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once; what it had brought to the

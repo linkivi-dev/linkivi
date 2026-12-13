@@ -1,0 +1,87 @@
+using System.Collections.Concurrent;
+using Linkivi.Canva.Contracts;
+
+namespace Linkivi.Canva;
+
+/// <summary>
+/// The designs of the fake Canva (« Canva:Source » = « Fake »), without network: those of <see cref="FakeCanvaCatalog"/>. Like Canva, a refresh
+/// token is used once and replaced. The tests make it fail with <see cref="Down"/> and <see cref="Lost"/>.
+/// </summary>
+internal sealed class FakeCanvaDesigns : ICanvaDesignSource
+{
+    private const string Prefix = "fake-file:";
+
+    private readonly ConcurrentDictionary<string, bool> spent = new();
+
+    /// <summary>Canva does not answer.</summary>
+    public bool Down { get; set; }
+
+    /// <summary>The access was withdrawn: Canva refuses the access tokens and every refresh token.</summary>
+    public bool Lost { get; set; }
+
+    /// <summary>Canva refuses to export: the design needs a licence the account has not.</summary>
+    public bool RefusesExports { get; set; }
+
+    /// <summary>How many access tokens were given, for the tests.</summary>
+    public int Refreshed => spent.Count;
+
+    public Task<CanvaTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        Fail(withAccess: false);
+        return Task.FromResult(!Lost && refreshToken.StartsWith("fake-refresh-", StringComparison.Ordinal) && spent.TryAdd(refreshToken, true)
+            ? new CanvaTokens($"fake-access-{Guid.NewGuid():N}", $"fake-refresh-{Guid.NewGuid():N}", TimeSpan.FromHours(4))
+            : null);
+    }
+
+    public Task<IReadOnlyList<CanvaDesign>> ListAsync(string access, string? search, CancellationToken cancellationToken)
+    {
+        Fail();
+        var words = search?.Trim() ?? "";
+        return Task.FromResult<IReadOnlyList<CanvaDesign>>(
+            FakeCanvaCatalog.Designs.Where(d => d.Title.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList());
+    }
+
+    public Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken)
+    {
+        Fail();
+        return Task.FromResult(FakeCanvaCatalog.Find(designId));
+    }
+
+    public Task<string> StartExportAsync(string access, CanvaDesign design, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(design);
+        Fail();
+        return Task.FromResult(design.Id);
+    }
+
+    public Task<CanvaJob> JobAsync(string access, string jobId, CancellationToken cancellationToken)
+    {
+        Fail();
+        return Task.FromResult(!RefusesExports && FakeCanvaCatalog.Find(jobId) is { } design
+            ? new CanvaJob(CanvaJobState.Done, Enumerable.Range(1, design.Kind == CanvaDesignKind.Video ? 1 : design.Pages).Select(p => $"{Prefix}{design.Id}/{p}").ToList())
+            : new CanvaJob(CanvaJobState.Failed, [], Refused: true));
+    }
+
+    public Task<Stream> DownloadAsync(string address, CancellationToken cancellationToken)
+    {
+        Fail();
+        var (id, page) = address[Prefix.Length..].Split('/') is [var d, var p] ? (d, int.Parse(p, System.Globalization.CultureInfo.InvariantCulture)) : ("", 0);
+        return Task.FromResult(FakeCanvaCatalog.Find(id) is { Kind: CanvaDesignKind.Video }
+            ? FakeCanvaCatalog.Video()
+            : (Stream)new MemoryStream(FakeCanvaCatalog.Page(id, page, thumbnail: false)));
+    }
+
+    /// <summary>Canva down, or an access token Canva no longer takes once the access is withdrawn.</summary>
+    private void Fail(bool withAccess = true)
+    {
+        if (Down)
+        {
+            throw new HttpRequestException("The fake Canva is down.");
+        }
+
+        if (withAccess && Lost)
+        {
+            throw new CanvaAccessException("The fake Canva no longer takes this access token.");
+        }
+    }
+}

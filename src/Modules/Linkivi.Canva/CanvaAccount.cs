@@ -24,4 +24,7 @@ internal sealed class CanvaAccount : IOrganizationOwned
 
     /// <summary>The member who connected it.</summary>
     public Guid ConnectedBy { get; set; }
+
+    /// <summary>When Canva refused the refresh token (access withdrawn or expired): the account is to reconnect (ADR 0036).</summary>
+    public DateTimeOffset? LostAt { get; set; }
 }

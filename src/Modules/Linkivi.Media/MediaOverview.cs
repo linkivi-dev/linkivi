@@ -26,9 +26,9 @@ internal sealed class MediaOverviewReader(MediaDbContext db, MediaAccess access)
     {
         access.DemandView();
         var bytes = await db.Items.SumAsync(i => i.Size, cancellationToken).ConfigureAwait(false);
-        var kinds = await db.Items.Where(i => i.ReplacedById == null).GroupBy(i => i.Kind)
+        var kinds = await db.Items.Where(i => i.ReplacedById == null && !i.Attached).GroupBy(i => i.Kind)
             .Select(g => new { Kind = g.Key, Count = g.Count() }).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var failed = await db.Items.Where(i => i.ReplacedById == null && i.State == MediaState.Failed).OrderByDescending(i => i.CreatedAt)
+        var failed = await db.Items.Where(i => i.ReplacedById == null && !i.Attached && i.State == MediaState.Failed).OrderByDescending(i => i.CreatedAt)
             .Select(i => new FailedMedia(i.Id, i.Name, i.CreatedAt)).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new MediaOverview(
             bytes, kinds.SingleOrDefault(k => k.Kind == MediaKind.Image)?.Count ?? 0, kinds.SingleOrDefault(k => k.Kind == MediaKind.Video)?.Count ?? 0, failed);

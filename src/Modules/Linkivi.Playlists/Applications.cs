@@ -57,9 +57,10 @@ internal static class Applications
     public static ContentSettings? Read(string application, string settings) =>
         application is Image or Video ? JsonSerializer.Deserialize<ContentSettings>(settings, Json) : null;
 
-    /// <summary>The media an Image or Video content shows, or the first of a slideshow (its thumbnail); null for another application.</summary>
+    /// <summary>The media an Image or Video content shows, or the first of a slideshow or of a Canva design (its thumbnail); null for another application.</summary>
     public static Guid? MediaOf(string application, string settings) =>
-        IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
+        application == Canva ? ReadCanva(application, settings) is { Pages: [var page, ..] } ? page : null
+        : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
     /// <summary>The settings of a slideshow content; null for another application.</summary>
     public static SlideshowSettings? ReadSlideshow(string application, string settings) =>
@@ -79,10 +80,17 @@ internal static class Applications
 
     public static string Write(WeatherSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of a Canva content; null for another application.</summary>
+    public static CanvaSettings? ReadCanva(string application, string settings) =>
+        application == Canva ? JsonSerializer.Deserialize<CanvaSettings>(settings, Json) : null;
+
+    public static string Write(CanvaSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS and of Météo; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
         : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
+        : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
             : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;
@@ -104,6 +112,8 @@ internal static class Applications
     public static IEnumerable<Guid> MediaUsedBy(string application, string settings) =>
         application == Composition
             ? ReadComposition(application, settings)?.Doc.Media() ?? []
+            : application == Canva
+                ? ReadCanva(application, settings)?.Pages ?? []
             : IsSlideshow(application)
                 ? ReadSlideshow(application, settings)?.Media.Select(m => m.MediaId) ?? []
                 : MediaOf(application, settings) is { } media ? [media] : [];
