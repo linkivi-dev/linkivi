@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -32,7 +33,8 @@ internal sealed class CanvaTokenCache
 /// replacement is saved at once. Canva refusing the refresh token marks the account « à reconnecter » (ADR 0036).
 /// </summary>
 internal sealed partial class CanvaSession(
-    CanvaDbContext db, ICanvaDesignSource source, CanvaTokenCache cache, IDataProtectionProvider protection, TimeProvider clock, ILogger<CanvaSession> logger)
+    CanvaDbContext db, ICanvaDesignSource source, CanvaTokenCache cache, IDataProtectionProvider protection, IIntegrations integrations, TimeProvider clock,
+    ILogger<CanvaSession> logger)
 {
     private readonly IDataProtector tokens = protection.CreateProtector("Linkivi.Canva.RefreshToken");
 
@@ -69,7 +71,12 @@ internal sealed partial class CanvaSession(
             CanvaTokens? fresh;
             try
             {
-                fresh = await source.RefreshAsync(tokens.Unprotect(account.RefreshToken), cancellationToken).ConfigureAwait(false);
+                if (await integrations.GetAsync(IIntegrations.Canva, cancellationToken).ConfigureAwait(false) is not { } credentials)
+                {
+                    return (CanvaReach.Down, null);
+                }
+
+                fresh = await source.RefreshAsync(credentials, tokens.Unprotect(account.RefreshToken), cancellationToken).ConfigureAwait(false);
             }
             catch (CryptographicException)
             {

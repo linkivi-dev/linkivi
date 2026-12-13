@@ -1,4 +1,5 @@
 using Linkivi.Canva.Contracts;
+using Linkivi.Integrations.Contracts;
 
 namespace Linkivi.Canva;
 
@@ -9,7 +10,7 @@ namespace Linkivi.Canva;
 internal interface ICanvaDesignSource
 {
     /// <summary>A new access token, and the refresh token to keep in place of the one used (Canva gives a new one each time); null when Canva refuses it.</summary>
-    Task<CanvaTokens?> RefreshAsync(string refreshToken, CancellationToken cancellationToken);
+    Task<CanvaTokens?> RefreshAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken);
 
     /// <summary>The designs, the most recently changed first, at most <see cref="ICanvaDesigns.MaxDesigns"/>.</summary>
     Task<IReadOnlyList<CanvaDesign>> ListAsync(string access, string? search, CancellationToken cancellationToken);
