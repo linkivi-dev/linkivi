@@ -1,0 +1,124 @@
+@page "/signup/provider"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@using Linkivi.Accounts.Providers
+@using Linkivi.Integrations.Contracts
+@inject ProviderAccounts Accounts
+@inject ProviderCookies Cookies
+@inject ISignInProviders Providers
+@inject IStringLocalizer<AuthText> T
+@inject IStringLocalizer<ProviderText> P
+@inject NavigationManager Navigation
+
+<PageTitle>@P["CompanyTitle"] · Linkivi</PageTitle>
+
+@if (identity is not null)
+{
+  <div class="auth-card">
+    <div class="auth-head"><h1>@P["CompanyTitle"]</h1></div>
+    <p>@P["CompanyLead"]</p>
+    <div class="auth-via"><ProviderLogo Key="@identity.Key" /><span>@P["ConnectedWith", providerName]@(identity.Email is null ? "" : " · ")<b>@identity.Email</b></span></div>
+    <EditForm Model="Input" FormName="provider-signup" OnSubmit="CreateAsync" class="auth-form">
+      <InputText id="timezone" type="hidden" @bind-Value="Input.TimeZone" />
+      <Field Id="organization" Label="@T["OrganizationName"]" Error="@errors.GetValueOrDefault("organization")">
+        <InputText id="organization" autocomplete="organization" autofocus @bind-Value="Input.OrganizationName" />
+      </Field>
+      <Field Id="name" Label="@T["YourName"]" Error="@errors.GetValueOrDefault("name")">
+        <InputText id="name" autocomplete="name" @bind-Value="Input.DisplayName" />
+      </Field>
+      <Field Id="email" Label="@T["Email"]" Error="@errors.GetValueOrDefault("email")" Hint="@P["OtherEmailHint"]">
+        <InputText id="email" type="email" autocomplete="email" @bind-Value="Input.Email" />
+        @if (emailTaken)
+        {
+          <span class="error">@T["EmailTaken"] <a class="link" href="/login">@T["SignInTitle"]</a></span>
+        }
+      </Field>
+      <button class="btn btn-primary" type="submit">@T["SignUpButton"]</button>
+    </EditForm>
+  </div>
+  <div class="auth-footer"><a class="link" href="/login">@P["CancelToSignIn"]</a></div>
+  <script suppress-error="BL9992">
+    document.getElementById("timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  </script>
+}
+
+@code {
+  [CascadingParameter]
+  private HttpContext Http { get; set; } = default!;
+
+  [SupplyParameterFromForm(Name = "Input")]
+  private CompanyInput? PostedInput { get; set; }
+
+  private CompanyInput Input => PostedInput ??= new();
+
+  [Inject]
+  private FieldCheck Check { get; set; } = default!;
+
+  private readonly Dictionary<string, string?> errors = [];
+  private ProviderIdentity? identity;
+  private string providerName = "";
+  private bool emailTaken;
+
+  protected override async Task OnInitializedAsync()
+  {
+    identity = Cookies.Identity(Http);
+    if (identity is null)
+    {
+      Navigation.NavigateTo("/login");
+      return;
+    }
+
+    providerName = (await Providers.ListAsync()).FirstOrDefault(p => p.Key == identity.Key)?.Name ?? identity.Key;
+    Input.DisplayName ??= identity.Name;
+    Input.Email ??= identity.Email;
+  }
+
+  private async Task CreateAsync()
+  {
+    if (identity is null)
+    {
+      return;
+    }
+
+    errors["organization"] = Check.Required(Input.OrganizationName, IOrganizationDirectory.NameMaxLength);
+    errors["name"] = Check.Required(Input.DisplayName, Data.Account.DisplayNameMaxLength);
+    errors["email"] = Check.Email(Input.Email);
+    if (errors.Values.Any(e => e is not null))
+    {
+      return;
+    }
+
+    var outcome = await Accounts.CreateSpaceAsync(identity, Input.OrganizationName!, Input.DisplayName!, Input.Email!, Input.TimeZone ?? "UTC");
+    switch (outcome)
+    {
+      case ProviderSpaceOutcome.SignedIn:
+        ProviderCookies.ForgetIdentity(Http);
+        Navigation.NavigateTo("/");
+        break;
+      case ProviderSpaceOutcome.CheckInbox:
+        ProviderCookies.ForgetIdentity(Http);
+        Navigation.NavigateTo("/signup/check-inbox?email=" + Uri.EscapeDataString(Input.Email!.Trim()));
+        break;
+      case ProviderSpaceOutcome.EmailTaken:
+        emailTaken = true;
+        break;
+      case ProviderSpaceOutcome.EmailInvalid:
+        errors["email"] = T["InvalidEmail"];
+        break;
+      default:
+        Navigation.NavigateTo("/login?provider=failed&key=" + Uri.EscapeDataString(identity.Key));
+        break;
+    }
+  }
+
+  private sealed class CompanyInput
+  {
+    public string? OrganizationName { get; set; }
+
+    public string? DisplayName { get; set; }
+
+    public string? Email { get; set; }
+
+    public string? TimeZone { get; set; }
+  }
+}

@@ -10,6 +10,7 @@
 <div class="auth-card">
   <AuthHead Title="@T["SignInTitle"]" />
   <p>@T["SignInLead"]</p>
+  <ProviderMessage Outcome="@Provider" Key="@Key" />
   @if (error is not null)
   {
     <div class="alert alert-error" role="alert">@error</div>
@@ -37,6 +38,7 @@
     <div class="row"><span></span><a class="link" href="/forgot-password">@T["ForgotPasswordLink"]</a></div>
     <button class="btn btn-primary" type="submit">@T["SignInButton"]</button>
   </EditForm>
+  <ProviderButtons ReturnUrl="@ReturnUrl" />
 </div>
 <div class="auth-footer">@T["NoAccount"] <a class="link" href="/signup">@T["CreateSpace"]</a></div>
 
@@ -51,6 +53,12 @@
 
   [SupplyParameterFromQuery]
   private string? ReturnUrl { get; set; }
+
+  [SupplyParameterFromQuery(Name = "provider")]
+  private string? Provider { get; set; }
+
+  [SupplyParameterFromQuery]
+  private string? Key { get; set; }
 
   private string? error;
   private bool notVerified;

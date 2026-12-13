@@ -1,0 +1,41 @@
+@* « Se connecter avec … » under the form (comptes.md, rule 19): secondary buttons, nothing at all when no provider is on. *@
+@using Linkivi.Integrations.Contracts
+@inject ISignInProviders Providers
+@inject IStringLocalizer<ProviderText> T
+
+@if (large.Count + grid.Count > 0)
+{
+  <div class="auth-or">@T["Or"]</div>
+  <div class="provider-buttons">
+    @foreach (var provider in large)
+    {
+      <a class="btn btn-secondary btn-provider" href="@Start(provider)" data-provider="@provider.Key"><ProviderLogo Key="@provider.Key" /><span>@T[Verb, provider.Name]</span></a>
+    }
+    @if (grid.Count > 0)
+    {
+      <div class="provider-grid">
+        @foreach (var provider in grid)
+        {
+          <a class="btn btn-secondary btn-provider" href="@Start(provider)" data-provider="@provider.Key" aria-label="@T[Verb, provider.Name]"><ProviderLogo Key="@provider.Key" /><span>@provider.Name</span></a>
+        }
+      </div>
+    }
+  </div>
+}
+
+@code {
+  /// <summary>« SignInWith » on the sign-in page, « ContinueWith » on « Créer un espace ».</summary>
+  [Parameter]
+  public string Verb { get; set; } = "SignInWith";
+
+  [Parameter]
+  public string? ReturnUrl { get; set; }
+
+  private IReadOnlyList<SignInProvider> large = [];
+  private IReadOnlyList<SignInProvider> grid = [];
+
+  protected override async Task OnInitializedAsync() => (large, grid) = ProviderButtonLayout.Split(await Providers.ListAsync());
+
+  private string Start(SignInProvider provider) =>
+    $"/login/provider/{provider.Key}" + (RedirectHttpResult.IsLocalUrl(ReturnUrl) ? "?returnUrl=" + Uri.EscapeDataString(ReturnUrl!) : "");
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Or" xml:space="preserve"><value>ou</value></data>
+  <data name="SignInWith" xml:space="preserve"><value>Se connecter avec {0}</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Continuer avec {0}</value></data>
+  <data name="Unverified" xml:space="preserve"><value>Un compte Linkivi utilise déjà cette adresse. Connectez-vous avec votre mot de passe (ou « Mot de passe oublié » si vous n'en avez pas), puis liez votre compte {0} dans Mon compte.</value></data>
+  <data name="NoEmail" xml:space="preserve"><value>{0} n'a pas donné d'adresse e-mail. Connectez-vous avec votre mot de passe, ou créez un espace avec votre e-mail.</value></data>
+  <data name="SuperAdmin" xml:space="preserve"><value>Ce compte se connecte seulement avec son mot de passe.</value></data>
+  <data name="NotVerified" xml:space="preserve"><value>Votre adresse n'est pas encore vérifiée : ouvrez le lien reçu par e-mail.</value></data>
+  <data name="Failed" xml:space="preserve"><value>La connexion avec {0} n'a pas abouti. Réessayez.</value></data>
+  <data name="CompanyTitle" xml:space="preserve"><value>Nom de votre entreprise</value></data>
+  <data name="CompanyLead" xml:space="preserve"><value>Dernière étape pour créer votre espace Linkivi.</value></data>
+  <data name="ConnectedWith" xml:space="preserve"><value>Connecté avec {0}</value></data>
+  <data name="OtherEmailHint" xml:space="preserve"><value>Une autre adresse devra être vérifiée par e-mail.</value></data>
+  <data name="CancelToSignIn" xml:space="preserve"><value>Annuler et revenir à la connexion</value></data>
+  <data name="SignInSection" xml:space="preserve"><value>Connexion</value></data>
+  <data name="PasswordSet" xml:space="preserve"><value>Défini</value></data>
+  <data name="PasswordNone" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Change" xml:space="preserve"><value>Changer</value></data>
+  <data name="ChoosePassword" xml:space="preserve"><value>Choisir un mot de passe</value></data>
+  <data name="ChoosePasswordHint" xml:space="preserve"><value>« Choisir un mot de passe » envoie un lien à {0}.</value></data>
+  <data name="PasswordLinkSent" xml:space="preserve"><value>Lien envoyé à {0}. Il est valable 1 heure.</value></data>
+  <data name="NotLinked" xml:space="preserve"><value>Non lié</value></data>
+  <data name="Linked" xml:space="preserve"><value>Lié</value></data>
+  <data name="NoLongerOffered" xml:space="preserve"><value>Plus proposé pour l'instant</value></data>
+  <data name="Link" xml:space="preserve"><value>Lier</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="LastWay" xml:space="preserve"><value>C'est votre seule façon de vous connecter. Choisissez un mot de passe ou liez un autre compte avant de le retirer.</value></data>
+  <data name="NoFileAccess" xml:space="preserve"><value>Se connecter avec un fournisseur ne donne à Linkivi aucun accès à vos fichiers.</value></data>
+  <data name="LinkedToast" xml:space="preserve"><value>Compte {0} lié. Vous pouvez vous connecter avec.</value></data>
+  <data name="RemovedToast" xml:space="preserve"><value>Compte {0} retiré.</value></data>
+  <data name="LinkTaken" xml:space="preserve"><value>Ce compte {0} est déjà lié à un autre compte Linkivi.</value></data>
+  <data name="LinkFailed" xml:space="preserve"><value>La liaison avec {0} n'a pas abouti. Réessayez.</value></data>
+  <data name="InvitationWaiting" xml:space="preserve"><value>Une invitation attend cette adresse : ouvrez le lien reçu par e-mail pour la rejoindre.</value></data>
+  <data name="OtherIdentity" xml:space="preserve"><value>Votre compte est déjà lié à un autre compte {0}. Connectez-vous avec celui-ci, ou retirez-le dans Mon compte.</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Ce compte {0} n'est plus lié.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continuer</value></data>
+</root>

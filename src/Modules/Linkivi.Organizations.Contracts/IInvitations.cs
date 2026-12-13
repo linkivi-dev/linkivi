@@ -42,4 +42,13 @@ public interface IInvitations
     /// member of this organization keeps its membership.
     /// </summary>
     Task<InvitationAcceptance> AcceptAsync(Guid id, string code, Guid accountId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The most recent valid invitation sent to this address, if any (comptes.md, rule 22): a person who signs in with a provider that
+    /// vouches for the address accepts it without the link.
+    /// </summary>
+    Task<InvitationDetails?> PendingForAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>Accepts <see cref="PendingForAsync"/> for the account, which the caller knows has this address.</summary>
+    Task<InvitationAcceptance> AcceptPendingAsync(string email, Guid accountId, CancellationToken cancellationToken = default);
 }

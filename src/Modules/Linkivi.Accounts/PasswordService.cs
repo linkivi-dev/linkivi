@@ -53,6 +53,15 @@ public sealed partial class PasswordService(
             return result.Errors.Any(e => e.Code == "InvalidToken") ? PasswordOutcome.InvalidLink : PasswordOutcome.Rejected;
         }
 
+        if (!account.EmailConfirmed)
+        {
+            // The address is proven only now: an identity linked before may be someone else's (comptes.md, rule 22).
+            foreach (var login in await users.GetLoginsAsync(account).ConfigureAwait(false))
+            {
+                await users.RemoveLoginAsync(account, login.LoginProvider, login.ProviderKey).ConfigureAwait(false);
+            }
+        }
+
         account.EmailConfirmed = true;
         account.LockoutEnd = null;
         account.AccessFailedCount = 0;

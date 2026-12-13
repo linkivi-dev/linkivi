@@ -47,8 +47,15 @@ public sealed class AccountsModule : IModule
         services.AddScoped<IOwnershipMailer, OwnershipMailer>();
         services.AddScoped<IOfferMailer, OfferMailer>();
         services.AddScoped<Pages.FieldCheck>();
+        services.AddSingleton<Providers.ProviderCookies>();
+        services.AddScoped<Providers.ProviderAccounts>();
+        services.AddScoped<Providers.AccountLogins>();
         services.AddHostedService<SuperAdminSeeder>();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => AccountEndpoints.Map(endpoints);
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        AccountEndpoints.Map(endpoints);
+        Providers.ProviderEndpoints.Map(endpoints);
+    }
 }

@@ -1,0 +1,174 @@
+@* Mon compte › Connexion (comptes.md, rule 23; maquette console-integrations.html, section 7): the password and an identity per provider. *@
+@using Linkivi.Accounts.Providers
+@inject ISignedInPerson Person
+@inject AccountLogins Logins
+@inject PasswordService Passwords
+@inject IStringLocalizer<AuthText> T
+@inject IStringLocalizer<ProviderText> P
+@inject NavigationManager Navigation
+
+@if (toast is not null)
+{
+  <div class="toasts"><p class="alert @(toastError ? "alert-error" : "alert-success")" role="@(toastError ? "alert" : "status")">@toast</p></div>
+}
+<div class="section" id="sign-in">
+  <h2>@P["SignInSection"]</h2>
+  <ul class="list">
+    <li class="login-row">
+      <span class="pw-icon"><Icon Name="key" /></span>
+      <span class="login-text"><b>@T["Password"]</b><small>@P[methods.HasPassword ? "PasswordSet" : "PasswordNone"]</small></span>
+      @if (methods.HasPassword)
+      {
+        <a class="btn btn-secondary btn-small" href="/account?password=change#sign-in">@P["Change"]</a>
+      }
+      else
+      {
+        <EditForm Model="this" FormName="choose-password" OnSubmit="ChoosePasswordAsync">
+          <button class="btn btn-secondary btn-small" type="submit">@P["ChoosePassword"]</button>
+        </EditForm>
+      }
+    </li>
+    @if (methods.HasPassword && (ChangePassword || PostedNewPassword is not null))
+    {
+      <li>
+        <EditForm Model="NewPassword" FormName="password" OnSubmit="ChangePasswordAsync" class="fields login-form">
+          @if (passwordChanged)
+          {
+            <div class="alert alert-success" role="status">@T["PasswordChanged"]</div>
+          }
+          <Field Id="current-password" Label="@T["CurrentPassword"]" Error="@currentError">
+            <InputText id="current-password" type="password" autocomplete="current-password" @bind-Value="NewPassword.Current" />
+          </Field>
+          <Field Id="new-password" Label="@T["NewPassword"]" Error="@newError" Hint="@T["NewPasswordHint"]">
+            <InputText id="new-password" type="password" autocomplete="new-password" @bind-Value="NewPassword.Next" />
+          </Field>
+          <div class="actions"><button class="btn btn-secondary" type="submit">@T["ChangePassword"]</button></div>
+        </EditForm>
+      </li>
+    }
+    @foreach (var line in methods.Providers)
+    {
+      <li class="login-row @(line.IsOn ? "" : "is-off")" data-provider="@line.Key">
+        <span class="provider-tile"><ProviderLogo Key="@line.Key" /></span>
+        <span class="login-text"><b>@line.Name</b><small>@Detail(line)</small></span>
+        @if (line.Linked)
+        {
+          <EditForm Model="this" FormName="@("remove-" + line.Key)" OnSubmit="() => RemoveAsync(line.Key)">
+            <button class="btn btn-danger-ghost btn-small" type="submit" disabled="@(!line.CanRemove)"><Icon Name="trash" Class="i-sm" />@P["Remove"]</button>
+          </EditForm>
+        }
+        else
+        {
+          <a class="btn btn-secondary btn-small" href="/login/provider/@line.Key?link=true"><Icon Name="link" Class="i-sm" />@P["Link"]</a>
+        }
+      </li>
+      @if (line.Linked && !line.CanRemove)
+      {
+        <li class="login-note">@P["LastWay"]</li>
+      }
+    }
+  </ul>
+  <p class="muted">@(methods.HasPassword ? P["NoFileAccess"] : P["ChoosePasswordHint", Person.Account?.Email ?? ""])</p>
+</div>
+
+@code {
+  [SupplyParameterFromQuery(Name = "password")]
+  private string? PasswordMode { get; set; }
+
+  [SupplyParameterFromQuery(Name = "provider")]
+  private string? Outcome { get; set; }
+
+  [SupplyParameterFromQuery(Name = "key")]
+  private string? Key { get; set; }
+
+  [SupplyParameterFromForm(FormName = "password", Name = "NewPassword")]
+  private PasswordInput? PostedNewPassword { get; set; }
+
+  private PasswordInput NewPassword => PostedNewPassword ??= new();
+
+  [Inject]
+  private FieldCheck Check { get; set; } = default!;
+
+  private bool ChangePassword => PasswordMode == "change";
+
+  private SignInMethods methods = new(false, []);
+  private string? currentError;
+  private string? newError;
+  private bool passwordChanged;
+  private string? toast;
+  private bool toastError;
+
+  protected override async Task OnInitializedAsync()
+  {
+    if (Person.Account is not { } account)
+    {
+      return;
+    }
+
+    methods = await Logins.ListAsync(account.Id);
+    var name = methods.Providers.FirstOrDefault(p => p.Key == Key)?.Name ?? Key ?? "";
+    (toast, toastError) = Outcome switch
+    {
+      "linked" => (P["LinkedToast", name].Value, false),
+      "removed" => (P["RemovedToast", name].Value, false),
+      "taken" => (P["LinkTaken", name].Value, true),
+      "failed" => (P["LinkFailed", name].Value, true),
+      "lastway" => (P["LastWay"].Value, true),
+      "notlinked" => (P["RemoveFailed", name].Value, true),
+      _ => ((string?)null, false),
+    };
+  }
+
+  private string Detail(LoginLine line) =>
+    !line.IsOn ? P["NoLongerOffered"] : line.Linked ? line.LinkedEmail ?? P["Linked"] : P["NotLinked"];
+
+  private async Task ChoosePasswordAsync()
+  {
+    if (Person.Account is { } account)
+    {
+      await Passwords.RequestResetAsync(account.Email);
+      (toast, toastError) = (P["PasswordLinkSent", account.Email].Value, false);
+    }
+  }
+
+  private async Task RemoveAsync(string key)
+  {
+    if (Person.Account is not { } account)
+    {
+      return;
+    }
+
+    var outcome = await Logins.RemoveAsync(account.Id, key);
+    Navigation.NavigateTo($"/account?provider={outcome switch { RemoveOutcome.LastWay => "lastway", RemoveOutcome.NotLinked => "notlinked", _ => "removed" }}&key={Uri.EscapeDataString(key)}");
+  }
+
+  private async Task ChangePasswordAsync()
+  {
+    currentError = string.IsNullOrEmpty(NewPassword.Current) ? T["Required"].Value : null;
+    newError = Check.NewPassword(NewPassword.Next);
+    if (currentError is not null || newError is not null || Person.Account is null)
+    {
+      return;
+    }
+
+    switch (await Passwords.ChangeAsync(Person.Account.Id, NewPassword.Current!, NewPassword.Next!))
+    {
+      case PasswordOutcome.Done:
+        passwordChanged = true;
+        break;
+      case PasswordOutcome.WrongPassword:
+        currentError = T["WrongPassword"];
+        break;
+      default:
+        newError = T["PasswordRules"];
+        break;
+    }
+  }
+
+  private sealed class PasswordInput
+  {
+    public string? Current { get; set; }
+
+    public string? Next { get; set; }
+  }
+}

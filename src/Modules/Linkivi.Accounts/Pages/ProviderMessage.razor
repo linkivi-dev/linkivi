@@ -1,0 +1,42 @@
+@* What came back from a provider to the sign-in page (comptes.md, rules 21 and 25): ?provider=<outcome>&key=<provider>. *@
+@using Linkivi.Integrations.Contracts
+@inject ISignInProviders Providers
+@inject IStringLocalizer<ProviderText> T
+
+@if (message is not null)
+{
+  <p class="alert alert-error" role="alert">@message</p>
+}
+
+@code {
+  [Parameter]
+  public string? Outcome { get; set; }
+
+  [Parameter]
+  public string? Key { get; set; }
+
+  private string? message;
+
+  protected override async Task OnParametersSetAsync()
+  {
+    var text = Outcome switch
+    {
+      "unverified" => "Unverified",
+      "noemail" => "NoEmail",
+      "superadmin" => "SuperAdmin",
+      "notverified" => "NotVerified",
+      "failed" => "Failed",
+      "invitationwaiting" => "InvitationWaiting",
+      "otheridentity" => "OtherIdentity",
+      _ => null,
+    };
+    if (text is null)
+    {
+      message = null;
+      return;
+    }
+
+    var name = (await Providers.ListAsync()).FirstOrDefault(p => p.Key == Key)?.Name ?? "";
+    message = T[text, name];
+  }
+}
