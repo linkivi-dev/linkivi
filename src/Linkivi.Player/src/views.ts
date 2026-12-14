@@ -35,6 +35,11 @@ export function wordmark(): HTMLElement {
  * applications.md, rule 5; players.md, rule 17), the neutral screen, the « Offline » badge (rule 10) and the loading
  * note (rule 14); the whole stage turns for a portrait screen (rule 16).
  */
+
+/** How long a video in the back may take to be ready before it is asked to play, then before it is skipped. */
+const videoNudgeMs = 5_000;
+const videoGiveUpMs = 30_000;
+
 export class Stage {
   private readonly stage: HTMLElement;
   private readonly images: HTMLImageElement[];
@@ -231,7 +236,16 @@ export class Stage {
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
     await new Promise<void>((resolve, reject) => {
+      // A video waiting in the back may never get ready on its own (Chromium of a Raspberry Pi): it is asked to play after a moment,
+      // and given up after a while, so the loop goes on instead of the video in front playing again and again (players.md, rule 12).
+      const nudge = window.setTimeout(() => {
+        back.muted = true;
+        void back.play().catch(() => undefined);
+      }, videoNudgeMs);
+      const giveUp = window.setTimeout(() => failed(), videoGiveUpMs);
       const done = () => {
+        window.clearTimeout(nudge);
+        window.clearTimeout(giveUp);
         back.removeEventListener("canplay", ready);
         back.removeEventListener("error", failed);
       };
