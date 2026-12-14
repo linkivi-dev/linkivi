@@ -244,10 +244,10 @@ function cursor(el, a, x, y) {
 
 // États figés.
 const still = (id, items, at, a, x, y, gap) => { const el = document.getElementById(id); el.innerHTML = pageHtml(items, at, a, gap); if (x !== undefined) cursor(el, a, x, y); };
-still("still-middle", BASE, 1, APPS[0], 760, 222);
-still("still-top", BASE.slice(0, 3), 0, APPS[1], 330, 44);
-still("still-bottom", BASE.slice(0, 3), 3, APPS[3], 330, 324);
-still("still-empty", [], 0, APPS[0], 300, 52);
+still("still-middle", BASE, 1, APPS[0]);
+still("still-top", BASE.slice(0, 3), 0, APPS[1]);
+still("still-bottom", BASE.slice(0, 3), 3, APPS[3]);
+still("still-empty", [], 0, APPS[0]);
 still("still-today", BASE.slice(0, 3), 1, APPS[0], 300, 110, true);
 
 // Démonstration vivante : les lignes existantes restent dans la page et glissent (FLIP) quand la nouvelle change de place.
