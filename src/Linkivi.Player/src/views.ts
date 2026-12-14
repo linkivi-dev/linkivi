@@ -279,15 +279,22 @@ export class Stage {
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
-    back.dataset.loading = "true";
+    // A later call may load the same layer meanwhile (a synchronized zone asks again at each share of the lap): only the call that loads
+    // the layer last may empty it.
+    const mine = String(turn);
+    back.dataset.loading = mine;
+    const own = () => back.dataset.loading === mine;
     try {
       await this.prepare(back, source, clip);
     } catch (error) {
-      release(back);
+      if (own()) {
+        delete back.dataset.loading;
+        release(back);
+      }
       throw error;
-    } finally {
-      delete back.dataset.loading;
     }
+    if (!own()) throw overtaken();
+    delete back.dataset.loading;
     if (turn !== this.asked) {
       release(back);
       throw overtaken();
