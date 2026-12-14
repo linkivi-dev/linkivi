@@ -562,4 +562,13 @@
   <data name="CanvaKeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Canva est de nouveau disponible. Les contenus passent avec les pages déjà exportées.</value></data>
   <data name="CanvaNoneLocked" xml:space="preserve"><value>Canva est indisponible pour le moment.</value></data>
   <data name="CanvaUninstallUsed" xml:space="preserve"><value>Canva est utilisée par {0} dans {1} : ces contenus quittent les écrans au prochain « Publier ».</value></data>
+  <data name="AppImageNew" xml:space="preserve"><value>Nouvelle image</value></data>
+  <data name="AppVideoNew" xml:space="preserve"><value>Nouvelle vidéo</value></data>
+  <data name="AppCompositionNew" xml:space="preserve"><value>Nouvelle composition</value></data>
+  <data name="AppImageSlidesNew" xml:space="preserve"><value>Nouveau diaporama d'images</value></data>
+  <data name="AppVideoSlidesNew" xml:space="preserve"><value>Nouveau diaporama de vidéos</value></data>
+  <data name="AppRssNew" xml:space="preserve"><value>Nouveau flux RSS</value></data>
+  <data name="AppSceneNew" xml:space="preserve"><value>Nouvelle scène</value></data>
+  <data name="AppWeatherNew" xml:space="preserve"><value>Nouvelle météo</value></data>
+  <data name="AppCanvaNew" xml:space="preserve"><value>Nouveau design Canva</value></data>
 </root>

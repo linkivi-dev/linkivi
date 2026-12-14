@@ -2,12 +2,12 @@
 @inject IStringLocalizer<PlaylistText> T
 @inject IStringLocalizer<CanvaPageText> CanvaText
 
-<ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-moved-label="@T["MovedTo", "{0}", "{1}"]">
+<ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-moved-label="@T["MovedTo", "{0}", "{1}"]" data-loop="@View.LoopSeconds">
   @for (var index = 0; index < View.Contents.Count; index++)
   {
     var content = View.Contents[index];
     var position = index;
-    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-canva-export="@Preparing(content)">
+    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-starts="@content.StartsAt" data-canva-export="@Preparing(content)">
       @if (CanEdit)
       {
         <button class="grip" type="button" aria-label="@T["MoveHandle", content.Name]" aria-describedby="move-help" hidden><Icon Name="grip" Class="i-sm" /></button>

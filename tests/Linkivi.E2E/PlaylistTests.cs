@@ -98,6 +98,11 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await page.Mouse.MoveAsync(second.X + 200, second.Y + 6);
         await Assertions.Expect(rows.Nth(1)).ToHaveCSSAsync("transform", new Regex(@"^matrix\(1, 0, 0, 1, 0, [1-9]"));
         await Assertions.Expect(rows.First).ToHaveCSSAsync("transform", "none");
+        var carried = page.Locator(".carried.is-row .new-row");
+        await Assertions.Expect(carried).ToContainTextAsync("Nouvelle image");
+        await Assertions.Expect(carried.Locator(".content-pos")).ToHaveTextAsync("2");
+        await Assertions.Expect(rows.Nth(1).Locator(".content-pos")).ToHaveTextAsync("3");
+        await RunningLinkivi.CaptureAsync(page, "listes-glisser-nouvelle-ligne");
         await page.Mouse.MoveAsync(second.X + 200, second.Y + 8);
         await page.Mouse.UpAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("add=image&at=2"));

@@ -34,5 +34,8 @@ internal static class AppNames
 
     public static string Hint(string app) => Name(app) + "Hint";
 
+    /// <summary>The name of the row an application makes while it is dragged into a list, before its media is chosen.</summary>
+    public static string NewName(string app) => Name(app) + "New";
+
     public static string About(string app) => Name(app) + "About";
 }

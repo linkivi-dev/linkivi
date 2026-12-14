@@ -42,6 +42,10 @@
     rowsOf(container).forEach((row) => { row.style.transform = ""; });
   }
 
+  function reduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   // Scrolls the page while the pointer is near the top or the bottom of the window.
   function autoScroll(clientY) {
     const edge = 60;
@@ -160,63 +164,184 @@
     rowsOf(list).forEach(setUpRow);
   }
 
-  // Applications dragged from the column: dropped in the list, the add window opens for that place.
-  let draggedApp = null;
-  document.querySelectorAll(".app-item[data-add-url]").forEach((item) => {
-    item.addEventListener("dragstart", (event) => {
-      draggedApp = item;
-      item.classList.add("dragging");
-      event.dataTransfer.effectAllowed = "copy";
-      event.dataTransfer.setData("text/plain", item.dataset.app);
-    });
-    item.addEventListener("dragend", () => {
-      item.classList.remove("dragging");
-      draggedApp = null;
-      if (list) leave();
-    });
-  });
-
-  // The rows part where the application will land; they are measured once, when it comes over the list.
-  let appLayout = null;
-  function leave() {
-    appLayout = null;
-    settle(list);
-    list.classList.remove("over");
-  }
-
-  if (list && list.dataset.dropList === "true") {
+  // Applications dragged from the column (listes.md, rule 3; maquettes/listes-glisser-nouvelle-ligne.html): pointer events, as the POC.
+  // Outside the list the application's tile follows the pointer; over the page it becomes the whole new row, drawn as the rows of
+  // the list, slightly tilted, and the rows slide to open its place. Dropped, it glides into that place and the add window opens
+  // for it; dropped outside, it fades away. Escape gives up.
+  const template = document.querySelector("template[data-new-row]");
+  if (list && list.dataset.dropList === "true" && template) {
     const rowsList = list.tagName === "UL";
-    // The whole height of the page takes the application, not only the rows (listes.md, rule 3): above them it lands first, below them last.
     const zone = list.closest(".page-full") ?? list;
-    const appPlace = (event) => placeAt(appLayout, event.clientY + window.scrollY, -1);
-    zone.addEventListener("dragover", (event) => {
-      if (!draggedApp) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "copy";
-      if (!rowsList) {
-        list.classList.add("over");
+    const clock = (s) => s < 3600 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+      : `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    let drag = null;
+
+    // The new row: the template filled with the application's mark, its provisional name and its type.
+    function newRow(item) {
+      const box = document.createElement("div");
+      box.className = "carried";
+      const rows = template.content.cloneNode(true);
+      const dot = item.querySelector(".app-dot");
+      rows.querySelector(".new-row-thumb").appendChild(dot.cloneNode(true));
+      const small = dot.cloneNode(true);
+      small.classList.add("sm");
+      rows.querySelector(".content-type").append(small, item.querySelector("b").textContent);
+      rows.querySelector(".content-open b").textContent = item.dataset.newName;
+      box.appendChild(rows);
+      const tile = document.createElement("div");
+      tile.className = "carried-tile";
+      tile.append(dot.cloneNode(true), item.querySelector(":scope > span:not(.app-dot)").cloneNode(true));
+      box.appendChild(tile);
+      return box;
+    }
+
+    function begin() {
+      drag.started = true;
+      document.body.classList.add("dragging-app");
+      drag.item.classList.add("dragging");
+      drag.layout = rowsList ? measure(list) : null;
+      drag.numbers = rowsList ? rowsOf(list).map((row) => row.querySelector(".content-pos")) : [];
+      const box = list.getBoundingClientRect();
+      drag.left = box.left;
+      drag.width = box.width;
+      drag.tileWidth = drag.item.getBoundingClientRect().width;
+      drag.box = newRow(drag.item);
+      document.body.appendChild(drag.box);
+      if (rowsList) {
+        list.classList.add("parting");
+      }
+      drag.frame = requestAnimationFrame(tick);
+    }
+
+    // The place under the pointer, or null outside the page: the whole height of the page takes the application (rule 3).
+    function update() {
+      const z = zone.getBoundingClientRect();
+      const inside = drag.x > z.left && drag.x < z.right && drag.y > z.top && drag.y < z.bottom;
+      const place = !inside ? null : rowsList ? placeAt(drag.layout, drag.y + window.scrollY, -1) : 0;
+      if (place === drag.place) {
         return;
       }
-      if (!appLayout) {
-        appLayout = measure(list);
-        list.classList.add("parting");
-        list.style.paddingBottom = `${appLayout.pitch}px`;
+      drag.place = place;
+      if (rowsList) {
+        part(drag.layout, place ?? drag.layout.boxes.length, -1, drag.layout.pitch);
+        list.style.paddingBottom = place === null ? "" : `${drag.layout.pitch}px`;
+        drag.numbers.forEach((n, i) => { n.textContent = String(i + 1 + (place !== null && i >= place ? 1 : 0)); });
+      } else {
+        list.classList.toggle("over", place !== null);
       }
-      part(appLayout, appPlace(event), -1, appLayout.pitch);
-    });
-    // Leaving a row that slides away is not leaving the page: only a pointer outside the page's box is.
-    zone.addEventListener("dragleave", (event) => {
-      const box = zone.getBoundingClientRect();
-      const inside = event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom;
-      if (!inside) leave();
-    });
-    zone.addEventListener("drop", (event) => {
-      if (!draggedApp) return;
+      // Its number and the moment it starts: those of the row it pushes down, or the end of the loop.
+      const at = place ?? 0;
+      drag.box.querySelector(".content-pos").textContent = String(at + 1);
+      const rows = rowsList ? rowsOf(list) : [];
+      const starts = at < rows.length ? Number(rows[at].dataset.starts) : Number(list.dataset.loop || 0);
+      const label = drag.box.querySelector("[data-starts]");
+      label.textContent = starts > 0 ? template.dataset.startsLabel.replace("{0}", clock(starts)) : "";
+    }
+
+    function place() {
+      const over = drag.place !== null;
+      drag.box.classList.toggle("is-row", over);
+      drag.box.style.width = `${over ? drag.width : drag.tileWidth}px`;
+      const x = over ? drag.left : drag.x - drag.dx;
+      const y = over ? drag.y - (drag.layout?.pitch ?? 84) / 2 : drag.y - drag.dy;
+      drag.box.style.transform = `translate(${x}px, ${y}px) rotate(1.5deg)`;
+    }
+
+    function tick() {
+      if (!drag?.started) return;
+      const before = window.scrollY;
+      autoScroll(drag.y);
+      if (window.scrollY !== before) {
+        update();
+        place();
+      }
+      drag.frame = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(drag.frame);
+      document.body.classList.remove("dragging-app");
+    }
+
+    function cleanup(d) {
+      d.box?.remove();
+      d.item.classList.remove("dragging");
+      d.numbers.forEach((n, i) => { n.textContent = String(i + 1); });
+      list.classList.remove("over");
+      settle(list);
+    }
+
+    function onMove(event) {
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      if (!drag.started) {
+        if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 5) return;
+        begin();
+      }
       event.preventDefault();
-      const url = draggedApp.dataset.addUrl;
-      const rows = rowsList ? rowsOf(list).length : 0;
-      const index = rowsList && appLayout ? appPlace(event) : rows;
-      window.location.href = index < rows ? `${url}${url.includes("?") ? "&" : "?"}at=${index + 1}` : url;
+      update();
+      place();
+    }
+
+    function onUp() {
+      const d = drag;
+      stop();
+      drag = null;
+      if (!d.started) return;
+      // A click after a drag must not add the application at the end as well.
+      const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
+      if (d.place === null) {
+        d.box.classList.add("fade");
+        setTimeout(() => cleanup(d), 220);
+        return;
+      }
+      // Glides into its place, then the add window opens for that place.
+      const top = d.layout && d.layout.boxes.length
+        ? d.layout.boxes[0].top - window.scrollY + d.place * d.layout.pitch
+        : list.getBoundingClientRect().top;
+      d.box.classList.add("land");
+      d.box.style.transform = `translate(${d.left}px, ${top}px)`;
+      const url = d.item.dataset.addUrl;
+      const rows = rowsList ? d.layout.boxes.length : 0;
+      const go = d.place < rows ? `${url}${url.includes("?") ? "&" : "?"}at=${d.place + 1}` : url;
+      setTimeout(() => { window.location.href = go; }, reduced() ? 0 : 260);
+    }
+
+    function onCancel() {
+      const d = drag;
+      stop();
+      drag = null;
+      if (d.started) cleanup(d);
+    }
+
+    function onKey(event) {
+      if (event.key === "Escape") onCancel();
+    }
+
+    document.querySelectorAll(".app-item[data-add-url]").forEach((item) => {
+      item.addEventListener("dragstart", (event) => event.preventDefault());
+      item.addEventListener("pointerdown", (event) => {
+        if (drag || event.button !== 0 || event.target.closest("a, button")) return;
+        // On a phone the column is under the list: a finger scrolls it, + adds (listes.md, phone deviation).
+        if (event.pointerType !== "mouse" && window.matchMedia("(max-width: 960px)").matches) return;
+        event.preventDefault();
+        const box = item.getBoundingClientRect();
+        drag = {
+          item, started: false, place: undefined, frame: 0, numbers: [],
+          x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY,
+          dx: Math.min(60, event.clientX - box.left), dy: Math.min(30, event.clientY - box.top),
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onCancel);
+        window.addEventListener("keydown", onKey);
+      });
     });
   }
 
