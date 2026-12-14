@@ -24,8 +24,24 @@ public enum CanvaReach
     Down,
 }
 
+/// <summary>A folder of the Canva projects of the account (applications.md, rule 100).</summary>
+public sealed record CanvaFolder(string Id, string Name);
+
 /// <summary>The designs of the account, the most recently changed first; empty unless <see cref="Reach"/> is ready.</summary>
-public sealed record CanvaDesignList(CanvaReach Reach, IReadOnlyList<CanvaDesign> Designs);
+public sealed record CanvaDesignList(CanvaReach Reach, IReadOnlyList<CanvaDesign> Designs)
+{
+    /// <summary>Shown by folder (rule 100): <see cref="Folders"/> of the open folder, then its designs; otherwise every design.</summary>
+    public bool ByFolder { get; init; }
+
+    /// <summary>The folders of the open folder, the most recently changed first.</summary>
+    public IReadOnlyList<CanvaFolder> Folders { get; init; } = [];
+
+    /// <summary>The folders from the top of the projects to the open one; empty at the top.</summary>
+    public IReadOnlyList<CanvaFolder> Path { get; init; } = [];
+
+    /// <summary>The account was connected before Linkivi read the folders: to reconnect once to see them.</summary>
+    public bool FoldersToReconnect { get; init; }
+}
 
 public enum CanvaExportState
 {
@@ -73,6 +89,13 @@ public interface ICanvaDesigns
     Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The folders and designs of a folder of the Canva projects (rule 100): <paramref name="path"/> gives the ids from the top, « / » between
+    /// them; empty for the top, null for the folder the member had open last time, which is kept for the next time. Every design, as
+    /// <see cref="ListAsync"/> gives them, while the account cannot read the folders. Owner, administrators and editors.
+    /// </summary>
+    Task<CanvaDesignList> BrowseAsync(string? path, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Prepares the export of a design, as Canva gives it now: one video of every page when <paramref name="animated"/> (rule 99), otherwise an
     /// image per page. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added costs no export. Owner, administrators and editors.
     /// </summary>
@@ -96,6 +119,15 @@ public interface ICanvaDesigns
     const int MaxPages = 100;
 
     const int MaxVideoSeconds = 60 * 60;
+}
+
+/// <summary>
+/// Implemented by the module that keeps the contents (the playlists): « Mise à jour automatique » (applications.md, rule 101), every minute,
+/// as the member who connected the account, while the company has it on: the contents whose design changed in Canva are exported again.
+/// </summary>
+public interface ICanvaFollower
+{
+    Task FollowAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>Implemented by the module that keeps the contents (the playlists): told once an export is done or has failed, as the member who asked for it.</summary>

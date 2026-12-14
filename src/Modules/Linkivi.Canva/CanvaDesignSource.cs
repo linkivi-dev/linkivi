@@ -15,6 +15,15 @@ internal interface ICanvaDesignSource
     /// <summary>The designs, the most recently changed first, at most <see cref="ICanvaDesigns.MaxDesigns"/>.</summary>
     Task<IReadOnlyList<CanvaDesign>> ListAsync(string access, string? search, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// The folders and the designs of a folder (« root » for the top of the projects), at most <see cref="ICanvaDesigns.MaxDesigns"/>; null
+    /// when the folder is gone or Canva refuses to show it (the account cannot read the folders).
+    /// </summary>
+    Task<CanvaFolderItems?> FolderAsync(string access, string folderId, CancellationToken cancellationToken);
+
+    /// <summary>The name of a folder; null when it is gone or Canva refuses to show it.</summary>
+    Task<string?> FolderNameAsync(string access, string folderId, CancellationToken cancellationToken);
+
     /// <summary>One design; null when it is no longer in the account.</summary>
     Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken);
 
@@ -26,6 +35,8 @@ internal interface ICanvaDesignSource
     /// <summary>The file of a page, from an address the job gave; <see cref="CanvaFileRefusedException"/> past <paramref name="maxBytes"/> or outside Canva.</summary>
     Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken);
 }
+
+internal sealed record CanvaFolderItems(IReadOnlyList<CanvaFolder> Folders, IReadOnlyList<CanvaDesign> Designs);
 
 internal sealed record CanvaTokens(string Access, string Refresh, TimeSpan Life);
 

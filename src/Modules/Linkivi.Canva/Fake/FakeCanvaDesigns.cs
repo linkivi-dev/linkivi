@@ -51,6 +51,20 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
             FakeCanvaCatalog.Designs.Select(d => Now(d.Id)).OfType<CanvaDesign>().Where(d => d.Title.Contains(words, StringComparison.CurrentCultureIgnoreCase)).ToList());
     }
 
+    public Task<CanvaFolderItems?> FolderAsync(string access, string folderId, CancellationToken cancellationToken)
+    {
+        Fail();
+        return Task.FromResult(FakeCanvaCatalog.Folder(folderId) is { } folder
+            ? new CanvaFolderItems(folder.Folders, folder.Designs.Select(Now).OfType<CanvaDesign>().ToList())
+            : null);
+    }
+
+    public Task<string?> FolderNameAsync(string access, string folderId, CancellationToken cancellationToken)
+    {
+        Fail();
+        return Task.FromResult(FakeCanvaCatalog.FolderName(folderId));
+    }
+
     public Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken)
     {
         Fail();

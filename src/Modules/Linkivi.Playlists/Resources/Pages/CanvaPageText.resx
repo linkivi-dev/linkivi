@@ -65,6 +65,7 @@
   <data name="BadgeEach" xml:space="preserve"><value>{0} s each</value></data>
   <data name="BadgePreparing" xml:space="preserve"><value>Preparing · page {0} of {1}</value></data>
   <data name="Exported" xml:space="preserve"><value>Exported on {0}</value></data>
+  <data name="AutoUpdated" xml:space="preserve"><value>Updated automatically on {0}</value></data>
   <data name="ExportedFormat" xml:space="preserve"><value>d MMM</value></data>
   <data name="Running" xml:space="preserve"><value>In progress</value></data>
   <data name="ProblemDown" xml:space="preserve"><value>Export failed: Canva did not answer</value></data>
@@ -123,4 +124,14 @@
   <data name="ModeToAnimated" xml:space="preserve"><value>After « Save », the design is exported again from Canva as a video. The screens keep the images until the next « Publish ».</value></data>
   <data name="BadgeAnimated" xml:space="preserve"><value>Animated</value></data>
   <data name="BadgeStill" xml:space="preserve"><value>Still image</value></data>
+  <data name="FoldersReconnect" xml:space="preserve"><value>To see your Canva folders, reconnect the account once. Your designs stay visible meanwhile.</value></data>
+  <data name="FoldersPath" xml:space="preserve"><value>Canva folders</value></data>
+  <data name="FoldersTop" xml:space="preserve"><value>All projects</value></data>
+  <data name="FoldersTitle" xml:space="preserve"><value>Folders</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open the folder {0}</value></data>
+  <data name="FolderMeta" xml:space="preserve"><value>Canva folder</value></data>
+  <data name="DesignsOutside" xml:space="preserve"><value>Designs outside folders</value></data>
+  <data name="DesignsHere" xml:space="preserve"><value>Designs</value></data>
+  <data name="FolderEmpty" xml:space="preserve"><value>This folder is empty in Canva.</value></data>
+  <data name="FolderNoDesign" xml:space="preserve"><value>No design in this folder: open one of its folders.</value></data>
 </root>

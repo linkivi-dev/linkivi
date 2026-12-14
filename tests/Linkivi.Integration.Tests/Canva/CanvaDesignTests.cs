@@ -55,7 +55,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
         Assert.DoesNotContain("data-app=\"canva\"", notInstalled, StringComparison.Ordinal);
         Assert.Contains("data-app=\"canva\"", column, StringComparison.Ordinal);
         Assert.Contains("Choisir un design Canva", window, StringComparison.Ordinal);
-        Assert.Contains("7 designs", window, StringComparison.Ordinal);
+        Assert.Contains("4 designs", window, StringComparison.Ordinal);
         Assert.Contains("Bienvenue au Siège", window, StringComparison.Ordinal);
         Assert.Contains("Présentation · 6 pages · paysage", window, StringComparison.Ordinal);
         Assert.Contains("Pas au format des écrans", window, StringComparison.Ordinal);
@@ -151,7 +151,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
         Assert.Contains("href=\"/canva/connect\"", lost, StringComparison.Ordinal);
         Assert.Contains("Demandez à un administrateur de reconnecter le compte Canva.", lostEditor, StringComparison.Ordinal);
         Assert.Contains("À reconnecter", settings, StringComparison.Ordinal);
-        Assert.Contains("7 designs", back, StringComparison.Ordinal);
+        Assert.Contains("4 designs", back, StringComparison.Ordinal);
         Assert.Empty(await ItemsAsync(host, horizon, id));
     }
 

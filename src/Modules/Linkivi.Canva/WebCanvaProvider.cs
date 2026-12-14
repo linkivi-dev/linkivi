@@ -17,7 +17,7 @@ internal sealed partial class WebCanvaProvider : ICanvaProvider, IDisposable
 
     private const string Api = "https://api.canva.com/rest/v1";
 
-    private const string Scopes = "design:meta:read design:content:read profile:read";
+    private const string Scopes = "design:meta:read design:content:read folder:read profile:read";
 
     private readonly HttpClient client;
     private readonly ILogger<WebCanvaProvider> logger;
@@ -65,7 +65,8 @@ internal sealed partial class WebCanvaProvider : ICanvaProvider, IDisposable
             }
 
             var name = profile is not null && profile.RootElement.TryGetProperty("profile", out var p) ? Text(p, "display_name") : null;
-            return new CanvaGrant(refresh, userId, Text(user, "team_id") ?? "", name ?? "Canva");
+            var scopes = Text(tokens.RootElement, "scope");
+            return new CanvaGrant(refresh, userId, Text(user, "team_id") ?? "", name ?? "Canva", scopes is null || scopes.Split(' ').Contains("folder:read"));
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
         {

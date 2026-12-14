@@ -26,9 +26,12 @@ public sealed class CanvaModule : IModule
         services.AddScoped<CanvaSession>();
         services.AddScoped<CanvaExportRun>();
         services.AddScoped<CanvaDesignChecker>();
+        services.AddScoped<CanvaFolders>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaUsage, CanvaMediaUsage>();
         services.AddScoped<ICanvaDesigns, CanvaDesignService>();
         services.AddHostedService<CanvaExportWorker>();
+        services.AddSingleton<CanvaAutoUpdater>();
+        services.AddHostedService(sp => sp.GetRequiredService<CanvaAutoUpdater>());
         switch (section.GetValue<string>(nameof(CanvaOptions.Source)) ?? "Web")
         {
             case "Web":

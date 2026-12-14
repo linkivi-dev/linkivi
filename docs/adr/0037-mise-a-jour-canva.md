@@ -14,9 +14,17 @@ La 3e PR de Canva (`applications.md`, règles 90 à 95) ouvre la fenêtre d'un c
 - **Pages choisies** : le contenu garde les numéros des pages choisies (ordre de Canva). Une page choisie qui n'existe plus après une mise à jour quitte le choix ; s'il n'en reste aucune, le contenu revient à « Toutes les pages ».
 - **Pages qui ne servent plus** : nouveau contrat `IAttachedMedia.ForgetUnusedAsync` (module Médias). À la fin de chaque export Canva, à « Retirer de la liste » et à « Changer de design… », les médias rattachés qu'aucun module n'utilise plus (brouillons et versions publiées des listes, via `IMediaUsage`, plus les exports Canva en cours) sont supprimés, sauf ceux importés depuis moins de 30 min (un export note ses pages une fois toutes importées). Les pages encore publiées restent donc sur les écrans jusqu'au « Publier » suivant.
 
+## Mise à jour automatique (2026-12-14)
+Décidé par Ludovic Prieur (maquette `applications-canva-suivre.html` validée le 2026-12-14 avec ses 10 recommandations) : `applications.md`, règle 101.
+- **Réglage** : table `canva.preferences` (entreprise, `auto_update`) ; pas de ligne = activée, donc activée à l’installation et pour les entreprises qui avaient déjà Canva ; « Installer » la remet à oui. `ICanvaAccount.AutoUpdateAsync` / `SetAutoUpdateAsync` (propriétaire et administrateurs).
+- **Tâche de fond** : `CanvaAutoUpdater` (module Canva) tourne toutes les minutes (`Canva:FollowMinutes`, 0 l’arrête : les tests la lancent eux-mêmes). Pour chaque compte lisible dont l’entreprise n’a pas coupé la mise à jour, elle entre comme la personne qui a connecté le compte (ADR 0017), vérifie l’offre et l’application, puis appelle `ICanvaFollower` (nouveau contrat), que le module des listes implémente (`CanvaFollow`).
+- **Ce qui est refait** : `CanvaFollow` lit les contenus Canva, demande `CheckAsync` (10 min de fraîcheur, 20 designs au plus par tour), groupe les contenus dont le design a changé par design et par « Image fixe » / « Animé », lance un export par groupe et met son identifiant dans `UpdateId` et `AutoExportId` ; `CanvaJoin` fait le reste comme pour « Mettre à jour depuis Canva » (liste « À publier »). Quand les pages montrées viennent de `AutoExportId`, la ligne et la fenêtre disent « Mis à jour automatiquement le … ».
+
 ## Options écartées
 - Demander à Canva à chaque ouverture d'une liste : une liste de 20 designs ferait 20 appels à chaque clic ; la limite de Canva serait vite atteinte.
-- Vérifier les designs chaque nuit en arrière-plan : à voir avec la mise à jour automatique, que la maquette remet à plus tard.
+- Vérifier les designs chaque nuit en arrière-plan : trop lent pour l’affichage ; la mise à jour automatique regarde toutes les minutes.
+- Republier les écrans seuls après une mise à jour automatique : refusé par l’utilisateur (2026-12-14) ; la liste passe « À publier ».
+- Un réglage par contenu (« Suivre Canva ») : refusé par l’utilisateur, un seul interrupteur pour toute l’entreprise.
 - Supprimer les anciennes pages dès la fin de la mise à jour : les écrans montrent encore la version publiée, qui les utilise.
 
 ## Conséquences

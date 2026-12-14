@@ -86,13 +86,13 @@ internal static class CanvaBadges
             ? (canva.UpdateId is null ? "BadgePreparing" : "UpdatingPage", Math.Min(export.PagesDone + 1, Math.Max(1, export.PageCount)), Math.Max(1, export.PageCount))
             : null;
 
-    /// <summary>« Exporté le 10 déc. » once exported, « En cours » before; null when the first export failed.</summary>
+    /// <summary>« Exporté le 10 déc. » (« Mis à jour automatiquement le 10 déc. », rule 101) once exported, « En cours » before; null when the first export failed.</summary>
     public static string? When(CanvaSettings canva, CanvaState state, TimeZoneInfo zone, IStringLocalizer<CanvaPageText> text)
     {
         ArgumentNullException.ThrowIfNull(canva);
         ArgumentNullException.ThrowIfNull(state);
         return canva.ExportedAt is { } at
-            ? text["Exported", TimeZoneInfo.ConvertTime(at, zone).ToString(text["ExportedFormat"].Value, CultureInfo.CurrentCulture)].Value
+            ? text[canva.AutoUpdated ? "AutoUpdated" : "Exported", TimeZoneInfo.ConvertTime(at, zone).ToString(text["ExportedFormat"].Value, CultureInfo.CurrentCulture)].Value
             : state.First is { State: CanvaExportState.Failed } ? null : text["Running"].Value;
     }
 }

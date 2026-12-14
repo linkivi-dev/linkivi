@@ -58,6 +58,7 @@
           @if (app.Application == Applications.Canva)
           {
             <CanvaAccountRow Account="canvaAccount" CanManage="Access.CanManage" Zone="zone" Locked="locked.Contains(Applications.Canva)" />
+            <CanvaAutoUpdateRow On="canvaAuto" CanManage="Access.CanManage" Locked="locked.Contains(Applications.Canva)" />
           }
         }
       </ul>
@@ -171,6 +172,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private IReadOnlySet<string> removable = new HashSet<string>();
   private IReadOnlySet<string> locked = new HashSet<string>();
   private Linkivi.Canva.Contracts.CanvaAccountView? canvaAccount;
+  private bool canvaAuto;
   private TimeZoneInfo zone = TimeZoneInfo.Utc;
 
   protected override async Task OnInitializedAsync()
@@ -189,6 +191,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     if (removable.Contains(Applications.Canva))
     {
       canvaAccount = await CanvaAccounts.GetAsync();
+      canvaAuto = await CanvaAccounts.AutoUpdateAsync();
       zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
     }
     notInstalled = ApplicationSettings.ToInstall.Where(a => !removable.Contains(a)).ToHashSet();
@@ -197,6 +200,13 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   /// <summary>An application in use asks first before it is turned off (rule 17); otherwise the switch acts at once.</summary>
   private async Task SwitchAsync()
   {
+    if (Form("canva-auto") is "on" or "off" && Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva))
+    {
+      await CanvaAccounts.SetAutoUpdateAsync(Form("canva-auto") == "on");
+      Navigation.NavigateTo(Path);
+      return;
+    }
+
     var posted = Form("app")?.Split(':');
     if (!Access.CanManage || posted is not [var app, "on" or "off"] || !Known(app))
     {
@@ -234,6 +244,11 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     {
       Navigation.NavigateTo($"{Path}?add=true&app={Catalogue.KeyOf(app)}");
       return;
+    }
+
+    if (app == Applications.Canva)
+    {
+      await CanvaAccounts.SetAutoUpdateAsync(true);
     }
 
     if (app == Applications.Canva && await CanvaAccounts.GetAsync() is null)

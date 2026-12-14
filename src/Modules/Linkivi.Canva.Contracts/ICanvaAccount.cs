@@ -17,6 +17,15 @@ public interface ICanvaAccount
 
     /// <summary>« Déconnecter » (rule 3): forgets the account and asks Canva to revoke its access; nothing else is erased. Owner and administrators only.</summary>
     Task DisconnectAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// « Mise à jour automatique » (applications.md, rule 101): a design changed in Canva is exported again on its own, for the whole company.
+    /// On unless turned off.
+    /// </summary>
+    Task<bool> AutoUpdateAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Turns « Mise à jour automatique » on or off; on again at each installation of Canva. Owner and administrators only.</summary>
+    Task SetAutoUpdateAsync(bool enabled, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The account as Réglages › Applications shows it: the name Canva gives, and when it was connected.</summary>

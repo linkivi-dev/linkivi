@@ -50,6 +50,40 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
             : [];
     }
 
+    public async Task<CanvaFolderItems?> FolderAsync(string access, string folderId, CancellationToken cancellationToken)
+    {
+        using var json = await CallAsync(
+            HttpMethod.Get, $"/folders/{Uri.EscapeDataString(folderId)}/items?limit={ICanvaDesigns.MaxDesigns}&item_types=design,folder&sort_by=modified_descending",
+            access, null, cancellationToken).ConfigureAwait(false);
+        if (json is null || !json.RootElement.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var folders = new List<CanvaFolder>();
+        var designs = new List<CanvaDesign>();
+        foreach (var item in items.EnumerateArray())
+        {
+            switch (Text(item, "type"))
+            {
+                case "folder" when item.TryGetProperty("folder", out var folder) && Text(folder, "id") is { } id:
+                    folders.Add(new CanvaFolder(id, Text(folder, "name") ?? id));
+                    break;
+                case "design" when item.TryGetProperty("design", out var design) && Design(design) is { } found:
+                    designs.Add(found);
+                    break;
+            }
+        }
+
+        return new CanvaFolderItems(folders, designs);
+    }
+
+    public async Task<string?> FolderNameAsync(string access, string folderId, CancellationToken cancellationToken)
+    {
+        using var json = await CallAsync(HttpMethod.Get, $"/folders/{Uri.EscapeDataString(folderId)}", access, null, cancellationToken).ConfigureAwait(false);
+        return json is not null && json.RootElement.TryGetProperty("folder", out var folder) ? Text(folder, "name") ?? folderId : null;
+    }
+
     public async Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken)
     {
         using var json = await CallAsync(HttpMethod.Get, $"/designs/{Uri.EscapeDataString(designId)}", access, null, cancellationToken).ConfigureAwait(false);

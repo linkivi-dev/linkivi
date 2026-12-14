@@ -520,6 +520,9 @@
   <data name="SetCanvaPages" xml:space="preserve"><value>Pages shown</value></data>
   <data name="SetPageDuration" xml:space="preserve"><value>Duration per page</value></data>
   <data name="CanvaDayFormat" xml:space="preserve"><value>MMM d, yyyy</value></data>
+  <data name="CanvaAutoTitle" xml:space="preserve"><value>Automatic update</value></data>
+  <data name="CanvaAutoOn" xml:space="preserve"><value>When a design changes in Canva, its pages are made again on their own, within about 10 minutes. You still publish them.</value></data>
+  <data name="CanvaAutoOff" xml:space="preserve"><value>Off: use « Update from Canva » in each content.</value></data>
   <data name="CanvaConnectedOn" xml:space="preserve"><value>Connected on {0}</value></data>
   <data name="CanvaManagedBy" xml:space="preserve"><value>Connected on {0} · managed by the administrators</value></data>
   <data name="CanvaSee" xml:space="preserve"><value>See the account</value></data>
