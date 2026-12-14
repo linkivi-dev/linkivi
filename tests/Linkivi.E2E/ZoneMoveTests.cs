@@ -46,13 +46,19 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "zones-repliee");
     }
 
+    /// <summary>
+    /// Drags <paramref name="item"/> onto <paramref name="target"/>. The target is measured once the drag has begun: lifting the item can
+    /// move the page under it, and a box measured before would aim beside the zone.
+    /// </summary>
     private static async Task DragAsync(IPage page, ILocator item, ILocator target)
     {
+        await Assertions.Expect(target).ToBeVisibleAsync();
         var from = await item.BoundingBoxAsync();
-        var to = await target.BoundingBoxAsync();
         await page.Mouse.MoveAsync(from!.X + from.Width / 2, from.Y + from.Height / 2);
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(from.X + from.Width / 2 + 20, from.Y + from.Height / 2 + 20, new() { Steps = 4 });
+        await Assertions.Expect(page.Locator("body.folder-dragging")).ToHaveCountAsync(1);
+        var to = await target.BoundingBoxAsync();
         await page.Mouse.MoveAsync(to!.X + to.Width / 2, to.Y + to.Height / 2, new() { Steps = 8 });
         await Assertions.Expect(target).ToHaveClassAsync(new Regex("is-drop-target"));
         await page.Mouse.UpAsync();
