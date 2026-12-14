@@ -90,7 +90,7 @@ public class CanvaContentTests(PostgresFixture postgres)
 
         Assert.Contains("Modifié dans Canva", changed, StringComparison.Ordinal);
         Assert.Contains("Modifié dans Canva le 4 déc.", window, StringComparison.Ordinal);
-        Assert.Equal($"/playlists/{id}?content={item.Id}", update.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?prepare={item.Id}", update.Headers.Location?.PathAndQuery);
         Assert.Equal(2, exports.Count(e => e.DesignId == "fake-welcome"));
         Assert.Equal((6, null, FakeCanvaCatalog.Changed.AddDays(3)), (after.Pages.Count, after.UpdateId, after.DesignUpdatedAt));
         Assert.Empty(after.Pages.Intersect(before.Pages));
@@ -156,7 +156,7 @@ public class CanvaContentTests(PostgresFixture postgres)
         Assert.Contains("Ce design n’est plus dans le compte Canva. Les 6 pages déjà exportées continuent de passer", window, StringComparison.Ordinal);
         Assert.DoesNotContain("data-canva-update", window, StringComparison.Ordinal);
         Assert.Contains("Utiliser ce design", picker, StringComparison.Ordinal);
-        Assert.Equal($"/playlists/{id}?content={item.Id}", changed.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?prepare={item.Id}", changed.Headers.Location?.PathAndQuery);
         Assert.Equal((item.Id, "fake-week", 20, "none"), (now.Id, after.DesignId, after.SecondsPerPage, after.Transition));
         Assert.NotEmpty(after.Pages);
         Assert.Equal(0, swept);

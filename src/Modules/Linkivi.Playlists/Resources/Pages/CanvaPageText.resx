@@ -134,4 +134,24 @@
   <data name="DesignsHere" xml:space="preserve"><value>Designs</value></data>
   <data name="FolderEmpty" xml:space="preserve"><value>This folder is empty in Canva.</value></data>
   <data name="FolderNoDesign" xml:space="preserve"><value>No design in this folder: open one of its folders.</value></data>
+  <data name="PrepTitle" xml:space="preserve"><value>Preparing “{0}”</value></data>
+  <data name="PrepReadyTitle" xml:space="preserve"><value>“{0}” is ready</value></data>
+  <data name="PrepFailedTitle" xml:space="preserve"><value>“{0}” could not be prepared</value></data>
+  <data name="PrepMakeVideo" xml:space="preserve"><value>Canva makes the video</value></data>
+  <data name="PrepMakePages" xml:space="preserve"><value>Canva makes the pages</value></data>
+  <data name="PrepConvert" xml:space="preserve"><value>Converting for the screens</value></data>
+  <data name="PrepPage" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="PrepReady" xml:space="preserve"><value>Ready to show</value></data>
+  <data name="PrepHint" xml:space="preserve"><value>Allow 1 to 3 minutes. You may close this window: the preparation goes on, and the design only goes to the screens once it is ready.</value></data>
+  <data name="PrepBackground" xml:space="preserve"><value>Continue in the background</value></data>
+  <data name="PrepOpen" xml:space="preserve"><value>Open the content</value></data>
+  <data name="PrepDone" xml:space="preserve"><value>Done</value></data>
+  <data name="PrepVideo" xml:space="preserve"><value>Animated · {0} video.</value></data>
+  <data name="PrepPages" xml:space="preserve"><value>Still image · {0} page(s).</value></data>
+  <data name="PrepPublish" xml:space="preserve"><value>Publish the screen to show it.</value></data>
+  <data name="PreparingOne" xml:space="preserve"><value>1 content being prepared.</value></data>
+  <data name="PreparingMany" xml:space="preserve"><value>{0} contents being prepared.</value></data>
+  <data name="PreparingHint" xml:space="preserve"><value>It goes to the screens at the first publication after it is ready.</value></data>
+  <data name="PreparingHintMany" xml:space="preserve"><value>They go to the screens at the first publication after they are ready.</value></data>
+  <data name="PrepConverting" xml:space="preserve"><value>Preparing the video…</value></data>
 </root>

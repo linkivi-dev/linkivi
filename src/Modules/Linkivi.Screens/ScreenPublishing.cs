@@ -24,7 +24,7 @@ internal sealed record PublishResult(ScreenOutcome Outcome, int Published = 0, s
 /// </summary>
 internal sealed class ScreenPublishing(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPlaylistPublisher publisher, ScreenSignals signals,
-    IActivityJournal journal) : IScreenPublication
+    IActivityJournal journal, IPreparingContents preparing) : IScreenPublication
 {
     public async Task<bool> HasPendingAsync(CancellationToken cancellationToken = default)
     {
@@ -58,6 +58,17 @@ internal sealed class ScreenPublishing(
 
         var result = await SendAsync(screens, pending, snapshot, null, ActivityKind.ScreensPublished, cancellationToken).ConfigureAwait(false);
         return result with { Skipped = waiting.Count - pending.Count };
+    }
+
+    /// <summary>The Canva designs still in preparation in the playlists « Publier » would send now (rule 20; applications.md, rule 102).</summary>
+    public async Task<IReadOnlyList<PreparingContent>> PreparingAsync(CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var held = Held(screens, snapshot);
+        var playlists = screens.Where(s => Waits(s, snapshot) && !IsHeld(s, snapshot, held)).SelectMany(snapshot.ToSend).ToHashSet();
+        return await preparing.FindAsync(playlists, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

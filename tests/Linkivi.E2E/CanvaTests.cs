@@ -76,6 +76,7 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-still-note]")).ToHaveTextAsync("Une image par page, sans animation · 6 pages · 10 s chacune · 1:00");
         await RunningLinkivi.CaptureAsync(page, "canva-ajouter-design");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
+        await ReadyAsync(page, "Bienvenue au Siège", "canva-preparation-pret");
 
         var row = page.Locator(".content-row", new() { HasText = "Bienvenue au Siège" });
         await Assertions.Expect(row).ToContainTextAsync("6 pages");
@@ -106,6 +107,7 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("Vidéo, avec les animations de Canva");
         await RunningLinkivi.CaptureAsync(page, "canva-ajouter-anime");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
+        await ReadyAsync(page, "Accueil — semaine 50", "canva-preparation-anime-pret");
 
         var row = page.Locator(".content-row", new() { HasText = "Accueil — semaine 50" });
         await Assertions.Expect(row).ToBeVisibleAsync();
@@ -118,5 +120,15 @@ public class CanvaTests(RunningLinkivi linkivi)
         await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-mode-change=still]")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "canva-contenu-anime");
+    }
+
+    /// <summary>The window « Préparation » (applications.md, rule 102) says the design is ready, then « Terminé » closes it.</summary>
+    private static async Task ReadyAsync(IPage page, string title, string capture)
+    {
+        var window = page.GetByRole(AriaRole.Dialog);
+        await Assertions.Expect(window).ToContainTextAsync($"« {title} » est prêt", new() { Timeout = 15000 });
+        await RunningLinkivi.CaptureAsync(page, capture);
+        await window.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
+        await Assertions.Expect(window).ToBeHiddenAsync();
     }
 }

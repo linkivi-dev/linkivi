@@ -1,3 +1,4 @@
+using Linkivi.Playlists.Contracts;
 using Microsoft.AspNetCore.Components;
 
 namespace Linkivi.Screens.Pages;
@@ -9,6 +10,9 @@ public sealed partial class ScreensPage
     private SchedulePlan? plan;
     private ScheduledPublicationView? moving;
     private string? scheduleError;
+
+    /// <summary>The Canva designs still in preparation that « Publier » warns of (rule 20).</summary>
+    private IReadOnlyList<PreparingContent>? preparing;
 
     /// <summary>« new » opens the window for the waiting screens; a publication's id opens it to move that one.</summary>
     [SupplyParameterFromQuery(Name = "schedule")]

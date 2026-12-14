@@ -1,0 +1,43 @@
+@* « Publier » while a Canva design is still in preparation (ecrans.md, rule 20; applications.md, rule 102; maquette
+   applications-canva-preparation, section 3): the designs and their lists; « Attendre » publishes nothing, « Publier sans lui » sends the rest. *@
+@inject IStringLocalizer<ScreenText> T
+
+<div class="overlay">
+  <form class="modal" method="post" action="/screens" role="dialog" aria-modal="true" aria-labelledby="preparing-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="_handler" value="publish-screens" />
+    <input type="hidden" name="Without" value="true" />
+    <div class="modal-head">
+      <h2 id="preparing-title">@T[Contents.Count == 1 ? "PreparingTitleOne" : "PreparingTitleMany"]</h2>
+      <a class="modal-close" href="/screens" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warn" data-preparing>
+        @if (Contents.Count == 1)
+        {
+          @T["PreparingOne", Contents[0].Content, Contents[0].Playlist]
+        }
+        else
+        {
+          @T["PreparingMany"]
+          <ul>
+            @foreach (var content in Contents)
+            {
+              <li>@T["PreparingItem", content.Content, content.Playlist]</li>
+            }
+          </ul>
+        }
+      </div>
+      <p class="muted">@T["PreparingAfter"]</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" type="submit">@T[Contents.Count == 1 ? "PublishWithoutOne" : "PublishWithoutMany"]</button>
+      <a class="btn btn-primary" href="/screens">@T["Wait"]</a>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<PreparingContent> Contents { get; set; } = [];
+}

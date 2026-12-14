@@ -29,6 +29,10 @@
       {
         <span class="content-thumb weather-row-thumb" aria-hidden="true"><Icon Name="cloud-sun" /></span>
       }
+      else if (content.IsCanva && content.MediaId is null && Preparing(content) is not null)
+      {
+        <span class="content-thumb canva-row-thumb canva-prep-row" aria-hidden="true" data-canva-waiting><span class="spinner"></span></span>
+      }
       else if (content.IsCanva && content.MediaId is null)
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@Applications.Canva" /></span>

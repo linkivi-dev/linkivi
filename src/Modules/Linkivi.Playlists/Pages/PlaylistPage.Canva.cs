@@ -25,6 +25,16 @@ public partial class PlaylistPage
     [Inject]
     private CanvaEditor CanvaContents { get; set; } = null!;
 
+    /// <summary>The Canva content whose export the window « Préparation » follows (rule 102).</summary>
+    [SupplyParameterFromQuery(Name = "prepare")]
+    private Guid? Prepare { get; set; }
+
+    private ContentView? Preparing => view?.Contents.FirstOrDefault(c => c.Id == Prepare && c.IsCanva);
+
+    /// <summary>The Canva contents of the list whose first export is not done yet (rule 102): they are not on the screens.</summary>
+    private int FirstPreparations => view?.Contents.Count(c => c.Canva is { ExportedAt: null } canva
+        && CanvaState.Of(canva, canvaExports, canvaChecks).Running(canva) is not null) ?? 0;
+
     /// <summary>In the add window of Canva: « presentation », « video » or « other ».</summary>
     [SupplyParameterFromQuery(Name = "type")]
     private string? CanvaType { get; set; }
@@ -93,14 +103,11 @@ public partial class PlaylistPage
         }
 
         var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.IsCanva) == true ? Content : null;
-        var (outcome, _) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing, animated);
+        var (outcome, _, placed) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing, animated);
         switch (outcome)
         {
-            case CanvaAddOutcome.Done when changing is { } changed:
-                Navigation.NavigateTo($"{Back}?content={changed}");
-                break;
             case CanvaAddOutcome.Done:
-                Navigation.NavigateTo($"{Back}?done=Added");
+                Navigation.NavigateTo($"{Back}?prepare={placed}");
                 break;
             case CanvaAddOutcome.Unreachable or CanvaAddOutcome.Gone or CanvaAddOutcome.TooMany or CanvaAddOutcome.TooLong:
                 dialogError = CanvaText[outcome.ToString()].Value;
@@ -149,7 +156,7 @@ public partial class PlaylistPage
         switch (outcome)
         {
             case CanvaAddOutcome.Done:
-                Navigation.NavigateTo($"{Back}?content={content.Id}");
+                Navigation.NavigateTo($"{Back}?prepare={content.Id}");
                 break;
             case CanvaAddOutcome.Unreachable or CanvaAddOutcome.Gone or CanvaAddOutcome.TooMany or CanvaAddOutcome.TooLong:
                 postedCanva = read.Settings;

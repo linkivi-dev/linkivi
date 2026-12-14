@@ -111,3 +111,13 @@ public interface IPlaylistPublisher
 {
     Task PublishAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken = default);
 }
+
+/// <summary>A Canva design of a playlist whose first export is not done yet (applications.md, rule 102): a publication now leaves it out.</summary>
+public sealed record PreparingContent(Guid PlaylistId, string Playlist, string Content);
+
+/// <summary>What « Publier » warns of before it sends playlists (ecrans.md, rule 20).</summary>
+public interface IPreparingContents
+{
+    /// <summary>The Canva designs of these playlists' drafts still in their first preparation.</summary>
+    Task<IReadOnlyList<PreparingContent>> FindAsync(IReadOnlyCollection<Guid> playlistIds, CancellationToken cancellationToken = default);
+}

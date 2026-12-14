@@ -23,9 +23,10 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
         await dialog.Locator(".tile", new() { HasText = "Bienvenue au Siège" }).ClickAsync();
         await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("« Bienvenue au Siège » est prêt", new() { Timeout = 15000 });
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
         var row = page.Locator(".content-row", new() { HasText = "Bienvenue au Siège" });
-        await page.ReloadAsync();
-        await Assertions.Expect(row).ToContainTextAsync("Exporté le", new() { Timeout = 15000 });
+        await Assertions.Expect(row).ToContainTextAsync("Exporté le");
 
         await row.Locator(".content-open").ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Bienvenue au Siège" })).ToBeVisibleAsync();
@@ -45,9 +46,10 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
 
         await row.Locator(".content-open").ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Mettre à jour depuis Canva" }).ClickAsync();
-        await Assertions.Expect(dialog.Locator("[data-canva-export-field]")).ToContainTextAsync(new System.Text.RegularExpressions.Regex("Mise à jour · page|Export fini"));
+        await Assertions.Expect(dialog).ToContainTextAsync(new System.Text.RegularExpressions.Regex("Préparation de « Bienvenue au Siège »|« Bienvenue au Siège » est prêt"));
         await RunningLinkivi.CaptureAsync(page, "canva-mise-a-jour");
-        await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("« Bienvenue au Siège » est prêt", new() { Timeout = 15000 });
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
         await Assertions.Expect(row).Not.ToContainTextAsync("Mise à jour", new() { Timeout = 15000 });
         await Assertions.Expect(row).ToContainTextAsync("5 pages sur 6");
         await RunningLinkivi.CaptureAsync(page, "canva-apres-mise-a-jour");
@@ -57,6 +59,8 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
         await dialog.Locator(".tile", new() { HasText = "Accueil — semaine 50" }).ClickAsync();
         await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Utiliser ce design" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("est prêt", new() { Timeout = 15000 });
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Ouvrir le contenu" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Accueil — semaine 50" })).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
         var changed = page.Locator(".content-row", new() { HasText = "Accueil — semaine 50" });

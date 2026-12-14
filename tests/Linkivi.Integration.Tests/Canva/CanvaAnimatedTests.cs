@@ -74,10 +74,10 @@ public class CanvaAnimatedTests(PostgresFixture postgres)
 
         Assert.Contains("Type de contenu", window, StringComparison.Ordinal);
         Assert.Contains("le design est de nouveau exporté depuis Canva en vidéo", window, StringComparison.Ordinal);
-        Assert.Equal($"/playlists/{id}?content={content}", animated.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?prepare={content}", animated.Headers.Location?.PathAndQuery);
         Assert.Equal((true, 1), (asVideo.IsVideo, asVideo.Pages.Count));
         Assert.Equal((true, true, 1, 13), (video.IsVideo, video.AnimatedShown, video.Pages.Count, video.TotalSeconds));
-        Assert.Equal($"/playlists/{id}?content={content}", still.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?prepare={content}", still.Headers.Location?.PathAndQuery);
         Assert.Equal(3, exports.Count);
         Assert.Equal((false, 6), (exports[^1].IsVideo, exports[^1].Pages.Count));
         Assert.Equal((false, false, 6, 60), (images.IsVideo, images.AnimatedShown, images.Pages.Count, images.TotalSeconds));
