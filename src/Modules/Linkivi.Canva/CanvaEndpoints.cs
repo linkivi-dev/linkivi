@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Canva;
 
@@ -14,7 +15,7 @@ namespace Linkivi.Canva;
 /// « Se connecter à Canva » and Canva's answer (connexions.md, « Compte Canva »; ADR 0034). Every way out goes back to Réglages ›
 /// Applications, with what happened.
 /// </summary>
-internal static class CanvaEndpoints
+internal static partial class CanvaEndpoints
 {
     public const string CallbackPath = "/canva/callback";
 
@@ -44,7 +45,7 @@ internal static class CanvaEndpoints
             return Results.Redirect(provider.AuthorizeAddress(credentials, state, challenge, Redirect(http, integrations)));
         });
         endpoints.MapGet(CallbackPath, async (string? code, string? state, string? error, HttpContext http, ISignedInPerson person, CanvaConnection connection,
-            ICanvaProvider provider, CanvaAccountService accounts, IIntegrations integrations, CancellationToken cancellationToken) =>
+            ICanvaProvider provider, CanvaAccountService accounts, IIntegrations integrations, ILogger<CanvaAccount> logger, CancellationToken cancellationToken) =>
         {
             if (person.Organization is not { CanManage: true } member)
             {
@@ -58,6 +59,11 @@ internal static class CanvaEndpoints
 
             if (error is not null || code is null)
             {
+                if (error != "access_denied")
+                {
+                    LogRefused(logger, error ?? "no code");
+                }
+
                 return Back(error == "access_denied" ? "refused" : "failed");
             }
 
@@ -84,6 +90,10 @@ internal static class CanvaEndpoints
         await integrations.IsOnAsync(IIntegrations.Canva, ProviderUse.Apps, cancellationToken).ConfigureAwait(false)
             ? await integrations.GetAsync(IIntegrations.Canva, cancellationToken).ConfigureAwait(false)
             : null;
+
+    /// <summary>Canva's reason in the server's journal, such as « invalid_scope » when a right is missing in its developer portal.</summary>
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Canva refused the connection: {Error}.")]
+    private static partial void LogRefused(ILogger logger, string error);
 
     private static IResult Back(string outcome) => Results.Redirect($"{Settings}?canva={outcome}");
 
