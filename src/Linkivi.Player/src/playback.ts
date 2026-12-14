@@ -20,6 +20,19 @@ import { forecastOf, type Forecast } from "./weather/forecast.ts";
  */
 class NoArticle extends Error {}
 
+
+/** How long a content may take to show (download included) before it is skipped, then tried again a minute later (players.md, rule 12). */
+const showingTimeoutMs = 3 * 60_000;
+
+/** The content shown, or an error once it took too long: a content that never shows must not stop the loop. */
+function watched<T>(showing: Promise<T>): Promise<T> {
+  let timer = 0;
+  const late = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("The content took too long to show.")), showingTimeoutMs);
+  });
+  return Promise.race([showing, late]).finally(() => window.clearTimeout(timer));
+}
+
 export class Playback {
   private readonly stage: Stage;
   private readonly token: string;
@@ -182,7 +195,7 @@ export class Playback {
       this.showScene(state, item.scene);
       return undefined;
     }
-    const shown = await this.presentOne(item, since);
+    const shown = await watched(this.presentOne(item, since));
     this.endScene();
     return shown;
   }
