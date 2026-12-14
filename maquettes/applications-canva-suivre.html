@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Maquette : Canva, « Suivre Canva » (mise à jour automatique des pages).
-  Statut : proposée le 2026-12-14.
+  Statut : proposée le 2026-12-14, révisée le même jour (réglage unique pour toute l’entreprise, dans Réglages › Applications).
   Décision déjà prise (2026-12-14) : après une mise à jour automatique, les écrans ne se republient pas seuls ; la liste passe « À publier ».
 -->
 <html lang="fr">
@@ -122,47 +122,55 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .pill.todo { background: var(--warn-bg); color: var(--warn-text); }
 .btn-publish { background: var(--brand); border-color: var(--brand); color: #fff; }
 .top { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin-bottom: 10px; }
+.apps { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); max-width: 900px; }
+.app-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.app-row small { display: block; color: var(--text-2); font-size: 13px; }
+.app-dot { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#00c4cc,#7d2ae8); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.app-sub { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px 12px 68px; border-bottom: 1px solid var(--border); }
+.app-sub:last-child { border-bottom: 0; }
+.app-sub small { display: block; color: var(--text-2); font-size: 13px; font-weight: 400; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.ico-round { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
 </style>
 </head>
 <body>
-<h1>Canva : « Suivre Canva »</h1>
-<p class="lead">Quand un design change dans Canva, Linkivi refait ses pages tout seul. Les écrans gardent les anciennes jusqu’à « Publier », comme pour tout autre changement.</p>
+<h1>Canva : mise à jour automatique</h1>
+<p class="lead">Sans réglage par contenu : quand un design change dans Canva, Linkivi refait ses pages tout seul, pour toute l’entreprise. C’est activé dès l’installation de Canva, et seul le réglage de l’application, dans Réglages › Applications, permet de le couper ou de le remettre. Les écrans gardent les anciennes pages jusqu’à « Publier ».</p>
 
 <section class="demo">
-  <h2>1. Fenêtre du contenu, partie « Depuis Canva »</h2>
-  <p>L’interrupteur remplace l’explication sous « Mettre à jour depuis Canva », qui reste pour forcer une mise à jour tout de suite.</p>
+  <h2>1. Réglages › Applications, sous Canva</h2>
+  <p>Une ligne de plus sous le compte Canva, avec un interrupteur. Les propriétaires et les administrateurs peuvent le changer ; les autres le voient sans pouvoir y toucher.</p>
+  <div class="apps">
+    <div class="app-row"><span class="app-dot">C</span><span><b>Canva</b><small>Vos designs Canva · installée</small></span><span class="btn btn-small">Désinstaller</span></div>
+    <div class="app-sub"><span class="avatar">HC</span><span><b>Horizon SA · Communication</b><small>Connecté le 12 déc.</small></span><span><span class="btn btn-small">Voir dans Canva</span> <span class="btn btn-small">Déconnecter</span></span></div>
+    <div class="app-sub"><span class="ico-round">↻</span><span><b>Mise à jour automatique</b><small>Quand un design change dans Canva, ses pages sont refaites toutes seules, au plus tard 10 minutes après. Il reste à publier.</small></span><span class="toggle"></span></div>
+  </div>
+  <p style="margin-top:12px">Désactivée :</p>
+  <div class="apps">
+    <div class="app-sub" style="padding-left:16px"><span class="ico-round" style="background:var(--surface-2);color:var(--text-2)">↻</span><span><b>Mise à jour automatique</b><small>Désactivée : utilisez « Mettre à jour depuis Canva » dans chaque contenu.</small></span><span class="switch off" style="border:0;padding:0;background:none"><span class="toggle"></span></span></div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>2. Fenêtre du contenu, partie « Depuis Canva »</h2>
+  <p>Rien de nouveau à régler : la date dit seulement que c’était automatique. « Mettre à jour depuis Canva » reste là pour ne pas attendre.</p>
   <div class="stage">
     <div class="modal" style="max-width:520px">
       <div class="set">
         <div class="set-title"><b>Depuis Canva</b></div>
-        <div class="line">Mis à jour automatiquement le 14 déc. à 13 h 20 <span class="tag">Suivi</span></div>
-        <label class="switch">
-          <span><b>Suivre Canva</b><small>Quand le design change dans Canva, ses pages sont refaites toutes seules (vérifié toutes les 10 minutes). Il reste à publier.</small></span>
-          <span class="toggle"></span>
-        </label>
-        <div style="margin-top:12px"><span class="btn">Mettre à jour maintenant</span></div>
-      </div>
-    </div>
-    <div class="modal" style="max-width:520px; margin-top:16px">
-      <div class="set">
-        <div class="set-title"><b>Depuis Canva</b></div>
-        <div class="line">Exporté le 13 déc. à 9 h 02 <span class="tag warn">Modifié dans Canva le 14 déc.</span></div>
-        <label class="switch off">
-          <span><b>Suivre Canva</b><small>Désactivé : mettez à jour vous-même.</small></span>
-          <span class="toggle"></span>
-        </label>
-        <div style="margin-top:12px"><span class="btn">Mettre à jour depuis Canva</span></div>
+        <div class="line">Mis à jour automatiquement le 14 déc. à 13 h 20</div>
+        <span class="btn">Mettre à jour depuis Canva</span>
       </div>
     </div>
   </div>
 </section>
 
 <section class="demo">
-  <h2>2. Liste et bouton « Publier »</h2>
-  <p>Badge « Suivi » sur la ligne. Après une mise à jour automatique, la liste passe « À publier » et le bouton orange « Publier » des Écrans s’allume.</p>
-  <div class="top"><b style="font-size:20px">Bienvenue</b><span class="pill todo">À publier · Canva mis à jour à 13 h 20</span></div>
+  <h2>3. Liste et bouton « Publier »</h2>
+  <p>Après une mise à jour automatique, la ligne le dit, la liste passe « À publier » et le bouton orange « Publier » des Écrans s’allume.</p>
+  <div class="top"><b style="font-size:20px">Bienvenue</b><span class="pill todo">À publier</span></div>
   <div class="rows">
-    <div class="content-row"><span class="muted">⋮⋮</span><span class="content-thumb" style="background:#1f2a44"></span><span><b>Bienvenue au Siège</b><span class="pill">Image fixe</span><span class="pill follow">Suivi</span><small>Canva · 6 pages · 10 s chacune · mis à jour automatiquement le 14 déc. à 13 h 20</small></span><span class="time">1:00</span></div>
+    <div class="content-row"><span class="muted">⋮⋮</span><span class="content-thumb" style="background:#1f2a44"></span><span><b>Bienvenue au Siège</b><span class="pill">Image fixe</span><small>Canva · 6 pages · 10 s chacune · mis à jour automatiquement le 14 déc. à 13 h 20</small></span><span class="time">1:00</span></div>
     <div class="content-row"><span class="muted">⋮⋮</span><span class="content-thumb" style="background:#00a3b4"></span><span><b>Accueil — semaine 50</b><span class="pill anim">▶ Animé</span><small>Canva · vidéo de 0:42 · exporté le 13 déc.</small></span><span class="time">0:42</span></div>
   </div>
   <p style="margin-top:12px"><span class="btn btn-publish">Publier</span> <span class="muted">dans Écrans, comme aujourd’hui</span></p>
@@ -171,11 +179,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 <div class="decisions">
   <h2>Décisions à prendre</h2>
   <ol>
-    <li><b>Activé par défaut</b> pour tout nouveau design ajouté. Recommandé : c’est ce qu’on attend d’un lien avec Canva. Les contenus déjà en place restent désactivés.</li>
+    <li>Activée à l’installation de Canva ; <b>aussi activée pour les entreprises qui ont déjà Canva</b> au moment de la mise en ligne. Recommandé.</li>
     <li>Vérification <b>toutes les 10 minutes</b>, même quand personne n’ouvre Linkivi (aujourd’hui Canva n’est relu qu’à l’ouverture de la liste). Recommandé.</li>
-    <li>La mise à jour automatique se fait <b>au nom de la personne qui a activé le suivi</b>. Si elle perd ses droits ou si le compte Canva est à reconnecter, la ligne le dit en orange et le suivi attend. Recommandé.</li>
-    <li>Le choix des pages, la durée et « Image fixe / Animé » sont gardés ; une page qui disparaît de Canva quitte le choix, comme aujourd’hui. Recommandé.</li>
-    <li>Aucune notification e-mail : seuls « À publier » et le bouton « Publier » l’indiquent. Recommandé pour commencer.</li>
+    <li>La mise à jour se fait <b>avec le compte Canva connecté</b>. Si le compte est à reconnecter, la ligne le dit en orange (comme aujourd’hui) et la mise à jour reprend après reconnexion. Recommandé.</li>
+    <li>Le choix des pages, la durée et « Image fixe / Animé » de chaque contenu sont gardés ; une page qui disparaît de Canva quitte le choix, comme aujourd’hui. Recommandé.</li>
+    <li>Aucune notification par e-mail : seuls « À publier » et le bouton « Publier » l’indiquent. Recommandé pour commencer.</li>
   </ol>
 </div>
 </body>
