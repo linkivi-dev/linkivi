@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Maquette : Canva, « Suivre Canva » (mise à jour automatique des pages).
-  Statut : proposée le 2026-12-14, révisée le même jour (réglage unique pour toute l’entreprise, dans Réglages › Applications).
+  Statut : proposée le 2026-12-14, révisée le même jour (réglage unique pour toute l’entreprise, dans Réglages › Applications) ; dossiers Canva ajoutés (section 4).
   Décision déjà prise (2026-12-14) : après une mise à jour automatique, les écrans ne se republient pas seuls ; la liste passe « À publier ».
 -->
 <html lang="fr">
@@ -131,10 +131,30 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .app-sub small { display: block; color: var(--text-2); font-size: 13px; font-weight: 400; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
 .ico-round { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.picker { background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0,0,0,.18); width: 100%; max-width: 980px; margin: 0 auto; overflow: hidden; }
+.picker-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.picker-bar { display: flex; gap: 8px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.picker-bar .search { flex: 0 0 260px; height: 34px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; padding: 0 10px; color: var(--text-2); }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.crumbs { display: flex; gap: 6px; align-items: center; padding: 12px 20px 0; font-size: 14px; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs .sep { color: var(--text-2); }
+.picker-section { padding: 12px 20px 0; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.folder-row { list-style: none; margin: 0; padding: 8px 20px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.folder-card { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); border-radius: var(--r-lg); }
+.folder-card .fico { font-size: 22px; color: var(--accent); }
+.folder-card small { display: block; color: var(--text-2); font-size: 12px; }
+.design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 8px 20px 20px; }
+.design-tile { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; font-size: 13px; }
+.design-tile .thumb { height: 84px; }
+.design-tile div:last-child { padding: 6px 8px; }
+.design-tile small { display: block; color: var(--text-2); font-size: 12px; }
+.band-warn { margin: 12px 20px 0; padding: 10px 14px; border-radius: 8px; background: #fff4e0; color: #8a5300; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
 </style>
 </head>
 <body>
-<h1>Canva : mise à jour automatique</h1>
+<h1>Canva : mise à jour automatique et dossiers</h1>
 <p class="lead">Sans réglage par contenu : quand un design change dans Canva, Linkivi refait ses pages tout seul, pour toute l’entreprise. C’est activé dès l’installation de Canva, et seul le réglage de l’application, dans Réglages › Applications, permet de le couper ou de le remettre. Les écrans gardent les anciennes pages jusqu’à « Publier ».</p>
 
 <section class="demo">
@@ -176,6 +196,47 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   <p style="margin-top:12px"><span class="btn btn-publish">Publier</span> <span class="muted">dans Écrans, comme aujourd’hui</span></p>
 </section>
 
+<section class="demo">
+  <h2>4. Dossiers Canva dans « Ajouter un design Canva »</h2>
+  <p>Les dossiers de vos Projets Canva s’affichent comme les dossiers de Linkivi (tuiles basses, au-dessus des designs). Un clic ouvre le dossier ; le chemin en haut permet de remonter. La recherche cherche toujours dans tous les designs.</p>
+  <p class="muted" style="font-size:13px">Racine de vos projets :</p>
+  <div class="picker">
+    <div class="picker-head"><b>Ajouter un design Canva</b><span class="muted">✕</span></div>
+    <div class="picker-bar"><span class="search">🔍 Rechercher un design</span><span class="chip on">Tous</span><span class="chip">Présentations</span><span class="chip">Vidéos</span><span style="flex:1"></span><span class="muted" style="font-size:13px">3 dossiers · 5 designs</span><span class="btn btn-small">Actualiser</span></div>
+    <div class="crumbs"><b>Tous les projets</b></div>
+    <div class="picker-section">Dossiers · 3</div>
+    <ul class="folder-row">
+      <li class="folder-card"><span class="fico">📁</span><span><b>Communication</b><small>12 designs</small></span></li>
+      <li class="folder-card"><span class="fico">📁</span><span><b>Événements</b><small>4 designs · 1 dossier</small></span></li>
+      <li class="folder-card"><span class="fico">📁</span><span><b>Accueil</b><small>7 designs</small></span></li>
+    </ul>
+    <div class="picker-section">Designs hors dossier · 5</div>
+    <div class="design-grid">
+      <div class="design-tile"><div class="thumb" style="background:#1f2a44"></div><div><b>Bienvenue au Siège</b><small>6 pages</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#00a3b4"></div><div><b>Accueil — semaine 50</b><small>Vidéo</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#e9b949"></div><div><b>Horaires</b><small>1 page</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#7a5af8"></div><div><b>Nouveautés</b><small>3 pages</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#3a7d44"></div><div><b>Sécurité</b><small>2 pages</small></div></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:16px">Dans un dossier :</p>
+  <div class="picker">
+    <div class="crumbs"><a href="#">Tous les projets</a><span class="sep">›</span><a href="#">Événements</a><span class="sep">›</span><b>Portes ouvertes</b></div>
+    <div class="picker-section">Designs · 3</div>
+    <div class="design-grid">
+      <div class="design-tile"><div class="thumb" style="background:#c2410c"></div><div><b>Programme</b><small>4 pages</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#0e7490"></div><div><b>Plan d’accès</b><small>1 page</small></div></div>
+      <div class="design-tile"><div class="thumb" style="background:#4338ca"></div><div><b>Teaser</b><small>Vidéo</small></div></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:16px">Compte Canva connecté avant cette version (Canva doit autoriser la lecture des dossiers) :</p>
+  <div class="picker">
+    <div class="band-warn"><span>Pour voir vos dossiers Canva, reconnectez le compte une fois. Vos designs restent visibles en attendant.</span><span class="btn btn-small">Reconnecter Canva</span></div>
+    <div class="crumbs"><b>Tous les designs</b></div>
+    <div class="design-grid"><div class="design-tile"><div class="thumb" style="background:#1f2a44"></div><div><b>Bienvenue au Siège</b><small>6 pages</small></div></div><div class="design-tile"><div class="thumb" style="background:#00a3b4"></div><div><b>Accueil — semaine 50</b><small>Vidéo</small></div></div></div>
+  </div>
+</section>
+
 <div class="decisions">
   <h2>Décisions à prendre</h2>
   <ol>
@@ -184,6 +245,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
     <li>La mise à jour se fait <b>avec le compte Canva connecté</b>. Si le compte est à reconnecter, la ligne le dit en orange (comme aujourd’hui) et la mise à jour reprend après reconnexion. Recommandé.</li>
     <li>Le choix des pages, la durée et « Image fixe / Animé » de chaque contenu sont gardés ; une page qui disparaît de Canva quitte le choix, comme aujourd’hui. Recommandé.</li>
     <li>Aucune notification par e-mail : seuls « À publier » et le bouton « Publier » l’indiquent. Recommandé pour commencer.</li>
+    <li>Dossiers : la fenêtre s’ouvre <b>à la racine de vos projets Canva</b> (dossiers puis designs hors dossier), comme les dossiers de Linkivi. Recommandé.</li>
+    <li>Dossiers : <b>la recherche et le filtre de type cherchent dans tous les designs</b>, quel que soit le dossier ouvert (Canva ne cherche pas dans un seul dossier). Recommandé.</li>
+    <li>Dossiers : un compte connecté avant cette version doit <b>être reconnecté une fois</b> (nouvelle autorisation Canva « lire les dossiers ») ; en attendant, la liste de tous les designs reste comme aujourd’hui. Recommandé.</li>
+    <li>Dossiers : on montre <b>seulement les dossiers et les designs</b> (pas les images importées dans Canva). Linkivi ne crée, ne renomme ni ne déplace aucun dossier dans Canva. Recommandé.</li>
+    <li>Dossiers : Linkivi se souvient du <b>dernier dossier ouvert</b> par personne, pour le prochain ajout. Recommandé.</li>
   </ol>
 </div>
 </body>
