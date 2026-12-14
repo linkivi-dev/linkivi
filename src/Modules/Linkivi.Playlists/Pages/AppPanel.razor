@@ -31,7 +31,7 @@
           }
           else
           {
-            <li class="app-item" draggable="true" data-app="@app" data-add-url="@AddUrl(app)">
+            <li class="app-item" data-app="@app" data-add-url="@AddUrl(app)" data-new-name="@T[AppNames.NewName(app)]">
               <AppDot App="@app" />
               <span><b>@name</b><small>@T[AppNames.Hint(app)]</small></span>
               <a class="icon-btn" href="@AddUrl(app)" aria-label="@T["AddApp", name]"><Icon Name="plus" Class="i-sm" /></a>
@@ -45,6 +45,19 @@
   {
     <p class="muted app-none">@T["NoAppEnabled"]</p>
   }
+  @* The new row carried while an application is dragged into the list: drawn as the rows of the list (playlists.js). *@
+  <template data-new-row data-starts-label="@T["StartsAt", "{0}"]">
+    <ul class="content-list">
+      <li class="content-row draggable new-row">
+        <span class="grip"><Icon Name="grip" Class="i-sm" /></span>
+        <span class="content-pos"></span>
+        <span class="content-thumb new-row-thumb"></span>
+        <span class="content-open"><b></b><small class="content-type"></small></span>
+        <span class="content-time">—<small data-starts></small></span>
+        <span></span>
+      </li>
+    </ul>
+  </template>
   <div class="app-panel-foot"><Icon Name="info" Class="i-sm" /><span>@T["AppsHint"]@if (Access.CanManage)
     {
       <br /><a href="/settings/apps">@T["ManageApps"]</a>
