@@ -65,7 +65,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
         Assert.Contains("Chiffres du trimestre", videos, StringComparison.Ordinal);
         Assert.DoesNotContain("Rapport annuel 2026", videos, StringComparison.Ordinal);
         Assert.Contains("Choisissez un design.", nothing, StringComparison.Ordinal);
-        Assert.Equal($"/playlists/{id}?done=Added", added.Headers.Location?.PathAndQuery);
+        Assert.Equal($"/playlists/{id}?prepare={item.Id}", added.Headers.Location?.PathAndQuery);
         Assert.Equal((CanvaExportState.Done, CanvaExportProblem.None, 6), (export.State, export.Problem, export.Pages.Count));
         Assert.Equal((Applications.Canva, 60, "Bienvenue au Siège", 6), (item.Application, item.DurationSeconds, settings.Title, settings.Pages.Count));
         Assert.NotNull(settings.ExportedAt);

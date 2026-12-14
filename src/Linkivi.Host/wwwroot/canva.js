@@ -119,4 +119,36 @@
     });
     form.addEventListener("input", (event) => { if (event.target.name === "Seconds") update(); });
   }
+  // Window « Préparation » (rule 102): the steps and the bar follow the export; the page is shown again once it is done, with the preview.
+  const prepare = document.querySelector("[data-canva-prepare]");
+  window.clearInterval(window.linkiviCanvaPrepare);
+  if (prepare?.dataset.canvaPrepare) {
+    const video = prepare.dataset.video === "true";
+    const steps = [...prepare.querySelectorAll("[data-step]")];
+    const bar = prepare.querySelector(".canva-prep-bar i");
+    const text = prepare.querySelector("[data-step-text]");
+    window.linkiviCanvaPrepare = window.setInterval(async () => {
+      try {
+        const response = await fetch(`/canva/exports/${prepare.dataset.canvaPrepare}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const { state, done, total } = await response.json();
+        if (state === "done" || state === "failed") {
+          window.clearInterval(window.linkiviCanvaPrepare);
+          window.location.reload();
+          return;
+        }
+        const step = total === 0 ? 1 : 2;
+        steps.forEach((li) => {
+          const n = Number(li.dataset.step);
+          li.className = n < step ? "done" : n === step ? "now" : "";
+        });
+        if (step === 2 && !video && text) {
+          text.textContent = prepare.dataset.pageTemplate.replace("{0}", String(Math.min(done + 1, total))).replace("{1}", String(total));
+        }
+        if (bar) bar.style.width = `${step === 1 ? 15 : video ? 60 : 15 + Math.floor((80 * done) / Math.max(1, total))}%`;
+      } catch {
+        window.linkiviDown?.();
+      }
+    }, 2000);
+  }
 }

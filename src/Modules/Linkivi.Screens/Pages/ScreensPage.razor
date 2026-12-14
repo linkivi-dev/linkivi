@@ -84,7 +84,11 @@
 {
   <ZoneDropForm OnDrop="ZoneDropAsync" />
 }
-@if (ConnectOpen && CanConnect)
+@if (preparing is { Count: > 0 })
+{
+  <PreparingDialog Contents="preparing" />
+}
+else if (ConnectOpen && CanConnect)
 {
   <ConnectDialog Choices="choices" Options="connectOptions" Code="@ConnectCode" Name="@ConnectName" ZoneId="ConnectZone" PlaylistId="@(Form("Input.PlaylistId") is null ? KeptPlaylist : PostedPlaylist)"
                  Shape="ConnectShape" CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
@@ -264,8 +268,15 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
     Explain(outcome);
   }
 
+  /// <summary>« Publier » first warns of the Canva designs still in preparation (rule 20); « Publier sans lui » sends <c>Without</c>.</summary>
   private async Task PublishAsync()
   {
+    if (Form("Without") != "true" && await Publishing.PreparingAsync() is { Count: > 0 } found)
+    {
+      preparing = found;
+      return;
+    }
+
     await AfterPublishAsync(await Publishing.PublishAsync());
   }
 

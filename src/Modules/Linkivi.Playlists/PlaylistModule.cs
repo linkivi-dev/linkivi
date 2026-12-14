@@ -22,6 +22,7 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<RssEditor>();
         services.AddScoped<WeatherEditor>();
         services.AddScoped<CanvaEditor>();
+        services.AddScoped<IPreparingContents, CanvaPreparing>();
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaExportListener, CanvaJoin>();
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaFollower, CanvaFollow>();
         services.AddScoped<ApplicationSettings>();

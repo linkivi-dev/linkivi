@@ -55,6 +55,10 @@
   {
     <PlaylistHead View="view" CanEdit="Access.CanEdit" />
     <div class="playlist-content">
+      @if (FirstPreparations is > 0 and var preparations)
+      {
+        <div class="alert alert-info canva-prep-band" role="status" data-canva-preparing><span class="spinner" aria-hidden="true"></span><span><b>@(preparations == 1 ? CanvaText["PreparingOne"] : CanvaText["PreparingMany", preparations])</b> @CanvaText[preparations == 1 ? "PreparingHint" : "PreparingHintMany"]</span></div>
+      }
       @if (view.Contents.Count > 0)
       {
         <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" CanvaChecks="canvaChecks" CanvaZone="canvaZone" />
@@ -145,6 +149,10 @@ else if (view is not null && Opened is { IsCanva: false } content)
 else if (view is not null && Access.CanEdit && Rename)
 {
   <NameDialog FormName="rename-playlist" Title="@T["RenameTitle"]" Submit="@T["Save"]" Back="@Back" Name="@(Form("Input.Name") ?? view.Name)" Version="view.Version" Error="@dialogError" OnSubmit="RenameAsync" />
+}
+else if (view is not null && Preparing is { Canva: { } prepared } preparing)
+{
+  <CanvaPreparation Content="preparing" State="CanvaState.Of(prepared, canvaExports, canvaChecks)" Back="@Back" />
 }
 else if (view is not null && Access.CanEdit && Delete)
 {

@@ -26,6 +26,9 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     /// <summary>Canva refuses to export: the design needs a licence the account has not.</summary>
     public bool RefusesExports { get; set; }
 
+    /// <summary>Canva keeps making the files, until set back to false: the export waits (applications.md, rule 102).</summary>
+    public bool Holds { get; set; }
+
     /// <summary>The designs changed in Canva since the catalogue, and when.</summary>
     private readonly ConcurrentDictionary<string, DateTimeOffset> changed = new();
 
@@ -83,6 +86,11 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     {
         Fail();
         var video = jobId.EndsWith(VideoJob, StringComparison.Ordinal);
+        if (Holds)
+        {
+            return Task.FromResult(new CanvaJob(CanvaJobState.Running, []));
+        }
+
         return Task.FromResult(!RefusesExports && FakeCanvaCatalog.Find(video ? jobId[..^VideoJob.Length] : jobId) is { } design
             ? new CanvaJob(CanvaJobState.Done, video ? [$"{Prefix}{design.Id}/0"] : Enumerable.Range(1, design.Pages).Select(p => $"{Prefix}{design.Id}/{p}").ToList())
             : new CanvaJob(CanvaJobState.Failed, [], Refused: true));

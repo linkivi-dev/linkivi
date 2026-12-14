@@ -1,0 +1,105 @@
+@* The window « Préparation » of a Canva content (applications.md, rule 102; maquette applications-canva-preparation, section 1): the steps of its
+   export and a bar while it runs, followed by canva.js, which shows the page again once it is done; then the preview, « Ouvrir le contenu »
+   and « Terminé ». « Continuer en arrière-plan » closes it: the export goes on and the row follows it. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaPageText> T
+
+<div class="overlay">
+  <div class="modal modal-wide canva-prep-window" role="dialog" aria-modal="true" aria-labelledby="prep-title"
+       data-canva-prepare="@(Running?.Id.ToString())" data-video="@(Video ? "true" : "false")"
+       data-page-template="@T["PrepPage", "{0}", "{1}"]">
+    <div class="modal-head">
+      <h2 id="prep-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@T[Title, Canva.NameShown]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body canva-prep">
+      @if (Running is not null)
+      {
+        <div class="canva-prep-thumb" aria-hidden="true"><span class="spinner"></span></div>
+        <div>
+          <ol class="canva-prep-steps">
+            <li class="@StepClass(1)" data-step="1"><span class="mark" aria-hidden="true"></span>@T[Video ? "PrepMakeVideo" : "PrepMakePages"]</li>
+            <li class="@StepClass(2)" data-step="2"><span class="mark" aria-hidden="true"></span><span data-step-text>@SecondStep</span></li>
+            <li class="@StepClass(3)" data-step="3"><span class="mark" aria-hidden="true"></span>@T["PrepReady"]</li>
+          </ol>
+          <div class="canva-prep-bar"><i style="width: @(Share)%"></i></div>
+          <p class="muted">@T["PrepHint"]</p>
+        </div>
+      }
+      else if (Failed is { } problem)
+      {
+        <div class="canva-prep-thumb" aria-hidden="true"><AppDot App="@Applications.Canva" /></div>
+        <div><p class="alert alert-error" role="alert">@T["ExportFailed", T["Problem" + problem]]</p></div>
+      }
+      else
+      {
+        <div class="canva-prep-thumb ready">@if (Canva.Played is [var first, ..])
+          {
+            <img src="/media/@first/thumbnail" alt="" />
+            @if (Canva.IsVideo)
+            {
+              <span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
+            }
+          }</div>
+        <div>
+          <p class="canva-prep-ok" data-canva-ready><Icon Name="check" Class="i-sm" />@T["PrepReady"]</p>
+          <p class="muted">@Summary @T["PrepPublish"]</p>
+        </div>
+      }
+    </div>
+    <div class="modal-foot">
+      @if (Running is not null)
+      {
+        <a class="btn btn-secondary" href="@Back">@T["PrepBackground"]</a>
+      }
+      else
+      {
+        <a class="btn btn-secondary" href="@Back?content=@Content.Id">@T["PrepOpen"]</a>
+        <a class="btn btn-primary" href="@Back">@T["PrepDone"]</a>
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public CanvaState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  private CanvaSettings Canva => Content.Canva!;
+
+  private CanvaExportView? Running => State.Running(Canva);
+
+  private CanvaExportProblem? Failed => State.Followed(Canva) is { State: CanvaExportState.Failed, Problem: var problem } && problem != CanvaExportProblem.None ? problem : null;
+
+  private bool Video => State.Followed(Canva)?.IsVideo ?? Canva.IsVideo;
+
+  private string Title => Running is not null ? "PrepTitle" : Failed is not null ? "PrepFailedTitle" : "PrepReadyTitle";
+
+  /// <summary>1 while Canva makes the files, 2 while they are kept (and the video converted), 3 once ready.</summary>
+  private int Step => Running is { PageCount: 0 } ? 1 : Running is not null ? 2 : 3;
+
+  private string StepClass(int step) => step < Step ? "done" : step == Step ? "now" : "";
+
+  private string SecondStep => Video || Running is not { PageCount: > 0 } export
+    ? T["PrepConvert"]
+    : T["PrepPage", Math.Min(export.PagesDone + 1, export.PageCount), export.PageCount];
+
+  /// <summary>How far the bar goes: Canva first, then the pages, a video half-way while it is converted.</summary>
+  private int Share => Running switch
+  {
+    { PageCount: 0 } => 15,
+    { } export when Video => 60,
+    { } export => 15 + 80 * export.PagesDone / Math.Max(1, export.PageCount),
+    _ => 100,
+  };
+
+  private string Summary => Canva.IsVideo
+    ? T["PrepVideo", DurationText.Format(Canva.VideoSeconds)].Value
+    : T["PrepPages", Canva.Played.Count].Value;
+}

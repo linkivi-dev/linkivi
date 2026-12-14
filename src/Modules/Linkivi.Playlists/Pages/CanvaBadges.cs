@@ -83,7 +83,7 @@ internal static class CanvaBadges
     /// </summary>
     public static (string Key, int Page, int Total)? Progress(CanvaSettings canva, CanvaState state) =>
         state.Running(canva) is { } export
-            ? (canva.UpdateId is null ? "BadgePreparing" : "UpdatingPage", Math.Min(export.PagesDone + 1, Math.Max(1, export.PageCount)), Math.Max(1, export.PageCount))
+            ? (export.IsVideo ? "PrepConverting" : canva.UpdateId is null ? "BadgePreparing" : "UpdatingPage", Math.Min(export.PagesDone + 1, Math.Max(1, export.PageCount)), Math.Max(1, export.PageCount))
             : null;
 
     /// <summary>« Exporté le 10 déc. » (« Mis à jour automatiquement le 10 déc. », rule 101) once exported, « En cours » before; null when the first export failed.</summary>
