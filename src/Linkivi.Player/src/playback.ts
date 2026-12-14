@@ -20,6 +20,9 @@ import { forecastOf, type Forecast } from "./weather/forecast.ts";
  */
 class NoArticle extends Error {}
 
+/** A content that got ready after the loop moved on (its file came too late): it is not shown over the one that came after it. */
+class TooLate extends Error {}
+
 
 /** How long a content may take to show (download included) before it is skipped, then tried again a minute later (players.md, rule 12). */
 const showingTimeoutMs = 3 * 60_000;
@@ -42,6 +45,8 @@ export class Playback {
   /** The server's time, in ms since 1970 (ADR 0026). */
   private readonly clock: () => number;
   private generation = 0;
+  /** The content asked last; one asked before that is no longer shown once ready. */
+  private showing = 0;
   private timer: number | undefined;
   private sources = new Map<string, string>();
   /** The parts of a scene played as a content (scenes.md, rule 18), each with its own loop; empty otherwise. */
@@ -195,17 +200,24 @@ export class Playback {
       this.showScene(state, item.scene);
       return undefined;
     }
-    const shown = await watched(this.presentOne(item, since));
+    const ticket = ++this.showing;
+    const shown = await watched(this.presentOne(item, since, ticket));
     this.endScene();
     return shown;
   }
 
-  private async presentOne(item: PlayerState["images"][number], since: number | null): Promise<number | undefined> {
+  /** Throws when another content began since this one: the loop gave up waiting for it. */
+  private onTime(ticket: number): void {
+    if (ticket !== this.showing) throw new TooLate();
+  }
+
+  private async presentOne(item: PlayerState["images"][number], since: number | null, ticket: number): Promise<number | undefined> {
     if (item.feed) {
-      return this.showFeed(item.feed);
+      return this.showFeed(item.feed, ticket);
     }
     if (item.weather) {
       const forecast = await forecastOf(this.token, item.weather.url);
+      this.onTime(ticket);
       if (!forecast || !this.stage.showWeather(item.weather, forecast, this.zone, this.texts)) throw new NoArticle();
       return undefined;
     }
@@ -215,10 +227,13 @@ export class Playback {
       for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
       const forecasts = new Map<string, Forecast | null>();
       for (const url of weathersOfPage(page)) forecasts.set(url, await forecastOf(this.token, url));
-      await this.stage.showComposition(page, sources, await this.feedsOf(page), this.texts, { forecasts, zone: this.zone });
+      const feeds = await this.feedsOf(page);
+      this.onTime(ticket);
+      await this.stage.showComposition(page, sources, feeds, this.texts, { forecasts, zone: this.zone });
       return undefined;
     }
     const source = await this.source(item.url);
+    this.onTime(ticket);
     if (item.video) {
       const start = item.start ?? 0;
       const end = item.end ?? null;
@@ -286,7 +301,7 @@ export class Playback {
    * The latest articles of a feed, their pictures kept on the device (rule 52), drawn by the stage; returns how long they last: the
    * articles received times the duration of each (rule 54).
    */
-  private async showFeed(feed: NonNullable<PlayerState["images"][number]["feed"]>): Promise<number> {
+  private async showFeed(feed: NonNullable<PlayerState["images"][number]["feed"]>, ticket: number): Promise<number> {
     const news = await newsOf(this.token, feed.url);
     const articles = (news?.articles ?? []).slice(0, feed.articles);
     void this.dropOld(feed.url, (news?.articles ?? []).map((a) => a.image).filter((image): image is string => !!image));
@@ -303,6 +318,7 @@ export class Playback {
       }
     }
     const source = (article: FeedArticle) => (article.image ? pictures.get(article.image) ?? null : null);
+    this.onTime(ticket);
     this.stage.showFeed(feed, news.title, articles, source, this.texts);
     return articles.length * feed.secondsPerArticle;
   }

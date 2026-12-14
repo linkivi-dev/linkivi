@@ -67,7 +67,16 @@ async function playOrSkip(video: HTMLVideoElement): Promise<void> {
   }
 }
 
+/** A layer got ready after the stage was asked for something else: it stays hidden. */
+function overtaken(): Error {
+  const error = new Error("Something else was shown meanwhile.");
+  error.name = "AbortError";
+  return error;
+}
+
 export class Stage {
+  /** Counts what the stage is asked to show: a layer that gets ready late is not shown over what was asked after it. */
+  private asked = 0;
   private readonly stage: HTMLElement;
   private readonly images: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
@@ -135,9 +144,11 @@ export class Stage {
 
   /** Decodes the image in a hidden layer, dresses it (framing, backdrop, motion over `seconds`), then brings it in with `transition`. */
   async showImage(source: string, look: Look, seconds: number, transition?: string | null): Promise<void> {
+    const turn = ++this.asked;
     const back = this.images[1 - this.frontImage];
     back.src = source;
     await back.decode();
+    if (turn !== this.asked) throw overtaken();
     dress(back, this.backdrops.get(back)!, look, source);
     move(back, motionOf(look), seconds);
     this.frontImage = 1 - this.frontImage;
@@ -156,8 +167,10 @@ export class Stage {
     weather?: { forecasts: ReadonlyMap<string, Forecast | null>; zone: string | undefined },
   ): Promise<void> {
     window.clearInterval(this.feedTimer);
+    const turn = ++this.asked;
     const back = this.pages[1 - this.frontPage];
     await fontsReady(fontsOf(page));
+    if (turn !== this.asked) throw overtaken();
     const empty: FeedState = { status: "empty", title: "", articles: [] };
     const drawn = drawPage(page, {
       source: (_media, src) => (src ? sources.get(src) ?? null : null),
@@ -170,6 +183,7 @@ export class Stage {
     back.replaceChildren(drawn);
     fitInto(drawn, page, back.clientWidth || window.innerWidth, back.clientHeight || window.innerHeight, true);
     await Promise.all([...drawn.querySelectorAll("img")].map((image) => image.decode().catch(() => undefined)));
+    if (turn !== this.asked) throw overtaken();
     this.frontPage = 1 - this.frontPage;
     this.reveal(back);
   }
@@ -179,6 +193,7 @@ export class Stage {
    * `show.secondsPerArticle`; `source` gives the kept picture of an article.
    */
   showFeed(show: FeedShow, title: string, articles: readonly FeedArticle[], source: (article: FeedArticle) => string | null, texts: FeedTexts): void {
+    this.asked++;
     const back = this.pages[1 - this.frontPage];
     const started = Date.now();
     const draw = () => {
@@ -199,6 +214,7 @@ export class Stage {
    * that the hour follows; returns false when the forecast holds no current hour.
    */
   showWeather(show: WeatherPageShow, forecast: Forecast, zone: string | undefined, texts: WeatherTexts): boolean {
+    this.asked++;
     const back = this.pages[1 - this.frontPage];
     const draw = () => {
       const width = back.clientWidth || window.innerWidth;
@@ -259,6 +275,7 @@ export class Stage {
    * it (otherwise without), dresses it, then fades it in; the clip plays again until the content ends (rules 4 and 7).
    */
   async showVideo(source: string, clip: Clip, look: Look, transition?: string | null): Promise<void> {
+    const turn = ++this.asked;
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
@@ -270,6 +287,10 @@ export class Stage {
       throw error;
     } finally {
       delete back.dataset.loading;
+    }
+    if (turn !== this.asked) {
+      release(back);
+      throw overtaken();
     }
     dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
     this.frontVideo = 1 - this.frontVideo;
@@ -368,6 +389,7 @@ export class Stage {
   }
 
   showNeutral(name: string): void {
+    this.asked++;
     this.parts(null);
     this.stage.classList.remove("asleep");
     this.name.textContent = name;
@@ -379,6 +401,7 @@ export class Stage {
 
   /** Standby (ecrans.md, rule 44): black, no note, the videos stop. */
   blank(): void {
+    this.asked++;
     this.parts(null);
     this.neutral.classList.remove("visible");
     this.stage.classList.add("asleep");
