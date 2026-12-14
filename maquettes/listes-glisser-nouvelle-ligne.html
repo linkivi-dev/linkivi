@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<!--
+  Maquette : glisser une application dans une liste montre la future ligne (listes.md, règle 3).
+  Statut : proposée le 2026-12-14.
+  Aujourd'hui les lignes s'écartent et laissent un trou vide. Proposé : le trou est rempli par une « ligne fantôme »
+  qui montre ce qui va être ajouté (icône et nom de l'application), à sa future position, numérotée.
+  Classes prévues pour le code : .content-row.ghost-row (ligne fantôme), .content-list.parting (existant).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Listes : glisser une application, voir la nouvelle ligne (maquette)</title>
+<style>
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+  --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+  --border: #e3e8ee; --border-strong: #c5ced9;
+  --accent: #2f6fad; --focus: #2f6fad; --brand: #cc8400; --danger: #c8372d;
+  --r: 6px; --r-lg: 10px; --shadow-float: 0 8px 24px rgba(11, 31, 58, 0.16);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; color: var(--text); background: #dde3ea; }
+.sheet { max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 28px; }
+.sheet > header h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+.sheet > header p { margin: 0; color: var(--text-2); max-width: 880px; }
+.label { font-size: 13px; font-weight: 600; color: var(--text-2); text-transform: none; margin: 0 0 8px; }
+.label span { font-weight: 400; }
+
+/* Cadre de page (reprend la page d'une liste). */
+.frame { background: var(--bg); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 2px 10px rgba(11,31,58,.12); }
+.page-with-panel { display: grid; grid-template-columns: 200px minmax(0, 1fr) 300px; min-height: 560px; }
+.nav { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; }
+.nav .logo { font-size: 22px; font-weight: 600; margin: 0 8px 18px; }
+.nav a { display: block; padding: 8px 10px; border-radius: var(--r); color: var(--text); text-decoration: none; margin-bottom: 2px; }
+.nav a.on { background: var(--surface-2); font-weight: 600; }
+.nav small { display: block; color: var(--text-3); font-size: 12px; margin: 14px 10px 6px; }
+.page-full { padding: 24px 32px; }
+.back { color: var(--text-2); font-size: 13px; }
+.page-title { display: flex; align-items: flex-end; justify-content: space-between; margin: 14px 0 18px; }
+.page-title h2 { margin: 0; font-size: 24px; font-weight: 600; }
+.page-title p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.btn { height: 36px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font: inherit; font-weight: 500; }
+
+.content-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.content-row { display: grid; grid-template-columns: 24px 28px 96px minmax(0, 1fr) 120px 96px; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); min-height: 84px; }
+.content-row:first-child { border-top: 0; }
+.grip { color: var(--text-3); text-align: center; letter-spacing: -1px; }
+.content-pos { color: var(--text-2); text-align: center; }
+.thumb { width: 96px; height: 58px; border-radius: 4px; background: var(--surface-2) center/cover; }
+.content-open b { display: block; font-weight: 600; }
+.content-type { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.content-time { font-variant-numeric: tabular-nums; }
+.content-time small { display: block; color: var(--text-2); font-size: 12px; }
+.remove { color: var(--danger); font-weight: 500; font-size: 13px; }
+.mini-ico { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; flex: none; }
+.mini-ico svg { width: 11px; height: 11px; }
+
+/* La ligne fantôme : la future ligne, à sa place, pendant le survol. */
+.content-row.ghost-row {
+  background: var(--selected);
+  border: 1.5px dashed var(--focus);
+  border-radius: var(--r);
+  margin: 4px 6px;
+  min-height: 76px;
+  animation: ghost-in 140ms ease-out;
+}
+.content-row.ghost-row + .content-row { border-top-color: transparent; }
+.ghost-row .content-pos { color: var(--accent); font-weight: 600; }
+.ghost-row .thumb { display: grid; place-items: center; background: var(--surface); border: 1px dashed var(--border-strong); }
+.ghost-row .thumb .app-ico { width: 32px; height: 32px; }
+.ghost-row .content-open b { color: var(--accent); }
+.ghost-row .content-time, .ghost-row .ghost-hint { color: var(--text-2); font-size: 12px; }
+.ghost-row .ghost-hint { grid-column: 5 / 7; text-align: right; }
+@keyframes ghost-in { from { opacity: 0; transform: scaleY(.6); } to { opacity: 1; transform: none; } }
+.renumbered { color: var(--accent); font-weight: 600; }
+
+.list-empty { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); padding: 36px; text-align: center; color: var(--text-2); }
+.list-empty.over { border-color: var(--focus); background: var(--selected); padding: 10px; }
+.list-empty.over .content-list { border: 0; background: transparent; text-align: left; }
+.list-empty.over .ghost-row { margin: 0; }
+.loop { text-align: right; color: var(--text-2); font-size: 13px; margin-top: 10px; }
+
+/* Colonne des applications. */
+.app-panel { background: var(--surface); border-left: 1px solid var(--border); }
+.app-panel-head { padding: 16px; border-bottom: 1px solid var(--border); }
+.app-panel-head h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; }
+.app-panel-head h3 small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.app-group { font-size: 12px; color: var(--text-3); margin: 12px 16px 4px; }
+.app-list { list-style: none; margin: 0; padding: 4px 8px; }
+.app-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) 28px; gap: 10px; align-items: center; padding: 8px; border-radius: var(--r); cursor: grab; user-select: none; }
+.app-item:hover { background: var(--hover); }
+.app-item b { display: block; font-weight: 600; font-size: 14px; }
+.app-item small { display: block; font-size: 12px; color: var(--text-2); }
+.app-item .plus { width: 28px; height: 28px; border: 1px solid var(--border-strong); border-radius: var(--r); display: grid; place-items: center; color: var(--text); }
+.app-item.dragging { opacity: .4; }
+.app-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.app-ico svg { width: 18px; height: 18px; }
+.ico-image { background: #f0a21a; } .ico-video { background: #7b5cd6; } .ico-compo { background: #3b6fd8; } .ico-rss { background: #f05a28; }
+.app-panel-foot { padding: 12px 16px; font-size: 12px; color: var(--text-2); border-top: 1px solid var(--border); }
+
+/* Pointeur simulé dans les états figés. */
+.fake-cursor { position: absolute; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-float); font-weight: 600; font-size: 13px; opacity: .92; }
+.fake-cursor .app-ico { width: 24px; height: 24px; } .fake-cursor .app-ico svg { width: 13px; height: 13px; }
+.rel { position: relative; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.compact .page-with-panel { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.compact .nav, .compact .app-panel, .compact .page-title, .compact .back { display: none; }
+.compact .page-full { padding: 16px; }
+.compact .content-row { grid-template-columns: 20px 22px 80px minmax(0, 1fr) 70px; }
+.compact .content-row .remove { display: none; }
+.compact .ghost-row .ghost-hint { display: none; }
+.compact .thumb { width: 80px; height: 48px; }
+
+.decisions { background: var(--surface); border-radius: var(--r-lg); padding: 20px 24px; }
+.decisions h2 { margin: 0 0 10px; font-size: 18px; }
+.decisions ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.decisions em { color: var(--accent); font-style: normal; font-weight: 600; }
+.try { background: #fff8e8; border: 1px solid #f0d9a8; border-radius: var(--r); padding: 8px 12px; font-size: 13px; color: #7a4f12; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>Glisser une application : voir la nouvelle ligne</h1>
+    <p>Pendant le glisser, les contenus s'écartent comme aujourd'hui, mais le trou n'est plus vide : il montre la ligne qui va être créée,
+    avec l'icône et le nom de l'application, à sa future position et avec son numéro. Les numéros des lignes suivantes se décalent en direct.
+    Au lâcher, la fenêtre d'ajout s'ouvre comme aujourd'hui.</p>
+  </header>
+
+  <section>
+    <p class="label">1. Essayez <span>— glissez une application de la colonne de droite dans la liste</span></p>
+    <div class="try">Démonstration vivante : la ligne fantôme suit le pointeur. Au lâcher, la maquette ajoute une ligne « à choisir » (dans Linkivi, la fenêtre d'ajout s'ouvre).</div>
+    <div class="frame" id="live"></div>
+  </section>
+
+  <section>
+    <p class="label">2. Figé : une image glissée entre le 1er et le 2e contenu</p>
+    <div class="frame rel" id="still-middle"></div>
+  </section>
+
+  <div class="grid-2">
+    <section>
+      <p class="label">3. Au-dessus des contenus : elle passe en premier</p>
+      <div class="frame compact rel" id="still-top"></div>
+    </section>
+    <section>
+      <p class="label">4. Sous les contenus : elle passe en dernier</p>
+      <div class="frame compact rel" id="still-bottom"></div>
+    </section>
+    <section>
+      <p class="label">5. Liste vide : la zone pointillée montre la future ligne</p>
+      <div class="frame compact rel" id="still-empty"></div>
+    </section>
+    <section>
+      <p class="label">6. Aujourd'hui, pour comparer : un trou vide</p>
+      <div class="frame compact rel" id="still-today"></div>
+    </section>
+  </div>
+
+  <section class="decisions">
+    <h2>Décisions à prendre</h2>
+    <ol>
+      <li><b>Aspect de la ligne fantôme.</b> <em>Reco :</em> fond bleu clair, bordure pointillée bleue (le style déjà utilisé pour « déposer ici »). Autre choix : une ligne blanche normale, légèrement transparente.</li>
+      <li><b>Ce qu'elle affiche.</b> <em>Reco :</em> l'icône de l'application à la place de la vignette, le nom de l'application en titre (« Image », « Diaporama de vidéos »…), et à droite « Lâchez pour choisir l'image » (le texte suit l'application : « choisir la vidéo », « choisir le design »…).</li>
+      <li><b>Numéros des lignes suivantes.</b> <em>Reco :</em> ils se décalent en direct (2 devient 3…), en bleu le temps du glisser, pour voir tout de suite la nouvelle place.</li>
+      <li><b>Durée et « dès ».</b> <em>Reco :</em> pas de durée dans la ligne fantôme (elle n'est connue qu'après le choix du média) ; les « dès » des autres lignes ne bougent pas pendant le glisser.</li>
+      <li><b>Liste vide.</b> <em>Reco :</em> la zone pointillée « Glissez une application ici » se remplit de la ligne fantôme n° 1 au survol, au lieu de simplement passer en bleu.</li>
+      <li><b>Déplacer un contenu existant</b> (poignée ⋮⋮). <em>Reco :</em> inchangé : la ligne suit déjà le pointeur avec une ombre, le trou montre sa place. Pas de fantôme en double.</li>
+      <li><b>Téléphone.</b> <em>Reco :</em> inchangé : pas de glisser sur téléphone, le bouton + ajoute à la fin.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const ICONS = {
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  compo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  rss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></svg>',
+};
+const APPS = [
+  { id: "image", cls: "ico-image", name: "Image", desc: "Une image de la médiathèque", hint: "Lâchez pour choisir l’image", group: "Médias" },
+  { id: "video", cls: "ico-video", name: "Vidéo", desc: "Une vidéo de la médiathèque", hint: "Lâchez pour choisir la vidéo", group: "Médias" },
+  { id: "image", cls: "ico-image", name: "Diaporama d’images", desc: "Plusieurs images à la suite", hint: "Lâchez pour choisir les images", group: "Médias", key: "slides" },
+  { id: "compo", cls: "ico-compo", name: "Composition", desc: "Une affiche à composer", hint: "Lâchez pour choisir la composition", group: "Créer" },
+  { id: "rss", cls: "ico-rss", name: "Flux RSS", desc: "Les derniers articles d’un site", hint: "Lâchez pour régler le flux", group: "Web et infos" },
+];
+const grad = (a, b) => `linear-gradient(135deg, ${a}, ${b})`;
+const BASE = [
+  { name: "Bienvenue chez Horizon SA", app: "image", type: "Image", thumb: grad("#7aa6d8", "#22466f"), time: "0:10", from: "dès 0:00" },
+  { name: "Présentation du siège", app: "video", type: "Vidéo", thumb: grad("#c9b48a", "#5b4a2a"), time: "0:45", from: "dès 0:10" },
+  { name: "Accueil — horaires", app: "compo", type: "Composition", thumb: grad("#e7edf3", "#9fb3c8"), time: "0:15", from: "dès 0:55" },
+  { name: "Nos équipes", app: "image", type: "Diaporama d’images", thumb: grad("#8fc4a8", "#2c6b4c"), time: "1:20", from: "dès 1:10" },
+];
+const icoOf = (app) => ({ image: "ico-image", video: "ico-video", compo: "ico-compo", rss: "ico-rss" })[app];
+
+function rowHtml(c, pos, renumbered) {
+  return `<li class="content-row"><span class="grip">⋮⋮</span><span class="content-pos ${renumbered ? "renumbered" : ""}">${pos}</span>
+    <span class="thumb" style="background:${c.thumb}"></span>
+    <span class="content-open"><b>${c.name}</b><span class="content-type"><span class="mini-ico ${icoOf(c.app)}">${ICONS[c.app]}</span>${c.type}</span></span>
+    <span class="content-time">${c.time}<small>${c.from}</small></span><span class="remove">${c.pending ? "" : "🗑 Retirer"}</span></li>`;
+}
+function ghostHtml(a, pos) {
+  return `<li class="content-row ghost-row"><span class="grip"></span><span class="content-pos">${pos}</span>
+    <span class="thumb"><span class="app-ico ${a.cls}">${ICONS[a.id]}</span></span>
+    <span class="content-open"><b>${a.name}</b><span class="content-type">Nouveau contenu</span></span>
+    <span class="ghost-hint">${a.hint}</span></li>`;
+}
+function listHtml(items, ghostAt, app, emptyGap) {
+  if (!items.length) {
+    if (ghostAt === null) return `<div class="list-empty" data-drop>Glissez une application ici, ou cliquez sur + dans la colonne.</div>`;
+    return `<div class="list-empty over" data-drop><ul class="content-list">${ghostHtml(app, 1)}</ul></div>`;
+  }
+  let html = "", pos = 1;
+  items.forEach((c, i) => {
+    if (ghostAt === i) { html += emptyGap ? `<li class="content-row" style="background:var(--surface)"></li>` : ghostHtml(app, pos); pos++; }
+    html += rowHtml(c, pos, ghostAt !== null && i >= ghostAt && !emptyGap); pos++;
+  });
+  if (ghostAt === items.length) html += emptyGap ? `<li class="content-row"></li>` : ghostHtml(app, pos);
+  return `<ul class="content-list" data-drop>${html}</ul>`;
+}
+function panelHtml() {
+  let html = `<aside class="app-panel"><div class="app-panel-head"><h3>Applications <small>8 installées</small></h3></div>`, g = "";
+  APPS.forEach((a, i) => {
+    if (a.group !== g) { if (g) html += "</ul>"; g = a.group; html += `<div class="app-group">${g}</div><ul class="app-list">`; }
+    html += `<li class="app-item" draggable="true" data-app="${i}"><span class="app-ico ${a.cls}">${ICONS[a.id]}</span><span><b>${a.name}</b><small>${a.desc}</small></span><span class="plus">+</span></li>`;
+  });
+  return html + `</ul><div class="app-panel-foot">Glissez une application dans la liste à l’endroit voulu, ou cliquez + pour l’ajouter à la fin.</div></aside>`;
+}
+function pageHtml(items, ghostAt, app, emptyGap) {
+  const total = items.length;
+  return `<div class="page-with-panel"><nav class="nav"><div class="logo">linkivi</div><small>Contenu</small><a>Médias</a><a>Compositions</a><a class="on">Listes</a><a>Scènes</a><small>Diffusion</small><a>Écrans</a><a>Programmation</a></nav>
+    <main class="page-full"><span class="back">← Listes</span><div class="page-title"><div><h2>Accueil</h2><p>${total} contenus · boucle de 2 min 30 s · diffusée sur Accueil</p></div><div><button class="btn">Programmer</button> <button class="btn">··· Plus</button></div></div>
+    <div data-list>${listHtml(items, ghostAt, app, emptyGap)}</div>${total ? '<div class="loop">boucle de 2 min 30 s</div>' : ""}</main>${panelHtml()}</div>`;
+}
+function cursor(el, a, x, y) {
+  el.insertAdjacentHTML("beforeend", `<div class="fake-cursor" style="left:${x}px;top:${y}px"><span class="app-ico ${a.cls}">${ICONS[a.id]}</span>${a.name}</div>`);
+}
+
+// États figés.
+const still = (id, items, at, a, x, y, gap) => { const el = document.getElementById(id); el.innerHTML = pageHtml(items, at, a, gap); if (x !== undefined) cursor(el, a, x, y); };
+still("still-middle", BASE, 1, APPS[0], 760, 222);
+still("still-top", BASE.slice(0, 3), 0, APPS[1], 300, 18);
+still("still-bottom", BASE.slice(0, 3), 3, APPS[3], 300, 300);
+still("still-empty", [], 0, APPS[0], 260, 40);
+still("still-today", BASE.slice(0, 3), 1, APPS[0], 300, 110, true);
+
+// Démonstration vivante.
+const live = document.getElementById("live");
+let items = BASE.slice(), dragged = null, at = null;
+function render() { live.innerHTML = pageHtml(items, at, dragged, false); wire(); }
+function placeAt(y) {
+  const rows = [...live.querySelectorAll("[data-list] .content-row:not(.ghost-row)")];
+  return rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < y; }).length;
+}
+function wire() {
+  live.querySelectorAll(".app-item").forEach((item) => {
+    item.addEventListener("dragstart", (e) => { dragged = APPS[+item.dataset.app]; item.classList.add("dragging"); e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", dragged.name); });
+    item.addEventListener("dragend", () => { dragged = null; at = null; render(); });
+  });
+}
+const zone = () => live.querySelector(".page-full");
+live.addEventListener("dragover", (e) => {
+  if (!dragged || !zone().contains(e.target)) { if (at !== null && dragged) { at = null; rerenderList(); } return; }
+  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+  const next = placeAt(e.clientY);
+  if (next !== at) { at = next; rerenderList(); }
+});
+function rerenderList() { live.querySelector("[data-list]").innerHTML = listHtml(items, at, dragged, false); }
+live.addEventListener("drop", (e) => {
+  if (!dragged || at === null) return;
+  e.preventDefault();
+  items.splice(at, 0, { name: `${dragged.name} (à choisir)`, app: dragged.id, type: dragged.name, thumb: "var(--surface-2)", time: "—", from: "fenêtre d’ajout", pending: true });
+  dragged = null; at = null; render();
+});
+render();
+</script>
+</body>
+</html>
