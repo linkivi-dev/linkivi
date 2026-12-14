@@ -65,6 +65,7 @@
   <data name="BadgeEach" xml:space="preserve"><value>{0} s chacune</value></data>
   <data name="BadgePreparing" xml:space="preserve"><value>Préparation · page {0} sur {1}</value></data>
   <data name="Exported" xml:space="preserve"><value>Exporté le {0}</value></data>
+  <data name="AutoUpdated" xml:space="preserve"><value>Mis à jour automatiquement le {0}</value></data>
   <data name="ExportedFormat" xml:space="preserve"><value>d MMM</value></data>
   <data name="Running" xml:space="preserve"><value>En cours</value></data>
   <data name="ProblemDown" xml:space="preserve"><value>Export impossible : Canva n’a pas répondu</value></data>
@@ -123,4 +124,14 @@
   <data name="ModeToAnimated" xml:space="preserve"><value>Après « Enregistrer », le design est de nouveau exporté depuis Canva en vidéo. Les écrans gardent les images jusqu’au prochain « Publier ».</value></data>
   <data name="BadgeAnimated" xml:space="preserve"><value>Animé</value></data>
   <data name="BadgeStill" xml:space="preserve"><value>Image fixe</value></data>
+  <data name="FoldersReconnect" xml:space="preserve"><value>Pour voir vos dossiers Canva, reconnectez le compte une fois. Vos designs restent visibles en attendant.</value></data>
+  <data name="FoldersPath" xml:space="preserve"><value>Dossiers Canva</value></data>
+  <data name="FoldersTop" xml:space="preserve"><value>Tous les projets</value></data>
+  <data name="FoldersTitle" xml:space="preserve"><value>Dossiers</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Ouvrir le dossier {0}</value></data>
+  <data name="FolderMeta" xml:space="preserve"><value>Dossier Canva</value></data>
+  <data name="DesignsOutside" xml:space="preserve"><value>Designs hors dossier</value></data>
+  <data name="DesignsHere" xml:space="preserve"><value>Designs</value></data>
+  <data name="FolderEmpty" xml:space="preserve"><value>Ce dossier est vide dans Canva.</value></data>
+  <data name="FolderNoDesign" xml:space="preserve"><value>Aucun design dans ce dossier : ouvrez un de ses dossiers.</value></data>
 </root>

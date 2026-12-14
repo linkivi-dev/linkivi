@@ -90,9 +90,9 @@
 
   private CanvaExportProblem? Failed => State.Followed(Settings) is { State: CanvaExportState.Failed, Problem: var problem } && problem != CanvaExportProblem.None ? problem : null;
 
-  /// <summary>« Exporté le 10 déc. à 14 h 32 ».</summary>
+  /// <summary>« Exporté le 10 déc. à 14 h 32 », or « Mis à jour automatiquement le … » (rule 101).</summary>
   private string? When => Settings.ExportedAt is { } at
-    ? T["Exported", TimeZoneInfo.ConvertTime(at, Zone).ToString(T["ExportedLongFormat"].Value, CultureInfo.CurrentCulture)].Value
+    ? T[Settings.AutoUpdated ? "AutoUpdated" : "Exported", TimeZoneInfo.ConvertTime(at, Zone).ToString(T["ExportedLongFormat"].Value, CultureInfo.CurrentCulture)].Value
     : null;
 
   /// <summary>The day the design changed in Canva after its export (rule 92); null when it did not, or when Canva does not say.</summary>

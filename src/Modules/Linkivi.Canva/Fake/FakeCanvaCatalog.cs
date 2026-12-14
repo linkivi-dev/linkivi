@@ -29,7 +29,31 @@ internal static class FakeCanvaCatalog
             [.. Enumerable.Range(1, 12).Select(n => n == 1 ? "Rapport annuel 2026" : $"Horizon SA · {n}")]),
     ];
 
+    /// <summary>The folders of the fake Canva (applications.md, rule 100): each with its parent (« root » for the top) and its designs.</summary>
+    private static readonly (CanvaFolder Folder, string Parent, string[] Designs)[] AllFolders =
+    [
+        (new CanvaFolder("fake-folder-communication", "Communication"), "root", ["fake-safety", "fake-report"]),
+        (new CanvaFolder("fake-folder-events", "Événements"), "root", []),
+        (new CanvaFolder("fake-folder-fairs", "Salons"), "fake-folder-events", ["fake-year"]),
+    ];
+
     public static IEnumerable<CanvaDesign> Designs => All.Select(d => d.Design);
+
+    /// <summary>The folders and the ids of the designs of a folder; null for a folder that does not exist.</summary>
+    public static (IReadOnlyList<CanvaFolder> Folders, IReadOnlyList<string> Designs)? Folder(string id)
+    {
+        if (id != "root" && FolderName(id) is null)
+        {
+            return null;
+        }
+
+        var placed = AllFolders.SelectMany(f => f.Designs).ToHashSet();
+        return (
+            AllFolders.Where(f => f.Parent == id).Select(f => f.Folder).ToList(),
+            id == "root" ? Designs.Select(d => d.Id).Where(d => !placed.Contains(d)).ToList() : AllFolders.First(f => f.Folder.Id == id).Designs);
+    }
+
+    public static string? FolderName(string id) => AllFolders.FirstOrDefault(f => f.Folder.Id == id).Folder?.Name;
 
     public static CanvaDesign? Find(string id) => All.FirstOrDefault(d => d.Design.Id == id).Design;
 

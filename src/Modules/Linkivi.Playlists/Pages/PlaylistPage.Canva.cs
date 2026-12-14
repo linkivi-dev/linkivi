@@ -41,12 +41,21 @@ public partial class PlaylistPage
         }
     }
 
-    /// <summary>The designs of the account, when the add window of Canva is open.</summary>
+    /// <summary>In the add window of Canva: the folder open (rule 100), its ids from the top with « / » between them, « root » for the top.</summary>
+    [SupplyParameterFromQuery(Name = "folder")]
+    private string? CanvaFolderPath { get; set; }
+
+    /// <summary>
+    /// The designs of the account, when the add window of Canva is open: by folder (rule 100), or every design for a search or a type, which
+    /// look in all the designs.
+    /// </summary>
     private async Task ReadCanvaDesignsAsync()
     {
         if (AddApp == Applications.Canva && Access.CanEdit && enabledApps.Contains(Applications.Canva))
         {
-            canvaDesigns = await CanvaDesigns.ListAsync(Search);
+            canvaDesigns = string.IsNullOrWhiteSpace(Search) && CanvaType is null
+                ? await CanvaDesigns.BrowseAsync(CanvaFolderPath)
+                : await CanvaDesigns.ListAsync(Search);
         }
     }
 

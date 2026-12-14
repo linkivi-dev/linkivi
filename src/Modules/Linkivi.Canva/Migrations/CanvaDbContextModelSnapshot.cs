@@ -48,6 +48,10 @@ namespace Linkivi.Canva.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("lost_at");
 
+                    b.Property<bool>("ReadsFolders")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reads_folders");
+
                     b.Property<string>("RefreshToken")
                         .IsRequired()
                         .HasColumnType("text")
@@ -145,6 +149,44 @@ namespace Linkivi.Canva.Migrations
                         .HasDatabaseName("ix_exports_state");
 
                     b.ToTable("exports", "canva");
+                });
+
+            modelBuilder.Entity("Linkivi.Canva.CanvaFolderPlace", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("path");
+
+                    b.HasKey("OrganizationId", "AccountId")
+                        .HasName("pk_folder_places");
+
+                    b.ToTable("folder_places", "canva");
+                });
+
+            modelBuilder.Entity("Linkivi.Canva.CanvaPreference", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<bool>("AutoUpdate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_update");
+
+                    b.HasKey("OrganizationId")
+                        .HasName("pk_preferences");
+
+                    b.ToTable("preferences", "canva");
                 });
 
             modelBuilder.Entity("Linkivi.Canva.CheckedDesign", b =>

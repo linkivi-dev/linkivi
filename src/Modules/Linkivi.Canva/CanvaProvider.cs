@@ -18,8 +18,11 @@ internal interface ICanvaProvider
     Task RevokeAsync(ProviderCredentials credentials, string refreshToken, CancellationToken cancellationToken);
 }
 
-/// <summary>What a connection gives: the token to come back with, who the account is, and the name Canva shows for it.</summary>
-internal sealed record CanvaGrant(string RefreshToken, string UserId, string TeamId, string DisplayName);
+/// <summary>
+/// What a connection gives: the token to come back with, who the account is, the name Canva shows for it, and whether Canva lets Linkivi
+/// read the folders.
+/// </summary>
+internal sealed record CanvaGrant(string RefreshToken, string UserId, string TeamId, string DisplayName, bool ReadsFolders = true);
 
 /// <summary>
 /// The settings of Canva on the server. The client id, secret and return address are not here: they are plugged in the console, or set
@@ -33,4 +36,7 @@ public sealed class CanvaOptions
     public string Source { get; set; } = "Web";
 
     public int TimeoutSeconds { get; set; } = 10;
+
+    /// <summary>How often « Mise à jour automatique » runs, in minutes; 0 stops it (the tests run it themselves).</summary>
+    public int FollowMinutes { get; set; } = 1;
 }

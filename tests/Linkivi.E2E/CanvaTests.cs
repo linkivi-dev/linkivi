@@ -57,7 +57,14 @@ public class CanvaTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
         await CanvaJourneys.InstallAndConnectAsync(page);
         await CanvaJourneys.NewListAsync(page);
-        await Assertions.Expect(dialog.Locator(".picker-count")).ToHaveTextAsync("7 designs");
+        await Assertions.Expect(dialog.Locator(".picker-count")).ToHaveTextAsync("4 designs");
+        await Assertions.Expect(dialog.Locator("[data-canva-path]")).ToHaveTextAsync("Tous les projets");
+        await dialog.Locator("[data-canva-folder]", new() { HasText = "Événements" }).Locator(".folder-open").ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-path]")).ToContainTextAsync("Événements");
+        await Assertions.Expect(dialog.Locator("[data-canva-folder]", new() { HasText = "Salons" })).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "canva-dossiers");
+        await dialog.Locator("[data-canva-path] a", new() { HasText = "Tous les projets" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".picker-count")).ToHaveTextAsync("4 designs");
         await dialog.Locator(".tile", new() { HasText = "Portes ouvertes" }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-canva-warn]")).ToContainTextAsync("montré en entier sur les écrans en paysage");
         await dialog.Locator(".tile", new() { HasText = "Bienvenue au Siège" }).ClickAsync();

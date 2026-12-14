@@ -46,6 +46,7 @@ internal sealed partial class CanvaAccountService(
         account.ConnectedAt = clock.GetUtcNow();
         account.ConnectedBy = person.Account!.Id;
         account.LostAt = null;
+        account.ReadsFolders = grant.ReadsFolders;
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -74,6 +75,31 @@ internal sealed partial class CanvaAccountService(
         db.Accounts.Remove(account);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await RevokeAsync(account.RefreshToken, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> AutoUpdateAsync(CancellationToken cancellationToken = default) =>
+        person.Organization is not null
+        && await db.Preferences.AsNoTracking().Select(p => (bool?)p.AutoUpdate).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) != false;
+
+    public async Task SetAutoUpdateAsync(bool enabled, CancellationToken cancellationToken = default)
+    {
+        DemandManage();
+        var preference = await db.Preferences.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (preference is null)
+        {
+            preference = new CanvaPreference();
+            db.Preferences.Add(preference);
+        }
+
+        preference.AutoUpdate = enabled;
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+        }
     }
 
     /// <summary>

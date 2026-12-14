@@ -27,4 +27,7 @@ internal sealed class CanvaAccount : IOrganizationOwned
 
     /// <summary>When Canva refused the refresh token (access withdrawn or expired): the account is to reconnect (ADR 0036).</summary>
     public DateTimeOffset? LostAt { get; set; }
+
+    /// <summary>Canva lets Linkivi read the folders (« folder:read »): false for an account connected before the folders, to reconnect once (rule 100).</summary>
+    public bool ReadsFolders { get; set; }
 }

@@ -81,7 +81,7 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
         var pages = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => PageAsync(owner, $"/playlists/{id}?add=canva")));
         var account = await InCanvaAsync(host, horizon, db => db.Accounts.AsNoTracking().SingleAsync(Ct));
 
-        Assert.All(pages, p => Assert.Contains("7 designs", p, StringComparison.Ordinal));
+        Assert.All(pages, p => Assert.Contains("4 designs", p, StringComparison.Ordinal));
         Assert.Equal(1, host.Service<FakeCanvaDesigns>().Refreshed);
         Assert.Null(account.LostAt);
     }

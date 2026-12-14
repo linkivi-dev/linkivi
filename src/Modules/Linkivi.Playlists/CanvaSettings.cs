@@ -48,6 +48,14 @@ public sealed record CanvaSettings
     /// <summary>The export of « Mettre à jour depuis Canva » while it runs, or once it failed; the pages shown stay those of <see cref="ExportId"/>.</summary>
     public Guid? UpdateId { get; init; }
 
+    /// <summary>
+    /// The export « Mise à jour automatique » started (rule 101): once it is <see cref="ExportId"/>, the pages shown say « Mis à jour
+    /// automatiquement le … ».
+    /// </summary>
+    public Guid? AutoExportId { get; init; }
+
+    public bool AutoUpdated => AutoExportId is { } auto && auto == ExportId && ExportedAt is not null;
+
     /// <summary>« Toutes les pages » (the default) follows the design; otherwise only the <see cref="Chosen"/> pages pass (rule 90).</summary>
     public bool AllPages { get; init; } = true;
 

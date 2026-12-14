@@ -10,8 +10,8 @@ namespace Linkivi.Canva;
 /// the owner, the administrators and the editors read the designs and export them, while Canva is installed and on.
 /// </summary>
 internal sealed class CanvaDesignService(
-    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, CanvaExportQueue queue, CanvaDesignChecker checker, ISignedInPerson person,
-    IInstalledApplications applications, TimeProvider clock) : ICanvaDesigns
+    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, CanvaExportQueue queue, CanvaDesignChecker checker, CanvaFolders folders,
+    ISignedInPerson person, IInstalledApplications applications, TimeProvider clock) : ICanvaDesigns
 {
     public async Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default)
     {
@@ -20,6 +20,25 @@ internal sealed class CanvaDesignService(
             async access => new CanvaDesignList(CanvaReach.Ready, (await source.ListAsync(access, search, cancellationToken).ConfigureAwait(false)).Take(ICanvaDesigns.MaxDesigns).ToList()),
             reach => new CanvaDesignList(reach, []),
             cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<CanvaDesignList> BrowseAsync(string? path, CancellationToken cancellationToken = default)
+    {
+        DemandEdit();
+        if (await db.Accounts.AsNoTracking().Select(a => (bool?)a.ReadsFolders).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) == true)
+        {
+            var opened = await WithAccessAsync<CanvaDesignList?>(
+                async access => await folders.OpenAsync(access, path, cancellationToken).ConfigureAwait(false),
+                reach => new CanvaDesignList(reach, []),
+                cancellationToken).ConfigureAwait(false);
+            if (opened is not null)
+            {
+                return opened;
+            }
+        }
+
+        var all = await ListAsync(null, cancellationToken).ConfigureAwait(false);
+        return all.Reach == CanvaReach.Ready ? all with { FoldersToReconnect = true } : all;
     }
 
     public async Task<CanvaExportStart> ExportAsync(string designId, bool animated, CancellationToken cancellationToken = default)

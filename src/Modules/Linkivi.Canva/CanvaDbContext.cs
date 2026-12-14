@@ -14,6 +14,10 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
 
     public DbSet<CheckedDesign> DesignChecks => Set<CheckedDesign>();
 
+    public DbSet<CanvaPreference> Preferences => Set<CanvaPreference>();
+
+    public DbSet<CanvaFolderPlace> FolderPlaces => Set<CanvaFolderPlace>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CanvaAccount>(account =>
@@ -40,6 +44,18 @@ internal sealed class CanvaDbContext(DbContextOptions<CanvaDbContext> options, I
             check.ToTable("design_checks");
             check.HasKey(c => new { c.OrganizationId, c.DesignId });
             check.Property(c => c.DesignId).HasMaxLength(CanvaAccount.IdMaxLength);
+        });
+        modelBuilder.Entity<CanvaPreference>(preference =>
+        {
+            preference.ToTable("preferences");
+            preference.HasKey(p => p.OrganizationId);
+            preference.Property(p => p.OrganizationId).ValueGeneratedNever();
+        });
+        modelBuilder.Entity<CanvaFolderPlace>(place =>
+        {
+            place.ToTable("folder_places");
+            place.HasKey(p => new { p.OrganizationId, p.AccountId });
+            place.Property(p => p.Path).HasMaxLength(CanvaFolderPlace.PathMaxLength);
         });
     }
 }
