@@ -154,4 +154,5 @@
   <data name="PreparingHint" xml:space="preserve"><value>Il passera sur les écrans à la publication qui suit la fin de sa préparation.</value></data>
   <data name="PreparingHintMany" xml:space="preserve"><value>Ils passeront sur les écrans à la publication qui suit la fin de leur préparation.</value></data>
   <data name="PrepConverting" xml:space="preserve"><value>Préparation de la vidéo…</value></data>
+  <data name="PrepConvertShare" xml:space="preserve"><value>Conversion pour les écrans · {0} %</value></data>
 </root>

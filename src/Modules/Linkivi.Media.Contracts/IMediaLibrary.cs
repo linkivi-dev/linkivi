@@ -10,7 +10,11 @@ public enum MediaType
 /// A media of the library as other modules show it; its thumbnail is at <c>/media/{Id}/thumbnail</c>.
 /// <paramref name="Duration"/> is the length of a video, in seconds; a video is <paramref name="Ready"/> once converted.
 /// </summary>
-public sealed record MediaSummary(Guid Id, string Name, int Width, int Height, MediaType Type = MediaType.Image, double? Duration = null, bool Ready = true, bool Failed = false);
+public sealed record MediaSummary(Guid Id, string Name, int Width, int Height, MediaType Type = MediaType.Image, double? Duration = null, bool Ready = true, bool Failed = false)
+{
+    /// <summary>How far the conversion of a video went, in percent; 100 once ready.</summary>
+    public int Progress { get; init; } = 100;
+}
 
 /// <summary>The file of a media, to send as it is.</summary>
 public sealed record MediaFile(Stream Content, string ContentType);

@@ -290,7 +290,7 @@ export class Playback {
     }
     for (const url of uniqueFiles(files)) {
       try {
-        await kept(url, () => download(this.token, url, () => undefined));
+        await kept(url, (share) => download(this.token, url, share));
       } catch {
         // Tried again with the next state.
       }
@@ -393,7 +393,7 @@ export class Playback {
       return;
     }
     void (async () => {
-      const blob = await kept(item.url, () => download(this.token, item.url, () => undefined));
+      const blob = await kept(item.url, (share) => download(this.token, item.url, share));
       if (!this.sources.has(item.url)) this.sources.set(item.url, URL.createObjectURL(blob));
     })().catch(() => undefined);
   }
@@ -409,7 +409,7 @@ export class Playback {
       this.sources.set(url, local);
       return local;
     }
-    const blob = await this.download((onShare) => kept(url, () => download(this.token, url, onShare)));
+    const blob = await this.download((onShare) => kept(url, (share) => download(this.token, url, share), onShare));
     const source = URL.createObjectURL(blob);
     this.sources.set(url, source);
     return source;
