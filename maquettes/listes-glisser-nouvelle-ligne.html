@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <!--
   Maquette : glisser une application dans une liste montre la future ligne (listes.md, règle 3).
-  Statut : proposée le 2026-12-14.
-  Aujourd'hui les lignes s'écartent et laissent un trou vide. Proposé : le trou est rempli par une « ligne fantôme »
-  qui montre ce qui va être ajouté (icône et nom de l'application), à sa future position, numérotée.
-  Classes prévues pour le code : .content-row.ghost-row (ligne fantôme), .content-list.parting (existant).
+  Statut : proposée le 2026-12-14, révisée le même soir (ligne complète, contenus qui glissent).
+  Aujourd'hui les lignes s'écartent et laissent un trou vide. Proposé : la nouvelle ligne est dessinée en entier
+  à sa future position, et les contenus glissent pour lui faire de la place.
+  Classes prévues pour le code : .content-row.ghost-row (nouvelle ligne pendant le glisser), .content-list.parting (existant).
 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Listes : glisser une application, voir la nouvelle ligne (maquette)</title>
-<meta name="claude:search" content="Maquette d’une page de liste de lecture : en glissant une application de la colonne de droite dans la liste, une ligne fantôme pointillée montre la future ligne à sa place, numérotée. Démonstration vivante, états figés et décisions à prendre." />
+<meta name="claude:search" content="Maquette d’une page de liste de lecture : en glissant une application de la colonne de droite dans la liste, la nouvelle ligne est dessinée en entier à sa place et les contenus glissent pour lui faire de la place. Démonstration vivante, états figés et décisions à prendre." />
 <style>
 :root {
   --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
@@ -57,24 +57,22 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
 .mini-ico { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; flex: none; }
 .mini-ico svg { width: 11px; height: 11px; }
 
-/* La ligne fantôme : la future ligne, à sa place, pendant le survol. */
+/* La nouvelle ligne : dessinée comme les autres, posée à sa place pendant le survol, les autres glissent pour lui faire de la place. */
 .content-row.ghost-row {
-  background: var(--selected);
-  border: 1.5px dashed var(--focus);
+  position: relative; z-index: 2;
+  background: var(--surface);
   border-radius: var(--r);
-  margin: 4px 6px;
-  min-height: 76px;
-  animation: ghost-in 140ms ease-out;
+  box-shadow: var(--shadow-float), 0 0 0 1.5px var(--focus);
+  animation: ghost-in 180ms ease-out;
 }
 .content-row.ghost-row + .content-row { border-top-color: transparent; }
-.ghost-row .content-pos { color: var(--accent); font-weight: 600; }
-.ghost-row .thumb { display: grid; place-items: center; background: var(--surface); border: 1px dashed var(--border-strong); }
-.ghost-row .thumb .app-ico { width: 32px; height: 32px; }
-.ghost-row .content-open b { color: var(--accent); }
-.ghost-row .content-time, .ghost-row .ghost-hint { color: var(--text-2); font-size: 12px; }
-.ghost-row .ghost-hint { grid-column: 5 / 7; text-align: right; }
-@keyframes ghost-in { from { opacity: 0; transform: scaleY(.6); } to { opacity: 1; transform: none; } }
-.renumbered { color: var(--accent); font-weight: 600; }
+.ghost-row .thumb { display: grid; place-items: center; background: var(--surface-2); }
+.ghost-row .thumb .app-ico { width: 30px; height: 30px; }
+.ghost-row .thumb .app-ico svg { width: 15px; height: 15px; }
+.ghost-row .remove { visibility: hidden; }
+.content-list.sliding > .content-row:not(.ghost-row) { transition: transform 180ms ease; }
+@keyframes ghost-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.rel .ghost-row { animation: none; }
 
 .list-empty { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); padding: 36px; text-align: center; color: var(--text-2); }
 .list-empty.over { border-color: var(--focus); background: var(--selected); padding: 10px; }
@@ -125,14 +123,14 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
 <div class="sheet">
   <header>
     <h1>Glisser une application : voir la nouvelle ligne</h1>
-    <p>Pendant le glisser, les contenus s'écartent comme aujourd'hui, mais le trou n'est plus vide : il montre la ligne qui va être créée,
-    avec l'icône et le nom de l'application, à sa future position et avec son numéro. Les numéros des lignes suivantes se décalent en direct.
+    <p>Pendant le glisser, la nouvelle ligne est dessinée en entier, avec le même dessin que les lignes du fil (poignée, numéro, vignette,
+    titre, type, durée, « dès »). Les contenus du fil glissent pour lui faire de la place, et leurs numéros et « dès » suivent.
     Au lâcher, la fenêtre d'ajout s'ouvre comme aujourd'hui.</p>
   </header>
 
   <section>
     <p class="label">1. Essayez <span>— glissez une application de la colonne de droite dans la liste</span></p>
-    <div class="try">Démonstration vivante : la ligne fantôme suit le pointeur. Au lâcher, la maquette ajoute une ligne « à choisir » (dans Linkivi, la fenêtre d'ajout s'ouvre).</div>
+    <div class="try">Démonstration vivante : la nouvelle ligne suit le pointeur et les contenus glissent. Au lâcher, la maquette ajoute une ligne « à choisir » (dans Linkivi, la fenêtre d'ajout s'ouvre).</div>
     <div class="frame" id="live"></div>
   </section>
 
@@ -151,7 +149,7 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
       <div class="frame compact rel" id="still-bottom"></div>
     </section>
     <section>
-      <p class="label">5. Liste vide : la zone pointillée montre la future ligne</p>
+      <p class="label">5. Liste vide : la zone pointillée montre la nouvelle ligne</p>
       <div class="frame compact rel" id="still-empty"></div>
     </section>
     <section>
@@ -163,12 +161,12 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
   <section class="decisions">
     <h2>Décisions à prendre</h2>
     <ol>
-      <li><b>Aspect de la ligne fantôme.</b> <em>Reco :</em> fond bleu clair, bordure pointillée bleue (le style déjà utilisé pour « déposer ici »). Autre choix : une ligne blanche normale, légèrement transparente.</li>
-      <li><b>Ce qu'elle affiche.</b> <em>Reco :</em> l'icône de l'application à la place de la vignette, le nom de l'application en titre (« Image », « Diaporama de vidéos »…), et à droite « Lâchez pour choisir l'image » (le texte suit l'application : « choisir la vidéo », « choisir le design »…).</li>
-      <li><b>Numéros des lignes suivantes.</b> <em>Reco :</em> ils se décalent en direct (2 devient 3…), en bleu le temps du glisser, pour voir tout de suite la nouvelle place.</li>
-      <li><b>Durée et « dès ».</b> <em>Reco :</em> pas de durée dans la ligne fantôme (elle n'est connue qu'après le choix du média) ; les « dès » des autres lignes ne bougent pas pendant le glisser.</li>
-      <li><b>Liste vide.</b> <em>Reco :</em> la zone pointillée « Glissez une application ici » se remplit de la ligne fantôme n° 1 au survol, au lieu de simplement passer en bleu.</li>
-      <li><b>Déplacer un contenu existant</b> (poignée ⋮⋮). <em>Reco :</em> inchangé : la ligne suit déjà le pointeur avec une ombre, le trou montre sa place. Pas de fantôme en double.</li>
+      <li><b>Dessin de la nouvelle ligne.</b> <em>Reco :</em> exactement celui des lignes du fil, avec une ombre et un fin contour bleu pour la distinguer tant qu'elle n'est pas posée. Le bouton « Retirer » est caché pendant le glisser.</li>
+      <li><b>Vignette et titre avant le choix du média.</b> <em>Reco :</em> l'icône de l'application sur fond gris à la place de la vignette, et un titre provisoire « Nouvelle image », « Nouvelle vidéo », « Nouvelle composition »… Le type sous le titre est celui de l'application.</li>
+      <li><b>Déplacement des contenus.</b> <em>Reco :</em> les lignes du fil glissent (animation de 0,18 s) vers le haut ou le bas pour ouvrir la place, à chaque changement de position du pointeur.</li>
+      <li><b>Durée, numéros et « dès ».</b> <em>Reco :</em> la nouvelle ligne montre la durée par défaut de l'application (0:10 pour une image ou une composition, « — » pour une vidéo ou un diaporama, connue après le choix) ; les numéros et les « dès » de toutes les lignes se recalculent en direct.</li>
+      <li><b>Liste vide.</b> <em>Reco :</em> la zone pointillée « Glissez une application ici » montre la nouvelle ligne n° 1 au survol.</li>
+      <li><b>Déplacer un contenu existant</b> (poignée ⋮⋮). <em>Reco :</em> inchangé : la ligne suit déjà le pointeur avec une ombre et les autres glissent.</li>
       <li><b>Téléphone.</b> <em>Reco :</em> inchangé : pas de glisser sur téléphone, le bouton + ajoute à la fin.</li>
     </ol>
   </section>
@@ -182,45 +180,49 @@ const ICONS = {
   rss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></svg>',
 };
 const APPS = [
-  { id: "image", cls: "ico-image", name: "Image", desc: "Une image de la médiathèque", hint: "Lâchez pour choisir l’image", group: "Médias" },
-  { id: "video", cls: "ico-video", name: "Vidéo", desc: "Une vidéo de la médiathèque", hint: "Lâchez pour choisir la vidéo", group: "Médias" },
-  { id: "image", cls: "ico-image", name: "Diaporama d’images", desc: "Plusieurs images à la suite", hint: "Lâchez pour choisir les images", group: "Médias", key: "slides" },
-  { id: "compo", cls: "ico-compo", name: "Composition", desc: "Une affiche à composer", hint: "Lâchez pour choisir la composition", group: "Créer" },
-  { id: "rss", cls: "ico-rss", name: "Flux RSS", desc: "Les derniers articles d’un site", hint: "Lâchez pour régler le flux", group: "Web et infos" },
+  { id: "image", cls: "ico-image", name: "Image", title: "Nouvelle image", dur: 10, desc: "Une image de la médiathèque", group: "Médias" },
+  { id: "video", cls: "ico-video", name: "Vidéo", title: "Nouvelle vidéo", dur: null, desc: "Une vidéo de la médiathèque", group: "Médias" },
+  { id: "image", cls: "ico-image", name: "Diaporama d’images", title: "Nouveau diaporama", dur: null, desc: "Plusieurs images à la suite", group: "Médias" },
+  { id: "compo", cls: "ico-compo", name: "Composition", title: "Nouvelle composition", dur: 10, desc: "Une affiche à composer", group: "Créer" },
+  { id: "rss", cls: "ico-rss", name: "Flux RSS", title: "Nouveau flux RSS", dur: 10, desc: "Les derniers articles d’un site", group: "Web et infos" },
 ];
 const grad = (a, b) => `linear-gradient(135deg, ${a}, ${b})`;
 const BASE = [
-  { name: "Bienvenue chez Horizon SA", app: "image", type: "Image", thumb: grad("#7aa6d8", "#22466f"), time: "0:10", from: "dès 0:00" },
-  { name: "Présentation du siège", app: "video", type: "Vidéo", thumb: grad("#c9b48a", "#5b4a2a"), time: "0:45", from: "dès 0:10" },
-  { name: "Accueil — horaires", app: "compo", type: "Composition", thumb: grad("#e7edf3", "#9fb3c8"), time: "0:15", from: "dès 0:55" },
-  { name: "Nos équipes", app: "image", type: "Diaporama d’images", thumb: grad("#8fc4a8", "#2c6b4c"), time: "1:20", from: "dès 1:10" },
+  { name: "Bienvenue chez Horizon SA", app: "image", type: "Image", thumb: grad("#7aa6d8", "#22466f"), dur: 10 },
+  { name: "Présentation du siège", app: "video", type: "Vidéo", thumb: grad("#c9b48a", "#5b4a2a"), dur: 45 },
+  { name: "Accueil — horaires", app: "compo", type: "Composition", thumb: grad("#e7edf3", "#9fb3c8"), dur: 15 },
+  { name: "Nos équipes", app: "image", type: "Diaporama d’images", thumb: grad("#8fc4a8", "#2c6b4c"), dur: 80 },
 ];
 const icoOf = (app) => ({ image: "ico-image", video: "ico-video", compo: "ico-compo", rss: "ico-rss" })[app];
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const asRow = (a) => ({ name: a.title, app: a.id, type: a.name, dur: a.dur, ghost: a });
 
-function rowHtml(c, pos, renumbered) {
-  return `<li class="content-row"><span class="grip">⋮⋮</span><span class="content-pos ${renumbered ? "renumbered" : ""}">${pos}</span>
-    <span class="thumb" style="background:${c.thumb}"></span>
+// Les lignes dans l'ordre, la nouvelle comprise : numéros et « dès » suivent sa place.
+function sequence(items, at, app) {
+  const all = items.slice();
+  if (at !== null && app) all.splice(at, 0, asRow(app));
+  let t = 0;
+  return all.map((c, i) => { const r = { ...c, pos: i + 1, from: `dès ${mmss(t)}` }; t += c.dur || 0; return r; });
+}
+function rowInner(c) {
+  const thumb = c.ghost ? `<span class="thumb"><span class="app-ico ${c.ghost.cls}">${ICONS[c.ghost.id]}</span></span>` : `<span class="thumb" style="background:${c.thumb}"></span>`;
+  const time = c.dur ? mmss(c.dur) : "—";
+  return `<span class="grip">⋮⋮</span><span class="content-pos">${c.pos}</span>${thumb}
     <span class="content-open"><b>${c.name}</b><span class="content-type"><span class="mini-ico ${icoOf(c.app)}">${ICONS[c.app]}</span>${c.type}</span></span>
-    <span class="content-time">${c.time}<small>${c.from}</small></span><span class="remove">${c.pending ? "" : "🗑 Retirer"}</span></li>`;
+    <span class="content-time">${time}<small>${c.from}</small></span><span class="remove">🗑 Retirer</span>`;
 }
-function ghostHtml(a, pos) {
-  return `<li class="content-row ghost-row"><span class="grip"></span><span class="content-pos">${pos}</span>
-    <span class="thumb"><span class="app-ico ${a.cls}">${ICONS[a.id]}</span></span>
-    <span class="content-open"><b>${a.name}</b><span class="content-type">Nouveau contenu</span></span>
-    <span class="ghost-hint">${a.hint}</span></li>`;
-}
-function listHtml(items, ghostAt, app, emptyGap) {
+const rowHtml = (c) => `<li class="content-row${c.ghost ? " ghost-row" : ""}">${rowInner(c)}</li>`;
+function listHtml(items, at, app, emptyGap) {
   if (!items.length) {
-    if (ghostAt === null) return `<div class="list-empty" data-drop>Glissez une application ici, ou cliquez sur + dans la colonne.</div>`;
-    return `<div class="list-empty over" data-drop><ul class="content-list">${ghostHtml(app, 1)}</ul></div>`;
+    if (at === null) return `<div class="list-empty" data-drop>Glissez une application ici, ou cliquez sur + dans la colonne.</div>`;
+    return `<div class="list-empty over" data-drop><ul class="content-list">${rowHtml(sequence([], 0, app)[0])}</ul></div>`;
   }
-  let html = "", pos = 1;
-  items.forEach((c, i) => {
-    if (ghostAt === i) { html += emptyGap ? `<li class="content-row" style="background:var(--surface)"></li>` : ghostHtml(app, pos); pos++; }
-    html += rowHtml(c, pos, ghostAt !== null && i >= ghostAt && !emptyGap); pos++;
-  });
-  if (ghostAt === items.length) html += emptyGap ? `<li class="content-row"></li>` : ghostHtml(app, pos);
-  return `<ul class="content-list" data-drop>${html}</ul>`;
+  if (emptyGap) {
+    const rows = sequence(items, null, null).map(rowHtml);
+    rows.splice(at, 0, `<li class="content-row"></li>`);
+    return `<ul class="content-list">${rows.join("")}</ul>`;
+  }
+  return `<ul class="content-list">${sequence(items, at, app).map(rowHtml).join("")}</ul>`;
 }
 function panelHtml() {
   let html = `<aside class="app-panel"><div class="app-panel-head"><h3>Applications <small>8 installées</small></h3></div>`, g = "";
@@ -230,11 +232,11 @@ function panelHtml() {
   });
   return html + `</ul><div class="app-panel-foot">Glissez une application dans la liste à l’endroit voulu, ou cliquez + pour l’ajouter à la fin.</div></aside>`;
 }
-function pageHtml(items, ghostAt, app, emptyGap) {
+function pageHtml(items, at, app, emptyGap) {
   const total = items.length;
   return `<div class="page-with-panel"><nav class="nav"><div class="logo">linkivi</div><small>Contenu</small><a>Médias</a><a>Compositions</a><a class="on">Listes</a><a>Scènes</a><small>Diffusion</small><a>Écrans</a><a>Programmation</a></nav>
     <main class="page-full"><span class="back">← Listes</span><div class="page-title"><div><h2>Accueil</h2><p>${total} contenus · boucle de 2 min 30 s · diffusée sur Accueil</p></div><div><button class="btn">Programmer</button> <button class="btn">··· Plus</button></div></div>
-    <div data-list>${listHtml(items, ghostAt, app, emptyGap)}</div>${total ? '<div class="loop">boucle de 2 min 30 s</div>' : ""}</main>${panelHtml()}</div>`;
+    <div data-list>${listHtml(items, at, app, emptyGap)}</div>${total ? '<div class="loop">boucle de 2 min 30 s</div>' : ""}</main>${panelHtml()}</div>`;
 }
 function cursor(el, a, x, y) {
   el.insertAdjacentHTML("beforeend", `<div class="fake-cursor" style="left:${x}px;top:${y}px"><span class="app-ico ${a.cls}">${ICONS[a.id]}</span>${a.name}</div>`);
@@ -243,18 +245,41 @@ function cursor(el, a, x, y) {
 // États figés.
 const still = (id, items, at, a, x, y, gap) => { const el = document.getElementById(id); el.innerHTML = pageHtml(items, at, a, gap); if (x !== undefined) cursor(el, a, x, y); };
 still("still-middle", BASE, 1, APPS[0], 760, 222);
-still("still-top", BASE.slice(0, 3), 0, APPS[1], 300, 18);
-still("still-bottom", BASE.slice(0, 3), 3, APPS[3], 300, 300);
-still("still-empty", [], 0, APPS[0], 260, 40);
+still("still-top", BASE.slice(0, 3), 0, APPS[1], 330, 44);
+still("still-bottom", BASE.slice(0, 3), 3, APPS[3], 330, 324);
+still("still-empty", [], 0, APPS[0], 300, 52);
 still("still-today", BASE.slice(0, 3), 1, APPS[0], 300, 110, true);
 
-// Démonstration vivante.
+// Démonstration vivante : les lignes existantes restent dans la page et glissent (FLIP) quand la nouvelle change de place.
 const live = document.getElementById("live");
-let items = BASE.slice(), dragged = null, at = null;
-function render() { live.innerHTML = pageHtml(items, at, dragged, false); wire(); }
+let items = BASE.slice(), dragged = null, at = null, ghost = null;
+function render() { ghost = null; live.innerHTML = pageHtml(items, null, null, false); wire(); }
+function rowsOf(ul) { return [...ul.querySelectorAll(":scope > .content-row:not(.ghost-row)")]; }
 function placeAt(y) {
-  const rows = [...live.querySelectorAll("[data-list] .content-row:not(.ghost-row)")];
-  return rows.filter((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < y; }).length;
+  const ul = live.querySelector("[data-list] .content-list");
+  if (!ul) return 0;
+  return rowsOf(ul).filter((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < y; }).length;
+}
+function move(next) {
+  const holder = live.querySelector("[data-list]");
+  if (!items.length) { holder.innerHTML = listHtml(items, next, dragged, false); at = next; return; }
+  const ul = holder.querySelector(".content-list");
+  const rows = rowsOf(ul);
+  const before = rows.map((r) => r.getBoundingClientRect().top);
+  if (next === null) { ghost?.remove(); ghost = null; }
+  else {
+    if (!ghost) { const t = document.createElement("template"); t.innerHTML = rowHtml(sequence([], 0, dragged)[0]); ghost = t.content.firstElementChild; }
+    ul.insertBefore(ghost, rows[next] ?? null);
+  }
+  at = next;
+  // Numéros et « dès » à jour pour toutes les lignes.
+  const seq = sequence(items, at, dragged);
+  [...ul.children].forEach((li, i) => { li.innerHTML = rowInner(seq[i]); });
+  ul.classList.remove("sliding");
+  rows.forEach((r, i) => { r.style.transform = `translateY(${before[i] - r.getBoundingClientRect().top}px)`; });
+  ul.offsetHeight;
+  ul.classList.add("sliding");
+  rows.forEach((r) => { r.style.transform = ""; });
 }
 function wire() {
   live.querySelectorAll(".app-item").forEach((item) => {
@@ -262,18 +287,18 @@ function wire() {
     item.addEventListener("dragend", () => { dragged = null; at = null; render(); });
   });
 }
-const zone = () => live.querySelector(".page-full");
 live.addEventListener("dragover", (e) => {
-  if (!dragged || !zone().contains(e.target)) { if (at !== null && dragged) { at = null; rerenderList(); } return; }
+  if (!dragged) return;
+  const zone = live.querySelector(".page-full");
+  if (!zone.contains(e.target)) { if (at !== null) move(null); return; }
   e.preventDefault(); e.dataTransfer.dropEffect = "copy";
   const next = placeAt(e.clientY);
-  if (next !== at) { at = next; rerenderList(); }
+  if (next !== at) move(next);
 });
-function rerenderList() { live.querySelector("[data-list]").innerHTML = listHtml(items, at, dragged, false); }
 live.addEventListener("drop", (e) => {
   if (!dragged || at === null) return;
   e.preventDefault();
-  items.splice(at, 0, { name: `${dragged.name} (à choisir)`, app: dragged.id, type: dragged.name, thumb: "var(--surface-2)", time: "—", from: "fenêtre d’ajout", pending: true });
+  items.splice(at, 0, { ...asRow(dragged), ghost: undefined, thumb: "var(--surface-2)" });
   dragged = null; at = null; render();
 });
 render();
