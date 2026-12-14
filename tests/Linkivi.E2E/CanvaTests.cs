@@ -96,6 +96,7 @@ public class CanvaTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
 
         var row = page.Locator(".content-row", new() { HasText = "Accueil — semaine 50" });
+        await Assertions.Expect(row).ToBeVisibleAsync();
         await page.ReloadAsync();
         await Assertions.Expect(row).ToContainTextAsync("Exporté le", new() { Timeout = 15000 });
         await Assertions.Expect(row).ToContainTextAsync("Vidéo");
