@@ -39,6 +39,33 @@ export function wordmark(): HTMLElement {
 /** How long a video in the back may take to be ready before it is asked to play, then before it is skipped. */
 const videoNudgeMs = 5_000;
 const videoGiveUpMs = 30_000;
+/** How long a ready video may take to start playing before it is skipped. */
+const videoPlayMs = 10_000;
+
+/** Empties a video no longer shown, so it gives back the device's video decoder (a Raspberry Pi has few). */
+function release(video: HTMLVideoElement): void {
+  if (!video.getAttribute("src")) return;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+}
+
+/** `play()`, or an error when the video does not start in time: its promise may never settle on a busy decoder. */
+async function playOrSkip(video: HTMLVideoElement): Promise<void> {
+  let timer = 0;
+  const late = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      const error = new Error("The video does not start.");
+      error.name = "EncodingError";
+      reject(error);
+    }, videoPlayMs);
+  });
+  try {
+    await Promise.race([video.play(), late]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 export class Stage {
   private readonly stage: HTMLElement;
@@ -235,10 +262,28 @@ export class Stage {
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
+    back.dataset.loading = "true";
+    try {
+      await this.prepare(back, source, clip);
+    } catch (error) {
+      release(back);
+      throw error;
+    } finally {
+      delete back.dataset.loading;
+    }
+    dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
+    this.frontVideo = 1 - this.frontVideo;
+    this.reveal(back, transition);
+  }
+
+  /** Loads the video at the start of its clip (or where a synchronized zone stands) and starts it, or fails. */
+  private async prepare(back: HTMLVideoElement, source: string, clip: Clip): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       // A video waiting in the back may never get ready on its own (Chromium of a Raspberry Pi): it is asked to play after a moment,
       // and given up after a while, so the loop goes on instead of the video in front playing again and again (players.md, rule 12).
+      // The video in front is emptied too: a Raspberry Pi may not decode two videos at once.
       const nudge = window.setTimeout(() => {
+        release(this.videos[this.frontVideo]);
         back.muted = true;
         void back.play().catch(() => undefined);
       }, videoNudgeMs);
@@ -247,6 +292,7 @@ export class Stage {
         window.clearTimeout(nudge);
         window.clearTimeout(giveUp);
         back.removeEventListener("canplay", ready);
+        back.removeEventListener("loadeddata", ready);
         back.removeEventListener("error", failed);
       };
       const ready = () => {
@@ -260,11 +306,12 @@ export class Stage {
         reject(error);
       };
       back.addEventListener("canplay", ready);
+      back.addEventListener("loadeddata", ready);
       back.addEventListener("error", failed);
       const at = clip.seek?.() ?? clip.start;
       if (back.src === source) {
         back.currentTime = at;
-        if (back.readyState >= 3) ready();
+        if (back.readyState >= 2) ready();
       } else {
         back.src = source;
         back.currentTime = at;
@@ -278,15 +325,12 @@ export class Stage {
     back.muted = clip.volume <= 0;
     back.volume = Math.min(1, Math.max(0, clip.volume / 100));
     try {
-      await back.play();
+      await playOrSkip(back);
     } catch (error) {
       if (back.muted || !(error instanceof Error) || error.name !== "NotAllowedError") throw error;
       back.muted = true;
-      await back.play();
+      await playOrSkip(back);
     }
-    dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
-    this.frontVideo = 1 - this.frontVideo;
-    this.reveal(back, transition);
   }
 
   /** The note at the bottom of the screen: what is loading (with a spinner when `busy`), or nothing. */
@@ -374,7 +418,7 @@ export class Stage {
         if (other !== layer) other.style.translate = "";
       });
       this.videos.forEach((video) => {
-        if (video !== layer && !video.paused) video.pause();
+        if (video !== layer && !video.classList.contains("visible") && !video.dataset.loading) release(video);
       });
       this.pages.forEach((page) => {
         if (page !== layer) page.replaceChildren();

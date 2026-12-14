@@ -48,10 +48,12 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
 
     /// <summary>
     /// Drags <paramref name="item"/> onto <paramref name="target"/>. The target is measured once the drag has begun: lifting the item can
-    /// move the page under it, and a box measured before would aim beside the zone.
+    /// move the page under it, and a box measured before would aim beside the zone. The page must be loaded first: folders.js (deferred)
+    /// listens for the press, and the address changes before it runs.
     /// </summary>
     private static async Task DragAsync(IPage page, ILocator item, ILocator target)
     {
+        await page.WaitForLoadStateAsync(LoadState.Load);
         await Assertions.Expect(target).ToBeVisibleAsync();
         var from = await item.BoundingBoxAsync();
         await page.Mouse.MoveAsync(from!.X + from.Width / 2, from.Y + from.Height / 2);
