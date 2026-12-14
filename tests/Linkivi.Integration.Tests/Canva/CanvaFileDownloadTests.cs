@@ -23,6 +23,19 @@ public class CanvaFileDownloadTests
         Assert.Equal(1000, second.Length);
     }
 
+    [Fact]
+    public async Task The_share_received_is_told_as_the_file_arrives_when_its_length_is_announced()
+    {
+        using var download = new CanvaFileDownload(new Answers(_ => File(new byte[200_000])));
+        var shares = new List<double>();
+
+        await using var file = await download.GetAsync(Page, 1_000_000, new Told(shares.Add), Ct);
+
+        Assert.True(shares.Count >= 2, $"{shares.Count} shares told.");
+        Assert.Equal(1, shares[^1]);
+        Assert.Equal(shares.Order(), shares);
+    }
+
     [Theory]
     [InlineData("http://export-download.canva.com/page.png")]
     [InlineData("https://export-download.canva.com:8443/page.png")]
@@ -99,5 +112,10 @@ public class CanvaFileDownloadTests
     private sealed class UnannouncedStream(byte[] content) : MemoryStream(content)
     {
         public override bool CanSeek => false;
+    }
+
+    private sealed class Told(Action<double> told) : IProgress<double>
+    {
+        public void Report(double value) => told(value);
     }
 }

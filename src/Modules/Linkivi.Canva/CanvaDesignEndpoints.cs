@@ -17,7 +17,7 @@ internal static class CanvaDesignEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints, bool fake)
     {
-        endpoints.MapGet(ExportsPath + "/{id:guid}", async (Guid id, ISignedInPerson person, ICanvaDesigns designs, IMediaLibrary library, CancellationToken cancellationToken) =>
+        endpoints.MapGet(ExportsPath + "/{id:guid}", async (Guid id, ISignedInPerson person, ICanvaDesigns designs, IMediaLibrary library, CanvaProgress progress, CancellationToken cancellationToken) =>
         {
             if (person.Organization is null || (await designs.FindExportsAsync([id], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(id) is not { } export)
             {
@@ -28,7 +28,8 @@ internal static class CanvaDesignEndpoints
             int? converted = export is { IsVideo: true, State: CanvaExportState.Running, Pages.Count: > 0 }
                 ? (await library.FindAsync(export.Pages, cancellationToken).ConfigureAwait(false)).Values.Select(m => m.Progress).DefaultIfEmpty(0).Min()
                 : null;
-            return Results.Json(new { state = export.State.ToString().ToLowerInvariant(), done = export.PagesDone, total = export.PageCount, converted });
+            var downloaded = export.State == CanvaExportState.Running ? progress.DownloadedOf(id) : null;
+            return Results.Json(new { state = export.State.ToString().ToLowerInvariant(), done = export.PagesDone, total = export.PageCount, downloaded, converted });
         });
         if (fake)
         {

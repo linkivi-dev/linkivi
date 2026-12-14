@@ -119,7 +119,8 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
         };
     }
 
-    public Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken) => Files.GetAsync(address, maxBytes, cancellationToken);
+    public Task<Stream> DownloadAsync(string address, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken) =>
+        Files.GetAsync(address, maxBytes, progress, cancellationToken);
 
     /// <summary>A call with the access token: null for « not found », <see cref="CanvaAccessException"/> when the token is refused.</summary>
     private async Task<JsonDocument?> CallAsync(HttpMethod method, string path, string access, HttpContent? content, CancellationToken cancellationToken)

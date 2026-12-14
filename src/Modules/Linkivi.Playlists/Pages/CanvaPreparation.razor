@@ -7,7 +7,8 @@
 <div class="overlay">
   <div class="modal modal-wide canva-prep-window" role="dialog" aria-modal="true" aria-labelledby="prep-title"
        data-canva-prepare="@(Running?.Id.ToString())" data-video="@(Video ? "true" : "false")"
-       data-page-template="@T["PrepPage", "{0}", "{1}"]" data-convert-template="@T["PrepConvertShare", "{0}"]">
+       data-page-template="@T["PrepPage", "{0}", "{1}"]" data-convert-template="@T["PrepConvertShare", "{0}"]"
+       data-download-template="@T["PrepDownloadShare", "{0}"]" data-download-text="@T["PrepDownload"]">
     <div class="modal-head">
       <h2 id="prep-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@T[Title, Canva.NameShown]</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
@@ -86,14 +87,17 @@
 
   private string StepClass(int step) => step < Step ? "done" : step == Step ? "now" : "";
 
-  private string SecondStep => Video || Running is not { PageCount: > 0 } export
+  private string SecondStep => Running is not { PageCount: > 0 } export
     ? T["PrepConvert"]
-    : T["PrepPage", Math.Min(export.PagesDone + 1, export.PageCount), export.PageCount];
+    : Video
+      ? T[export.PagesDone == 0 ? "PrepDownload" : "PrepConvert"]
+      : T["PrepPage", Math.Min(export.PagesDone + 1, export.PageCount), export.PageCount];
 
   /// <summary>How far the bar goes: Canva first, then the pages, a video half-way while it is converted.</summary>
   private int Share => Running switch
   {
     { PageCount: 0 } => 15,
+    { PagesDone: > 0 } when Video => 55,
     { } when Video => 15,
     { } export => 15 + 80 * export.PagesDone / Math.Max(1, export.PageCount),
     _ => 100,

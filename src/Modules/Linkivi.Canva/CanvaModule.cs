@@ -23,6 +23,7 @@ public sealed class CanvaModule : IModule
         services.AddScoped<ICanvaAccount>(sp => sp.GetRequiredService<CanvaAccountService>());
         services.AddSingleton<CanvaTokenCache>();
         services.AddSingleton<CanvaExportQueue>();
+        services.AddSingleton<CanvaProgress>();
         services.AddScoped<CanvaSession>();
         services.AddScoped<CanvaExportRun>();
         services.AddScoped<CanvaDesignChecker>();

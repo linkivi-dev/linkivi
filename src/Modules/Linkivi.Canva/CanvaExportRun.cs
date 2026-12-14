@@ -10,7 +10,7 @@ namespace Linkivi.Canva;
 /// </summary>
 internal sealed class CanvaExportRun(
     CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, IAttachedMedia attached, IMediaLibrary library,
-    IEnumerable<ICanvaExportListener> listeners, TimeProvider clock)
+    IEnumerable<ICanvaExportListener> listeners, CanvaProgress progress, TimeProvider clock)
 {
     /// <summary>How long Canva may take to make the files, and the converter to make a video ready.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(30);
@@ -26,7 +26,16 @@ internal sealed class CanvaExportRun(
 
         export.State = CanvaExportState.Running;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        var problem = await MakeAsync(export, cancellationToken).ConfigureAwait(false);
+        CanvaExportProblem problem;
+        try
+        {
+            problem = await MakeAsync(export, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            progress.Forget(id);
+        }
+
         if (problem != CanvaExportProblem.None)
         {
             await FailAsync(id, problem, cancellationToken).ConfigureAwait(false);
@@ -129,7 +138,9 @@ internal sealed class CanvaExportRun(
     /// <summary>A file of the export as a media kept with the content; null when the media library refuses it.</summary>
     private async Task<Guid?> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
     {
-        var content = await source.DownloadAsync(file, export.IsVideo ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes, cancellationToken).ConfigureAwait(false);
+        var content = await source.DownloadAsync(
+            file, export.IsVideo ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes, new Reported(share => progress.Downloaded(export.Id, share)), cancellationToken)
+            .ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
             var name = export.IsVideo ? $"{export.Title}.mp4" : $"{export.Title} {export.Pages.Count + 1}.png";
@@ -168,5 +179,11 @@ internal sealed class CanvaExportRun(
         {
             await listener.ExportedAsync(export.View(), cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Reports at once, on the downloading thread (Progress&lt;T&gt; would post them later).</summary>
+    private sealed class Reported(Action<double> report) : IProgress<double>
+    {
+        public void Report(double value) => report(value);
     }
 }

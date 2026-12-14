@@ -131,7 +131,7 @@
       try {
         const response = await fetch(`/canva/exports/${prepare.dataset.canvaPrepare}`, { cache: "no-store" });
         if (!response.ok) return;
-        const { state, done, total, converted } = await response.json();
+        const { state, done, total, downloaded, converted } = await response.json();
         if (state === "done" || state === "failed") {
           window.clearInterval(window.linkiviCanvaPrepare);
           window.location.reload();
@@ -147,9 +147,15 @@
             text.textContent = prepare.dataset.pageTemplate.replace("{0}", String(Math.min(done + 1, total))).replace("{1}", String(total));
           } else if (typeof converted === "number") {
             text.textContent = prepare.dataset.convertTemplate.replace("{0}", String(converted));
+          } else if (typeof downloaded === "number") {
+            text.textContent = prepare.dataset.downloadTemplate.replace("{0}", String(downloaded));
+          } else {
+            text.textContent = prepare.dataset.downloadText;
           }
         }
-        const share = step === 1 ? 15 : video ? 15 + Math.floor((80 * (converted ?? 0)) / 100) : 15 + Math.floor((80 * done) / Math.max(1, total));
+        // A video: downloaded from Canva up to 55 %, then converted for the screens up to 95 %.
+        const videoShare = typeof converted === "number" ? 55 + Math.floor((40 * converted) / 100) : 15 + Math.floor((40 * (downloaded ?? 0)) / 100);
+        const share = step === 1 ? 15 : video ? videoShare : 15 + Math.floor((80 * done) / Math.max(1, total));
         if (bar) bar.style.width = `${share}%`;
       } catch {
         window.linkiviDown?.();
