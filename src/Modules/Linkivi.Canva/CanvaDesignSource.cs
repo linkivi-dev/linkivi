@@ -32,8 +32,11 @@ internal interface ICanvaDesignSource
 
     Task<CanvaJob> JobAsync(string access, string jobId, CancellationToken cancellationToken);
 
-    /// <summary>The file of a page, from an address the job gave; <see cref="CanvaFileRefusedException"/> past <paramref name="maxBytes"/> or outside Canva.</summary>
-    Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken);
+    /// <summary>
+    /// The file of a page, from an address the job gave; <see cref="CanvaFileRefusedException"/> past <paramref name="maxBytes"/> or outside Canva.
+    /// <paramref name="progress"/> hears the share received when Canva gives the size.
+    /// </summary>
+    Task<Stream> DownloadAsync(string address, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken);
 }
 
 internal sealed record CanvaFolderItems(IReadOnlyList<CanvaFolder> Folders, IReadOnlyList<CanvaDesign> Designs);

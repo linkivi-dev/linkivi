@@ -155,4 +155,6 @@
   <data name="PreparingHintMany" xml:space="preserve"><value>They go to the screens at the first publication after they are ready.</value></data>
   <data name="PrepConverting" xml:space="preserve"><value>Preparing the video…</value></data>
   <data name="PrepConvertShare" xml:space="preserve"><value>Converting for the screens · {0}%</value></data>
+  <data name="PrepDownload" xml:space="preserve"><value>Downloading from Canva…</value></data>
+  <data name="PrepDownloadShare" xml:space="preserve"><value>Downloading from Canva · {0}%</value></data>
 </root>

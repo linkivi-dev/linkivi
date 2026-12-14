@@ -25,7 +25,10 @@ internal sealed class CanvaFileDownload(HttpMessageHandler handler) : IDisposabl
         address.Scheme == Uri.UriSchemeHttps && address.IsDefaultPort
         && (address.Host.Equals("canva.com", StringComparison.OrdinalIgnoreCase) || address.Host.EndsWith(".canva.com", StringComparison.OrdinalIgnoreCase));
 
-    public async Task<Stream> GetAsync(string address, long maxBytes, CancellationToken cancellationToken)
+    public Task<Stream> GetAsync(string address, long maxBytes, CancellationToken cancellationToken) => GetAsync(address, maxBytes, null, cancellationToken);
+
+    /// <summary>The file, <paramref name="progress"/> hearing the share received when the size is given.</summary>
+    public async Task<Stream> GetAsync(string address, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri))
         {
@@ -58,14 +61,14 @@ internal sealed class CanvaFileDownload(HttpMessageHandler handler) : IDisposabl
                 throw new CanvaFileRefusedException("The file of the export is heavier than a media may be.");
             }
 
-            return await KeepAsync(response.Content, maxBytes, cancellationToken).ConfigureAwait(false);
+            return await KeepAsync(response.Content, maxBytes, progress, cancellationToken).ConfigureAwait(false);
         }
     }
 
     public void Dispose() => client.Dispose();
 
     /// <summary>The content in a temporary file deleted once closed, cut short as soon as it is heavier than <paramref name="maxBytes"/>.</summary>
-    private static async Task<Stream> KeepAsync(HttpContent content, long maxBytes, CancellationToken cancellationToken)
+    private static async Task<Stream> KeepAsync(HttpContent content, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
         try
@@ -83,6 +86,10 @@ internal sealed class CanvaFileDownload(HttpMessageHandler handler) : IDisposabl
                     }
 
                     await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    if (content.Headers.ContentLength is > 0 and var size)
+                    {
+                        progress?.Report((double)file.Length / size);
+                    }
                 }
             }
 

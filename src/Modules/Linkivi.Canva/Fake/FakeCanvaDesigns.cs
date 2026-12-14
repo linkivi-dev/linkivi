@@ -96,7 +96,7 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
             : new CanvaJob(CanvaJobState.Failed, [], Refused: true));
     }
 
-    public Task<Stream> DownloadAsync(string address, long maxBytes, CancellationToken cancellationToken)
+    public Task<Stream> DownloadAsync(string address, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         Fail();
         var (id, page) = address[Prefix.Length..].Split('/') is [var d, var p] ? (d, int.Parse(p, System.Globalization.CultureInfo.InvariantCulture)) : ("", 0);
