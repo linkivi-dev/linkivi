@@ -1,6 +1,6 @@
 @* The add window of the Canva application (applications.md, rules 88 and 99; maquette applications-canva, section 4): the designs of the
-   company's account as thumbnails, with search and type, and « Image fixe » or « Animé »; a design of another shape than the screens is
-   flagged, never refused. *@
+   company's account as thumbnails, with search and type; under them « Type de contenu », « Image fixe » or « Animé », chosen before adding
+   (maquette applications-canva-anime); a design of another shape than the screens is flagged, never refused. *@
 @using Linkivi.Canva.Contracts
 @inject IStringLocalizer<CanvaPageText> T
 
@@ -95,11 +95,6 @@
           }
           else
           {
-            <div class="canva-mode">
-              <b aria-hidden="true">@T["ModeLabel"]</b>
-              <SegmentedChoice Name="@CanvaForm.ModeField" Legend="@T["ModeLabel"]" LegendClass="sr-only" Value="@CanvaForm.Still" Options="@Modes" />
-              <span class="muted canva-mode-hint">@T["ModeHint"]</span>
-            </div>
             @if (Formats != PreviewFormats.Both)
             {
               <p class="muted">@T[Formats == PreviewFormats.Portrait ? "FormatPortrait" : "FormatLandscape"]</p>
@@ -109,7 +104,8 @@
               {
                 var warn = CanvaShapes.Warning(design, Formats);
                 <li>
-                  <label class="tile" data-name="@design.Title" data-note="@Note(design)" data-warn="@(warn is null ? null : T[warn].Value)">
+                  <label class="tile" data-name="@design.Title" data-note="@Note(design)" data-warn="@(warn is null ? null : T[warn].Value)"
+                         data-video="@(design.Kind == CanvaDesignKind.Video ? "true" : null)">
                     <input class="sr-only" type="radio" name="DesignId" value="@design.Id" aria-label="@design.Title" />
                     @if (design.Thumbnail is { } thumbnail)
                     {
@@ -135,6 +131,13 @@
           break;
       }
     </form>
+    @if (Designs.Reach == CanvaReach.Ready && Shown.Count > 0)
+    {
+      <div class="canva-choice" data-canva-choice>
+        <div class="canva-choice-title"><b>@T["ModeLabel"]</b><span class="muted" data-mode-wait>@T["ModeWait"]</span></div>
+        <CanvaModeCards Form="add-canva" />
+      </div>
+    }
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
         <b data-picker-chosen data-none="@T["ChosenNone"]">@T["ChosenNone"]</b><span data-canva-note>@(ContentId is not null ? T["ReplacesDesign"] : Position is { } slot ? T["AddedAt", slot] : T["AddedAtEnd"])</span>
@@ -185,9 +188,6 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
-
-  /// <summary>« Image fixe » or « Animé » (rule 99): Canva does not say whether a design moves.</summary>
-  private IReadOnlyList<(string, string)> Modes => [(CanvaForm.Still, T["StillChoice"].Value), (CanvaForm.Animate, T["AnimatedChoice"].Value)];
 
   private IReadOnlyList<CanvaDesign> Shown => Designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
 

@@ -27,7 +27,29 @@
 .page-tick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .canva-window fieldset.settings { border: 0; margin: 0; min-width: 0; }
 
-/* « Image fixe » or « Animé » above the designs of the add window (applications.md, rule 99). */
-.canva-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.canva-mode .seg-field { margin: 0; }
-.canva-mode-hint { font-size: 13px; }
+/* « Type de contenu »: « Image fixe » or « Animé » as two large cards (applications.md, rule 99; maquette applications-canva-anime). */
+.modal-picker:has(.canva-choice) .picker-body { max-height: calc(100vh - 430px); }
+.canva-choice { padding: 14px 24px; border-top: 1px solid var(--border); background: var(--surface-2); }
+.canva-choice-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.canva-choice-title b { font-size: 15px; }
+.canva-modes { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.settings .canva-modes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.canva-mode-card { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 12px 40px 12px 12px;
+  border: 1.5px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface); cursor: pointer; }
+.canva-mode-card:hover { background: var(--hover); }
+.canva-mode-card:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.canva-mode-card:has(input:checked) { border-color: var(--accent); background: var(--selected); box-shadow: inset 0 0 0 1px var(--accent); }
+.canva-mode-card:has(input:disabled), .canva-modes:disabled .canva-mode-card { opacity: 0.45; cursor: default; background: var(--surface); }
+.canva-mode-icon { grid-row: span 2; width: 40px; height: 40px; border-radius: var(--r); display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
+.canva-mode-card:has(input:checked) .canva-mode-icon { background: var(--accent); color: #fff; }
+.canva-mode-card b { font-size: 15px; }
+.canva-mode-card small { color: var(--text-2); font-size: 13px; }
+.canva-mode-radio { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--surface); }
+.canva-mode-card:has(input:checked) .canva-mode-radio { border: 5px solid var(--accent); }
+[data-canva-mode] .alert-info { margin-top: 10px; background: var(--info-bg); color: var(--info-text); }
+.content-type .badge.badge-animated { background: var(--accent-soft); color: var(--accent); border-color: transparent; display: inline-flex; align-items: center; gap: 3px; }
+.content-type .badge-animated .i { width: 10px; height: 10px; fill: currentColor; }
+.canva-animated-thumb { position: relative; overflow: hidden; }
+.canva-animated-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.canva-animated-thumb .play-badge { left: auto; right: 4px; bottom: 4px; width: 20px; height: 20px; }
+@media (max-width: 640px) { .canva-modes { grid-template-columns: minmax(0, 1fr); } }

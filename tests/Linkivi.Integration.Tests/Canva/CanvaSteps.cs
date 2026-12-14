@@ -35,9 +35,9 @@ internal static class CanvaSteps
         await ConnectAsync(client);
     }
 
-    /// <summary>« Ajouter ce design » in the add window of the list.</summary>
-    public static Task<HttpResponseMessage> AddDesignAsync(HttpClient client, Guid playlist, string version, string design, string query = "") =>
-        PostAsync(client, $"/playlists/{playlist}?add=canva{query}", "add-canva", ("Input.Version", version), ("DesignId", design));
+    /// <summary>« Ajouter ce design » in the add window of the list, « Type de contenu » set to <paramref name="mode"/> (rule 99).</summary>
+    public static Task<HttpResponseMessage> AddDesignAsync(HttpClient client, Guid playlist, string version, string design, string query = "", string mode = "still") =>
+        PostAsync(client, $"/playlists/{playlist}?add=canva{query}", "add-canva", ("Input.Version", version), ("DesignId", design), ("Mode", mode));
 
     /// <summary>The window of a Canva content, posted with « Enregistrer » unless <paramref name="fields"/> name another act.</summary>
     public static Task<HttpResponseMessage> WindowAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>

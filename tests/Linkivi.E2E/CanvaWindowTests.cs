@@ -21,6 +21,7 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
         await CanvaJourneys.InstallAndConnectAsync(page);
         await CanvaJourneys.NewListAsync(page);
         await dialog.Locator(".tile", new() { HasText = "Bienvenue au Siège" }).ClickAsync();
+        await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
         var row = page.Locator(".content-row", new() { HasText = "Bienvenue au Siège" });
         await page.ReloadAsync();
@@ -54,6 +55,7 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
         await row.Locator(".content-open").ClickAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Changer de design…" }).ClickAsync();
         await dialog.Locator(".tile", new() { HasText = "Accueil — semaine 50" }).ClickAsync();
+        await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Utiliser ce design" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Accueil — semaine 50" })).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();

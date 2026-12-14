@@ -64,6 +64,9 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-picker-chosen]")).ToHaveTextAsync("Bienvenue au Siège");
         await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("6 pages · 10 s chacune · 1:00");
         await Assertions.Expect(dialog.Locator("[data-canva-warn]")).ToBeHiddenAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" })).ToBeDisabledAsync();
+        await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-still-note]")).ToHaveTextAsync("Une image par page, sans animation · 6 pages · 10 s chacune · 1:00");
         await RunningLinkivi.CaptureAsync(page, "canva-ajouter-design");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
 
@@ -88,9 +91,11 @@ public class CanvaTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
         await CanvaJourneys.InstallAndConnectAsync(page);
         await CanvaJourneys.NewListAsync(page);
+        await Assertions.Expect(dialog.Locator("[data-canva-choice] input[value=animated]")).ToBeDisabledAsync();
         await dialog.Locator(".tile", new() { HasText = "Accueil — semaine 50" }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("4 pages · 10 s chacune · 0:40");
-        await dialog.Locator(".canva-mode label", new() { HasText = "Animé" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-choice] input[value=animated]")).ToBeEnabledAsync();
+        await dialog.Locator(".canva-mode-card", new() { HasText = "Animé" }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("Vidéo, avec les animations de Canva");
         await RunningLinkivi.CaptureAsync(page, "canva-ajouter-anime");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
@@ -99,9 +104,12 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(row).ToBeVisibleAsync();
         await page.ReloadAsync();
         await Assertions.Expect(row).ToContainTextAsync("Exporté le", new() { Timeout = 15000 });
-        await Assertions.Expect(row).ToContainTextAsync("Vidéo");
+        await Assertions.Expect(row.Locator("[data-canva-kind]")).ToHaveTextAsync("Animé");
+        await RunningLinkivi.CaptureAsync(page, "canva-ligne-anime");
         await row.Locator(".content-open").ClickAsync();
-        await Assertions.Expect(dialog.GetByRole(AriaRole.Radio, new() { Name = "Animé" })).ToBeCheckedAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-mode] input[value=animated]")).ToBeCheckedAsync();
+        await dialog.Locator(".canva-mode-card", new() { HasText = "Image fixe" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-mode-change=still]")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "canva-contenu-anime");
     }
 }

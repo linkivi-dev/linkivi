@@ -1,20 +1,50 @@
 // Canva in the playlists (applications.md, rules 88 to 93 and 99).
 {
   // Add window: the foot repeats what the design chosen becomes, a video when « Animé » is picked, and, for another shape than the
-  // screens, the warning.
+  // screens, the warning. « Type de contenu » waits for a design; a design Canva gives as a video can only be « Animé » (rule 99).
   const picker = document.querySelector("[data-canva-picker]");
   if (picker) {
     const note = document.querySelector("[data-canva-note]");
     const warn = document.querySelector("[data-canva-warn]");
+    const modes = document.querySelector("[data-canva-choice] [data-canva-modes]");
+    const wait = document.querySelector("[data-mode-wait]");
+    const stillNote = document.querySelector("[data-still-note]");
+    const stillHint = stillNote?.textContent ?? "";
+    const add = document.querySelector("button[type=submit][form=add-canva]");
+    const radio = (value) => document.querySelector(`input[name=Mode][value=${value}]`);
     const show = () => {
       const tile = picker.querySelector("input[name=DesignId]:checked")?.closest(".tile");
-      if (!tile) return;
-      const animated = picker.querySelector("input[name=Mode]:checked")?.value === "animated";
+      if (modes) modes.disabled = !tile;
+      if (wait) wait.hidden = !!tile;
+      if (!tile) {
+        if (add) add.disabled = true;
+        return;
+      }
+      const video = tile.dataset.video === "true";
+      const still = radio("still");
+      if (still) {
+        still.disabled = video;
+        if (video && still.checked) still.checked = false;
+      }
+      if (video && radio("animated")) radio("animated").checked = true;
+      if (stillNote) stillNote.textContent = video ? stillHint : `${stillHint} · ${tile.dataset.note ?? ""}`;
+      const animated = radio("animated")?.checked;
       note.textContent = (animated ? picker.dataset.animatedNote : tile.dataset.note) ?? "";
       warn.textContent = tile.dataset.warn ?? "";
       warn.hidden = !tile.dataset.warn;
+      if (add) add.disabled = !document.querySelector("input[name=Mode]:checked");
     };
-    picker.querySelectorAll("input[name=DesignId], input[name=Mode]").forEach((radio) => radio.addEventListener("change", show));
+    document.querySelectorAll("input[name=DesignId], input[name=Mode]").forEach((input) => input.addEventListener("change", show));
+    show();
+  }
+
+  // Window of a content: changing « Type de contenu » says that « Enregistrer » exports the design again.
+  const mode = document.querySelector("[data-canva-mode]");
+  if (mode) {
+    const saved = mode.querySelector("[data-canva-modes]").dataset.saved;
+    mode.querySelectorAll("input[name=Mode]").forEach((input) => input.addEventListener("change", () => {
+      mode.querySelectorAll("[data-mode-change]").forEach((alert) => { alert.hidden = alert.dataset.modeChange !== input.value || input.value === saved; });
+    }));
   }
 
   // Rows whose pages are being prepared: « Préparation · page 2 sur 6 » follows the export, and the page is shown again once it is done,
