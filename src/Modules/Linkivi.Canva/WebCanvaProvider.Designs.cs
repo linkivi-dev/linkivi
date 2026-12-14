@@ -56,10 +56,10 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
         return json is not null && json.RootElement.TryGetProperty("design", out var design) ? Design(design) : null;
     }
 
-    public async Task<string> StartExportAsync(string access, CanvaDesign design, CancellationToken cancellationToken)
+    public async Task<string> StartExportAsync(string access, CanvaDesign design, bool video, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(design);
-        object format = design.Kind == CanvaDesignKind.Video
+        object format = video
             ? new { type = "mp4", quality = design.Height > design.Width ? "vertical_1080p" : "horizontal_1080p" }
             : new { type = "png" };
         using var json = await CallAsync(HttpMethod.Post, "/exports", access, JsonContent.Create(new { design_id = design.Id, format }), cancellationToken).ConfigureAwait(false);
@@ -110,8 +110,8 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
     }
 
     /// <summary>
-    /// A design as Canva lists it. Canva gives no size for a design: the thumbnail's gives its shape. It names no video type either
-    /// (« design_types »): every design of Canva Connect is exported as images until a real account shows how to tell a video.
+    /// A design as Canva lists it. Canva gives no size for a design: the thumbnail's gives its shape. It says neither that a design is a video
+    /// nor that it moves (« design_types »): the member chooses « Animé » to have it exported as a video (applications.md, rule 99).
     /// </summary>
     private static CanvaDesign? Design(JsonElement item)
     {

@@ -73,10 +73,10 @@ public interface ICanvaDesigns
     Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Prepares the export of a design, as Canva gives it now; nothing runs until <see cref="StartAsync"/>, so a content refused or not added
-    /// costs no export. Owner, administrators and editors.
+    /// Prepares the export of a design, as Canva gives it now: one video of every page when <paramref name="animated"/> (rule 99), otherwise an
+    /// image per page. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added costs no export. Owner, administrators and editors.
     /// </summary>
-    Task<CanvaExportStart> ExportAsync(string designId, CancellationToken cancellationToken = default);
+    Task<CanvaExportStart> ExportAsync(string designId, bool animated, CancellationToken cancellationToken = default);
 
     /// <summary>Runs a prepared export in the background (<paramref name="keep"/>), or drops it; <see cref="ICanvaExportListener"/> hears when it is done.</summary>
     Task StartAsync(Guid exportId, bool keep, CancellationToken cancellationToken = default);
@@ -88,6 +88,9 @@ public interface ICanvaDesigns
     Task<IReadOnlyDictionary<Guid, CanvaExportView>> FindExportsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
 
     const int MaxDesigns = 100;
+
+    /// <summary>Whether a design is exported as a video: chosen « Animé » (rule 99), or a design Canva gives as a video.</summary>
+    static bool AsVideo(CanvaDesign design, bool animated) => animated || design is { Kind: CanvaDesignKind.Video };
 
     /// <summary>At most 100 pages, or a video of 60 minutes at most (applications.md, rule 90).</summary>
     const int MaxPages = 100;

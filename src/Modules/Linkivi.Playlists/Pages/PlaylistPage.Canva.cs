@@ -60,9 +60,10 @@ public partial class PlaylistPage
             return;
         }
 
+        var animated = CanvaForm.AnimatedOf(Form(CanvaForm.ModeField)) ?? false;
         if (canvaDesigns.Designs.FirstOrDefault(d => d.Id == chosen) is { } listed && CanvaEditor.Refusal(new CanvaSettings
         {
-            IsVideo = listed.Kind == CanvaDesignKind.Video,
+            IsVideo = ICanvaDesigns.AsVideo(listed, animated),
             PageCount = listed.Pages,
             SecondsPerPage = defaultSeconds,
         }) is { } refused)
@@ -72,7 +73,7 @@ public partial class PlaylistPage
         }
 
         var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.IsCanva) == true ? Content : null;
-        var (outcome, _) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing);
+        var (outcome, _) = await CanvaContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing, animated);
         switch (outcome)
         {
             case CanvaAddOutcome.Done when changing is { } changed:
@@ -91,8 +92,9 @@ public partial class PlaylistPage
     }
 
     /// <summary>
-    /// The window of a Canva content (rules 89 to 94): « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Canva », which keeps
-    /// the settings first; a refused setting is told under its field and nothing is saved.
+    /// The window of a Canva content (rules 89 to 94 and 99): « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Canva », which
+    /// keeps the settings first; « Enregistrer » after « Image fixe » / « Animé » changed exports again too. A refused setting is told under its
+    /// field and nothing is saved.
     /// </summary>
     private async Task SaveCanvaAsync(ContentView content)
     {
@@ -117,7 +119,7 @@ public partial class PlaylistPage
             return;
         }
 
-        if (act != "update")
+        if (act != "update" && read.Settings.AnimatedShown == content.Canva!.AnimatedShown)
         {
             await AfterAsync(await CanvaContents.SaveAsync(Id, content.Id, PostedVersion, read.Settings), "?done=Saved");
             return;

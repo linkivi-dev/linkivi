@@ -1,18 +1,20 @@
-// Canva in the playlists (applications.md, rules 88 to 93).
+// Canva in the playlists (applications.md, rules 88 to 93 and 99).
 {
-  // Add window: the foot repeats what the design chosen becomes and, for another shape than the screens, the warning.
+  // Add window: the foot repeats what the design chosen becomes, a video when « Animé » is picked, and, for another shape than the
+  // screens, the warning.
   const picker = document.querySelector("[data-canva-picker]");
   if (picker) {
     const note = document.querySelector("[data-canva-note]");
     const warn = document.querySelector("[data-canva-warn]");
-    picker.querySelectorAll("input[name=DesignId]").forEach((radio) => {
-      radio.addEventListener("change", () => {
-        const tile = radio.closest(".tile");
-        note.textContent = tile.dataset.note ?? "";
-        warn.textContent = tile.dataset.warn ?? "";
-        warn.hidden = !tile.dataset.warn;
-      });
-    });
+    const show = () => {
+      const tile = picker.querySelector("input[name=DesignId]:checked")?.closest(".tile");
+      if (!tile) return;
+      const animated = picker.querySelector("input[name=Mode]:checked")?.value === "animated";
+      note.textContent = (animated ? picker.dataset.animatedNote : tile.dataset.note) ?? "";
+      warn.textContent = tile.dataset.warn ?? "";
+      warn.hidden = !tile.dataset.warn;
+    };
+    picker.querySelectorAll("input[name=DesignId], input[name=Mode]").forEach((radio) => radio.addEventListener("change", show));
   }
 
   // Rows whose pages are being prepared: « Préparation · page 2 sur 6 » follows the export, and the page is shown again once it is done,

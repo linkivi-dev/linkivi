@@ -18,8 +18,8 @@ internal interface ICanvaDesignSource
     /// <summary>One design; null when it is no longer in the account.</summary>
     Task<CanvaDesign?> FindAsync(string access, string designId, CancellationToken cancellationToken);
 
-    /// <summary>Asks Canva to export the design, an image per page or a video; returns the job to follow.</summary>
-    Task<string> StartExportAsync(string access, CanvaDesign design, CancellationToken cancellationToken);
+    /// <summary>Asks Canva to export the design, an image per page or, when <paramref name="video"/>, one MP4 of every page; returns the job to follow.</summary>
+    Task<string> StartExportAsync(string access, CanvaDesign design, bool video, CancellationToken cancellationToken);
 
     Task<CanvaJob> JobAsync(string access, string jobId, CancellationToken cancellationToken);
 

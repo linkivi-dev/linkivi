@@ -112,4 +112,10 @@
   <data name="UpdateEnded" xml:space="preserve"><value>Export finished: close the window to see the pages.</value></data>
   <data name="WindowMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
   <data name="WindowMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>Shown as</value></data>
+  <data name="StillChoice" xml:space="preserve"><value>Still image</value></data>
+  <data name="AnimatedChoice" xml:space="preserve"><value>Animated</value></data>
+  <data name="ModeHint" xml:space="preserve"><value>Animated: the design becomes a video, with Canva’s animations and page timings.</value></data>
+  <data name="ModeChangeHint" xml:space="preserve"><value>Changing this exports the design again from Canva when you save.</value></data>
+  <data name="NoteAnimated" xml:space="preserve"><value>Video, with Canva’s animations</value></data>
 </root>

@@ -43,6 +43,12 @@
           }
         </div>
         <CanvaExportField Settings="Shown" State="State" Zone="Zone" CanEdit="CanEdit" CanManage="CanManage" Error="@Error" />
+        <div class="set" data-canva-mode>
+          <div class="set-title"><b>@T["ModeLabel"]</b></div>
+          <SegmentedChoice Name="@CanvaForm.ModeField" Legend="@T["ModeLabel"]" LegendClass="sr-only" Value="@(Shown.AnimatedShown ? CanvaForm.Animate : CanvaForm.Still)"
+                           Options="@([(CanvaForm.Still, T["StillChoice"].Value), (CanvaForm.Animate, T["AnimatedChoice"].Value)])" />
+          <span class="hint">@T["ModeChangeHint"]</span>
+        </div>
         <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
           <label class="field-label" for="content-name">@W["NameInPlaylist"]</label>
           <input id="content-name" name="Name" value="@Shown.Name" placeholder="@Shown.Title" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />

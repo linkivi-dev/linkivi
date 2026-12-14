@@ -27,10 +27,11 @@ internal sealed class CanvaEditor(
 {
     /// <summary>
     /// A design joins the list, or takes the place of the design of <paramref name="contentId"/>: its settings stay, all the pages of the new
-    /// design will pass, and the pages shown stay until its export is done (rule 91; ADR 0037).
+    /// design will pass, and the pages shown stay until its export is done (rule 91; ADR 0037). <paramref name="animated"/> exports it as a
+    /// video (rule 99).
     /// </summary>
     public async Task<(CanvaAddOutcome Outcome, CanvaReach Reach)> AddAsync(
-        Guid id, uint version, string designId, int? position = null, Guid? contentId = null, CancellationToken cancellationToken = default)
+        Guid id, uint version, string designId, int? position = null, Guid? contentId = null, bool animated = false, CancellationToken cancellationToken = default)
     {
         if (await ReadyAsync(id, version, cancellationToken).ConfigureAwait(false) is { } refused)
         {
@@ -38,11 +39,11 @@ internal sealed class CanvaEditor(
         }
 
         var seconds = Math.Clamp((await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10, Applications.MinSeconds, Applications.MaxSeconds);
-        return await ExportAsync(id, version, designId, (start, design, items) =>
+        return await ExportAsync(id, version, designId, animated, (start, design, items) =>
         {
             if (contentId is null)
             {
-                return Insert(id, items, Fresh(start, design) with { SecondsPerPage = seconds }, position);
+                return Insert(id, items, Fresh(start, design, animated) with { SecondsPerPage = seconds }, position);
             }
 
             if (items.Find(i => i.Id == contentId) is not { Application: Applications.Canva } item || Applications.ReadCanva(item.Application, item.Settings) is not { } old)
@@ -57,6 +58,7 @@ internal sealed class CanvaEditor(
                 Width = design.Width,
                 Height = design.Height,
                 UpdateId = start.ExportId,
+                Animated = ICanvaDesigns.AsVideo(design, animated),
                 AllPages = true,
                 Chosen = [],
             });
@@ -64,8 +66,9 @@ internal sealed class CanvaEditor(
     }
 
     /// <summary>
-    /// « Mettre à jour depuis Canva » (rule 92): the settings of the window are kept, then the design is exported again; the pages shown stay
-    /// until the export is done. The draft waits for « Publier » only when a setting changed.
+    /// « Mettre à jour depuis Canva » (rule 92), or « Image fixe » / « Animé » changed (rule 99): the settings of the window are kept, then
+    /// the design is exported again, as images or as a video; the pages shown stay until the export is done. The draft waits for « Publier »
+    /// only when a setting changed.
     /// </summary>
     public async Task<(CanvaAddOutcome Outcome, CanvaReach Reach)> UpdateAsync(
         Guid id, Guid contentId, uint version, CanvaSettings settings, CancellationToken cancellationToken = default)
@@ -82,7 +85,7 @@ internal sealed class CanvaEditor(
         }
 
         var changed = Applications.Write(settings with { UpdateId = null }) != Applications.Write(canva with { UpdateId = null });
-        return await ExportAsync(id, version, canva.DesignId, (start, _, items) =>
+        return await ExportAsync(id, version, canva.DesignId, settings.AnimatedShown, (start, _, items) =>
             items.Find(i => i.Id == contentId) is { Application: Applications.Canva } kept
                 ? Keep(kept, settings with { UpdateId = start.ExportId })
                 : null,
@@ -128,10 +131,10 @@ internal sealed class CanvaEditor(
     /// only once the change is saved; otherwise the export is dropped.
     /// </summary>
     private async Task<(CanvaAddOutcome, CanvaReach)> ExportAsync(
-        Guid id, uint version, string designId, Func<CanvaExportStart, CanvaDesign, List<PlaylistItem>, CanvaSettings?> place, bool touchesDraft,
-        CancellationToken cancellationToken)
+        Guid id, uint version, string designId, bool animated, Func<CanvaExportStart, CanvaDesign, List<PlaylistItem>, CanvaSettings?> place,
+        bool touchesDraft, CancellationToken cancellationToken)
     {
-        var start = await designs.ExportAsync(designId, cancellationToken).ConfigureAwait(false);
+        var start = await designs.ExportAsync(designId, animated, cancellationToken).ConfigureAwait(false);
         if (start.Reach != CanvaReach.Ready)
         {
             return (CanvaAddOutcome.Unreachable, start.Reach);
@@ -150,7 +153,8 @@ internal sealed class CanvaEditor(
                 return Task.FromResult(PlaylistOutcome.NotFound);
             }
 
-            refused = Refusal(settings with { Pages = [], IsVideo = design.Kind == CanvaDesignKind.Video, PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages });
+            var video = ICanvaDesigns.AsVideo(design, animated);
+            refused = Refusal(settings with { Pages = [], IsVideo = video, PageCount = video ? 1 : design.Pages });
             return Task.FromResult(refused is null ? PlaylistOutcome.Done : PlaylistOutcome.TooLong);
         }, touchesDraft, cancellationToken).ConfigureAwait(false);
         await designs.StartAsync(start.ExportId, keep: outcome == PlaylistOutcome.Done, cancellationToken).ConfigureAwait(false);
@@ -164,13 +168,14 @@ internal sealed class CanvaEditor(
     }
 
     /// <summary>A design as Canva gives it now, waiting for its pages.</summary>
-    private static CanvaSettings Fresh(CanvaExportStart start, CanvaDesign design) => new()
+    private static CanvaSettings Fresh(CanvaExportStart start, CanvaDesign design, bool animated) => new()
     {
         ExportId = start.ExportId,
         DesignId = design.Id,
         Title = design.Title,
-        IsVideo = design.Kind == CanvaDesignKind.Video,
-        PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages,
+        IsVideo = ICanvaDesigns.AsVideo(design, animated),
+        Animated = ICanvaDesigns.AsVideo(design, animated),
+        PageCount = ICanvaDesigns.AsVideo(design, animated) ? 1 : design.Pages,
         Width = design.Width,
         Height = design.Height,
     };

@@ -1,5 +1,6 @@
-@* The add window of the Canva application (applications.md, rule 88; maquette applications-canva, section 4): the designs of the company's
-   account as thumbnails, with search and type; a design of another shape than the screens is flagged, never refused. *@
+@* The add window of the Canva application (applications.md, rules 88 and 99; maquette applications-canva, section 4): the designs of the
+   company's account as thumbnails, with search and type, and « Image fixe » or « Animé »; a design of another shape than the screens is
+   flagged, never refused. *@
 @using Linkivi.Canva.Contracts
 @inject IStringLocalizer<CanvaPageText> T
 
@@ -41,7 +42,7 @@
       }
       <a class="btn btn-secondary" href="@Link(Type)">@T["Refresh"]</a>
     </div>
-    <form id="add-canva" class="picker-body" method="post" @formname="add-canva" @onsubmit="OnSubmit" data-picker data-canva-picker>
+    <form id="add-canva" class="picker-body" method="post" @formname="add-canva" @onsubmit="OnSubmit" data-picker data-canva-picker data-animated-note="@T["NoteAnimated"]">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
       @if (Error is not null)
@@ -94,6 +95,11 @@
           }
           else
           {
+            <div class="canva-mode">
+              <b aria-hidden="true">@T["ModeLabel"]</b>
+              <SegmentedChoice Name="@CanvaForm.ModeField" Legend="@T["ModeLabel"]" LegendClass="sr-only" Value="@CanvaForm.Still" Options="@Modes" />
+              <span class="muted canva-mode-hint">@T["ModeHint"]</span>
+            </div>
             @if (Formats != PreviewFormats.Both)
             {
               <p class="muted">@T[Formats == PreviewFormats.Portrait ? "FormatPortrait" : "FormatLandscape"]</p>
@@ -179,6 +185,9 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  /// <summary>« Image fixe » or « Animé » (rule 99): Canva does not say whether a design moves.</summary>
+  private IReadOnlyList<(string, string)> Modes => [(CanvaForm.Still, T["StillChoice"].Value), (CanvaForm.Animate, T["AnimatedChoice"].Value)];
 
   private IReadOnlyList<CanvaDesign> Shown => Designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
 
