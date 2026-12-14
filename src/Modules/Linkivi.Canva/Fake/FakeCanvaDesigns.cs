@@ -12,6 +12,9 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
 {
     private const string Prefix = "fake-file:";
 
+    /// <summary>Ends the job of a video export.</summary>
+    private const string VideoJob = "|video";
+
     private readonly ConcurrentDictionary<string, bool> spent = new();
 
     /// <summary>Canva does not answer.</summary>
@@ -54,18 +57,20 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
         return Task.FromResult(Now(designId));
     }
 
-    public Task<string> StartExportAsync(string access, CanvaDesign design, CancellationToken cancellationToken)
+    /// <summary>The job is the design, followed by « |video » for a video export.</summary>
+    public Task<string> StartExportAsync(string access, CanvaDesign design, bool video, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(design);
         Fail();
-        return Task.FromResult(design.Id);
+        return Task.FromResult(video ? design.Id + VideoJob : design.Id);
     }
 
     public Task<CanvaJob> JobAsync(string access, string jobId, CancellationToken cancellationToken)
     {
         Fail();
-        return Task.FromResult(!RefusesExports && FakeCanvaCatalog.Find(jobId) is { } design
-            ? new CanvaJob(CanvaJobState.Done, Enumerable.Range(1, design.Kind == CanvaDesignKind.Video ? 1 : design.Pages).Select(p => $"{Prefix}{design.Id}/{p}").ToList())
+        var video = jobId.EndsWith(VideoJob, StringComparison.Ordinal);
+        return Task.FromResult(!RefusesExports && FakeCanvaCatalog.Find(video ? jobId[..^VideoJob.Length] : jobId) is { } design
+            ? new CanvaJob(CanvaJobState.Done, video ? [$"{Prefix}{design.Id}/0"] : Enumerable.Range(1, design.Pages).Select(p => $"{Prefix}{design.Id}/{p}").ToList())
             : new CanvaJob(CanvaJobState.Failed, [], Refused: true));
     }
 
@@ -73,7 +78,7 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     {
         Fail();
         var (id, page) = address[Prefix.Length..].Split('/') is [var d, var p] ? (d, int.Parse(p, System.Globalization.CultureInfo.InvariantCulture)) : ("", 0);
-        return Task.FromResult(FakeCanvaCatalog.Find(id) is { Kind: CanvaDesignKind.Video }
+        return Task.FromResult(page == 0 && id.Length > 0
             ? FakeCanvaCatalog.Video()
             : (Stream)new MemoryStream(FakeCanvaCatalog.Page(id, page, thumbnail: false)));
     }

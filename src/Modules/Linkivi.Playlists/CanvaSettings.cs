@@ -19,6 +19,14 @@ public sealed record CanvaSettings
     /// <summary>A video design: one video, played <see cref="Plays"/> times; otherwise an image per page (rule 89).</summary>
     public bool IsVideo { get; init; }
 
+    /// <summary>
+    /// « Image fixe » (false) or « Animé » (true) as chosen (rule 99): the next export makes images or a video. Null for a content saved before
+    /// the choice: it follows <see cref="IsVideo"/>. <see cref="IsVideo"/> stays what the pages shown are until that export is done.
+    /// </summary>
+    public bool? Animated { get; init; }
+
+    public bool AnimatedShown => Animated ?? IsVideo;
+
     /// <summary>The pages Canva announced, before the export gives them.</summary>
     public int PageCount { get; init; } = 1;
 

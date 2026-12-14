@@ -39,6 +39,11 @@ internal static class CanvaSteps
     public static Task<HttpResponseMessage> AddDesignAsync(HttpClient client, Guid playlist, string version, string design, string query = "") =>
         PostAsync(client, $"/playlists/{playlist}?add=canva{query}", "add-canva", ("Input.Version", version), ("DesignId", design));
 
+    /// <summary>The window of a Canva content, posted with « Enregistrer » unless <paramref name="fields"/> name another act.</summary>
+    public static Task<HttpResponseMessage> WindowAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>
+        PostAsync(client, $"/playlists/{playlist}?content={content}", "canva-content",
+            [("Input.Version", version), .. fields.Any(f => f.Key == "act") ? fields : [("act", "save"), .. fields]]);
+
     /// <summary>The exports of the company, once none waits or runs any more (10 seconds at most).</summary>
     public static async Task<List<CanvaExport>> FinishedAsync(AccountsHost host, Guid organization)
     {

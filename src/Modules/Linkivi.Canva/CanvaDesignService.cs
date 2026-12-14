@@ -22,7 +22,7 @@ internal sealed class CanvaDesignService(
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<CanvaExportStart> ExportAsync(string designId, CancellationToken cancellationToken = default)
+    public async Task<CanvaExportStart> ExportAsync(string designId, bool animated, CancellationToken cancellationToken = default)
     {
         DemandEdit();
         if (!await applications.IsOnAsync(IInstalledApplications.Canva, cancellationToken).ConfigureAwait(false))
@@ -43,8 +43,8 @@ internal sealed class CanvaDesignService(
                     Id = Guid.CreateVersion7(),
                     DesignId = design.Id,
                     Title = design.Title.Length > CanvaExport.TitleMaxLength ? design.Title[..CanvaExport.TitleMaxLength] : design.Title,
-                    IsVideo = design.Kind == CanvaDesignKind.Video,
-                    PageCount = design.Kind == CanvaDesignKind.Video ? 1 : design.Pages,
+                    IsVideo = ICanvaDesigns.AsVideo(design, animated),
+                    PageCount = ICanvaDesigns.AsVideo(design, animated) ? 1 : design.Pages,
                     RequestedAt = clock.GetUtcNow(),
                     RequestedBy = person.Account!.Id,
                 };

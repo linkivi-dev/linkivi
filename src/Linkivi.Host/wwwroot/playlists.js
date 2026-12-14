@@ -242,7 +242,7 @@
   const picker = document.querySelector("[data-picker]");
   if (picker) {
     const chosenText = document.querySelector("[data-picker-chosen]");
-    const radios = Array.from(picker.querySelectorAll("input[type=radio]"));
+    const radios = Array.from(picker.querySelectorAll(".tile input[type=radio]"));
     const boxes = Array.from(picker.querySelectorAll("input[type=checkbox]"));
     const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     // Several media (slideshows): the order of the clicks is the order posted, and numbers the tiles (applications.md, rule 34).

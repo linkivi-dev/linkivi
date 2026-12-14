@@ -4,7 +4,8 @@ using Linkivi.Ui;
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// Reads the window of a Canva content (applications.md, rules 89 to 91): the settings and the settings refused. Field names: Name, Pages
+/// Reads the window of a Canva content (applications.md, rules 89 to 91 and 99): the settings and the settings refused. Field names: Mode
+/// (« still » or « animated »), Name, Pages
 /// (« all » or « some »), Page (the numbers chosen), Seconds, Transition, Sound, Volume, Plays, Period, From, To, Fit, Background, Color.
 /// </summary>
 internal static class CanvaForm
@@ -18,7 +19,7 @@ internal static class CanvaForm
     {
         ArgumentNullException.ThrowIfNull(current);
         var errors = new Dictionary<string, ContentError>();
-        var settings = current with { Name = ContentForm.NameOf(field("Name"), errors) };
+        var settings = current with { Name = ContentForm.NameOf(field("Name"), errors), Animated = AnimatedOf(field(ModeField)) ?? current.AnimatedShown };
         settings = Framed(settings, field, errors);
         var (from, to) = ContentForm.PeriodOf(field, errors);
         settings = settings with { From = from, To = to };
@@ -30,6 +31,20 @@ internal static class CanvaForm
 
         return new Result(settings, errors);
     }
+
+    public const string ModeField = "Mode";
+
+    public const string Still = "still";
+
+    public const string Animate = "animated";
+
+    /// <summary>« Image fixe » or « Animé » as posted (rule 99); null when the field was not sent.</summary>
+    public static bool? AnimatedOf(string? mode) => mode switch
+    {
+        Animate => true,
+        Still => false,
+        _ => null,
+    };
 
     private static CanvaSettings Pages(CanvaSettings settings, Func<string, string?> field, Func<string, IReadOnlyList<string>> many, Dictionary<string, ContentError> errors)
     {

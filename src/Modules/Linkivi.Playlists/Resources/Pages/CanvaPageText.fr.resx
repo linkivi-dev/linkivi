@@ -112,4 +112,10 @@
   <data name="UpdateEnded" xml:space="preserve"><value>Export fini : fermez la fenêtre pour voir les pages.</value></data>
   <data name="WindowMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
   <data name="WindowMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>Affichage</value></data>
+  <data name="StillChoice" xml:space="preserve"><value>Image fixe</value></data>
+  <data name="AnimatedChoice" xml:space="preserve"><value>Animé</value></data>
+  <data name="ModeHint" xml:space="preserve"><value>Animé : le design devient une vidéo, avec les animations et les durées de pages de Canva.</value></data>
+  <data name="ModeChangeHint" xml:space="preserve"><value>Changer ce choix refait l’export depuis Canva à l’enregistrement.</value></data>
+  <data name="NoteAnimated" xml:space="preserve"><value>Vidéo, avec les animations de Canva</value></data>
 </root>

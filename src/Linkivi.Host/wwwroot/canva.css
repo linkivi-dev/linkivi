@@ -26,3 +26,8 @@
 .slide-chip.is-out .page-tick::after { display: none; }
 .page-tick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .canva-window fieldset.settings { border: 0; margin: 0; min-width: 0; }
+
+/* « Image fixe » or « Animé » above the designs of the add window (applications.md, rule 99). */
+.canva-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.canva-mode .seg-field { margin: 0; }
+.canva-mode-hint { font-size: 13px; }

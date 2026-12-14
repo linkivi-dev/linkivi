@@ -216,10 +216,6 @@ public class CanvaContentTests(PostgresFixture postgres)
     }
 
     /// <summary>« Enregistrer » (or the button given by « act ») in the window of a Canva content.</summary>
-    private static Task<HttpResponseMessage> WindowAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>
-        PostAsync(client, $"/playlists/{playlist}?content={content}", "canva-content",
-            [("Input.Version", version), .. fields.Any(f => f.Key == "act") ? fields : [("act", "save"), .. fields]]);
-
     /// <summary>The pages attached long ago: a page attached in the last 30 minutes is never deleted (ADR 0037).</summary>
     private static Task<int> SettleAsync(Linkivi.Integration.Tests.Accounts.AccountsHost host, Guid organization) =>
         InMediaAsync(host, organization, db => db.Items.Where(i => i.Attached).ExecuteUpdateAsync(s => s.SetProperty(i => i.CreatedAt, i => i.CreatedAt.AddHours(-1)), Ct));

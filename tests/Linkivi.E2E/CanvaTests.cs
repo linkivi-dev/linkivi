@@ -76,4 +76,32 @@ public class CanvaTests(RunningLinkivi linkivi)
         await Assertions.Expect(row.Locator("img.content-thumb")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "canva-design-dans-la-liste");
     }
+
+    /// <summary>« Animé » (applications.md, rule 99): the design chosen becomes one video, which the row and the window of the content say.</summary>
+    [Fact]
+    public async Task A_design_chosen_animated_joins_the_list_as_a_video()
+    {
+        await IntegrationJourneys.PlugCanvaAsync(linkivi);
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await CanvaJourneys.InstallAndConnectAsync(page);
+        await CanvaJourneys.NewListAsync(page);
+        await dialog.Locator(".tile", new() { HasText = "Accueil — semaine 50" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("4 pages · 10 s chacune · 0:40");
+        await dialog.Locator(".canva-mode label", new() { HasText = "Animé" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-canva-note]")).ToHaveTextAsync("Vidéo, avec les animations de Canva");
+        await RunningLinkivi.CaptureAsync(page, "canva-ajouter-anime");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter ce design" }).ClickAsync();
+
+        var row = page.Locator(".content-row", new() { HasText = "Accueil — semaine 50" });
+        await Assertions.Expect(row).ToBeVisibleAsync();
+        await page.ReloadAsync();
+        await Assertions.Expect(row).ToContainTextAsync("Exporté le", new() { Timeout = 15000 });
+        await Assertions.Expect(row).ToContainTextAsync("Vidéo");
+        await row.Locator(".content-open").ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Radio, new() { Name = "Animé" })).ToBeCheckedAsync();
+        await RunningLinkivi.CaptureAsync(page, "canva-contenu-anime");
+    }
 }
