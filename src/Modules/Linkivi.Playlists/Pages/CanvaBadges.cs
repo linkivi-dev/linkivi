@@ -30,7 +30,8 @@ public sealed record CanvaState(CanvaExportView? First, CanvaExportView? Update,
 }
 
 /// <summary>
-/// The row of a Canva content (maquette applications-canva, section 6): the pages or « Vidéo », the duration of a page, the period, the
+/// The row of a Canva content (maquette applications-canva, section 6): the pages of an image design (« Animé » or « Image fixe » comes
+/// before, maquette applications-canva-anime), the duration of a page, the period, the
 /// progress of its export and, in orange, what asks for an action: « Modifié dans Canva », « Supprimé dans Canva », the account to reconnect.
 /// </summary>
 internal static class CanvaBadges
@@ -40,12 +41,12 @@ internal static class CanvaBadges
         ArgumentNullException.ThrowIfNull(canva);
         ArgumentNullException.ThrowIfNull(state);
         var pages = canva.Pages.Count > 0 ? canva.Pages.Count : canva.PageCount;
-        var badges = new List<(string, bool)>
+        var badges = new List<(string, bool)>();
+        if (!canva.IsVideo)
         {
-            (canva.IsVideo ? text["BadgeVideo"]
-                : !canva.AllPages ? text["BadgeSomePages", canva.PlayedCount, pages]
-                : pages == 1 ? text["BadgeOnePage"] : text["BadgePages", pages], false),
-        };
+            badges.Add((!canva.AllPages ? text["BadgeSomePages", canva.PlayedCount, pages]
+                : pages == 1 ? text["BadgeOnePage"] : text["BadgePages", pages], false));
+        }
         if (!canva.IsVideo && canva.PlayedCount > 1)
         {
             badges.Add((text["BadgeEach", canva.SecondsPerPage], false));

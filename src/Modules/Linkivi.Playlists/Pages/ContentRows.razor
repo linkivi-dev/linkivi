@@ -33,6 +33,10 @@
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@Applications.Canva" /></span>
       }
+      else if (content.MediaId is { } animated && content.Canva is { IsVideo: true })
+      {
+        <span class="content-thumb canva-animated-thumb"><img src="/media/@animated/thumbnail" alt="" loading="lazy" /><span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span></span>
+      }
       else if (content.MediaId is { } media)
       {
         <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
@@ -69,6 +73,10 @@
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
           }@if (content.Canva is { } canva)
           {
+            <span class="badge@(canva.IsVideo ? " badge-animated" : "")" data-canva-kind>@if (canva.IsVideo)
+              {
+                <Icon Name="play" Class="i-sm" />
+              }@CanvaText[canva.IsVideo ? "BadgeAnimated" : "BadgeStill"]</span>
             @foreach (var (badge, warn) in CanvaBadges.Of(canva, CanvaOf(canva), CanvaText, T))
             {
               <span class="badge@(warn ? " badge-warn" : "")">@badge</span>

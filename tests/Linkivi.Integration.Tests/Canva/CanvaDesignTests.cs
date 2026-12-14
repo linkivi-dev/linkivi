@@ -108,7 +108,7 @@ public class CanvaDesignTests(PostgresFixture postgres)
 
         Assert.Equal((CanvaExportState.Done, true, 1, 13), (export.State, export.IsVideo, export.Pages.Count, export.VideoSeconds));
         Assert.Equal((true, 13, 13), (settings.IsVideo, settings.VideoSeconds, item.DurationSeconds));
-        Assert.Contains("Vidéo", row, StringComparison.Ordinal);
+        Assert.Contains("Animé", row, StringComparison.Ordinal);
         Assert.Equal((true, 13, 0, "black"), (shown.Video, shown.DurationSeconds, shown.Volume, shown.Background));
         Assert.Empty(after);
     }

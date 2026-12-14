@@ -50,7 +50,10 @@ public partial class PlaylistPage
         }
     }
 
-    /// <summary>« Ajouter ce design »: refused under the window when nothing is chosen, the design is gone, too long or Canva does not answer.</summary>
+    /// <summary>
+    /// « Ajouter ce design »: refused under the window when no design or no « Type de contenu » is chosen (rule 99; a design Canva gives as a
+    /// video needs none), the design is gone, too long or Canva does not answer.
+    /// </summary>
     private async Task PickCanvaAsync()
     {
         var chosen = Form("DesignId");
@@ -60,8 +63,16 @@ public partial class PlaylistPage
             return;
         }
 
-        var animated = CanvaForm.AnimatedOf(Form(CanvaForm.ModeField)) ?? false;
-        if (canvaDesigns.Designs.FirstOrDefault(d => d.Id == chosen) is { } listed && CanvaEditor.Refusal(new CanvaSettings
+        var listed = canvaDesigns.Designs.FirstOrDefault(d => d.Id == chosen);
+        var mode = CanvaForm.AnimatedOf(Form(CanvaForm.ModeField));
+        if (mode is null && listed is not { Kind: CanvaDesignKind.Video })
+        {
+            dialogError = CanvaText["NoMode"].Value;
+            return;
+        }
+
+        var animated = mode ?? true;
+        if (listed is not null && CanvaEditor.Refusal(new CanvaSettings
         {
             IsVideo = ICanvaDesigns.AsVideo(listed, animated),
             PageCount = listed.Pages,

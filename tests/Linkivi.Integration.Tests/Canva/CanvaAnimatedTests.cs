@@ -27,17 +27,26 @@ public class CanvaAnimatedTests(PostgresFixture postgres)
         await ReadyAsync(owner);
 
         var window = await PageAsync(owner, $"/playlists/{id}?add=canva");
-        using var _ = await PostAsync(owner, $"/playlists/{id}?add=canva", "add-canva",
-            ("Input.Version", await VersionAsync(host, horizon, id)), ("DesignId", "fake-week"), ("Mode", "animated"));
+        var noMode = await TextAsync(await PostAsync(owner, $"/playlists/{id}?add=canva", "add-canva",
+            ("Input.Version", await VersionAsync(host, horizon, id)), ("DesignId", "fake-week")));
+        var nothingAdded = await ItemsAsync(host, horizon, id);
+        using var _ = await AddDesignAsync(owner, id, await VersionAsync(host, horizon, id), "fake-week", mode: "animated");
         var export = Assert.Single(await FinishedAsync(host, horizon));
         var item = Assert.Single(await ItemsAsync(host, horizon, id));
         var settings = Applications.ReadCanva(item.Application, item.Settings)!;
         var (__, token) = await PairAsync(host, owner, "Accueil 1", zone, id);
         await PublishScreensAsync(owner);
         var shown = Assert.Single((await StateAsync(Device(host, token))).Images);
+        var row = await PageAsync(owner, $"/playlists/{id}");
 
-        Assert.Contains("Image fixe", window, StringComparison.Ordinal);
-        Assert.Contains("Animé : le design devient une vidéo", window, StringComparison.Ordinal);
+        Assert.Contains("Type de contenu", window, StringComparison.Ordinal);
+        Assert.Contains("Une image par page, sans animation", window, StringComparison.Ordinal);
+        Assert.Contains("Une vidéo avec les animations", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("checked", window.Substring(window.IndexOf("data-canva-modes", StringComparison.Ordinal), 1500), StringComparison.Ordinal);
+        Assert.Contains("Choisissez le type de contenu : image fixe ou animé.", noMode, StringComparison.Ordinal);
+        Assert.Empty(nothingAdded);
+        Assert.Contains("data-canva-kind", row, StringComparison.Ordinal);
+        Assert.Contains("badge-animated", row, StringComparison.Ordinal);
         Assert.Equal((CanvaExportState.Done, true, 1, 13), (export.State, export.IsVideo, export.Pages.Count, export.VideoSeconds));
         Assert.Equal((true, true, 13), (settings.IsVideo, settings.AnimatedShown, item.DurationSeconds));
         Assert.Equal((true, 13), (shown.Video, shown.DurationSeconds));
@@ -63,8 +72,8 @@ public class CanvaAnimatedTests(PostgresFixture postgres)
         var exports = await FinishedAsync(host, horizon);
         var images = Applications.ReadCanva(Applications.Canva, Assert.Single(await ItemsAsync(host, horizon, id)).Settings)!;
 
-        Assert.Contains("Affichage", window, StringComparison.Ordinal);
-        Assert.Contains("Changer ce choix refait l’export", window, StringComparison.Ordinal);
+        Assert.Contains("Type de contenu", window, StringComparison.Ordinal);
+        Assert.Contains("le design est de nouveau exporté depuis Canva en vidéo", window, StringComparison.Ordinal);
         Assert.Equal($"/playlists/{id}?content={content}", animated.Headers.Location?.PathAndQuery);
         Assert.Equal((true, 1), (asVideo.IsVideo, asVideo.Pages.Count));
         Assert.Equal((true, true, 1, 13), (video.IsVideo, video.AnimatedShown, video.Pages.Count, video.TotalSeconds));

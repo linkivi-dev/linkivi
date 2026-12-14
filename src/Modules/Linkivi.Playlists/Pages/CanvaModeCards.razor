@@ -1,0 +1,35 @@
+@* « Type de contenu » of a Canva design (applications.md, rule 99; maquette applications-canva-anime): two large cards, « Image fixe » and
+   « Animé », radio buttons so they work without script. canva.js fills the details of the design chosen and greys what does not apply. *@
+@inject IStringLocalizer<CanvaPageText> T
+
+<fieldset class="canva-modes" data-canva-modes data-saved="@Saved">
+  <legend class="sr-only">@T["ModeLabel"]</legend>
+  <label class="canva-mode-card">
+    <input class="sr-only" type="radio" name="@CanvaForm.ModeField" value="@CanvaForm.Still" form="@Form" checked="@(Value == CanvaForm.Still)" />
+    <span class="canva-mode-icon" aria-hidden="true"><Icon Name="image" /></span>
+    <b>@T["StillChoice"]</b>
+    <small data-still-note>@T["StillHint"]</small>
+    <span class="canva-mode-radio" aria-hidden="true"></span>
+  </label>
+  <label class="canva-mode-card">
+    <input class="sr-only" type="radio" name="@CanvaForm.ModeField" value="@CanvaForm.Animate" form="@Form" checked="@(Value == CanvaForm.Animate)" />
+    <span class="canva-mode-icon" aria-hidden="true"><Icon Name="play" /></span>
+    <b>@T["AnimatedChoice"]</b>
+    <small>@T["AnimatedHint"]</small>
+    <span class="canva-mode-radio" aria-hidden="true"></span>
+  </label>
+</fieldset>
+
+@code {
+  /// <summary>« still », « animated », or null when nothing is chosen yet (the add window).</summary>
+  [Parameter]
+  public string? Value { get; set; }
+
+  /// <summary>The form the cards post with, when they stand outside it.</summary>
+  [Parameter]
+  public string? Form { get; set; }
+
+  /// <summary>The choice saved, in the window of a content: changing it announces a new export.</summary>
+  [Parameter]
+  public string? Saved { get; set; }
+}

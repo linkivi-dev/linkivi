@@ -288,6 +288,8 @@
       radio.addEventListener("change", render);
       radio.closest(".tile").addEventListener("dblclick", () => {
         radio.checked = true;
+        // A Canva design waits for its « Type de contenu » (applications.md, rule 99).
+        if (picker.matches("[data-canva-picker]") && !document.querySelector("input[name=Mode]:checked")) return;
         picker.requestSubmit();
       });
     });

@@ -62,7 +62,6 @@
   <data name="Unreachable" xml:space="preserve"><value>Canva is not answering. Nothing was added; try again in a moment.</value></data>
   <data name="BadgePages" xml:space="preserve"><value>{0} pages</value></data>
   <data name="BadgeOnePage" xml:space="preserve"><value>1 page</value></data>
-  <data name="BadgeVideo" xml:space="preserve"><value>Video</value></data>
   <data name="BadgeEach" xml:space="preserve"><value>{0} s each</value></data>
   <data name="BadgePreparing" xml:space="preserve"><value>Preparing · page {0} of {1}</value></data>
   <data name="Exported" xml:space="preserve"><value>Exported on {0}</value></data>
@@ -112,10 +111,16 @@
   <data name="UpdateEnded" xml:space="preserve"><value>Export finished: close the window to see the pages.</value></data>
   <data name="WindowMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
   <data name="WindowMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
-  <data name="ModeLabel" xml:space="preserve"><value>Shown as</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>Content type</value></data>
   <data name="StillChoice" xml:space="preserve"><value>Still image</value></data>
   <data name="AnimatedChoice" xml:space="preserve"><value>Animated</value></data>
-  <data name="ModeHint" xml:space="preserve"><value>Animated: the design becomes a video, with Canva’s animations and page timings.</value></data>
-  <data name="ModeChangeHint" xml:space="preserve"><value>Changing this exports the design again from Canva when you save.</value></data>
   <data name="NoteAnimated" xml:space="preserve"><value>Video, with Canva’s animations</value></data>
+  <data name="StillHint" xml:space="preserve"><value>One image per page, without animation</value></data>
+  <data name="AnimatedHint" xml:space="preserve"><value>A video with Canva’s animations, transitions and page timings</value></data>
+  <data name="ModeWait" xml:space="preserve"><value>Choose a design first.</value></data>
+  <data name="NoMode" xml:space="preserve"><value>Choose the content type: still image or animated.</value></data>
+  <data name="ModeToStill" xml:space="preserve"><value>After « Save », the design is exported again from Canva as images. The screens keep the video until the next « Publish ».</value></data>
+  <data name="ModeToAnimated" xml:space="preserve"><value>After « Save », the design is exported again from Canva as a video. The screens keep the images until the next « Publish ».</value></data>
+  <data name="BadgeAnimated" xml:space="preserve"><value>Animated</value></data>
+  <data name="BadgeStill" xml:space="preserve"><value>Still image</value></data>
 </root>
