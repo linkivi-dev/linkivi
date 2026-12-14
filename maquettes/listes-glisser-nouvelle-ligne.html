@@ -66,9 +66,9 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
   animation: ghost-in 180ms ease-out;
 }
 .content-row.ghost-row + .content-row { border-top-color: transparent; }
-.ghost-row .thumb { display: grid; place-items: center; background: var(--surface-2); }
-.ghost-row .thumb .app-ico { width: 30px; height: 30px; }
-.ghost-row .thumb .app-ico svg { width: 15px; height: 15px; }
+.thumb-app { display: grid; place-items: center; background: var(--surface-2); }
+.thumb-app .app-ico { width: 30px; height: 30px; }
+.thumb-app .app-ico svg { width: 15px; height: 15px; }
 .ghost-row .remove { visibility: hidden; }
 .content-list.sliding > .content-row:not(.ghost-row) { transition: transform 180ms ease; }
 @keyframes ghost-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
@@ -93,6 +93,23 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
 .app-item small { display: block; font-size: 12px; color: var(--text-2); }
 .app-item .plus { width: 28px; height: 28px; border: 1px solid var(--border-strong); border-radius: var(--r); display: grid; place-items: center; color: var(--text); }
 .app-item.dragging { opacity: .4; }
+/* L'élément porté par le pointeur (comme le POC) : légère inclinaison, grande ombre ; il se pose en glissant. */
+.carried { position: fixed; left: 0; top: 0; z-index: 4000; pointer-events: none; will-change: transform; transition: width 160ms ease; }
+.carried .content-list { display: none; border: 0; background: transparent; }
+.carried.is-row .content-list { display: block; }
+.carried.is-row .carried-tile { display: none; }
+.carried .ghost-row { box-shadow: 0 20px 44px rgba(11, 31, 58, .32), 0 4px 10px rgba(11, 31, 58, .18), 0 0 0 1.5px var(--focus); animation: none; }
+.carried-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr) 28px; gap: 10px; align-items: center; padding: 8px 10px; background: var(--surface); border-radius: 12px; box-shadow: 0 20px 44px rgba(11, 31, 58, .32), 0 4px 10px rgba(11, 31, 58, .18); }
+.carried-tile b { display: block; font-weight: 600; } .carried-tile small { display: block; font-size: 12px; color: var(--text-2); }
+.carried-tile .plus { display: none; }
+.carried.land { transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.carried.fade { opacity: 0; transition: opacity .2s; }
+.content-row.fresh { animation: fresh 900ms ease-out; }
+@keyframes fresh { from { background: var(--selected); } to { background: transparent; } }
+body.dragging-row, body.dragging-row * { cursor: grabbing !important; user-select: none; }
+.app-item { touch-action: none; }
+.rel .ghost-row { transform: rotate(1deg); box-shadow: 0 20px 44px rgba(11, 31, 58, .28), 0 4px 10px rgba(11, 31, 58, .16), 0 0 0 1.5px var(--focus); }
+
 .app-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
 .app-ico svg { width: 18px; height: 18px; }
 .ico-image { background: #f0a21a; } .ico-video { background: #7b5cd6; } .ico-compo { background: #3b6fd8; } .ico-rss { background: #f05a28; }
@@ -130,7 +147,7 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
 
   <section>
     <p class="label">1. Essayez <span>— glissez une application de la colonne de droite dans la liste</span></p>
-    <div class="try">Démonstration vivante : la nouvelle ligne suit le pointeur et les contenus glissent. Au lâcher, la maquette ajoute une ligne « à choisir » (dans Linkivi, la fenêtre d'ajout s'ouvre).</div>
+    <div class="try">Démonstration vivante, avec la fluidité du POC : la nouvelle ligne est portée par le pointeur, légèrement inclinée, et les contenus glissent pour lui ouvrir la place. Échap annule ; lâchée hors de la liste, elle disparaît. Au lâcher, la maquette ajoute une ligne « à choisir » (dans Linkivi, la fenêtre d'ajout s'ouvre).</div>
     <div class="frame" id="live"></div>
   </section>
 
@@ -161,9 +178,9 @@ body { margin: 0; font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; co
   <section class="decisions">
     <h2>Décisions à prendre</h2>
     <ol>
-      <li><b>Dessin de la nouvelle ligne.</b> <em>Reco :</em> exactement celui des lignes du fil, avec une ombre et un fin contour bleu pour la distinguer tant qu'elle n'est pas posée. Le bouton « Retirer » est caché pendant le glisser.</li>
+      <li><b>Dessin de la nouvelle ligne.</b> <em>Reco :</em> exactement celui des lignes du fil, avec un fin contour bleu tant qu'elle n'est pas posée. Hors de la liste, c'est la tuile de l'application qui suit le pointeur ; dès qu'elle entre dans la liste, elle devient la ligne complète. Le bouton « Retirer » est caché pendant le glisser.</li>
       <li><b>Vignette et titre avant le choix du média.</b> <em>Reco :</em> l'icône de l'application sur fond gris à la place de la vignette, et un titre provisoire « Nouvelle image », « Nouvelle vidéo », « Nouvelle composition »… Le type sous le titre est celui de l'application.</li>
-      <li><b>Déplacement des contenus.</b> <em>Reco :</em> les lignes du fil glissent (animation de 0,18 s) vers le haut ou le bas pour ouvrir la place, à chaque changement de position du pointeur.</li>
+      <li><b>Fluidité, comme le POC.</b> <em>Reco :</em> la nouvelle ligne est portée par le pointeur (inclinée de 1,5°, grande ombre) ; les contenus du fil glissent d'un cran en 0,25 s avec une courbe douce ; au lâcher elle se pose dans sa place en glissant, puis clignote une fois. Lâchée hors de la liste, elle disparaît en fondu ; Échap annule ; la page défile seule près des bords. Le glisser passe aux événements pointeur : il marche aussi au doigt sur tablette.</li>
       <li><b>Durée, numéros et « dès ».</b> <em>Reco :</em> la nouvelle ligne montre la durée par défaut de l'application (0:10 pour une image ou une composition, « — » pour une vidéo ou un diaporama, connue après le choix) ; les numéros et les « dès » de toutes les lignes se recalculent en direct.</li>
       <li><b>Liste vide.</b> <em>Reco :</em> la zone pointillée « Glissez une application ici » montre la nouvelle ligne n° 1 au survol.</li>
       <li><b>Déplacer un contenu existant</b> (poignée ⋮⋮). <em>Reco :</em> inchangé : la ligne suit déjà le pointeur avec une ombre et les autres glissent.</li>
@@ -205,7 +222,8 @@ function sequence(items, at, app) {
   return all.map((c, i) => { const r = { ...c, pos: i + 1, from: `dès ${mmss(t)}` }; t += c.dur || 0; return r; });
 }
 function rowInner(c) {
-  const thumb = c.ghost ? `<span class="thumb"><span class="app-ico ${c.ghost.cls}">${ICONS[c.ghost.id]}</span></span>` : `<span class="thumb" style="background:${c.thumb}"></span>`;
+  const icon = c.ghost || c.icon;
+  const thumb = icon ? `<span class="thumb thumb-app"><span class="app-ico ${icon.cls}">${ICONS[icon.id]}</span></span>` : `<span class="thumb" style="background:${c.thumb}"></span>`;
   const time = c.dur ? mmss(c.dur) : "—";
   return `<span class="grip">⋮⋮</span><span class="content-pos">${c.pos}</span>${thumb}
     <span class="content-open"><b>${c.name}</b><span class="content-type"><span class="mini-ico ${icoOf(c.app)}">${ICONS[c.app]}</span>${c.type}</span></span>
@@ -250,57 +268,102 @@ still("still-bottom", BASE.slice(0, 3), 3, APPS[3]);
 still("still-empty", [], 0, APPS[0]);
 still("still-today", BASE.slice(0, 3), 1, APPS[0], 300, 110, true);
 
-// Démonstration vivante : les lignes existantes restent dans la page et glissent (FLIP) quand la nouvelle change de place.
+// Démonstration vivante, comme le POC : glisser aux événements pointeur (souris, doigt, stylet), pas de glisser natif.
+// - la nouvelle ligne, dessinée en entier, est portée par le pointeur (légère inclinaison, ombre) ;
+// - les lignes du fil glissent d'un cran (transform, 0,25 s, courbe douce) pour lui ouvrir la place ; le DOM ne bouge pas ;
+// - au lâcher, elle se pose dans la place en glissant ; lâchée hors de la liste, elle disparaît en fondu. Échap annule.
+const EASE = "cubic-bezier(.2,.8,.2,1)", MS = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250;
 const live = document.getElementById("live");
-let items = BASE.slice(), dragged = null, at = null, ghost = null;
-function render() { ghost = null; live.innerHTML = pageHtml(items, null, null, false); wire(); }
-function rowsOf(ul) { return [...ul.querySelectorAll(":scope > .content-row:not(.ghost-row)")]; }
-function placeAt(y) {
-  const ul = live.querySelector("[data-list] .content-list");
-  if (!ul) return 0;
-  return rowsOf(ul).filter((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < y; }).length;
-}
-function move(next) {
-  const holder = live.querySelector("[data-list]");
-  if (!items.length) { holder.innerHTML = listHtml(items, next, dragged, false); at = next; return; }
-  const ul = holder.querySelector(".content-list");
-  const rows = rowsOf(ul);
-  const before = rows.map((r) => r.getBoundingClientRect().top);
-  if (next === null) { ghost?.remove(); ghost = null; }
-  else {
-    if (!ghost) { const t = document.createElement("template"); t.innerHTML = rowHtml(sequence([], 0, dragged)[0]); ghost = t.content.firstElementChild; }
-    ul.insertBefore(ghost, rows[next] ?? null);
-  }
-  at = next;
-  // Numéros et « dès » à jour pour toutes les lignes.
-  const seq = sequence(items, at, dragged);
-  [...ul.children].forEach((li, i) => { li.innerHTML = rowInner(seq[i]); });
-  ul.classList.remove("sliding");
-  rows.forEach((r, i) => { r.style.transform = `translateY(${before[i] - r.getBoundingClientRect().top}px)`; });
-  ul.offsetHeight;
-  ul.classList.add("sliding");
-  rows.forEach((r) => { r.style.transform = ""; });
-}
-function wire() {
-  live.querySelectorAll(".app-item").forEach((item) => {
-    item.addEventListener("dragstart", (e) => { dragged = APPS[+item.dataset.app]; item.classList.add("dragging"); e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", dragged.name); });
-    item.addEventListener("dragend", () => { dragged = null; at = null; render(); });
-  });
-}
-live.addEventListener("dragover", (e) => {
-  if (!dragged) return;
-  const zone = live.querySelector(".page-full");
-  if (!zone.contains(e.target)) { if (at !== null) move(null); return; }
-  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
-  const next = placeAt(e.clientY);
-  if (next !== at) move(next);
-});
-live.addEventListener("drop", (e) => {
-  if (!dragged || at === null) return;
+let items = BASE.slice(), drag = null;
+function render() { live.innerHTML = pageHtml(items, null, null, false); }
+const rowsOf = () => [...live.querySelectorAll("[data-list] .content-list > .content-row")];
+function shift(el, px) { el.style.transition = MS ? `transform ${MS}ms ${EASE}` : "none"; el.style.transform = px ? `translateY(${px}px)` : ""; }
+
+live.addEventListener("pointerdown", (e) => {
+  const tile = e.target.closest(".app-item");
+  if (!tile || drag || e.button !== 0) return;
   e.preventDefault();
-  items.splice(at, 0, { ...asRow(dragged), ghost: undefined, thumb: "var(--surface-2)" });
-  dragged = null; at = null; render();
+  const r = tile.getBoundingClientRect();
+  drag = { app: APPS[+tile.dataset.app], tile, x0: e.clientX, y0: e.clientY, px: e.clientX, py: e.clientY, ox: Math.min(60, e.clientX - r.left), oy: Math.min(30, e.clientY - r.top), started: false, k: undefined };
+  addEventListener("pointermove", onMove); addEventListener("pointerup", onUp); addEventListener("keydown", onKey);
 });
+function begin() {
+  drag.started = true;
+  document.body.classList.add("dragging-row");
+  drag.tile.classList.add("dragging");
+  const ul = live.querySelector("[data-list] .content-list");
+  drag.ul = ul;
+  drag.rows = rowsOf();
+  drag.base = drag.rows.map((x) => { const b = x.getBoundingClientRect(); return { top: b.top + scrollY, h: b.height }; });
+  drag.H = drag.rows.length > 1 ? drag.base[1].top - drag.base[0].top : 84;
+  drag.zone = live.querySelector(".page-full");
+  drag.loop = live.querySelector(".loop");
+  // L'élément porté : la nouvelle ligne complète (même dessin que le fil) ; hors de la liste, la tuile de l'application.
+  const g = document.createElement("div");
+  g.className = "carried";
+  g.innerHTML = `<ul class="content-list"><li class="content-row ghost-row">${rowInner(sequence([], 0, drag.app)[0])}</li></ul><div class="carried-tile">${drag.tile.innerHTML}</div>`;
+  document.body.appendChild(g);
+  drag.g = g;
+  const lb = (ul || drag.zone).getBoundingClientRect();
+  drag.w = lb.width; drag.left = lb.left;
+  drag.tw = drag.tile.getBoundingClientRect().width;
+  requestAnimationFrame(tick);
+}
+// La page défile toute seule près du haut ou du bas de la fenêtre.
+function tick() {
+  if (!drag || !drag.started) return;
+  const v = drag.py < 90 ? -(90 - drag.py) / 4 : drag.py > innerHeight - 90 ? (90 - (innerHeight - drag.py)) / 4 : 0;
+  if (v) { scrollBy(0, v); update(); }
+  requestAnimationFrame(tick);
+}
+function place() {
+  const over = drag.k !== null;
+  drag.g.classList.toggle("is-row", over);
+  drag.g.style.width = `${over ? drag.w : drag.tw}px`;
+  // Dans la liste, la ligne reste alignée sur la liste et suit le pointeur de haut en bas ; hors de la liste, la tuile suit le pointeur.
+  const x = over ? drag.left + 8 : drag.px - drag.ox;
+  const y = over ? drag.py - 30 : drag.py - drag.oy;
+  drag.g.style.transform = `translate(${x}px, ${y}px) rotate(1.5deg)`;
+}
+function update() {
+  const z = drag.zone.getBoundingClientRect();
+  const inside = drag.px > z.left && drag.px < z.right && drag.py > z.top && drag.py < z.bottom;
+  let k = null;
+  if (inside) { const y = drag.py + scrollY; k = drag.base.filter((b) => b.top + b.h / 2 < y).length; }
+  if (k !== drag.k) {
+    drag.k = k;
+    drag.rows.forEach((row, j) => shift(row, k !== null && j >= k ? drag.H : 0));
+    if (drag.ul) { drag.ul.style.transition = MS ? `padding-bottom ${MS}ms ${EASE}` : "none"; drag.ul.style.paddingBottom = k !== null ? `${drag.H}px` : ""; }
+    // Numéros et « dès » suivent la place de la nouvelle ligne.
+    const seq = sequence(items, k, drag.app).filter((c) => !c.ghost);
+    drag.rows.forEach((row, j) => { row.querySelector(".content-pos").textContent = seq[j].pos; row.querySelector(".content-time small").textContent = seq[j].from; });
+    const mine = sequence(items, k ?? 0, drag.app).find((c) => c.ghost);
+    drag.g.querySelector(".content-pos").textContent = mine.pos;
+    drag.g.querySelector(".content-time small").textContent = mine.from;
+  }
+}
+function onMove(e) {
+  drag.px = e.clientX; drag.py = e.clientY;
+  if (!drag.started) { if (Math.hypot(drag.px - drag.x0, drag.py - drag.y0) < 5) return; begin(); }
+  update(); place();
+}
+function stop() { removeEventListener("pointermove", onMove); removeEventListener("pointerup", onUp); removeEventListener("keydown", onKey); document.body.classList.remove("dragging-row"); }
+function onUp() {
+  const d = drag; stop(); drag = null;
+  if (!d.started) return;
+  if (d.k === null || d.k === undefined) { d.g.classList.add("fade"); setTimeout(() => { d.g.remove(); render(); }, 220); return; }
+  // La ligne se pose dans sa place en glissant, puis la liste est redessinée avec elle.
+  const ul = (d.ul || d.zone).getBoundingClientRect();
+  const top = d.base.length ? d.base[0].top - scrollY + d.k * d.H : ul.top;
+  d.g.classList.add("land");
+  d.g.style.transform = `translate(${ul.left}px, ${top}px) rotate(0deg)`;
+  setTimeout(() => {
+    items.splice(d.k, 0, { ...asRow(d.app), ghost: undefined, icon: d.app });
+    render(); d.g.remove();
+    const fresh = rowsOf()[d.k]; fresh?.classList.add("fresh");
+  }, MS + 30);
+}
+function onKey(e) { if (e.key === "Escape") { const d = drag; stop(); drag = null; if (d.started) { d.g.remove(); render(); } } }
 render();
 </script>
 </body>
