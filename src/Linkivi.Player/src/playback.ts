@@ -2,7 +2,7 @@
 // a content out of its period is skipped (applications.md, rule 8).
 import { download, type PlayerState } from "./api.ts";
 import type { Texts } from "./config.ts";
-import { localDay, skipped } from "./look.ts";
+import { failedLately, localDay, retryFailedMs, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
 import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
@@ -80,21 +80,19 @@ export class Playback {
       this.playInStep(state, generation, shown);
       return;
     }
-    const failed = new Set<number>();
+    const failed = new Map<number, number>();
     let empty = 0;
     const count = state.images.length;
     const lap = new Lap(state.images);
-    const after = () => lap.next(skipped(state.images, failed, localDay(new Date())));
+    const after = () => lap.next(skipped(state.images, failedLately(failed, Date.now()), localDay(new Date())));
     const neutral = () => {
       this.stage.showNeutral(state.name);
       shown();
-      if (failed.size < count) {
-        this.timer = window.setTimeout(() => {
-          const next = after();
-          if (next !== null) void show(next);
-          else neutral();
-        }, 60_000);
-      }
+      this.timer = window.setTimeout(() => {
+        const next = after();
+        if (next !== null) void show(next);
+        else neutral();
+      }, retryFailedMs);
     };
     const show = async (index: number): Promise<void> => {
       if (generation !== this.generation) {
@@ -104,6 +102,7 @@ export class Playback {
       try {
         seconds = (await this.present(state, index, null)) ?? seconds;
         this.loaded();
+        failed.delete(index);
         empty = 0;
       } catch (error) {
         this.loaded();
@@ -115,7 +114,7 @@ export class Playback {
           return next === null ? neutral() : show(next);
         }
         this.report(error);
-        failed.add(index);
+        failed.set(index, Date.now());
         const next = after();
         return next === null ? neutral() : show(next);
       }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { framing, inPeriod, localDay, motionOf, skipped } from "../src/look.ts";
+import { failedLately, framing, inPeriod, localDay, motionOf, retryFailedMs, skipped } from "../src/look.ts";
 
 test("a content is shown on the first and the last day of its period", () => {
   const look = { from: "2026-12-01", to: "2026-12-31" };
@@ -39,4 +39,11 @@ test("only the two known motions are played", () => {
   assert.equal(motionOf({ motion: "zoom-in" }), "zoom-in");
   assert.equal(motionOf({ motion: "spin" }), null);
   assert.equal(motionOf({}), null);
+});
+
+test("a content that failed is skipped for a minute, then tried again", () => {
+  const failed = new Map([[0, 1_000], [2, 30_000]]);
+  assert.deepEqual([...failedLately(failed, 30_000)].sort(), [0, 2]);
+  assert.deepEqual([...failedLately(failed, 1_000 + retryFailedMs)], [2]);
+  assert.deepEqual([...failedLately(failed, 30_000 + retryFailedMs)], []);
 });

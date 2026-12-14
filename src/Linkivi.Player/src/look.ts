@@ -22,6 +22,17 @@ export function inPeriod(look: Look, day: string): boolean {
   return (!look.from || look.from <= day) && (!look.to || day <= look.to);
 }
 
+/**
+ * How long a content that failed to load is skipped before it is tried again (players.md, rule 12): a server restarting or a network cut
+ * must not leave it out of the loop for good.
+ */
+export const retryFailedMs = 60_000;
+
+/** The contents that failed less than {@link retryFailedMs} ago. */
+export function failedLately(failed: ReadonlyMap<number, number>, now: number): Set<number> {
+  return new Set([...failed].filter(([, at]) => now - at < retryFailedMs).map(([index]) => index));
+}
+
 /** The indexes not to show today: failed to load, or out of their period. */
 export function skipped(looks: readonly Look[], failed: ReadonlySet<number>, day: string): Set<number> {
   const skip = new Set(failed);
