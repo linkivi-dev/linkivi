@@ -19,9 +19,12 @@ internal sealed class MediaLibrary(MediaDbContext db, MediaService media, MediaA
         access.DemandView();
         var wanted = ids.Distinct().ToList();
         var found = await db.Items.Where(i => wanted.Contains(i.Id))
-            .Select(i => new { i.Id, i.Name, i.Width, i.Height, i.Kind, i.Duration, i.State })
+            .Select(i => new { i.Id, i.Name, i.Width, i.Height, i.Kind, i.Duration, i.State, i.Progress })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return found.ToDictionary(i => i.Id, i => new MediaSummary(i.Id, i.Name, i.Width, i.Height, TypeOf(i.Kind), i.Duration, i.State == MediaState.Ready, i.State == MediaState.Failed));
+        return found.ToDictionary(i => i.Id, i => new MediaSummary(i.Id, i.Name, i.Width, i.Height, TypeOf(i.Kind), i.Duration, i.State == MediaState.Ready, i.State == MediaState.Failed)
+        {
+            Progress = i.State == MediaState.Ready ? 100 : i.Progress,
+        });
     }
 
     public Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default) =>

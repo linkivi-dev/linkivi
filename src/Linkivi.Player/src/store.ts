@@ -58,27 +58,47 @@ async function keepResponse(url: string, response: Response): Promise<boolean> {
 }
 
 const fetching = new Map<string, Promise<Blob>>();
+/** Who follows each download, and the share it reached: a file asked again while it downloads tells its share to every caller. */
+const following = new Map<string, { share: number; listeners: Set<(share: number) => void> }>();
 
 /**
- * The file kept on the device, or downloaded once and kept: a file asked again while it downloads waits for the same download. The
- * download goes straight to the device's storage and the file is read back from it, never held whole in memory (a big video on a
- * Raspberry Pi would otherwise fill its memory); without storage it is read from the network, and a refused write downloads it again.
+ * The file kept on the device, or downloaded once and kept: a file asked again while it downloads waits for the same download, and
+ * `onShare` hears its progress too (a video downloaded in the background showed « 0 % » until it was there). The download goes straight
+ * to the device's storage and the file is read back from it, never held whole in memory (a big video on a Raspberry Pi would otherwise
+ * fill its memory); without storage it is read from the network, and a refused write downloads it again.
  */
-export async function kept(url: string, fetch: () => Promise<Response>): Promise<Blob> {
+export async function kept(url: string, fetch: (onShare: (share: number) => void) => Promise<Response>, onShare?: (share: number) => void): Promise<Blob> {
   const known = await keptImage(url);
   if (known) return known;
   let pending = fetching.get(url);
   if (!pending) {
+    const follow = { share: 0, listeners: new Set<(share: number) => void>() };
+    following.set(url, follow);
+    const tell = (share: number) => {
+      follow.share = share;
+      follow.listeners.forEach((listener) => listener(share));
+    };
     pending = (async () => {
-      const response = await fetch();
+      const response = await fetch(tell);
       if (await keepResponse(url, response)) {
         const stored = await keptImage(url);
         if (stored) return stored;
       }
-      return response.bodyUsed ? (await fetch()).blob() : response.blob();
+      return response.bodyUsed ? (await fetch(tell)).blob() : response.blob();
     })();
     fetching.set(url, pending);
-    void pending.catch(() => undefined).finally(() => fetching.delete(url));
+    void pending
+      .catch(() => undefined)
+      .finally(() => {
+        fetching.delete(url);
+        following.delete(url);
+      });
+  }
+  const follow = following.get(url);
+  if (onShare && follow) {
+    follow.listeners.add(onShare);
+    if (follow.share > 0) onShare(follow.share);
+    void pending.catch(() => undefined).finally(() => follow.listeners.delete(onShare));
   }
   return pending;
 }

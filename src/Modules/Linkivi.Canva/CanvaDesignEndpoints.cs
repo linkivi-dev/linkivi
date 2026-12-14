@@ -1,5 +1,6 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Canva.Contracts;
+using Linkivi.Media.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -16,10 +17,19 @@ internal static class CanvaDesignEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints, bool fake)
     {
-        endpoints.MapGet(ExportsPath + "/{id:guid}", async (Guid id, ISignedInPerson person, ICanvaDesigns designs, CancellationToken cancellationToken) =>
-            person.Organization is not null && (await designs.FindExportsAsync([id], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(id) is { } export
-                ? Results.Json(new { state = export.State.ToString().ToLowerInvariant(), done = export.PagesDone, total = export.PageCount })
-                : Results.NotFound());
+        endpoints.MapGet(ExportsPath + "/{id:guid}", async (Guid id, ISignedInPerson person, ICanvaDesigns designs, IMediaLibrary library, CancellationToken cancellationToken) =>
+        {
+            if (person.Organization is null || (await designs.FindExportsAsync([id], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(id) is not { } export)
+            {
+                return Results.NotFound();
+            }
+
+            // The conversion of a video for the screens, once Canva gave it (applications.md, rule 102).
+            int? converted = export is { IsVideo: true, State: CanvaExportState.Running, Pages.Count: > 0 }
+                ? (await library.FindAsync(export.Pages, cancellationToken).ConfigureAwait(false)).Values.Select(m => m.Progress).DefaultIfEmpty(0).Min()
+                : null;
+            return Results.Json(new { state = export.State.ToString().ToLowerInvariant(), done = export.PagesDone, total = export.PageCount, converted });
+        });
         if (fake)
         {
             endpoints.MapGet(FakeCanvaCatalog.Thumbnails + "/{name}", (string name) =>

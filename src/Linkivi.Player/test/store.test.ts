@@ -61,3 +61,25 @@ test("without storage the file comes from the network once", async () => {
   assert.equal(await (await kept("/i3.jpg", server.fetch)).text(), "image");
   assert.equal(server.calls(), 1);
 });
+
+test("a file asked again while it downloads tells its share to the second caller too", async () => {
+  useCache(new FakeCache());
+  let report: (share: number) => void = () => undefined;
+  let finish: () => void = () => undefined;
+  const fetch = (onShare: (share: number) => void) =>
+    new Promise<Response>((done) => {
+      report = onShare;
+      finish = () => done(new Response("video"));
+    });
+  const first = kept("/v4.mp4", fetch);
+  await new Promise((done) => setTimeout(done, 0));
+  const shares: number[] = [];
+  const second = kept("/v4.mp4", fetch, (share) => shares.push(share));
+  await new Promise((done) => setTimeout(done, 0));
+  report(0.4);
+  report(0.9);
+  finish();
+  assert.equal(await (await second).text(), "video");
+  assert.equal(await (await first).text(), "video");
+  assert.deepEqual(shares, [0.4, 0.9]);
+});

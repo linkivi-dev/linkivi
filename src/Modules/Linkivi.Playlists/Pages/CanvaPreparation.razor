@@ -7,7 +7,7 @@
 <div class="overlay">
   <div class="modal modal-wide canva-prep-window" role="dialog" aria-modal="true" aria-labelledby="prep-title"
        data-canva-prepare="@(Running?.Id.ToString())" data-video="@(Video ? "true" : "false")"
-       data-page-template="@T["PrepPage", "{0}", "{1}"]">
+       data-page-template="@T["PrepPage", "{0}", "{1}"]" data-convert-template="@T["PrepConvertShare", "{0}"]">
     <div class="modal-head">
       <h2 id="prep-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@T[Title, Canva.NameShown]</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
@@ -94,7 +94,7 @@
   private int Share => Running switch
   {
     { PageCount: 0 } => 15,
-    { } export when Video => 60,
+    { } when Video => 15,
     { } export => 15 + 80 * export.PagesDone / Math.Max(1, export.PageCount),
     _ => 100,
   };
