@@ -338,4 +338,7 @@
   <data name="PublishWithoutOne" xml:space="preserve"><value>Publier sans lui</value></data>
   <data name="PublishWithoutMany" xml:space="preserve"><value>Publier sans eux</value></data>
   <data name="Wait" xml:space="preserve"><value>Attendre</value></data>
+  <data name="AddsToSubscription" xml:space="preserve"><value>Ce {0} écran ajoute {1} CHF HT par mois à votre abonnement, au prorata pour ce mois.</value></data>
+  <data name="First" xml:space="preserve"><value>1er</value></data>
+  <data name="Nth" xml:space="preserve"><value>{0}e</value></data>
 </root>

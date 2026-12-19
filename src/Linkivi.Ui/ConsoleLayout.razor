@@ -4,7 +4,7 @@
 @inject NavigationManager Navigation
 
 @* The platform's console, for the Linkivi team (administration.md; maquettes admin-console-clients.html, console-integrations.html):
-   Clients, then Intégrations. *@
+   Clients, Offres, then Intégrations. *@
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@T["Menu"]" />
 <header class="top">
   <Wordmark Href="/console" />
@@ -14,7 +14,8 @@
   <nav class="side-nav" aria-label="@T["Title"]">
     <Wordmark Href="/console" />
     <div class="nav-group">@T["Title"]</div>
-    <a class="nav-item" href="/console" aria-current="@(OnIntegrations ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
+    <a class="nav-item" href="/console" aria-current="@(OnIntegrations || OnOffers ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
+    <a class="nav-item" href="@OffersPath" aria-current="@(OnOffers ? "page" : null)"><Icon Name="credit-card" />@T["Offers"]</a>
     <a class="nav-item" href="@IntegrationsPath" aria-current="@(OnIntegrations ? "page" : null)"><Icon Name="plug" />@T["Integrations"]</a>
     <div class="nav-bottom">
       <form method="post" action="/logout">
@@ -29,6 +30,11 @@
 @code {
   /// <summary>Console › Intégrations (administration.md, rule 10).</summary>
   public const string IntegrationsPath = "/console/integrations";
+
+  /// <summary>Console › Offres (administration.md, rule 18).</summary>
+  public const string OffersPath = "/console/offers";
+
+  private bool OnOffers => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(OffersPath[1..], StringComparison.Ordinal);
 
   private bool OnIntegrations => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(IntegrationsPath[1..], StringComparison.Ordinal);
 }

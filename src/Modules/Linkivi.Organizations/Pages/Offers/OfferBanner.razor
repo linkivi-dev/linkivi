@@ -1,18 +1,34 @@
 @inject IStringLocalizer<OfferText> T
 @inject TimeProvider Clock
 
-@* At the top of every page for the owner and the administrators (facturation.md, rules 3, 4 and 4 bis): the days left of Free, grey,
-   then orange from 3 days, bold the last day; the suspension, with the day the data is erased. *@
+@* At the top of every page for the owner and the administrators (facturation.md, rules 3, 4, 4 bis and 13): the days left of Free, grey,
+   then orange from 3 days, bold the last day; a refused payment; the suspension, with the day the data is erased. *@
 @if (Offer is { } offer && Membership?.Role.ManagesOrganization() == true)
 {
   @if (offer.Suspended)
   {
     <div class="alert alert-warn plan-banner plan-banner-suspended" role="status" data-offer-banner="suspended">
       <Icon Name="pause" />
-      <span>@(offer.Suspension == Suspension.FreeEnded ? T["SuspendedFree", Day(offer.ErasedAt)] : T["SuspendedTeam"])</span>
-      @if (offer.Suspension == Suspension.FreeEnded)
+      <span>@(offer.Suspension switch
+      {
+        Suspension.FreeEnded => T["SuspendedFree", Day(offer.ErasedAt)],
+        Suspension.PaymentEnded => T["SuspendedPayment", Day(offer.ErasedAt)],
+        _ => T["SuspendedTeam"],
+      })</span>
+      @if (offer.Suspension is Suspension.FreeEnded or Suspension.PaymentEnded)
       {
         <a class="btn btn-primary" href="@ChooseHref">@T["ChooseOffer"]</a>
+      }
+    </div>
+  }
+  else if (offer.PaymentDueBy is { } due)
+  {
+    <div class="alert alert-warn plan-banner" role="status" data-offer-banner="payment">
+      <Icon Name="alert" />
+      <span>@T["PaymentFailed", Day(due)]</span>
+      @if (Membership?.Role == MemberRole.Owner)
+      {
+        <a class="btn btn-secondary" href="/organization/offer?card=1">@T["UpdateCard"]</a>
       }
     </div>
   }

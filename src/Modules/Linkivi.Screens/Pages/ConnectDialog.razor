@@ -4,6 +4,9 @@
 @inject IStringLocalizer<ScreenText> T
 @inject FolderLabels Folders
 @inject NavigationManager Navigation
+@inject Linkivi.Organizations.Contracts.IScreenBilling Billing
+@inject Linkivi.Screens.Contracts.IScreenCount Count
+@inject Linkivi.Accounts.Contracts.ISignedInPerson Person
 
 <div class="overlay">
   <form class="modal modal-preview connect-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="connect-title" @formname="connect-screen" @onsubmit="OnSubmit"
@@ -80,6 +83,10 @@
             }
           </select>
         </div>
+        @if (screenPrice is { } price)
+        {
+          <p class="alert alert-neutral" data-screen-price>@T["AddsToSubscription", Ordinal(nextScreen), price.ToString("N2", System.Globalization.CultureInfo.CurrentCulture)]</p>
+        }
       </div>
       <div class="preview connect-preview">
         <h3 data-preview-caption>@T["CodeScreenCaption"]</h3>
@@ -134,6 +141,21 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
+
+  private decimal? screenPrice;
+  private int nextScreen;
+
+  /// <summary>What the screen adds to a card subscription, for its owner (facturation.md, rule 12).</summary>
+  protected override async Task OnInitializedAsync()
+  {
+    screenPrice = await Billing.ScreenPriceAsync();
+    if (screenPrice is not null && Person.Organization is { } member)
+    {
+      nextScreen = (await Count.CountAsync([member.OrganizationId])).GetValueOrDefault(member.OrganizationId) + 1;
+    }
+  }
+
+  private string Ordinal(int number) => number == 1 ? T["First"] : T["Nth", number];
 
   private string? Contents(PlaylistLook? look) =>
     look is null ? T["NotSentYet"] : look.Contents == 1 ? T["OneContent"] : T["ManyContents", look.Contents];

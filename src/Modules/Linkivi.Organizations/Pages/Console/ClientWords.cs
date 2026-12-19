@@ -19,7 +19,7 @@ internal static class ClientWords
     {
         ClientState.Active => "tag tag-ok",
         ClientState.Invited => "tag tag-sync",
-        ClientState.FreeEnded => "tag tag-warn",
+        ClientState.FreeEnded or ClientState.PaymentEnded => "tag tag-warn",
         _ => "tag",
     };
 

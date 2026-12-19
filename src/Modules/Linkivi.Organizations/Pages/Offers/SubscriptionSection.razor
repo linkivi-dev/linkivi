@@ -1,0 +1,118 @@
+@using System.Globalization
+@using Microsoft.Extensions.Configuration
+@inject BillingService Billing
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+@inject IStringLocalizer<OfferText> T
+
+@* A paid offer, for the owner (facturation.md, rules 10, 11 and 14; maquette reglages-offre-achat.html, frames 4 and 9). *@
+<div class="offer-head" data-subscription="@Subscription.State">
+  <div class="who">
+    <PlanPill Plan="Subscription.Plan" Large />
+    @if (Subscription.CancelsAt is { } cancelsAt)
+    {
+      <p data-offer-state="cancelled">@T["CancelledUntil", Day(cancelsAt)]</p>
+      <p class="muted">@T["CancelledThen"]</p>
+    }
+    else
+    {
+      <p>@T[Subscription.Period == BillingPeriod.Yearly ? "PaidYearly" : "PaidMonthly"]</p>
+      @if (Subscription.Trialing)
+      {
+        <p class="muted">@T["TrialUntil", Day(Subscription.PeriodEnd)]</p>
+      }
+      @if (Subscription.NextPlan is not null)
+      {
+        <p class="muted" data-next-plan>@T["NextPlanFrom", Day(Subscription.PeriodEnd), Amount(Subscription.NextAmount ?? 0)]</p>
+      }
+    }
+  </div>
+  <div class="actions">
+    <form method="post" @formname="billing-portal" @onsubmit="PortalAsync">
+      <AntiforgeryToken />
+      <button class="btn btn-secondary" type="submit"><Icon Name="external" Class="i-sm" />@T["ManageSubscription"]</button>
+    </form>
+    @if (Subscription.CancelsAt is not null)
+    {
+      <form method="post" @formname="billing-resume" @onsubmit="ResumeAsync">
+        <AntiforgeryToken />
+        <button class="btn btn-primary" type="submit">@T["Resume"]</button>
+      </form>
+    }
+    else if (Subscription.NextPlan is not null)
+    {
+      <form method="post" @formname="billing-keep" @onsubmit="KeepAsync">
+        <AntiforgeryToken />
+        <button class="btn btn-primary" type="submit">@T["KeepPro"]</button>
+      </form>
+    }
+    else if (Subscription.Plan == Plan.Essential)
+    {
+      <a class="btn btn-primary" href="?upgrade=1"><Icon Name="arrow-up" Class="i-sm" />@T["MoveToPro"]</a>
+    }
+    else
+    {
+      <a class="btn btn-secondary" href="?downgrade=1">@T["MoveToEssential"]</a>
+    }
+  </div>
+</div>
+<dl class="offer-facts">
+  <dt>@T["ScreensBilled"]</dt><dd data-screens-billed>@Subscription.Screens</dd>
+  <dt>@T["Amount"]</dt><dd data-amount>@Amount(Subscription.Amount)</dd>
+  @if (Subscription.CancelsAt is null && Subscription.PeriodEnd is { } end)
+  {
+    <dt>@T["NextPayment"]</dt><dd>@Day(end)</dd>
+  }
+  @if (Subscription.Card is { } card)
+  {
+    <dt>@T["Card"]</dt><dd>@card</dd>
+  }
+</dl>
+@if (failed)
+{
+  <p class="alert alert-error" role="alert">@T["ActionFailed"]</p>
+}
+
+@code {
+  private bool failed;
+
+  [Parameter, EditorRequired]
+  public SubscriptionView Subscription { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  private Uri Origin => new(Configuration["Platform:PublicUrl"] is { Length: > 0 } publicUrl ? publicUrl : Navigation.BaseUri);
+
+  private string Amount(decimal amount) =>
+    T[Subscription.Period == BillingPeriod.Yearly ? "AmountYear" : "AmountMonth",
+      amount.ToString("N2", CultureInfo.CurrentCulture), BillingSettings.WithVat(amount).ToString("N2", CultureInfo.CurrentCulture)];
+
+  private string Day(DateTimeOffset? at) => at is { } moment ? TimeZoneInfo.ConvertTime(moment, Zone).ToString("D", CultureInfo.CurrentCulture) : "";
+
+  private async Task PortalAsync()
+  {
+    if (await Billing.PortalAsync(Origin) is { } portal)
+    {
+      Navigation.NavigateTo(portal.ToString());
+      return;
+    }
+
+    failed = true;
+  }
+
+  private async Task KeepAsync() => After(await Billing.KeepAsync(), "Kept");
+
+  private async Task ResumeAsync() => After(await Billing.ResumeAsync(), "Resumed");
+
+  private void After(bool done, string message)
+  {
+    if (done)
+    {
+      Navigation.NavigateTo($"/organization/offer?done={message}");
+      return;
+    }
+
+    failed = true;
+  }
+}

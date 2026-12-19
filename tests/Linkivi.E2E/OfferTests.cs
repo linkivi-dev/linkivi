@@ -4,12 +4,12 @@ using SkiaSharp;
 
 namespace Linkivi.E2E;
 
-/// <summary>Free counts its days, then the company is suspended: read only, its screens say so (facturation.md, rules 2 to 4 ter).</summary>
+/// <summary>The trial counts its days, then the company is suspended: read only, its screens say so (facturation.md, rules 2 to 4 ter).</summary>
 [Trait("Category", "E2E")]
 public class OfferTests(RunningLinkivi linkivi)
 {
     [Fact]
-    public async Task A_company_in_Free_sees_its_days_left_then_once_suspended_reads_only_and_its_screen_says_so()
+    public async Task A_company_on_trial_sees_its_days_left_then_once_suspended_reads_only_and_its_screen_says_so()
     {
         var page = await linkivi.NewPageAsync("fr-CH");
         await page.SetViewportSizeAsync(1440, 900);
@@ -21,14 +21,14 @@ public class OfferTests(RunningLinkivi linkivi)
         await linkivi.GiveFreeAsync(email, TimeSpan.FromDays(2.5));
 
         await page.GotoAsync("/playlists");
-        await Assertions.Expect(page.Locator("[data-offer-banner]")).ToContainTextAsync("Free : 3 jours restants.");
+        await Assertions.Expect(page.Locator("[data-offer-banner]")).ToContainTextAsync("Essai : 3 jours restants.");
         await Assertions.Expect(page.Locator("[data-offer-nav]")).ToContainTextAsync("3 j restants");
         await RunningLinkivi.CaptureAsync(page, "offre-free-bandeau");
         await page.Locator("[data-offer-banner]").GetByRole(AriaRole.Link, new() { Name = "Choisir une offre" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/offer\\?choose=1$"));
         var dialog = page.GetByRole(AriaRole.Dialog);
-        await Assertions.Expect(dialog.Locator(".plan-option")).ToHaveCountAsync(3);
-        await Assertions.Expect(dialog.GetByRole(AriaRole.Link, new() { Name = "Contacter Linkivi" })).ToHaveAttributeAsync("href", new Regex("^mailto:"));
+        await Assertions.Expect(dialog.Locator("[data-offer-card]")).ToHaveCountAsync(2);
+        await Assertions.Expect(dialog.Locator("[data-plan='Essential'] [data-monthly].total")).ToContainTextAsync("12,00 CHF HT par mois");
         await RunningLinkivi.CaptureAsync(page, "offre-choisir");
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-offer]")).ToContainTextAsync("Toutes les fonctions de Pro");
@@ -51,6 +51,45 @@ public class OfferTests(RunningLinkivi linkivi)
         await Assertions.Expect(player.GetByText("Compte suspendu")).ToBeVisibleAsync();
         await Assertions.Expect(player.GetByText("Contactez le responsable de cet écran.")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(player, "player-compte-suspendu");
+    }
+
+    [Fact]
+    public async Task The_owner_pays_Essential_by_card_and_the_team_changes_the_price_for_new_subscriptions()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        var email = AccountJourneys.NewEmail();
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, email);
+
+        await page.GotoAsync("/organization/offer?choose=1");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.Locator(".billing-toggle").GetByText("Par an").ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-plan='Essential'] [data-yearly].total")).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "offre-acheter-annuel");
+        await dialog.Locator(".billing-toggle").GetByText("Par mois").ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Continuer vers le paiement" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/billing/fake/"));
+        await page.GetByRole(AriaRole.Button, new() { Name = "S'abonner" }).ClickAsync();
+        await Assertions.Expect(page.Locator("[data-offer-done]")).ToContainTextAsync("Votre offre Essentiel est active.");
+        await Assertions.Expect(page.Locator("main")).ToContainTextAsync("Visa •••• 4242");
+        await Assertions.Expect(page.Locator("[data-offer-banner]")).ToHaveCountAsync(0);
+        await RunningLinkivi.CaptureAsync(page, "offre-abonnement");
+
+        var team = await linkivi.NewPageAsync("fr-CH");
+        await team.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignInAsync(team, RunningLinkivi.TeamEmail, AccountJourneys.Password);
+        await team.GetByRole(AriaRole.Link, new() { Name = "Offres" }).ClickAsync();
+        await Assertions.Expect(team).ToHaveURLAsync(new Regex("/console/offers$"));
+        await team.Locator("input[name='Input.Essential']").FillAsync("14,50");
+        await RunningLinkivi.CaptureAsync(team, "console-offres");
+        await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix enregistrés.");
+
+        await page.ReloadAsync();
+        await Assertions.Expect(page.Locator("[data-amount]")).ToContainTextAsync("12,00");
+        await team.Locator("input[name='Input.Essential']").FillAsync("12");
+        await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix enregistrés.");
     }
 
     private async Task<IPage> ConnectedPlayerAsync(IPage page)

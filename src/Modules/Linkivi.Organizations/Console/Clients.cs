@@ -13,12 +13,15 @@ public enum ClientState
     FreeEnded,
 
     SuspendedByTeam,
+
+    /// <summary>The card subscription ended (facturation.md, rules 13 and 14).</summary>
+    PaymentEnded,
 }
 
 /// <summary>A line of « Clients » (administration.md, rule 1). The owner is the invited address while the client has none.</summary>
 public sealed record ClientRow(
     Guid Id, string Name, string? OwnerName, string? OwnerEmail, OfferStatus Offer, int Screens, int Offline, DateTimeOffset CreatedAt, ClientState State,
-    string TimeZone);
+    string TimeZone, bool PaidByCard = false);
 
 /// <summary>A screen on the page of a client.</summary>
 public sealed record ClientScreen(string Name, string Zone, string? Device, DateTimeOffset PairedAt, bool Offline);

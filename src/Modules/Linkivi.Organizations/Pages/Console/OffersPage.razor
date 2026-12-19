@@ -1,0 +1,98 @@
+@page "/console/offers"
+@layout ConsoleLayout
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = AccessPolicies.Platform)]
+@using System.Globalization
+@inject OfferPrices Prices
+@inject IStringLocalizer<ConsoleText> T
+
+@* Console › Offres (administration.md, rule 18; maquette reglages-offre-achat.html, frame 12): prices excluding VAT, months offered per year. *@
+<PageTitle>@T["Offers"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head"><h1>@T["Offers"]</h1></div>
+  @if (saved)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status">@T["PricesSaved"]</p></div>
+  }
+  @if (view is { } v)
+  {
+    <form class="offer-prices" method="post" @formname="offer-prices" @onsubmit="SaveAsync" data-offer-prices>
+      <AntiforgeryToken />
+      <section class="section">
+        <h2>@T["PricesTitle"]</h2>
+        <table class="price-table">
+          <thead><tr><th>@T["Offer"]</th><th>@T["Price"]</th><th>@T["Subscriptions"]</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><PlanPill Plan="Plan.Essential" /></td>
+              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-essential" name="Input.Essential" inputmode="decimal" value="@(Input!.Essential ?? Money(v.EssentialPrice))" aria-label="@T["PriceOf", Plan.Essential]" /><span>CHF</span></span></td>
+              <td>@v.EssentialSubscriptions</td>
+            </tr>
+            <tr>
+              <td><PlanPill Plan="Plan.Pro" /></td>
+              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-pro" name="Input.Pro" inputmode="decimal" value="@(Input.Pro ?? Money(v.ProPrice))" aria-label="@T["PriceOf", Plan.Pro]" /><span>CHF</span></span></td>
+              <td>@v.ProSubscriptions</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted">@T["PricesNote"]</p>
+      </section>
+      <section class="section">
+        <h2>@T["YearlyTitle"]</h2>
+        <div class="setting-row">
+          <label for="free-months">@T["FreeMonths"]</label>
+          <span class="money @(invalid ? "invalid" : "")"><input id="free-months" name="Input.FreeMonths" inputmode="numeric" value="@(Input.FreeMonths ?? v.AnnualFreeMonths.ToString(CultureInfo.InvariantCulture))" /><span>@T["Months"]</span></span>
+        </div>
+        <p class="muted">@T["YearlyNote"]</p>
+      </section>
+      @if (invalid)
+      {
+        <p class="error" role="alert">@T["PricesInvalid"]</p>
+      }
+      <div><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+    </form>
+  }
+</div>
+
+@code {
+  private OfferPricesView? view;
+  private bool saved;
+  private bool invalid;
+
+  [SupplyParameterFromForm(FormName = "offer-prices")]
+  private PricesForm? Input { get; set; }
+
+  protected override async Task OnInitializedAsync()
+  {
+    Input ??= new();
+    view = await Prices.ReadAsync();
+  }
+
+  private async Task SaveAsync()
+  {
+    invalid = !(Parse(Input!.Essential) is { } essential && Parse(Input.Pro) is { } pro
+      && int.TryParse(Input.FreeMonths, NumberStyles.Integer, CultureInfo.InvariantCulture, out var months)
+      && await Prices.SaveAsync(essential, pro, months));
+    saved = !invalid;
+    if (saved)
+    {
+      Input = new();
+      view = await Prices.ReadAsync();
+    }
+  }
+
+  /// <summary>« 12.50 » or « 12,50 ».</summary>
+  private static decimal? Parse(string? text) =>
+    decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+  private static string Money(decimal price) => price.ToString("0.00", CultureInfo.CurrentCulture);
+
+  public sealed class PricesForm
+  {
+    public string? Essential { get; set; }
+
+    public string? Pro { get; set; }
+
+    public string? FreeMonths { get; set; }
+  }
+}

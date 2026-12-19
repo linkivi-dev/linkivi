@@ -1,0 +1,86 @@
+@using System.Globalization
+@inject BillingService Service
+@inject NavigationManager Navigation
+@inject IStringLocalizer<OfferText> T
+
+@* « Passer à Pro », at once, and « Passer à Essentiel », at the end of the period (facturation.md, rule 11; maquette reglages-offre-achat.html,
+   frames 5 and 6). *@
+@if (Upgrade && Subscription is { Plan: Plan.Essential, CancelsAt: null })
+{
+  <Dialog Title="@T["UpgradeTitle"]" FormName="billing-upgrade" Submit="@T["MoveToPro"]" CloseUrl="/organization/offer" OnSubmit="UpgradeAsync">
+    <p>@T["UpgradeNow", Subscription.Screens]</p>
+    <dl class="facts">
+      <dt>@T["Today"]</dt>
+      <dd data-upgrade-today>@(Subscription.Trialing ? T["NothingToday"] : T["TodayAmount", Money(Subscription.UpgradeEstimate)])</dd>
+      <dt>@T["Then"]</dt>
+      <dd>@ProAmount</dd>
+    </dl>
+    @if (Subscription.Card is { } card)
+    {
+      <p class="muted">@T["ChargedOn", card]</p>
+    }
+    @if (failed)
+    {
+      <p class="alert alert-error" role="alert">@T["ActionFailed"]</p>
+    }
+  </Dialog>
+}
+else if (Downgrade && Subscription is { Plan: Plan.Pro, NextPlan: null, CancelsAt: null })
+{
+  <Dialog Title="@T["DowngradeTitle"]" FormName="billing-downgrade" Submit="@T["DowngradeOn", ShortDay(Subscription.PeriodEnd)]" CloseUrl="/organization/offer" OnSubmit="DowngradeAsync">
+    <p>@T["DowngradeWhen", Day(Subscription.PeriodEnd), EssentialAmount]</p>
+    <p class="muted">@T["DowngradeNote"]</p>
+    @if (failed)
+    {
+      <p class="alert alert-error" role="alert">@T["ActionFailed"]</p>
+    }
+  </Dialog>
+}
+
+@code {
+  private bool failed;
+
+  [Parameter, EditorRequired]
+  public SubscriptionView Subscription { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public BillingView Billing { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public bool Upgrade { get; set; }
+
+  [Parameter]
+  public bool Downgrade { get; set; }
+
+  private string ProAmount => PeriodAmount(Billing.ProPrice);
+
+  private string EssentialAmount => PeriodAmount(Billing.EssentialPrice);
+
+  private string PeriodAmount(decimal monthly) =>
+    T[Subscription.Period == BillingPeriod.Yearly ? "TotalYear" : "TotalMonth",
+      Money(Linkivi.Organizations.Billing.Subscription.PeriodPrice(monthly, Subscription.Period, Billing.AnnualFreeMonths) * Subscription.Screens)];
+
+  private static string Money(decimal amount) => amount.ToString("N2", CultureInfo.CurrentCulture);
+
+  private string Day(DateTimeOffset? at) => at is { } moment ? TimeZoneInfo.ConvertTime(moment, Zone).ToString("D", CultureInfo.CurrentCulture) : "";
+
+  private string ShortDay(DateTimeOffset? at) => at is { } moment ? TimeZoneInfo.ConvertTime(moment, Zone).ToString("d MMM", CultureInfo.CurrentCulture) : "";
+
+  private async Task UpgradeAsync() => After(await Service.UpgradeAsync(), "Upgraded");
+
+  private async Task DowngradeAsync() => After(await Service.DowngradeAsync(), "Downgraded");
+
+  private void After(bool done, string message)
+  {
+    if (done)
+    {
+      Navigation.NavigateTo($"/organization/offer?done={message}");
+      return;
+    }
+
+    failed = true;
+  }
+}

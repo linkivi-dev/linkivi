@@ -23,7 +23,7 @@
   <data name="WithOffline" xml:space="preserve"><value>With offline screens</value></data>
   <data name="State_Active" xml:space="preserve"><value>Active</value></data>
   <data name="State_Invited" xml:space="preserve"><value>Invitation sent</value></data>
-  <data name="State_FreeEnded" xml:space="preserve"><value>Suspended · end of Free</value></data>
+  <data name="State_FreeEnded" xml:space="preserve"><value>Suspended · end of the trial</value></data>
   <data name="State_SuspendedByTeam" xml:space="preserve"><value>Suspended by the team</value></data>
   <data name="OfflineCount" xml:space="preserve"><value>{0} offline</value></data>
   <data name="DaysLeft" xml:space="preserve"><value>{0} d left</value></data>
@@ -36,7 +36,7 @@
   <data name="ClearSearch" xml:space="preserve"><value>Clear the search</value></data>
   <data name="ClientName" xml:space="preserve"><value>Client name</value></data>
   <data name="OwnerEmail" xml:space="preserve"><value>Owner's e-mail</value></data>
-  <data name="FreeEnd" xml:space="preserve"><value>End of Free</value></data>
+  <data name="FreeEnd" xml:space="preserve"><value>End of trial</value></data>
   <data name="Option_Free" xml:space="preserve"><value>Trial, every feature</value></data>
   <data name="Option_Essential" xml:space="preserve"><value>Paid, no end</value></data>
   <data name="Option_Pro" xml:space="preserve"><value>Paid, no end</value></data>
@@ -56,7 +56,7 @@
   <data name="ChangePlan" xml:space="preserve"><value>Change offer</value></data>
   <data name="Suspend" xml:space="preserve"><value>Suspend</value></data>
   <data name="Reactivate" xml:space="preserve"><value>Reactivate</value></data>
-  <data name="ExtendFree" xml:space="preserve"><value>Extend Free</value></data>
+  <data name="ExtendFree" xml:space="preserve"><value>Extend the trial</value></data>
   <data name="Resend" xml:space="preserve"><value>Resend the invitation</value></data>
   <data name="Owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Members" xml:space="preserve"><value>Members</value></data>
@@ -67,7 +67,7 @@
   <data name="ScreensSuspended" xml:space="preserve"><value>{0} screens · showing “Account suspended”</value></data>
   <data name="Created_On" xml:space="preserve"><value>Created</value></data>
   <data name="FreeUntil" xml:space="preserve"><value>Until {0}, {1} days left</value></data>
-  <data name="FreeEndedAlert" xml:space="preserve"><value>Free ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer or extending Free reactivates the client.</value></data>
+  <data name="FreeEndedAlert" xml:space="preserve"><value>The trial ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer or extending the trial reactivates the client.</value></data>
   <data name="TeamAlert" xml:space="preserve"><value>Suspended by the Linkivi team on {0}. No data is erased.</value></data>
   <data name="TeamAlertReason" xml:space="preserve"><value>Suspended by the Linkivi team on {0}. Reason: {1}. No data is erased.</value></data>
   <data name="InvitedAlert" xml:space="preserve"><value>Invitation sent to {0} on {1}. The owner has not signed in yet.</value></data>
@@ -83,18 +83,18 @@
   <data name="Device_windows" xml:space="preserve"><value>Windows</value></data>
   <data name="Device_raspberry" xml:space="preserve"><value>Raspberry Pi</value></data>
   <data name="DeviceUnknown" xml:space="preserve"><value>—</value></data>
-  <data name="ExtendTitle" xml:space="preserve"><value>Extend Free for {0}</value></data>
-  <data name="ExtendEnded" xml:space="preserve"><value>Free ended on {0}. Extending it reactivates the client at once.</value></data>
-  <data name="ExtendRunning" xml:space="preserve"><value>Free ends on {0}.</value></data>
+  <data name="ExtendTitle" xml:space="preserve"><value>Extend the trial for {0}</value></data>
+  <data name="ExtendEnded" xml:space="preserve"><value>The trial ended on {0}. Extending it reactivates the client at once.</value></data>
+  <data name="ExtendRunning" xml:space="preserve"><value>The trial ends on {0}.</value></data>
   <data name="NewEnd" xml:space="preserve"><value>New end date</value></data>
-  <data name="FromToday" xml:space="preserve"><value>Counted from today, Free having ended.</value></data>
+  <data name="FromToday" xml:space="preserve"><value>Counted from today, the trial having ended.</value></data>
   <data name="FromEnd" xml:space="preserve"><value>Counted from the planned end.</value></data>
   <data name="Extend" xml:space="preserve"><value>Extend</value></data>
   <data name="ExtendAndReactivate" xml:space="preserve"><value>Extend and reactivate</value></data>
   <data name="PlusDays" xml:space="preserve"><value>+{0} d</value></data>
   <data name="PlanTitle" xml:space="preserve"><value>Change the offer of {0}</value></data>
   <data name="Current" xml:space="preserve"><value>Current</value></data>
-  <data name="PlanNote" xml:space="preserve"><value>At once. A paid offer has no end date; Free gets a new end in 7 days.</value></data>
+  <data name="PlanNote" xml:space="preserve"><value>At once. A paid offer has no end date; the trial gets a new end in 7 days.</value></data>
   <data name="PlanReactivates" xml:space="preserve"><value>The client is reactivated: full access comes back, the screens resume at their next contact.</value></data>
   <data name="SuspendTitle" xml:space="preserve"><value>Suspend {0}?</value></data>
   <data name="SuspendMembers" xml:space="preserve"><value>The members switch to read only at their next action.</value></data>
@@ -104,9 +104,27 @@
   <data name="ReasonPlaceholder" xml:space="preserve"><value>E.g. unpaid invoice</value></data>
   <data name="ReasonHint" xml:space="preserve"><value>Visible to the Linkivi team only.</value></data>
   <data name="Done_Resent" xml:space="preserve"><value>Invitation sent again.</value></data>
-  <data name="Done_Extended" xml:space="preserve"><value>Free extended.</value></data>
+  <data name="Done_Extended" xml:space="preserve"><value>Trial extended.</value></data>
   <data name="Done_Plan" xml:space="preserve"><value>Offer changed.</value></data>
   <data name="Done_Suspended" xml:space="preserve"><value>Client suspended.</value></data>
   <data name="Done_Reactivated" xml:space="preserve"><value>Client reactivated.</value></data>
   <data name="NotAllowed" xml:space="preserve"><value>This client changed in the meantime: reload the page.</value></data>
+  <data name="Offers" xml:space="preserve"><value>Offers</value></data>
+  <data name="PricesTitle" xml:space="preserve"><value>Price excl. VAT per screen and per month</value></data>
+  <data name="Offer" xml:space="preserve"><value>Offer</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="PriceOf" xml:space="preserve"><value>Price of {0}</value></data>
+  <data name="PricesNote" xml:space="preserve"><value>A new price applies to new subscriptions. Clients already subscribed keep their price.</value></data>
+  <data name="YearlyTitle" xml:space="preserve"><value>Yearly payment</value></data>
+  <data name="FreeMonths" xml:space="preserve"><value>Months offered for a yearly payment</value></data>
+  <data name="Months" xml:space="preserve"><value>months</value></data>
+  <data name="YearlyNote" xml:space="preserve"><value>A year costs a month's price times 12 less the months offered. At 0, yearly payment is not offered.</value></data>
+  <data name="PricesInvalid" xml:space="preserve"><value>Prices go from 0.01 to 10,000 CHF, with two decimals at most, and months offered from 0 to 11.</value></data>
+  <data name="PricesSaved" xml:space="preserve"><value>Prices saved.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="State_PaymentEnded" xml:space="preserve"><value>Suspended · subscription ended</value></data>
+  <data name="PaymentEndedAlert" xml:space="preserve"><value>Subscription ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer reactivates the client.</value></data>
+  <data name="Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="PaidByCard" xml:space="preserve"><value>Card, through Stripe: the offer changes from the client's account.</value></data>
 </root>
