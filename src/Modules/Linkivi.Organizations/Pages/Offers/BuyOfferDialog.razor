@@ -1,0 +1,101 @@
+@using System.Globalization
+@using Linkivi.Organizations.Offers
+@inject TimeProvider Clock
+@inject IStringLocalizer<OfferText> T
+
+@* « Choisir une offre » (facturation.md, rules 6 to 8; maquette reglages-offre-achat.html, frames 1 and 10): Essential or Pro, by the month
+   or the year, with the total for the screens connected. The prices shown follow the choice without a script (offers.css). *@
+<div class="overlay">
+  <form class="modal modal-wide choose-offer" method="post" role="dialog" aria-modal="true" aria-labelledby="buy-title" @formname="buy-offer" @onsubmit="BuyAsync" data-buy-offer>
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="buy-title">@T["ChooseOffer"]</h2>
+      <a class="modal-close" href="/organization/offer" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Billing.AnnualFreeMonths > 0)
+      {
+        <div class="billing-toggle" role="radiogroup" aria-label="@T["Monthly"] / @T["Yearly"]">
+          <label><input type="radio" name="Input.Period" value="@BillingPeriod.Monthly" checked />@T["Monthly"]</label>
+          <label><input type="radio" name="Input.Period" value="@BillingPeriod.Yearly" />@T["Yearly"] <em>@T["MonthsOffered", Billing.AnnualFreeMonths]</em></label>
+        </div>
+      }
+      <div class="offer-cards" role="radiogroup" aria-label="@T["Title"]">
+        @foreach (var plan in Sold)
+        {
+          <label class="offer-card" data-offer-card="@plan">
+            <input type="radio" name="Input.Plan" value="@plan" checked="@(plan == Plan.Essential)" />
+            <PlanPill Plan="plan" />
+            <span class="offer-price">
+              <span data-monthly>@Money(Price(plan)) CHF <small>@T["PerScreenMonth"]</small></span>
+              <span data-yearly>@Money(Yearly(plan)) CHF <small>@T["PerScreenYear"]</small></span>
+            </span>
+          </label>
+        }
+      </div>
+      <div class="offer-summary">
+        <span class="note-inline">@T["ScreensConnected", View.OrganizationName, Billing.Screens]</span>
+        @foreach (var plan in Sold)
+        {
+          <div data-plan="@plan">
+            <span class="total" data-monthly><span>@T["TotalLine", Screens, Money(Price(plan))]</span><span>@T["TotalMonth", Money(Price(plan) * Screens)]</span></span>
+            <span class="total" data-yearly><span>@T["TotalLine", Screens, Money(Yearly(plan))]</span><span>@T["TotalYear", Money(Yearly(plan) * Screens)]</span></span>
+            <span class="note-inline" data-monthly>@T["WithVat", Money(BillingSettings.WithVat(Price(plan) * Screens)), Percent]</span>
+            <span class="note-inline" data-yearly>@T["WithVat", Money(BillingSettings.WithVat(Yearly(plan) * Screens)), Percent]</span>
+          </div>
+        }
+        @if (TrialEnd is { } end)
+        {
+          <span class="note-inline">@T["TrialContinues", end]</span>
+        }
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/organization/offer">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@T["ContinueToPayment"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  private static readonly Plan[] Sold = [Plan.Essential, Plan.Pro];
+
+  [Parameter, EditorRequired]
+  public BillingView Billing { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public OfferView View { get; set; } = default!;
+
+  [Parameter]
+  public EventCallback<(Plan Plan, BillingPeriod Period)> OnBuy { get; set; }
+
+  [SupplyParameterFromForm(FormName = "buy-offer")]
+  private BuyForm? Input { get; set; }
+
+  protected override void OnInitialized() => Input ??= new();
+
+  private int Screens => Math.Max(1, Billing.Screens);
+
+  private static string Percent => BillingSettings.VatPercent.ToString(CultureInfo.CurrentCulture);
+
+  private decimal Price(Plan plan) => plan == Plan.Pro ? Billing.ProPrice : Billing.EssentialPrice;
+
+  private decimal Yearly(Plan plan) => Subscription.PeriodPrice(Price(plan), BillingPeriod.Yearly, Billing.AnnualFreeMonths);
+
+  private static string Money(decimal amount) => amount.ToString("N2", CultureInfo.CurrentCulture);
+
+  /// <summary>The first payment waits for the end of the trial when it is more than two days away (rule 8).</summary>
+  private string? TrialEnd =>
+    View.Offer is { Plan: Plan.Free, Suspended: false, FreeEndsAt: { } end } && end - Clock.GetUtcNow() > BillingService.TrialMargin
+      ? TimeZoneInfo.ConvertTime(end, View.Zone).ToString("D", CultureInfo.CurrentCulture)
+      : null;
+
+  private Task BuyAsync() => OnBuy.InvokeAsync((Input!.Plan, Input.Period));
+
+  public sealed class BuyForm
+  {
+    public Plan Plan { get; set; } = Plan.Essential;
+
+    public BillingPeriod Period { get; set; } = BillingPeriod.Monthly;
+  }
+}

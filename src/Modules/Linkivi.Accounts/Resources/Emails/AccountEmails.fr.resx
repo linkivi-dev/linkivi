@@ -39,7 +39,7 @@ Ouvrir Linkivi : {1}</value></data>
   <data name="ErasureSubject" xml:space="preserve"><value>Les données de {0} seront supprimées le {1}</value></data>
   <data name="ErasureBody" xml:space="preserve"><value>Bonjour {0},
 
-L'essai de {2} sur Linkivi est terminé et le compte est suspendu. Ses données (médias, listes, écrans) seront supprimées le {3}.
+Le compte de {2} sur Linkivi est suspendu : l'essai ou l'abonnement est terminé. Ses données (médias, listes, écrans) seront supprimées le {3}.
 
 Pour les garder, choisissez une offre : {1}</value></data>
 </root>

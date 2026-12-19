@@ -10,7 +10,9 @@ internal sealed class CurrentOffer(OrganizationsDbContext db) : IOffers
 
     public async Task<OfferStatus?> CurrentAsync(CancellationToken cancellationToken = default) =>
         read ??= await db.Organizations.AsNoTracking()
-            .Select(o => new OfferStatus(o.Plan, o.FreeEndsAt, o.Suspension, o.SuspendedAt))
+            .Select(o => new OfferStatus(
+                o.Plan, o.FreeEndsAt, o.Suspension, o.SuspendedAt,
+                db.Subscriptions.Where(s => s.OrganizationId == o.Id).Select(s => s.PaymentFailedAt).FirstOrDefault()))
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 }

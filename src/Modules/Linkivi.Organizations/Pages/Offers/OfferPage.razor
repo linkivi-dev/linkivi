@@ -1,82 +1,177 @@
 @page "/organization/offer"
 @using System.Globalization
 @using Linkivi.Organizations.Offers
+@using Microsoft.Extensions.Configuration
 @inject OfferReader Reader
+@inject BillingService Billing
 @inject ISignedInPerson Person
 @inject TimeProvider Clock
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
 @inject IStringLocalizer<OfferText> T
 
-@* Réglages › Offre (facturation.md, rules 2 to 4 ter; maquette reglages-offre.html): every member sees the offer, the owner chooses one. *@
+@* Réglages › Offre (facturation.md, rules 2 to 4 ter and 6 to 14; maquettes reglages-offre.html, reglages-offre-achat.html): every member sees
+   the offer, the owner buys and manages it. *@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
+@if (Waiting)
+{
+  <HeadContent><meta http-equiv="refresh" content="3" /></HeadContent>
+}
 
 <div class="page-full">
   <SettingsTabs ManagesOrganization="@(Person.Organization?.Role.ManagesOrganization() == true)" />
+  @if (Message is { } message)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status" data-offer-done>@message</p></div>
+  }
+  @if (failed)
+  {
+    <p class="alert alert-error" role="alert">@T["ActionFailed"]</p>
+  }
   @if (view is { } v)
   {
     var offer = v.Offer;
+    var subscription = v.IsOwner ? billing?.Subscription is { Running: true } running ? running : null : null;
     <section class="section" data-offer="@offer.Plan">
-      <div class="offer-head">
-        <div class="who">
-          <PlanPill Plan="offer.Plan" Large />
-          @if (offer.Suspension == Suspension.FreeEnded)
-          {
-            <p data-offer-state="suspended">@T["SuspendedFree", Day(offer.ErasedAt)]</p>
-          }
-          else if (offer.Suspension == Suspension.Team)
-          {
-            <p data-offer-state="suspended">@T["SuspendedTeam"]</p>
-          }
-          else if (offer.Plan == Plan.Free)
-          {
-            <p>@T["FreeUntil", Day(offer.FreeEndsAt)]</p>
-            <p class="muted" data-days-left="@offer.DaysLeft(Clock.GetUtcNow())">@DaysLeft(offer)</p>
-          }
-          else
-          {
-            <p>@T["NoEnd"]</p>
-            @if (offer.Plan == Plan.OnPremise)
+      @if (subscription is not null && !offer.Suspended)
+      {
+        <SubscriptionSection Subscription="subscription" Zone="v.Zone" />
+      }
+      else
+      {
+        <div class="offer-head">
+          <div class="who">
+            <PlanPill Plan="offer.Plan" Large />
+            @if (offer.Suspension is Suspension.FreeEnded or Suspension.PaymentEnded)
             {
-              <p class="muted">@T["OnPremiseNote"]</p>
+              <p data-offer-state="suspended">@T[offer.Suspension == Suspension.FreeEnded ? "SuspendedFree" : "SuspendedPayment", Day(offer.ErasedAt)]</p>
             }
+            else if (offer.Suspension == Suspension.Team)
+            {
+              <p data-offer-state="suspended">@T["SuspendedTeam"]</p>
+            }
+            else if (offer.Plan == Plan.Free)
+            {
+              <p>@T["FreeUntil", Day(offer.FreeEndsAt)]</p>
+              <p class="muted" data-days-left="@offer.DaysLeft(Clock.GetUtcNow())">@DaysLeft(offer)</p>
+            }
+            else
+            {
+              <p>@T["NoEnd"]</p>
+              @if (offer.Plan == Plan.OnPremise)
+              {
+                <p class="muted">@T["OnPremiseNote"]</p>
+              }
+            }
+          </div>
+          @if (v.IsOwner && offer.Plan != Plan.OnPremise && offer.Suspension != Suspension.Team && !Waiting)
+          {
+            <div class="actions">
+              <a class="btn @(offer.Plan == Plan.Free || offer.Suspended ? "btn-primary" : "btn-secondary")" href="?choose=1">@T[offer.Plan == Plan.Free || offer.Suspended ? "ChooseOffer" : "ChangeOffer"]</a>
+            </div>
           }
         </div>
-        @if (v.IsOwner && offer.Plan != Plan.OnPremise && offer.Suspension != Suspension.Team)
+        @if (Waiting)
         {
-          <div class="actions">
-            <a class="btn @(offer.Plan == Plan.Free ? "btn-primary" : "btn-secondary")" href="?choose=1">@T[offer.Plan == Plan.Free ? "ChooseOffer" : "ChangeOffer"]</a>
-          </div>
+          <div class="alert alert-neutral offer-waiting" role="status" data-offer-waiting><span class="spinner"></span><span>@T["Activating"]</span></div>
+          <p class="muted">@T["ActivatingLate"]</p>
         }
-      </div>
-      @if (offer.Plan == Plan.Free && !offer.Suspended)
-      {
-        <ul class="offer-points" aria-label="@T["Includes"]">
-          <li><Icon Name="check" />@T["FreePoint1"]</li>
-          <li><Icon Name="check" />@T["FreePoint2"]</li>
-          <li><Icon Name="check" />@T["FreePoint3"]</li>
-        </ul>
-        <p class="muted">@T["FreeThen"]</p>
+        else if (offer.Plan == Plan.Free && !offer.Suspended)
+        {
+          <ul class="offer-points" aria-label="@T["Includes"]">
+            <li><Icon Name="check" />@T["FreePoint1"]</li>
+            <li><Icon Name="check" />@T["FreePoint2"]</li>
+            <li><Icon Name="check" />@T["FreePoint3"]</li>
+          </ul>
+          <p class="muted">@T["FreeThen"]</p>
+        }
       }
       @if (!v.IsOwner && v.OwnerName is { } owner)
       {
         <p class="owner-note"><Icon Name="user" /><span>@T["AskOwner", owner] <a href="mailto:@v.OwnerEmail">@v.OwnerEmail</a></span></p>
       }
     </section>
-    @if (Choose && v.IsOwner)
+    @if (v.IsOwner && billing is { } b)
     {
-      <ChooseOfferDialog View="v" />
+      @if (Choose && subscription is null && !Waiting)
+      {
+        @if (b.Ready)
+        {
+          <BuyOfferDialog Billing="b" View="v" OnBuy="BuyAsync" />
+        }
+        else
+        {
+          <ChooseOfferDialog View="v" />
+        }
+      }
+      else if (subscription is not null && !offer.Suspended)
+      {
+        <ChangeOfferDialogs Subscription="subscription" Billing="b" Zone="v.Zone" Upgrade="UpgradeQuery == 1" Downgrade="DowngradeQuery == 1" />
+      }
     }
   }
 </div>
 
 @code {
   private OfferView? view;
+  private BillingView? billing;
+  private bool failed;
 
   [SupplyParameterFromQuery(Name = "choose")]
   private int? ChooseQuery { get; set; }
 
+  [SupplyParameterFromQuery(Name = "paid")]
+  private int? PaidQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "upgrade")]
+  private int? UpgradeQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "downgrade")]
+  private int? DowngradeQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "card")]
+  private int? CardQuery { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
   private bool Choose => ChooseQuery == 1;
 
-  protected override async Task OnInitializedAsync() => view = await Reader.ReadAsync();
+  /// <summary>Back from the payment page, before the provider's notice (rule 9).</summary>
+  private bool Waiting => PaidQuery == 1 && view?.IsOwner == true && billing?.Subscription is not { Running: true };
+
+  private string? Message => PaidQuery == 1 && billing?.Subscription is { Running: true } paid
+    ? T["Done_Paid", T["Plan_" + paid.Plan].Value].Value
+    : Done is "Upgraded" or "Downgraded" or "Kept" or "Resumed" ? T["Done_" + Done].Value : null;
+
+  protected override async Task OnInitializedAsync()
+  {
+    view = await Reader.ReadAsync();
+    billing = await Billing.ReadAsync();
+    if (CardQuery == 1 && view?.IsOwner == true)
+    {
+      if (await Billing.PortalAsync(Origin) is { } portal)
+      {
+        Navigation.NavigateTo(portal.ToString());
+        return;
+      }
+
+      failed = true;
+    }
+  }
+
+  private Uri Origin => new(Configuration["Platform:PublicUrl"] is { Length: > 0 } publicUrl ? publicUrl : Navigation.BaseUri);
+
+  private async Task BuyAsync((Plan Plan, BillingPeriod Period) choice)
+  {
+    if (await Billing.CheckoutAsync(choice.Plan, choice.Period, Origin) is { } payment)
+    {
+      Navigation.NavigateTo(payment.ToString());
+      return;
+    }
+
+    failed = true;
+  }
 
   private string Day(DateTimeOffset? at) =>
     at is { } moment && view is { } v ? TimeZoneInfo.ConvertTime(moment, v.Zone).ToString("D", CultureInfo.CurrentCulture) : "";

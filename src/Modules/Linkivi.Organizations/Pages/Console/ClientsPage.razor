@@ -55,7 +55,7 @@
         </li>
         @foreach (var client in shown)
         {
-          var off = client.State is ClientState.FreeEnded or ClientState.SuspendedByTeam;
+          var off = client.State is ClientState.FreeEnded or ClientState.SuspendedByTeam or ClientState.PaymentEnded;
           <li>
             <a class="org-row @(off ? "off" : "") @(client.Id == Created ? "new" : "")" href="/console/clients/@client.Id" data-client="@client.Name">
               <span class="cell-main">@client.Name<span class="cell-sub">@client.OwnerEmail</span></span>

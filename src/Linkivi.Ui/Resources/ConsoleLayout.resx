@@ -9,4 +9,5 @@
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
   <data name="Integrations" xml:space="preserve"><value>Integrations</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Offers" xml:space="preserve"><value>Offers</value></data>
 </root>

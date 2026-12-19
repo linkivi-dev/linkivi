@@ -147,7 +147,7 @@ internal sealed class ClientActions(
         return ClientChange.Done;
     }
 
-    /// <summary>At once (rule 5): a paid offer has no end and lifts the end of Free; Free again gets seven new days. Not while the team suspends it.</summary>
+    /// <summary>At once (rule 5): a paid offer has no end and lifts the end of Free or of a subscription; Free again gets seven new days. Not while the team suspends it, nor for a client paying by card.</summary>
     public async Task<ClientChange> ChangePlanAsync(Guid id, Plan plan, CancellationToken cancellationToken = default)
     {
         access.Demand();
@@ -161,12 +161,14 @@ internal sealed class ClientActions(
             return ClientChange.NotFound;
         }
 
-        if (client.Suspension == Suspension.Team)
+        if (client.Suspension == Suspension.Team
+            || await Db.Subscriptions.IgnoreQueryFilters()
+                .AnyAsync(s => s.OrganizationId == id && s.State != Billing.SubscriptionState.Ended, cancellationToken).ConfigureAwait(false))
         {
             return ClientChange.NotAllowed;
         }
 
-        if (client.Plan == plan)
+        if (client.Plan == plan && client.Suspension != Suspension.PaymentEnded)
         {
             return ClientChange.Done;
         }
@@ -174,6 +176,7 @@ internal sealed class ClientActions(
         client.Plan = plan;
         client.FreeEndsAt = plan == Plan.Free ? clock.GetUtcNow().AddDays(OfferStatus.FreeDays) : null;
         Lift(client, Suspension.FreeEnded);
+        Lift(client, Suspension.PaymentEnded);
         await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return ClientChange.Done;
     }

@@ -35,3 +35,42 @@
 .nav-plan:hover { background: var(--surface-2); }
 @media (max-width: 720px) { .plan-banner { align-items: flex-start; } .plan-options { grid-template-columns: 1fr; } }
 .alert-neutral { background: var(--surface-2); color: var(--text); }
+
+/* Buying an offer (facturation.md, rules 6 to 14; maquette reglages-offre-achat.html). */
+.billing-toggle { display: inline-flex; align-self: flex-start; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--r); }
+.billing-toggle label { position: relative; padding: 4px 12px; font-size: 13px; border-radius: var(--r-sm); color: var(--text-2); cursor: pointer; }
+.billing-toggle label:has(input:checked) { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(11, 31, 58, 0.08); }
+.billing-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.billing-toggle em { font-style: normal; color: var(--ok-text); font-size: 12px; margin-left: 4px; }
+.offer-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.offer-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface); cursor: pointer; }
+.offer-card:has(input:checked) { border-color: var(--focus); outline: 1px solid var(--focus); background: var(--selected); }
+.offer-card input { position: absolute; opacity: 0; pointer-events: none; }
+.offer-price { font-size: 22px; font-weight: 500; }
+.offer-price small { font-size: 13px; font-weight: 400; color: var(--text-2); }
+.offer-summary [data-plan] { display: flex; flex-direction: column; gap: 6px; }
+.choose-offer [data-yearly], .choose-offer .offer-summary .total[data-yearly], .choose-offer .offer-summary [data-plan="Pro"] { display: none; }
+.choose-offer:has(input[name="Input.Period"][value="Yearly"]:checked) [data-monthly] { display: none; }
+.choose-offer:has(input[name="Input.Period"][value="Yearly"]:checked) [data-yearly] { display: inline; }
+.choose-offer:has(input[name="Input.Period"][value="Yearly"]:checked) .total[data-yearly] { display: flex; }
+.choose-offer:has(input[name="Input.Plan"][value="Pro"]:checked) .offer-summary [data-plan="Essential"] { display: none; }
+.choose-offer:has(input[name="Input.Plan"][value="Pro"]:checked) .offer-summary [data-plan="Pro"] { display: flex; }
+.offer-summary { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.offer-summary .total { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+.offer-summary .note-inline, .note-inline { font-size: 13px; color: var(--text-2); }
+.offer-facts { margin: 16px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 24px; font-size: 14px; }
+.offer-facts dt { color: var(--text-2); }
+.offer-facts dd { margin: 0; }
+.offer-waiting { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.offer-waiting .spinner { width: 16px; height: 16px; border-width: 2px; }
+.price-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.price-table th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text-2); padding: 0 12px 8px 0; }
+.price-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+.money { display: inline-flex; align-items: center; height: var(--h); border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.money.invalid { border-color: var(--danger); }
+.money input { font: inherit; font-size: 14px; width: 88px; height: 100%; border: 0; padding: 0 10px; background: transparent; color: var(--text); text-align: right; }
+.money span { display: flex; align-items: center; height: 100%; padding: 0 10px; color: var(--text-2); font-size: 13px; background: var(--surface-2); border-left: 1px solid var(--border); }
+.setting-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+.offer-prices { display: flex; flex-direction: column; gap: 24px; }
+.offer-prices .section h2 { margin: 0; font-size: 16px; font-weight: 500; }
+@media (max-width: 720px) { .offer-cards { grid-template-columns: 1fr; } }

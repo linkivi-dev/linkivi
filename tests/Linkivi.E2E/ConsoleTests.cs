@@ -37,7 +37,7 @@ public class ConsoleTests(RunningLinkivi linkivi)
         await owner.GetByLabel("Mot de passe").FillAsync(AccountJourneys.Password);
         await owner.GetByRole(AriaRole.Button, new() { Name = "Créer mon compte et rejoindre" }).ClickAsync();
         await Assertions.Expect(owner).ToHaveURLAsync(new Regex("/$"));
-        await Assertions.Expect(owner.Locator("[data-offer-nav]")).ToContainTextAsync("Free");
+        await Assertions.Expect(owner.Locator("[data-offer-nav]")).ToContainTextAsync("Essai");
 
         await team.GotoAsync("/console");
         await Assertions.Expect(row).ToContainTextAsync("Actif");

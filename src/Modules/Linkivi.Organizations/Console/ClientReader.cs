@@ -50,6 +50,9 @@ internal sealed class ClientReader(OrganizationsDbContext db, IAccountDirectory 
             .GroupBy(i => i.OrganizationId).Select(g => new { g.Key, Email = g.OrderByDescending(i => i.CreatedAt).First().Email })
             .ToDictionaryAsync(i => i.Key, i => i.Email, cancellationToken).ConfigureAwait(false);
         var people = await accounts.FindAsync(owners.Values, cancellationToken).ConfigureAwait(false);
+        var paying = (await db.Subscriptions.IgnoreQueryFilters()
+            .Where(s => ids.Contains(s.OrganizationId) && s.State != Billing.SubscriptionState.Ended).Select(s => s.OrganizationId)
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
         var byOrganization = screens.ToLookup(s => s.OrganizationId);
         return [.. organizations.Select(o =>
         {
@@ -59,12 +62,13 @@ internal sealed class ClientReader(OrganizationsDbContext db, IAccountDirectory 
             {
                 Suspension.FreeEnded => ClientState.FreeEnded,
                 Suspension.Team => ClientState.SuspendedByTeam,
+                Suspension.PaymentEnded => ClientState.PaymentEnded,
                 _ when owner is null && invited.ContainsKey(o.Id) => ClientState.Invited,
                 _ => ClientState.Active,
             };
             return new ClientRow(
                 o.Id, o.Name, owner?.DisplayName, owner?.Email ?? invited.GetValueOrDefault(o.Id), o.Offer,
-                mine.Count, mine.Count(s => s.Offline), o.CreatedAt, state, o.TimeZone);
+                mine.Count, mine.Count(s => s.Offline), o.CreatedAt, state, o.TimeZone, paying.Contains(o.Id));
         })];
     }
 

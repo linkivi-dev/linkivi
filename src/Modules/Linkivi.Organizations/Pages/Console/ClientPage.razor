@@ -37,7 +37,10 @@
           {
             <a class="btn btn-secondary" href="@Here("extend=1")"><Icon Name="timer" Class="i-sm" />@T["ExtendFree"]</a>
           }
-          <a class="btn @(row.State == ClientState.FreeEnded ? "btn-primary" : "btn-secondary")" href="@Here("plan=1")"><Icon Name="star" Class="i-sm" />@T["ChangePlan"]</a>
+          @if (!row.PaidByCard)
+          {
+            <a class="btn @(row.State is ClientState.FreeEnded or ClientState.PaymentEnded ? "btn-primary" : "btn-secondary")" href="@Here("plan=1")"><Icon Name="star" Class="i-sm" />@T["ChangePlan"]</a>
+          }
           @if (row.State is ClientState.Active or ClientState.Invited)
           {
             <a class="btn btn-secondary" href="@Here("suspend=1")"><Icon Name="ban" Class="i-sm" />@T["Suspend"]</a>
@@ -58,6 +61,9 @@
       case ClientState.FreeEnded:
         <p class="alert alert-warn">@T["FreeEndedAlert", ClientWords.LongDay(row.Offer.FreeEndsAt, row.TimeZone), ClientWords.LongDay(row.Offer.ErasedAt, row.TimeZone)]</p>
         break;
+      case ClientState.PaymentEnded:
+        <p class="alert alert-warn">@T["PaymentEndedAlert", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone), ClientWords.LongDay(row.Offer.ErasedAt, row.TimeZone)]</p>
+        break;
       case ClientState.SuspendedByTeam:
         <p class="alert alert-neutral">@(client.SuspensionReason is { } reason
           ? T["TeamAlertReason", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone), reason] : T["TeamAlert", ClientWords.LongDay(row.Offer.SuspendedAt, row.TimeZone)])</p>
@@ -70,6 +76,11 @@
       <dl class="facts">
         <dt>@T["Plan"]</dt>
         <dd><PlanPill Plan="row.Offer.Plan" /> @OfferNote(row)</dd>
+        @if (row.PaidByCard)
+        {
+          <dt>@T["Payment"]</dt>
+          <dd data-paid-by-card>@T["PaidByCard"]</dd>
+        }
         @if (row.OwnerName is not null)
         {
           <dt>@T["Owner"]</dt>

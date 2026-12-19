@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Plan_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plan_Free" xml:space="preserve"><value>Essai</value></data>
   <data name="Plan_Essential" xml:space="preserve"><value>Essentiel</value></data>
   <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
   <data name="Plan_OnPremise" xml:space="preserve"><value>On premise</value></data>
@@ -35,8 +35,60 @@
   <data name="ContactSubject" xml:space="preserve"><value>Choisir une offre pour {0}</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
-  <data name="BannerFree" xml:space="preserve"><value>Free : {0} jours restants.</value></data>
-  <data name="BannerLastDay" xml:space="preserve"><value>Dernier jour de Free : demain, le compte sera suspendu.</value></data>
+  <data name="BannerFree" xml:space="preserve"><value>Essai : {0} jours restants.</value></data>
+  <data name="BannerLastDay" xml:space="preserve"><value>Dernier jour de l'essai : demain, le compte sera suspendu.</value></data>
   <data name="NavDaysLeft" xml:space="preserve"><value>{0} j restants</value></data>
   <data name="NavSuspended" xml:space="preserve"><value>Suspendu</value></data>
+  <data name="Monthly" xml:space="preserve"><value>Par mois</value></data>
+  <data name="Yearly" xml:space="preserve"><value>Par an</value></data>
+  <data name="MonthsOffered" xml:space="preserve"><value>{0} mois offerts</value></data>
+  <data name="PerScreenMonth" xml:space="preserve"><value>HT par écran et par mois</value></data>
+  <data name="PerScreenYear" xml:space="preserve"><value>HT par écran et par an</value></data>
+  <data name="ScreensConnected" xml:space="preserve"><value>{0} a {1} écran(s) connecté(s). Chaque écran ajouté plus tard s'ajoute à l'abonnement.</value></data>
+  <data name="TotalLine" xml:space="preserve"><value>{0} écran(s) × {1} CHF</value></data>
+  <data name="TotalMonth" xml:space="preserve"><value>{0} CHF HT par mois</value></data>
+  <data name="TotalYear" xml:space="preserve"><value>{0} CHF HT par an</value></data>
+  <data name="WithVat" xml:space="preserve"><value>Soit {0} CHF TVA comprise (TVA {1} %).</value></data>
+  <data name="TrialContinues" xml:space="preserve"><value>Votre essai continue : rien n'est prélevé avant le {0}.</value></data>
+  <data name="ContinueToPayment" xml:space="preserve"><value>Continuer vers le paiement</value></data>
+  <data name="CheckoutRefused" xml:space="preserve"><value>Le paiement n'a pas pu commencer. Réessayez dans un instant.</value></data>
+  <data name="PaidMonthly" xml:space="preserve"><value>Payé par mois, sans date de fin.</value></data>
+  <data name="PaidYearly" xml:space="preserve"><value>Payé par an, sans date de fin.</value></data>
+  <data name="TrialUntil" xml:space="preserve"><value>Essai jusqu'au {0} : rien n'est prélevé avant.</value></data>
+  <data name="ScreensBilled" xml:space="preserve"><value>Écrans facturés</value></data>
+  <data name="Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="AmountMonth" xml:space="preserve"><value>{0} CHF HT par mois ({1} CHF TTC)</value></data>
+  <data name="AmountYear" xml:space="preserve"><value>{0} CHF HT par an ({1} CHF TTC)</value></data>
+  <data name="NextPayment" xml:space="preserve"><value>Prochain prélèvement</value></data>
+  <data name="Card" xml:space="preserve"><value>Carte</value></data>
+  <data name="ManageSubscription" xml:space="preserve"><value>Gérer l'abonnement</value></data>
+  <data name="MoveToPro" xml:space="preserve"><value>Passer à Pro</value></data>
+  <data name="MoveToEssential" xml:space="preserve"><value>Passer à Essentiel</value></data>
+  <data name="NextPlanFrom" xml:space="preserve"><value>Essentiel à partir du {0}, à {1}.</value></data>
+  <data name="KeepPro" xml:space="preserve"><value>Garder Pro</value></data>
+  <data name="CancelledUntil" xml:space="preserve"><value>Résilié : jusqu'au {0}.</value></data>
+  <data name="CancelledThen" xml:space="preserve"><value>Ensuite, le compte sera suspendu ; les données sont gardées 30 jours.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Reprendre l'abonnement</value></data>
+  <data name="Activating" xml:space="preserve"><value>Paiement reçu, activation de votre offre en cours…</value></data>
+  <data name="ActivatingLate" xml:space="preserve"><value>La page se met à jour seule. Si cela dure plus d'une minute, actualisez la page ou contactez Linkivi.</value></data>
+  <data name="Done_Paid" xml:space="preserve"><value>Votre offre {0} est active.</value></data>
+  <data name="Done_Upgraded" xml:space="preserve"><value>Vous êtes passé à Pro.</value></data>
+  <data name="Done_Downgraded" xml:space="preserve"><value>Le passage à Essentiel est prévu à l'échéance.</value></data>
+  <data name="Done_Kept" xml:space="preserve"><value>Vous gardez Pro.</value></data>
+  <data name="Done_Resumed" xml:space="preserve"><value>Votre abonnement reprend.</value></data>
+  <data name="ActionFailed" xml:space="preserve"><value>Ce changement n'a pas pu être fait. Réessayez dans un instant.</value></data>
+  <data name="UpgradeTitle" xml:space="preserve"><value>Passer à Pro</value></data>
+  <data name="UpgradeNow" xml:space="preserve"><value>Pro s'active tout de suite pour vos {0} écran(s).</value></data>
+  <data name="Today" xml:space="preserve"><value>Aujourd'hui</value></data>
+  <data name="TodayAmount" xml:space="preserve"><value>environ {0} CHF HT (différence pour les jours restants)</value></data>
+  <data name="NothingToday" xml:space="preserve"><value>rien, votre essai continue</value></data>
+  <data name="Then" xml:space="preserve"><value>Ensuite</value></data>
+  <data name="ChargedOn" xml:space="preserve"><value>Prélevé sur {0}.</value></data>
+  <data name="DowngradeTitle" xml:space="preserve"><value>Passer à Essentiel</value></data>
+  <data name="DowngradeWhen" xml:space="preserve"><value>Vous gardez Pro jusqu'au {0}. Ensuite, Essentiel à {1}.</value></data>
+  <data name="DowngradeNote" xml:space="preserve"><value>Rien n'est remboursé. Vous pouvez annuler ce changement jusqu'à cette date.</value></data>
+  <data name="DowngradeOn" xml:space="preserve"><value>Passer à Essentiel le {0}</value></data>
+  <data name="SuspendedPayment" xml:space="preserve"><value>Votre abonnement est terminé. Le compte est suspendu : vous pouvez consulter, pas modifier. Vos données seront supprimées le {0}.</value></data>
+  <data name="PaymentFailed" xml:space="preserve"><value>Le dernier paiement a échoué. Mettez à jour la carte avant le {0}, sinon le compte sera suspendu.</value></data>
+  <data name="UpdateCard" xml:space="preserve"><value>Mettre à jour la carte</value></data>
 </root>

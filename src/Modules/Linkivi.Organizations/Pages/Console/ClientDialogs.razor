@@ -26,7 +26,7 @@
     </div>
   </Dialog>
 }
-else if (PlanQuery == 1 && Client.Row.State != ClientState.SuspendedByTeam)
+else if (PlanQuery == 1 && Client.Row.State != ClientState.SuspendedByTeam && !Client.Row.PaidByCard)
 {
   <Dialog Title="@T["PlanTitle", Client.Row.Name]" FormName="change-plan" Submit="@T["ChangePlan"]" CloseUrl="@Back" OnSubmit="ChangePlanAsync">
     <div class="plan-options">
@@ -41,7 +41,7 @@ else if (PlanQuery == 1 && Client.Row.State != ClientState.SuspendedByTeam)
         </label>
       }
     </div>
-    <p class="alert alert-neutral">@T["PlanNote"]@if (Client.Row.State == ClientState.FreeEnded)
+    <p class="alert alert-neutral">@T["PlanNote"]@if (Client.Row.State is ClientState.FreeEnded or ClientState.PaymentEnded)
       {
         @(" ")@T["PlanReactivates"]
       }</p>

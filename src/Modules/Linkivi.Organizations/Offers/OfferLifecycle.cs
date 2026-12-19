@@ -24,6 +24,7 @@ internal static partial class OfferLifecycle
         await SuspendEndedFreeAsync(services, now, cancellationToken).ConfigureAwait(false);
         await RemindAsync(services, now, cancellationToken).ConfigureAwait(false);
         await EraseAsync(services, now, cancellationToken).ConfigureAwait(false);
+        await Billing.BillingLifecycle.RunAsync(services, now, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Paying an offer reactivates the organization at once (rule 4), however the offer was changed.</summary>
@@ -107,8 +108,10 @@ internal static partial class OfferLifecycle
     [LoggerMessage(Level = LogLevel.Warning, Message = "The erasure reminder of {Organization} was not sent.")]
     private static partial void ReminderFailed(ILogger logger, Exception failure, Guid organization);
 
+    /// <summary>Suspended at the end of Free or of a subscription: reminded, then erased (rules 4, 13 and 14).</summary>
     private static IQueryable<Organization> EndedFree(OrganizationsDbContext db) =>
-        db.Organizations.IgnoreQueryFilters().Where(o => o.Plan == Plan.Free && o.Suspension == Suspension.FreeEnded);
+        db.Organizations.IgnoreQueryFilters()
+            .Where(o => o.Plan == Plan.Free && o.Suspension == Suspension.FreeEnded || o.Suspension == Suspension.PaymentEnded);
 
     private static Task<Guid?> OwnerOfAsync(OrganizationsDbContext db, Guid organizationId, CancellationToken cancellationToken) =>
         db.Memberships.IgnoreQueryFilters()

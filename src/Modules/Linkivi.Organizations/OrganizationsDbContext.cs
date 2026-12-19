@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Linkivi.Modularity;
+using Linkivi.Organizations.Billing;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Journal;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,11 @@ internal sealed class OrganizationsDbContext(
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+
+    /// <summary>The prices of the platform: one line, outside any organization (ADR 0038).</summary>
+    public DbSet<BillingSettings> BillingSettings => Set<BillingSettings>();
+
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
@@ -76,6 +82,32 @@ internal sealed class OrganizationsDbContext(
             invitation.HasOne<Organization>().WithMany().HasForeignKey(i => i.OrganizationId);
             invitation.HasIndex(i => new { i.OrganizationId, i.Email }).IsUnique()
                 .HasFilter("status = 'Pending'").HasDatabaseName("ix_invitations_one_pending");
+        });
+
+        modelBuilder.Entity<BillingSettings>(settings =>
+        {
+            settings.Property(b => b.Id).ValueGeneratedNever();
+            settings.Property(b => b.EssentialPrice).HasPrecision(10, 2);
+            settings.Property(b => b.ProPrice).HasPrecision(10, 2);
+            settings.Property(b => b.EssentialProductId).HasMaxLength(Subscription.IdMaxLength);
+            settings.Property(b => b.ProProductId).HasMaxLength(Subscription.IdMaxLength);
+            settings.Property(b => b.TaxRateId).HasMaxLength(Subscription.IdMaxLength);
+        });
+
+        modelBuilder.Entity<Subscription>(subscription =>
+        {
+            subscription.Property(s => s.CustomerId).HasMaxLength(Subscription.IdMaxLength);
+            subscription.Property(s => s.ProviderId).HasMaxLength(Subscription.IdMaxLength);
+            subscription.Property(s => s.Card).HasMaxLength(64);
+            subscription.Property(s => s.Plan).HasConversion<string>().HasMaxLength(16);
+            subscription.Property(s => s.NextPlan).HasConversion<string>().HasMaxLength(16);
+            subscription.Property(s => s.Period).HasConversion<string>().HasMaxLength(16);
+            subscription.Property(s => s.State).HasConversion<string>().HasMaxLength(16);
+            subscription.Property(s => s.MonthlyPrice).HasPrecision(10, 2);
+            subscription.Property(s => s.NextPrice).HasPrecision(10, 2);
+            subscription.HasOne<Organization>().WithMany().HasForeignKey(s => s.OrganizationId);
+            subscription.HasIndex(s => s.OrganizationId).IsUnique();
+            subscription.HasIndex(s => s.ProviderId).IsUnique();
         });
 
         modelBuilder.Entity<JournalEntry>(entry =>

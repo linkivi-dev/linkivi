@@ -88,7 +88,7 @@ public class ConsoleTests(PostgresFixture postgres)
         var owner = await MembershipOfAsync(host, claire);
         var reactivated = await PostAsync(team, page, "reactivate");
 
-        Assert.True(ended.Contains("Suspended · end of Free", StringComparison.Ordinal), ended[Math.Max(0, ended.IndexOf("<main", StringComparison.Ordinal))..]);
+        Assert.True(ended.Contains("Suspended · end of the trial", StringComparison.Ordinal), ended[Math.Max(0, ended.IndexOf("<main", StringComparison.Ordinal))..]);
         Assert.Contains("Choose a date in the future.", past, StringComparison.Ordinal);
         Assert.Equal($"{page}?done=Extended", extended.Headers.Location?.PathAndQuery);
         Assert.Equal(Suspension.None, afterExtend.Suspension);

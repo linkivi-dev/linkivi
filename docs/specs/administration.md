@@ -6,7 +6,7 @@
 - **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
 
 ## But
-Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger Free, changer d'offre, suspendre et réactiver.
+Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger l'essai, changer d'offre, suspendre et réactiver.
 
 ## Inventaire du POC
 | Fonction du POC | Décision | Remarque |
@@ -15,7 +15,7 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 | Revendeur déduit du nom de domaine (sous-domaine) | abandonner | Hors V1 (décision du 2026-11-30). |
 | Domaines propres (CNAME, certificat émis à la demande) | abandonner | Hors V1 (décision du 2026-11-30). |
 | Marque par revendeur (nom, couleur, logo, adresse d'envoi, « Propulsé par ») | abandonner | Hors V1 (décision du 2026-11-30). Marque Linkivi seule. |
-| Liste des organisations, suspendre / réactiver | garder | Page « Clients » (2026-12-12), seule page de la console. S'y ajoutent : créer un client, prolonger Free, changer d'offre. |
+| Liste des organisations, suspendre / réactiver | garder | Page « Clients » (2026-12-12), seule page de la console. S'y ajoutent : créer un client, prolonger l'essai, changer d'offre. |
 | Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30), y compris pour le support de l'équipe Linkivi. |
 | Supervision des écrans de toute la plateforme | simplifier | Pas de page Écrans (2026-12-12) : la fiche d'un client montre ses écrans, la liste compte ceux hors ligne. |
 | Tableau de bord, carte du monde des écrans, géolocalisation IP | abandonner | Définitif pour l'instant. |
@@ -28,15 +28,15 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 
 ## Règles
 Reprises de la maquette validée le 2026-12-12.
-1. **Clients** : une seule page. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Free, Essentiel, Pro, On premise ; sous Free, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
-2. **États** : Actif ; Invitation envoyée (le propriétaire ne s'est pas encore connecté) ; Suspendu · fin de Free (avec la date de suppression des données, `facturation.md` règle 4) ; Suspendu par l'équipe.
-3. **Créer un client** : nom, e-mail du propriétaire, offre (Free par défaut, fin à 7 jours modifiable ; pas de date pour une offre payante). « Créer et inviter » envoie au propriétaire un e-mail pour choisir son mot de passe ; le lien vaut 7 jours, « Renvoyer l'invitation » en donne un nouveau et annule l'ancien. Les jours de Free comptent dès la création. Un e-mail qui a déjà un compte est refusé. L'inscription libre reste possible ; les deux donnent le même client.
-4. **Prolonger Free** : pour un client en Free seulement. Comptée depuis la fin prévue, ou depuis aujourd'hui si Free est terminé ; prolonger un Free terminé réactive le client.
-5. **Changer d'offre** : effet immédiat en attendant Stripe. Passer à une offre payante réactive un client suspendu par fin de Free. Repasser un client payant en Free lui donne une nouvelle fin à 7 jours.
-6. **Suspendre** : fenêtre de confirmation avec un motif facultatif, vu de l'équipe seule. Mêmes effets que la fin de Free (écrans « Compte suspendu », propriétaire et administrateurs en lecture seule), mais les données sont gardées jusqu'à la réactivation. Réactiver se fait en un clic, sans fenêtre. Ni « Suspendre » ni « Changer d'offre » ne sont rouges : rien n'est supprimé.
+1. **Clients** : une seule page. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Essai, Essentiel, Pro, On premise ; sous Essai, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
+2. **États** : Actif ; Invitation envoyée (le propriétaire ne s'est pas encore connecté) ; Suspendu · fin de l'essai (avec la date de suppression des données, `facturation.md` règle 4) ; Suspendu par l'équipe.
+3. **Créer un client** : nom, e-mail du propriétaire, offre (Essai par défaut, fin à 7 jours modifiable ; pas de date pour une offre payante). « Créer et inviter » envoie au propriétaire un e-mail pour choisir son mot de passe ; le lien vaut 7 jours, « Renvoyer l'invitation » en donne un nouveau et annule l'ancien. Les jours d'essai comptent dès la création. Un e-mail qui a déjà un compte est refusé. L'inscription libre reste possible ; les deux donnent le même client.
+4. **Prolonger l'essai** : pour un client en Essai seulement. Comptée depuis la fin prévue, ou depuis aujourd'hui si l'essai est terminé ; prolonger un essai terminé réactive le client.
+5. **Changer d'offre** : effet immédiat, pour une offre offerte sans paiement (testeurs, partenaires). Pour un client qui paie par carte, la fiche montre « Payé par carte, via Stripe » et « Changer d'offre » n'est pas proposé : son offre change depuis son compte (`facturation.md`, règles 10 et 11). Passer à une offre payante réactive un client suspendu par fin de l'essai. Repasser un client payant en Essai lui donne une nouvelle fin à 7 jours.
+6. **Suspendre** : fenêtre de confirmation avec un motif facultatif, vu de l'équipe seule. Mêmes effets que la fin de l'essai (écrans « Compte suspendu », propriétaire et administrateurs en lecture seule), mais les données sont gardées jusqu'à la réactivation. Réactiver se fait en un clic, sans fenêtre. Ni « Suspendre » ni « Changer d'offre » ne sont rouges : rien n'est supprimé.
 7. **Accès** : la console est à `/console`, pour le super-administrateur seul (`Platform__SuperAdmin__*`, avec `__Language` facultatif). Après sa connexion, il y arrive directement ; toute autre personne est refusée, et une requête envoyée à la main est refusée par le serveur.
 8. **Écrans hors ligne** : un écran compte hors ligne après 6 minutes sans contact, pour ne jamais compter un écran en veille (qui se signale toutes les 5 minutes).
-9. **Client créé par l'équipe** : fuseau Europe/Zurich et langue des écrans par défaut, que le propriétaire change dans Réglages › Entreprise. Sa fin de Free est la fin du jour choisi, à l'heure de ce fuseau.
+9. **Client créé par l'équipe** : fuseau Europe/Zurich et langue des écrans par défaut, que le propriétaire change dans Réglages › Entreprise. Sa fin de l'essai est la fin du jour choisi, à l'heure de ce fuseau.
 
 Écarts du code :
 - Pas d'état « chargement » ni « erreur » : les pages sont rendues par le serveur en une fois.
@@ -44,9 +44,12 @@ Reprises de la maquette validée le 2026-12-12.
 - La fenêtre « Changer d'offre » garde le bouton « Changer d'offre » quelle que soit l'offre choisie (pas « Passer à Essentiel »).
 - La date de suppression des données est sur la fiche, pas dans la liste.
 - Si le compte de l'équipe est aussi membre d'une entreprise, il arrive dans cette entreprise après sa connexion ; la console reste ouverte à `/console`.
-- Pendant une suspension par l'équipe, ni l'offre ni la fin de Free ne changent. Réactiver un client Free dont la fin est passée entre-temps le remet en « fin de Free » dans les 5 minutes ; « Prolonger Free » ou « Changer d'offre » lui rend alors l'accès.
+- Pendant une suspension par l'équipe, ni l'offre ni la fin de l'essai ne changent. Réactiver un client en essai dont la fin est passée entre-temps le remet en « fin de l'essai » dans les 5 minutes ; « Prolonger l'essai » ou « Changer d'offre » lui rend alors l'accès.
 - « Renvoyer l'invitation » est refusé si l'adresse a créé son propre compte entre-temps.
 
+
+### Offres (validé le 2026-12-19, maquette `reglages-offre-achat.html`, cadre 12)
+18. **Page « Offres »** de la console, pour le super-administrateur seul : le prix HT par écran et par mois d'Essentiel et de Pro (CHF, deux décimales, plus de 0), le nombre d'abonnements payés par carte de chaque offre, et les mois offerts pour le paiement par an (0 à 11 ; 0 masque le paiement par an). « Enregistrer » prend effet tout de suite pour les nouveaux abonnements ; les abonnements en cours gardent leur prix (`facturation.md`, règle 15).
 
 ### Intégrations (validé le 2026-12-13 ; règles 10 à 17 codées)
 Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **une fois pour toute la plateforme**, dans la console, sans fichier sur le serveur ni redémarrage. La console ne garde que la **déclaration de Linkivi chez chaque fournisseur** (identifiant et secret de l'application Linkivi), **commune à tous les clients et à tous les utilisateurs** ; elle ne contient jamais le compte d'un client ni d'une personne. Les comptes des entreprises (leur Canva, leur Microsoft, pour afficher leurs documents) se connectent dans leurs Réglages (`connexions.md`) et les personnes se connectent avec leur propre compte (`comptes.md`), toujours à travers cette déclaration commune.

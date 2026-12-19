@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Organizations.Billing;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Journal;
 using Linkivi.Organizations.Management;
@@ -11,6 +12,8 @@ namespace Linkivi.Organizations;
 
 public sealed class OrganizationsModule : IModule
 {
+    private bool fakePayments;
+
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -34,10 +37,25 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<Console.PlatformAccess>();
         services.AddScoped<Console.ClientReader>();
         services.AddScoped<Console.ClientActions>();
+        services.AddScoped<Console.OfferPrices>();
         services.AddHostedService<Offers.OfferWorker>();
+        services.AddScoped<BillingCatalog>();
+        services.AddScoped<SubscriptionSync>();
+        services.AddScoped<BillingService>();
+        services.AddScoped<IScreenBilling, ScreenBilling>();
+        switch (configuration["Billing:Source"] ?? "Stripe")
+        {
+            case "Stripe":
+                services.AddSingleton<IPaymentProvider, StripePaymentProvider>();
+                break;
+            case "Fake":
+                fakePayments = true;
+                services.AddSingleton<IPaymentProvider, FakePaymentProvider>();
+                break;
+            case var other:
+                throw new InvalidOperationException($"Billing:Source '{other}' is unknown: use 'Stripe' or 'Fake'.");
+        }
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints)
-    {
-    }
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => BillingEndpoints.Map(endpoints, fakePayments);
 }
