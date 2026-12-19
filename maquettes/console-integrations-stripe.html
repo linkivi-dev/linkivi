@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Maquette : Stripe dans Console › Intégrations (clé secrète collée dans la console, webhook et portail client créés par Linkivi).
-  Statut : à valider (2026-12-19).
+  Statut : décisions 1 à 8 acceptées le 2026-12-19 ; blocs de la page (section 1, décisions 9 à 11) à valider.
   Règles couvertes : administration.md règles 10 à 16 (Intégrations), facturation.md règles 6 à 15 (achat par carte) ; ADR 0038.
   Choix validés le 2026-12-19 : réglage dans la console ; webhook et portail créés par Linkivi ; changement de compte ou de mode refusé
   tant qu'un abonnement est en cours, produits et taux de TVA recréés sinon. Les clés du serveur gardent la priorité.
@@ -429,6 +429,15 @@ body { background: #e9edf2; }
 .theme-switch button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--text-2); padding: 6px 14px; border-radius: var(--r-sm); cursor: pointer; }
 .theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
 /* Nouveau */
+.int-block { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.int-block + .int-block { margin-top: 28px; }
+.int-block-head { display: flex; align-items: flex-start; gap: 12px; }
+.int-block-head > div { flex: 1; }
+.int-block-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.int-block-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.int-block-icon { width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; }
+.int-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.int-sub { margin: 4px 0 -4px; font-size: 13px; font-weight: 500; color: var(--text-2); }
 .stripe-facts { margin: 4px 0 0; }
 .stripe-facts dd small { display: block; color: var(--text-2); font-size: 12px; }
 .mode-tag { margin-left: 6px; }
@@ -487,7 +496,7 @@ body { background: #e9edf2; }
 </svg>
 
 <header class="doc-head">
-  <h1><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>Stripe dans Console › Intégrations · maquette à valider</h1>
+  <h1><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>Stripe dans Console › Intégrations · blocs à valider</h1>
   <nav aria-label="Écrans"><a href="#console">1. Intégrations</a><a href="#brancher">2. Brancher Stripe</a><a href="#remplacer">3. Changer de clé</a><a href="#debrancher">4. Débrancher</a><a href="#decisions">Décisions</a></nav>
   <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
 </header>
@@ -499,9 +508,9 @@ body { background: #e9edf2; }
 </section>
 
 <section class="chapter" id="console">
-  <h2>1. Console › Intégrations</h2>
-  <p class="lead">Stripe rejoint les fournisseurs livrés avec Linkivi, par ordre alphabétique. Il sert à « Paiement des offres ». Une pastille dit le mode quand il est branché.</p>
-  <p class="frame-label"><b>Stripe branché en mode test</b> · message après l'enregistrement</p>
+  <h2>1. Console › Intégrations, en blocs par usage</h2>
+  <p class="lead">La liste unique est remplacée par <b>trois blocs</b>, dans l'ordre de leur importance pour la vente : <b>Paiement</b>, <b>Applications</b>, <b>Connexion des personnes</b>. Chaque bloc dit à quoi il sert, ce qui se passe s'il n'est pas branché, et combien de fournisseurs sont branchés. « Ajouter un fournisseur » descend dans le bloc Connexion, le seul où l'équipe peut en ajouter ; ses fournisseurs ajoutés viennent dessous.</p>
+  <p class="frame-label"><b>Rempli</b> · message après l'enregistrement de Stripe</p>
   <div class="frame">
     <div class="toasts"><div class="alert alert-success" role="status"><span>Stripe est branché. Les clients peuvent payer leur offre par carte.</span><button class="toast-close" type="button" aria-label="Fermer le message"></button></div></div>
     <div class="app">
@@ -514,23 +523,43 @@ body { background: #e9edf2; }
         <div class="nav-bottom"><a class="nav-item" href="#console"><svg class="i"><use href="#log-out"/></svg>Se déconnecter</a></div>
       </nav>
       <main class="page-full">
-        <div class="page-head">
-          <div><h1>Intégrations</h1><p class="intro">Les services externes branchés pour toute la plateforme. Les comptes des clients se connectent dans leurs Réglages.</p></div>
-          <a class="btn btn-primary" href="#console"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter un fournisseur</a>
-        </div>
-        <h2 class="block-title" style="margin:0 0 -12px">Livrés avec Linkivi</h2>
-        <ul class="list">
-          <li class="org-row provider-row list-head"><span></span><span>Fournisseur</span><span>Sert à</span><span>État</span><span></span></li>
-          <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-canva"/></svg></span><span class="cell-main">Canva<span class="cell-sub">Prérempli · OAuth 2.0</span></span><span class="uses"><span class="use"><svg class="i"><use href="#apps"/></svg><b>Applications</b> · Canva</span></span><span><span class="tag tag-ok">Branché</span><span class="cell-note">Depuis le 13 déc.</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#console">Régler</a></span></li>
-          <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-microsoft"/></svg></span><span class="cell-main">Microsoft<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#console">Brancher</a></span></li>
-          <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-slack"/></svg></span><span class="cell-main">Slack<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#console">Brancher</a></span></li>
-          <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-stripe"/></svg></span><span class="cell-main">Stripe<span class="cell-sub">Prérempli · Paiement par carte</span></span><span class="uses"><span class="use"><svg class="i"><use href="#credit-card"/></svg><b>Paiement des offres</b> · Essentiel, Pro</span></span><span><span class="tag tag-ok">Branché</span><span class="tag tag-sync mode-tag">Mode test</span><span class="cell-note">À l'instant · 0 abonnement</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#brancher-c">Régler</a></span></li>
-          <li class="org-row provider-row"><span class="muted" style="grid-column: 2 / -1">… et Apple, Facebook, GitHub, GitLab, Google, LinkedIn, comme aujourd'hui.</span></li>
-        </ul>
+        <div class="page-head"><div><h1>Intégrations</h1><p class="intro">Les services externes branchés pour toute la plateforme. Les comptes des clients se connectent dans leurs Réglages.</p></div></div>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#credit-card"/></svg></span><div><h2>Paiement <span class="int-count">1 sur 1 branché</span></h2><p>Les clients paient leur offre par carte. Sans Stripe, « Choisir une offre » propose « Contacter Linkivi ».</p></div></div>
+          <ul class="list"><li class="org-row provider-row list-head"><span></span><span>Fournisseur</span><span>Sert à</span><span>État</span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-stripe"/></svg></span><span class="cell-main">Stripe<span class="cell-sub">Prérempli · Paiement par carte</span></span><span class="uses"><span class="use"><svg class="i"><use href="#credit-card"/></svg><b>Paiement des offres</b> · Essentiel, Pro</span></span><span><span class="tag tag-ok">Branché</span><span class="tag tag-sync mode-tag">Mode test</span><span class="cell-note">À l'instant · 0 abonnement</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#brancher-c">Régler</a></span></li>
+          </ul>
+        </section>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#apps"/></svg></span><div><h2>Applications <span class="int-count">1 sur 3 branché</span></h2><p>Débloquent des applications du Store chez tous les clients. Non branché : l'application est verrouillée.</p></div></div>
+          <ul class="list"><li class="org-row provider-row list-head"><span></span><span>Fournisseur</span><span>Sert à</span><span>État</span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-canva"/></svg></span><span class="cell-main">Canva<span class="cell-sub">Prérempli · OAuth 2.0</span></span><span class="uses"><span class="use"><svg class="i"><use href="#apps"/></svg><b>Applications</b> · Canva</span></span><span><span class="tag tag-ok">Branché</span><span class="cell-note">Depuis le 13 déc. · 14 entreprises</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#brancher-c">Régler</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-google"/></svg></span><span class="cell-main">Google<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#apps"/></svg><b>Applications</b> · Slides, Docs, Sheets, Drive</span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-microsoft"/></svg></span><span class="cell-main">Microsoft<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#apps"/></svg><b>Applications</b> · PowerPoint, Excel, OneDrive</span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+          </ul>
+        </section>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#user"/></svg></span><div><h2>Connexion des personnes <span class="int-count">1 sur 8 branché</span></h2><p>Un bouton « Se connecter avec … » sur la page de connexion. L'e-mail et le mot de passe restent toujours possibles.</p></div><a class="btn btn-secondary" href="#console"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter un fournisseur</a></div>
+          <ul class="list"><li class="org-row provider-row list-head"><span></span><span>Fournisseur</span><span>Sert à</span><span>État</span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-apple"/></svg></span><span class="cell-main">Apple<span class="cell-sub">Prérempli · Sign in with Apple</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag tag-ok">Branché</span><span class="cell-note">Depuis le 9 déc.</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#brancher-c">Régler</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-facebook"/></svg></span><span class="cell-main">Facebook<span class="cell-sub">Prérempli · OAuth 2.0</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-github"/></svg></span><span class="cell-main">GitHub<span class="cell-sub">Prérempli · OAuth 2.0</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-gitlab"/></svg></span><span class="cell-main">GitLab<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-google"/></svg></span><span class="cell-main">Google<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-linkedin"/></svg></span><span class="cell-main">LinkedIn<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-microsoft"/></svg></span><span class="cell-main">Microsoft<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-slack"/></svg></span><span class="cell-main">Slack<span class="cell-sub">Prérempli · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+          </ul>
+          <h3 class="int-sub">Ajoutés par l'équipe</h3>
+          <ul class="list">
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-generic"/></svg></span><span class="cell-main">Annuaire Horizon SA<span class="cell-sub">Ajouté · OpenID Connect</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag tag-ok">Branché</span><span class="cell-note">Depuis le 11 déc.</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#brancher-c">Régler</a></span></li>
+          </ul>
+        </section>
+        <p class="muted">Les changements sont notés dans le journal de la plateforme (qui, quand), jamais la valeur d'un secret.</p>
       </main>
     </div>
   </div>
-  <p class="caption">Les états de Stripe sont ceux des autres fournisseurs : <b>Non branché</b>, <b>Branché</b>, <b>Identifiants refusés</b> (la clé a été révoquée chez Stripe, ou le webhook n'existe plus), <b>Réglé sur le serveur</b>. La pastille « Mode test » (bleue) disparaît en mode réel. Console › Offres affiche aussi « Paiements en mode test » tant que la clé est de test.</p>
+  <p class="caption"><b>Google et Microsoft</b> servent aux deux usages : ils apparaissent dans les deux blocs, avec le même état et la même fenêtre (un seul identifiant et un seul secret). Leur interrupteur « Applications » ou « Connexion » coupe l'usage du bloc où il est : la ligne de ce bloc passe alors en « Coupé ». Sur téléphone, les blocs restent dans le même ordre et les lignes passent sur deux niveaux. Les états de Stripe sont ceux des autres fournisseurs ; la pastille « Mode test » disparaît en mode réel.</p>
 </section>
 
 <section class="chapter" id="brancher">
@@ -773,7 +802,7 @@ body { background: #e9edf2; }
 
 <section class="chapter" id="decisions">
   <h2>Décisions à prendre</h2>
-  <p class="lead">Recommandation en vert. Les trois choix du 19 décembre (console, webhook et portail automatiques, règle du changement de mode) sont déjà pris.</p>
+  <p class="lead">Recommandations 1 à 8 acceptées le 19 décembre, avec les trois choix d'avant (console, webhook et portail automatiques, règle du changement de mode). Restent 9 à 11, pour les blocs.</p>
   <ol class="decisions">
     <li><b>Quelle clé ?</b><span class="reco">la clé secrète (sk_…) seule. La clé publiable ne sert à rien : le paiement se fait sur la page de Stripe. Une clé restreinte (rk_…) est acceptée si « Tester » montre qu'elle a les droits nécessaires.</span></li>
     <li><b>Ce que montre « Tester ».</b><span class="reco">le nom et l'identifiant du compte Stripe, et le mode (test ou réel). Pour une clé déjà branchée : aussi que le webhook existe toujours chez Stripe.</span></li>
@@ -783,6 +812,9 @@ body { background: #e9edf2; }
     <li><b>Débrancher avec des abonnements en cours.</b><span class="reco">refusé, comme le changement de clé (section 4).</span></li>
     <li><b>Carte seule.</b><span class="reco">reste un réglage à faire une fois chez Stripe (Paramètres › Moyens de paiement) : l'aide de la fenêtre le rappelle.</span></li>
     <li><b>Clés du serveur.</b><span class="reco">gardées en secours et prioritaires, comme pour les autres fournisseurs ; dans ce cas, le webhook reste à créer à la main.</span></li>
+    <li><b>Ordre des blocs.</b><span class="reco">Paiement, Applications, Connexion des personnes : du plus important pour la vente au moins important. Ordre fixe.</span></li>
+    <li><b>Google et Microsoft dans deux blocs.</b><span class="reco">une ligne dans chaque bloc, même fenêtre. Plus clair qu'une seule ligne avec deux usages, au prix d'une répétition.</span></li>
+    <li><b>Blocs vides ou repliés.</b><span class="reco">toujours ouverts, même sans rien de branché : la liste reste courte (12 lignes) et on voit d'un coup ce qui manque.</span></li>
   </ol>
 </section>
 
