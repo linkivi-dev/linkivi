@@ -16,7 +16,7 @@ La première page après la connexion répond à deux questions : « est-ce que 
 
 ## Règles
 ### Page
-1. L'accueil (`/`) s'ouvre pour tout membre. Titre « Accueil » ; dessous, le nom de l'entreprise, la date du jour dans le fuseau de l'entreprise (« mardi 2 décembre 2026 ») et « mis à jour il y a 4 s » (décision 15).
+1. L'accueil (`/`) s'ouvre pour tout membre. Titre « Accueil » ; dessous, le nom de l'entreprise, la date du jour dans le fuseau de l'entreprise (« mardi 2 décembre 2026 ») et « mis à jour il y a 4 s » (décision 15). Devant le nom, l'offre de l'entreprise en pastille avec son icône, comme dans la console (Essai, Essentiel, Pro ou On premise) ; elle mène à Réglages › Offre (demande du 2026-12-19).
 2. En haut à droite, trois raccourcis : « Importer des médias », « Nouvelle liste » et « Connecter un écran » (bouton principal). Ils ouvrent la fenêtre correspondante de la page Médias, Listes ou Écrans. Un Lecteur n'en a aucun (décision 12).
 3. Chiffres, à faire, écrans et activité sont relus toutes les 10 secondes tant que la page est ouverte, comme la page Écrans ; « mis à jour il y a … » repart de zéro à chaque lecture (décision 14).
 

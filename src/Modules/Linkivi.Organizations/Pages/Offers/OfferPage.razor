@@ -67,7 +67,7 @@
           @if (v.IsOwner && offer.Plan != Plan.OnPremise && offer.Suspension != Suspension.Team && !Waiting)
           {
             <div class="actions">
-              <a class="btn @(offer.Plan == Plan.Free || offer.Suspended ? "btn-primary" : "btn-secondary")" href="?choose=1">@T[offer.Plan == Plan.Free || offer.Suspended ? "ChooseOffer" : "ChangeOffer"]</a>
+              <a class="btn @(offer.Plan == Plan.Free || offer.Suspended ? "btn-primary" : "btn-secondary")" href="/organization/offer?choose=1">@T[offer.Plan == Plan.Free || offer.Suspended ? "ChooseOffer" : "ChangeOffer"]</a>
             </div>
           }
         </div>
