@@ -1,0 +1,46 @@
+@inject IStringLocalizer<IntegrationText> T
+@inject StripeSettings Settings
+@inject NavigationManager Navigation
+
+@* « Débrancher Stripe » (maquette console-integrations-stripe.html, section 4): refused while subscriptions run. *@
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="unplug-title" @formname="unplug-stripe" @onsubmit="UnplugAsync">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="unplug-title">@T["UnplugTitle", "Stripe"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Facts.Running > 0)
+      {
+        <p class="alert alert-error" role="alert" data-unplug-blocked>@T["UnplugStripeBlocked", Facts.Running == 1 ? T["CompaniesPayOne"].Value : T["CompaniesPayMany", Facts.Running].Value]</p>
+      }
+      else
+      {
+        <p>@T["UnplugStripe"]</p>
+      }
+    </div>
+    <div class="modal-foot">
+      @if (Facts.Running > 0)
+      {
+        <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      }
+      else
+      {
+        <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+        <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Unplug"]</button>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public StripeFacts Facts { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  private async Task UnplugAsync() =>
+    Navigation.NavigateTo(await Settings.UnplugAsync() == 0 ? $"{ConsoleLayout.IntegrationsPath}?done=unplugged&key=stripe" : Back);
+}

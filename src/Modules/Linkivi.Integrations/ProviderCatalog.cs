@@ -8,6 +8,9 @@ public enum Protocol
 
     /// <summary>OpenID Connect with a client secret Linkivi signs itself with the private key (ADR 0035).</summary>
     SignInWithApple,
+
+    /// <summary>Stripe's secret key, for the payment of the offers (ADR 0038): its webhook address stands for the return address.</summary>
+    Stripe,
 }
 
 /// <summary>How the client id and secret go to the token address.</summary>
@@ -40,6 +43,9 @@ public sealed record ShippedProvider(
     public string Callback => CallbackPath ?? $"/login/provider/{Key}/callback";
 
     public bool IsApple => Protocol == Protocol.SignInWithApple;
+
+    /// <summary>Stripe: the payment of the offers, no switch (maquette console-integrations-stripe.html).</summary>
+    public bool IsStripe => Protocol == Protocol.Stripe;
 }
 
 /// <summary>The providers shipped with Linkivi, always listed in the console, by name (maquette console-integrations.html, decision 2).</summary>
@@ -68,6 +74,8 @@ internal static class ProviderCatalog
             AppNames: "PowerPoint, Excel, OneDrive", "Microsoft Entra", "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade"),
         new("slack", "Slack", Protocol.OpenIdConnect, "https://slack.com/api/openid.connect.token", SignIn: true, AppNames: null,
             "Slack API", "https://api.slack.com/apps"),
+        new("stripe", "Stripe", Protocol.Stripe, "https://api.stripe.com/v1/account", SignIn: false, AppNames: null,
+            "Stripe", "https://dashboard.stripe.com/apikeys", CallbackPath: "/billing/stripe"),
     ];
 
     public static ShippedProvider? Find(string? key) => All.FirstOrDefault(p => p.Key == key);

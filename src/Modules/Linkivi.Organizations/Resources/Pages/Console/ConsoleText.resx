@@ -127,4 +127,7 @@
   <data name="PaymentEndedAlert" xml:space="preserve"><value>Subscription ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer reactivates the client.</value></data>
   <data name="Payment" xml:space="preserve"><value>Payment</value></data>
   <data name="PaidByCard" xml:space="preserve"><value>Card, through Stripe: the offer changes from the client's account.</value></data>
+  <data name="PaymentOff" xml:space="preserve"><value>Stripe is not plugged: customers see « Contact Linkivi » instead of card payment.</value></data>
+  <data name="PaymentSet" xml:space="preserve"><value>Plug Stripe</value></data>
+  <data name="PaymentTest" xml:space="preserve"><value>Payments in test mode: no card is really charged.</value></data>
 </root>

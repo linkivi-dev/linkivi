@@ -31,6 +31,12 @@ internal sealed class BillingCatalog(OrganizationsDbContext db, IPaymentProvider
     public async Task<PriceLine> LineAsync(Plan plan, decimal monthlyPrice, BillingPeriod period, int screens, CancellationToken cancellationToken = default)
     {
         var settings = await Tracked(cancellationToken).ConfigureAwait(false);
+        var account = await provider.AccountAsync(cancellationToken).ConfigureAwait(false);
+        if (settings.ProviderAccount != account)
+        {
+            (settings.EssentialProductId, settings.ProProductId, settings.TaxRateId, settings.ProviderAccount) = (null, null, null, account);
+        }
+
         var product = plan == Plan.Pro ? settings.ProProductId : settings.EssentialProductId;
         if (product is null)
         {

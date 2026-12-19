@@ -18,7 +18,7 @@ internal static class BillingLifecycle
         var db = services.GetRequiredService<OrganizationsDbContext>();
         await SuspendUnpaidAsync(db, now, cancellationToken).ConfigureAwait(false);
         await MoveDownAsync(db, now, cancellationToken).ConfigureAwait(false);
-        if (services.GetRequiredService<IPaymentProvider>().Ready)
+        if (await services.GetRequiredService<IPaymentProvider>().ReadyAsync(cancellationToken).ConfigureAwait(false))
         {
             await CountScreensAsync(services, db, cancellationToken).ConfigureAwait(false);
         }

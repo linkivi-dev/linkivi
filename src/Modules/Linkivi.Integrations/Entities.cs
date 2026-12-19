@@ -37,6 +37,23 @@ public sealed class PluggedProvider
 
     public DateTimeOffset? CheckedAt { get; set; }
 
+    /// <summary>Stripe only (ADR 0038): the signing secret of the webhook Linkivi created, protected like <see cref="Secret"/>.</summary>
+    public string? SigningSecret { get; set; }
+
+    /// <summary>Stripe only: the key is of the live mode (real payments).</summary>
+    public bool Live { get; set; }
+
+    /// <summary>Stripe only: the account's name, as Stripe gives it; <see cref="ClientId"/> holds its id.</summary>
+    public string? AccountName { get; set; }
+
+    public string? WebhookId { get; set; }
+
+    public string? PortalId { get; set; }
+
+    public DateTimeOffset? WebhookCreatedAt { get; set; }
+
+    public DateTimeOffset? LastNoticeAt { get; set; }
+
     public bool HasCredentials => ClientId is { Length: > 0 } && Secret is { Length: > 0 };
 }
 
@@ -73,4 +90,7 @@ public enum ProviderAction
     /// <summary>An added provider (rule 17): « Ajouter », then « Supprimer le fournisseur ».</summary>
     Added,
     Deleted,
+
+    /// <summary>Stripe: Linkivi created the webhook and the customer portal (ADR 0038).</summary>
+    WebhookCreated,
 }

@@ -41,7 +41,10 @@ internal sealed record SubscriptionSnapshot(
 internal interface IPaymentProvider
 {
     /// <summary>False without the keys: « Choisir une offre » then keeps « Contacter Linkivi ».</summary>
-    bool Ready { get; }
+    Task<bool> ReadyAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The account and mode the keys open (« acct_1Q…:test »): the products and the tax rate made there belong to it.</summary>
+    Task<string?> AccountAsync(CancellationToken cancellationToken = default);
 
     Task<string> CreateProductAsync(string name, CancellationToken cancellationToken = default);
 
@@ -61,5 +64,5 @@ internal interface IPaymentProvider
     Task ResumeAsync(string providerId, CancellationToken cancellationToken = default);
 
     /// <summary>The subscription a signed notice of the provider is about; null when the signature is wrong or the notice is of no use.</summary>
-    string? ReadNotice(string body, string? signature);
+    Task<string?> ReadNoticeAsync(string body, string? signature, CancellationToken cancellationToken = default);
 }

@@ -7,7 +7,6 @@
   <data name="Title" xml:space="preserve"><value>Integrations</value></data>
   <data name="Intro" xml:space="preserve"><value>External services plugged in for the whole platform. Clients connect their own accounts in their Settings.</value></data>
   <data name="NonePlugged" xml:space="preserve"><value>No provider is plugged in. The sign-in page only offers e-mail and password, and the applications tied to an account (Canva…) are locked for every client.</value></data>
-  <data name="Shipped" xml:space="preserve"><value>Shipped with Linkivi</value></data>
   <data name="ColProvider" xml:space="preserve"><value>Provider</value></data>
   <data name="ColUses" xml:space="preserve"><value>Used for</value></data>
   <data name="ColState" xml:space="preserve"><value>State</value></data>
@@ -107,4 +106,64 @@
   <data name="UnplugSignIn" xml:space="preserve"><value>The « Sign in with {0} » button leaves the sign-in page.</value></data>
   <data name="UnplugKept" xml:space="preserve"><value>Nothing is erased at the clients: connected accounts, contents and linked identities come back as soon as you plug it in again.</value></data>
   <data name="UnplugCredentials" xml:space="preserve"><value>The client id and the secret are removed from Linkivi.</value></data>
+  <data name="Block_Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Block_PaymentText" xml:space="preserve"><value>Customers pay for their offer by card. Without Stripe, « Choose an offer » shows « Contact Linkivi ».</value></data>
+  <data name="Block_Apps" xml:space="preserve"><value>Applications</value></data>
+  <data name="Block_AppsText" xml:space="preserve"><value>Unlock Store applications for every customer. Not plugged: the application is locked.</value></data>
+  <data name="Block_SignIn" xml:space="preserve"><value>People's sign-in</value></data>
+  <data name="Block_SignInText" xml:space="preserve"><value>A « Sign in with … » button on the sign-in page. E-mail and password always remain possible.</value></data>
+  <data name="PluggedOne" xml:space="preserve"><value>{0} of {1} plugged</value></data>
+  <data name="PluggedMany" xml:space="preserve"><value>{0} of {1} plugged</value></data>
+  <data name="UsePayments" xml:space="preserve"><value>Payment of the offers</value></data>
+  <data name="PaidOffers" xml:space="preserve"><value>Essential, Pro</value></data>
+  <data name="Shipped_Stripe" xml:space="preserve"><value>Built in · Card payment</value></data>
+  <data name="ModeTest" xml:space="preserve"><value>Test mode</value></data>
+  <data name="SubsNone" xml:space="preserve"><value>No subscription</value></data>
+  <data name="SubsOne" xml:space="preserve"><value>1 subscription</value></data>
+  <data name="SubsMany" xml:space="preserve"><value>{0} subscriptions</value></data>
+  <data name="SecretKey" xml:space="preserve"><value>Secret key</value></data>
+  <data name="SecretKeyHint" xml:space="preserve"><value>It will never be shown again.</value></data>
+  <data name="KeyPublishable" xml:space="preserve"><value>This is the publishable key (pk_…). Paste the secret key (sk_…).</value></data>
+  <data name="KeyNotSecret" xml:space="preserve"><value>A secret key starts with sk_ or rk_.</value></data>
+  <data name="StripeMissing" xml:space="preserve"><value>Paste the secret key.</value></data>
+  <data name="StripeAccepted" xml:space="preserve"><value>Stripe accepts this key. Account « {0} » ({1}), {2}. Nothing is saved yet.</value></data>
+  <data name="ModeTestLong" xml:space="preserve"><value>test mode: fake payments only</value></data>
+  <data name="ModeLiveLong" xml:space="preserve"><value>live mode: real payments</value></data>
+  <data name="StripeRefused" xml:space="preserve"><value>Stripe refuses this key: « {0} ».</value></data>
+  <data name="StripeUnreachable" xml:space="preserve"><value>Stripe does not answer: {0}</value></data>
+  <data name="StripeBlocked" xml:space="preserve"><value>Key refused: it belongs to another account or mode. {0} pay with the current key. With another key, Linkivi would no longer follow their subscriptions. Cancel them first, then change the key.</value></data>
+  <data name="CompaniesPayOne" xml:space="preserve"><value>1 company</value></data>
+  <data name="CompaniesPayMany" xml:space="preserve"><value>{0} companies</value></data>
+  <data name="SeeClients" xml:space="preserve"><value>See the clients</value></data>
+  <data name="StripeChange" xml:space="preserve"><value>Stripe accepts this key: {0}. No subscription runs with the old key. On saving, Linkivi creates the webhook and the portal in this mode, removes the old webhook, and makes the products and the VAT again at the first purchase.</value></data>
+  <data name="WebhookMissing" xml:space="preserve"><value>The webhook no longer exists at Stripe. « Save » creates it again.</value></data>
+  <data name="Account" xml:space="preserve"><value>Account</value></data>
+  <data name="CurrentAccount" xml:space="preserve"><value>Current account</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="ModeTestShort" xml:space="preserve"><value>Test</value></data>
+  <data name="ModeTestNote" xml:space="preserve"><value>Fake payments, card 4242 4242 4242 4242</value></data>
+  <data name="ModeLiveShort" xml:space="preserve"><value>Live</value></data>
+  <data name="Webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="WebhookCreatedOn" xml:space="preserve"><value>Created on {0}</value></data>
+  <data name="WebhookByHand" xml:space="preserve"><value>Set by hand at Stripe</value></data>
+  <data name="LastNotice" xml:space="preserve"><value>Last notice received on {0} at {1}</value></data>
+  <data name="NoNotice" xml:space="preserve"><value>No notice received yet</value></data>
+  <data name="Portal" xml:space="preserve"><value>Customer portal</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="RunningWith" xml:space="preserve"><value>{0} running with this key</value></data>
+  <data name="HelpStripeKey" xml:space="preserve"><value>In &lt;b&gt;Developers › API keys&lt;/b&gt;, reveal the &lt;b&gt;secret key&lt;/b&gt; and paste it on the left: sk_test_… for trials, sk_live_… for real payments.</value></data>
+  <data name="HelpStripeCards" xml:space="preserve"><value>In &lt;b&gt;Settings › Payment methods&lt;/b&gt;, keep only &lt;b&gt;Cards&lt;/b&gt;. It is the only setting to make at Stripe.</value></data>
+  <data name="StripeDoesRest" xml:space="preserve"><value>Linkivi does the rest on saving</value></data>
+  <data name="HelpStripeWebhook" xml:space="preserve"><value>The webhook that tells Linkivi about payments:</value></data>
+  <data name="HelpStripePortal" xml:space="preserve"><value>The customer portal: card, invoices, cancellation (no change of offer, done in Linkivi).</value></data>
+  <data name="HelpStripeProducts" xml:space="preserve"><value>The Essential and Pro products and the 8.1 % VAT rate, at the first purchase.</value></data>
+  <data name="WebhookNote" xml:space="preserve"><value>Created by Linkivi at Stripe. If you delete it at Stripe, « Test » says so and « Save » creates it again.</value></data>
+  <data name="WebhookServerNote" xml:space="preserve"><value>With the server's keys, the webhook is created by hand at Stripe and its secret goes in Stripe__WebhookSecret.</value></data>
+  <data name="ServerTextStripe" xml:space="preserve"><value>The key comes from the server's configuration ({0}) and wins over the console. Remove it from the server to set it here.</value></data>
+  <data name="ServerKey" xml:space="preserve"><value>Set on the server</value></data>
+  <data name="OpenStripe" xml:space="preserve"><value>Open Stripe</value></data>
+  <data name="Event_WebhookCreated" xml:space="preserve"><value>Webhook and portal created</value></data>
+  <data name="UnplugStripe" xml:space="preserve"><value>The key leaves Linkivi and the webhook is removed at Stripe. For customers, « Choose an offer » goes back to « Contact Linkivi ».</value></data>
+  <data name="UnplugStripeBlocked" xml:space="preserve"><value>{0} pay by card. Without Stripe, Linkivi would no longer follow their payments. Cancel their subscriptions first.</value></data>
+  <data name="Done_stripe" xml:space="preserve"><value>Stripe is plugged. Customers can pay for their offer by card.</value></data>
 </root>

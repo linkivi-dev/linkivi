@@ -3,6 +3,7 @@
 @attribute [Authorize(Policy = AccessPolicies.Platform)]
 @inject ProviderSettings Settings
 @inject AddedSettings Added
+@inject StripeSettings Stripe
 @inject IStringLocalizer<IntegrationText> T
 @inject IStringLocalizer<AddedText> A
 
@@ -13,7 +14,6 @@
 <div class="page-full">
   <div class="page-head">
     <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
-    <a class="btn btn-primary" href="@Path?add=new"><Icon Name="plus" Class="i-sm" />@A["Title"]</a>
   </div>
   @if (DoneText is { } done)
   {
@@ -23,43 +23,12 @@
   {
     <p class="alert alert-neutral">@T["NonePlugged"]</p>
   }
-  <h2 class="block-title provider-group">@T["Shipped"]</h2>
-  <ul class="list" aria-label="@T["Shipped"]">
-    <li class="org-row provider-row list-head" aria-hidden="true"><span></span><span>@T["ColProvider"]</span><span>@T["ColUses"]</span><span>@T["ColState"]</span><span></span></li>
-    @foreach (var line in lines)
-    {
-      var provider = line.Provider;
-      <li class="org-row provider-row" data-provider="@provider.Key">
-        <span class="provider-tile"><ProviderLogo Key="@provider.Key" /></span>
-        <span class="cell-main">@provider.Name<span class="cell-sub">@T["Shipped_" + provider.Protocol]</span></span>
-        <span class="uses">
-          @if (provider.SignIn)
-          {
-            <span class="use @(line.IsPlugged && !line.SignInOn ? "is-off" : "")"><Icon Name="user" /><b>@T["UseSignIn"]</b>@if (line.IsPlugged && !line.SignInOn)
-              {
-                @(" · " + T["UseOff"])
-              }</span>
-          }
-          @if (provider.Apps)
-          {
-            <span class="use @(line.IsPlugged && !line.AppsOn ? "is-off" : "")"><Icon Name="apps" /><b>@T["UseApps"]</b>@($" · {provider.AppNames}")@if (line.IsPlugged && !line.AppsOn)
-              {
-                @(" · " + T["UseOff"])
-              }</span>
-          }
-        </span>
-        <span class="cell-state"><span class="@ProviderWords.Tag(line.State)" data-provider-state>@T["State_" + line.State]</span>@if (ProviderWords.Note(line, T) is { } note)
-          {
-            <span class="cell-note">@note</span>
-          }</span>
-        <span class="row-actions">
-          <a class="btn btn-small @(line.State == ProviderState.Plugged || line.State == ProviderState.Server ? "btn-ghost" : "btn-secondary")" href="@Path?plug=@provider.Key"
-             aria-label="@T[ProviderWords.Action(line.State) + "Label", provider.Name]">@T[ProviderWords.Action(line.State)]</a>
-        </span>
-      </li>
-    }
-  </ul>
-  <AddedGroup Lines="added" />
+  <ProviderBlock Use="Payment" Lines="@lines.Where(l => l.Provider.IsStripe).ToList()" Stripe="stripe" />
+  <ProviderBlock Use="Apps" Lines="@lines.Where(l => l.Provider.Apps).ToList()" />
+  <ProviderBlock Use="SignIn" Lines="@lines.Where(l => l.Provider.SignIn).ToList()" AddedPlugged="added.Count">
+    <Action><a class="btn btn-primary" href="@Path?add=new"><Icon Name="plus" Class="i-sm" />@A["Title"]</a></Action>
+    <ChildContent><AddedGroup Lines="added" /></ChildContent>
+  </ProviderBlock>
   <p class="muted">@T["JournalNote"]</p>
 </div>
 @if (Add is { } add && (addDetails is not null || (add == "new" && newKey.Length > 0)))
@@ -70,7 +39,15 @@ else if (Remove is { } && addDetails is { Row.AddedAt: not null } removed)
 {
   <RemoveDialog Details="removed" Back="@($"{Path}?add={removed.Row.Key}")" />
 }
-else @if (Plug is { } plug && details is { } shown && shown.Line.Provider.Key == plug)
+else if (Plug == PaymentKeysReader.Key && details is { } payment && stripe is not null)
+{
+  <StripeDialog Details="payment" Facts="stripe" Back="@Path" Replace="Replace == 1" />
+}
+else if (Unplug == PaymentKeysReader.Key && details is { Line.IsPlugged: true } unplugged && stripe is not null)
+{
+  <StripeUnplugDialog Facts="stripe" Back="@($"{Path}?plug={Unplug}")" />
+}
+else if (Plug is { } plug && details is { } shown && shown.Line.Provider.Key == plug)
 {
   <PlugDialog Details="shown" Back="@Path" Replace="Replace == 1" />
 }
@@ -106,12 +83,14 @@ else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged 
   private string? Remove { get; set; }
 
   private IReadOnlyList<ProviderLine> lines = [];
+  private StripeFacts? stripe;
   private ProviderDetails? details;
   private IReadOnlyList<AddedLine> added = [];
   private AddedDetails? addDetails;
   private string newKey = "";
 
-  private string? DoneText => lines.FirstOrDefault(l => l.Provider.Key == Key) is { } line && Done is "plugged" or "saved" or "unplugged"
+  private string? DoneText => Key == PaymentKeysReader.Key && Done == "plugged" ? T["Done_stripe"].Value
+    : lines.FirstOrDefault(l => l.Provider.Key == Key) is { } line && Done is "plugged" or "saved" or "unplugged"
     ? T["Done_" + Done, line.Provider.Name].Value
     : Done is "added" or "saved" && added.FirstOrDefault(a => a.Row.Key == Key) is { } one ? A["Done_" + Done, one.Row.Name].Value
     : Done == "deleted" ? A["Done_deleted"].Value
@@ -120,6 +99,7 @@ else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged 
   protected override async Task OnInitializedAsync()
   {
     lines = await Settings.ListAsync();
+    stripe = await Stripe.FactsAsync();
     added = await Added.ListAsync();
     if ((Remove ?? Add) is { } addKey && addKey != "new")
     {

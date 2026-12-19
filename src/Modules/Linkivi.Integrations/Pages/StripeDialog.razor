@@ -1,0 +1,104 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* The window of Stripe (maquette console-integrations-stripe.html, frames A to F): only the secret key; « Tester » shows the account and
+   the mode, « Enregistrer » creates the webhook and the customer portal at Stripe. No switch: Stripe only serves the payment of offers. *@
+<div class="overlay">
+  <form class="modal modal-wide plug-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="stripe-title" @formname="stripe" @onsubmit="SubmitAsync"
+        data-stripe-dialog>
+    <AntiforgeryToken />
+    @if (pending is not null)
+    {
+      <input type="hidden" name="Pending" value="@pending" />
+    }
+    <div class="modal-head">
+      <h2 id="stripe-title" class="with-dot"><ProviderLogo Key="@Provider.Key" />@(Plugged ? Provider.Name : T["PlugTitle", Provider.Name])@if (Plugged)
+        {
+          <span class="@ProviderWords.Tag(State)">@T["State_" + State]</span>
+          @if (!Facts.Live)
+          {
+            <span class="tag tag-sync mode-tag">@T["ModeTest"]</span>
+          }
+        }</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (State == ProviderState.Server)
+        {
+          <p class="alert alert-neutral"><Icon Name="server" Class="i-sm" /> @T["ServerTextStripe", ServerSettings.Variables(Provider.Key)]</p>
+          <div class="field"><label for="stripe-key">@T["SecretKey"]</label><input id="stripe-key" value="@T["ServerKey"]" disabled /></div>
+          <dl class="facts stripe-facts"><dt>@T["Mode"]</dt><dd>@T[Facts.Live ? "ModeLiveShort" : "ModeTestShort"]</dd>
+            <dt>@T["Webhook"]</dt><dd>@T["WebhookByHand"]<small>@NoticeText</small></dd></dl>
+        }
+        else
+        {
+          @if (Plugged && outcome is null)
+          {
+            <dl class="facts stripe-facts" data-stripe-facts>
+              <dt>@T["Account"]</dt><dd>@AccountText(Facts.AccountName, Facts.AccountId)</dd>
+              <dt>@T["Mode"]</dt><dd>@T[Facts.Live ? "ModeLiveShort" : "ModeTestShort"]@if (!Facts.Live)
+                {
+                  <small>@T["ModeTestNote"]</small>
+                }</dd>
+              <dt>@T["Webhook"]</dt><dd>@(Facts.WebhookCreatedAt is { } created ? T["WebhookCreatedOn", ProviderWords.Day(created, T)] : "—")<small>@NoticeText</small></dd>
+              <dt>@T["Portal"]</dt><dd>@(Facts.WebhookCreatedAt is { } portal ? T["WebhookCreatedOn", ProviderWords.Day(portal, T)] : "—")</dd>
+              <dt>@T["Subscriptions"]</dt><dd data-stripe-running="@Facts.Running">@T["RunningWith", Facts.Running]</dd>
+            </dl>
+          }
+          else if (Plugged)
+          {
+            <dl class="facts stripe-facts"><dt>@T["CurrentAccount"]</dt><dd>@AccountText(Facts.AccountName, Facts.AccountId) · @T[Facts.Live ? "ModeLiveShort" : "ModeTestShort"]</dd></dl>
+          }
+          <div class="field @(KeyError is null ? "" : "invalid")">
+            @if (Plugged && !Replace && pending is null)
+            {
+              <span class="field-label">@T["SecretKey"]</span>
+              <div class="secret-saved"><Icon Name="lock" Class="i-sm" /><span>@T["SavedOn", ProviderWords.Day(Details.Line.Row!.SecretSavedAt ?? Details.Line.Row.PluggedAt ?? default, T)]</span>
+                <a class="btn btn-secondary btn-small" href="@($"{Back}?plug={Provider.Key}&replace=1")">@T["Replace"]</a></div>
+              <span class="hint">@T["SecretNeverShown"]</span>
+            }
+            else
+            {
+              <label for="stripe-key">@T["SecretKey"]</label>
+              <input id="stripe-key" name="Secret" type="password" autocomplete="new-password" spellcheck="false"
+                     placeholder="@(pending is null ? null : T["SecretPendingPlaceholder"].Value)" />
+              <span class="hint">@T["SecretKeyHint"]</span>
+            }
+            @if (KeyError is { } error)
+            {
+              <span class="error" data-stripe-result="@outcome!.Verdict">@error</span>
+            }
+          </div>
+          <div class="test-block">
+            <button class="btn btn-secondary" type="submit" name="Do" value="test"><Icon Name="@(Failed ? "refresh" : "check-circle")" Class="i-sm" />@T[Failed ? "TestAgain" : "Test"]</button>
+            @if (Message is { } message)
+            {
+              <p class="alert @MessageClass" role="@(MessageClass == "alert-error" ? "alert" : "status")" data-stripe-result="@outcome!.Verdict">@message@if (outcome.Verdict == StripeVerdict.Blocked)
+                {
+                  @(" ")<a class="link" href="/console">@T["SeeClients"]</a>
+                }</p>
+            }
+          </div>
+        }
+      </div>
+      <StripeHelp Plugged="Plugged" Server="State == ProviderState.Server" Callback="@callback" Events="Details.Events" />
+    </div>
+    <div class="modal-foot @(Plugged && State != ProviderState.Server ? "split" : "")">
+      @if (State == ProviderState.Server)
+      {
+        <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      }
+      else
+      {
+        @if (Plugged)
+        {
+          <a class="btn btn-danger-outline" href="@($"{Back}?unplug={Provider.Key}")"><Icon Name="trash" Class="i-sm" />@T["Unplug"]</a>
+        }
+        <span class="actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="Do" value="save">@T["Save"]</button>
+        </span>
+      }
+    </div>
+  </form>
+</div>

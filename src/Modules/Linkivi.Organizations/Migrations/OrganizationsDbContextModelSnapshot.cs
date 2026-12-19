@@ -54,6 +54,11 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("pro_product_id");
 
+                    b.Property<string>("ProviderAccount")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("provider_account");
+
                     b.Property<string>("TaxRateId")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")

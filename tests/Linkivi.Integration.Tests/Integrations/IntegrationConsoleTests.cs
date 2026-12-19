@@ -16,6 +16,10 @@ public class IntegrationConsoleTests(PostgresFixture postgres)
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    /// <summary>The values of an attribute in a page, in order.</summary>
+    private static string[] Values(string page, string attribute) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(page, attribute + "=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
+
     [Fact]
     public async Task Only_the_Linkivi_team_opens_the_page_and_changes_a_provider()
     {
@@ -29,9 +33,9 @@ public class IntegrationConsoleTests(PostgresFixture postgres)
         using var anonymous = await host.CreateClient().GetAsync(new Uri(Page, UriKind.Relative), Token);
         using var forged = await PlugAsync(owner, "/settings/apps", "canva", "save", ("ClientId", "OC-abc"), ("Secret", "cnvca-secret"));
 
-        Assert.Contains("Shipped with Linkivi", page, StringComparison.Ordinal);
+        Assert.Equal(["Payment", "Apps", "SignIn"], Values(page, "data-block"));
         Assert.Contains("No provider is plugged in.", page, StringComparison.Ordinal);
-        Assert.Equal(9, page.Split("data-provider=", StringSplitOptions.None).Length - 1);
+        Assert.Equal(10, Values(page, "data-provider").Distinct().Count());
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
         Assert.StartsWith("/organizations", refused.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, anonymous.StatusCode);

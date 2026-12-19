@@ -52,6 +52,9 @@ internal sealed class BillingSettings
 
     public string? TaxRateId { get; set; }
 
+    /// <summary>The Stripe account and mode the products and the tax rate were made in (« acct_1Q…:test »): another one makes them again.</summary>
+    public string? ProviderAccount { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 
     public decimal PriceOf(Plan plan) => plan switch
