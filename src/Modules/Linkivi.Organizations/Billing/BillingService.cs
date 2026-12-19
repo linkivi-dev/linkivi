@@ -38,7 +38,7 @@ internal sealed class BillingService(
         var count = await ScreensAsync(membership.OrganizationId, cancellationToken).ConfigureAwait(false);
         var subscription = await db.Subscriptions.AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return new BillingView(
-            provider.Ready, settings.EssentialPrice, settings.ProPrice, settings.AnnualFreeMonths, count,
+            await provider.ReadyAsync(cancellationToken).ConfigureAwait(false), settings.EssentialPrice, settings.ProPrice, settings.AnnualFreeMonths, count,
             subscription is null ? null : View(subscription, settings));
     }
 
@@ -46,7 +46,7 @@ internal sealed class BillingService(
     public async Task<Uri?> CheckoutAsync(Plan plan, BillingPeriod period, Uri origin, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(origin);
-        if (!IsOwner || !provider.Ready || plan is not (Plan.Essential or Plan.Pro) || !Enum.IsDefined(period)
+        if (!IsOwner || !await provider.ReadyAsync(cancellationToken).ConfigureAwait(false) || plan is not (Plan.Essential or Plan.Pro) || !Enum.IsDefined(period)
             || await db.Organizations.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) is not { } organization
             || organization.Suspension == Suspension.Team
             || await db.Subscriptions.AnyAsync(s => s.State != SubscriptionState.Ended, cancellationToken).ConfigureAwait(false))
@@ -73,7 +73,7 @@ internal sealed class BillingService(
     public async Task<Uri?> PortalAsync(Uri origin, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(origin);
-        return IsOwner && provider.Ready && await RunningAsync(cancellationToken).ConfigureAwait(false) is { } subscription
+        return IsOwner && await provider.ReadyAsync(cancellationToken).ConfigureAwait(false) && await RunningAsync(cancellationToken).ConfigureAwait(false) is { } subscription
             ? await provider.PortalAsync(subscription.CustomerId, new Uri(origin, "/organization/offer"), cancellationToken).ConfigureAwait(false)
             : null;
     }

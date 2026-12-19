@@ -13,10 +13,23 @@ internal sealed class ServerSettings(IConfiguration configuration)
     public static string Section(string key) => char.ToUpperInvariant(key[0]) + key[1..];
 
     /// <summary>The environment variables that set it, as the console names them (« Canva__ClientId, Canva__ClientSecret »).</summary>
-    public static string Variables(string key) => $"{Section(key)}__ClientId, {Section(key)}__ClientSecret";
+    public static string Variables(string key) =>
+        key == StripeKey ? "Stripe__SecretKey, Stripe__WebhookSecret" : $"{Section(key)}__ClientId, {Section(key)}__ClientSecret";
+
+    /// <summary>Stripe's keys from the configuration (ADR 0038): <c>Stripe:SecretKey</c> and <c>Stripe:WebhookSecret</c>, both or none.</summary>
+    public (string SecretKey, string SigningSecret)? Stripe() =>
+        configuration["Stripe:SecretKey"] is { Length: > 0 } key && !string.IsNullOrWhiteSpace(key)
+        && configuration["Stripe:WebhookSecret"] is { Length: > 0 } signing && !string.IsNullOrWhiteSpace(signing)
+            ? (key.Trim(), signing.Trim())
+            : null;
 
     public ProviderCredentials? For(string key)
     {
+        if (key == StripeKey)
+        {
+            return Stripe() is { } stripe ? new ProviderCredentials("", stripe.SecretKey) : null;
+        }
+
         var section = configuration.GetSection(Section(key));
         return section["ClientId"] is { Length: > 0 } id && !string.IsNullOrWhiteSpace(id) && section["ClientSecret"] is { Length: > 0 } secret
             && !string.IsNullOrWhiteSpace(secret)
@@ -29,6 +42,8 @@ internal sealed class ServerSettings(IConfiguration configuration)
         configuration[$"{Section(provider.Key)}:RedirectUri"] is { Length: > 0 } configured
             ? configured
             : (configuration["Platform:PublicUrl"] is { Length: > 0 } publicUrl ? publicUrl : origin).TrimEnd('/') + provider.Callback;
+
+    private const string StripeKey = "stripe";
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

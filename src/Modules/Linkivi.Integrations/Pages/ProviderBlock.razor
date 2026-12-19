@@ -1,0 +1,94 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* A block of Console › Intégrations (maquette console-integrations-stripe.html, section 1): what its providers serve for, what happens when
+   none is plugged, how many are, and its rows showing only this use. Google and Microsoft sit in two blocks with the same window. *@
+<section class="int-block" data-block="@Use" aria-labelledby="block-@Use">
+  <div class="int-block-head">
+    <span class="int-block-icon"><Icon Name="@IconName" /></span>
+    <div>
+      <h2 id="block-@Use">@T["Block_" + Use]<span class="int-count">@Count</span></h2>
+      <p>@T["Block_" + Use + "Text"]</p>
+    </div>
+    @Action
+  </div>
+  <ul class="list" aria-label="@T["Block_" + Use]">
+    <li class="org-row provider-row list-head" aria-hidden="true"><span></span><span>@T["ColProvider"]</span><span>@T["ColUses"]</span><span>@T["ColState"]</span><span></span></li>
+    @foreach (var line in Lines)
+    {
+      var provider = line.Provider;
+      var off = line.IsPlugged && (Use == "SignIn" ? !line.SignInOn : Use == "Apps" && !line.AppsOn);
+      <li class="org-row provider-row" data-provider="@provider.Key">
+        <span class="provider-tile"><ProviderLogo Key="@provider.Key" /></span>
+        <span class="cell-main">@provider.Name<span class="cell-sub">@T["Shipped_" + provider.Protocol]</span></span>
+        <span class="uses"><span class="use @(off ? "is-off" : "")"><Icon Name="@UseIcon" /><b>@T[UseWord]</b>@UseDetail(provider)@if (off)
+          {
+            @(" · " + T["UseOff"])
+          }</span></span>
+        <span class="cell-state"><span class="@ProviderWords.Tag(line.State)" data-provider-state>@T["State_" + line.State]</span>@if (provider.IsStripe && line.IsPlugged && Stripe is { Live: false })
+          {
+            <span class="tag tag-sync mode-tag" data-stripe-mode="test">@T["ModeTest"]</span>
+          }@if (Note(line) is { } note)
+          {
+            <span class="cell-note">@note</span>
+          }</span>
+        <span class="row-actions">
+          <a class="btn btn-small @(line.State == ProviderState.Plugged || line.State == ProviderState.Server ? "btn-ghost" : "btn-secondary")" href="@Path?plug=@provider.Key"
+             aria-label="@T[ProviderWords.Action(line.State) + "Label", provider.Name]">@T[ProviderWords.Action(line.State)]</a>
+        </span>
+      </li>
+    }
+  </ul>
+  @ChildContent
+</section>
+
+@code {
+  private const string Path = ConsoleLayout.IntegrationsPath;
+
+  /// <summary>« Payment », « Apps » or « SignIn ».</summary>
+  [Parameter, EditorRequired]
+  public string Use { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ProviderLine> Lines { get; set; } = [];
+
+  /// <summary>Counted with the lines: the providers added by the team (block « Connexion des personnes »).</summary>
+  [Parameter]
+  public int AddedPlugged { get; set; }
+
+  [Parameter]
+  public StripeFacts? Stripe { get; set; }
+
+  [Parameter]
+  public RenderFragment? Action { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private string Count
+  {
+    get
+    {
+      var plugged = Lines.Count(l => l.IsPlugged) + AddedPlugged;
+      var total = Lines.Count + AddedPlugged;
+      return T[plugged > 1 ? "PluggedMany" : "PluggedOne", plugged, total];
+    }
+  }
+
+  private string IconName => Use switch { "Payment" => "credit-card", "Apps" => "apps", _ => "user" };
+
+  private string UseIcon => IconName;
+
+  private string UseWord => Use switch { "Payment" => "UsePayments", "Apps" => "UseApps", _ => "UseSignIn" };
+
+  private string UseDetail(ShippedProvider provider) => Use switch
+  {
+    "Payment" => " · " + T["PaidOffers"],
+    "Apps" => $" · {provider.AppNames}",
+    _ => "",
+  };
+
+  private string? Note(ProviderLine line) =>
+    line.Provider.IsStripe && line.State == ProviderState.Plugged && Stripe is { } facts
+      ? $"{ProviderWords.Note(line, T)} · {(facts.Running switch { 0 => T["SubsNone"], 1 => T["SubsOne"], var n => T["SubsMany", n] })}"
+      : ProviderWords.Note(line, T);
+}

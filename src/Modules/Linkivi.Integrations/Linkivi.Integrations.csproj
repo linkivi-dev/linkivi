@@ -4,6 +4,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Stripe.net" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
@@ -13,6 +14,7 @@
     <ProjectReference Include="..\..\Linkivi.Ui\Linkivi.Ui.csproj" />
     <ProjectReference Include="..\Linkivi.Accounts.Contracts\Linkivi.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Integrations.Contracts\Linkivi.Integrations.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Playlists.Contracts\Linkivi.Playlists.Contracts.csproj" />
   </ItemGroup>
 </Project>

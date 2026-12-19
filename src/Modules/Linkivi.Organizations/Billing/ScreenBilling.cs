@@ -13,3 +13,10 @@ internal sealed class ScreenBilling(OrganizationsDbContext db, ISignedInPerson p
                 .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false)
             : null;
 }
+
+/// <summary>The subscriptions paid by card that still run, in every company (facturation.md, rule 16).</summary>
+internal sealed class CardSubscriptions(OrganizationsDbContext db) : ICardSubscriptions
+{
+    public Task<int> RunningAsync(CancellationToken cancellationToken = default) =>
+        db.Subscriptions.IgnoreQueryFilters().CountAsync(s => s.State != SubscriptionState.Ended, cancellationToken);
+}

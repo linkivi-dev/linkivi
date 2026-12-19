@@ -55,6 +55,8 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 14. **Résiliation** : depuis la page Stripe. L'offre court jusqu'à l'échéance ; l'onglet Offre dit « Résilié : jusqu'au <date> », avec « Reprendre l'abonnement ». À l'échéance, le compte est suspendu comme à la fin de l'essai (données gardées 30 jours) ; « Choisir une offre » le réactive.
 15. **Prix** : réglés par l'équipe Linkivi dans la console (`administration.md`, règle 18) : prix HT par écran et par mois d'Essentiel et de Pro, mois offerts pour le paiement annuel (un an = prix × (12 − mois offerts)). Un nouveau prix vaut pour les nouveaux abonnements ; les entreprises déjà abonnées gardent le leur (décision du 2026-12-19).
 
+16. **Compte et mode de Stripe** : la clé de Stripe se règle dans la console (`administration.md`, règle 19). Un abonnement n'existe que dans le compte et le mode (test ou production) où il a été pris : on ne change de compte ou de mode, et on ne débranche Stripe, que lorsqu'aucun abonnement payé par carte ne court. Les produits Essentiel et Pro et le taux de TVA sont recréés chez Stripe au premier achat après un changement de compte ou de mode. Console › Offres signale « Paiements en mode test » tant que la clé est de test, et « Stripe n'est pas branché » sans clé (décision du 2026-12-19).
+
 Écarts du code (brique `brique/offres-free-essai`, ADR 0033) :
 - En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient tout (y compris Membres, Zones, Entreprise et Journal), sans bouton pour modifier ; le formulaire Entreprise est désactivé.
 - Pas de montant : les prix ne sont pas encore fixés. La pastille du menu du compte n'est pas codée ; celle du bas du menu latéral l'est.

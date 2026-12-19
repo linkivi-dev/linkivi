@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using Linkivi.Accounts.Contracts;
+using Linkivi.Integrations.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -14,14 +15,16 @@ internal static class BillingEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints, bool fake)
     {
-        endpoints.MapPost(NoticePath, async (HttpContext http, IPaymentProvider provider, SubscriptionSync sync, CancellationToken cancellationToken) =>
+        endpoints.MapPost(NoticePath, async (HttpContext http, IPaymentProvider provider, SubscriptionSync sync, IPaymentKeys keys, CancellationToken cancellationToken) =>
         {
             using var reader = new StreamReader(http.Request.Body);
             var body = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-            if (provider.ReadNotice(body, http.Request.Headers["Stripe-Signature"].FirstOrDefault()) is not { } id)
+            if (await provider.ReadNoticeAsync(body, http.Request.Headers["Stripe-Signature"].FirstOrDefault(), cancellationToken).ConfigureAwait(false) is not { } id)
             {
                 return Results.BadRequest();
             }
+
+            await keys.NoticeReceivedAsync(cancellationToken).ConfigureAwait(false);
 
             if (await provider.ReadAsync(id, cancellationToken).ConfigureAwait(false) is { } snapshot)
             {

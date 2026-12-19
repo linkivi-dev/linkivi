@@ -43,10 +43,11 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<SubscriptionSync>();
         services.AddScoped<BillingService>();
         services.AddScoped<IScreenBilling, ScreenBilling>();
+        services.AddScoped<ICardSubscriptions, CardSubscriptions>();
         switch (configuration["Billing:Source"] ?? "Stripe")
         {
             case "Stripe":
-                services.AddSingleton<IPaymentProvider, StripePaymentProvider>();
+                services.AddScoped<IPaymentProvider, StripePaymentProvider>();
                 break;
             case "Fake":
                 fakePayments = true;

@@ -19,7 +19,11 @@ internal sealed class FakePaymentProvider(TimeProvider clock) : IPaymentProvider
     private readonly ConcurrentDictionary<string, SubscriptionSnapshot> subscriptions = new(StringComparer.Ordinal);
     private int next;
 
-    public bool Ready => true;
+    public const string Account = "fake:test";
+
+    public Task<bool> ReadyAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
+
+    public Task<string?> AccountAsync(CancellationToken cancellationToken = default) => Task.FromResult<string?>(Account);
 
     /// <summary>The changes asked, latest last, for the tests.</summary>
     public ConcurrentQueue<(string Id, PriceLine Price, Proration Proration)> Changes { get; } = new();
@@ -81,8 +85,8 @@ internal sealed class FakePaymentProvider(TimeProvider clock) : IPaymentProvider
         return subscriptions.TryGetValue(providerId, out var found) ? subscriptions[providerId] = change(found) : null;
     }
 
-    public string? ReadNotice(string body, string? signature) =>
-        signature == Signature && subscriptions.ContainsKey(body) ? body : null;
+    public Task<string?> ReadNoticeAsync(string body, string? signature, CancellationToken cancellationToken = default) =>
+        Task.FromResult(signature == Signature && subscriptions.ContainsKey(body) ? body : null);
 
     private string NewId() => Interlocked.Increment(ref next).ToString("D6", CultureInfo.InvariantCulture) + Guid.NewGuid().ToString("N")[..8];
 }

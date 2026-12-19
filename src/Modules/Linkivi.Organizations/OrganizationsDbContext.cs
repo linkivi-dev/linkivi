@@ -91,6 +91,7 @@ internal sealed class OrganizationsDbContext(
             settings.Property(b => b.ProPrice).HasPrecision(10, 2);
             settings.Property(b => b.EssentialProductId).HasMaxLength(Subscription.IdMaxLength);
             settings.Property(b => b.ProProductId).HasMaxLength(Subscription.IdMaxLength);
+            settings.Property(b => b.ProviderAccount).HasMaxLength(Subscription.IdMaxLength);
             settings.Property(b => b.TaxRateId).HasMaxLength(Subscription.IdMaxLength);
         });
 

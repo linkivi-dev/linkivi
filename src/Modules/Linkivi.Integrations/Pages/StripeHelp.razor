@@ -1,0 +1,52 @@
+@inject IStringLocalizer<IntegrationText> T
+
+@* The right of Stripe's window (maquette console-integrations-stripe.html): what to do at Stripe and what Linkivi does; once plugged, the
+   webhook's address and the journal (never a value). *@
+<div class="preview">
+  @if (!Plugged)
+  {
+    <h3>@T["At", "Stripe"]</h3>
+    <ol class="help-steps">
+      <li>@((MarkupString)T["HelpStripeKey"].Value)</li>
+      <li>@((MarkupString)T["HelpStripeCards"].Value)</li>
+    </ol>
+    <h3>@T["StripeDoesRest"]</h3>
+    <ul class="help-steps">
+      <li>@T["HelpStripeWebhook"]<Address Callback="@Callback" /></li>
+      <li>@T["HelpStripePortal"]</li>
+      <li>@T["HelpStripeProducts"]</li>
+    </ul>
+    <a class="link" href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" /> @T["OpenStripe"]</a>
+  }
+  else
+  {
+    <h3>@T["Webhook"]</h3>
+    <Address Callback="@Callback" />
+    <p class="muted">@T[Server ? "WebhookServerNote" : "WebhookNote"]</p>
+    @if (Events.Count > 0)
+    {
+      <h3>@T["Journal"]</h3>
+      <dl class="facts" data-journal>
+        @foreach (var entry in Events)
+        {
+          <dt>@ProviderWords.Day(entry.At, T)</dt>
+          <dd>@T["Event_" + entry.Action] · @entry.By</dd>
+        }
+      </dl>
+    }
+  }
+</div>
+
+@code {
+  [Parameter]
+  public bool Plugged { get; set; }
+
+  [Parameter]
+  public bool Server { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Callback { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ProviderEvent> Events { get; set; } = [];
+}

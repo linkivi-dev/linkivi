@@ -7,7 +7,6 @@
   <data name="Title" xml:space="preserve"><value>Intégrations</value></data>
   <data name="Intro" xml:space="preserve"><value>Les services externes branchés pour toute la plateforme. Les comptes des clients se connectent dans leurs Réglages.</value></data>
   <data name="NonePlugged" xml:space="preserve"><value>Aucun fournisseur branché. La page de connexion ne propose que l'e-mail et le mot de passe, et les applications liées à un compte (Canva…) sont verrouillées chez tous les clients.</value></data>
-  <data name="Shipped" xml:space="preserve"><value>Livrés avec Linkivi</value></data>
   <data name="ColProvider" xml:space="preserve"><value>Fournisseur</value></data>
   <data name="ColUses" xml:space="preserve"><value>Sert à</value></data>
   <data name="ColState" xml:space="preserve"><value>État</value></data>
@@ -107,4 +106,64 @@
   <data name="UnplugSignIn" xml:space="preserve"><value>Le bouton « Se connecter avec {0} » disparaît de la page de connexion.</value></data>
   <data name="UnplugKept" xml:space="preserve"><value>Rien n'est effacé chez les clients : comptes connectés, contenus et identités liées reviennent dès que vous rebranchez.</value></data>
   <data name="UnplugCredentials" xml:space="preserve"><value>L'identifiant et le secret sont retirés de Linkivi.</value></data>
+  <data name="Block_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Block_PaymentText" xml:space="preserve"><value>Les clients paient leur offre par carte. Sans Stripe, « Choisir une offre » propose « Contacter Linkivi ».</value></data>
+  <data name="Block_Apps" xml:space="preserve"><value>Applications</value></data>
+  <data name="Block_AppsText" xml:space="preserve"><value>Débloquent des applications du Store chez tous les clients. Non branché : l'application est verrouillée.</value></data>
+  <data name="Block_SignIn" xml:space="preserve"><value>Connexion des personnes</value></data>
+  <data name="Block_SignInText" xml:space="preserve"><value>Un bouton « Se connecter avec … » sur la page de connexion. L'e-mail et le mot de passe restent toujours possibles.</value></data>
+  <data name="PluggedOne" xml:space="preserve"><value>{0} sur {1} branché</value></data>
+  <data name="PluggedMany" xml:space="preserve"><value>{0} sur {1} branchés</value></data>
+  <data name="UsePayments" xml:space="preserve"><value>Paiement des offres</value></data>
+  <data name="PaidOffers" xml:space="preserve"><value>Essentiel, Pro</value></data>
+  <data name="Shipped_Stripe" xml:space="preserve"><value>Prérempli · Paiement par carte</value></data>
+  <data name="ModeTest" xml:space="preserve"><value>Mode test</value></data>
+  <data name="SubsNone" xml:space="preserve"><value>Aucun abonnement</value></data>
+  <data name="SubsOne" xml:space="preserve"><value>1 abonnement</value></data>
+  <data name="SubsMany" xml:space="preserve"><value>{0} abonnements</value></data>
+  <data name="SecretKey" xml:space="preserve"><value>Clé secrète</value></data>
+  <data name="SecretKeyHint" xml:space="preserve"><value>Elle ne sera plus jamais affichée.</value></data>
+  <data name="KeyPublishable" xml:space="preserve"><value>C'est la clé publiable (pk_…). Collez la clé secrète (sk_…).</value></data>
+  <data name="KeyNotSecret" xml:space="preserve"><value>Une clé secrète commence par sk_ ou rk_.</value></data>
+  <data name="StripeMissing" xml:space="preserve"><value>Collez la clé secrète.</value></data>
+  <data name="StripeAccepted" xml:space="preserve"><value>Stripe accepte cette clé. Compte « {0} » ({1}), {2}. Rien n'est encore enregistré.</value></data>
+  <data name="ModeTestLong" xml:space="preserve"><value>mode test : faux paiements seulement</value></data>
+  <data name="ModeLiveLong" xml:space="preserve"><value>mode réel : de vrais paiements</value></data>
+  <data name="StripeRefused" xml:space="preserve"><value>Stripe refuse cette clé : « {0} ».</value></data>
+  <data name="StripeUnreachable" xml:space="preserve"><value>Stripe ne répond pas : {0}</value></data>
+  <data name="StripeBlocked" xml:space="preserve"><value>Clé refusée : elle est d'un autre compte ou d'un autre mode. {0} paient avec la clé actuelle. Avec une autre clé, Linkivi ne suivrait plus leurs abonnements. Résiliez-les d'abord, puis changez de clé.</value></data>
+  <data name="CompaniesPayOne" xml:space="preserve"><value>1 entreprise</value></data>
+  <data name="CompaniesPayMany" xml:space="preserve"><value>{0} entreprises</value></data>
+  <data name="SeeClients" xml:space="preserve"><value>Voir les clients</value></data>
+  <data name="StripeChange" xml:space="preserve"><value>Stripe accepte cette clé : {0}. Aucun abonnement en cours avec l'ancienne clé. À l'enregistrement, Linkivi crée le webhook et le portail dans ce mode, retire l'ancien webhook, et recrée les produits et la TVA au premier achat.</value></data>
+  <data name="WebhookMissing" xml:space="preserve"><value>Le webhook n'existe plus chez Stripe. « Enregistrer » le recrée.</value></data>
+  <data name="Account" xml:space="preserve"><value>Compte</value></data>
+  <data name="CurrentAccount" xml:space="preserve"><value>Compte actuel</value></data>
+  <data name="Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="ModeTestShort" xml:space="preserve"><value>Test</value></data>
+  <data name="ModeTestNote" xml:space="preserve"><value>Faux paiements, carte 4242 4242 4242 4242</value></data>
+  <data name="ModeLiveShort" xml:space="preserve"><value>Réel</value></data>
+  <data name="Webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="WebhookCreatedOn" xml:space="preserve"><value>Créé le {0}</value></data>
+  <data name="WebhookByHand" xml:space="preserve"><value>Réglé à la main chez Stripe</value></data>
+  <data name="LastNotice" xml:space="preserve"><value>Dernière notification reçue le {0} à {1}</value></data>
+  <data name="NoNotice" xml:space="preserve"><value>Aucune notification reçue pour l'instant</value></data>
+  <data name="Portal" xml:space="preserve"><value>Portail client</value></data>
+  <data name="Subscriptions" xml:space="preserve"><value>Abonnements</value></data>
+  <data name="RunningWith" xml:space="preserve"><value>{0} en cours avec cette clé</value></data>
+  <data name="HelpStripeKey" xml:space="preserve"><value>Dans &lt;b&gt;Développeurs › Clés API&lt;/b&gt;, révélez la &lt;b&gt;clé secrète&lt;/b&gt; et collez-la à gauche : sk_test_… pour les essais, sk_live_… pour les vrais paiements.</value></data>
+  <data name="HelpStripeCards" xml:space="preserve"><value>Dans &lt;b&gt;Paramètres › Moyens de paiement&lt;/b&gt;, ne gardez que &lt;b&gt;Cartes&lt;/b&gt;. C'est le seul réglage à faire chez Stripe.</value></data>
+  <data name="StripeDoesRest" xml:space="preserve"><value>Linkivi fait le reste à l'enregistrement</value></data>
+  <data name="HelpStripeWebhook" xml:space="preserve"><value>Le webhook qui prévient Linkivi des paiements :</value></data>
+  <data name="HelpStripePortal" xml:space="preserve"><value>Le portail client : carte, factures, résiliation (sans changement d'offre, qui se fait dans Linkivi).</value></data>
+  <data name="HelpStripeProducts" xml:space="preserve"><value>Les produits Essentiel et Pro et le taux de TVA 8,1 %, au premier achat.</value></data>
+  <data name="WebhookNote" xml:space="preserve"><value>Créé par Linkivi chez Stripe. Si vous le supprimez chez Stripe, « Tester » le dit et « Enregistrer » le recrée.</value></data>
+  <data name="WebhookServerNote" xml:space="preserve"><value>Avec les clés du serveur, le webhook se crée à la main chez Stripe et son secret va dans Stripe__WebhookSecret.</value></data>
+  <data name="ServerTextStripe" xml:space="preserve"><value>La clé vient de la configuration du serveur ({0}) et l'emporte sur la console. Retirez-la du serveur pour la régler ici.</value></data>
+  <data name="ServerKey" xml:space="preserve"><value>Réglée sur le serveur</value></data>
+  <data name="OpenStripe" xml:space="preserve"><value>Ouvrir Stripe</value></data>
+  <data name="Event_WebhookCreated" xml:space="preserve"><value>Webhook et portail créés</value></data>
+  <data name="UnplugStripe" xml:space="preserve"><value>La clé quitte Linkivi et le webhook est retiré chez Stripe. Chez les clients, « Choisir une offre » revient à « Contacter Linkivi ».</value></data>
+  <data name="UnplugStripeBlocked" xml:space="preserve"><value>{0} paient par carte. Sans Stripe, Linkivi ne suivrait plus leurs paiements. Résiliez leurs abonnements d'abord.</value></data>
+  <data name="Done_stripe" xml:space="preserve"><value>Stripe est branché. Les clients peuvent payer leur offre par carte.</value></data>
 </root>

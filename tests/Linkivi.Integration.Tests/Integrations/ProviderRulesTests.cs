@@ -62,17 +62,19 @@ public class ProviderRulesTests
     }
 
     [Fact]
-    public void Nine_providers_are_shipped_by_name_and_Canva_unlocks_its_application()
+    public void Ten_providers_are_shipped_by_name_Canva_unlocks_its_application_and_Stripe_serves_payment()
     {
         var keys = ProviderCatalog.All.Select(p => p.Key).ToList();
         var canva = ProviderCatalog.Find("canva")!;
+        var stripe = ProviderCatalog.Find("stripe")!;
 
-        Assert.Equal(["apple", "canva", "facebook", "github", "gitlab", "google", "linkedin", "microsoft", "slack"], keys);
+        Assert.Equal(["apple", "canva", "facebook", "github", "gitlab", "google", "linkedin", "microsoft", "slack", "stripe"], keys);
         Assert.Equal(ProviderCatalog.All.Select(p => p.Name).Order(StringComparer.Ordinal), ProviderCatalog.All.Select(p => p.Name));
         Assert.Equal([Linkivi.Playlists.Contracts.IInstalledApplications.Canva], canva.Applications);
         Assert.Equal((false, true, "/canva/callback"), (canva.SignIn, canva.Apps, canva.Callback));
         Assert.Equal("/login/provider/microsoft/callback", ProviderCatalog.Find("microsoft")!.Callback);
         Assert.True(ProviderCatalog.Find("microsoft")!.SignIn && ProviderCatalog.Find("microsoft")!.Apps);
+        Assert.Equal((true, false, false, "/billing/stripe"), (stripe.IsStripe, stripe.SignIn, stripe.Apps, stripe.Callback));
     }
 
     [Fact]

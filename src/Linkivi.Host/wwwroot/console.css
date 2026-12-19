@@ -21,7 +21,18 @@ a.org-row:hover { background: var(--hover); }
 .page-head .actions form { display: contents; }
 .side-nav .sign-out { width: 100%; background: none; border: 0; font: inherit; cursor: pointer; text-align: left; }
 /* Console › Intégrations (administration.md, rules 10 to 16; maquette console-integrations.html). */
-.provider-group { margin: 0 0 -12px; }
+.int-block { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.int-block + .int-block { margin-top: 28px; }
+.int-block-head { display: flex; align-items: flex-start; gap: 12px; }
+.int-block-head > div { flex: 1; }
+.int-block-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.int-block-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.int-block-icon { width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; }
+.int-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.int-sub { margin: 4px 0 -4px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.stripe-facts { margin: 4px 0 0; }
+.stripe-facts dd small { display: block; color: var(--text-2); font-size: 12px; }
+.mode-tag { margin-left: 6px; }
 .provider-logo { width: 20px; height: 20px; flex: none; display: inline-block; }
 .provider-tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
 .provider-tile .provider-logo { width: 22px; height: 22px; }
@@ -71,6 +82,7 @@ input[type=checkbox].switch:focus-visible { outline: 2px solid var(--focus); out
   .provider-row .cell-state { grid-area: state; text-align: right; }
   .provider-row .row-actions { grid-area: action; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .int-block-head { flex-wrap: wrap; }
 }
 
 /* « Ajouter un fournisseur » (administration.md, rule 17): only the fields of the model chosen, without script. */

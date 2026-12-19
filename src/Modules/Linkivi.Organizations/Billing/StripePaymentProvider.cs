@@ -1,5 +1,5 @@
 using System.Globalization;
-using Microsoft.Extensions.Configuration;
+using Linkivi.Integrations.Contracts;
 using Stripe;
 using Stripe.Checkout;
 using Plan = Linkivi.Organizations.Contracts.Plan;
@@ -8,28 +8,41 @@ namespace Linkivi.Organizations.Billing;
 
 /// <summary>
 /// Stripe Billing (ADR 0038): the payment page, the customer's page, the subscription with a price given inline at each change, and its
-/// signed notices. Keys from <c>Stripe:SecretKey</c> and <c>Stripe:WebhookSecret</c>. Amounts are in centimes of CHF.
+/// signed notices. Keys from Console › Intégrations, or the server's configuration (<see cref="IPaymentKeys"/>). Amounts in centimes of CHF.
 /// </summary>
-internal sealed class StripePaymentProvider(IConfiguration configuration) : IPaymentProvider
+internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProvider
 {
     private const string Currency = "chf";
     private const string OrganizationKey = "organization_id";
     private const string PlanKey = "plan";
     private const string MonthlyPriceKey = "monthly_price";
 
-    private string? SecretKey => configuration["Stripe:SecretKey"] is { Length: > 0 } key ? key : null;
+    private PaymentKeys? keys;
+    private bool read;
 
-    private string? WebhookSecret => configuration["Stripe:WebhookSecret"] is { Length: > 0 } secret ? secret : null;
+    public async Task<bool> ReadyAsync(CancellationToken cancellationToken = default) => await KeysAsync(cancellationToken).ConfigureAwait(false) is not null;
 
-    public bool Ready => SecretKey is not null && WebhookSecret is not null;
+    public async Task<string?> AccountAsync(CancellationToken cancellationToken = default) => (await KeysAsync(cancellationToken).ConfigureAwait(false))?.Account;
 
-    private StripeClient Client => new(SecretKey ?? throw new InvalidOperationException("Stripe:SecretKey is missing."));
+    private async Task<PaymentKeys?> KeysAsync(CancellationToken cancellationToken)
+    {
+        if (!read)
+        {
+            keys = await payment.GetAsync(cancellationToken).ConfigureAwait(false);
+            read = true;
+        }
+
+        return keys;
+    }
+
+    private async Task<StripeClient> ClientAsync(CancellationToken cancellationToken) =>
+        new((await KeysAsync(cancellationToken).ConfigureAwait(false))?.SecretKey ?? throw new InvalidOperationException("Stripe is not plugged."));
 
     public async Task<string> CreateProductAsync(string name, CancellationToken cancellationToken = default) =>
-        (await new ProductService(Client).CreateAsync(new ProductCreateOptions { Name = name }, cancellationToken: cancellationToken).ConfigureAwait(false)).Id;
+        (await new ProductService(await ClientAsync(cancellationToken).ConfigureAwait(false)).CreateAsync(new ProductCreateOptions { Name = name }, cancellationToken: cancellationToken).ConfigureAwait(false)).Id;
 
     public async Task<string> CreateTaxRateAsync(decimal percent, CancellationToken cancellationToken = default) =>
-        (await new TaxRateService(Client).CreateAsync(
+        (await new TaxRateService(await ClientAsync(cancellationToken).ConfigureAwait(false)).CreateAsync(
             new TaxRateCreateOptions { DisplayName = "TVA", Percentage = percent, Inclusive = false, Country = "CH", Jurisdiction = "CH" },
             cancellationToken: cancellationToken).ConfigureAwait(false)).Id;
 
@@ -67,22 +80,27 @@ internal sealed class StripePaymentProvider(IConfiguration configuration) : IPay
                 Metadata = Metadata(request.OrganizationId, price),
             },
         };
-        var session = await new SessionService(Client).CreateAsync(options, cancellationToken: cancellationToken).ConfigureAwait(false);
+        var session = await new SessionService(await ClientAsync(cancellationToken).ConfigureAwait(false)).CreateAsync(options, cancellationToken: cancellationToken).ConfigureAwait(false);
         return new Uri(session.Url);
     }
 
     public async Task<Uri> PortalAsync(string customerId, Uri returnUrl, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(returnUrl);
-        var session = await new Stripe.BillingPortal.SessionService(Client).CreateAsync(
-            new Stripe.BillingPortal.SessionCreateOptions { Customer = customerId, ReturnUrl = returnUrl.ToString() },
+        var session = await new Stripe.BillingPortal.SessionService(await ClientAsync(cancellationToken).ConfigureAwait(false)).CreateAsync(
+            new Stripe.BillingPortal.SessionCreateOptions
+            {
+                Customer = customerId,
+                ReturnUrl = returnUrl.ToString(),
+                Configuration = (await KeysAsync(cancellationToken).ConfigureAwait(false))?.PortalConfiguration,
+            },
             cancellationToken: cancellationToken).ConfigureAwait(false);
         return new Uri(session.Url);
     }
 
     public async Task<SubscriptionSnapshot?> ReadAsync(string providerId, CancellationToken cancellationToken = default)
     {
-        var subscription = await new SubscriptionService(Client).GetAsync(
+        var subscription = await new SubscriptionService(await ClientAsync(cancellationToken).ConfigureAwait(false)).GetAsync(
             providerId, new SubscriptionGetOptions { Expand = ["default_payment_method"] }, cancellationToken: cancellationToken).ConfigureAwait(false);
         if (!subscription.Metadata.TryGetValue(OrganizationKey, out var organization) || !Guid.TryParse(organization, out var organizationId)
             || !subscription.Metadata.TryGetValue(PlanKey, out var planName) || !Enum.TryParse<Plan>(planName, out var plan)
@@ -108,7 +126,7 @@ internal sealed class StripePaymentProvider(IConfiguration configuration) : IPay
     public async Task ChangeAsync(string providerId, PriceLine price, Proration proration, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(price);
-        var service = new SubscriptionService(Client);
+        var service = new SubscriptionService(await ClientAsync(cancellationToken).ConfigureAwait(false));
         var subscription = await service.GetAsync(providerId, cancellationToken: cancellationToken).ConfigureAwait(false);
         var organizationId = Guid.Parse(subscription.Metadata[OrganizationKey]);
         await service.UpdateAsync(providerId, new SubscriptionUpdateOptions
@@ -139,12 +157,13 @@ internal sealed class StripePaymentProvider(IConfiguration configuration) : IPay
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
-    public Task ResumeAsync(string providerId, CancellationToken cancellationToken = default) =>
-        new SubscriptionService(Client).UpdateAsync(providerId, new SubscriptionUpdateOptions { CancelAtPeriodEnd = false }, cancellationToken: cancellationToken);
+    public async Task ResumeAsync(string providerId, CancellationToken cancellationToken = default) =>
+        await new SubscriptionService(await ClientAsync(cancellationToken).ConfigureAwait(false))
+            .UpdateAsync(providerId, new SubscriptionUpdateOptions { CancelAtPeriodEnd = false }, cancellationToken: cancellationToken).ConfigureAwait(false);
 
-    public string? ReadNotice(string body, string? signature)
+    public async Task<string?> ReadNoticeAsync(string body, string? signature, CancellationToken cancellationToken = default)
     {
-        if (WebhookSecret is not { } secret || signature is null)
+        if ((await KeysAsync(cancellationToken).ConfigureAwait(false))?.SigningSecret is not { } secret || signature is null)
         {
             return null;
         }

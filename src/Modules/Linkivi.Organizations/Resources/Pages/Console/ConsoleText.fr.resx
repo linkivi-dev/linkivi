@@ -127,4 +127,7 @@
   <data name="PaymentEndedAlert" xml:space="preserve"><value>Abonnement terminé le {0}. Données supprimées le {1} si aucune offre n'est choisie. Changer d'offre réactive le client.</value></data>
   <data name="Payment" xml:space="preserve"><value>Paiement</value></data>
   <data name="PaidByCard" xml:space="preserve"><value>Carte, via Stripe : l'offre se change depuis le compte du client.</value></data>
+  <data name="PaymentOff" xml:space="preserve"><value>Stripe n'est pas branché : les clients voient « Contacter Linkivi » au lieu du paiement par carte.</value></data>
+  <data name="PaymentSet" xml:space="preserve"><value>Brancher Stripe</value></data>
+  <data name="PaymentTest" xml:space="preserve"><value>Paiements en mode test : aucune carte n'est vraiment débitée.</value></data>
 </root>

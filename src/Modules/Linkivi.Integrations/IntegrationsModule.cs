@@ -32,10 +32,13 @@ public sealed class IntegrationsModule : IModule
         services.AddScoped<ProviderSettings>();
         services.AddScoped<AddedDirectory>();
         services.AddScoped<AddedSettings>();
+        services.AddScoped<IPaymentKeys, Payments.PaymentKeysReader>();
+        services.AddScoped<Payments.StripeSettings>();
         switch (configuration[SourceKey] ?? "Web")
         {
             case "Web":
                 services.AddSingleton<ICredentialsCheck, WebCredentialsCheck>();
+                services.AddSingleton<Payments.IStripeAccount, Payments.WebStripeAccount>();
                 services.AddSingleton<IIdentityExchange, WebIdentityExchange>();
                 services.AddHttpClient(WebIdentityExchange.Client, client =>
                     {
@@ -60,6 +63,7 @@ public sealed class IntegrationsModule : IModule
             case "Fake":
                 fake = true;
                 services.AddSingleton<ICredentialsCheck, FakeCredentialsCheck>();
+                services.AddSingleton<Payments.IStripeAccount, Payments.FakeStripeAccount>();
                 services.AddSingleton<IIdentityExchange, FakeIdentityExchange>();
                 services.AddSingleton<IProviderDiscovery, FakeProviderDiscovery>();
                 break;

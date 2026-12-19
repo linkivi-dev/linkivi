@@ -155,6 +155,11 @@ namespace Linkivi.Integrations.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("key");
 
+                    b.Property<string>("AccountName")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("account_name");
+
                     b.Property<bool>("AppsOn")
                         .HasColumnType("boolean")
                         .HasColumnName("apps_on");
@@ -173,9 +178,22 @@ namespace Linkivi.Integrations.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("key_id");
 
+                    b.Property<DateTimeOffset?>("LastNoticeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_notice_at");
+
+                    b.Property<bool>("Live")
+                        .HasColumnType("boolean")
+                        .HasColumnName("live");
+
                     b.Property<DateTimeOffset?>("PluggedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("plugged_at");
+
+                    b.Property<string>("PortalId")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("portal_id");
 
                     b.Property<bool>("Refused")
                         .HasColumnType("boolean")
@@ -193,10 +211,23 @@ namespace Linkivi.Integrations.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("sign_in_on");
 
+                    b.Property<string>("SigningSecret")
+                        .HasColumnType("text")
+                        .HasColumnName("signing_secret");
+
                     b.Property<string>("TeamId")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("team_id");
+
+                    b.Property<DateTimeOffset?>("WebhookCreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("webhook_created_at");
+
+                    b.Property<string>("WebhookId")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("webhook_id");
 
                     b.HasKey("Key")
                         .HasName("pk_providers");
