@@ -204,6 +204,27 @@
     .modal-foot { flex-direction: column-reverse; } .modal-foot .btn { width: 100%; }
     .checkout-sketch { margin: 16px; padding: 16px; }
   }
+  /* Thème sombre (app.css, :root[data-theme="dark"]) */
+  .dark {
+    --bg: #081628; --surface: #0f2340; --surface-2: #13294a; --hover: #163052; --selected: #18365e;
+    --text: #e8eef5; --text-2: #9aaabd; --text-3: #6f8199;
+    --border: #1f3657; --border-strong: #2d4a70;
+    --primary: #e8eef5; --primary-text: #0b1f3a;
+    --accent: #6aa8e0; --focus: #6aa8e0; --brand: #f2a81d;
+    --ok: #3cb37a; --ok-bg: #12362a; --ok-text: #8fdcb3;
+    --warn: #e0a243; --warn-bg: #3a2c12; --warn-text: #f1cd8c;
+    --danger: #e5594f; --danger-bg: #3d1a1a; --danger-text: #f4aaa4;
+    --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45); --veil: rgba(0, 0, 0, 0.55);
+    color-scheme: dark; background: #04101f; color: var(--text);
+  }
+  .dark .plan { color: color-mix(in srgb, var(--plan) 45%, #ffffff); background: color-mix(in srgb, var(--plan) 26%, var(--surface)); }
+  .dark .plan-free { --plan: #9aaabd; }
+  .dark .plan-essential { --plan: #6aa8e0; }
+  .dark .plan-pro { --plan: #a58ae6; }
+  .dark .toast { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+  .theme-switch { display: inline-flex; margin-top: 16px; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+  .theme-switch button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--text-2); padding: 6px 14px; border-radius: var(--r-sm); cursor: pointer; }
+  .theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -242,6 +263,7 @@
 <header class="sheet-head">
   <h1>Acheter une offre — proposition</h1>
   <p>Le propriétaire choisit Essentiel ou Pro et paie lui-même par carte, sur la page de paiement sécurisée de Stripe. Linkivi ne voit jamais la carte. Free s'appelle désormais « Essai ». Montants d'exemple : 12 CHF (Essentiel) et 20 CHF (Pro) par écran et par mois. Les pointillés marquent ce qui est à décider.</p>
+  <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
 </header>
 
 <main class="board">
@@ -279,7 +301,6 @@
             <span class="total"><span>3 écrans × 12 CHF</span><span>36 CHF par mois</span></span>
             <span class="note-inline proposal">Votre essai continue : rien n'est prélevé avant le 24 décembre.</span>
           </div>
-          <span class="onprem-line"><svg class="i i-sm"><use href="#server"/></svg>Sur vos propres serveurs ? <a class="link" href="#">Contacter Linkivi pour On premise</a></span>
         </div>
         <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Continuer vers le paiement</button></div>
       </div>
@@ -344,7 +365,6 @@
           <dt>Prochain prélèvement</dt><dd>24 décembre 2026</dd>
           <dt>Carte</dt><dd>Visa •••• 4242</dd>
         </dl>
-        <p class="muted">« Gérer l'abonnement » ouvre la page Stripe du client : changer de carte, télécharger les factures, résilier.</p>
       </section>
     </div>
   </section>
@@ -392,7 +412,6 @@
         <div class="modal-body">
           <div class="checkout-sketch" style="margin:0; padding:14px">Code, nom, zone : inchangés</div>
           <p class="alert alert-neutral">Ce 4<sup>e</sup> écran ajoute 12 CHF par mois à votre abonnement, au prorata pour ce mois.</p>
-          <p class="muted">Propriétaire seulement. Les administrateurs et éditeurs voient « Ce 4<sup>e</sup> écran s'ajoute à l'abonnement », sans montant.</p>
         </div>
         <div class="modal-foot"><button class="btn btn-secondary">Annuler</button><button class="btn btn-primary">Connecter</button></div>
       </div>
@@ -405,7 +424,6 @@
     <div class="page-full">
       <div class="alert alert-warn plan-banner"><svg class="i"><use href="#alert"/></svg>
         <span class="row-inline"><span>Le paiement du 24 janvier a échoué. Mettez à jour la carte avant le <span class="proposal">7 février</span>, sinon le compte sera suspendu.</span><button class="btn btn-secondary btn-small">Mettre à jour la carte</button></span></div>
-      <p class="muted">Stripe réessaie seul pendant ce délai. Passé le délai : même suspension qu'à la fin de l'essai (écrans « Compte suspendu », lecture seule, données gardées 30 jours). Payer réactive tout de suite. Les administrateurs voient le bandeau sans le bouton, avec le nom du propriétaire.</p>
     </div>
   </section>
 
@@ -451,7 +469,6 @@
         <section class="section">
           <span class="plan plan-lg plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span>
           <dl class="facts"><dt>Paiement</dt><dd>Carte, via Stripe</dd><dt>Écrans</dt><dd>3</dd></dl>
-          <p class="alert alert-neutral proposal">Ce client paie par carte : son offre se change depuis son compte. « Changer d'offre » ici sert aux offres offertes (testeurs, partenaires), sans paiement.</p>
         </section>
       </div>
     </section>
@@ -478,5 +495,13 @@
   </ol>
 </section>
 
+<script>
+{
+  const set = d => { document.body.classList.toggle('dark', d); document.getElementById('th-light').setAttribute('aria-pressed', !d); document.getElementById('th-dark').setAttribute('aria-pressed', d); };
+  document.getElementById('th-light').addEventListener('click', () => set(false));
+  document.getElementById('th-dark').addEventListener('click', () => set(true));
+  if (document.documentElement.dataset.theme === 'dark' || location.hash === '#sombre') set(true);
+}
+</script>
 </body>
 </html>
