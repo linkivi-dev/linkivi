@@ -2,6 +2,7 @@
 @using Linkivi.Host.Components.Home
 @inject IStringLocalizer<HomeText> T
 @inject HomeReader Reader
+@inject IOffers Offers
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
@@ -11,7 +12,10 @@
       <h1>@T["Title"]</h1>
       @if (view is not null)
       {
-        <p class="muted home-date">@view.Company · @Today<span data-updated data-seconds="@T["Updated", "{0}"]" data-minutes="@T["UpdatedMinutes", "{0}"]"> · @T["Updated", 0]</span></p>
+        <p class="muted home-date">@if (offer is not null)
+        {
+          <a class="home-plan" href="/organization/offer" data-home-plan="@offer.Plan"><PlanPill Plan="offer.Plan" /></a>
+        }<span>@view.Company · @Today<span data-updated data-seconds="@T["Updated", "{0}"]" data-minutes="@T["UpdatedMinutes", "{0}"]"> · @T["Updated", 0]</span></span></p>
       }
     </div>
     @if (view is { Starting: false, CanEdit: true })
@@ -55,8 +59,13 @@
 
 @code {
   private HomeView? view;
+  private OfferStatus? offer;
 
   private string Today => TimeZoneInfo.ConvertTime(view!.Now, view.Zone).ToString(T["DateFormat"], CultureInfo.CurrentCulture);
 
-  protected override async Task OnInitializedAsync() => view = await Reader.ReadAsync();
+  protected override async Task OnInitializedAsync()
+  {
+    view = await Reader.ReadAsync();
+    offer = await Offers.CurrentAsync();
+  }
 }

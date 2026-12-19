@@ -32,6 +32,10 @@ public class OfferTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "offre-choisir");
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-offer]")).ToContainTextAsync("Toutes les fonctions de Pro");
+        await page.Locator("[data-offer]").GetByRole(AriaRole.Link, new() { Name = "Choisir une offre" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("/organization/offer\\?choose=1$"));
+        await Assertions.Expect(page.Locator("[data-buy-offer]")).ToBeVisibleAsync();
+        await page.GotoAsync("/organization/offer");
         await RunningLinkivi.CaptureAsync(page, "offre-free");
 
         await linkivi.GiveFreeAsync(email, TimeSpan.Zero);
@@ -74,6 +78,9 @@ public class OfferTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator("main")).ToContainTextAsync("Visa •••• 4242");
         await Assertions.Expect(page.Locator("[data-offer-banner]")).ToHaveCountAsync(0);
         await RunningLinkivi.CaptureAsync(page, "offre-abonnement");
+        await page.GotoAsync("/");
+        await Assertions.Expect(page.Locator("[data-home-plan='Essential']")).ToContainTextAsync("Essentiel");
+        await RunningLinkivi.CaptureAsync(page, "accueil-offre");
 
         var team = await linkivi.NewPageAsync("fr-CH");
         await team.SetViewportSizeAsync(1440, 900);
@@ -85,7 +92,7 @@ public class OfferTests(RunningLinkivi linkivi)
         await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix enregistrés.");
 
-        await page.ReloadAsync();
+        await page.GotoAsync("/organization/offer");
         await Assertions.Expect(page.Locator("[data-amount]")).ToContainTextAsync("12,00");
         await team.Locator("input[name='Input.Essential']").FillAsync("12");
         await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();

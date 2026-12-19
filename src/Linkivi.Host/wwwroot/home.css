@@ -1,7 +1,8 @@
 /* Page d'accueil (spec accueil.md, maquette accueil-tableau-de-bord.html). */
 .home { gap: 20px; }
 .home .page-head { align-items: flex-start; }
-.home-date { margin: 4px 0 0; font-size: 13px; }
+.home-date { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; font-size: 13px; }
+.home-plan { display: inline-flex; text-decoration: none; }
 .home-shortcuts { flex-wrap: wrap; }
 .stat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .stat.is-eco { border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
