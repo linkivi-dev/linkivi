@@ -199,6 +199,13 @@
   .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; flex: none; }
   .note-inline { font-size: 13px; color: var(--text-2); }
   .offer-card > .plan, .section > .plan { align-self: flex-start; }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .price-table th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text-2); padding: 0 12px 8px 0; }
+  .price-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  .money { display: inline-flex; align-items: center; height: var(--h); border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+  .money input { font: inherit; font-size: 14px; width: 80px; height: 100%; border: 0; padding: 0 10px; background: transparent; color: var(--text); text-align: right; }
+  .money span { padding: 0 10px; color: var(--text-2); font-size: 13px; background: var(--surface-2); height: 100%; display: flex; align-items: center; border-left: 1px solid var(--border); }
+  .setting-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; }
   @container (max-width: 480px) {
     .offer-cards { grid-template-columns: 1fr; }
     .modal-foot { flex-direction: column-reverse; } .modal-foot .btn { width: 100%; }
@@ -262,7 +269,7 @@
 
 <header class="sheet-head">
   <h1>Acheter une offre — proposition</h1>
-  <p>Le propriétaire choisit Essentiel ou Pro et paie lui-même par carte, sur la page de paiement sécurisée de Stripe. Linkivi ne voit jamais la carte. Free s'appelle désormais « Essai ». Montants d'exemple : 12 CHF (Essentiel) et 20 CHF (Pro) par écran et par mois. Les pointillés marquent ce qui est à décider.</p>
+  <p>Le propriétaire choisit Essentiel ou Pro et paie lui-même par carte, sur la page de paiement sécurisée de Stripe. Linkivi ne voit jamais la carte. Free s'appelle désormais « Essai ». Les prix (en CHF) et les mois offerts du paiement annuel se règlent dans la console de la plateforme (cadre 12) ; ici, 12 CHF pour Essentiel et 20 CHF pour Pro par écran et par mois, 2 mois offerts par an. Les pointillés marquent ce qui est à décider.</p>
   <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
 </header>
 
@@ -275,13 +282,13 @@
       <div class="modal modal-wide" role="dialog" aria-labelledby="t1">
         <div class="modal-head"><h2 id="t1">Choisir une offre</h2><span class="modal-close">×</span></div>
         <div class="modal-body">
-          <div class="billing-toggle proposal" role="radiogroup" aria-label="Paiement">
+          <div class="billing-toggle" role="radiogroup" aria-label="Paiement">
             <span role="radio" aria-checked="true">Par mois</span><span role="radio" aria-checked="false">Par an <em>2 mois offerts</em></span>
           </div>
           <div class="offer-cards" role="radiogroup" aria-label="Offre">
             <div class="offer-card" role="radio" aria-checked="true">
               <div class="top-row"><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></div>
-              <span class="offer-price proposal">12 CHF <small>par écran et par mois</small></span>
+              <span class="offer-price">12 CHF <small>par écran et par mois</small></span>
               <ul class="offer-points proposal">
                 <li><svg class="i i-sm"><use href="#check"/></svg>Contenu à définir</li>
                 <li><svg class="i i-sm"><use href="#check"/></svg>Contenu à définir</li>
@@ -289,7 +296,7 @@
             </div>
             <div class="offer-card" role="radio" aria-checked="false">
               <div class="top-row"><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span></div>
-              <span class="offer-price proposal">20 CHF <small>par écran et par mois</small></span>
+              <span class="offer-price">20 CHF <small>par écran et par mois</small></span>
               <ul class="offer-points proposal">
                 <li><svg class="i i-sm"><use href="#check"/></svg>Tout Essentiel</li>
                 <li><svg class="i i-sm"><use href="#check"/></svg>Contenu à définir</li>
@@ -444,6 +451,41 @@
     </div>
   </section>
 
+
+  <!-- 12. Console : prix des offres -->
+  <section class="frame frame-full">
+    <div class="frame-label"><b>12. Console de la plateforme › Offres</b> · super-administrateur · prix et paiement annuel</div>
+    <div class="app" style="min-height: 0">
+      <nav class="side-nav" aria-label="Console">
+        <span class="wordmark">linkiv<b>i</b></span>
+        <div class="nav-group">Console</div>
+        <a class="nav-item" href="#"><svg class="i"><use href="#user"/></svg>Clients</a>
+        <a class="nav-item" href="#" aria-current="page"><svg class="i"><use href="#card"/></svg>Offres</a>
+        <a class="nav-item" href="#"><svg class="i"><use href="#apps"/></svg>Intégrations</a>
+      </nav>
+      <div class="page-full">
+        <div class="page-head"><h1>Offres</h1></div>
+        <section class="section">
+          <h2 style="margin:0; font-size:16px; font-weight:500">Prix par écran et par mois</h2>
+          <table class="price-table">
+            <thead><tr><th>Offre</th><th>Prix</th><th>Clients</th></tr></thead>
+            <tbody>
+              <tr><td><span class="plan plan-essential"><svg class="i"><use href="#check-circle"/></svg>Essentiel</span></td><td><span class="money"><input value="12.00" aria-label="Prix d'Essentiel"><span>CHF</span></span></td><td>14</td></tr>
+              <tr><td><span class="plan plan-pro"><svg class="i"><use href="#star"/></svg>Pro</span></td><td><span class="money"><input value="20.00" aria-label="Prix de Pro"><span>CHF</span></span></td><td>3</td></tr>
+            </tbody>
+          </table>
+          <p class="muted proposal">Un nouveau prix vaut pour les nouveaux abonnements. Les clients déjà abonnés gardent leur prix.</p>
+        </section>
+        <section class="section">
+          <h2 style="margin:0; font-size:16px; font-weight:500">Paiement annuel</h2>
+          <div class="setting-row"><span>Mois offerts pour un paiement par an</span><span class="money"><input value="2" aria-label="Mois offerts" style="width:56px"><span>mois</span></span></div>
+          <p class="muted">Avec 2 mois offerts, un an d'Essentiel coûte 10 × 12 = 120 CHF par écran. À 0, le choix « Par an » est masqué.</p>
+        </section>
+        <div><button class="btn btn-primary">Enregistrer</button></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 10. Téléphone -->
   <div class="row-of-phones">
     <section class="frame frame-phone" style="min-height: 760px">
@@ -480,10 +522,10 @@
   <h2>Décisions à prendre</h2>
   <ol>
     <li><b>Acheter pendant l'essai</b> : l'offre s'active tout de suite et le premier prélèvement a lieu à la fin des 7 jours (proposé). <span>Autre choix : payer tout de suite, l'essai s'arrête.</span></li>
-    <li><b>Prix et contenu d'Essentiel et de Pro</b> : les montants (12 et 20 CHF par écran et par mois) et les points sont des exemples. <span>Il faut tes vrais chiffres et la liste de ce que Pro a en plus avant de coder.</span></li>
-    <li><b>Paiement annuel</b> : proposé avec 2 mois offerts. <span>Autre choix : par mois seulement au début.</span></li>
-    <li><b>Devise et TVA</b> : CHF seulement, prix affichés hors TVA, la TVA suisse ajoutée par Stripe sur la facture (proposé). <span>Ajouter l'euro plus tard pour les clients hors de Suisse ?</span></li>
-    <li><b>Moyens de paiement</b> : carte seulement au début (proposé). <span>TWINT, prélèvement SEPA ou facture plus tard ?</span></li>
+    <li><b>Prix</b> : un prix par écran et par mois pour Essentiel et pour Pro, réglé dans la console (cadre 12, ta demande). Un nouveau prix vaut pour les nouveaux abonnements ; les clients déjà abonnés gardent le leur (proposé). <span>Il reste à dire ce que Pro a de plus qu'Essentiel.</span></li>
+    <li><b>Paiement annuel</b> : le nombre de mois offerts se règle dans la console (ta demande) ; à 0, le paiement par an est masqué.</li>
+    <li><b>TVA</b> : prix en CHF seulement (ta demande), affichés hors TVA, la TVA suisse ajoutée par Stripe sur la facture (proposé). <span>Ou des prix TVA comprise ?</span></li>
+    <li><b>Moyen de paiement</b> : carte de crédit via Stripe (ta demande).</li>
     <li><b>Écrans facturés</b> : les écrans connectés, au moins 1. Un écran connecté s'ajoute aussitôt, au prorata ; un écran supprimé baisse le montant au prochain prélèvement (proposé).</li>
     <li><b>Changer d'offre dans Linkivi</b> : monter à Pro tout de suite avec la différence au prorata ; descendre à Essentiel à l'échéance, sans remboursement (proposé). <span>Autre choix : tout changement passe par la page Stripe.</span></li>
     <li><b>Paiement refusé</b> : 14 jours pour mettre à jour la carte, puis suspension comme à la fin de l'essai (proposé).</li>
