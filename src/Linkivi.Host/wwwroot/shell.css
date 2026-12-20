@@ -1,8 +1,9 @@
 /* Coquille : menu latéral, menu du compte, barre d'onglets du téléphone, pages, listes, fenêtres. */
 .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 .top { display: none; }
+/* z-index : le menu latéral (sticky) est un contexte d'empilement ; sans lui, le menu du compte qui en déborde passe sous les cartes de la page. */
 .side-nav {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+  position: sticky; top: 0; z-index: 30; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
   padding: 18px 12px 12px; background: var(--surface); border-right: 1px solid var(--border);
 }
 .side-nav > .wordmark { padding: 2px 10px 18px; }

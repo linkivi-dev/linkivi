@@ -33,6 +33,7 @@ public class CanvaMediaTabTests(RunningLinkivi linkivi)
         var card = page.Locator("[data-canva-design='fake-safety']");
         await Assertions.Expect(card).ToContainTextAsync("Dans aucune liste");
         await RunningLinkivi.CaptureAsync(page, "medias-canva");
+        await AccountMenuIsOnTopAsync(page);
 
         await card.Locator(".media-open").ClickAsync();
         var viewer = page.GetByRole(AriaRole.Dialog, new() { Name = "Consignes de sécurité" });
@@ -58,5 +59,20 @@ public class CanvaMediaTabTests(RunningLinkivi linkivi)
         await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Light });
         await page.SetViewportSizeAsync(390, 844);
         await RunningLinkivi.CaptureAsync(page, "medias-canva-telephone");
+    }
+
+    /// <summary>The account menu, opened at the bottom of the side menu, stays above the cards it overlaps (shell.css, « .side-nav »).</summary>
+    private static async Task AccountMenuIsOnTopAsync(IPage page)
+    {
+        await page.SetViewportSizeAsync(1440, 760);
+        await page.Locator(".side-nav .account-menu > summary").ClickAsync();
+        var menu = page.Locator(".side-nav .account-menu > .menu");
+        await Assertions.Expect(menu).ToBeVisibleAsync();
+        var box = (await menu.BoundingBoxAsync())!;
+        var onTop = await page.EvaluateAsync<bool>(
+            "p => !!document.elementFromPoint(p.x, p.y)?.closest('.account-menu')", new { x = (double)(box.X + box.Width - 6), y = (double)(box.Y + 12) });
+        Assert.True(onTop, "The account menu is under the page.");
+        await page.Locator(".side-nav .account-menu > summary").ClickAsync();
+        await page.SetViewportSizeAsync(1440, 900);
     }
 }
