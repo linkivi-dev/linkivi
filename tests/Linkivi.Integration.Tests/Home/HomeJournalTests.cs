@@ -71,7 +71,8 @@ public class HomeJournalTests(PostgresFixture postgres)
 
         Assert.Contains("a modifié la liste « Bienvenue »", home, StringComparison.Ordinal);
         Assert.Contains("a retouché « Façade »", home, StringComparison.Ordinal);
-        Assert.Contains("il y a 1 h", home, StringComparison.Ordinal);
+        var zurich = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
+        Assert.Contains(zurich.Hour == 0 ? "hier à " : "il y a 1 h", home, StringComparison.Ordinal);
         Assert.Equal(5, lines);
     }
 
