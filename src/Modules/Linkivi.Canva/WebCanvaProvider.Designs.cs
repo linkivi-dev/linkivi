@@ -165,7 +165,8 @@ internal sealed partial class WebCanvaProvider : ICanvaDesignSource
             Number(thumbnail, "width"),
             Number(thumbnail, "height"),
             Text(thumbnail, "url"),
-            item.TryGetProperty("updated_at", out var updated) && updated.TryGetInt64(out var seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null);
+            item.TryGetProperty("updated_at", out var updated) && updated.TryGetInt64(out var seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null,
+            item.TryGetProperty("urls", out var urls) && Text(urls, "edit_url") is { } edit && edit.StartsWith("https://", StringComparison.Ordinal) ? edit : null);
     }
 
     private static int Number(JsonElement element, string name) =>

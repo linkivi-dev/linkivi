@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Media</value></data>
+  <data name="OpenCanva" xml:space="preserve"><value>Open Canva</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search all designs</value></data>
+  <data name="DownTitle" xml:space="preserve"><value>Canva is not answering</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connect the company's Canva account to see your designs here.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect Canva</value></data>
+  <data name="OpenLabel" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="PagesBadge" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="ModifiedOn" xml:space="preserve"><value>modified on {0}</value></data>
+  <data name="UsageNone" xml:space="preserve"><value>In no list</value></data>
+  <data name="UsageOne" xml:space="preserve"><value>In 1 list</value></data>
+  <data name="UsageMany" xml:space="preserve"><value>In {0} lists</value></data>
+  <data name="UsageTitle" xml:space="preserve"><value>Lists that show it</value></data>
+  <data name="UsageMore" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ScreensNone" xml:space="preserve"><value>on no screen</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>on 1 screen</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>on {0} screens</value></data>
+  <data name="Position" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Shape" xml:space="preserve"><value>Format</value></data>
+  <data name="Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="ModifiedInCanva" xml:space="preserve"><value>On {0} in Canva</value></data>
+  <data name="UsedIn" xml:space="preserve"><value>Used in</value></data>
+  <data name="UsedInNone" xml:space="preserve"><value>No list</value></data>
+  <data name="AddToList" xml:space="preserve"><value>Add to a list…</value></data>
+  <data name="EditInCanva" xml:space="preserve"><value>Edit in Canva</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copy into the library</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Makes an image per page, like an imported media: the copy takes up space and no longer follows Canva.</value></data>
+  <data name="CopyTextVideo" xml:space="preserve"><value>Makes a video, like an imported media: the copy takes up space and no longer follows Canva.</value></data>
+  <data name="CopyPages" xml:space="preserve"><value>Copy the {0} pages</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>Copy the page</value></data>
+  <data name="CopyVideo" xml:space="preserve"><value>Copy the video</value></data>
+  <data name="Copying" xml:space="preserve"><value>Copying: « {0} » arrives in the library in a moment.</value></data>
+  <data name="PreviewFirst" xml:space="preserve"><value>First page · {0} pages in all</value></data>
+  <data name="PreviewOne" xml:space="preserve"><value>The design</value></data>
+  <data name="PreviewVideo" xml:space="preserve"><value>Video design: its first image</value></data>
+  <data name="PreviewFrom" xml:space="preserve"><value>Preview from Canva</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous design</value></data>
+  <data name="Next" xml:space="preserve"><value>Next design</value></data>
+  <data name="AddTitle" xml:space="preserve"><value>Add « {0} » to a list</value></data>
+  <data name="List" xml:space="preserve"><value>List</value></data>
+  <data name="ChooseList" xml:space="preserve"><value>Choose a list.</value></data>
+  <data name="NoList" xml:space="preserve"><value>No list yet. Create a list first.</value></data>
+  <data name="AddEnd" xml:space="preserve"><value>The design goes at the end of the list.</value></data>
+  <data name="VideoMode" xml:space="preserve"><value>This design is a video: it plays as a video.</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="ListChanged" xml:space="preserve"><value>This list just changed. Try again.</value></data>
+  <data name="KindOnePage" xml:space="preserve"><value>{0} · 1 page</value></data>
+  <data name="KindPages" xml:space="preserve"><value>{0} · {1} pages</value></data>
+</root>

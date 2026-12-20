@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   Maquette : Médias, voir les contenus des comptes connectés (Canva aujourd'hui, Google Drive et autres plus tard) sans les importer.
-  Statut : proposée le 2026-12-20. Décisions ouvertes en bas de page, avec recommandations.
+  Statut : validée le 2026-12-20 avec les recommandations, sauf : pas de nom du compte dans l'onglet, aucun compteur de place (demande de l'utilisateur).
+  Écart connu : Canva Connect ne donne que la vignette de la première page à une intégration publique (« Get design pages » est en préversion) : la visionneuse montre cette vignette en grand, sans bande des pages.
   Demande de l'utilisateur (2026-12-20) : « avoir les Canva dans la page Médias », pareil pour les futures intégrations liées à des comptes ;
   l'import occupe des Mo ; aujourd'hui on ne voit les contenus d'un compte connecté qu'en passant par l'ajout dans une liste.
 -->
@@ -225,8 +226,8 @@ svg.i-sm { width: 16px; height: 16px; }
         <span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Canva</span>
       </div>
       <div class="sources" role="tablist">
-        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque <small>48 · 312 Mo</small></span>
-        <span class="src on"><span class="cdot">C</span>Canva <small>Horizon SA · Communication</small></span>
+        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
+        <span class="src on"><span class="cdot">C</span>Canva</span>
       </div>
       <div class="bar">
         <span class="search"><svg class="i i-sm"><use href="#search"/></svg>Chercher dans tous les designs</span>
@@ -234,7 +235,7 @@ svg.i-sm { width: 16px; height: 16px; }
         <span class="spacer"></span>
         <span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#refresh"/></svg>Actualiser</span>
       </div>
-      <div class="crumbs"><a>Projets</a><span class="sep">›</span><b>Communication interne</b><span class="spacer"></span><span class="zero"><svg class="i i-sm"><use href="#cloud"/></svg>Dans Canva : n’occupe pas d’espace</span></div>
+      <div class="crumbs"><a>Projets</a><span class="sep">›</span><b>Communication interne</b></div>
       <ul class="folders">
         <li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Événements</b><small>12 designs</small></span></li>
         <li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Accueil des visiteurs</b><small>5 designs</small></span></li>
@@ -253,12 +254,12 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo">
   <h2>2. L’onglet « Médiathèque » ne change pas</h2>
-  <p>Il garde import, dossiers Linkivi, filtres et visionneuse. Son compteur dit le nombre de médias et la place prise. Les pages exportées des designs Canva placés dans des listes restent hors de ce compteur, comme aujourd’hui (médias cachés).</p>
+  <p>Il garde import, dossiers Linkivi, filtres et visionneuse. Les pages exportées des designs Canva placés dans des listes restent hors de la médiathèque, comme aujourd’hui (médias cachés).</p>
   <div class="app" style="grid-template-columns:1fr">
     <div class="page">
       <div class="page-head"><h2>Médias</h2><span class="btn btn-primary"><svg class="i i-sm"><use href="#upload"/></svg>Importer</span></div>
       <div class="sources">
-        <span class="src on"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque <small>48 · 312 Mo</small></span>
+        <span class="src on"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
         <span class="src"><span class="cdot">C</span>Canva</span>
       </div>
       <p class="muted" style="margin:0">… la page Médias actuelle, sans changement.</p>
@@ -268,7 +269,7 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo">
   <h2>3. Visionneuse d’un design Canva</h2>
-  <p>Même gabarit que la visionneuse des médias : informations et actions à gauche, pages en grand à droite avec la bande des pages. Les pages viennent de Canva à l’ouverture (aperçus, rien n’est gardé). Flèches et « 2 sur 5 » parcourent les designs du dossier.</p>
+  <p>Même gabarit que la visionneuse des médias : informations et actions à gauche, la première page en grand à droite (Canva ne donne pas l’aperçu des autres pages ; rien n’est gardé). Flèches et « 2 sur 5 » parcourent les designs du dossier.</p>
   <div class="stage">
     <div class="modal">
       <div class="modal-head"><span class="cdot">C</span><h3>Bienvenue au Siège</h3><span class="muted">2 sur 5</span><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
@@ -292,14 +293,10 @@ svg.i-sm { width: 16px; height: 16px; }
           </div>
         </div>
         <div class="view">
-          <div class="view-top"><span>Page 1 sur 6</span><span>Aperçu venu de Canva</span></div>
+          <div class="view-top"><span>Première page · 6 pages en tout</span><span>Aperçu venu de Canva</span></div>
           <div class="screen">
             <div class="slide" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)">Bienvenue au Siège</div>
             <span class="arrow l">‹</span><span class="arrow r">›</span>
-          </div>
-          <div class="strip">
-            <span class="on" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)">1</span>
-            <span style="background:#2f6fad">2</span><span style="background:#3c7fc0">3</span><span style="background:#1f2a44">4</span><span style="background:#0b1f3a">5</span><span style="background:#5a6b80">6</span>
           </div>
         </div>
       </div>
@@ -343,7 +340,7 @@ svg.i-sm { width: 16px; height: 16px; }
   <div class="app" style="grid-template-columns:1fr">
     <div class="page" style="padding-bottom:12px">
       <div class="sources" style="margin-bottom:0">
-        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque <small>48 · 312 Mo</small></span>
+        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
         <span class="src"><span class="cdot">C</span>Canva</span>
         <span class="src on"><span class="gdot"></span>Google Drive <span class="new-mark">exemple</span></span>
       </div>
@@ -369,19 +366,19 @@ svg.i-sm { width: 16px; height: 16px; }
 </section>
 
 <div class="decisions">
-  <h2>Décisions à prendre</h2>
-  <p>Chacune a une recommandation. Un « ok » valide toutes les recommandations.</p>
+  <h2>Décisions (validées le 20 déc.)</h2>
+  <p>Recommandations acceptées, sauf le compteur de place et le nom du compte, retirés.</p>
   <ol>
     <li><b>Où montrer Canva ?</b> <span class="rec">Recommandé : un onglet « Canva » dans la page Médias</span>, à côté de « Médiathèque ». Autres choix : une entrée de menu à part, ou les designs mêlés aux médias (rejeté : on ne saurait plus ce qui prend de la place).</li>
     <li><b>Quand l’onglet apparaît-il ?</b> <span class="rec">Recommandé : dès que Canva est installé</span> (règle des applications installées). Sans compte connecté, l’onglet montre « Connecter Canva » ; désinstallé, il disparaît.</li>
     <li><b>Rien n’est importé en parcourant.</b> <span class="rec">Recommandé : oui</span>. Les vignettes et les aperçus des pages viennent de Canva à l’affichage, ne sont pas gardés et ne comptent pas. Seul un design placé dans une liste est exporté, comme aujourd’hui.</li>
     <li><b>Ce qu’on parcourt.</b> <span class="rec">Recommandé : les dossiers et les designs, comme la fenêtre d’ajout</span> (chemin, recherche dans tous les designs, filtres par type, « Actualiser », dernier dossier gardé par personne et partagé avec la fenêtre d’ajout).</li>
     <li><b>Ce que dit une carte.</b> <span class="rec">Recommandé : nom, type, orientation, nombre de pages, date de modification dans Canva, et la pastille « Dans N listes »</span> avec la même info-bulle que les médias.</li>
-    <li><b>La visionneuse.</b> <span class="rec">Recommandé : le gabarit de la visionneuse des médias</span> (infos à gauche, pages en grand à droite, bande des pages, flèches entre designs du dossier).</li>
+    <li><b>La visionneuse.</b> <span class="rec">Recommandé : le gabarit de la visionneuse des médias</span> (infos à gauche, première page en grand à droite, flèches entre designs du dossier).</li>
     <li><b>Actions depuis un design.</b> <span class="rec">Recommandé : « Ajouter à une liste… » (bouton principal) et « Modifier dans Canva »</span> (ouvre le design dans Canva dans un nouvel onglet). Pas de renommer, déplacer ni supprimer depuis Linkivi : on reste en lecture.</li>
     <li><b>« Ajouter à une liste ».</b> <span class="rec">Recommandé : petite fenêtre avec la liste et les deux cartes « Image fixe / Animé », rien de coché</span> ; toutes les pages ; puis la fenêtre « Préparation » habituelle. Le choix des pages reste dans la fenêtre du contenu.</li>
     <li><b>Copier dans la médiathèque.</b> <span class="rec">Recommandé : oui, en action secondaire</span>, qui dit la place prise et que la copie ne suit plus Canva (une image PNG par page ; « Animé » n’est pas proposé à la copie). C’est la façon de « décider autrement ».</li>
-    <li><b>Compteur de place.</b> <span class="rec">Recommandé : « 48 · 312 Mo » sur l’onglet Médiathèque</span>, et sur l’onglet Canva la mention « Dans Canva : n’occupe pas d’espace ». Il n’y a pas de quota aujourd’hui (offres du 12 déc.) : c’est une information, pas une limite.</li>
+    <li><b>Compteur de place.</b> <span class="rec">Décidé : aucun</span> (déjà sur l’Accueil et dans Médias), et pas de nom du compte dans l’onglet.</li>
     <li><b>Droits.</b> <span class="rec">Recommandé : tout le monde voit l’onglet et la visionneuse</span> ; « Ajouter à une liste » et « Copier » pour ceux qui peuvent modifier ; connecter ou reconnecter pour le propriétaire et les administrateurs.</li>
     <li><b>Futures intégrations à compte.</b> <span class="rec">Recommandé : une règle générale dans la spec Médias</span> : chaque application liée à un compte ajoute son onglet avec ce même modèle. Google Drive, OneDrive… seront chacune décidées à part.</li>
     <li><b>Lien direct.</b> <span class="rec">Recommandé : l’onglet et le dossier sont dans l’adresse</span> (comme recherche et filtres aujourd’hui), pour revenir au même endroit et pour l’app mobile.</li>

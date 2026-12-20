@@ -11,9 +11,13 @@ public enum CanvaDesignKind
 /// <summary>
 /// A design of the company's Canva account, as the add window shows it (applications.md, rule 88): <paramref name="Width"/> and
 /// <paramref name="Height"/> give its shape only; <paramref name="Thumbnail"/> is a short-lived address given by Canva; <paramref name="UpdatedAt"/>
-/// is when it was last changed in Canva (applications.md, rule 92).
+/// is when it was last changed in Canva (applications.md, rule 92); <paramref name="EditUrl"/> opens it in Canva (medias.md, rule 21).
 /// </summary>
-public sealed record CanvaDesign(string Id, string Title, CanvaDesignKind Kind, int Pages, int Width, int Height, string? Thumbnail, DateTimeOffset? UpdatedAt = null);
+public sealed record CanvaDesign(
+    string Id, string Title, CanvaDesignKind Kind, int Pages, int Width, int Height, string? Thumbnail, DateTimeOffset? UpdatedAt = null, string? EditUrl = null);
+
+/// <summary>One design, as Canva gives it now (medias.md, rule 19); null when it is no longer in the account or Canva could not be read.</summary>
+public sealed record CanvaDesignFound(CanvaReach Reach, CanvaDesign? Design);
 
 /// <summary>Whether Canva could be read: no account connected, the account to reconnect, or Canva not answering (applications.md, rule 88).</summary>
 public enum CanvaReach
@@ -85,15 +89,24 @@ public sealed record CanvaExportStart(CanvaReach Reach, CanvaDesign? Design, Gui
 /// <summary>The designs of the current organization's Canva account, and their exports (applications.md, rules 88 to 93; ADR 0036).</summary>
 public interface ICanvaDesigns
 {
-    /// <summary>The designs whose title holds <paramref name="search"/>, at most <see cref="MaxDesigns"/>. Owner, administrators and editors.</summary>
+    /// <summary>The designs whose title holds <paramref name="search"/>, at most <see cref="MaxDesigns"/>. Every member (medias.md, rule 23).</summary>
     Task<CanvaDesignList> ListAsync(string? search, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The folders and designs of a folder of the Canva projects (rule 100): <paramref name="path"/> gives the ids from the top, « / » between
     /// them; empty for the top, null for the folder the member had open last time, which is kept for the next time. Every design, as
-    /// <see cref="ListAsync"/> gives them, while the account cannot read the folders. Owner, administrators and editors.
+    /// <see cref="ListAsync"/> gives them, while the account cannot read the folders. Every member (medias.md, rule 23).
     /// </summary>
     Task<CanvaDesignList> BrowseAsync(string? path, CancellationToken cancellationToken = default);
+
+    /// <summary>One design, for its viewer in the page Médias (medias.md, rule 19). Every member.</summary>
+    Task<CanvaDesignFound> FindAsync(string designId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// « Copier dans la médiathèque » (medias.md, rule 22): exports the design in the background, an image per page (a video for a design Canva
+    /// gives as a video), into the library as an import; the copy no longer follows Canva. Owner, administrators and editors, Canva installed and on.
+    /// </summary>
+    Task<CanvaExportStart> CopyAsync(string designId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Prepares the export of a design, as Canva gives it now: one video of every page when <paramref name="animated"/> (rule 99), otherwise an

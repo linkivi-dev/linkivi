@@ -87,5 +87,5 @@ internal static class FakeCanvaCatalog
         ?? throw new InvalidOperationException("The video of the fake Canva is missing.");
 
     private static CanvaDesign Design(string id, string title, CanvaDesignKind kind, int pages, int width, int height) =>
-        new(id, title, kind, pages, width, height, $"{Thumbnails}/{id}.png", Changed);
+        new(id, title, kind, pages, width, height, $"{Thumbnails}/{id}.png", Changed, $"https://www.canva.com/design/{id}/edit");
 }

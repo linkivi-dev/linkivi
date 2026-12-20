@@ -1,0 +1,92 @@
+@* The folders of the Canva projects (applications.md, rule 100), in the add window and in the tab « Canva » of the page Médias (medias.md,
+   rule 18): the band to reconnect once, the way from the top, the folders of the one open, then the heading of its designs. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaPageText> T
+
+@if (Designs.FoldersToReconnect)
+{
+  <div class="alert alert-warn canva-folders-band" data-canva-folders="reconnect"><div class="row-inline"><span>@T["FoldersReconnect"]</span>
+    @if (CanManage)
+    {
+      <a class="btn btn-secondary btn-small" href="@ICanvaAccount.ConnectPath">@T["Reconnect"]</a>
+    }
+    else
+    {
+      <span class="muted">@T["LostAsk"]</span>
+    }</div></div>
+}
+@if (Designs.ByFolder)
+{
+  <nav class="canva-crumbs" aria-label="@T["FoldersPath"]" data-canva-path>
+    @if (Designs.Path.Count == 0)
+    {
+      <b>@T["FoldersTop"]</b>
+    }
+    else
+    {
+      <a href="@Link(null, null)">@T["FoldersTop"]</a>
+      @for (var i = 0; i < Designs.Path.Count; i++)
+      {
+        var step = Designs.Path[i];
+        <Icon Name="chevron-right" Class="i-sm" />
+        @if (i == Designs.Path.Count - 1)
+        {
+          <b>@step.Name</b>
+        }
+        else
+        {
+          <a href="@Link(i, null)">@step.Name</a>
+        }
+      }
+    }
+  </nav>
+  @if (Designs.Folders.Count > 0)
+  {
+    <section class="folder-section" data-canva-folders>
+      <h3 class="folder-heading">@T["FoldersTitle"] <span>· @Designs.Folders.Count</span></h3>
+      <ul class="folder-row" aria-label="@T["FoldersTitle"]">
+        @foreach (var folder in Designs.Folders)
+        {
+          <li class="folder-card" data-canva-folder="@folder.Id">
+            <a class="folder-open" href="@Link(Designs.Path.Count, folder.Id)" aria-label="@T["OpenFolder", folder.Name]"></a>
+            <span class="folder-glyph" aria-hidden="true"></span>
+            <div class="folder-text"><div class="folder-name" title="@folder.Name"><span>@folder.Name</span></div><div class="folder-meta">@T["FolderMeta"]</div></div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (Shown > 0)
+  {
+    <h3 class="folder-heading">@T[Designs.Path.Count == 0 ? "DesignsOutside" : "DesignsHere"] <span>· @Shown</span></h3>
+  }
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public CanvaDesignList Designs { get; set; } = new(CanvaReach.Ready, []);
+
+  /// <summary>The address of the folder after the first <c>depth</c> of the way shown, then <c>next</c>; a null depth for the top.</summary>
+  [Parameter, EditorRequired]
+  public Func<int?, string?, string> Link { get; set; } = (_, _) => "";
+
+  /// <summary>The designs shown in the folder, after the type filter.</summary>
+  [Parameter]
+  public int Shown { get; set; }
+
+  /// <summary>The owner and the administrators reconnect the account; the others are told to ask them.</summary>
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>The ids of the way to a folder: the first <paramref name="depth"/> of <paramref name="path"/>, then <paramref name="next"/>; « root » for the top.</summary>
+  public static string Path(IReadOnlyList<CanvaFolder> path, int? depth, string? next)
+  {
+    var ids = depth is { } d ? path.Take(d + (next is null ? 1 : 0)).Select(f => f.Id).ToList() : [];
+    if (next is not null)
+    {
+      ids.Add(next);
+    }
+
+    return ids.Count == 0 ? CanvaPicker.CanvaFolderTop : Uri.EscapeDataString(string.Join('/', ids));
+  }
+}

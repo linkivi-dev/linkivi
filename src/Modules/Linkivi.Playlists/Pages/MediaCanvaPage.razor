@@ -1,0 +1,118 @@
+@page "/media/canva"
+@* The tab « Canva » of the page Médias (medias.md, rules 17 to 23; maquette medias-comptes-connectes.html): the folders and designs of the
+   company's Canva account, browsed without importing anything; a design opens its viewer, from which it goes into a list or is copied into
+   the library. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaMediaText> T
+@inject IStringLocalizer<CanvaPageText> C
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    <a class="btn btn-secondary" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["OpenCanva"]</a>
+  </div>
+  <MediaSources Canva />
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  <div class="picker-bar canva-media-bar">
+    <form class="field search" method="get" action="@MediaSources.CanvaPath" role="search">
+      @if (Type is { } kind)
+      {
+        <input type="hidden" name="type" value="@kind" />
+      }
+      <label for="canva-search" class="sr-only">@C["Search"]</label>
+      <Icon Name="search" Class="i-sm" />
+      <input id="canva-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+    </form>
+    <span class="chips" role="group" aria-label="@C["TypeLabel"]">
+      @foreach (var (key, label) in Types)
+      {
+        <a class="chip" href="@TypeLink(key)" aria-current="@(key == Type ? "page" : null)">@C[label]</a>
+      }
+    </span>
+    <span class="spacer"></span>
+    @if (designs.Reach == CanvaReach.Ready)
+    {
+      <span class="muted picker-count">@(Shown.Count == 1 ? C["CountOne"] : C["CountMany", Shown.Count])</span>
+    }
+    <a class="btn btn-ghost" href="@Here"><Icon Name="refresh" Class="i-sm" />@C["Refresh"]</a>
+  </div>
+  @switch (designs.Reach)
+  {
+    case CanvaReach.Down:
+      <div class="empty" data-canva-state="down"><span class="empty-icon"><Icon Name="alert" /></span><b>@T["DownTitle"]</b><p>@C["DownKeeps"]</p>
+        <a class="btn btn-secondary" href="@Here">@C["Retry"]</a></div>
+      break;
+    case CanvaReach.Lost:
+      <div class="empty" data-canva-state="lost"><span class="empty-icon"><Icon Name="lock" /></span><b>@C["LostTitle"]</b><p>@C["LostText"]</p>
+        @if (CanManage)
+        {
+          <a class="btn btn-primary" href="@ICanvaAccount.ConnectPath">@C["Reconnect"]</a>
+        }
+        else
+        {
+          <p class="muted">@C["LostAsk"]</p>
+        }
+      </div>
+      break;
+    case CanvaReach.NoAccount:
+      <div class="empty" data-canva-state="none"><span class="empty-icon"><Icon Name="lock" /></span><b>@C["NoneTitle"]</b><p>@T["NoneText"]</p>
+        @if (CanManage)
+        {
+          <a class="btn btn-primary" href="/settings/apps?connect=canva">@T["Connect"]</a>
+        }
+        else
+        {
+          <p class="muted">@C["NoneAsk"]</p>
+        }
+      </div>
+      break;
+    default:
+      <CanvaFolderTrail Designs="designs" Link="FolderLink" Shown="Shown.Count" CanManage="CanManage" />
+      @if (Shown.Count == 0 && designs.ByFolder)
+      {
+        <p class="muted" data-canva-state="folder-empty">@C[designs.Folders.Count == 0 ? "FolderEmpty" : "FolderNoDesign"]</p>
+      }
+      else if (Shown.Count == 0)
+      {
+        <div class="empty" data-canva-state="empty"><span class="empty-icon"><Icon Name="image" /></span>
+          @if (string.IsNullOrWhiteSpace(Search))
+          {
+            <b>@C["EmptyTitle"]</b><p>@C["EmptyText"]</p>
+          }
+          else
+          {
+            <p>@C["NoMatch", Search.Trim()]</p>
+          }
+        </div>
+      }
+      else
+      {
+        <ul class="media-grid" aria-label="@C["Designs"]">
+          @foreach (var design in Shown)
+          {
+            <CanvaDesignCard Design="design" Href="@OpenLink(design.Id)" Users="@uses[design.Id].ToList()" />
+          }
+        </ul>
+      }
+      break;
+  }
+</div>
+
+@if (opened is not null)
+{
+  <CanvaDesignViewer Design="opened" Users="@uses[opened.Id].ToList()" Position="@(Index(opened.Id) + 1)" Total="Shown.Count"
+                     Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" AddHref="@AddLink(opened.Id)" CanEdit="Access.CanEdit" OnSubmit="CopyAsync" />
+}
+@if (adding is not null && Access.CanEdit)
+{
+  <CanvaAddToListDialog Design="adding" Lists="lists" Back="@OpenLink(adding.Id)" Error="@dialogError" OnSubmit="AddAsync" />
+}

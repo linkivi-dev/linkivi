@@ -135,7 +135,10 @@ internal sealed class CanvaExportRun(
         }
     }
 
-    /// <summary>A file of the export as a media kept with the content; null when the media library refuses it.</summary>
+    /// <summary>
+    /// A file of the export as a media kept with the content, or imported into the library for « Copier dans la médiathèque » (medias.md,
+    /// rule 22); null when the media library refuses it.
+    /// </summary>
     private async Task<Guid?> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
     {
         var content = await source.DownloadAsync(
@@ -143,8 +146,11 @@ internal sealed class CanvaExportRun(
             .ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
-            var name = export.IsVideo ? $"{export.Title}.mp4" : $"{export.Title} {export.Pages.Count + 1}.png";
-            var kept = await attached.AttachAsync(new UploadedFile(name, content.Length, () => content), cancellationToken).ConfigureAwait(false);
+            var name = export.IsVideo ? $"{export.Title}.mp4" : export.ToLibrary && export.PageCount == 1 ? $"{export.Title}.png" : $"{export.Title} {export.Pages.Count + 1}.png";
+            var upload = new UploadedFile(name, content.Length, () => content);
+            var kept = export.ToLibrary
+                ? (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0]
+                : await attached.AttachAsync(upload, cancellationToken).ConfigureAwait(false);
             return kept.Id;
         }
     }

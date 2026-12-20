@@ -138,6 +138,10 @@ namespace Linkivi.Canva.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("title");
 
+                    b.Property<bool>("ToLibrary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("to_library");
+
                     b.Property<int>("VideoSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("video_seconds");
