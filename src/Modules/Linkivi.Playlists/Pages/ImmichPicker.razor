@@ -1,0 +1,98 @@
+@* The add window of the Immich application (applications.md, rule 108; maquette applications-immich.html, section 6): the albums of the
+   company's server as cards, then « Les plus récents » (1 to 100, 50 at first) or « Tout l'album ». *@
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichListText> T
+
+<div class="overlay">
+  <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot"><AppDot App="@Applications.Immich" Small />@T["PickTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="picker-bar">
+      <span class="spacer"></span>
+      @if (Albums.Reach == ImmichReach.Ready)
+      {
+        <span class="muted picker-count">@(Albums.Albums.Count == 1 ? T["AlbumsOne"] : T["AlbumsMany", Albums.Albums.Count])</span>
+      }
+      <a class="btn btn-secondary" href="@Self">@T["Refresh"]</a>
+    </div>
+    <form id="add-immich" class="picker-body" method="post" @formname="add-immich" @onsubmit="OnSubmit" data-immich-picker>
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @if (Albums.Reach != ImmichReach.Ready)
+      {
+        <ImmichStates Reach="Albums.Reach" CanManage="CanManage" Retry="@Self" />
+      }
+      else
+      {
+        <ul class="media-grid immich-pick" aria-label="@T["Album"]">
+          @foreach (var album in Albums.Albums.Where(a => a.Items > 0))
+          {
+            <li class="media-card immich-album" data-immich-album="@album.Id">
+              <label>
+                <input type="radio" name="AlbumId" value="@album.Id" class="sr-only" checked="@(album.Id == Chosen)" />
+                <span class="thumb-wrap">
+                  @if (album.Cover is { } cover)
+                  {
+                    <img class="media-thumb" src="@ImmichItemCard.Thumbnail(cover)" alt="" loading="lazy" />
+                  }
+                </span>
+                <span class="media-name" title="@album.Name">@album.Name</span>
+                <span class="media-meta">@(album.Items == 1 ? T["ItemsOne"] : T["ItemsMany", album.Items])</span>
+              </label>
+            </li>
+          }
+        </ul>
+      }
+    </form>
+    <div class="modal-foot immich-pick-foot">
+      <fieldset class="immich-choice">
+        <legend>@T["Items"]</legend>
+        <label><input type="radio" name="Choice" value="recent" form="add-immich" checked /> @T["Recent"]
+          <input class="input input-small" type="number" name="Count" min="1" max="100" value="@ImmichSettings.DefaultCount" form="add-immich" aria-label="@T["Recent"]" /></label>
+        <label><input type="radio" name="Choice" value="all" form="add-immich" /> @T["All"] <small class="muted">@T["AllHint"]</small></label>
+      </fieldset>
+      <span class="spacer"></span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" form="add-immich" disabled="@(Albums.Reach != ImmichReach.Ready)">@T["Add"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter, EditorRequired]
+  public ImmichAlbumList Albums { get; set; } = null!;
+
+  /// <summary>The content whose album « Changer d'album… » replaces; null to add one.</summary>
+  [Parameter]
+  public Guid? ContentId { get; set; }
+
+  /// <summary>The album already chosen (the one of the content changed, or posted).</summary>
+  [Parameter]
+  public string? Chosen { get; set; }
+
+  [Parameter]
+  public int? Position { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private string Self => $"{Back}?add={Applications.Immich}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "");
+}

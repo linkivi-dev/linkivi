@@ -1,0 +1,205 @@
+@* The window of an « Album Immich » content (applications.md, rules 109 to 114; maquette applications-immich.html, section 7): on the left the
+   album with « Changer d'album… », « Depuis Immich » with « Mettre à jour depuis Immich », the name, the items, the order, the duration per
+   photo, the sound of the videos, the transition, the period and the framing; on the right the strip of the items copied, whose ticks say
+   which pass. *@
+@using System.Globalization
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichListText> T
+@inject IStringLocalizer<PlaylistText> W
+
+<div class="overlay">
+  <form class="modal modal-preview content-window immich-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title"
+        @formname="immich-content" @onsubmit="OnSubmit" data-immich-window>
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <input type="hidden" name="Strip" value="on" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.Immich" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <fieldset class="modal-body settings" disabled="@(!CanEdit)">
+        <legend class="sr-only">@T["Album"]</legend>
+        <div class="set">
+          <div class="set-title"><b>@T["Album"]</b></div>
+          <div class="media-pick">
+            <span class="media-pick-thumb">@if (Shown.Played is [var first, ..])
+              {
+                <img src="/media/@first.MediaId/thumbnail" alt="" />
+              }
+              else
+              {
+                <AppDot App="@Applications.Immich" />
+              }</span>
+            <span>
+              <b>@Shown.AlbumName</b><small>@(Shown.Items.Count == 1 ? T["ItemsOne"] : T["ItemsMany", Shown.Items.Count])</small>
+              @if (CanEdit)
+              {
+                <a class="btn btn-secondary btn-small" href="@Back?add=@Applications.Immich&content=@Content.Id">@T["ChangeAlbum"]</a>
+              }
+            </span>
+          </div>
+          @if (Shown.AlbumGone)
+          {
+            <p class="alert alert-warn" data-immich-gone><b>@T["AlbumGone"]</b> · @T["AlbumGoneText"]</p>
+          }
+        </div>
+        <div class="set" data-immich-copy>
+          <div class="set-title"><b>@T["FromImmich"]</b></div>
+          <p class="hint">@Status</p>
+          @if (Error is not null)
+          {
+            <p class="alert alert-error" role="alert">@Error</p>
+          }
+          @if (CanEdit && !Running)
+          {
+            <button class="btn btn-secondary btn-small" type="submit" name="act" value="update"><Icon Name="refresh" Class="i-sm" />@T[Failed ? "Retry" : "Update"]</button>
+            <p class="hint">@T["UpdateHint"]</p>
+          }
+        </div>
+        <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label class="field-label" for="content-name">@T["Name"]</label>
+          <input id="content-name" name="Name" value="@Shown.Name" placeholder="@Shown.AlbumName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@W["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <div class="set field @(Errors.ContainsKey("Count") ? "invalid" : "")" data-immich-choice>
+          <span class="field-label">@T["Items"]</span>
+          <label><input type="radio" name="Choice" value="recent" checked="@(!Shown.All)" /> @T["Recent"]
+            <input class="input input-small" type="number" name="Count" min="1" max="100" value="@Shown.Count" aria-label="@T["Recent"]" /></label>
+          <label><input type="radio" name="Choice" value="all" checked="@Shown.All" /> @T["All"] <small class="muted">@T["AllHint"]</small></label>
+          @if (Errors.ContainsKey("Count"))
+          {
+            <span class="error">@T["CountInvalid"]</span>
+          }
+        </div>
+        <div class="set field">
+          <label class="field-label" for="immich-order">@T["Order"]</label>
+          <select id="immich-order" name="Order">
+            @foreach (var (value, label) in Orders)
+            {
+              <option value="@value" selected="@(Shown.Order == value)">@T[label]</option>
+            }
+          </select>
+        </div>
+        <div class="set field @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+          <label class="field-label" for="immich-seconds">@T["Seconds"]</label>
+          <input id="immich-seconds" name="Seconds" value="@Linkivi.Ui.DurationText.Format(Shown.SecondsPerPhoto)" autocomplete="off" />
+          <span class="hint" data-immich-total>@T["Total", Shown.Photos, Shown.Videos, Linkivi.Ui.DurationText.Format(Shown.TotalSeconds)]</span>
+          @if (Errors.ContainsKey("Seconds"))
+          {
+            <span class="error">@T["SecondsInvalid"]</span>
+          }
+          @if (Errors.ContainsKey("Total"))
+          {
+            <span class="error">@T["TooLong"]</span>
+          }
+        </div>
+        <SoundField On="@(Shown.Volume > 0)" Volume="@(Shown.Volume > 0 ? Shown.Volume : 100)" />
+        <div class="set field">
+          <label class="field-label" for="immich-transition">@T["Transition"]</label>
+          <select id="immich-transition" name="Transition">
+            @foreach (var (value, label) in Transitions)
+            {
+              <option value="@value" selected="@(Shown.Transition == value)">@T[label]</option>
+            }
+          </select>
+        </div>
+        <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
+                      To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
+        <FitFields Values="Framing" Errors="Errors" Video="false" />
+      </fieldset>
+      <div class="preview immich-strip-wrap">
+        <p class="muted">@T["Strip"]</p>
+        @if (Errors.ContainsKey("Checked"))
+        {
+          <p class="error">@T["NoneTicked"]</p>
+        }
+        <ul class="immich-strip" aria-label="@T["Items"]">
+          @foreach (var item in Shown.Items)
+          {
+            <li data-immich-strip-item="@item.ItemId">
+              <label>
+                <img src="/media/@item.MediaId/thumbnail" alt="" loading="lazy" />
+                @if (item.Video)
+                {
+                  <span class="dur-badge"><Icon Name="play" Class="i-sm" />@ImmichItemCard.Length(TimeSpan.FromSeconds(item.Seconds))</span>
+                }
+                <input type="checkbox" name="Checked" value="@item.ItemId" checked="@(!Shown.Unchecked.Contains(item.ItemId))" disabled="@(!CanEdit)"
+                       aria-label="@item.TakenAt.ToString("g", CultureInfo.CurrentCulture)" />
+              </label>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="modal-foot split">
+      @if (CanEdit)
+      {
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@T["Save"]</button>
+        </span>
+      }
+      else
+      {
+        <span></span>
+        <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  private static readonly (string Value, string Label)[] Orders =
+    [(ImmichSettings.Recent, "OrderRecent"), (ImmichSettings.Oldest, "OrderOldest"), (SlideshowSettings.Random, "OrderRandom")];
+
+  private static readonly (string Value, string Label)[] Transitions =
+    [(SlideshowSettings.Fade, "Fade"), (SlideshowSettings.Slide, "Slide"), (SlideshowSettings.NoTransition, "NoTransition")];
+
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  /// <summary>The settings shown: those saved, or those posted when a setting was refused.</summary>
+  [Parameter, EditorRequired]
+  public ImmichSettings Shown { get; set; } = null!;
+
+  /// <summary>The copy running or failed for this content, if any.</summary>
+  [Parameter]
+  public ImmichCopyView? Copy { get; set; }
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  /// <summary>Why « Mettre à jour depuis Immich » was refused.</summary>
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private bool Running => Copy is { State: ImmichCopyState.Waiting or ImmichCopyState.Running };
+
+  private bool Failed => Copy is { State: ImmichCopyState.Failed };
+
+  private string Status => ImmichRowWords.Status(Shown, Copy, Zone, T);
+
+  /// <summary>The framing fields as <see cref="FitFields"/> reads them.</summary>
+  private ContentValues Framing => new(
+    "", Shown.Fit, Shown.BackgroundShown, Shown.BackgroundColor ?? ContentSettings.Swatches[1], 50, 50, ContentSettings.NoMotion, "", "", "1", false, 100, false, "", "", "");
+}

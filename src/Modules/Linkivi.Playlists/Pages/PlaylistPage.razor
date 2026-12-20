@@ -61,7 +61,7 @@
       }
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" CanvaChecks="canvaChecks" CanvaZone="canvaZone" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" ImmichCopies="immichCopies" CanvaChecks="canvaChecks" CanvaZone="canvaZone" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -107,6 +107,11 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Canva)
                DefaultSeconds="defaultSeconds" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickCanvaAsync"
                ContentId="@(Opened is { IsCanva: true } changing ? changing.Id : null)" />
 }
+else if (view is not null && Access.CanEdit && AddApp == Applications.Immich)
+{
+  <ImmichPicker Back="@Back" Version="view.Version" Albums="immichAlbums" Position="Position" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickImmichAsync"
+                ContentId="@(Opened is { IsImmich: true } changing ? changing.Id : null)" Chosen="@(Form("AlbumId") ?? (Opened is { Immich: { } was } ? was.AlbumId : null))" />
+}
 else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
 {
   <WeatherDialog IsNew CanEdit Title="@T["WeatherNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
@@ -139,6 +144,11 @@ else if (view is not null && Opened is { Canva: { } canva } designed)
   <CanvaDialog Content="designed" Shown="@(postedCanva ?? canva)" Errors="contentErrors" State="CanvaState.Of(canva, canvaExports, canvaChecks)" Zone="canvaZone"
                Back="@Back" CanEdit="Access.CanEdit" CanManage="Access.CanManage" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Error="@dialogError"
                OnSubmit="() => SaveCanvaAsync(designed)" />
+}
+else if (view is not null && Opened is { Immich: { } album } albumContent)
+{
+  <ImmichDialog Content="albumContent" Shown="@(postedImmich ?? album)" Copy="ImmichCopyOf(album)" Errors="contentErrors" Zone="canvaZone" Back="@Back"
+                CanEdit="Access.CanEdit" Version="view.Version" Error="@dialogError" OnSubmit="() => SaveImmichAsync(albumContent)" />
 }
 else if (view is not null && Opened is { IsCanva: false } content)
 {

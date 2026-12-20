@@ -1,6 +1,7 @@
 @* The contents of the draft, each with its duration and the moment it starts; reordered by dragging the handle, removed in red (rules 2 and 4). *@
 @inject IStringLocalizer<PlaylistText> T
 @inject IStringLocalizer<CanvaPageText> CanvaText
+@inject IStringLocalizer<ImmichListText> ImmichText
 
 <ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-moved-label="@T["MovedTo", "{0}", "{1}"]" data-loop="@View.LoopSeconds">
   @for (var index = 0; index < View.Contents.Count; index++)
@@ -33,6 +34,10 @@
       {
         <span class="content-thumb canva-row-thumb canva-prep-row" aria-hidden="true" data-canva-waiting><span class="spinner"></span></span>
       }
+      else if (content.IsImmich && content.MediaId is null)
+      {
+        <span class="content-thumb canva-row-thumb" aria-hidden="true" data-immich-waiting><AppDot App="@Applications.Immich" /></span>
+      }
       else if (content.IsCanva && content.MediaId is null)
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@Applications.Canva" /></span>
@@ -57,6 +62,15 @@
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
+          }@if (content.Immich is { } album)
+          {
+            <span class="badge" data-immich-items>@ImmichText["BadgeItems", album.Played.Count]</span>
+            <span class="badge">@ImmichText["BadgeEach", DurationText.Format(album.SecondsPerPhoto)]</span>
+            @if (album.AlbumGone)
+            {
+              <span class="badge badge-warn">@ImmichText["AlbumGone"]</span>
+            }
+            <span class="badge" data-immich-status>@ImmichRowWords.Status(album, ImmichRowWords.CopyOf(album, ImmichCopies), CanvaZone, ImmichText)</span>
           }@if (WeatherDownFor(content) is { } late)
           {
             <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>
@@ -95,7 +109,7 @@
           }</small></a>
       }
       <span class="content-time">
-        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva)
+        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva && !content.IsImmich)
         {
           <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
                    Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"
@@ -191,6 +205,10 @@
   /// <summary>The exports of the Canva contents of the list (ADR 0036).</summary>
   [Parameter]
   public IReadOnlyDictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView> CanvaExports { get; set; } = new Dictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView>();
+
+  /// <summary>The copies of the « Album Immich » contents of the list (ADR 0039).</summary>
+  [Parameter]
+  public IReadOnlyDictionary<Guid, Linkivi.Immich.Contracts.ImmichCopyView> ImmichCopies { get; set; } = new Dictionary<Guid, Linkivi.Immich.Contracts.ImmichCopyView>();
 
   /// <summary>What Canva says of the designs of the list (rules 92 and 94).</summary>
   [Parameter]

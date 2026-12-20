@@ -26,6 +26,9 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<IPreparingContents, CanvaPreparing>();
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaExportListener, CanvaJoin>();
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaFollower, CanvaFollow>();
+        services.AddScoped<ImmichEditor>();
+        services.AddScoped<Linkivi.Immich.Contracts.IImmichCopyListener, ImmichJoin>();
+        services.AddScoped<Linkivi.Immich.Contracts.IImmichFollower, ImmichFollow>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();

@@ -63,6 +63,7 @@ internal static class Applications
     /// <summary>The media an Image or Video content shows, or the first of a slideshow or of a Canva design (its thumbnail); null for another application.</summary>
     public static Guid? MediaOf(string application, string settings) =>
         application == Canva ? ReadCanva(application, settings) is { Played: [var page, ..] } ? page : null
+        : application == Immich ? ReadImmich(application, settings) is { Played: [var item, ..] } ? item.MediaId : null
         : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
     /// <summary>The settings of a slideshow content; null for another application.</summary>
@@ -89,11 +90,18 @@ internal static class Applications
 
     public static string Write(CanvaSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of an « Album Immich » content; null for another application.</summary>
+    public static ImmichSettings? ReadImmich(string application, string settings) =>
+        application == Immich ? JsonSerializer.Deserialize<ImmichSettings>(settings, Json) : null;
+
+    public static string Write(ImmichSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS and of Météo; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
         : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
         : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
+        : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
             : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;
@@ -117,6 +125,8 @@ internal static class Applications
             ? ReadComposition(application, settings)?.Doc.Media() ?? []
             : application == Canva
                 ? ReadCanva(application, settings)?.Pages ?? []
+            : application == Immich
+                ? ReadImmich(application, settings)?.Items.Select(i => i.MediaId) ?? []
             : IsSlideshow(application)
                 ? ReadSlideshow(application, settings)?.Media.Select(m => m.MediaId) ?? []
                 : MediaOf(application, settings) is { } media ? [media] : [];

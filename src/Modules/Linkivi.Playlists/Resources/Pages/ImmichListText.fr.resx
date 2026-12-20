@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PickTitle" xml:space="preserve"><value>Choisir un album Immich</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="AlbumsOne" xml:space="preserve"><value>1 album</value></data>
+  <data name="AlbumsMany" xml:space="preserve"><value>{0} albums</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>1 élément</value></data>
+  <data name="ItemsMany" xml:space="preserve"><value>{0} éléments</value></data>
+  <data name="Items" xml:space="preserve"><value>Éléments</value></data>
+  <data name="Recent" xml:space="preserve"><value>Les plus récents</value></data>
+  <data name="RecentHint" xml:space="preserve"><value>De 1 à 100 ; 50 au départ.</value></data>
+  <data name="All" xml:space="preserve"><value>Tout l’album</value></data>
+  <data name="AllHint" xml:space="preserve"><value>Les 100 plus récents au plus.</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter l’album</value></data>
+  <data name="ChangeAlbum" xml:space="preserve"><value>Changer d’album…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="NothingChosen" xml:space="preserve"><value>Choisissez un album.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Immich ne répond pas : réessayez dans un instant.</value></data>
+  <data name="Lost" xml:space="preserve"><value>Le serveur Immich est à reconnecter : la clé d’API est refusée.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Cet album n’existe plus dans Immich.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Le contenu dépasserait 60 minutes : baissez la durée par photo ou le nombre d’éléments.</value></data>
+  <data name="Album" xml:space="preserve"><value>Album</value></data>
+  <data name="FromImmich" xml:space="preserve"><value>Depuis Immich</value></data>
+  <data name="CopiedOn" xml:space="preserve"><value>Copié le {0}</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Mis à jour automatiquement le {0}</value></data>
+  <data name="Copying" xml:space="preserve"><value>Copie · {0} sur {1}</value></data>
+  <data name="CopyWaiting" xml:space="preserve"><value>Copie en attente…</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>La dernière copie n’a pas pu se faire : Immich ne répondait pas.</value></data>
+  <data name="AlbumGone" xml:space="preserve"><value>Album introuvable dans Immich</value></data>
+  <data name="AlbumGoneText" xml:space="preserve"><value>Les éléments déjà copiés continuent de passer, mais ne peuvent plus être mis à jour.</value></data>
+  <data name="LostRow" xml:space="preserve"><value>Serveur Immich à reconnecter</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour depuis Immich</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Reprend l’album tel qu’il est dans Immich. Les écrans le reçoivent au prochain « Publier ».</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom dans la liste</value></data>
+  <data name="Order" xml:space="preserve"><value>Ordre</value></data>
+  <data name="OrderRecent" xml:space="preserve"><value>Plus récents d’abord</value></data>
+  <data name="OrderOldest" xml:space="preserve"><value>Plus anciens d’abord</value></data>
+  <data name="OrderRandom" xml:space="preserve"><value>Au hasard</value></data>
+  <data name="Seconds" xml:space="preserve"><value>Durée par photo</value></data>
+  <data name="Total" xml:space="preserve"><value>{0} photos et {1} vidéos · {2} en tout</value></data>
+  <data name="Sound" xml:space="preserve"><value>Son des vidéos</value></data>
+  <data name="Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Transition" xml:space="preserve"><value>Transition</value></data>
+  <data name="Fade" xml:space="preserve"><value>Fondu</value></data>
+  <data name="Slide" xml:space="preserve"><value>Glissement</value></data>
+  <data name="NoTransition" xml:space="preserve"><value>Aucune</value></data>
+  <data name="Framing" xml:space="preserve"><value>Cadrage</value></data>
+  <data name="Whole" xml:space="preserve"><value>Image entière</value></data>
+  <data name="Fill" xml:space="preserve"><value>Remplir l’écran</value></data>
+  <data name="Blur" xml:space="preserve"><value>Fond flouté</value></data>
+  <data name="Black" xml:space="preserve"><value>Fond noir</value></data>
+  <data name="Period" xml:space="preserve"><value>Période de diffusion</value></data>
+  <data name="PeriodOn" xml:space="preserve"><value>Seulement entre deux dates</value></data>
+  <data name="FromDate" xml:space="preserve"><value>Du</value></data>
+  <data name="ToDate" xml:space="preserve"><value>Au</value></data>
+  <data name="Strip" xml:space="preserve"><value>Éléments copiés : décochez ceux qui ne doivent pas passer.</value></data>
+  <data name="NoneTicked" xml:space="preserve"><value>Gardez au moins un élément.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer de la liste</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="CountInvalid" xml:space="preserve"><value>Un nombre de 1 à 100.</value></data>
+  <data name="SecondsInvalid" xml:space="preserve"><value>Une durée de 1 s à 60 min.</value></data>
+  <data name="BadgeItems" xml:space="preserve"><value>{0} éléments</value></data>
+  <data name="BadgeEach" xml:space="preserve"><value>{0} chacune</value></data>
+  <data name="Waiting" xml:space="preserve"><value>En préparation</value></data>
+</root>
