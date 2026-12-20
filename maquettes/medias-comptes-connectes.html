@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!--
+  Maquette : Médias, voir les contenus des comptes connectés (Canva aujourd'hui, Google Drive et autres plus tard) sans les importer.
+  Statut : validée le 2026-12-20 avec les recommandations, sauf : pas de nom du compte dans l'onglet, aucun compteur de place (demande de l'utilisateur).
+  Écart connu : Canva Connect ne donne que la vignette de la première page à une intégration publique (« Get design pages » est en préversion) : la visionneuse montre cette vignette en grand, sans bande des pages.
+  Demande de l'utilisateur (2026-12-20) : « avoir les Canva dans la page Médias », pareil pour les futures intégrations liées à des comptes ;
+  l'import occupe des Mo ; aujourd'hui on ne voit les contenus d'un compte connecté qu'en passant par l'ajout dans une liste.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Médias : comptes connectés (maquette)</title>
+<meta name="claude:search" content="Maquette de Linkivi : la page Médias gagne un onglet par compte connecté (Canva, plus tard Google Drive) pour parcourir dossiers et designs sans les importer ni occuper d'espace. Visionneuse d'un design, ajout à une liste, états du compte, version téléphone et décisions à prendre." />
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7fa, #081628); --surface: light-dark(#ffffff, #0f2340); --surface-2: light-dark(#f0f3f7, #13294a);
+  --hover: light-dark(#eef2f6, #16304f); --selected: light-dark(#e8f0f9, #17355a);
+  --text: light-dark(#0b1f3a, #e8eef5); --text-2: light-dark(#5a6b80, #9aaabd); --text-3: light-dark(#8795a7, #6f8199);
+  --border: light-dark(#e3e8ee, #1f3657); --border-strong: light-dark(#c5ced9, #2d4a70);
+  --primary: light-dark(#0b1f3a, #e8eef5); --primary-text: light-dark(#ffffff, #0b1f3a);
+  --accent: light-dark(#2f6fad, #6aa8e0); --accent-soft: light-dark(#e8f0f9, #17355a);
+  --brand: light-dark(#cc8400, #f2a81d);
+  --ok: #1e8e5a; --ok-bg: light-dark(#e1f0e8, #123d2b); --ok-text: light-dark(#155a38, #8fd3b0);
+  --warn-bg: light-dark(#fbf0dc, #3d2f12); --warn-text: light-dark(#7a4f12, #f0c77a);
+  --info-bg: light-dark(#e3eef8, #14304f); --info-text: light-dark(#1f5a8f, #9cc6ee);
+  --danger-bg: light-dark(#fbe4e2, #3f1a18); --danger-text: light-dark(#8a231c, #f2a49d);
+  --veil: rgba(11, 31, 58, 0.45);
+  --r: 6px; --r-lg: 10px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; color: var(--text); background: var(--bg); overflow-x: clip; }
+h1 { font-size: 26px; margin: 32px 32px 4px; }
+.lead { margin: 0 32px 28px; color: var(--text-2); max-width: 920px; font-size: 15px; }
+section.demo { margin: 0 32px 44px; }
+section.demo > h2 { font-size: 17px; margin: 0 0 4px; }
+section.demo > p { margin: 0 0 14px; color: var(--text-2); max-width: 920px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i-sm { width: 16px; height: 16px; }
+.muted { color: var(--text-2); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--border-strong); background: var(--surface); font: inherit; font-weight: 500; color: var(--text); white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.btn-ghost { border-color: transparent; background: none; color: var(--accent); }
+.btn-small { height: 28px; padding: 0 10px; font-size: 13px; }
+
+/* App frame */
+.app { display: grid; grid-template-columns: 216px 1fr; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
+.nav { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.3px; padding: 0 10px 16px; }
+.logo b { color: var(--brand); }
+.nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; position: relative; }
+.nav a.on { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav a.on::before { content: ""; position: absolute; left: -12px; top: 13px; width: 8px; height: 8px; background: var(--brand); border-radius: 2px; }
+.page { padding: 28px 32px 32px; }
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.page-head h2 { font-size: 26px; margin: 0; flex: 1; }
+
+/* Source tabs: the new part */
+.sources { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+.src { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-weight: 500; }
+.src.on { color: var(--text); border-bottom-color: var(--text); }
+.src small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.cdot { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg,#00c4cc,#7d2ae8); color: #fff; font-size: 10px; display: grid; place-items: center; font-weight: 700; flex: none; }
+.gdot { width: 18px; height: 18px; border-radius: 4px; background: conic-gradient(#1fa463 0 33%, #ffd04b 0 66%, #4688f4 0); flex: none; }
+.new-mark { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); }
+
+.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 0 1 300px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; background: var(--surface); }
+.chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--surface); }
+.chip.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.spacer { flex: 1; }
+.count { color: var(--text-2); font-size: 13px; }
+
+.crumbs { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; font-size: 15px; flex-wrap: wrap; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs .sep { color: var(--text-3); }
+.zero { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--info-text); background: var(--info-bg); padding: 2px 10px; border-radius: 999px; font-weight: 500; }
+
+.folders { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.folder { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); border-radius: var(--r-lg); }
+.folder .fico { width: 40px; height: 40px; border-radius: var(--r); background: var(--surface); display: grid; place-items: center; color: var(--accent); }
+.folder small { display: block; color: var(--text-2); font-size: 12px; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; overflow: hidden; }
+.card:hover { border-color: var(--border-strong); }
+.thumb { aspect-ratio: 16/10; position: relative; display: grid; place-items: center; color: #fff; font: 600 20px Georgia, serif; text-align: center; padding: 8px; }
+.thumb.portrait { aspect-ratio: 16/10; }
+.thumb.portrait span { height: 100%; aspect-ratio: 9/16; display: grid; place-items: center; font-size: 13px; border-radius: 4px; }
+.badge { position: absolute; font: 500 12px "IBM Plex Sans", sans-serif; background: rgba(0,0,0,.55); color: #fff; padding: 1px 8px; border-radius: 999px; }
+.badge.tl { top: 8px; left: 8px; }
+.badge.br { bottom: 8px; right: 8px; }
+.card .name { padding: 10px 12px 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .meta { padding: 0 12px; font-size: 13px; color: var(--text-2); }
+.card .use { padding: 6px 12px 12px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-weight: 500; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-text); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-text); }
+.pill.plain::before { display: none; }
+
+/* Viewer */
+.stage { background: var(--veil); border-radius: var(--r-lg); padding: 28px; }
+.modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(11,31,58,.18); overflow: hidden; max-width: 1180px; margin: 0 auto; }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.modal-head h3 { margin: 0; font-size: 18px; flex: 1; }
+.viewer { display: grid; grid-template-columns: 360px 1fr; min-height: 520px; }
+.info { border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.info dl { margin: 0; display: grid; grid-template-columns: 112px 1fr; gap: 6px 10px; font-size: 14px; }
+.info dt { color: var(--text-2); }
+.info dd { margin: 0; }
+.info dd a { color: var(--accent); text-decoration: none; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.actions .btn { justify-content: center; }
+.note { font-size: 13px; color: var(--text-2); }
+.box { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; }
+.box b { display: block; margin-bottom: 4px; }
+.view { background: var(--surface-2); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.view-top { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
+.screen { flex: 1; min-height: 280px; border-radius: var(--r); background: #000; display: grid; place-items: center; position: relative; }
+.screen .slide { width: 86%; aspect-ratio: 16/9; border-radius: 4px; display: grid; place-items: center; color: #fff; font: 600 34px Georgia, serif; }
+.arrow { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.9); color: #0b1f3a; display: grid; place-items: center; }
+.arrow.l { left: 12px; } .arrow.r { right: 12px; }
+.strip { display: flex; gap: 8px; overflow-x: auto; }
+.strip span { flex: none; width: 96px; aspect-ratio: 16/9; border-radius: 4px; border: 2px solid transparent; display: grid; place-items: center; color: #fff; font-size: 11px; }
+.strip span.on { border-color: var(--accent); }
+
+/* Add to list */
+.small-modal { max-width: 560px; }
+.form { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.label { font-size: 13px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
+.select { height: 40px; border: 1px solid var(--border-strong); border-radius: var(--r); display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--surface); }
+.select .th { width: 44px; height: 26px; border-radius: 3px; background: linear-gradient(135deg,#2f6fad,#0b1f3a); }
+.select .chev { margin-left: auto; color: var(--text-2); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 10px 12px; border: 1.5px solid var(--border-strong); border-radius: var(--r-lg); }
+.mode.on { border-color: var(--accent); background: var(--selected); box-shadow: 0 0 0 1px var(--accent) inset; }
+.mode .ico { grid-row: span 2; width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; }
+.mode.on .ico { background: var(--accent); color: #fff; }
+.mode small { color: var(--text-2); font-size: 12px; }
+.modal-foot { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); justify-content: flex-end; }
+
+/* States */
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.state { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.state .big { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); margin-bottom: 4px; }
+.state p { margin: 0 0 6px; color: var(--text-2); font-size: 13px; max-width: 280px; }
+.state .who { font-size: 12px; color: var(--text-3); }
+
+/* Phone */
+.phones { display: flex; gap: 28px; flex-wrap: wrap; }
+.phone { width: 360px; border: 1px solid var(--border-strong); border-radius: 28px; background: var(--bg); padding: 16px 14px 20px; }
+.phone h4 { font-size: 22px; margin: 6px 4px 10px; }
+.phone .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.phone .thumb { font-size: 13px; }
+.phone .sources { margin-bottom: 12px; }
+.phone .src { height: 38px; padding: 0 10px; font-size: 14px; }
+.phone .folders { grid-template-columns: 1fr; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.phone .folder { border-radius: 0; height: 52px; background: none; border-bottom: 1px solid var(--border); }
+.phone .folder:last-child { border-bottom: 0; }
+.phone .folder .fico { width: 30px; height: 30px; background: none; }
+
+.decisions { margin: 0 32px 56px; max-width: 980px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 24px; }
+.decisions h2 { font-size: 17px; margin: 0 0 4px; }
+.decisions > p { margin: 0 0 12px; color: var(--text-2); }
+.decisions ol { padding-left: 22px; margin: 0; }
+.decisions li { margin-bottom: 10px; }
+.decisions li span { display: block; color: var(--text-2); font-size: 13px; }
+.rec { color: var(--ok-text); font-weight: 500; }
+
+@media (max-width: 900px) {
+  h1, .lead, section.demo, .decisions { margin-left: 16px; margin-right: 16px; }
+  .app { grid-template-columns: 1fr; } .nav { display: none; }
+  .page { padding: 20px 16px; }
+  .viewer { grid-template-columns: 1fr; } .info { border-right: 0; border-bottom: 1px solid var(--border); }
+  .modes { grid-template-columns: 1fr; }
+  .stage { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></symbol>
+</svg>
+
+<h1>Médias : voir les contenus des comptes connectés</h1>
+<p class="lead">La page Médias garde la médiathèque comme aujourd’hui et gagne un onglet par compte connecté : Canva maintenant, Google Drive ou d’autres plus tard. On y parcourt les dossiers et les designs du compte sans rien importer : rien n’est copié sur Linkivi tant que le design n’est pas mis dans une liste, donc pas de Mo en plus. Depuis un design, on l’ajoute à une liste en deux clics.</p>
+
+<section class="demo">
+  <h2>1. Page Médias, onglet « Canva »</h2>
+  <p>Mêmes cartes que la médiathèque (240 px), mêmes dossiers en tuiles, même barre de recherche. La pastille dit si le design sert déjà dans une liste. L’onglet n’existe que si Canva est installé ; il s’ouvre sur le dernier dossier vu, comme la fenêtre d’ajout.</p>
+  <div class="app">
+    <nav class="nav">
+      <div class="logo">linkiv<b>i</b></div>
+      <a><svg class="i"><use href="#home"/></svg>Accueil</a>
+      <a class="on"><svg class="i"><use href="#image"/></svg>Médias</a>
+      <a><svg class="i"><use href="#list"/></svg>Listes</a>
+      <a><svg class="i"><use href="#layout"/></svg>Compositions</a>
+      <a><svg class="i"><use href="#monitor"/></svg>Écrans</a>
+      <a><svg class="i"><use href="#cog"/></svg>Réglages</a>
+    </nav>
+    <div class="page">
+      <div class="page-head">
+        <h2>Médias</h2>
+        <span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Canva</span>
+      </div>
+      <div class="sources" role="tablist">
+        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
+        <span class="src on"><span class="cdot">C</span>Canva</span>
+      </div>
+      <div class="bar">
+        <span class="search"><svg class="i i-sm"><use href="#search"/></svg>Chercher dans tous les designs</span>
+        <span class="chip on">Tous</span><span class="chip">Présentations</span><span class="chip">Affiches</span><span class="chip">Vidéos</span><span class="chip">Autres</span>
+        <span class="spacer"></span>
+        <span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#refresh"/></svg>Actualiser</span>
+      </div>
+      <div class="crumbs"><a>Projets</a><span class="sep">›</span><b>Communication interne</b></div>
+      <ul class="folders">
+        <li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Événements</b><small>12 designs</small></span></li>
+        <li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Accueil des visiteurs</b><small>5 designs</small></span></li>
+      </ul>
+      <ul class="grid">
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)">Bienvenue au Siège<span class="badge br">6 pages</span></div><div class="name">Bienvenue au Siège</div><div class="meta">Présentation · paysage · modifié le 18 déc.</div><div class="use"><span class="pill ok">Dans 2 listes</span></div></li>
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#00a3b4,#0b6b78)">Semaine 51<span class="badge tl"><svg class="i i-sm" style="width:12px;height:12px"><use href="#play"/></svg> animé</span><span class="badge br">4 pages</span></div><div class="name">Accueil — semaine 51</div><div class="meta">Présentation · paysage · modifié hier</div><div class="use"><span class="pill ok">Dans 1 liste</span></div></li>
+        <li class="card"><div class="thumb portrait" style="background:var(--surface-2)"><span style="background:linear-gradient(160deg,#b45309,#7a2e0e)">Portes ouvertes</span></div><div class="name">Portes ouvertes de printemps</div><div class="meta">Affiche · portrait · modifié le 12 déc.</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#5b3fa8,#2b1a5e)">Chiffres du trimestre<span class="badge br">3 pages</span></div><div class="name">Chiffres du trimestre</div><div class="meta">Présentation · paysage · modifié le 2 déc.</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#1e8e5a,#0f4d31)">Consignes de sécurité</div><div class="name">Consignes de sécurité</div><div class="meta">Affiche · paysage · modifié le 28 nov.</div><div class="use"><span class="pill ok">Dans 3 listes</span></div></li>
+      </ul>
+      <p class="muted" style="margin:14px 0 0;font-size:13px">Données d’exemple.</p>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>2. L’onglet « Médiathèque » ne change pas</h2>
+  <p>Il garde import, dossiers Linkivi, filtres et visionneuse. Les pages exportées des designs Canva placés dans des listes restent hors de la médiathèque, comme aujourd’hui (médias cachés).</p>
+  <div class="app" style="grid-template-columns:1fr">
+    <div class="page">
+      <div class="page-head"><h2>Médias</h2><span class="btn btn-primary"><svg class="i i-sm"><use href="#upload"/></svg>Importer</span></div>
+      <div class="sources">
+        <span class="src on"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
+        <span class="src"><span class="cdot">C</span>Canva</span>
+      </div>
+      <p class="muted" style="margin:0">… la page Médias actuelle, sans changement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>3. Visionneuse d’un design Canva</h2>
+  <p>Même gabarit que la visionneuse des médias : informations et actions à gauche, la première page en grand à droite (Canva ne donne pas l’aperçu des autres pages ; rien n’est gardé). Flèches et « 2 sur 5 » parcourent les designs du dossier.</p>
+  <div class="stage">
+    <div class="modal">
+      <div class="modal-head"><span class="cdot">C</span><h3>Bienvenue au Siège</h3><span class="muted">2 sur 5</span><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
+      <div class="viewer">
+        <div class="info">
+          <dl>
+            <dt>Type</dt><dd>Présentation · 6 pages</dd>
+            <dt>Format</dt><dd>1920 × 1080 · paysage</dd>
+            <dt>Dossier</dt><dd>Projets › Communication interne</dd>
+            <dt>Modifié</dt><dd>Le 18 déc. dans Canva</dd>
+            <dt>Utilisé dans</dt><dd><a>Hall d’entrée</a> (sur 3 écrans), <a>Salle de pause</a> (sur 1 écran)</dd>
+          </dl>
+          <div class="actions">
+            <span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter à une liste…</span>
+            <span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Modifier dans Canva</span>
+          </div>
+          <div class="box">
+            <b>Copier dans la médiathèque</b>
+            <span class="note">Fait une image par page, comme un média importé : elle prend de la place (environ 4 Mo ici) et ne suit plus Canva.</span>
+            <div style="margin-top:10px"><span class="btn btn-small"><svg class="i i-sm"><use href="#download"/></svg>Copier les 6 pages</span></div>
+          </div>
+        </div>
+        <div class="view">
+          <div class="view-top"><span>Première page · 6 pages en tout</span><span>Aperçu venu de Canva</span></div>
+          <div class="screen">
+            <div class="slide" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)">Bienvenue au Siège</div>
+            <span class="arrow l">‹</span><span class="arrow r">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>4. « Ajouter à une liste »</h2>
+  <p>Petite fenêtre : la liste (liste déroulante avec aperçus) et le type de contenu en deux cartes, rien de coché par défaut. « Ajouter » crée le contenu Canva comme aujourd’hui, puis la fenêtre « Préparation » suit l’export. C’est seulement là que des pages sont stockées.</p>
+  <div class="stage">
+    <div class="modal small-modal">
+      <div class="modal-head"><span class="cdot">C</span><h3>Ajouter « Bienvenue au Siège » à une liste</h3></div>
+      <div class="form">
+        <div><div class="label">Liste</div><div class="select"><span class="th"></span>Hall d’entrée<span class="muted" style="font-size:13px">· 8 contenus</span><svg class="i i-sm chev"><use href="#chev"/></svg></div></div>
+        <div><div class="label">Type de contenu</div>
+          <div class="modes">
+            <div class="mode"><span class="ico"><svg class="i"><use href="#image"/></svg></span><b>Image fixe</b><small>Une image par page, durée réglable</small></div>
+            <div class="mode"><span class="ico"><svg class="i"><use href="#play"/></svg></span><b>Animé</b><small>Une vidéo avec les animations de Canva</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><span class="note" style="margin-right:auto">Choisissez un type pour ajouter.</span><span class="btn">Annuler</span><span class="btn btn-primary" style="opacity:.45">Ajouter</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>5. États de l’onglet</h2>
+  <p>Mêmes états que la fenêtre d’ajout. Seuls le propriétaire et les administrateurs voient le bouton pour connecter ou reconnecter.</p>
+  <div class="states">
+    <div class="state"><span class="big"><span class="cdot" style="width:28px;height:28px;font-size:13px">C</span></span><b>Aucun compte Canva connecté</b><p>Connectez le compte Canva de l’entreprise pour voir vos designs ici.</p><span class="btn btn-primary">Connecter Canva</span><span class="who">Les autres personnes lisent : « Demandez à un administrateur de connecter Canva. »</span></div>
+    <div class="state"><span class="big" style="background:var(--warn-bg);color:var(--warn-text)"><svg class="i"><use href="#link"/></svg></span><b>Compte Canva à reconnecter</b><p>Canva a mis fin à la connexion. Les contenus déjà dans les listes continuent d’être diffusés.</p><span class="btn btn-primary">Reconnecter</span></div>
+    <div class="state"><span class="big" style="background:var(--danger-bg);color:var(--danger-text)"><svg class="i"><use href="#alert"/></svg></span><b>Canva ne répond pas</b><p>Réessayez dans un moment. Les écrans ne sont pas touchés.</p><span class="btn">Réessayer</span></div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>6. Plus tard : un onglet par compte</h2>
+  <p>Chaque intégration liée à un compte (Google Drive, OneDrive…) ajoute son onglet après « Canva », dans l’ordre d’installation, avec la même page : dossiers, cartes, visionneuse, « Ajouter à une liste », copie facultative. Exemple seulement, rien n’est prévu pour Google en V1.</p>
+  <div class="app" style="grid-template-columns:1fr">
+    <div class="page" style="padding-bottom:12px">
+      <div class="sources" style="margin-bottom:0">
+        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
+        <span class="src"><span class="cdot">C</span>Canva</span>
+        <span class="src on"><span class="gdot"></span>Google Drive <span class="new-mark">exemple</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <h2>7. Téléphone</h2>
+  <p>Onglets en haut (défilants s’il y en a beaucoup), dossiers en lignes, deux cartes par ligne.</p>
+  <div class="phones">
+    <div class="phone">
+      <h4>Médias</h4>
+      <div class="sources"><span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span><span class="src on"><span class="cdot">C</span>Canva</span></div>
+      <div class="crumbs" style="font-size:14px"><a>Projets</a><span class="sep">›</span><b>Communication interne</b></div>
+      <ul class="folders"><li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Événements</b> <small>12 designs</small></span></li><li class="folder"><span class="fico"><svg class="i"><use href="#folder"/></svg></span><span><b>Accueil des visiteurs</b> <small>5 designs</small></span></li></ul>
+      <ul class="grid">
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)">Bienvenue</div><div class="name">Bienvenue au Siège</div><div class="use"><span class="pill ok">Dans 2 listes</span></div></li>
+        <li class="card"><div class="thumb" style="background:linear-gradient(135deg,#00a3b4,#0b6b78)">Semaine 51</div><div class="name">Accueil — semaine 51</div><div class="use"><span class="pill ok">Dans 1 liste</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="decisions">
+  <h2>Décisions (validées le 20 déc.)</h2>
+  <p>Recommandations acceptées, sauf le compteur de place et le nom du compte, retirés.</p>
+  <ol>
+    <li><b>Où montrer Canva ?</b> <span class="rec">Recommandé : un onglet « Canva » dans la page Médias</span>, à côté de « Médiathèque ». Autres choix : une entrée de menu à part, ou les designs mêlés aux médias (rejeté : on ne saurait plus ce qui prend de la place).</li>
+    <li><b>Quand l’onglet apparaît-il ?</b> <span class="rec">Recommandé : dès que Canva est installé</span> (règle des applications installées). Sans compte connecté, l’onglet montre « Connecter Canva » ; désinstallé, il disparaît.</li>
+    <li><b>Rien n’est importé en parcourant.</b> <span class="rec">Recommandé : oui</span>. Les vignettes et les aperçus des pages viennent de Canva à l’affichage, ne sont pas gardés et ne comptent pas. Seul un design placé dans une liste est exporté, comme aujourd’hui.</li>
+    <li><b>Ce qu’on parcourt.</b> <span class="rec">Recommandé : les dossiers et les designs, comme la fenêtre d’ajout</span> (chemin, recherche dans tous les designs, filtres par type, « Actualiser », dernier dossier gardé par personne et partagé avec la fenêtre d’ajout).</li>
+    <li><b>Ce que dit une carte.</b> <span class="rec">Recommandé : nom, type, orientation, nombre de pages, date de modification dans Canva, et la pastille « Dans N listes »</span> avec la même info-bulle que les médias.</li>
+    <li><b>La visionneuse.</b> <span class="rec">Recommandé : le gabarit de la visionneuse des médias</span> (infos à gauche, première page en grand à droite, flèches entre designs du dossier).</li>
+    <li><b>Actions depuis un design.</b> <span class="rec">Recommandé : « Ajouter à une liste… » (bouton principal) et « Modifier dans Canva »</span> (ouvre le design dans Canva dans un nouvel onglet). Pas de renommer, déplacer ni supprimer depuis Linkivi : on reste en lecture.</li>
+    <li><b>« Ajouter à une liste ».</b> <span class="rec">Recommandé : petite fenêtre avec la liste et les deux cartes « Image fixe / Animé », rien de coché</span> ; toutes les pages ; puis la fenêtre « Préparation » habituelle. Le choix des pages reste dans la fenêtre du contenu.</li>
+    <li><b>Copier dans la médiathèque.</b> <span class="rec">Recommandé : oui, en action secondaire</span>, qui dit la place prise et que la copie ne suit plus Canva (une image PNG par page ; « Animé » n’est pas proposé à la copie). C’est la façon de « décider autrement ».</li>
+    <li><b>Compteur de place.</b> <span class="rec">Décidé : aucun</span> (déjà sur l’Accueil et dans Médias), et pas de nom du compte dans l’onglet.</li>
+    <li><b>Droits.</b> <span class="rec">Recommandé : tout le monde voit l’onglet et la visionneuse</span> ; « Ajouter à une liste » et « Copier » pour ceux qui peuvent modifier ; connecter ou reconnecter pour le propriétaire et les administrateurs.</li>
+    <li><b>Futures intégrations à compte.</b> <span class="rec">Recommandé : une règle générale dans la spec Médias</span> : chaque application liée à un compte ajoute son onglet avec ce même modèle. Google Drive, OneDrive… seront chacune décidées à part.</li>
+    <li><b>Lien direct.</b> <span class="rec">Recommandé : l’onglet et le dossier sont dans l’adresse</span> (comme recherche et filtres aujourd’hui), pour revenir au même endroit et pour l’app mobile.</li>
+  </ol>
+</div>
+</body>
+</html>

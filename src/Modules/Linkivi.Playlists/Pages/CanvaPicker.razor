@@ -80,64 +80,7 @@
           </div>
           break;
         default:
-          @if (Designs.FoldersToReconnect)
-          {
-            <div class="alert alert-warn canva-folders-band" data-canva-folders="reconnect"><div class="row-inline"><span>@T["FoldersReconnect"]</span>
-              @if (CanManage)
-              {
-                <a class="btn btn-secondary btn-small" href="@ICanvaAccount.ConnectPath">@T["Reconnect"]</a>
-              }
-              else
-              {
-                <span class="muted">@T["LostAsk"]</span>
-              }</div></div>
-          }
-          @if (Designs.ByFolder)
-          {
-            <nav class="canva-crumbs" aria-label="@T["FoldersPath"]" data-canva-path>
-              @if (Designs.Path.Count == 0)
-              {
-                <b>@T["FoldersTop"]</b>
-              }
-              else
-              {
-                <a href="@FolderLink(null)">@T["FoldersTop"]</a>
-                @for (var i = 0; i < Designs.Path.Count; i++)
-                {
-                  var step = Designs.Path[i];
-                  <Icon Name="chevron-right" Class="i-sm" />
-                  @if (i == Designs.Path.Count - 1)
-                  {
-                    <b>@step.Name</b>
-                  }
-                  else
-                  {
-                    <a href="@FolderLink(i)">@step.Name</a>
-                  }
-                }
-              }
-            </nav>
-            @if (Designs.Folders.Count > 0)
-            {
-              <section class="folder-section" data-canva-folders>
-                <h3 class="folder-heading">@T["FoldersTitle"] <span>· @Designs.Folders.Count</span></h3>
-                <ul class="folder-row" aria-label="@T["FoldersTitle"]">
-                  @foreach (var folder in Designs.Folders)
-                  {
-                    <li class="folder-card" data-canva-folder="@folder.Id">
-                      <a class="folder-open" href="@FolderLink(Designs.Path.Count, folder.Id)" aria-label="@T["OpenFolder", folder.Name]"></a>
-                      <span class="folder-glyph" aria-hidden="true"></span>
-                      <div class="folder-text"><div class="folder-name" title="@folder.Name"><span>@folder.Name</span></div><div class="folder-meta">@T["FolderMeta"]</div></div>
-                    </li>
-                  }
-                </ul>
-              </section>
-            }
-            @if (Shown.Count > 0)
-            {
-              <h3 class="folder-heading">@T[Designs.Path.Count == 0 ? "DesignsOutside" : "DesignsHere"] <span>· @Shown.Count</span></h3>
-            }
-          }
+          <CanvaFolderTrail Designs="Designs" Link="FolderLink" Shown="Shown.Count" CanManage="CanManage" />
           @if (Shown.Count == 0 && Designs.ByFolder)
           {
             <p class="muted" data-canva-state="folder-empty">@T[Designs.Folders.Count == 0 ? "FolderEmpty" : "FolderNoDesign"]</p>
@@ -264,17 +207,9 @@
   private string Close => ContentId is { } changing ? $"{Back}?content={changing}" : Back;
 
   /// <summary>The way to the folder after the first <paramref name="depth"/> of the way shown, then <paramref name="next"/>; null depth for the top.</summary>
-  private string FolderLink(int? depth, string? next = null)
-  {
-    var ids = depth is { } d ? Designs.Path.Take(d + (next is null ? 1 : 0)).Select(f => f.Id).ToList() : [];
-    if (next is not null)
-    {
-      ids.Add(next);
-    }
-
-    return $"{Back}?add={Applications.Canva}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
-      + "&folder=" + (ids.Count == 0 ? CanvaFolderTop : Uri.EscapeDataString(string.Join('/', ids)));
-  }
+  private string FolderLink(int? depth, string? next) =>
+    $"{Back}?add={Applications.Canva}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
+    + "&folder=" + CanvaFolderTrail.Path(Designs.Path, depth, next);
 
   private string Link(string? type) =>
     $"{Back}?add={Applications.Canva}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "") + (string.IsNullOrWhiteSpace(Search) ? "" : $"&q={Uri.EscapeDataString(Search)}")

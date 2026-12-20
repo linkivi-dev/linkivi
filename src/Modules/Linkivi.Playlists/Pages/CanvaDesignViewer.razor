@@ -1,0 +1,132 @@
+@* The viewer of a Canva design (medias.md, rules 19 to 22; maquette medias-comptes-connectes.html, section 3), like the viewer of a media:
+   what it is and where it is used on the left, with « Ajouter à une liste… », « Modifier dans Canva » and « Copier dans la médiathèque »;
+   its first page large on the right, as Canva gives it (Canva shows no other page to a public integration), never kept. *@
+@using Linkivi.Canva.Contracts
+@inject IStringLocalizer<CanvaMediaText> T
+@inject IStringLocalizer<CanvaPageText> C
+
+<div class="overlay" data-viewer-overlay data-close="@Close">
+  <div class="modal modal-preview viewer canva-viewer" role="dialog" aria-modal="true" aria-labelledby="design-title">
+    <div class="modal-head">
+      <h2 id="design-title" class="with-dot"><AppDot App="@Applications.Canva" Small />@Design.Title</h2>
+      @if (Position > 0)
+      {
+        <span class="viewer-count">@T["Position", Position, Total]</span>
+      }
+      <a class="modal-close" href="@Close" aria-label="@C["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <dl class="facts">
+          <dt>@T["Type"]</dt><dd>@KindText</dd>
+          @if (Design.Width > 0 && Design.Height > 0)
+          {
+            <dt>@T["Shape"]</dt><dd>@Design.Width × @Design.Height · @C[CanvaShapes.ShapeKey(Design)]</dd>
+          }
+          @if (Design.UpdatedAt is { } at)
+          {
+            <dt>@T["Modified"]</dt><dd>@T["ModifiedInCanva", at.ToString("d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)]</dd>
+          }
+          <dt>@T["UsedIn"]</dt>
+          <dd data-canva-used>
+            @if (Users.Count == 0)
+            {
+              @T["UsedInNone"]
+            }
+            else
+            {
+              @for (var i = 0; i < Users.Count; i++)
+              {
+                var user = Users[i];
+                @if (i > 0)
+                {
+                  @(", ")
+                }
+                <a href="/playlists/@user.PlaylistId">@user.Name</a>
+                <span class="muted"> (@CanvaDesignWords.Screens(user.Screens, T))</span>
+              }
+            }
+          </dd>
+        </dl>
+        <div class="viewer-actions canva-viewer-actions">
+          @if (CanEdit)
+          {
+            <a class="btn btn-primary" href="@AddHref"><Icon Name="plus" Class="i-sm" />@T["AddToList"]</a>
+          }
+          @if (Design.EditUrl is { } edit)
+          {
+            <a class="btn btn-secondary" href="@edit" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["EditInCanva"]</a>
+          }
+        </div>
+        @if (CanEdit)
+        {
+          <form class="canva-copy" method="post" @formname="copy-canva" @onsubmit="OnSubmit">
+            <AntiforgeryToken />
+            <b>@T["CopyTitle"]</b>
+            <p class="hint">@T[Design.Kind == CanvaDesignKind.Video ? "CopyTextVideo" : "CopyText"]</p>
+            <button class="btn btn-secondary btn-small" type="submit"><Icon Name="copy" Class="i-sm" />@CopyLabel</button>
+          </form>
+        }
+      </div>
+      <div class="preview">
+        <div class="viewer-top muted">
+          <span>@(Design.Kind == CanvaDesignKind.Video ? T["PreviewVideo"] : Design.Pages > 1 ? T["PreviewFirst", Design.Pages] : T["PreviewOne"])</span>
+          <span>@T["PreviewFrom"]</span>
+        </div>
+        <div class="viewer-main" data-viewer-main>
+          @Arrow(Previous, "prev", "chevron-left", T["Previous"])
+          <div class="preview-stage viewer-stage @(Design.Height > Design.Width ? "is-portrait" : "")" data-viewer-stage>
+            @if (Design.Thumbnail is { } thumbnail)
+            {
+              <img src="@thumbnail" alt="@Design.Title" referrerpolicy="no-referrer" />
+            }
+          </div>
+          @Arrow(Next, "next", "chevron-right", T["Next"])
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public CanvaDesign Design { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<CanvaDesignUser> Users { get; set; } = [];
+
+  /// <summary>Its place among the designs shown, from 1; 0 when it is not among them.</summary>
+  [Parameter]
+  public int Position { get; set; }
+
+  [Parameter]
+  public int Total { get; set; }
+
+  [Parameter]
+  public string? Previous { get; set; }
+
+  [Parameter]
+  public string? Next { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string AddHref { get; set; } = "";
+
+  /// <summary>The owner, the administrators and the editors add the design to a list and copy it (rule 23).</summary>
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private string KindText => Design.Kind == CanvaDesignKind.Video ? C["KindVideo"]
+    : Design.Pages == 1 ? T["KindOnePage", C[CanvaShapes.KindLabel(Design.Kind)]] : T["KindPages", C[CanvaShapes.KindLabel(Design.Kind)], Design.Pages];
+
+  private string CopyLabel => Design.Kind == CanvaDesignKind.Video ? T["CopyVideo"] : Design.Pages > 1 ? T["CopyPages", Design.Pages] : T["CopyPage"];
+
+  private RenderFragment Arrow(string? to, string side, string icon, string label) => to is { } href
+    ? @<a class="viewer-arrow @side" href="@href" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>
+    : @<span class="viewer-arrow @side" aria-hidden="true" data-off><Icon Name="@icon" /></span>;
+}

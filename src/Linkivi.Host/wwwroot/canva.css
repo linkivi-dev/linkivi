@@ -85,3 +85,19 @@
 .canva-prep-band { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
 @keyframes canva-spin { to { transform: rotate(360deg); } }
 @media (max-width: 720px) { .canva-prep { grid-template-columns: minmax(0, 1fr); } .canva-prep-thumb { width: 120px; } }
+
+/* L'onglet « Canva » de la page Médias (medias.md, règles 17 à 23 ; maquettes/medias-comptes-connectes.html). */
+.media-sources { margin-bottom: 16px; }
+.media-sources .brand-logo { width: 18px; height: 18px; }
+.media-sources .i { width: 16px; height: 16px; }
+.canva-media-bar { padding: 0; border-bottom: 0; margin-bottom: 16px; }
+.canva-card .media-thumb { object-fit: contain; background: var(--surface-2); }
+.canva-viewer-actions { flex-direction: column; align-items: stretch; margin-top: 16px; }
+.canva-viewer-actions .btn { justify-content: center; }
+.canva-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-lg); }
+.canva-copy p { margin: 0; }
+.canva-viewer .viewer-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; flex: none; }
+.canva-viewer .viewer-stage { display: grid; place-items: center; background: #000; }
+.canva-viewer .viewer-stage img { display: block; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+.canva-addto { max-width: 560px; }
+.canva-addto .canva-modes { margin-top: 6px; }

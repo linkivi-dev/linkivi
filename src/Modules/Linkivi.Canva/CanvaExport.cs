@@ -21,6 +21,9 @@ internal sealed class CanvaExport : IOrganizationOwned
 
     public bool IsVideo { get; set; }
 
+    /// <summary>« Copier dans la médiathèque » (medias.md, rule 22): the pages are imported into the library, not kept with a content.</summary>
+    public bool ToLibrary { get; set; }
+
     public CanvaExportState State { get; set; }
 
     public CanvaExportProblem Problem { get; set; }

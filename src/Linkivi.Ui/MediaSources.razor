@@ -1,0 +1,19 @@
+@* The tabs of the page Médias (medias.md, rule 17; maquette medias-comptes-connectes.html): the library, then one per application tied to
+   an account, installed and on (Canva). Named after the application only, never the account; no storage counter. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<MediaSources> T
+
+<nav class="tabs media-sources" aria-label="@T["Sources"]">
+  <a href="@LibraryPath" aria-current="@(Canva ? null : "page")"><Icon Name="image" Class="i-sm" />@T["Library"]</a>
+  <a href="@CanvaPath" aria-current="@(Canva ? "page" : null)"><CanvaLogo />Canva</a>
+</nav>
+
+@code {
+  public const string LibraryPath = "/media";
+
+  public const string CanvaPath = "/media/canva";
+
+  /// <summary>The tab of Canva is the one open; otherwise the library.</summary>
+  [Parameter]
+  public bool Canva { get; set; }
+}
