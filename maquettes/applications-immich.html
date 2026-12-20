@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
   Maquette : application Immich (Store, connexion du serveur, Réglages, onglet Médias, visionneuse, ajout d'un album, contenu « Album Immich », liste, états, téléphone).
-  Statut : proposée le 2026-12-20.
-  Décidé avant la maquette (utilisateur, 2026-12-20) : clé d'API ; mise à jour comme Canva (à la demande, puis « Publier ») ; albums seulement ;
+  Statut : validée le 2026-12-20 avec les 13 recommandations, plus deux demandes de l'utilisateur : bouton « Tester » dans la connexion,
+  interrupteur « Mise à jour automatique » sous le serveur dans Réglages › Applications (comme Canva, règle 101 d'applications.md).
+  Décidé avant la maquette (utilisateur, 2026-12-20) : clé d'API ; mise à jour comme Canva (automatique ou à la demande, puis « Publier ») ; albums seulement ;
   photos et vidéos dès le début ; serveur joignable depuis Internet ; https obligatoire ; Immich 3 et 4 ; à faire avant Google et Microsoft.
   Analyse : https://claude.ai/artifact/TBU17d2Tja8arSwYwqc1jr
 -->
@@ -361,14 +362,14 @@ svg.i-sm { width: 16px; height: 16px; }
 </style>
 
 <h1>Application Immich : vos albums photo sur les écrans</h1>
-<p class="lead">Immich est la photothèque que l’entreprise héberge elle-même. Linkivi s’y branche avec l’adresse du serveur et une clé d’API qui ne fait que lire. On parcourt les albums dans Médias sans rien importer, et on met un album dans une liste : il passe comme un diaporama de photos et de vidéos. Comme pour Canva, rien ne change sur les écrans sans « Mettre à jour depuis Immich » puis « Publier ».</p>
+<p class="lead">Immich est la photothèque que l’entreprise héberge elle-même. Linkivi s’y branche avec l’adresse du serveur et une clé d’API qui ne fait que lire. On parcourt les albums dans Médias sans rien importer, et on met un album dans une liste : il passe comme un diaporama de photos et de vidéos. Comme pour Canva, Linkivi reprend tout seul les nouveautés de l’album (ou à la demande), et les écrans les reçoivent au prochain « Publier ».</p>
 
 <section class="demo">
   <h2>En bref</h2>
   <div class="row">
     <div class="plate"><h4>Ce qui est décidé (20 déc.)</h4><ul>
       <li>Accès par <b>clé d’API</b>, un serveur Immich par entreprise.</li>
-      <li>Mise à jour <b>comme Canva</b> : à la demande, les écrans suivent au prochain « Publier ».</li>
+      <li>Mise à jour <b>comme Canva</b> : automatique (interrupteur pour toute l’entreprise) ou à la demande ; les écrans suivent au prochain « Publier ».</li>
       <li><b>Albums</b> seulement, <b>photos et vidéos</b> dès le début.</li>
       <li>Serveur joignable depuis Internet, <b>https obligatoire</b>, Immich <b>3 et 4</b>.</li>
     </ul></div>
@@ -383,7 +384,7 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo" id="store">
   <h2>1. Store : carte et fiche Immich</h2>
-  <p>Rubrique <b>Médias</b>, avec Image, Vidéo et les diaporamas. Pastille ronde bleue avec « im », sans le logo officiel (comme Canva). Repères : « Compte demandé », « Hors ligne », « Mise à jour à la demande ».</p>
+  <p>Rubrique <b>Médias</b>, avec Image, Vidéo et les diaporamas. Pastille ronde bleue avec « im », sans le logo officiel (comme Canva). Repères : « Compte demandé », « Hors ligne », « Mise à jour automatique ».</p>
   <div class="app" style="grid-template-columns:1fr">
     <div class="modal" style="max-width:none;box-shadow:none;border-radius:0">
       <div class="modal-head"><h3>Store</h3><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
@@ -401,7 +402,7 @@ svg.i-sm { width: 16px; height: 16px; }
           <div class="sheet-prev"><i class="p1"></i><i class="p2"></i><i class="p3"></i></div>
           <div class="who-card"><span class="idot lg">im</span><div><b style="font-size:17px">Immich</b><div class="muted" style="font-size:13px">Médias · toutes les offres</div></div></div>
           <p style="margin:0">Les albums de votre serveur Immich sur vos écrans, photos et vidéos, en diaporama.</p>
-          <div class="marks"><span>Compte demandé</span><span>Hors ligne</span><span>Mise à jour à la demande</span></div>
+          <div class="marks"><span>Compte demandé</span><span>Hors ligne</span><span>Mise à jour automatique</span></div>
           <p class="note" style="margin:0">Il faut un serveur Immich 3 ou 4, joignable depuis Internet en https, et une clé d’API.</p>
           <span class="btn btn-primary" style="justify-content:center">Installer</span>
         </div>
@@ -412,10 +413,11 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo" id="connexion">
   <h2>2. Connecter le serveur Immich</h2>
-  <p>Petite fenêtre centrée, ouverte juste après « Installer » (avec « Plus tard »), ou depuis Réglages › Applications, l’onglet Médias et la fenêtre d’ajout. Deux champs, une aide repliable pour créer la clé, et « Connecter » qui essaie tout de suite.</p>
+  <p>Petite fenêtre centrée, ouverte juste après « Installer » (avec « Plus tard »), ou depuis Réglages › Applications, l’onglet Médias et la fenêtre d’ajout. Deux champs, une aide repliable pour créer la clé, « Tester » qui essaie sans rien enregistrer, et « Connecter » qui refait l’essai puis enregistre.</p>
   <div class="mk-states" data-states="connect"><span>État :</span>
     <button class="chip" data-show="ask" aria-pressed="true">Avant</button>
     <button class="chip" data-show="test" aria-pressed="false">Essai en cours</button>
+    <button class="chip" data-show="good" aria-pressed="false">Essai réussi</button>
     <button class="chip" data-show="key" aria-pressed="false">Clé refusée</button>
     <button class="chip" data-show="rights" aria-pressed="false">Droits manquants</button>
     <button class="chip" data-show="addr" aria-pressed="false">Adresse refusée</button>
@@ -430,14 +432,14 @@ svg.i-sm { width: 16px; height: 16px; }
         <p style="margin:0">Linkivi lira les albums de ce compte Immich pour toute l’entreprise Horizon SA. Il ne modifiera jamais rien dans Immich.</p>
         <div class="field">
           <label>Adresse du serveur</label>
-          <div class="input" data-state="ask test key rights down old">https://photos.horizon-sa.ch</div>
+          <div class="input" data-state="ask test good key rights down old">https://photos.horizon-sa.ch</div>
           <div class="input bad" data-state="addr" hidden>http://192.168.1.40:2283</div>
-          <span class="hint" data-state="ask test key rights down old">L’adresse que vous ouvrez dans le navigateur pour voir Immich.</span>
+          <span class="hint" data-state="ask test good key rights down old">L’adresse que vous ouvrez dans le navigateur pour voir Immich.</span>
           <span class="err" data-state="addr" hidden>Linkivi ne peut lire qu’une adresse en https joignable depuis Internet. Une adresse du réseau local (192.168…, 10…, .local) ne marche pas.</span>
         </div>
         <div class="field">
           <label>Clé d’API</label>
-          <div class="input" data-state="ask test rights addr down old">••••••••••••••••••••••••••••••••••••Qx7d</div>
+          <div class="input" data-state="ask test good rights addr down old">••••••••••••••••••••••••••••••••••••Qx7d</div>
           <div class="input bad" data-state="key" hidden>••••••••••••••••••••••••••••••••••••Qx7d</div>
           <span class="err" data-state="key" hidden>Immich refuse cette clé. Vérifiez qu’elle est complète et qu’elle n’a pas été supprimée.</span>
         </div>
@@ -452,15 +454,17 @@ svg.i-sm { width: 16px; height: 16px; }
           <span class="hint">Conseil : un compte Immich dédié à l’affichage, avec seulement les albums à diffuser partagés avec lui.</span>
         </details>
         <p class="alert alert-ok" data-state="test" hidden><svg class="i i-sm" style="vertical-align:-3px"><use href="#refresh"/></svg> Essai de la connexion…</p>
+        <p class="alert alert-ok" data-state="good" hidden><b>Connexion réussie.</b> Compte Immich « Affichage Horizon » · Immich 4.0 · tous les droits sont là · 6 albums.</p>
         <p class="alert alert-error" data-state="rights" hidden>La clé marche, mais il lui manque des droits : <b>asset.download</b>, <b>asset.view</b>. Ajoutez-les dans Immich, ou créez une nouvelle clé.</p>
         <p class="alert alert-error" data-state="down" hidden>Le serveur ne répond pas depuis Internet. Vérifiez l’adresse, et que le serveur est bien publié en https (certificat valide).</p>
         <p class="alert alert-error" data-state="old" hidden>Ce serveur a Immich 2.4. Linkivi demande Immich 3 ou plus récent : mettez Immich à jour, puis réessayez.</p>
       </div>
-      <div class="modal-foot"><span class="btn" data-state="ask key rights addr down old">Plus tard</span><span class="btn" data-state="test" hidden>Annuler</span><span class="btn btn-primary" data-state="ask key rights addr down old">Connecter</span><span class="btn btn-primary" data-state="test" hidden style="opacity:.45">Connecter</span></div>
+      <div class="modal-foot"><span class="btn" data-state="ask good key rights addr down old" style="margin-right:auto">Plus tard</span><span class="btn" data-state="test" hidden style="margin-right:auto">Annuler</span><span class="btn" data-state="ask good key rights addr down old"><svg class="i i-sm"><use href="#refresh"/></svg>Tester</span><span class="btn" data-state="test" hidden style="opacity:.45">Test en cours…</span><span class="btn btn-primary" data-state="ask good key rights addr down old">Connecter</span><span class="btn btn-primary" data-state="test" hidden style="opacity:.45">Connecter</span></div>
     </div>
   </div>
   <div class="plate"><h4>Ce qui se passe</h4><ul>
-    <li>« Connecter » essaie l’adresse et la clé : version d’Immich, compte, droits. Rien n’est enregistré si l’essai échoue ; le message dit quoi corriger.</li>
+    <li>« Tester » essaie l’adresse et la clé (version d’Immich, compte, droits, nombre d’albums) et montre le résultat dans la fenêtre, sans rien enregistrer.</li>
+    <li>« Connecter » refait le même essai puis enregistre. Rien n’est enregistré si l’essai échoue ; le message dit quoi corriger. Changer un champ efface le résultat du test.</li>
     <li>Réussi : la fenêtre se ferme, Réglages › Applications montre « Serveur Immich connecté : photos.horizon-sa.ch ».</li>
     <li>La clé est gardée chiffrée et n’est plus jamais montrée : seuls ses 4 derniers caractères sont visibles.</li>
     <li>Un certificat fait maison ou expiré est refusé comme « injoignable ».</li>
@@ -471,9 +475,10 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo" id="reglages">
   <h2>3. Réglages › Applications</h2>
-  <p>Immich a sa ligne dans le groupe Médias, avec son interrupteur. Dessous, le serveur connecté : adresse, compte Immich, version, qui l’a connecté. « Ouvrir Immich », « Changer la clé… » (rouvre la fenêtre de connexion), « Déconnecter ».</p>
+  <p>Immich a sa ligne dans le groupe Médias, avec son interrupteur. Dessous, le serveur connecté : adresse, compte Immich, version, qui l’a connecté. « Ouvrir Immich », « Changer la clé… » (rouvre la fenêtre de connexion), « Déconnecter ». Puis l’interrupteur <b>« Mise à jour automatique »</b>, comme Canva : un seul pour toute l’entreprise, activé à l’installation.</p>
   <div class="mk-states" data-states="settings"><span>État :</span>
     <button class="chip" data-show="on" aria-pressed="true">Connecté</button>
+    <button class="chip" data-show="off" aria-pressed="false">Mise à jour auto coupée</button>
     <button class="chip" data-show="lost" aria-pressed="false">À reconnecter</button>
     <button class="chip" data-show="none" aria-pressed="false">Pas de serveur</button>
     <button class="chip" data-show="editor" aria-pressed="false">Vu par un éditeur</button>
@@ -490,7 +495,9 @@ svg.i-sm { width: 16px; height: 16px; }
       <ul class="app-rows">
         <li class="app-row"><span class="app-ico" style="background:#2f6fad"><svg class="i i-sm"><use href="#image"/></svg></span><span class="t"><b>Image</b><small>Une image de la médiathèque</small></span><span class="use">Dans 14 contenus · 4 listes</span><span class="switch"></span></li>
         <li class="app-row"><span class="idot md">im</span><span class="t"><b>Immich</b><small>Les albums de votre serveur Immich, en diaporama.</small></span><span class="use">Dans 3 contenus · 2 listes</span><span class="switch"></span></li>
-        <li class="app-account" data-state="on"><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch</b><small>Compte Immich « Affichage Horizon » · Immich 4.0 · clé …Qx7d · connecté le 20 déc. par Claire Martin</small></span><span class="btn btn-small"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Immich</span><span class="btn btn-small">Changer la clé…</span><span class="btn btn-small btn-ghost">Déconnecter</span></li>
+        <li class="app-account" data-state="on off"><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch</b><small>Compte Immich « Affichage Horizon » · Immich 4.0 · clé …Qx7d · connecté le 20 déc. par Claire Martin</small></span><span class="btn btn-small"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Immich</span><span class="btn btn-small">Changer la clé…</span><span class="btn btn-small btn-ghost">Déconnecter</span></li>
+        <li class="app-account" data-state="on lost editor"><span class="avatar" style="background:var(--surface);color:var(--text-2)"><svg class="i i-sm"><use href="#refresh"/></svg></span><span class="t"><b>Mise à jour automatique</b><small>Quand un album change dans Immich, ses photos et vidéos sont reprises toutes seules, au plus tard 10 minutes après. Il reste à publier.</small></span><span class="switch" data-state="on lost"></span><span class="switch" data-state="editor" hidden style="opacity:.5"></span></li>
+        <li class="app-account" data-state="off" hidden><span class="avatar" style="background:var(--surface);color:var(--text-2)"><svg class="i i-sm"><use href="#refresh"/></svg></span><span class="t"><b>Mise à jour automatique</b><small>Désactivée : utilisez « Mettre à jour depuis Immich » dans chaque contenu.</small></span><span class="switch off"></span></li>
         <li class="app-account" data-state="lost" hidden><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch <span class="tag tag-warn">À reconnecter</span></b><small>Immich refuse la clé depuis le 22 déc. (supprimée ou expirée). Les 3 contenus continuent de passer avec les photos déjà copiées.</small></span><span class="btn btn-small">Changer la clé…</span></li>
         <li class="app-account" data-state="none" hidden><span class="avatar"><svg class="i i-sm"><use href="#link"/></svg></span><span class="t"><b>Aucun serveur Immich connecté</b><small>Sans serveur, on ne voit pas les albums et on ne peut pas en ajouter dans les listes.</small></span><span class="btn btn-small">Connecter un serveur</span></li>
         <li class="app-account" data-state="editor" hidden><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch</b><small>Compte Immich « Affichage Horizon » · géré par les administrateurs</small></span></li>
@@ -631,7 +638,8 @@ svg.i-sm { width: 16px; height: 16px; }
   <p>Grande fenêtre d’aperçu (réglages à gauche, aperçu à droite), dans l’ordre des fenêtres Canva et Diaporama : album, « Depuis Immich », nom, choix des éléments, ordre, durée des photos, vidéos, transition, période, cadrage. La bande sous l’aperçu montre les éléments copiés ; une coche retire un élément sans le supprimer d’Immich.</p>
   <div class="mk-states" data-states="content"><span>État :</span>
     <button class="chip" data-show="ok" aria-pressed="true">À jour</button>
-    <button class="chip" data-show="news" aria-pressed="false">Nouveautés dans Immich</button>
+    <button class="chip" data-show="auto" aria-pressed="false">Mis à jour automatiquement</button>
+    <button class="chip" data-show="news" aria-pressed="false">Nouveautés (auto coupée)</button>
     <button class="chip" data-show="busy" aria-pressed="false">Mise à jour en cours</button>
     <button class="chip" data-show="done" aria-pressed="false">Mise à jour faite</button>
     <button class="chip" data-show="fail" aria-pressed="false">Serveur injoignable</button>
@@ -650,12 +658,13 @@ svg.i-sm { width: 16px; height: 16px; }
           <div>
             <div class="set-title"><b>Depuis Immich</b></div>
             <div class="export-line" data-state="ok fail gone">Copié le 18 déc. à 10 h 12</div>
+            <div class="export-line" data-state="auto" hidden><span>Mis à jour automatiquement aujourd’hui à 23 h 10</span><span class="tag tag-info">À publier</span></div>
             <div class="export-line" data-state="news" hidden><span>Copié le 18 déc. à 10 h 12</span><span class="tag tag-warn">12 nouveaux éléments dans Immich</span></div>
             <div class="export-line" data-state="busy" hidden><b>Mise à jour · 7 sur 12</b></div>
             <span class="progress" data-state="busy" hidden><i style="width:58%"></i></span>
             <div class="export-line" data-state="done" hidden><span>Copié aujourd’hui à 23 h 48</span><span class="tag tag-info">À publier</span></div>
-            <span class="btn" data-state="ok news"><svg class="i i-sm"><use href="#refresh"/></svg>Mettre à jour depuis Immich</span>
-            <p class="hint" data-state="ok news" style="margin:6px 0 0">Reprend l’album tel qu’il est dans Immich. Les écrans le reçoivent au prochain « Publier ».</p>
+            <span class="btn" data-state="ok news auto"><svg class="i i-sm"><use href="#refresh"/></svg>Mettre à jour depuis Immich</span>
+            <p class="hint" data-state="ok news auto" style="margin:6px 0 0">Reprend l’album tel qu’il est dans Immich, sans attendre la mise à jour automatique. Les écrans le reçoivent au prochain « Publier ».</p>
             <p class="hint" data-state="busy" hidden style="margin:0">Vous pouvez fermer la fenêtre : la mise à jour continue. Jusqu’à la fin, les écrans gardent les éléments d’avant.</p>
             <p class="hint" data-state="done" hidden style="margin:0">12 éléments ajoutés, 2 retirés (supprimés de l’album). Les écrans de la liste passent « À publier ».</p>
             <p class="alert alert-error" data-state="fail" hidden style="margin:0">Mise à jour impossible : photos.horizon-sa.ch ne répond pas. Les éléments d’avant sont gardés. <span class="btn btn-small" style="margin-left:6px">Réessayer</span></p>
@@ -697,7 +706,7 @@ svg.i-sm { width: 16px; height: 16px; }
           <div class="ptool"><h4>Aperçu <span class="muted" style="font-weight:400">· 1 sur 48</span></h4><span><span class="chip on">Paysage</span> <span class="chip">Portrait</span></span></div>
           <div class="stage-black"><div class="shot p1"><span class="cap">Fondu · 10 s</span></div></div>
           <div class="pstrip">
-            <span class="pchip p1 on new" data-state="done" hidden><span class="ck">✓</span></span>
+            <span class="pchip p1 on new" data-state="done auto" hidden><span class="ck">✓</span></span>
             <span class="pchip p1 on" data-state="ok news busy fail gone"><span class="ck">✓</span></span>
             <span class="pchip p3"><span class="ck">✓</span><span class="dur" style="bottom:3px;right:3px">0:42</span></span>
             <span class="pchip p6"><span class="ck">✓</span></span>
@@ -718,10 +727,10 @@ svg.i-sm { width: 16px; height: 16px; }
 
 <section class="demo" id="liste">
   <h2>8. Dans la liste</h2>
-  <p>Une ligne comme un diaporama : vignette, nom, étiquettes et durée. « 12 nouveaux dans Immich » apparaît quand Linkivi voit l’album changé (à l’ouverture de la liste ou de l’onglet Médias, jamais en arrière-plan).</p>
+  <p>Une ligne comme un diaporama : vignette, nom, étiquettes et durée. Avec la mise à jour automatique, la ligne dit « mis à jour automatiquement le … » et la liste passe « À publier ». Si elle est coupée, « 12 nouveaux dans Immich » apparaît quand Linkivi voit l’album changé.</p>
   <ul class="list-rows">
     <li class="lrow"><span class="n">1</span><span class="app-ico" style="background:#2f6fad"><svg class="i i-sm"><use href="#image"/></svg></span><span class="lt p8"></span><span><b>Bienvenue</b><span class="labels"><span>Image</span><span>Remplir</span></span></span><span class="time">0:15</span></li>
-    <li class="lrow"><span class="n">2</span><span class="idot md">im</span><span class="lt p1"></span><span><b>Fête de fin d’année 2026</b><span class="labels"><span>48 éléments</span><span>Plus récents d’abord</span><span>10 s chacune</span><span>Fondu</span><span class="warn">12 nouveaux dans Immich</span></span></span><span class="time">9:52</span></li>
+    <li class="lrow"><span class="n">2</span><span class="idot md">im</span><span class="lt p1"></span><span><b>Fête de fin d’année 2026</b><span class="labels"><span>48 éléments</span><span>Plus récents d’abord</span><span>10 s chacune</span><span>Fondu</span><span class="info">Mis à jour automatiquement aujourd’hui à 23 h 10</span></span></span><span class="time">9:52</span></li>
     <li class="lrow"><span class="n">3</span><span class="idot md">im</span><span class="lt p2"></span><span><b>Sortie d’équipe au lac</b><span class="labels"><span>66 éléments</span><span>Au hasard</span><span>8 s chacune</span><span class="warn">Serveur Immich à reconnecter</span></span></span><span class="time">9:24</span></li>
     <li class="lrow"><span class="n">4</span><span class="cdot" style="width:28px;height:28px;font-size:12px">C</span><span class="lt" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)"></span><span><b>Bienvenue au Siège</b><span class="labels"><span>Canva</span><span>5 pages</span></span></span><span class="time">0:50</span></li>
   </ul>
@@ -764,10 +773,10 @@ svg.i-sm { width: 16px; height: 16px; }
 <section class="demo" id="cas">
   <h2>Ce qui se passe quand…</h2>
   <div class="cases">
-    <div><b>Une photo est ajoutée dans l’album</b><span>Rien ne change sur les écrans. La ligne dit « N nouveaux dans Immich » ; « Mettre à jour » les copie, puis « Publier ».</span></div>
+    <div><b>Une photo est ajoutée dans l’album</b><span>Mise à jour automatique : Linkivi la copie au plus tard 10 minutes après, la liste passe « À publier ». Coupée : la ligne dit « N nouveaux dans Immich » et « Mettre à jour » la copie. Puis « Publier ».</span></div>
     <div><b>Une photo est supprimée dans Immich</b><span>Elle passe toujours jusqu’à la prochaine mise à jour, qui la retire.</span></div>
     <div><b>La clé est supprimée dans Immich</b><span>« À reconnecter » partout ; les écrans continuent avec les éléments copiés.</span></div>
-    <div><b>Le serveur est éteint</b><span>Les écrans ne le voient pas. Seuls l’onglet Médias et « Mettre à jour » disent « Immich ne répond pas ».</span></div>
+    <div><b>Le serveur est éteint ou l’écran est sans Internet</b><span>Les écrans ne le voient pas : ils passent les fichiers déjà copiés chez Linkivi et gardés sur l’appareil. Seuls l’onglet Médias et la mise à jour disent « Immich ne répond pas » ; l’automatique réessaie au tour suivant.</span></div>
     <div><b>On déconnecte ou on change de serveur</b><span>Rien n’est effacé ; les albums de l’ancien serveur ne se mettent plus à jour (« Album introuvable sur ce serveur »).</span></div>
     <div><b>On désinstalle Immich</b><span>Comme Canva : confirmation, ses contenus quittent les écrans au prochain « Publier », réglages gardés pour une réinstallation, serveur déconnecté.</span></div>
     <div><b>Photo HEIC ou RAW</b><span>Linkivi prend la version lisible qu’Immich a déjà faite (JPEG en grand format) ; jamais de HEIC sur un écran.</span></div>
@@ -776,8 +785,8 @@ svg.i-sm { width: 16px; height: 16px; }
 </section>
 
 <div class="decisions">
-  <h2>Décisions à prendre</h2>
-  <p>Mes recommandations sont en vert. Répondez « ok » pour toutes, ou par numéro.</p>
+  <h2>Décisions (validées le 20 déc.)</h2>
+  <p>Les 13 recommandations sont acceptées. Ajouts de l’utilisateur : « Tester » dans la connexion (14) et la mise à jour automatique (15).</p>
   <ol>
     <li><b>Place dans le Store et la colonne des listes.</b> <span class="rec">Recommandé : rubrique Médias, toutes les offres</span>, pastille ronde bleue « im » sans logo officiel.</li>
     <li><b>Un seul serveur Immich par entreprise.</b> <span class="rec">Recommandé : oui</span>, comme Canva ; conseil d’un compte Immich dédié à l’affichage avec les albums partagés avec lui.</li>
@@ -788,10 +797,12 @@ svg.i-sm { width: 16px; height: 16px; }
     <li><b>Ordre.</b> <span class="rec">Recommandé : plus récents d’abord (par défaut), plus anciens d’abord, au hasard</span>.</li>
     <li><b>Photos et vidéos mélangées dans un seul contenu.</b> <span class="rec">Recommandé : oui</span> ; une durée pour toutes les photos, vidéos en entier, une fois, son coupé par défaut. Pas d’extrait ni de réglage par élément (à l’inverse des diaporamas), pour rester simple ; si besoin, copier dans la médiathèque.</li>
     <li><b>Qualité copiée.</b> <span class="rec">Recommandé : la photo en grand format</span> (l’original s’il est en JPEG, PNG ou WebP, sinon la version lisible faite par Immich), réduite à la taille d’écran 4K au plus ; les vidéos passent par la conversion habituelle (1080p).</li>
-    <li><b>Voir les nouveautés.</b> <span class="rec">Recommandé : « N nouveaux dans Immich » calculé à l’ouverture de la liste, de la fenêtre ou de l’onglet</span>, jamais en arrière-plan ; pas d’e-mail.</li>
+    <li><b>Voir les nouveautés.</b> <span class="rec">Recommandé : « N nouveaux dans Immich » calculé à l’ouverture de la liste, de la fenêtre ou de l’onglet</span> quand la mise à jour automatique est coupée ; pas d’e-mail.</li>
     <li><b>Fichiers copiés.</b> <span class="rec">Recommandé : gardés avec le contenu, hors de la médiathèque</span> (comme les pages Canva) ; une mise à jour retire ceux qui ne servent plus.</li>
     <li><b>Droits.</b> <span class="rec">Recommandé : comme Canva</span> : tout membre voit l’onglet ; éditeurs et plus ajoutent, mettent à jour, copient ; propriétaire et administrateurs connectent.</li>
     <li><b>Rien n’est modifié dans Immich.</b> <span class="rec">Recommandé : lecture seule</span> ; « Ouvrir Immich » pour gérer les albums.</li>
+    <li><b>Bouton « Tester ».</b> <span class="rec">Décidé : oui</span>, à côté de « Connecter », sans rien enregistrer.</li>
+    <li><b>Mise à jour automatique.</b> <span class="rec">Décidé : comme Canva</span> : un interrupteur pour toute l’entreprise sous le serveur, activé à l’installation ; chaque album lu au plus toutes les 10 minutes, même sans personne dans Linkivi ; jamais de republication seule, la liste passe « À publier ».</li>
   </ol>
 </div>
 
