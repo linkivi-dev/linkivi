@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Media</value></data>
+  <data name="OpenImmich" xml:space="preserve"><value>Open Immich</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Search an album</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search an album</value></data>
+  <data name="AlbumsOne" xml:space="preserve"><value>1 album</value></data>
+  <data name="AlbumsMany" xml:space="preserve"><value>{0} albums</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Albums" xml:space="preserve"><value>Albums</value></data>
+  <data name="AlbumsPath" xml:space="preserve"><value>Path of the album</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>1 item</value></data>
+  <data name="ItemsMany" xml:space="preserve"><value>{0} items</value></data>
+  <data name="ModifiedOn" xml:space="preserve"><value>changed on {0}</value></data>
+  <data name="OpenLabel" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="KindLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="KindAll" xml:space="preserve"><value>All</value></data>
+  <data name="KindPhotos" xml:space="preserve"><value>Photos</value></data>
+  <data name="KindVideos" xml:space="preserve"><value>Videos</value></data>
+  <data name="ShownOf" xml:space="preserve"><value>{0} shown</value></data>
+  <data name="More" xml:space="preserve"><value>Show more</value></data>
+  <data name="ThumbsNote" xml:space="preserve"><value>Thumbnails come from Immich when shown and are not kept.</value></data>
+  <data name="NoneTitle" xml:space="preserve"><value>No Immich server connected</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connect the company’s Immich server to see your albums here.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect Immich</value></data>
+  <data name="NoneAsk" xml:space="preserve"><value>Ask the owner or an administrator to connect it.</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Immich server to reconnect</value></data>
+  <data name="LostText" xml:space="preserve"><value>Immich refuses the API key: it was deleted or its rights changed. What is already on the screens keeps playing.</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>Change the key</value></data>
+  <data name="LostAsk" xml:space="preserve"><value>Ask the owner or an administrator to change the key.</value></data>
+  <data name="DownTitle" xml:space="preserve"><value>Immich does not answer</value></data>
+  <data name="DownText" xml:space="preserve"><value>The Immich server does not answer for now. What is already on the screens keeps playing.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No album</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>This Immich account has no album. Create one in Immich, or share one with this account.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No album contains “{0}”.</value></data>
+  <data name="AlbumEmpty" xml:space="preserve"><value>This album is empty.</value></data>
+  <data name="AlbumKindEmpty" xml:space="preserve"><value>No item of this type in this album.</value></data>
+  <data name="AlbumGone" xml:space="preserve"><value>This album no longer exists in Immich, or is no longer shared with this account.</value></data>
+  <data name="Items" xml:space="preserve"><value>Photos and videos</value></data>
+  <data name="Photo" xml:space="preserve"><value>Photo</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Landscape" xml:space="preserve"><value>landscape</value></data>
+  <data name="Portrait" xml:space="preserve"><value>portrait</value></data>
+  <data name="Square" xml:space="preserve"><value>square</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="TakenOn" xml:space="preserve"><value>Taken on</value></data>
+  <data name="TakenAt" xml:space="preserve"><value>{0} at {1}</value></data>
+  <data name="Album" xml:space="preserve"><value>Album</value></data>
+  <data name="VideoMeta" xml:space="preserve"><value>video {0}</value></data>
+  <data name="OpenInImmich" xml:space="preserve"><value>Open in Immich</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copy into the library</value></data>
+  <data name="CopyPhotoText" xml:space="preserve"><value>Makes an ordinary media of this photo: it no longer follows Immich, and serves in the Image and Slideshow applications.</value></data>
+  <data name="CopyVideoText" xml:space="preserve"><value>Makes an ordinary media of this video: it no longer follows Immich, and serves in the Video and Slideshow applications.</value></data>
+  <data name="CopyPhoto" xml:space="preserve"><value>Copy the photo</value></data>
+  <data name="CopyVideo" xml:space="preserve"><value>Copy the video</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied: “{0}” is in the library.</value></data>
+  <data name="SeeLibrary" xml:space="preserve"><value>See the library</value></data>
+  <data name="CopyRefused" xml:space="preserve"><value>Linkivi could not copy this file: it is too heavy or of a type it does not read.</value></data>
+  <data name="CopyDown" xml:space="preserve"><value>Immich does not answer: try again in a moment.</value></data>
+  <data name="PreviewFrom" xml:space="preserve"><value>Preview from Immich</value></data>
+  <data name="Keys" xml:space="preserve"><value>← → to browse the album</value></data>
+  <data name="Position" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous item</value></data>
+  <data name="Next" xml:space="preserve"><value>Next item</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+</root>

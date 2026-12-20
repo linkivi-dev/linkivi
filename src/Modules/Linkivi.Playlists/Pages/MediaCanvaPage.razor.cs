@@ -21,6 +21,7 @@ public partial class MediaCanvaPage
     private CanvaDesign? adding;
     private string? error;
     private string? dialogError;
+    private bool immich;
 
     [Inject]
     private ICanvaDesigns Canva { get; set; } = null!;
@@ -95,6 +96,7 @@ public partial class MediaCanvaPage
             return;
         }
 
+        immich = await Installed.IsOnAsync(Applications.Immich);
         designs = string.IsNullOrWhiteSpace(Search) && Type is null ? await Canva.BrowseAsync(Folder) : await Canva.ListAsync(Search);
         shown = designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
         uses = await Uses.ReadAsync();

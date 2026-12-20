@@ -13,7 +13,10 @@ internal sealed class ImmichAccountService(
     ImmichDbContext db, ISignedInPerson person, IAccountDirectory directory, IImmichServer server, IDataProtectionProvider protection, TimeProvider clock)
     : IImmichAccount
 {
-    private readonly IDataProtector keys = protection.CreateProtector("Linkivi.Immich.ApiKey");
+    /// <summary>The purpose that protects the API keys.</summary>
+    public const string KeyPurpose = "Linkivi.Immich.ApiKey";
+
+    private readonly IDataProtector keys = protection.CreateProtector(KeyPurpose);
 
     public async Task<ImmichAccountView?> GetAsync(CancellationToken cancellationToken = default)
     {

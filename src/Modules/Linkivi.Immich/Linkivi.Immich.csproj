@@ -4,6 +4,11 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fake\fake-video.mp4" LogicalName="Linkivi.Immich.Fake.fake-video.mp4" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
@@ -12,6 +17,7 @@
     <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />
     <ProjectReference Include="..\Linkivi.Accounts.Contracts\Linkivi.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Immich.Contracts\Linkivi.Immich.Contracts.csproj" />
+    <ProjectReference Include="..\Linkivi.Media.Contracts\Linkivi.Media.Contracts.csproj" />
     <ProjectReference Include="..\Linkivi.Organizations.Contracts\Linkivi.Organizations.Contracts.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,39 @@
+@* A photo or a video of an open album (medias.md, rule 24): its thumbnail read from Immich through Linkivi, never kept, its name, its day and
+   its size, or the length of a video. *@
+@using System.Globalization
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichMediaText> T
+
+<li class="media-card immich-item" data-immich-item="@Item.Id">
+  <a class="media-open" href="@Href" aria-label="@T["OpenLabel", Item.FileName]">
+    <span class="thumb-wrap">
+      <img class="media-thumb" src="@Thumbnail(Item.Id)" alt="" loading="lazy" />
+      @if (Item.Kind == ImmichItemKind.Video)
+      {
+        <span class="dur-badge"><Icon Name="play" Class="i-sm" />@Length(Item.Duration)</span>
+      }
+    </span>
+  </a>
+  <div class="media-name" title="@Item.FileName">@Item.FileName</div>
+  <div class="media-meta">@Item.TakenAt.ToString("d MMM", CultureInfo.CurrentCulture) · @Meta</div>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public ImmichItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  public static string Thumbnail(string id) => $"{IImmichAlbums.FilePath}/{Uri.EscapeDataString(id)}";
+
+  public static string Preview(string id) => Thumbnail(id) + "?size=preview";
+
+  public static string Video(string id) => Thumbnail(id) + "?size=video";
+
+  /// <summary>« 0:42 », « 1:02:05 ».</summary>
+  public static string Length(TimeSpan duration) =>
+    duration.TotalHours >= 1 ? duration.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : duration.ToString(@"m\:ss", CultureInfo.InvariantCulture);
+
+  private string Meta => Item.Kind == ImmichItemKind.Video ? T["VideoMeta", Length(Item.Duration)] : $"{Item.Width} × {Item.Height}";
+}

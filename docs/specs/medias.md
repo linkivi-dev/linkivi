@@ -127,6 +127,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 - Visionneuse : sans script, le nom s'enregistre par un bouton « Enregistrer le nom », et l'éditeur ne propose que le format et les réglages (le cadre est centré, sans rotation ni miroir). Les curseurs sont ceux du navigateur aux couleurs Linkivi, pas ceux dessinés dans la maquette.
 - Une version retouchée remplacée alors qu'une liste publiée l'utilisait encore reste cachée sur le disque après la publication suivante : elle n'est effacée qu'avec l'image visible qui l'a remplacée.
 - En plein écran, ← → ne vont pas au-delà de la bande de vignettes (9 médias).
+- Onglet « Immich » (règle 24) : la carte d'un album montre sa photo de couverture (pas de mosaïque de trois) et « N éléments » (Immich ne donne pas le nombre de photos et de vidéos d'un album sans le relire en entier). La pastille « Dans N listes », le filtre « Dans une liste » et « Ajouter l'album à une liste… » arrivent avec le contenu « Album Immich » (PR 3). « Copier dans la médiathèque » copie tout de suite, pendant que la personne attend (une vidéo longue peut prendre un moment).
 
 ## Droits
 Propriétaire, Administrateur, Éditeur : gèrent toute la médiathèque de l'organisation en V1. Lecteur : voit seulement, dans la visionneuse, et télécharge ; il ne renomme, ne retouche ni ne supprime. Le partage fin par élément vient après la V1.

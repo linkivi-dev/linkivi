@@ -1,42 +1,15 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Sockets;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
+using Linkivi.Immich.Contracts;
 
 namespace Linkivi.Immich;
 
-/// <summary>
-/// The real Immich servers (ADR 0039): each connection checks the IP address it really reaches (no local network, DNS changes covered), no
-/// proxy, no redirection followed, the system's certificate check, a time limit and a size limit.
-/// </summary>
-internal sealed class WebImmichServer : IImmichServer, IDisposable
+/// <summary>The real Immich servers, through the guarded calls of <see cref="ImmichHttp"/> (ADR 0039).</summary>
+internal sealed class WebImmichServer(ImmichHttp http) : IImmichServer
 {
-    private const int MaxJsonBytes = 1024 * 1024;
-
-    private readonly HttpClient client;
-    private readonly TimeSpan timeout;
-
-    public WebImmichServer(IOptions<ImmichOptions> options)
-    {
-        timeout = TimeSpan.FromSeconds(Math.Max(1, options.Value.TimeoutSeconds));
-        var handler = new SocketsHttpHandler
-        {
-            UseProxy = false,
-            AllowAutoRedirect = false,
-            AutomaticDecompression = DecompressionMethods.All,
-            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            ConnectTimeout = timeout,
-            ConnectCallback = ConnectPublicAsync,
-        };
-        client = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Linkivi-Immich/1.0");
-        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-    }
-
     public async Task<Probe> ProbeAsync(Uri address, string key, CancellationToken cancellationToken)
     {
-        var (status, version) = await GetAsync(address, "server/version", null, cancellationToken).ConfigureAwait(false);
+        var (status, version) = await http.JsonAsync(address, "server/version", null, null, cancellationToken).ConfigureAwait(false);
         if (status != HttpStatusCode.OK || version is not { } v || !v.TryGetProperty("major", out var majorValue) || !majorValue.TryGetInt32(out var major))
         {
             return new Probe.Unreachable();
@@ -48,7 +21,7 @@ internal sealed class WebImmichServer : IImmichServer, IDisposable
             return new Probe.TooOld(shown);
         }
 
-        var (keyStatus, me) = await GetAsync(address, "api-keys/me", key, cancellationToken).ConfigureAwait(false);
+        var (keyStatus, me) = await http.JsonAsync(address, "api-keys/me", key, null, cancellationToken).ConfigureAwait(false);
         if (keyStatus == HttpStatusCode.Unauthorized)
         {
             return new Probe.KeyRefused();
@@ -60,82 +33,127 @@ internal sealed class WebImmichServer : IImmichServer, IDisposable
         }
 
         var rights = permissions.EnumerateArray().Where(p => p.ValueKind == JsonValueKind.String).Select(p => p.GetString()!).ToList();
-        var (_, user) = await GetAsync(address, "users/me", key, cancellationToken).ConfigureAwait(false);
-        var (_, albums) = await GetAsync(address, "albums", key, cancellationToken).ConfigureAwait(false);
+        var (_, user) = await http.JsonAsync(address, "users/me", key, null, cancellationToken).ConfigureAwait(false);
+        var (_, albums) = await http.JsonAsync(address, "albums", key, null, cancellationToken).ConfigureAwait(false);
         var name = user is { } u && u.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() ?? "" : "";
         return new Probe.Reached(shown, rights, name, albums is { ValueKind: JsonValueKind.Array } list ? list.GetArrayLength() : 0);
     }
 
-    public void Dispose() => client.Dispose();
+    public async Task<Heard<IReadOnlyList<ImmichAlbum>>> AlbumsAsync(Uri address, string key, CancellationToken cancellationToken)
+    {
+        var (status, document) = await http.JsonAsync(address, "albums", key, null, cancellationToken).ConfigureAwait(false);
+        return Read<IReadOnlyList<ImmichAlbum>>(status, document is { ValueKind: JsonValueKind.Array } list
+            ? list.EnumerateArray().Select(ImmichJson.Album).OfType<ImmichAlbum>().ToList()
+            : null);
+    }
+
+    public async Task<Heard<ImmichAlbum>> AlbumAsync(Uri address, string key, Guid albumId, CancellationToken cancellationToken)
+    {
+        var (status, document) = await http.JsonAsync(address, $"albums/{albumId:D}", key, null, cancellationToken).ConfigureAwait(false);
+        return Read(status, document is { ValueKind: JsonValueKind.Object } album ? ImmichJson.Album(album) : null);
+    }
+
+    public async Task<Heard<IReadOnlyList<ImmichItem>>> ItemsAsync(
+        Uri address, string key, Guid albumId, ImmichItemKind? kind, int size, CancellationToken cancellationToken)
+    {
+        var body = new Dictionary<string, object> { ["albumIds"] = new[] { albumId }, ["page"] = 1, ["size"] = Math.Clamp(size, 1, 1000), ["order"] = "desc" };
+        if (kind is { } only)
+        {
+            body["type"] = only == ImmichItemKind.Video ? "VIDEO" : "IMAGE";
+        }
+
+        var (status, document) = await http.JsonAsync(address, "search/metadata", key, body, cancellationToken).ConfigureAwait(false);
+        return Read(status, document is { } answer ? ImmichJson.Items(answer) : null);
+    }
+
+    public async Task<Heard<ImmichItem>> ItemAsync(Uri address, string key, Guid itemId, CancellationToken cancellationToken)
+    {
+        var (status, document) = await http.JsonAsync(address, $"assets/{itemId:D}", key, null, cancellationToken).ConfigureAwait(false);
+        return Read(status, document is { ValueKind: JsonValueKind.Object } asset ? ImmichJson.Item(asset) : null);
+    }
+
+    public async Task<Heard<ImmichFile>> FileAsync(Uri address, string key, Guid itemId, ImmichWanted wanted, string? range, CancellationToken cancellationToken)
+    {
+        var path = wanted switch
+        {
+            ImmichWanted.Thumbnail => $"assets/{itemId:D}/thumbnail?size=thumbnail",
+            ImmichWanted.Preview => $"assets/{itemId:D}/thumbnail?size=preview",
+            ImmichWanted.Full => $"assets/{itemId:D}/thumbnail?size=fullsize",
+            ImmichWanted.Video => $"assets/{itemId:D}/video/playback",
+            _ => $"assets/{itemId:D}/original",
+        };
+        var response = await http.FileAsync(address, path, key, wanted == ImmichWanted.Video ? range : null, cancellationToken).ConfigureAwait(false);
+        if (response is null)
+        {
+            return new Heard<ImmichFile>(Hearing.Down);
+        }
+
+        var type = response.Content.Headers.ContentType?.MediaType ?? "";
+        var expected = wanted is ImmichWanted.Video ? "video/" : wanted is ImmichWanted.Original ? "" : "image/";
+        if (!response.IsSuccessStatusCode || !type.StartsWith(expected, StringComparison.OrdinalIgnoreCase) || type.Length == 0)
+        {
+            var hearing = HearingOf(response.StatusCode);
+            response.Dispose();
+            return new Heard<ImmichFile>(hearing);
+        }
+
+        var content = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        return Heard<ImmichFile>.Of(new ImmichFile(new Owned(content, response), type, response.Content.Headers.ContentLength,
+            response.StatusCode == HttpStatusCode.PartialContent ? response.Content.Headers.ContentRange?.ToString() : null));
+    }
+
+    private static Heard<T> Read<T>(HttpStatusCode? status, T? value) =>
+        status == HttpStatusCode.OK && value is not null ? Heard<T>.Of(value) : new Heard<T>(HearingOf(status));
+
+    private static Hearing HearingOf(HttpStatusCode? status) => status switch
+    {
+        HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => Hearing.Refused,
+        HttpStatusCode.NotFound or HttpStatusCode.BadRequest => Hearing.Missing,
+        _ => Hearing.Down,
+    };
 
     private static int Number(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.TryGetInt32(out var number) ? number : 0;
 
-    /// <summary>One answer of the server's API, read as JSON within the limits; a null document when it is not JSON or the server did not answer.</summary>
-    private async Task<(HttpStatusCode? Status, JsonElement? Document)> GetAsync(Uri address, string path, string? key, CancellationToken cancellationToken)
+    /// <summary>The body of an answer, which closes the answer with it.</summary>
+    private sealed class Owned(Stream inner, HttpResponseMessage response) : Stream
     {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        limit.CancelAfter(timeout);
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(ImmichAddress.Show(address) + "/api/" + path));
-        if (key is not null)
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => inner.ReadAsync(buffer, cancellationToken);
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            inner.ReadAsync(buffer, offset, count, cancellationToken);
+
+        public override void Flush()
         {
-            request.Headers.Add("x-api-key", key);
         }
 
-        try
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
         {
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > MaxJsonBytes)
+            if (disposing)
             {
-                return (response.StatusCode, null);
+                inner.Dispose();
+                response.Dispose();
             }
 
-            await using var stream = await response.Content.ReadAsStreamAsync(limit.Token).ConfigureAwait(false);
-            var buffer = new MemoryStream();
-            var chunk = new byte[16384];
-            int read;
-            while ((read = await stream.ReadAsync(chunk, limit.Token).ConfigureAwait(false)) > 0)
-            {
-                if (buffer.Length + read > MaxJsonBytes)
-                {
-                    return (response.StatusCode, null);
-                }
-
-                buffer.Write(chunk, 0, read);
-            }
-
-            using var document = JsonDocument.Parse(buffer.ToArray());
-            return (response.StatusCode, document.RootElement.Clone());
-        }
-        catch (Exception error) when (error is HttpRequestException or OperationCanceledException or IOException or SocketException or JsonException
-            && !cancellationToken.IsCancellationRequested)
-        {
-            return (null, null);
-        }
-    }
-
-    private static async ValueTask<Stream> ConnectPublicAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
-    {
-        var host = context.DnsEndPoint.Host;
-        var addresses = IPAddress.TryParse(host.Trim('[', ']'), out var literal)
-            ? [literal]
-            : await Dns.GetHostAddressesAsync(host, cancellationToken).ConfigureAwait(false);
-        var usable = addresses.Where(ImmichAddress.IsPublic).ToArray();
-        if (usable.Length == 0)
-        {
-            throw new HttpRequestException("The address is not on the public Internet.");
-        }
-
-        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        try
-        {
-            await socket.ConnectAsync(usable, context.DnsEndPoint.Port, cancellationToken).ConfigureAwait(false);
-            return new NetworkStream(socket, ownsSocket: true);
-        }
-        catch
-        {
-            socket.Dispose();
-            throw;
+            base.Dispose(disposing);
         }
     }
 }

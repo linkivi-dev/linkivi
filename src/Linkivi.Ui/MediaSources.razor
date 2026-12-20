@@ -1,11 +1,18 @@
-@* The tabs of the page Médias (medias.md, rule 17; maquette medias-comptes-connectes.html): the library, then one per application tied to
-   an account, installed and on (Canva). Named after the application only, never the account; no storage counter. *@
+@* The tabs of the page Médias (medias.md, rules 17 and 24): the library, then one per application tied to an account, installed and on
+   (Canva, Immich). Named after the application only, never the account; no storage counter. *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<MediaSources> T
 
 <nav class="tabs media-sources" aria-label="@T["Sources"]">
-  <a href="@LibraryPath" aria-current="@(Canva ? null : "page")"><Icon Name="image" Class="i-sm" />@T["Library"]</a>
-  <a href="@CanvaPath" aria-current="@(Canva ? "page" : null)"><CanvaLogo />Canva</a>
+  <a href="@LibraryPath" aria-current="@Here(MediaSource.Library)"><Icon Name="image" Class="i-sm" />@T["Library"]</a>
+  @if (Canva)
+  {
+    <a href="@CanvaPath" aria-current="@Here(MediaSource.Canva)"><CanvaLogo />Canva</a>
+  }
+  @if (Immich)
+  {
+    <a href="@ImmichPath" aria-current="@Here(MediaSource.Immich)"><span class="immich-tab-dot" aria-hidden="true">im</span>Immich</a>
+  }
 </nav>
 
 @code {
@@ -13,7 +20,22 @@
 
   public const string CanvaPath = "/media/canva";
 
-  /// <summary>The tab of Canva is the one open; otherwise the library.</summary>
+  public const string ImmichPath = "/media/immich";
+
+  /// <summary>The tab open.</summary>
+  [Parameter]
+  public MediaSource Current { get; set; }
+
+  /// <summary>Canva installed and on.</summary>
   [Parameter]
   public bool Canva { get; set; }
+
+  /// <summary>Immich installed and on.</summary>
+  [Parameter]
+  public bool Immich { get; set; }
+
+  /// <summary>Whether the page shows the tabs at all: only when an application tied to an account is on.</summary>
+  public static bool Shown(bool canva, bool immich) => canva || immich;
+
+  private string? Here(MediaSource source) => source == Current ? "page" : null;
 }

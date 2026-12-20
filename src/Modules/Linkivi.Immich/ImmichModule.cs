@@ -19,9 +19,11 @@ public sealed class ImmichModule : IModule
         services.AddModuleDbContext<ImmichDbContext>();
         services.AddScoped<ImmichAccountService>();
         services.AddScoped<IImmichAccount>(sp => sp.GetRequiredService<ImmichAccountService>());
+        services.AddScoped<IImmichAlbums, ImmichAlbumService>();
         switch (section.GetValue<string>(nameof(ImmichOptions.Source)) ?? "Web")
         {
             case "Web":
+                services.AddSingleton<ImmichHttp>();
                 services.AddSingleton<IImmichServer, WebImmichServer>();
                 break;
             case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
@@ -34,9 +36,7 @@ public sealed class ImmichModule : IModule
         }
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints)
-    {
-    }
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => ImmichEndpoints.Map(endpoints);
 }
 
 /// <summary>The « Immich » section of the configuration.</summary>

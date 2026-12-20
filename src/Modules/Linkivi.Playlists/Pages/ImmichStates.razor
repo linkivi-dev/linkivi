@@ -1,0 +1,47 @@
+@* The states of the tab « Immich » (maquette applications-immich.html, section 9): no server, to reconnect, Immich does not answer. *@
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichMediaText> T
+
+@switch (Reach)
+{
+  case ImmichReach.Down:
+    <div class="empty" data-immich-state="down"><span class="empty-icon"><Icon Name="alert" /></span><b>@T["DownTitle"]</b><p>@T["DownText"]</p>
+      <a class="btn btn-secondary" href="@Retry">@T["Retry"]</a></div>
+    break;
+  case ImmichReach.Lost:
+    <div class="empty" data-immich-state="lost"><span class="empty-icon"><Icon Name="lock" /></span><b>@T["LostTitle"]</b><p>@T["LostText"]</p>
+      @if (CanManage)
+      {
+        <a class="btn btn-primary" href="/settings/apps?connect=immich">@T["Reconnect"]</a>
+      }
+      else
+      {
+        <p class="muted">@T["LostAsk"]</p>
+      }
+    </div>
+    break;
+  default:
+    <div class="empty" data-immich-state="none"><span class="empty-icon"><span class="immich-tab-dot" aria-hidden="true">im</span></span><b>@T["NoneTitle"]</b>
+      <p>@T["NoneText"]</p>
+      @if (CanManage)
+      {
+        <a class="btn btn-primary" href="/settings/apps?connect=immich">@T["Connect"]</a>
+      }
+      else
+      {
+        <p class="muted">@T["NoneAsk"]</p>
+      }
+    </div>
+    break;
+}
+
+@code {
+  [Parameter]
+  public ImmichReach Reach { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Retry { get; set; } = "";
+}

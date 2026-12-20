@@ -44,4 +44,44 @@ public class ImmichTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le serveur Immich est déconnecté.");
         await Assertions.Expect(page.Locator("[data-immich-server]")).ToContainTextAsync("Aucun serveur Immich connecté");
     }
+
+    /// <summary>
+    /// The tab « Immich » of Médias (medias.md, rule 24; maquette sections 4 and 5): the albums, an album open, the viewer of a photo, then
+    /// « Copier dans la médiathèque ».
+    /// </summary>
+    [Fact]
+    public async Task An_album_is_browsed_in_Medias_and_a_photo_copied_into_the_library()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/settings/apps?add=true&app=Immich");
+        await page.GetByRole(AriaRole.Dialog).Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre serveur Immich" });
+        await connect.GetByLabel("Adresse du serveur").FillAsync("https://photos.horizon-sa.ch");
+        await connect.GetByLabel("Clé d’API").FillAsync("cle-de-demonstration");
+        await connect.GetByRole(AriaRole.Button, new() { Name = "Connecter", Exact = true }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Serveur Immich connecté");
+
+        await page.GotoAsync("/media");
+        await page.Locator(".media-sources").GetByRole(AriaRole.Link, new() { Name = "Immich" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".picker-count")).ToHaveTextAsync("6 albums");
+        await Assertions.Expect(page.Locator("[data-immich-album] img").First).ToHaveJSPropertyAsync("complete", true);
+        await RunningLinkivi.CaptureAsync(page, "immich-albums");
+        await page.Locator("[data-immich-album]", new() { HasText = "Vie de l'entreprise" }).Locator(".media-open").ClickAsync();
+        await Assertions.Expect(page.Locator("[data-immich-path]")).ToContainTextAsync("Vie de l'entreprise");
+        await Assertions.Expect(page.Locator("[data-immich-item]")).ToHaveCountAsync(24);
+        await RunningLinkivi.CaptureAsync(page, "immich-album");
+        await page.Locator("[data-immich-item]", new() { HasText = "IMG_1000.jpg" }).Locator(".media-open").ClickAsync();
+
+        var viewer = page.GetByRole(AriaRole.Dialog, new() { Name = "IMG_1000.jpg" });
+        await Assertions.Expect(viewer).ToContainTextAsync("1 sur 24");
+        await Assertions.Expect(viewer.Locator("[data-immich-type]")).ToHaveTextAsync("Photo · 4032 × 3024 · paysage");
+        await RunningLinkivi.CaptureAsync(page, "immich-visionneuse");
+        await viewer.GetByRole(AriaRole.Button, new() { Name = "Copier la photo" }).ClickAsync();
+        await Assertions.Expect(page.Locator("[data-immich-done]")).ToContainTextAsync("Copie faite : « IMG_1000.jpg » est dans la médiathèque.");
+
+        await page.GotoAsync("/media");
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = "IMG_1000" })).ToBeVisibleAsync();
+    }
 }
