@@ -15,7 +15,7 @@ Brancher Linkivi sur les services du client (stockage en ligne, calendriers, bas
 | OAuth avec PKCE, jetons chiffrés, reconnexion signalée | garder | Hors V1. |
 | Google Drive, OneDrive, Dropbox, Nextcloud, SFTP : dossier synchronisé vers la médiathèque | simplifier | Hors V1 ; au retour, un seul modèle « source de fichiers synchronisée ». Jamais essayé sur de vrais serveurs. |
 | Canva : dossiers synchronisés, assistant d'ajout | simplifier | Après la V1 ; un design choisi dans une liste, sans dossier synchronisé (`applications.md`, règles 85 à 97). Jamais essayé avec un vrai compte. |
-| Immich | abandonner | Hors V1. |
+| Immich | simplifier | Après la V1 : un serveur Immich par entreprise, des albums dans les listes (règles 11 à 15 ; `applications.md`, règles 103 à 119). |
 | Sources de données (SQL Server, PostgreSQL, MySQL, API, fichiers), jeux de données, historique | abandonner | Hors V1 (plan Pro). |
 | Relais installé chez le client (sortant seulement, lecture seule) | abandonner | Hors V1 ; vient avec les sources de données et Home Assistant. |
 | Faux fournisseur pour chaque service externe | garder | Règle du projet. |
@@ -40,6 +40,13 @@ Canva est le premier ; PowerPoint, Excel, OneDrive (compte Microsoft), Google Sl
 8. **Désinstaller** une application ne déconnecte le compte que si plus aucune application de ce fournisseur n'est installée (Canva : règle 95 d'`applications.md`).
 9. **Ajouter une application liée à un compte** = une fiche d'application (nom, rubrique, fournisseur, droits, aperçu du Store) et son contenu ; la connexion, le stockage chiffré des jetons, « À reconnecter », le verrou et la console sont communs et ne se recodent pas.
 10. **Compte d'entreprise ≠ connexion des personnes** : le compte connecté appartient à l'entreprise (connecté par le propriétaire ou un administrateur), même si cette personne se connecte à Linkivi avec le même fournisseur (`comptes.md`, règle 26). Chez Microsoft, l'administrateur du client peut devoir autoriser Linkivi pour son organisation : la fenêtre le dit (« Votre administrateur Microsoft doit autoriser Linkivi »).
+
+### Serveur Immich (maquette `applications-immich.html`, validée le 2026-12-20)
+11. **Un serveur Immich par entreprise**, partagé par tous ses membres : adresse du serveur et clé d'API d'un compte Immich. Immich n'a pas de connexion pour les applications des autres : pas de page « Autoriser », rien dans la console. Linkivi lit seulement ; la clé n'a besoin que des droits de lecture.
+12. **Adresse** : https obligatoire, joignable depuis Internet ; une adresse du réseau local, un nom sans domaine, `localhost`, `.local` ou `.internal` sont refusés, à la saisie et à chaque appel une fois le nom résolu (pas de lecture du réseau interne de Linkivi). Pas de redirection suivie, pas de certificat fait maison. Immich 3 ou plus récent.
+13. **Clé** gardée chiffrée, jamais remontrée (seuls ses 4 derniers caractères sont visibles), jamais envoyée aux écrans. « Tester » et « Connecter » vérifient la version, la clé, ses droits et lisent le nom du compte et le nombre d'albums.
+14. **Connecter, changer la clé, déconnecter** : propriétaire et administrateurs, dans Réglages › Applications. Changer la clé ou l'adresse remplace le serveur ; déconnecter n'efface rien d'autre. Désinstaller Immich déconnecte aussi le serveur.
+15. **Serveur perdu** : une clé refusée par Immich (supprimée, expirée) rend le serveur « À reconnecter » (Réglages, « À faire » de l'Accueil, lignes et fenêtres des contenus) ; les écrans continuent. Un serveur seulement injoignable n'est pas « à reconnecter » : seules la lecture et la mise à jour échouent, avec « Réessayer ».
 
 ## Parcours
 ### P1 — Connecter le compte Canva
@@ -69,3 +76,4 @@ Dépend de : `organisations`. Expose : comptes et fichiers synchronisés à `med
 ## Vérifications réelles
 - Chaque connecteur avec un vrai compte, avant sa mise en vente
 - Canva : intégration validée par Canva avant la mise en vente
+- Immich : un vrai serveur Immich 3 et un Immich 4, publiés en https, avec une clé aux seuls droits de lecture

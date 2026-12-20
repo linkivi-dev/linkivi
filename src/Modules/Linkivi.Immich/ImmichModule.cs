@@ -1,0 +1,52 @@
+using Linkivi.Immich.Contracts;
+using Linkivi.Modularity;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+
+namespace Linkivi.Immich;
+
+/// <summary>The Immich server of each company (ADR 0039). Other modules reach it through <see cref="IImmichAccount"/>.</summary>
+public sealed class ImmichModule : IModule
+{
+    public void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(ImmichOptions.Section);
+        services.Configure<ImmichOptions>(section);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddModuleDbContext<ImmichDbContext>();
+        services.AddScoped<ImmichAccountService>();
+        services.AddScoped<IImmichAccount>(sp => sp.GetRequiredService<ImmichAccountService>());
+        switch (section.GetValue<string>(nameof(ImmichOptions.Source)) ?? "Web")
+        {
+            case "Web":
+                services.AddSingleton<IImmichServer, WebImmichServer>();
+                break;
+            case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
+                throw new InvalidOperationException("Immich:Source 'Fake' answers for any server: it is refused in Production.");
+            case "Fake":
+                services.AddSingleton<IImmichServer, FakeImmichServer>();
+                break;
+            case var other:
+                throw new InvalidOperationException($"Immich:Source '{other}' is unknown: use 'Web' or 'Fake'.");
+        }
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+    }
+}
+
+/// <summary>The « Immich » section of the configuration.</summary>
+internal sealed class ImmichOptions
+{
+    public const string Section = "Immich";
+
+    /// <summary>« Web » (the real servers) or « Fake » (tests and demo, no network).</summary>
+    public string Source { get; set; } = "Web";
+
+    /// <summary>The longest wait for one answer of a server.</summary>
+    public int TimeoutSeconds { get; set; } = 10;
+}

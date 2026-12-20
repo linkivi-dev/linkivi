@@ -1,0 +1,11 @@
+/* Immich (applications.md, rules 103 to 119; maquette applications-immich.html). */
+[data-immich-connect] { width: min(620px, 100%); }
+[data-immich-connect] .modal-body { display: flex; flex-direction: column; gap: 16px; }
+[data-immich-connect] .modal-body p { margin: 0; }
+.immich-howto { background: var(--surface-2); border-radius: var(--radius-lg, 10px); padding: 12px 14px; font-size: 13px; }
+.immich-howto summary { font-weight: 600; cursor: pointer; }
+.immich-howto ol { margin: 8px 0 0; padding-left: 18px; }
+.immich-howto li { margin-bottom: 4px; }
+.immich-howto .hint { color: var(--text-2); margin: 6px 0 0; }
+.immich-rights { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.immich-rights code { font-size: 12px; background: var(--surface); border: 1px solid var(--border); padding: 0 6px; border-radius: 4px; }

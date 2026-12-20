@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ConnectTitle" xml:space="preserve"><value>Connecter votre serveur Immich</value></data>
+  <data name="ConnectText" xml:space="preserve"><value>Linkivi lira les albums de ce compte Immich pour toute l’entreprise {0}. Il ne modifiera jamais rien dans Immich.</value></data>
+  <data name="Address" xml:space="preserve"><value>Adresse du serveur</value></data>
+  <data name="AddressHint" xml:space="preserve"><value>L’adresse que vous ouvrez dans le navigateur pour voir Immich.</value></data>
+  <data name="Key" xml:space="preserve"><value>Clé d’API</value></data>
+  <data name="KeyHint" xml:space="preserve"><value>Elle est gardée chiffrée et n’est plus jamais montrée.</value></data>
+  <data name="HowTo" xml:space="preserve"><value>Créer la clé dans Immich</value></data>
+  <data name="HowTo1" xml:space="preserve"><value>Dans Immich : votre avatar › Paramètres du compte › Clés d’API › Nouvelle clé d’API.</value></data>
+  <data name="HowTo2" xml:space="preserve"><value>Nom : « Linkivi ». Cochez seulement ces droits de lecture :</value></data>
+  <data name="HowTo3" xml:space="preserve"><value>Copiez la clé et collez-la ici. Immich ne la montre qu’une fois.</value></data>
+  <data name="Tip" xml:space="preserve"><value>Conseil : un compte Immich dédié à l’affichage, avec seulement les albums à diffuser partagés avec lui.</value></data>
+  <data name="Later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="Test" xml:space="preserve"><value>Tester</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter</value></data>
+  <data name="Success" xml:space="preserve"><value>Connexion réussie.</value></data>
+  <data name="SuccessDetail" xml:space="preserve"><value>Compte Immich « {0} » · Immich {1} · {2}</value></data>
+  <data name="AlbumsMany" xml:space="preserve"><value>{0} albums</value></data>
+  <data name="AlbumsOne" xml:space="preserve"><value>1 album</value></data>
+  <data name="AlbumsNone" xml:space="preserve"><value>aucun album</value></data>
+  <data name="ProblemAddress" xml:space="preserve"><value>Linkivi ne lit qu’une adresse en https joignable depuis Internet. Une adresse du réseau local (192.168…, 10…, .local) ne marche pas.</value></data>
+  <data name="ProblemUnreachable" xml:space="preserve"><value>Le serveur ne répond pas depuis Internet. Vérifiez l’adresse, et que le serveur est bien publié en https (certificat valide).</value></data>
+  <data name="ProblemKeyRefused" xml:space="preserve"><value>Immich refuse cette clé. Vérifiez qu’elle est complète et qu’elle n’a pas été supprimée.</value></data>
+  <data name="ProblemMissingRights" xml:space="preserve"><value>La clé marche, mais il lui manque des droits : {0}. Ajoutez-les dans Immich, ou créez une nouvelle clé.</value></data>
+  <data name="ProblemTooOld" xml:space="preserve"><value>Ce serveur a Immich {0}. Linkivi demande Immich 3 ou plus récent : mettez Immich à jour, puis réessayez.</value></data>
+  <data name="DoneConnected" xml:space="preserve"><value>Serveur Immich connecté : {0}.</value></data>
+  <data name="DoneDisconnected" xml:space="preserve"><value>Le serveur Immich est déconnecté.</value></data>
+  <data name="ServerDetail" xml:space="preserve"><value>Compte Immich « {0} » · Immich {1} · clé …{2} · connecté le {3}</value></data>
+  <data name="ServerBy" xml:space="preserve"><value> par {0}</value></data>
+  <data name="ManagedBy" xml:space="preserve"><value>Compte Immich « {0} » · géré par les administrateurs</value></data>
+  <data name="Lost" xml:space="preserve"><value>À reconnecter</value></data>
+  <data name="LostText" xml:space="preserve"><value>Immich refuse la clé. Les contenus déjà dans les listes continuent de passer.</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir Immich</value></data>
+  <data name="ChangeKey" xml:space="preserve"><value>Changer la clé…</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="None" xml:space="preserve"><value>Aucun serveur Immich connecté</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Sans serveur, on ne voit pas les albums et on ne peut pas en ajouter dans les listes.</value></data>
+  <data name="ConnectServer" xml:space="preserve"><value>Connecter un serveur</value></data>
+  <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Quand un album change dans Immich, ses photos et vidéos sont reprises toutes seules, au plus tard 10 minutes après. Il reste à publier.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Immich » dans chaque contenu.</value></data>
+  <data name="DisconnectTitle" xml:space="preserve"><value>Déconnecter le serveur Immich ?</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>Linkivi oublie l’adresse et la clé. Les contenus déjà dans les listes continuent de passer avec les photos copiées.</value></data>
+  <data name="DisconnectMore" xml:space="preserve"><value>Ils ne se mettront plus à jour tant qu’aucun serveur n’est connecté.</value></data>
+  <data name="UninstallDisconnects" xml:space="preserve"><value>Le serveur Immich sera aussi déconnecté.</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>d MMM yyyy</value></data>
+</root>

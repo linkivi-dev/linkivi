@@ -571,4 +571,15 @@
   <data name="AppSceneNew" xml:space="preserve"><value>New scene</value></data>
   <data name="AppWeatherNew" xml:space="preserve"><value>New weather</value></data>
   <data name="AppCanvaNew" xml:space="preserve"><value>New Canva design</value></data>
+  <data name="AppImmich" xml:space="preserve"><value>Immich</value></data>
+  <data name="AppImmichHint" xml:space="preserve"><value>Your Immich albums</value></data>
+  <data name="AppImmichAbout" xml:space="preserve"><value>The albums of your Immich server, as a slideshow.</value></data>
+  <data name="AppImmichNew" xml:space="preserve"><value>New Immich album</value></data>
+  <data name="CatImmich" xml:space="preserve"><value>Immich</value></data>
+  <data name="CatImmichHint" xml:space="preserve"><value>The albums of your Immich server on your screens.</value></data>
+  <data name="CatImmichLong" xml:space="preserve"><value>An album of your Immich server, photos and videos, shown as a slideshow. The photos are copied to Linkivi: the screens play them even without Internet. When the album changes in Immich, it updates on its own. You need an Immich 3 or 4 server, reachable from the Internet over https, and an API key.</value></data>
+  <data name="HintImmich" xml:space="preserve"><value>Immich server</value></data>
+  <data name="HintAuto" xml:space="preserve"><value>Updated automatically</value></data>
+  <data name="SetImmichAlbum" xml:space="preserve"><value>Album</value></data>
+  <data name="SetImmichItems" xml:space="preserve"><value>Photos and videos</value></data>
 </root>
