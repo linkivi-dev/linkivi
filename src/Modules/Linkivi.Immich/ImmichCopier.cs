@@ -11,6 +11,22 @@ internal static class ImmichCopier
 {
     public static async Task<ImmichCopy> ImportAsync(IMediaLibrary library, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
     {
+        try
+        {
+            var kept = await KeepAsync(async upload => (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0], item, file, video, cancellationToken)
+                .ConfigureAwait(false);
+            return new ImmichCopy(ImmichReach.Ready, kept?.Id, Refused: kept?.Id is null);
+        }
+        catch (Exception error) when (ImmichHttp.Failed(error) && !cancellationToken.IsCancellationRequested)
+        {
+            return new ImmichCopy(ImmichReach.Down, null);
+        }
+    }
+
+    /// <summary>The file written on the disk while it arrives, then given to <paramref name="keep"/>; null when it is too heavy. Network errors pass.</summary>
+    public static async Task<ImportedFile?> KeepAsync(
+        Func<UploadedFile, Task<ImportedFile>> keep, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
+    {
         var max = video ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes;
         var path = Path.GetTempFileName();
         try
@@ -25,20 +41,14 @@ internal static class ImmichCopier
                     length += read;
                     if (length > max)
                     {
-                        return new ImmichCopy(ImmichReach.Ready, null, Refused: true);
+                        return null;
                     }
 
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                 }
             }
 
-            var upload = new UploadedFile(Name(item, file.ContentType, video), length, () => File.OpenRead(path));
-            var kept = (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0];
-            return new ImmichCopy(ImmichReach.Ready, kept.Id, Refused: kept.Id is null);
-        }
-        catch (Exception error) when (ImmichHttp.Failed(error) && !cancellationToken.IsCancellationRequested)
-        {
-            return new ImmichCopy(ImmichReach.Down, null);
+            return await keep(new UploadedFile(Name(item, file.ContentType, video), length, () => File.OpenRead(path))).ConfigureAwait(false);
         }
         finally
         {

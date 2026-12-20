@@ -12,6 +12,8 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
 
     public DbSet<ImmichPreference> Preferences => Set<ImmichPreference>();
 
+    public DbSet<ImmichCopyJob> Copies => Set<ImmichCopyJob>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ImmichAccount>(account =>
@@ -29,6 +31,18 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
             preference.ToTable("preferences");
             preference.HasKey(p => p.OrganizationId);
             preference.Property(p => p.OrganizationId).ValueGeneratedNever();
+        });
+        modelBuilder.Entity<ImmichCopyJob>(copy =>
+        {
+            copy.ToTable("copies");
+            copy.HasKey(c => c.Id);
+            copy.Property(c => c.AlbumId).HasMaxLength(64);
+            copy.Property(c => c.AlbumName).HasMaxLength(ImmichCopyJob.NameMaxLength);
+            copy.Property(c => c.State).HasConversion<string>().HasMaxLength(16);
+            copy.Property(c => c.Problem).HasConversion<string>().HasMaxLength(16);
+            copy.Property(c => c.Items).HasColumnType("jsonb");
+            copy.Property(c => c.Kept).HasColumnType("jsonb");
+            copy.HasIndex(c => new { c.OrganizationId, c.State });
         });
     }
 }

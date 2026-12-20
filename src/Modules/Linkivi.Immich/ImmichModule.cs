@@ -19,7 +19,15 @@ public sealed class ImmichModule : IModule
         services.AddModuleDbContext<ImmichDbContext>();
         services.AddScoped<ImmichAccountService>();
         services.AddScoped<IImmichAccount>(sp => sp.GetRequiredService<ImmichAccountService>());
+        services.AddScoped<ImmichKey>();
         services.AddScoped<IImmichAlbums, ImmichAlbumService>();
+        services.AddScoped<IImmichCopies, ImmichCopyService>();
+        services.AddScoped<ImmichCopyRun>();
+        services.AddSingleton<ImmichCopyQueue>();
+        services.AddSingleton<ImmichChecks>();
+        services.AddHostedService<ImmichCopyWorker>();
+        services.AddSingleton<ImmichAutoUpdater>();
+        services.AddHostedService(sp => sp.GetRequiredService<ImmichAutoUpdater>());
         switch (section.GetValue<string>(nameof(ImmichOptions.Source)) ?? "Web")
         {
             case "Web":
@@ -49,4 +57,7 @@ internal sealed class ImmichOptions
 
     /// <summary>The longest wait for one answer of a server.</summary>
     public int TimeoutSeconds { get; set; } = 10;
+
+    /// <summary>How often « Mise à jour automatique » looks at the albums used, in minutes (rule 117); 0 turns it off (tests).</summary>
+    public int FollowMinutes { get; set; } = 1;
 }
