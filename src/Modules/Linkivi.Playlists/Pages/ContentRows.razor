@@ -62,15 +62,6 @@
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
-          }@if (content.Immich is { } album)
-          {
-            <span class="badge" data-immich-items>@ImmichText["BadgeItems", album.Played.Count]</span>
-            <span class="badge">@ImmichText["BadgeEach", DurationText.Format(album.SecondsPerPhoto)]</span>
-            @if (album.AlbumGone)
-            {
-              <span class="badge badge-warn">@ImmichText["AlbumGone"]</span>
-            }
-            <span class="badge" data-immich-status>@ImmichRowWords.Status(album, ImmichRowWords.CopyOf(album, ImmichCopies), CanvaZone, ImmichText)</span>
           }@if (WeatherDownFor(content) is { } late)
           {
             <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>
@@ -103,6 +94,15 @@
             {
               <span class="badge" data-canva-progress data-template="@CanvaText[progress.Key, "{0}", "{1}"]">@CanvaText[progress.Key, progress.Page, progress.Total]</span>
             }
+          }@if (content.Immich is { } album)
+          {
+            <span class="badge" data-immich-items>@ImmichText["BadgeItems", album.Played.Count]</span>
+            <span class="badge">@ImmichText["BadgeEach", DurationText.Format(album.SecondsPerPhoto)]</span>
+            @if (album.AlbumGone)
+            {
+              <span class="badge badge-warn">@ImmichText["AlbumGone"]</span>
+            }
+            <span class="badge" data-immich-status>@ImmichRowWords.Status(album, ImmichRowWords.CopyOf(album, ImmichCopies), CanvaZone, ImmichText)</span>
           }@if (WeatherDownFor(content) is { } late)
           {
             <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>

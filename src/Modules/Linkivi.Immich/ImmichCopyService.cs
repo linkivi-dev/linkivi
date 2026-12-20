@@ -105,4 +105,7 @@ internal sealed class ImmichChecks(TimeProvider clock)
         read[(organization, album)] = now;
         return true;
     }
+
+    /// <summary>Every album may be read again, as after a restart.</summary>
+    public void Forget() => read.Clear();
 }
