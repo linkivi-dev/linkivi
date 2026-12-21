@@ -8,7 +8,7 @@
 Le player web est le seul player (`players.md`, règles 1 et 2 ; ADR 0010). Android TV est le premier matériel visé. Un navigateur ne sait ni démarrer à l'allumage, ni rester devant, ni garder de grosses vidéos à coup sûr : sur une vraie Android TV, le POC perdait ses vidéos réseau coupé, car le cache de la WebView est limité et purgé par Android. Il faut une app autour du player, son pont avec le player, sa compilation et sa distribution.
 
 ## Décision
-- **Projet** : `src/Linkivi.AndroidTv`, Kotlin, sans aucune bibliothèque (ni AndroidX), Gradle avec le wrapper du dépôt. `minSdk` 28 (Android 9), `targetSdk` celui exigé par Google Play. Identifiant `com.linkivi.player`, nom « Linkivi ». L'adresse du serveur est donnée à la compilation (`-PserverUrl`, `https://app.linkivi.duckdns.org` par défaut).
+- **Projet** : `src/Linkivi.AndroidTv`, Kotlin, sans aucune bibliothèque (ni AndroidX), Gradle avec le wrapper du dépôt. `minSdk` 28 (Android 9), `targetSdk` celui exigé par Google Play. Identifiant `com.linkivi.player`, nom « Linkivi ». L'adresse du serveur est donnée à la compilation (`-PserverUrl`, `https://app.linkivi.com` par défaut).
 - **Une WebView** ouvre `/player`. Le player envoie `androidtv` comme type d'appareil à la demande du code et dans le signe de vie.
 - **Pont natif** `window.LinkiviNative`, présent seulement dans l'app ; dans un navigateur, le player garde son cache habituel :
   - `keep(token, urlsJson)` : tous les fichiers de la version reçue ; l'app télécharge ceux qui manquent, un par un, avec l'en-tête `Authorization`, et efface les autres ;

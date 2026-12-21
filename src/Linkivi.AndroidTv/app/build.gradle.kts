@@ -20,7 +20,7 @@ android {
         versionName = "1.0.$build"
 
         // Adresse de Linkivi, modifiable ensuite dans les réglages cachés : ./gradlew assembleRelease -PserverUrl=https://…
-        val serverUrl = (project.findProperty("serverUrl") as String?) ?: "https://app.linkivi.duckdns.org"
+        val serverUrl = (project.findProperty("serverUrl") as String?) ?: "https://app.linkivi.com"
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
     }
 
