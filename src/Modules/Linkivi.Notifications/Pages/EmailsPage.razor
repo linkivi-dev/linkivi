@@ -1,0 +1,135 @@
+@page "/console/emails"
+@layout ConsoleLayout
+@attribute [Authorize(Policy = AccessPolicies.Platform)]
+@inject EmailSettings Settings
+@inject ISignedInPerson Person
+@inject IStringLocalizer<EmailText> T
+
+@* Console › E-mails (administration.md, rule 21; ADR 0040): the SMTP server that sends invitations, forgotten passwords and reminders.
+   « Envoyer un e-mail de test » saves nothing; « Enregistrer » checks the server first. The password is never shown again. *@
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
+  </div>
+  @if (message is { } done)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status" data-email-done>@done</p></div>
+  }
+  @if (view is { } v)
+  {
+    @if (v.Fake)
+    {
+      <p class="alert alert-warn" data-email-fake><Icon Name="alert" Class="i-sm" /> @T["Fake"]</p>
+    }
+    @switch (v.Source)
+    {
+      case EmailSource.None:
+        <p class="alert alert-warn" data-email-state="none">@T["StateNone"]</p>
+        break;
+      case EmailSource.Server:
+        <p class="alert alert-neutral" data-email-state="server">@T["StateServer"]</p>
+        break;
+      default:
+        <p class="alert alert-neutral" data-email-state="console">@T["StateConsole", Day(v.SavedAt), v.SavedBy ?? ""]</p>
+        break;
+    }
+    <form class="email-form" method="post" @formname="email-settings" @onsubmit="SubmitAsync" data-email-settings>
+      <AntiforgeryToken />
+      <section class="section">
+        <h2>@T["ServerTitle"]</h2>
+        <div class="field-pair">
+          <div class="field @(Error(EmailOutcome.HostInvalid))">
+            <label for="smtp-host">@T["Host"]</label>
+            <input id="smtp-host" name="Input.Host" class="mono" value="@(Input!.Host ?? v.Host)" placeholder="smtp.example.com" disabled="@Locked" autocomplete="off" spellcheck="false" />
+            @Message(EmailOutcome.HostInvalid)
+          </div>
+          <div class="field @(Error(EmailOutcome.PortInvalid))">
+            <label for="smtp-port">@T["Port"]</label>
+            <input id="smtp-port" name="Input.Port" inputmode="numeric" value="@(Input.Port ?? v.Port.ToString(System.Globalization.CultureInfo.InvariantCulture))" disabled="@Locked" />
+            @Message(EmailOutcome.PortInvalid)
+          </div>
+        </div>
+        <p class="field-note">@T["PortHint"]</p>
+        <div class="field">
+          <label for="smtp-user">@T["UserName"]</label>
+          <input id="smtp-user" name="Input.UserName" value="@(Input.UserName ?? v.UserName)" disabled="@Locked" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field @(Error(EmailOutcome.PasswordMissing))">
+          <label for="smtp-password">@T["Password"]</label>
+          <input id="smtp-password" name="Input.Password" type="password" autocomplete="new-password" disabled="@Locked"
+                 placeholder="@(v.HasPassword ? T["PasswordKept"] : "")" />
+          @Message(EmailOutcome.PasswordMissing)
+          <span class="hint">@T["PasswordHint"]</span>
+        </div>
+        <div class="field @(Error(EmailOutcome.FromInvalid))">
+          <label for="smtp-from">@T["From"]</label>
+          <input id="smtp-from" name="Input.From" value="@(Input.From ?? v.From)" placeholder="Linkivi &lt;no-reply@example.com&gt;" disabled="@Locked" />
+          @Message(EmailOutcome.FromInvalid)
+          <span class="hint">@T["FromHint"]</span>
+        </div>
+        @if (!Locked)
+        {
+          <div><button class="btn btn-primary" type="submit" name="Input.Action" value="save" data-email-save>@T["Save"]</button></div>
+        }
+      </section>
+      <section class="section">
+        <h2>@T["TestTitle"]</h2>
+        <div class="field @(Error(EmailOutcome.ToInvalid))">
+          <label for="smtp-to">@T["To"]</label>
+          <input id="smtp-to" name="Input.To" type="email" value="@(Input.To ?? Person.Account?.Email)" />
+          @Message(EmailOutcome.ToInvalid)
+          <span class="hint">@T["TestHint"]</span>
+        </div>
+        <div><button class="btn btn-secondary" type="submit" name="Input.Action" value="test" data-email-test><Icon Name="send" Class="i-sm" />@T["Test"]</button></div>
+      </section>
+      @if (result is { Outcome: EmailOutcome.Failed or EmailOutcome.ServerSet } failed)
+      {
+        <p class="alert alert-error" role="alert" data-email-failed>@T[failed.Failure is { } why ? "Failure_" + why : "ServerSet"]</p>
+      }
+    </form>
+  }
+</div>
+
+@code {
+  private EmailSettingsView? view;
+  private EmailResult? result;
+  private string? message;
+
+  [SupplyParameterFromForm(FormName = "email-settings")]
+  private EmailInput? Input { get; set; }
+
+  private bool Locked => view?.Source == EmailSource.Server;
+
+  protected override async Task OnInitializedAsync()
+  {
+    Input ??= new();
+    view = await Settings.ReadAsync();
+  }
+
+  private async Task SubmitAsync()
+  {
+    var testing = Input!.Action == "test";
+    result = testing ? await Settings.TestAsync(Input) : await Settings.SaveAsync(Input);
+    if (result.Outcome != EmailOutcome.Done)
+    {
+      return;
+    }
+
+    message = testing ? T[view!.Fake ? "TestKept" : "TestSent", Input.To?.Trim() ?? ""] : T["Saved"];
+    if (!testing)
+    {
+      Input = new() { To = Input.To };
+      view = await Settings.ReadAsync();
+    }
+  }
+
+  private string Error(EmailOutcome outcome) => result?.Outcome == outcome ? "invalid" : "";
+
+  private RenderFragment? Message(EmailOutcome outcome) =>
+    result?.Outcome == outcome ? @<span class="error">@T["Error_" + outcome]</span> : null;
+
+  private static string Day(DateTimeOffset? at) =>
+    at?.ToLocalTime().ToString("d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.CurrentCulture) ?? "";
+}

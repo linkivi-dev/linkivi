@@ -74,14 +74,13 @@ internal static partial class OfferLifecycle
         }
     }
 
-    /// <summary>The accounts first, the organization last: an erasure cut short is taken up again at the next run.</summary>
+    /// <summary>The clients whose data has been kept long enough; one cut short is taken up again at the next run.</summary>
     private static async Task EraseAsync(IServiceProvider services, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var db = services.GetRequiredService<OrganizationsDbContext>();
         var limit = now.AddDays(-OfferStatus.KeptDays);
         var ended = await EndedFree(db).Where(o => o.SuspendedAt <= limit).Select(o => o.Id)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        var directory = services.GetRequiredService<IAccountDirectory>();
         foreach (var organization in ended)
         {
             if (!await EndedFree(db).AnyAsync(o => o.Id == organization && o.SuspendedAt <= limit, cancellationToken).ConfigureAwait(false))
@@ -89,20 +88,32 @@ internal static partial class OfferLifecycle
                 continue;
             }
 
-            var accounts = await db.Memberships.IgnoreQueryFilters().Where(m => m.OrganizationId == organization)
-                .Select(m => m.AccountId).ToListAsync(cancellationToken).ConfigureAwait(false);
-            foreach (var account in accounts)
-            {
-                await directory.DeleteAsync(account, cancellationToken).ConfigureAwait(false);
-            }
-
-            foreach (var eraser in services.GetServices<IOrganizationDataEraser>())
-            {
-                await eraser.EraseAsync(organization, cancellationToken).ConfigureAwait(false);
-            }
-
-            await db.Organizations.IgnoreQueryFilters().Where(o => o.Id == organization).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await EraseOneAsync(services, organization, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Erases a client for good: its accounts first, then what every module keeps, the organization last, so that an erasure cut
+    /// short is taken up again. Used at the end of the kept days and by « Supprimer le client » (administration.md, rule 23).
+    /// </summary>
+    public static async Task EraseOneAsync(IServiceProvider services, Guid organization, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var db = services.GetRequiredService<OrganizationsDbContext>();
+        var directory = services.GetRequiredService<IAccountDirectory>();
+        var accounts = await db.Memberships.IgnoreQueryFilters().Where(m => m.OrganizationId == organization)
+            .Select(m => m.AccountId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var account in accounts)
+        {
+            await directory.DeleteAsync(account, cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var eraser in services.GetServices<IOrganizationDataEraser>())
+        {
+            await eraser.EraseAsync(organization, cancellationToken).ConfigureAwait(false);
+        }
+
+        await db.Organizations.IgnoreQueryFilters().Where(o => o.Id == organization).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The erasure reminder of {Organization} was not sent.")]

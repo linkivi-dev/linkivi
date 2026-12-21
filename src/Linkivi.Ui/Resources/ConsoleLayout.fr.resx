@@ -10,4 +10,6 @@
   <data name="Integrations" xml:space="preserve"><value>Intégrations</value></data>
   <data name="SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Offers" xml:space="preserve"><value>Offres</value></data>
+  <data name="Emails" xml:space="preserve"><value>E-mails</value></data>
+  <data name="Language" xml:space="preserve"><value>Langue</value></data>
 </root>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>E-mails</value></data>
+  <data name="Intro" xml:space="preserve"><value>Le serveur qui envoie à vos clients les invitations, les mots de passe oubliés et les rappels.</value></data>
+  <data name="Fake" xml:space="preserve"><value>Ce serveur garde les e-mails sans les envoyer (Email__Provider=Fake dans sa configuration). Retirez cette ligne pour les envoyer.</value></data>
+  <data name="StateNone" xml:space="preserve"><value>Aucun e-mail ne part encore : réglez le serveur ci-dessous.</value></data>
+  <data name="StateServer" xml:space="preserve"><value>Réglé sur le serveur (Email__Smtp__… dans sa configuration) : il ne se change pas ici.</value></data>
+  <data name="StateConsole" xml:space="preserve"><value>Enregistré le {0} par {1}.</value></data>
+  <data name="ServerTitle" xml:space="preserve"><value>Serveur d'envoi (SMTP)</value></data>
+  <data name="Host" xml:space="preserve"><value>Serveur</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="PortHint" xml:space="preserve"><value>587 pour la plupart des fournisseurs (sécurisé après la connexion), 465 pour une connexion sécurisée dès le début.</value></data>
+  <data name="UserName" xml:space="preserve"><value>Nom d'utilisateur</value></data>
+  <data name="Password" xml:space="preserve"><value>Mot de passe</value></data>
+  <data name="PasswordKept" xml:space="preserve"><value>Enregistré : laissez vide pour le garder</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>Pour Gmail, un mot de passe d'application. Il ne se réaffiche jamais.</value></data>
+  <data name="From" xml:space="preserve"><value>Expéditeur</value></data>
+  <data name="FromHint" xml:space="preserve"><value>Nom et adresse d'où partent les e-mails, par exemple Linkivi &lt;no-reply@exemple.ch&gt;.</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Saved" xml:space="preserve"><value>Réglages des e-mails enregistrés.</value></data>
+  <data name="TestTitle" xml:space="preserve"><value>E-mail de test</value></data>
+  <data name="To" xml:space="preserve"><value>Envoyer à</value></data>
+  <data name="TestHint" xml:space="preserve"><value>Utilise les valeurs ci-dessus, même avant de les enregistrer.</value></data>
+  <data name="Test" xml:space="preserve"><value>Envoyer un e-mail de test</value></data>
+  <data name="TestSent" xml:space="preserve"><value>E-mail de test envoyé à {0}.</value></data>
+  <data name="TestKept" xml:space="preserve"><value>E-mail de test gardé sur le serveur, pas envoyé (mode test).</value></data>
+  <data name="TestSubject" xml:space="preserve"><value>Linkivi : e-mail de test</value></data>
+  <data name="TestBody" xml:space="preserve"><value>Bonjour,
+
+Cet e-mail confirme que Linkivi envoie ses e-mails par {0}.
+
+Linkivi</value></data>
+  <data name="Error_HostInvalid" xml:space="preserve"><value>Tapez le nom du serveur, par exemple smtp.gmail.com.</value></data>
+  <data name="Error_PortInvalid" xml:space="preserve"><value>Tapez un nombre entre 1 et 65535.</value></data>
+  <data name="Error_PasswordMissing" xml:space="preserve"><value>Tapez le mot de passe de cet utilisateur.</value></data>
+  <data name="Error_FromInvalid" xml:space="preserve"><value>Tapez une adresse, par exemple Linkivi &lt;no-reply@exemple.ch&gt;.</value></data>
+  <data name="Error_ToInvalid" xml:space="preserve"><value>Tapez une adresse e-mail.</value></data>
+  <data name="ServerSet" xml:space="preserve"><value>Ces réglages sont posés sur le serveur : changez-les là-bas.</value></data>
+  <data name="Failure_Unreachable" xml:space="preserve"><value>Le serveur est injoignable : vérifiez son nom et son port.</value></data>
+  <data name="Failure_Refused" xml:space="preserve"><value>Le serveur a refusé le nom d'utilisateur ou le mot de passe.</value></data>
+  <data name="Failure_Rejected" xml:space="preserve"><value>Le serveur a refusé l'e-mail : vérifiez l'expéditeur, qui doit être autorisé pour cet utilisateur.</value></data>
+  <data name="Failure_Other" xml:space="preserve"><value>Le serveur a répondu de façon inattendue : vérifiez son nom et son port.</value></data>
+</root>

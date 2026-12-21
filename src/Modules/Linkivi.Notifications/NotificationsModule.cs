@@ -1,23 +1,31 @@
 using Linkivi.Modularity;
 using Linkivi.Notifications.Contracts;
+using Linkivi.Notifications.Settings;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Linkivi.Notifications;
 
+/// <summary>
+/// E-mails. The SMTP server is set in Console › E-mails (administration.md, rule 21; ADR 0040), or in the server's configuration in
+/// rescue. <c>Email:Provider</c> « Fake » keeps every e-mail in memory, for tests, demo and local work.
+/// </summary>
 public sealed class NotificationsModule : IModule
 {
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         var section = configuration.GetSection(EmailOptions.Section);
         services.Configure<EmailOptions>(section);
-        var provider = section.GetValue<string>(nameof(EmailOptions.Provider))
-            ?? throw new InvalidOperationException(
-                "Email:Provider is missing: set Email__Provider to 'Smtp' on a server ('Fake' only for local work and tests).");
-        switch (provider)
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddModuleDbContext<NotificationsDbContext>();
+        services.AddSingleton<EmailSettingsSource>();
+        services.AddScoped<EmailSettings>();
+        switch (section.GetValue<string>(nameof(EmailOptions.Provider)) ?? "Smtp")
         {
             case "Smtp":
+                services.AddSingleton<IEmailTransport, MailKitTransport>();
                 services.AddSingleton<SmtpEmailSender>();
                 services.AddSingleton<EmailQueue>();
                 services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<EmailQueue>());
@@ -26,9 +34,10 @@ public sealed class NotificationsModule : IModule
             case "Fake":
                 services.AddSingleton<FakeEmailOutbox>();
                 services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<FakeEmailOutbox>());
+                services.AddSingleton<IEmailTransport, FakeTransport>();
                 break;
-            default:
-                throw new InvalidOperationException($"Email:Provider '{provider}' is unknown: use 'Smtp' or 'Fake'.");
+            case var other:
+                throw new InvalidOperationException($"Email:Provider '{other}' is unknown: use 'Smtp' or 'Fake'.");
         }
     }
 

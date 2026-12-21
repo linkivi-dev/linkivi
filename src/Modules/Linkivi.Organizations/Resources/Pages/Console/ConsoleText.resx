@@ -130,4 +130,16 @@
   <data name="PaymentOff" xml:space="preserve"><value>Stripe is not plugged: customers see « Contact Linkivi » instead of card payment.</value></data>
   <data name="PaymentSet" xml:space="preserve"><value>Plug Stripe</value></data>
   <data name="PaymentTest" xml:space="preserve"><value>Payments in test mode: no card is really charged.</value></data>
+  <data name="DeleteClient" xml:space="preserve"><value>Delete the client</value></data>
+  <data name="DeletePaidByCard" xml:space="preserve"><value>To delete this client, its subscription must end first.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="DeleteIntro" xml:space="preserve"><value>Everything this client has in Linkivi is erased at once:</value></data>
+  <data name="DeleteAccounts" xml:space="preserve"><value>its members' accounts ({0}): they can no longer sign in</value></data>
+  <data name="DeleteScreens" xml:space="preserve"><value>its screens ({0}): they show the connection code again</value></data>
+  <data name="DeleteContent" xml:space="preserve"><value>its media, lists, compositions, scenes and settings</value></data>
+  <data name="DeleteForever" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="DeleteTypeName" xml:space="preserve"><value>Type « {0} » to confirm</value></data>
+  <data name="DeleteNameMismatch" xml:space="preserve"><value>The name does not match.</value></data>
+  <data name="DeleteRefused" xml:space="preserve"><value>This client can no longer be deleted as it stands: reload the page.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Client « {0} » deleted.</value></data>
 </root>

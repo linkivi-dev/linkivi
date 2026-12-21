@@ -1,12 +1,15 @@
 namespace Linkivi.Notifications;
 
-/// <summary>Server configuration of e-mail sending (section <c>Email</c>). Secrets come from the environment.</summary>
+/// <summary>
+/// Server configuration of e-mail sending (section <c>Email</c>). The SMTP server is set in Console › E-mails; <c>Email:Smtp:Host</c>
+/// here wins over it, in rescue (administration.md, rule 21).
+/// </summary>
 public sealed class EmailOptions
 {
     public const string Section = "Email";
 
-    /// <summary>« Smtp » on a server, « Fake » for tests, demo and local work.</summary>
-    public string Provider { get; set; } = "";
+    /// <summary>« Smtp » (the default) on a server, « Fake » for tests, demo and local work.</summary>
+    public string Provider { get; set; } = "Smtp";
 
     public string From { get; set; } = "Linkivi <no-reply@localhost>";
 
