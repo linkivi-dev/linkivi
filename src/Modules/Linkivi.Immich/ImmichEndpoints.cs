@@ -7,12 +7,17 @@ using Microsoft.AspNetCore.Routing;
 namespace Linkivi.Immich;
 
 /// <summary>
-/// The thumbnails, previews and videos of the tab « Immich » (medias.md, rule 24): only to a member of the organization, read from its server
+/// The progress of a copy, followed by the lists (applications.md, rule 112), and the thumbnails, previews and videos of the tab « Immich » (medias.md, rule 24): only to a member of the organization, read from its server
 /// by Linkivi with its key, never by the browser on the Immich server, and never kept.
 /// </summary>
 internal static class ImmichEndpoints
 {
-    public static void Map(IEndpointRouteBuilder endpoints) =>
+    public static void Map(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapGet(IImmichCopies.ProgressPath + "/{id:guid}", async (Guid id, IImmichCopies copies, CancellationToken cancellationToken) =>
+            (await copies.FindAsync([id], cancellationToken).ConfigureAwait(false)).TryGetValue(id, out var copy)
+                ? Results.Json(new { state = copy.State.ToString().ToLowerInvariant(), done = copy.Done, total = Math.Max(copy.Done, copy.Total) })
+                : Results.NotFound());
         endpoints.MapGet(IImmichAlbums.FilePath + "/{id:guid}", async (Guid id, string? size, ISignedInPerson person, IImmichAlbums albums, HttpContext http,
             CancellationToken cancellationToken) =>
         {
@@ -46,4 +51,5 @@ internal static class ImmichEndpoints
                 return Results.Empty;
             }
         });
+    }
 }

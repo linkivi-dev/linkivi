@@ -13,7 +13,7 @@
       <span class="spacer"></span>
       @if (Albums.Reach == ImmichReach.Ready)
       {
-        <span class="muted picker-count">@(Albums.Albums.Count == 1 ? T["AlbumsOne"] : T["AlbumsMany", Albums.Albums.Count])</span>
+        <span class="muted picker-count">@(Shown.Count == 1 ? T["AlbumsOne"] : T["AlbumsMany", Shown.Count])</span>
       }
       <a class="btn btn-secondary" href="@Self">@T["Refresh"]</a>
     </div>
@@ -31,7 +31,7 @@
       else
       {
         <ul class="media-grid immich-pick" aria-label="@T["Album"]">
-          @foreach (var album in Albums.Albums.Where(a => a.Items > 0))
+          @foreach (var album in Shown)
           {
             <li class="media-card immich-album" data-immich-album="@album.Id">
               <label>
@@ -65,6 +65,9 @@
 </div>
 
 @code {
+  /// <summary>The albums that can be added: an empty album has nothing to copy.</summary>
+  private List<ImmichAlbum> Shown => Albums.Albums.Where(a => a.Items > 0).ToList();
+
   [Parameter, EditorRequired]
   public string Back { get; set; } = "";
 

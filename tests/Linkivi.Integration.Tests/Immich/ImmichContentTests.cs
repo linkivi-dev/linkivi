@@ -64,10 +64,12 @@ public class ImmichContentTests(PostgresFixture postgres)
         var before = await CopiedAsync(host, horizon, id);
         var content = Assert.Single(await ItemsAsync(host, horizon, id)).Id;
         var ticked = before.Items.Skip(2).Select(i => ("Checked", i.ItemId)).ToArray();
+        var listed = before.Items.Select(i => ("Listed", i.ItemId)).ToArray();
 
-        var none = await TextAsync(await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id), ("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:10"), ("Strip", "on")));
+        var none = await TextAsync(await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
+            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:10"), ("Strip", "on"), .. listed]));
         using var saved = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
-            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:05"), ("Name", "Nos équipes"), ("Strip", "on"), .. ticked]);
+            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:05"), ("Name", "Nos équipes"), ("Strip", "on"), .. listed, .. ticked]);
         var kept = Assert.Single(await ItemsAsync(host, horizon, id));
         var keptSettings = Applications.ReadImmich(kept.Application, kept.Settings)!;
         using var update = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
@@ -82,6 +84,33 @@ public class ImmichContentTests(PostgresFixture postgres)
         Assert.Equal(3, after.Items.Count);
         Assert.Null(after.UpdateId);
         Assert.Equal(before.Items.Take(3).Select(i => (i.ItemId, i.MediaId)), after.Items.Select(i => (i.ItemId, i.MediaId)));
+    }
+
+    [Fact]
+    public async Task An_item_copied_after_the_window_was_opened_keeps_its_tick_and_the_copy_is_followed()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        await ReadyAsync(owner);
+        var id = await CreateAsync(owner, "Accueil");
+        using var _ = await AddAlbumAsync(owner, id, await VersionAsync(host, horizon, id), Teams);
+        var settings = await CopiedAsync(host, horizon, id);
+        var content = Assert.Single(await ItemsAsync(host, horizon, id)).Id;
+        var seen = settings.Items.Take(3).ToList();
+
+        using var saved = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
+            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:10"), ("Strip", "on"),
+             .. seen.Select(i => ("Listed", i.ItemId)), ("Checked", seen[0].ItemId), ("Checked", seen[2].ItemId)]);
+        var after = Applications.ReadImmich(Applications.Immich, Assert.Single(await ItemsAsync(host, horizon, id)).Settings)!;
+        using var progress = await owner.GetAsync(new Uri($"/immich/copies/{settings.CopyId}", UriKind.Relative), Ct);
+        var json = await progress.Content.ReadAsStringAsync(Ct);
+        using var unknown = await owner.GetAsync(new Uri($"/immich/copies/{Guid.NewGuid()}", UriKind.Relative), Ct);
+
+        Assert.Equal([seen[1].ItemId], after.Unchecked);
+        Assert.Equal(7, after.Played.Count);
+        Assert.Equal("""{"state":"done","done":8,"total":8}""", json);
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
     [Fact]

@@ -57,7 +57,7 @@ internal static class Catalogue
             {
                 Hints = [Offline, Sound], Settings = ["Order", "Transition", "Sound", "Clip", "Framing", "Period", "ContentName"],
             },
-            new("Immich", "image", "#4250AF", "pv-immich", "im", Installed: Playlists.Applications.Immich)
+            new("Immich", "image", "#FFFFFF", "pv-immich", Installed: Playlists.Applications.Immich)
             {
                 Hints = [("lock", "HintImmich"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["ImmichAlbum", "ImmichItems", "Order", "Duration", "Sound", "Transition", "Period", "Framing", "ContentName"],

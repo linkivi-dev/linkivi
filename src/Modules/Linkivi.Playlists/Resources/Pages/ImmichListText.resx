@@ -68,4 +68,7 @@
   <data name="BadgeItems" xml:space="preserve"><value>{0} items</value></data>
   <data name="BadgeEach" xml:space="preserve"><value>{0} each</value></data>
   <data name="Waiting" xml:space="preserve"><value>Being prepared</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="SelectNone" xml:space="preserve"><value>Select none</value></data>
+  <data name="CopyEnded" xml:space="preserve"><value>Copy finished: close the window to see the items.</value></data>
 </root>
