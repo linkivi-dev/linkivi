@@ -54,6 +54,13 @@ public sealed class PluggedProvider
 
     public DateTimeOffset? LastNoticeAt { get; set; }
 
+    /// <summary>The object store of the media only (ADR 0041): its address, region and bucket; <see cref="ClientId"/> holds the access key.</summary>
+    public string? Address { get; set; }
+
+    public string? Region { get; set; }
+
+    public string? Bucket { get; set; }
+
     public bool HasCredentials => ClientId is { Length: > 0 } && Secret is { Length: > 0 };
 }
 
@@ -93,4 +100,11 @@ public enum ProviderAction
 
     /// <summary>Stripe: Linkivi created the webhook and the customer portal (ADR 0038).</summary>
     WebhookCreated,
+
+    /// <summary>The object store of the media (ADR 0041): Linkivi let browsers and screens read the signed addresses (CORS).</summary>
+    BrowsersAllowed,
+
+    /// <summary>The media on the disk began moving to the object store, or the move was paused.</summary>
+    MoveStarted,
+    MovePaused,
 }

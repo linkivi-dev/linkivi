@@ -1,0 +1,18 @@
+@inject IStringLocalizer<StorageText> T
+
+@* What a successful « Tester » proved (maquette console-stockage-medias.html, frame 3). *@
+<dl class="facts stripe-facts" data-storage-checks>
+  <dt>@T["FactBucket"]</dt><dd><span class="tag tag-ok">@T["FactBucketOk"]</span></dd>
+  <dt>@T["FactFile"]</dt><dd><span class="tag tag-ok">@T["FactFileOk"]</span></dd>
+  <dt>@T["FactLinks"]</dt><dd><span class="tag tag-ok">@T["FactLinksOk"]</span><small>@T["FactLinksLife"]</small></dd>
+  <dt>@T["FactCors"]</dt><dd>@T["FactCorsLater"]<small>@T["FactCorsSub"]</small></dd>
+  <dt>@T["FactVersions"]</dt><dd><span class="tag @(Versioned ? "tag-ok" : "tag-warn")" data-storage-versions="@(Versioned ? "on" : "off")">@T[Versioned ? "VersionsOn" : "VersionsOff"]</span>@if (!Versioned)
+    {
+      <small>@T["VersionsAdvice"]</small>
+    }</dd>
+</dl>
+
+@code {
+  [Parameter]
+  public bool Versioned { get; set; }
+}

@@ -59,7 +59,7 @@ export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<v
  * so that a big video is written to the device without ever being whole in memory.
  */
 export async function download(token: string, url: string, onShare: (share: number) => void): Promise<Response> {
-  const response = await checked(await fetch(url, { headers: bearer(token) }));
+  const response = await checked(await fromStoreOrServer(token, url));
   const size = Number(response.headers.get("Content-Length"));
   if (!response.body || !(size > 0)) {
     return response;
@@ -75,6 +75,43 @@ export async function download(token: string, url: string, onShare: (share: numb
     }),
   );
   return new Response(counted, { headers: { "Content-Type": response.headers.get("Content-Type") ?? "", "Content-Length": String(size) } });
+}
+
+const mediaAddress = /\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The address of a media's file (« /media/{id} »), as opposed to a feed's image. */
+export function isMediaAddress(url: string): boolean {
+  return mediaAddress.test(new URL(url, "http://player").pathname);
+}
+
+/**
+ * A media in the object store is downloaded there, through the signed address the server gives (ADR 0041), without the token; any
+ * failure there (address out of date, store refusing the browser) downloads it from the server as before.
+ */
+export async function fromStoreOrServer(token: string, url: string, get: typeof fetch = fetch): Promise<Response> {
+  const fromServer = () => get(url, { headers: bearer(token) });
+  if (!isMediaAddress(url)) {
+    return fromServer();
+  }
+  let link: string | null = null;
+  try {
+    const answer = await get(`${url}/link`, { headers: bearer(token), cache: "no-store" });
+    if (answer.status === 401) {
+      return answer;
+    }
+    link = answer.ok ? ((await answer.json()) as { url?: string | null }).url ?? null : null;
+  } catch {
+    link = null;
+  }
+  if (!link) {
+    return fromServer();
+  }
+  try {
+    const stored = await get(link);
+    return stored.ok ? stored : fromServer();
+  } catch {
+    return fromServer();
+  }
 }
 
 /** Opens the event stream; resolves when it ends. */

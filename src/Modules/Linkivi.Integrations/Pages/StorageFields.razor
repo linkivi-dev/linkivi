@@ -1,0 +1,38 @@
+@inject IStringLocalizer<StorageText> T
+
+@* The keys of the object store (maquette console-stockage-medias.html, frame 2): Infomaniak fills its own address and region; « Autre
+   compatible S3 » shows them. A saved or tested secret key is never written back into the page. *@
+<div class="storage-fields">
+  <fieldset class="choice"><legend>@T["Provider"]</legend>
+    <label class="choice-option"><input type="radio" name="Provider" value="infomaniak" checked="@Input.IsInfomaniak" data-storage-provider="infomaniak" />
+      <span><b>@T["ProviderInfomaniak"]</b><span class="hint">@T["ProviderInfomaniakText"]</span></span></label>
+    <label class="choice-option"><input type="radio" name="Provider" value="other" checked="@(!Input.IsInfomaniak)" data-storage-provider="other" />
+      <span><b>@T["ProviderOther"]</b><span class="hint">@T["ProviderOtherText"]</span></span></label>
+  </fieldset>
+  <div class="storage-other">
+    <div class="field"><label for="storage-address">@T["Address"]</label>
+      <input id="storage-address" name="Address" value="@Input.Address" spellcheck="false" autocomplete="off" /></div>
+    <div class="field"><label for="storage-region">@T["Region"]</label>
+      <input id="storage-region" name="Region" value="@Input.Region" spellcheck="false" autocomplete="off" /></div>
+  </div>
+  <div class="field"><label for="storage-bucket">@T["Bucket"]</label>
+    <input id="storage-bucket" name="Bucket" value="@Input.Bucket" placeholder="linkivi-medias" spellcheck="false" autocomplete="off" /></div>
+  <div class="field"><label for="storage-access">@T["AccessKey"]</label>
+    <input id="storage-access" name="AccessKey" value="@Input.AccessKey" spellcheck="false" autocomplete="off" /></div>
+  <div class="field"><label for="storage-secret">@T["SecretKey"]</label>
+    <input id="storage-secret" name="SecretKey" type="password" autocomplete="new-password" spellcheck="false" />
+    <span class="hint">@T[Plugged || Pending ? "SecretKeep" : "SecretHint"]</span></div>
+  <p class="alert alert-neutral"><b>@T["Where"]</b> @T["WhereText"]</p>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public StorageFieldValues Input { get; set; } = null!;
+
+  [Parameter]
+  public bool Plugged { get; set; }
+
+  /// <summary>A tested secret key is kept, sealed, until « Enregistrer ».</summary>
+  [Parameter]
+  public bool Pending { get; set; }
+}

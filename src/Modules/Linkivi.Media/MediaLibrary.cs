@@ -35,9 +35,17 @@ internal sealed class MediaLibrary(MediaDbContext db, MediaService media, MediaA
         var item = await db.Items.Where(i => i.Id == id && i.State == MediaState.Ready)
             .Select(i => new { i.OrganizationId, i.Extension, i.ContentType })
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        return item is not null && storage.OpenRead(StorageKeys.File(item.OrganizationId, id, item.Extension)) is { } file
+        return item is not null && await storage.OpenReadAsync(StorageKeys.File(item.OrganizationId, id, item.Extension), cancellationToken).ConfigureAwait(false) is { } file
             ? new MediaFile(file, item.ContentType)
             : null;
+    }
+
+    public async Task<Uri?> LinkAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var item = await db.Items.Where(i => i.Id == id && i.State == MediaState.Ready)
+            .Select(i => new { i.OrganizationId, i.Extension, i.ContentType })
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return item is null ? null : await storage.LinkAsync(StorageKeys.File(item.OrganizationId, id, item.Extension), item.ContentType, null, cancellationToken).ConfigureAwait(false);
     }
 
     private static MediaType TypeOf(MediaKind kind) => kind == MediaKind.Video ? MediaType.Video : MediaType.Image;

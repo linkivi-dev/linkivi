@@ -60,7 +60,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:HeartbeatSeconds", "2")
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
-                .UseSetting("Media:Converter", "Fake")
+                .UseSetting("Media:Converter", "Fake").UseSetting("Media:ObjectStore", "Fake")
                 .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake").UseSetting("Canva:Source", "Fake").UseSetting("Canva:FollowMinutes", "0").UseSetting("Immich:Source", "Fake").UseSetting("Immich:FollowMinutes", "0").UseSetting("Integrations:Source", "Fake").UseSetting("Billing:Source", "Fake")
                 .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Platform:ContactEmail", "contact@linkivi.test")

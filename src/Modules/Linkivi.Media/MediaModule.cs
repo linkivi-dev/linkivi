@@ -10,12 +10,34 @@ namespace Linkivi.Media;
 
 public sealed class MediaModule : IModule
 {
+    private bool fakeStore;
+
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.Configure<MediaOptions>(configuration.GetSection("Media"));
         services.AddModuleDbContext<MediaDbContext>();
-        services.TryAddSingleton<IMediaStorage, DiskMediaStorage>();
+        services.AddSingleton<DiskMediaStorage>();
+        services.AddSingleton<Storage.Objects.ObjectStoreHolder>();
+        services.TryAddSingleton<IMediaStorage, RoutedMediaStorage>();
+        services.AddSingleton<MediaMove>();
+        services.AddHostedService(provider => provider.GetRequiredService<MediaMove>());
+        services.AddScoped<Linkivi.Media.Contracts.IMediaStorageConsole, MediaStorageConsole>();
+        switch (configuration.GetValue<string>("Media:ObjectStore") ?? "S3")
+        {
+            case "S3":
+                services.AddHttpClient(Storage.Objects.S3ObjectStores.Client, client => client.Timeout = TimeSpan.FromSeconds(15));
+                services.AddSingleton<Storage.Objects.IObjectStores, Storage.Objects.S3ObjectStores>();
+                break;
+            case "Fake":
+                fakeStore = true;
+                services.AddSingleton<Storage.Objects.FakeObjectStores>();
+                services.AddSingleton<Storage.Objects.IObjectStores>(provider => provider.GetRequiredService<Storage.Objects.FakeObjectStores>());
+                break;
+            default:
+                throw new InvalidOperationException("Media:ObjectStore is unknown: use 'S3' or 'Fake'.");
+        }
+
         services.AddScoped<Linkivi.Modularity.IOrganizationDataEraser, MediaFilesEraser>();
         services.AddScoped<MediaAccess>();
         services.AddScoped<MediaService>();
@@ -43,5 +65,12 @@ public sealed class MediaModule : IModule
         services.AddScoped<Linkivi.Media.Contracts.IAttachedMedia>(provider => provider.GetRequiredService<MediaService>());
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => MediaEndpoints.Map(endpoints);
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        MediaEndpoints.Map(endpoints);
+        if (fakeStore)
+        {
+            endpoints.ServiceProvider.GetRequiredService<Storage.Objects.FakeObjectStores>().Map(endpoints);
+        }
+    }
 }

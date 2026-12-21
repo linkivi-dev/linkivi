@@ -41,7 +41,7 @@ internal sealed class MediaRetouch(
         }
 
         byte[] original;
-        await using (var file = storage.OpenRead(StorageKeys.File(item.OrganizationId, item.Id, item.Extension)))
+        await using (var file = await storage.OpenReadAsync(StorageKeys.File(item.OrganizationId, item.Id, item.Extension), cancellationToken).ConfigureAwait(false))
         {
             if (file is null)
             {

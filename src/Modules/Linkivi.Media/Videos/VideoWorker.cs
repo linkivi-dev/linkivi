@@ -128,7 +128,7 @@ internal sealed partial class VideoWorker(
             LogFilmFailed(error, id);
         }
 
-        storage.MoveIn(StorageKeys.File(organization, id, ".mp4"), target);
+        await storage.MoveInAsync(StorageKeys.File(organization, id, ".mp4"), target, cancellationToken).ConfigureAwait(false);
         File.Delete(source);
         var updated = await SetAsync(
             id,
@@ -139,9 +139,9 @@ internal sealed partial class VideoWorker(
             CancellationToken.None).ConfigureAwait(false);
         if (updated == 0)
         {
-            storage.Delete(StorageKeys.File(organization, id, ".mp4"));
-            storage.Delete(StorageKeys.Thumbnail(organization, id));
-            storage.Delete(StorageKeys.Film(organization, id));
+            await storage.DeleteAsync(StorageKeys.File(organization, id, ".mp4"), CancellationToken.None).ConfigureAwait(false);
+            await storage.DeleteAsync(StorageKeys.Thumbnail(organization, id), CancellationToken.None).ConfigureAwait(false);
+            await storage.DeleteAsync(StorageKeys.Film(organization, id), CancellationToken.None).ConfigureAwait(false);
         }
     }
 

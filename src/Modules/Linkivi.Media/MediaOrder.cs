@@ -51,9 +51,9 @@ internal sealed partial class MediaService
     {
         db.Items.Remove(item);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        storage.Delete(Storage.StorageKeys.File(item.OrganizationId, item.Id, item.Extension));
-        storage.Delete(Storage.StorageKeys.Thumbnail(item.OrganizationId, item.Id));
-        storage.Delete(Storage.StorageKeys.Film(item.OrganizationId, item.Id));
+        await storage.DeleteAsync(Storage.StorageKeys.File(item.OrganizationId, item.Id, item.Extension), CancellationToken.None).ConfigureAwait(false);
+        await storage.DeleteAsync(Storage.StorageKeys.Thumbnail(item.OrganizationId, item.Id), CancellationToken.None).ConfigureAwait(false);
+        await storage.DeleteAsync(Storage.StorageKeys.Film(item.OrganizationId, item.Id), CancellationToken.None).ConfigureAwait(false);
     }
 
     private static IOrderedQueryable<MediaItem> Sorted(IQueryable<MediaItem> items, MediaSort sort) => (sort switch

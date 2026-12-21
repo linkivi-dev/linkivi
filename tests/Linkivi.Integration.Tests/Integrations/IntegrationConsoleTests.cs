@@ -33,7 +33,7 @@ public class IntegrationConsoleTests(PostgresFixture postgres)
         using var anonymous = await host.CreateClient().GetAsync(new Uri(Page, UriKind.Relative), Token);
         using var forged = await PlugAsync(owner, "/settings/apps", "canva", "save", ("ClientId", "OC-abc"), ("Secret", "cnvca-secret"));
 
-        Assert.Equal(["Payment", "Apps", "SignIn"], Values(page, "data-block"));
+        Assert.Equal(["Storage", "Payment", "Apps", "SignIn"], Values(page, "data-block"));
         Assert.Contains("No provider is plugged in.", page, StringComparison.Ordinal);
         Assert.Equal(10, Values(page, "data-provider").Distinct().Count());
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);

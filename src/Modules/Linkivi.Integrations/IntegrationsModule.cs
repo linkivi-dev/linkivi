@@ -34,6 +34,9 @@ public sealed class IntegrationsModule : IModule
         services.AddScoped<AddedSettings>();
         services.AddScoped<IPaymentKeys, Payments.PaymentKeysReader>();
         services.AddScoped<Payments.StripeSettings>();
+        services.AddScoped<Storage.MediaStoreKeysReader>();
+        services.AddScoped<IMediaStoreKeys>(provider => provider.GetRequiredService<Storage.MediaStoreKeysReader>());
+        services.AddScoped<Storage.StorageSettings>();
         switch (configuration[SourceKey] ?? "Web")
         {
             case "Web":

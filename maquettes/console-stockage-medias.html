@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<!--
+  Maquette : stockage des médias hors du serveur (stockage objet compatible S3, Infomaniak en premier).
+  Statut : validée le 2026-12-21 (« ok pour tes recommandations », décisions 1 à 11 acceptées). Règles : administration.md 24 à 27 ; ADR 0041.
+  Sources du style : console-integrations-stripe.html et console-integrations.html (repris tels quels : jetons clairs et sombres,
+  coque de la console, blocs int-block, lignes provider-row, fenêtre modal-wide + modal-split-media, test-block, secret-saved,
+  stripe-facts, help-steps) ; app.css pour .progress. Seuls les extraits utilisés ici sont recopiés.
+  Nouvelles classes : storage-flow / flow-node / flow-link (schéma « Ce qui va changer »), move-box (encadré « Déplacer les médias »).
+  Nouvelles icônes : cloud, upload (déjà au sprite de la maquette Stripe), logo-infomaniak (pastille simplifiée, à remplacer par le
+  logo officiel au moment du code).
+-->
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Stockage des médias dans Console › Intégrations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===================================================================================================== */
+/* Code : app.css (jetons clairs et contrôles), extrait.                                                 */
+/* ===================================================================================================== */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+  --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+  --border: #e3e8ee; --border-strong: #c5ced9;
+  --primary: #0b1f3a; --primary-text: #ffffff; --primary-hover: #17305a;
+  --accent: #2f6fad; --accent-soft: #e8f0f9; --focus: #3b82c4; --brand: #cc8400;
+  --ok: #1e8e5a; --ok-bg: #e1f0e8; --ok-text: #155a38;
+  --warn: #b7791f; --warn-bg: #fbf0dc; --warn-text: #7a4f12;
+  --info-bg: #e3eef8; --info-text: #1f5a8f;
+  --danger: #c8372d; --danger-bg: #fbe4e2; --danger-text: #8a231c;
+  --shadow-float: 0 8px 24px rgba(11, 31, 58, 0.12), 0 1px 3px rgba(11, 31, 58, 0.08);
+  --veil: rgba(11, 31, 58, 0.4);
+  --r-sm: 4px; --r: 6px; --r-lg: 10px; --h: 36px; --h-sm: 28px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: var(--text); background: var(--bg); }
+h1 { font-size: 26px; font-weight: 500; line-height: 1.2; margin: 0 0 8px; }
+.muted { color: var(--text-2); font-size: 13px; margin: 0; }
+a { color: var(--accent); }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 16px; height: 16px; }
+.wordmark { display: inline-flex; align-items: center; font-size: 22px; line-height: 1; color: var(--text); text-decoration: none; white-space: nowrap; }
+.wordmark svg { display: block; height: 0.74em; width: auto; overflow: visible; }
+.wordmark .wm-l, .wordmark .wm-dot { fill: currentColor; }
+.wordmark .wm-dot.wm-last { fill: var(--brand); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--text); }
+.btn-danger-outline { background: var(--surface); color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.link { color: var(--accent); text-decoration: none; font-size: 13px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field-label { font-size: 13px; color: var(--text-2); }
+.field :where(input:not([type=checkbox]):not([type=radio]):not([type=file])) { height: var(--h); width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; }
+.field .hint { font-size: 12px; color: var(--text-2); }
+.field.invalid input { border-color: var(--danger); }
+.field .error { font-size: 12px; color: var(--danger-text); }
+input[type=radio] { appearance: none; margin: 0; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--border-strong); background: var(--surface); border-radius: 50%; }
+input[type=radio]:checked { border: 5px solid var(--primary); }
+.choice { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.choice legend { font-size: 13px; color: var(--text-2); padding: 0; margin-bottom: 4px; }
+.choice-option { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; }
+.choice-option:has(input:checked) { border-color: var(--focus); background: var(--selected); }
+.choice-option input { margin-top: 2px; }
+.choice-option b { display: block; font-weight: 500; }
+.choice-option .hint { display: block; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+.tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+.tag-sync { background: var(--info-bg); color: var(--info-text); }
+.tag-off { background: var(--danger-bg); color: var(--danger-text); }
+.alert { font-size: 13px; padding: 12px 14px; border-radius: var(--r); line-height: 1.45; margin: 0; }
+.alert-error { background: var(--danger-bg); color: var(--danger-text); }
+.alert-success { background: var(--ok-bg); color: var(--ok-text); }
+.alert-neutral { background: var(--surface-2); color: var(--text); }
+.facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 13px; }
+.facts dt { color: var(--text-2); } .facts dd { margin: 0; overflow-wrap: anywhere; }
+.progress { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--focus); border-radius: 3px; transition: width 0.3s; }
+.toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(560px, calc(100vw - 32px)); }
+.toasts .alert { width: 100%; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-float); }
+.toasts .alert > :first-child { flex: 1; min-width: 0; }
+.toast-close { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; background: transparent; color: inherit; font-size: 18px; }
+.toast-close::before { content: "\00d7"; }
+
+/* ===================================================================================================== */
+/* Code : shell.css et console.css, extrait.                                                             */
+/* ===================================================================================================== */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.side-nav { display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 12px; background: var(--surface); border-right: 1px solid var(--border); }
+.side-nav > .wordmark { padding: 2px 10px 18px; }
+.nav-group { font-size: 12px; color: var(--text-3); padding: 16px 10px 6px; }
+.nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 14px; }
+.nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+.nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+main { min-width: 0; }
+.page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.page-full h1 { margin: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.intro { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; max-width: 680px; }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.list > li + li { border-top: 1px solid var(--border); }
+.row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.overlay { position: fixed; inset: 0; z-index: 40; background: var(--veil); display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+.modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-float); width: 100%; max-width: 460px; display: flex; flex-direction: column; margin: 0; }
+.modal-wide { max-width: 760px; }
+.modal-head { padding: 18px 16px 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal-head h2 { font-size: 18px; font-weight: 500; margin: 0; }
+.modal-close { display: inline-grid; place-items: center; width: var(--h); height: var(--h); flex: none; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 22px; line-height: 1; }
+.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.modal-body p { margin: 0; line-height: 1.5; }
+.modal-foot { padding: 14px 20px 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modal-foot.split { justify-content: space-between; }
+.modal-note { margin-right: auto; align-self: center; }
+.modal-split-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.modal-split-media .preview { border-left: 1px solid var(--border); background: var(--surface-2); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.modal-split-media .preview h3 { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 0; }
+.with-dot { display: flex; gap: 10px; align-items: center; }
+.org-row { display: grid; gap: 16px; align-items: center; padding: 12px 16px; color: var(--text); text-decoration: none; }
+.list-head { font-size: 12px; color: var(--text-3); padding-top: 10px; padding-bottom: 10px; }
+.cell-main { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-sub { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+.cell-note { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); margin-top: 3px; white-space: nowrap; }
+.pi-command { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pi-command code { flex: 1; min-width: 0; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--text); user-select: all; word-break: break-all; }
+.provider-logo { width: 20px; height: 20px; flex: none; display: inline-block; }
+.provider-tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text-2); }
+.provider-tile .provider-logo { width: 22px; height: 22px; }
+.provider-row { grid-template-columns: 36px minmax(200px, 1.4fr) minmax(220px, 2fr) 200px 96px; }
+.provider-row .row-actions { justify-content: flex-end; }
+.uses { display: flex; flex-wrap: wrap; gap: 6px; }
+.use { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.use .i { width: 13px; height: 13px; }
+.use b { font-weight: 500; color: var(--text); }
+.test-block { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.test-block .btn { align-self: flex-start; }
+.secret-saved { display: flex; align-items: center; gap: 10px; height: var(--h); padding: 0 6px 0 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2); font-size: 14px; }
+.secret-saved .i { color: var(--text-2); }
+.secret-saved span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.help-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-2); }
+.help-steps b { color: var(--text); font-weight: 500; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.int-block { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.int-block + .int-block { margin-top: 28px; }
+.int-block-head { display: flex; align-items: flex-start; gap: 12px; }
+.int-block-head > div { flex: 1; }
+.int-block-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.int-block-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.int-block-icon { width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; }
+.int-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.stripe-facts { margin: 4px 0 0; }
+.stripe-facts dd small { display: block; color: var(--text-2); font-size: 12px; }
+
+/* ===================================================================================================== */
+/* Nouveau (à coder dans console.css).                                                                   */
+/* ===================================================================================================== */
+/* Schéma « Ce qui va changer » : trois étapes reliées par des traits. */
+.storage-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr); align-items: start; gap: 0 4px; padding: 14px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.flow-node { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); text-align: center; }
+.flow-node b { color: var(--text); font-weight: 500; }
+.flow-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 30px; font-size: 12px; line-height: 1.2; color: var(--text-3); text-align: center; }
+.flow-link::after { content: ""; align-self: stretch; border-top: 2px dashed var(--border-strong); }
+/* Encadré « Déplacer les médias existants », dans la fenêtre du stockage. */
+.move-box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-lg); }
+.move-box h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.move-box .btn { align-self: flex-start; }
+
+/* ===================================================================================================== */
+/* Planche (présentation seulement, rien à coder).                                                      */
+/* ===================================================================================================== */
+body { background: #e9edf2; }
+.doc-head { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.doc-head h1 { font-size: 15px; font-weight: 500; margin: 0; display: flex; gap: 12px; align-items: center; }
+.doc-head nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.doc-head nav a { text-decoration: none; }
+.doc { max-width: 1480px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 56px; }
+.chapter { scroll-margin-top: 72px; display: flex; flex-direction: column; gap: 12px; }
+.chapter > h2 { font-size: 22px; font-weight: 500; margin: 0; }
+.chapter > p.lead { margin: 0; color: var(--text-2); max-width: 940px; }
+.caption { font-size: 13px; color: var(--text-2); margin: 0 2px; max-width: 940px; }
+.caption b { color: var(--text); font-weight: 500; }
+.frame { position: relative; border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); box-shadow: 0 2px 10px rgba(11, 31, 58, .08); }
+.frame-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.frame-row > div { min-width: 0; }
+.frame-label { font-size: 12px; color: var(--text-3); margin: 0 0 6px 2px; }
+.frame-label b { color: var(--text); font-weight: 500; }
+.frame .overlay { position: relative; inset: auto; min-height: inherit; }
+.frame .toasts { position: absolute; }
+.frame-modal .overlay { align-items: flex-start; padding: 24px; }
+.frame-page { padding: 24px; }
+.frame-phone { width: 390px; flex: none; }
+/* Règle de shell.css sous 720 px, appliquée au cadre téléphone. */
+.frame-phone .overlay { padding: 12px; }
+.frame-phone .modal-split-media, .frame-phone .grid-2 { grid-template-columns: minmax(0, 1fr); }
+.frame-phone .modal-split-media .preview { border-left: 0; border-top: 1px solid var(--border); }
+.decisions { counter-reset: d; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.decisions li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px 16px 56px; position: relative; font-size: 14px; }
+.decisions li::before { counter-increment: d; content: counter(d); position: absolute; left: 18px; top: 16px; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-2); display: grid; place-items: center; font-size: 12px; }
+.decisions b { font-weight: 500; }
+.decisions .reco { display: block; margin-top: 4px; font-size: 13px; color: var(--text-2); }
+.decisions .reco::before { content: "Recommandé : "; color: var(--ok-text); font-weight: 500; }
+.decisions .reco b { color: var(--text); }
+
+/* Thème sombre (app.css, :root[data-theme="dark"]) */
+.dark {
+  --bg: #081628; --surface: #0f2340; --surface-2: #13294a; --hover: #163052; --selected: #18365e;
+  --text: #e8eef5; --text-2: #9aaabd; --text-3: #6f8199;
+  --border: #1f3657; --border-strong: #2d4a70;
+  --primary: #e8eef5; --primary-text: #0b1f3a;
+  --accent: #6aa8e0; --focus: #6aa8e0; --brand: #f2a81d;
+  --ok: #3cb37a; --ok-bg: #12362a; --ok-text: #8fdcb3;
+  --warn: #e0a243; --warn-bg: #3a2c12; --warn-text: #f1cd8c;
+  --danger: #e5594f; --danger-bg: #3d1a1a; --danger-text: #f4aaa4;
+  --info-bg: #14304f; --info-text: #9cc6ee;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45); --veil: rgba(0, 0, 0, 0.55);
+  color-scheme: dark; background: #04101f; color: var(--text);
+}
+.theme-switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+.theme-switch button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--text-2); padding: 6px 14px; border-radius: var(--r-sm); cursor: pointer; }
+.theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+</style>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></symbol>
+<symbol id="log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+<symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="landscape" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1.5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="credit-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></symbol>
+<symbol id="logo-stripe" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#635BFF"/><path fill="#fff" d="M11.2 9.6c0-.6.5-.9 1.3-.9 1.2 0 2.6.4 3.8 1V6.3c-1.3-.5-2.5-.7-3.8-.7-3.1 0-5.1 1.6-5.1 4.3 0 4.2 5.8 3.5 5.8 5.3 0 .7-.6 1-1.5 1-1.3 0-2.9-.5-4.2-1.2v3.5c1.4.6 2.8.9 4.2.9 3.2 0 5.4-1.6 5.4-4.3 0-4.5-5.9-3.7-5.9-5.5z"/></symbol>
+<symbol id="logo-canva" viewBox="0 0 24 24"><defs><linearGradient id="canva-logo-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C4CC"/><stop offset="1" stop-color="#7D2AE8"/></linearGradient></defs><circle cx="12" cy="12" r="12" fill="url(#canva-logo-gradient)"/><path d="M15.6 15.3c-.9 1.5-2.3 2.4-3.9 2.4-2.4 0-4.1-2-4.1-4.7 0-3 2-5.7 4.7-5.7 1.4 0 2.4.8 2.4 1.9 0 .8-.5 1.3-1 1.3-.4 0-.7-.3-.7-.7 0-.5.3-.6.3-1 0-.4-.4-.6-.9-.6-1.6 0-3 2.1-3 4.4 0 1.9 1 3.1 2.4 3.1 1 0 1.9-.6 2.6-1.8z" fill="#fff"/></symbol>
+<symbol id="logo-apple" viewBox="0 0 24 24"><path fill="#000" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+<!-- Infomaniak : pastille simplifiée (bleu de la marque, « i » blanc). Le logo officiel sera repris tel quel au moment du code. -->
+<symbol id="logo-infomaniak" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0098FF"/><circle cx="12" cy="6.8" r="1.9" fill="#fff"/><rect x="10.3" y="10" width="3.4" height="9" rx="1" fill="#fff"/></symbol>
+<symbol id="wm" viewBox="0 0 536 149"><path class="wm-l" fill="currentColor" d="M0.0 1.8L0.0 148.8L20.5 148.8L20.5 1.8Z"/><path class="wm-l" fill="currentColor" d="M59.5 44.8L59.5 148.8L79.8 148.8L79.8 44.8Z"/><path class="wm-l" fill="currentColor" d="M187.2 50.2L181.8 46.8L175.0 44.2L167.5 43.0L157.0 43.2L148.5 45.5L142.5 48.5L138.8 51.2L134.2 55.8L132.0 59.0L131.5 44.8L111.0 44.8L111.2 148.8L131.8 148.8L131.8 91.2L133.0 82.0L135.2 74.8L139.2 68.0L144.2 63.8L149.5 61.5L153.5 60.8L161.2 60.8L164.8 61.5L169.0 63.2L171.5 65.0L174.5 68.2L176.5 71.8L177.8 75.2L179.0 81.2L179.5 87.8L179.5 148.8L199.8 148.8L199.8 76.8L199.2 72.5L197.8 66.0L194.8 59.0L192.2 55.2Z"/><path class="wm-l" fill="currentColor" d="M230.2 1.8L230.2 148.8L251.0 148.8L251.0 115.2L268.0 97.2L301.2 148.8L325.2 148.8L282.8 83.2L320.2 44.8L294.2 44.8L251.2 89.0L251.0 1.8Z"/><path class="wm-l" fill="currentColor" d="M346.8 44.8L346.8 148.8L367.0 148.8L367.0 44.8Z"/><path class="wm-l" fill="currentColor" d="M388.5 44.8L430.8 148.8L448.0 148.8L487.0 53.0L490.0 44.8L468.0 45.0L439.2 122.0L411.0 45.0Z"/><path class="wm-l" fill="currentColor" d="M512.0 44.8L512.0 148.8L532.2 148.8L532.2 44.8Z"/><circle class="wm-dot" fill="currentColor" cx="69.5" cy="13.3" r="13.4"/><circle class="wm-dot" fill="currentColor" cx="357.0" cy="13.3" r="13.4"/><circle class="wm-dot wm-last" style="fill:var(--brand)" cx="522.0" cy="13.3" r="13.4"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>Stockage des médias · proposée</h1>
+  <nav aria-label="Écrans"><a href="#page">1. Intégrations</a><a href="#brancher">2–4. Brancher</a><a href="#branche">5. Branché</a><a href="#deplacer">6–7. Déplacer</a><a href="#autres">8. Téléphone, sombre</a><a href="#decisions">Décisions</a></nav>
+  <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
+</header>
+
+<div class="doc">
+
+<section class="chapter"><h2>En bref</h2>
+  <p class="lead">Les médias quittent le disque du serveur pour un <b>stockage objet</b> compatible S3, d'abord le Public Cloud d'Infomaniak (Suisse). Seul le super-administrateur le règle, dans Console › Intégrations, comme Stripe et Canva. Les clients ne voient rien changer. Les écrans téléchargent les fichiers <b>directement dans le stockage</b>, par des liens signés valables 1 heure ; le serveur convertit toujours les vidéos, puis envoie le fichier. Un bouton déplace les médias déjà importés.</p>
+</section>
+
+<!-- ============================================ 1. Page ============================================ -->
+<section class="chapter" id="page">
+  <h2>1. Console › Intégrations, nouveau bloc « Stockage des médias »</h2>
+  <p class="lead">Le bloc passe <b>en tête</b>, avant Paiement : sans lui, rien ne s'affiche. Deux lignes, toujours visibles : le disque du serveur et le stockage objet.</p>
+  <p class="frame-label"><b>Non branché</b> · les autres blocs en abrégé</p>
+  <div class="frame">
+    <div class="app">
+      <nav class="side-nav" aria-label="Menu de la console">
+        <span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>
+        <span class="nav-group" style="padding-top:0">Console de la plateforme</span>
+        <a class="nav-item" href="#page"><svg class="i"><use href="#building"/></svg>Clients</a>
+        <a class="nav-item" href="#page"><svg class="i"><use href="#credit-card"/></svg>Offres</a>
+        <a class="nav-item" href="#page" aria-current="page"><svg class="i"><use href="#plug"/></svg>Intégrations</a>
+        <div class="nav-bottom"><a class="nav-item" href="#page"><svg class="i"><use href="#log-out"/></svg>Se déconnecter</a></div>
+      </nav>
+      <main class="page-full">
+        <div class="page-head"><div><h1>Intégrations</h1><p class="intro">Les services externes branchés pour toute la plateforme. Les comptes des clients se connectent dans leurs Réglages.</p></div></div>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#server"/></svg></span><div><h2>Stockage des médias <span class="int-count">Disque du serveur</span></h2><p>Où sont gardés les fichiers des clients. Les clients ne voient aucune différence.</p></div></div>
+          <ul class="list"><li class="org-row provider-row list-head"><span></span><span>Où</span><span>Contient</span><span>État</span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="i"><use href="#server"/></svg></span><span class="cell-main">Disque du serveur<span class="cell-sub">Toujours présent</span></span><span class="uses"><span class="use"><svg class="i"><use href="#image"/></svg><b>Médias</b> · miniatures, bandes vidéo</span></span><span><span class="tag tag-ok">Utilisé</span><span class="cell-note">12,4 Go · 1 832 fichiers</span></span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg></span><span class="cell-main">Stockage objet<span class="cell-sub">Compatible S3 · Infomaniak préréglé</span></span><span class="uses"><span class="use"><svg class="i"><use href="#cloud"/></svg><b>Médias</b> · hors du serveur</span></span><span><span class="tag">Non branché</span></span><span class="row-actions"><a class="btn btn-secondary btn-small" href="#brancher">Brancher</a></span></li>
+          </ul>
+        </section>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#credit-card"/></svg></span><div><h2>Paiement <span class="int-count">1 sur 1 branché</span></h2><p>Les clients paient leur offre par carte.</p></div></div>
+          <ul class="list"><li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-stripe"/></svg></span><span class="cell-main">Stripe<span class="cell-sub">Prérempli · Paiement par carte</span></span><span class="uses"><span class="use"><svg class="i"><use href="#credit-card"/></svg><b>Paiement des offres</b></span></span><span><span class="tag tag-ok">Branché</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#page">Régler</a></span></li></ul>
+        </section>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#apps"/></svg></span><div><h2>Applications <span class="int-count">1 sur 3 branché</span></h2></div></div>
+          <ul class="list"><li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-canva"/></svg></span><span class="cell-main">Canva<span class="cell-sub">Prérempli · OAuth 2.0</span></span><span class="uses"><span class="use"><svg class="i"><use href="#apps"/></svg><b>Applications</b> · Canva</span></span><span><span class="tag tag-ok">Branché</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#page">Régler</a></span></li>
+            <li class="org-row provider-row"><span class="muted" style="grid-column: 2 / -1">… et Google, Microsoft.</span></li></ul>
+        </section>
+        <section class="int-block">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#user"/></svg></span><div><h2>Connexion des personnes <span class="int-count">1 sur 8 branché</span></h2></div></div>
+          <ul class="list"><li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-apple"/></svg></span><span class="cell-main">Apple<span class="cell-sub">Prérempli · Sign in with Apple</span></span><span class="uses"><span class="use"><svg class="i"><use href="#user"/></svg><b>Connexion</b></span></span><span><span class="tag tag-ok">Branché</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#page">Régler</a></span></li>
+            <li class="org-row provider-row"><span class="muted" style="grid-column: 2 / -1">… et Facebook, GitHub, GitLab, Google, LinkedIn, Microsoft, Slack.</span></li></ul>
+        </section>
+      </main>
+    </div>
+  </div>
+  <p class="caption">Comme pour Stripe, des valeurs posées sur le serveur (<b>Storage__S3__…</b> dans /etc/linkivi.env) l'emportent : la ligne Stockage objet affiche alors « Réglé sur le serveur » et la fenêtre est en lecture seule. Pas de bouton principal sur cette page : l'action se fait dans la fenêtre.</p>
+</section>
+
+<!-- ============================================ 2–4. Brancher ============================================ -->
+<section class="chapter" id="brancher">
+  <h2>2 à 4. Fenêtre « Brancher le stockage objet »</h2>
+  <p class="lead">Même fenêtre que Stripe : réglages à gauche, à droite ce qui va changer. « Enregistrer » ne s'active qu'après un test réussi. Annuler ou × ramène à Intégrations.</p>
+  <div class="frame-row">
+    <div style="flex:1 1 640px">
+      <p class="frame-label"><b>2. Vide</b> · Infomaniak choisi, adresse et région préremplies</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s2" onsubmit="return false">
+          <div class="modal-head"><h2 id="s2" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Brancher le stockage objet</h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <fieldset class="choice"><legend>Fournisseur</legend>
+                <label class="choice-option"><input type="radio" name="p2" checked><span><b>Infomaniak Public Cloud</b><span class="hint">En Suisse. Adresse et région déjà remplies.</span></span></label>
+                <label class="choice-option"><input type="radio" name="p2"><span><b>Autre compatible S3</b><span class="hint">Tout service qui parle S3 : adresse et région à saisir.</span></span></label>
+              </fieldset>
+              <div class="field"><label for="u2">Adresse du service</label><input id="u2" value="https://s3.pub1.infomaniak.cloud"></div>
+              <div class="grid-2">
+                <div class="field"><label for="r2">Région</label><input id="r2" value="us-east-1"><span class="hint">Laissez us-east-1 pour Infomaniak.</span></div>
+                <div class="field"><label for="b2">Nom du conteneur (bucket)</label><input id="b2" placeholder="linkivi-medias"></div>
+              </div>
+              <div class="field"><label for="a2">Clé d'accès</label><input id="a2"></div>
+              <div class="field"><label for="k2">Clé secrète</label><input id="k2" type="password"><span class="hint">Elle ne sera plus jamais affichée.</span></div>
+              <p class="alert alert-neutral"><b>Où trouver ces valeurs ?</b> Manager Infomaniak › Public Cloud › Object Storage : créez le conteneur, puis des identifiants EC2 (clé d'accès et clé secrète).</p>
+              <div class="test-block"><button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#check-circle"/></svg>Tester</button></div>
+            </div>
+            <div class="preview">
+              <h3>Ce qui va changer</h3>
+              <div class="storage-flow" aria-label="Les médias vont dans le stockage objet ; les écrans les y téléchargent par des liens signés">
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#upload"/></svg></span><b>Médias</b>importés</span>
+                <span class="flow-link">envoi&nbsp;→</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#cloud"/></svg></span><b>Stockage objet</b>privé</span>
+                <span class="flow-link">←&nbsp;liens signés</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#landscape"/></svg></span><b>Écrans</b>téléchargent</span>
+              </div>
+              <ul class="help-steps">
+                <li>Les <b>nouveaux médias</b> vont dans le stockage objet.</li>
+                <li>Les écrans téléchargent directement les fichiers : <b>le serveur ne fait plus passer les vidéos</b>.</li>
+                <li>Les <b>médias déjà importés</b> restent sur le disque jusqu'au déplacement.</li>
+              </ul>
+              <a class="link" href="#brancher"><svg class="i i-sm" style="vertical-align:-3px"><use href="#external"/></svg> Ouvrir le Manager Infomaniak</a>
+            </div>
+          </div>
+          <div class="modal-foot"><span class="muted modal-note">Testez d'abord.</span><a class="btn btn-secondary" href="#page">Annuler</a><button class="btn btn-primary" type="button" disabled>Enregistrer</button></div>
+        </form>
+      </div></div>
+    </div>
+
+    <div style="flex:1 1 640px" id="teste">
+      <p class="frame-label"><b>3. Test réussi</b> · Enregistrer s'active</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s3" onsubmit="return false">
+          <div class="modal-head"><h2 id="s3" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Brancher le stockage objet</h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <dl class="facts stripe-facts">
+                <dt>Fournisseur</dt><dd>Infomaniak Public Cloud</dd>
+                <dt>Conteneur</dt><dd>linkivi-medias</dd>
+              </dl>
+              <div class="test-block">
+                <button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#refresh"/></svg>Tester à nouveau</button>
+                <p class="alert alert-success" role="status">Le stockage répond. Rien n'est encore enregistré.</p>
+                <dl class="facts stripe-facts">
+                  <dt>Conteneur</dt><dd><span class="tag tag-ok">Trouvé, privé</span></dd>
+                  <dt>Fichier d'essai</dt><dd><span class="tag tag-ok">Écrit, lu, effacé</span></dd>
+                  <dt>Liens signés</dt><dd><span class="tag tag-ok">Fonctionnent</span><small>Valables 1 heure</small></dd>
+                  <dt>CORS</dt><dd>Linkivi le réglera à l'enregistrement.<small>Accès des navigateurs aux fichiers</small></dd>
+                  <dt>Versions</dt><dd><span class="tag tag-warn">Désactivées</span><small>Conseillé de les activer dans le Manager.</small></dd>
+                </dl>
+              </div>
+            </div>
+            <div class="preview">
+              <h3>Ce qui va changer</h3>
+              <div class="storage-flow">
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#upload"/></svg></span><b>Médias</b>importés</span>
+                <span class="flow-link">envoi&nbsp;→</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#cloud"/></svg></span><b>Stockage objet</b>privé</span>
+                <span class="flow-link">←&nbsp;liens signés</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#landscape"/></svg></span><b>Écrans</b>téléchargent</span>
+              </div>
+              <ul class="help-steps">
+                <li>Les <b>nouveaux médias</b> vont dans le stockage objet.</li>
+                <li>Les écrans téléchargent directement les fichiers : <b>le serveur ne fait plus passer les vidéos</b>.</li>
+                <li>Les <b>médias déjà importés</b> restent sur le disque jusqu'au déplacement.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-foot"><a class="btn btn-secondary" href="#page">Annuler</a><button class="btn btn-primary" type="button">Enregistrer</button></div>
+        </form>
+      </div></div>
+      <p class="caption">Les champs restent modifiables au-dessus (ici repliés en résumé pour la planche) ; changer un champ désactive de nouveau Enregistrer. Versions activées : pastille verte « Activées », sans phrase.</p>
+    </div>
+  </div>
+
+  <div class="frame-row">
+    <div style="flex:1 1 460px">
+      <p class="frame-label"><b>4a. Clés refusées</b> · colonne de gauche, extrait</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal" role="dialog" aria-labelledby="s4a" onsubmit="return false">
+          <div class="modal-head"><h2 id="s4a">Brancher le stockage objet</h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-body">
+            <div class="field invalid"><label for="a4">Clé d'accès</label><input id="a4" value="EK7Q0B3XWZ9LP2M9"></div>
+            <div class="field invalid"><label for="k4">Clé secrète</label><input id="k4" type="password" value="xxxxxxxxxxxxxxxxxxxx"></div>
+            <div class="test-block">
+              <button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#refresh"/></svg>Tester à nouveau</button>
+              <p class="alert alert-error" role="alert"><b>Clés refusées par le fournisseur.</b> Vérifiez la clé d'accès et la clé secrète. Réponse : « InvalidAccessKeyId ».</p>
+            </div>
+          </div>
+          <div class="modal-foot"><a class="btn btn-secondary" href="#page">Annuler</a><button class="btn btn-primary" type="button" disabled>Enregistrer</button></div>
+        </form>
+      </div></div>
+    </div>
+    <div style="flex:1 1 460px">
+      <p class="frame-label"><b>4b. Conteneur public</b> · refusé</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal" role="dialog" aria-labelledby="s4b" onsubmit="return false">
+          <div class="modal-head"><h2 id="s4b">Brancher le stockage objet</h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-body">
+            <div class="field invalid"><label for="b4">Nom du conteneur (bucket)</label><input id="b4" value="linkivi-medias"><span class="error">Ce conteneur est public.</span></div>
+            <div class="test-block">
+              <button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#refresh"/></svg>Tester à nouveau</button>
+              <p class="alert alert-error" role="alert"><b>Ce conteneur est public : rendez-le privé avant de le brancher.</b> Sinon n'importe qui pourrait lire les médias des clients.</p>
+            </div>
+          </div>
+          <div class="modal-foot"><a class="btn btn-secondary" href="#page">Annuler</a><button class="btn btn-primary" type="button" disabled>Enregistrer</button></div>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 5. Branché ============================================ -->
+<section class="chapter" id="branche">
+  <h2>5. Branché : déplacer les médias existants</h2>
+  <p class="lead">Après Enregistrer, la fenêtre reste ouverte et propose le déplacement. C'est la seule action principale de la vue.</p>
+  <div class="frame-row">
+    <div style="flex:1 1 760px">
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s5" onsubmit="return false">
+          <div class="modal-head"><h2 id="s5" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Stockage objet <span class="tag tag-ok">Branché</span></h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <dl class="facts stripe-facts">
+                <dt>Branché</dt><dd>Le 21 déc. 2026</dd>
+                <dt>Fournisseur</dt><dd>Infomaniak Public Cloud</dd>
+                <dt>Conteneur</dt><dd>linkivi-medias</dd>
+                <dt>Adresse</dt><dd>https://s3.pub1.infomaniak.cloud</dd>
+                <dt>Clé d'accès</dt><dd>EK7Q…P2M9</dd>
+              </dl>
+              <div class="field"><span class="field-label">Clé secrète</span>
+                <div class="secret-saved"><svg class="i i-sm"><use href="#lock"/></svg><span>Enregistrée le 21 déc.</span><a class="btn btn-secondary btn-small" href="#brancher">Remplacer la clé</a></div></div>
+              <div class="move-box">
+                <h3>Déplacer les médias existants</h3>
+                <p class="muted">1 832 fichiers (12,4 Go) sont encore sur le disque du serveur.</p>
+                <button class="btn btn-primary" type="button"><svg class="i i-sm"><use href="#upload"/></svg>Déplacer vers le stockage objet</button>
+              </div>
+            </div>
+            <div class="preview">
+              <h3>Où sont les médias</h3>
+              <dl class="facts">
+                <dt>Stockage objet</dt><dd>Nouveaux médias depuis le 21 déc.</dd>
+                <dt>Disque du serveur</dt><dd>1 832 fichiers · 12,4 Go</dd>
+              </dl>
+              <h3>Journal</h3>
+              <dl class="facts">
+                <dt>21 déc.</dt><dd>Branché · equipe@linkivi.test</dd>
+                <dt>21 déc.</dt><dd>Accès des navigateurs réglé · Linkivi</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="modal-foot split"><a class="btn btn-danger-outline" href="#branche"><svg class="i i-sm"><use href="#trash"/></svg>Débrancher</a><a class="btn btn-secondary" href="#page">Fermer</a></div>
+        </form>
+      </div></div>
+      <p class="caption">Débrancher reste possible tant que le stockage objet ne contient aucun média. « Remplacer la clé » ouvre les deux champs de clé vides ; il faut retester.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 6–7. Déplacer ============================================ -->
+<section class="chapter" id="deplacer">
+  <h2>6 et 7. Déplacement en cours, puis terminé</h2>
+  <p class="lead">Le déplacement tourne en arrière-plan : on peut fermer la fenêtre, la ligne de la page suit la progression. Il reprend où il en était après une pause ou un redémarrage.</p>
+  <div class="frame-row">
+    <div style="flex:1 1 640px">
+      <p class="frame-label"><b>6. En cours</b> · fenêtre</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s6" onsubmit="return false">
+          <div class="modal-head"><h2 id="s6" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Stockage objet <span class="tag tag-sync">Déplacement 40 %</span></h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <div class="move-box">
+                <h3>Déplacement en cours</h3>
+                <span class="progress" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-label="Déplacement"><span style="width:40%"></span></span>
+                <p class="muted">742 / 1 832 fichiers · 5,1 / 12,4 Go</p>
+                <p class="muted">Les écrans continuent de jouer pendant le déplacement. Chaque fichier n'est effacé du disque qu'une fois sa copie vérifiée.</p>
+                <button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#pause"/></svg>Mettre en pause</button>
+              </div>
+            </div>
+            <div class="preview">
+              <h3>Où sont les médias</h3>
+              <dl class="facts">
+                <dt>Stockage objet</dt><dd>742 fichiers · 5,1 Go</dd>
+                <dt>Disque du serveur</dt><dd>1 090 fichiers · 7,3 Go</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="modal-foot split"><button class="btn btn-danger-outline" type="button" disabled><svg class="i i-sm"><use href="#trash"/></svg>Débrancher</button><a class="btn btn-secondary" href="#page">Fermer</a></div>
+        </form>
+      </div></div>
+    </div>
+    <div style="flex:1 1 100%">
+      <p class="frame-label"><b>6. En cours</b> · bloc de la page</p>
+      <div class="frame frame-page">
+        <section class="int-block" style="margin:0">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#server"/></svg></span><div><h2>Stockage des médias <span class="int-count">Déplacement en cours</span></h2></div></div>
+          <ul class="list">
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="i"><use href="#server"/></svg></span><span class="cell-main">Disque du serveur<span class="cell-sub">Toujours présent</span></span><span class="uses"><span class="use"><svg class="i"><use href="#image"/></svg><b>Médias</b> · anciens</span></span><span><span class="tag tag-ok">Utilisé</span><span class="cell-note">7,3 Go · 1 090 fichiers</span></span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg></span><span class="cell-main">Stockage objet<span class="cell-sub">Infomaniak · linkivi-medias</span></span><span class="uses"><span class="use"><svg class="i"><use href="#cloud"/></svg><b>Médias</b> · nouveaux</span></span><span><span class="tag tag-sync">Déplacement 40 %</span><span class="cell-note">742 / 1 832 fichiers</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#deplacer">Régler</a></span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame-row">
+    <div style="flex:1 1 100%">
+      <p class="frame-label"><b>7. Terminé</b> · page avec le message</p>
+      <div class="frame frame-page" style="padding-top:88px">
+        <div class="toasts"><div class="alert alert-success" role="status"><span>Médias déplacés vers le stockage objet.</span><button class="toast-close" type="button" aria-label="Fermer le message"></button></div></div>
+        <section class="int-block" style="margin:0">
+          <div class="int-block-head"><span class="int-block-icon"><svg class="i"><use href="#server"/></svg></span><div><h2>Stockage des médias <span class="int-count">Stockage objet</span></h2><p>Où sont gardés les fichiers des clients. Les clients ne voient aucune différence.</p></div></div>
+          <ul class="list">
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="i"><use href="#server"/></svg></span><span class="cell-main">Disque du serveur<span class="cell-sub">Toujours présent</span></span><span class="uses"><span class="use"><svg class="i"><use href="#refresh"/></svg><b>Conversions</b> · vidéos en cours</span></span><span><span class="cell-sub">Fichiers de travail seulement</span></span><span></span></li>
+            <li class="org-row provider-row"><span class="provider-tile"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg></span><span class="cell-main">Stockage objet<span class="cell-sub">Infomaniak · linkivi-medias</span></span><span class="uses"><span class="use"><svg class="i"><use href="#cloud"/></svg><b>Médias</b> · miniatures, bandes vidéo</span></span><span><span class="tag tag-ok">Utilisé</span><span class="cell-note">12,4 Go · 1 832 fichiers</span></span><span class="row-actions"><a class="btn btn-ghost btn-small" href="#deplacer">Régler</a></span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <div style="flex:1 1 460px">
+      <p class="frame-label"><b>7. Terminé</b> · pied de la fenêtre</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal" role="dialog" aria-labelledby="s7" onsubmit="return false">
+          <div class="modal-head"><h2 id="s7" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Stockage objet <span class="tag tag-ok">Utilisé</span></h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-body">
+            <dl class="facts">
+              <dt>Stockage objet</dt><dd>1 832 fichiers · 12,4 Go</dd>
+              <dt>Disque du serveur</dt><dd>Fichiers de travail seulement</dd>
+            </dl>
+          </div>
+          <div class="modal-foot split"><button class="btn btn-danger-outline" type="button" disabled><svg class="i i-sm"><use href="#trash"/></svg>Débrancher</button><a class="btn btn-secondary" href="#page">Fermer</a>
+            <span class="muted" style="flex-basis:100%">Impossible tant que le stockage objet contient des médias.</span></div>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ 8. Téléphone et sombre ============================================ -->
+<section class="chapter" id="autres">
+  <h2>8. Téléphone (cadre 5) et thème sombre (cadre 3)</h2>
+  <div class="frame-row">
+    <div>
+      <p class="frame-label"><b>Téléphone</b> · 390 px, la colonne de droite passe dessous</p>
+      <div class="frame frame-phone frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s8" onsubmit="return false">
+          <div class="modal-head"><h2 id="s8" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Stockage objet <span class="tag tag-ok">Branché</span></h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <dl class="facts stripe-facts">
+                <dt>Branché</dt><dd>Le 21 déc. 2026</dd>
+                <dt>Conteneur</dt><dd>linkivi-medias</dd>
+                <dt>Adresse</dt><dd>https://s3.pub1.infomaniak.cloud</dd>
+                <dt>Clé d'accès</dt><dd>EK7Q…P2M9</dd>
+              </dl>
+              <div class="field"><span class="field-label">Clé secrète</span>
+                <div class="secret-saved"><svg class="i i-sm"><use href="#lock"/></svg><span>Enregistrée le 21 déc.</span><a class="btn btn-secondary btn-small" href="#brancher">Remplacer la clé</a></div></div>
+              <div class="move-box">
+                <h3>Déplacer les médias existants</h3>
+                <p class="muted">1 832 fichiers (12,4 Go) sont encore sur le disque du serveur.</p>
+                <button class="btn btn-primary" type="button"><svg class="i i-sm"><use href="#upload"/></svg>Déplacer vers le stockage objet</button>
+              </div>
+            </div>
+            <div class="preview">
+              <h3>Où sont les médias</h3>
+              <dl class="facts">
+                <dt>Stockage objet</dt><dd>Nouveaux médias</dd>
+                <dt>Disque du serveur</dt><dd>1 832 fichiers · 12,4 Go</dd>
+              </dl>
+            </div>
+          </div>
+          <div class="modal-foot split"><a class="btn btn-danger-outline" href="#branche"><svg class="i i-sm"><use href="#trash"/></svg>Débrancher</a><a class="btn btn-secondary" href="#page">Fermer</a></div>
+        </form>
+      </div></div>
+    </div>
+
+    <div class="dark" style="flex:1 1 640px; padding:16px; border-radius:var(--r-lg)">
+      <p class="frame-label"><b>Sombre</b> · test réussi</p>
+      <div class="frame frame-modal"><div class="overlay">
+        <form class="modal modal-wide" role="dialog" aria-labelledby="s9" onsubmit="return false">
+          <div class="modal-head"><h2 id="s9" class="with-dot"><svg class="provider-logo"><use href="#logo-infomaniak"/></svg>Brancher le stockage objet</h2><a class="modal-close" href="#page" aria-label="Fermer">×</a></div>
+          <div class="modal-split-media">
+            <div class="modal-body">
+              <div class="test-block">
+                <button class="btn btn-secondary" type="button"><svg class="i i-sm"><use href="#refresh"/></svg>Tester à nouveau</button>
+                <p class="alert alert-success" role="status">Le stockage répond. Rien n'est encore enregistré.</p>
+                <dl class="facts stripe-facts">
+                  <dt>Conteneur</dt><dd><span class="tag tag-ok">Trouvé, privé</span></dd>
+                  <dt>Fichier d'essai</dt><dd><span class="tag tag-ok">Écrit, lu, effacé</span></dd>
+                  <dt>Liens signés</dt><dd><span class="tag tag-ok">Fonctionnent</span><small>Valables 1 heure</small></dd>
+                  <dt>CORS</dt><dd>Linkivi le réglera à l'enregistrement.<small>Accès des navigateurs aux fichiers</small></dd>
+                  <dt>Versions</dt><dd><span class="tag tag-warn">Désactivées</span><small>Conseillé de les activer dans le Manager.</small></dd>
+                </dl>
+              </div>
+            </div>
+            <div class="preview">
+              <h3>Ce qui va changer</h3>
+              <div class="storage-flow">
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#upload"/></svg></span><b>Médias</b>importés</span>
+                <span class="flow-link">envoi&nbsp;→</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#cloud"/></svg></span><b>Stockage objet</b>privé</span>
+                <span class="flow-link">←&nbsp;liens signés</span>
+                <span class="flow-node"><span class="int-block-icon"><svg class="i"><use href="#landscape"/></svg></span><b>Écrans</b>téléchargent</span>
+              </div>
+              <ul class="help-steps">
+                <li>Les <b>nouveaux médias</b> vont dans le stockage objet.</li>
+                <li>Les écrans téléchargent directement les fichiers : <b>le serveur ne fait plus passer les vidéos</b>.</li>
+                <li>Les <b>médias déjà importés</b> restent sur le disque jusqu'au déplacement.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-foot"><a class="btn btn-secondary" href="#page">Annuler</a><button class="btn btn-primary" type="button">Enregistrer</button></div>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ Décisions ============================================ -->
+<section class="chapter" id="decisions">
+  <h2>Décisions à prendre</h2>
+  <ol class="decisions">
+    <li><b>Fournisseur.</b><span class="reco"><b>Infomaniak préréglé, mais tout stockage compatible S3 accepté</b> (choix « Autre compatible S3 »). Autre choix : Infomaniak seulement.</span></li>
+    <li><b>Lecture par les écrans.</b><span class="reco"><b>lien signé direct vers le stockage, le serveur répond par une redirection</b> : le serveur ne fait plus passer les vidéos. Autre choix : tout passe encore par le serveur.</span></li>
+    <li><b>Durée d'un lien signé.</b><span class="reco"><b>1 heure</b>, assez pour télécharger une longue vidéo. Autre choix : 15 minutes.</span></li>
+    <li><b>Miniatures et bandes vidéo.</b><span class="reco"><b>aussi dans le stockage objet</b> : un seul endroit à sauvegarder. Autre choix : gardées sur le disque.</span></li>
+    <li><b>Médias déjà importés.</b><span class="reco"><b>bouton « Déplacer » dans la console</b>, en arrière-plan, reprenable, fichier effacé du disque seulement après vérification de sa copie. Autre choix : déplacement à la main (rclone).</span></li>
+    <li><b>Retour au disque.</b><span class="reco"><b>pas de retour dans la console</b> : Débrancher est refusé tant que le stockage contient des médias. Autre choix : déplacement inverse.</span></li>
+    <li><b>Conteneurs.</b><span class="reco"><b>un seul conteneur pour tous les clients</b>, rangé par entreprise comme sur le disque (organisation/média). Autre choix : un conteneur par client.</span></li>
+    <li><b>Versions et copie dans un second centre.</b><span class="reco"><b>réglées dans le Manager Infomaniak</b> ; Linkivi montre seulement si les versions sont activées.</span></li>
+    <li><b>Conteneur public.</b><span class="reco"><b>refusé</b> au test. Autre choix : simple avertissement.</span></li>
+    <li><b>Secours.</b><span class="reco"><b>des valeurs Storage__S3__… dans /etc/linkivi.env l'emportent sur la console</b>, comme pour Stripe (« Réglé sur le serveur »).</span></li>
+    <li><b>Quand.</b><span class="reco"><b>coder seulement après validation, au moment de la migration vers le VPS</b>, avant l'arrivée des clients.</span></li>
+  </ol>
+</section>
+
+</div>
+<script>
+{
+  const set = d => { document.body.classList.toggle('dark', d); document.getElementById('th-light').setAttribute('aria-pressed', !d); document.getElementById('th-dark').setAttribute('aria-pressed', d); };
+  document.getElementById('th-light').addEventListener('click', () => set(false));
+  document.getElementById('th-dark').addEventListener('click', () => set(true));
+  if (location.hash === '#sombre') set(true);
+}
+</script>
+</body>
+</html>

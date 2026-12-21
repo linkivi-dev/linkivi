@@ -34,6 +34,12 @@ public interface IMediaLibrary
     /// </summary>
     Task<MediaFile?> OpenAsync(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// A signed address, valid one hour, to download the file of a media straight from the object store (ADR 0041); null when the file
+    /// is on the server's disk or the media is not ready. The caller has checked, as for <see cref="OpenAsync"/>.
+    /// </summary>
+    Task<Uri?> LinkAsync(Guid id, CancellationToken cancellationToken = default);
+
     /// <summary>Imports files into the library as the Médias page does (rules 1 to 5); at most <see cref="ImportLimits.MaxFiles"/> at a time.</summary>
     Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default);
 }

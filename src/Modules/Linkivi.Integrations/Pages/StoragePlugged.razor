@@ -1,0 +1,64 @@
+@inject IStringLocalizer<StorageText> T
+
+@* The object store in place (maquette console-stockage-medias.html, frames 5 to 7): its facts, the secret key never shown, and the move
+   of the media left on the disk. *@
+<dl class="facts stripe-facts" data-storage-facts>
+  @if (Facts.PluggedAt is { } plugged)
+  {
+    <dt>@T["PluggedOn"]</dt><dd>@T["PluggedDate", ProviderWords.Day(plugged, T)]</dd>
+  }
+  <dt>@T["FactProvider"]</dt><dd>@T[IsInfomaniak ? "ProviderInfomaniak" : "ProviderOther"]</dd>
+  <dt>@T["FactBucket"]</dt><dd data-storage-bucket>@Facts.Bucket</dd>
+  <dt>@T["FactAddress"]</dt><dd>@Facts.Address</dd>
+  <dt>@T["FactAccessKey"]</dt><dd>@Facts.MaskedAccessKey</dd>
+  @if (Facts.State == ProviderState.Plugged)
+  {
+    <dt>@T["FactCors"]</dt><dd>@T[Facts.BrowsersAllowed ? "FactCorsSet" : "FactCorsMissing"]<small>@T["FactCorsSub"]</small></dd>
+  }
+</dl>
+@if (Facts.State == ProviderState.Plugged)
+{
+  <div class="field">
+    <span class="field-label">@T["SecretKey"]</span>
+    <div class="secret-saved"><Icon Name="lock" Class="i-sm" /><span>@T["SavedOn", ProviderWords.Day(Facts.SecretSavedAt ?? Facts.PluggedAt ?? default, T)]</span>
+      <a class="btn btn-secondary btn-small" href="@($"{Back}?plug={MediaStoreKeysReader.Key}&replace=1")">@T["Replace"]</a></div>
+  </div>
+}
+<div class="move-box" data-move="@Facts.Use.Move">
+  <h3>@T["MoveTitle"]</h3>
+  @switch (Facts.Use.Move)
+  {
+    case MediaMoveState.Running or MediaMoveState.Paused:
+      <span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Share"><span style="width: @(Share)%"></span></span>
+      <p class="muted" data-move-progress>@T["MoveProgress", Facts.Use.Moved, Facts.Use.ToMove, StorageWords.Size(Facts.Use.MovedBytes, T), StorageWords.Size(Facts.Use.BytesToMove, T)]</p>
+      <p class="muted">@T[Facts.Use.Move == MediaMoveState.Running ? "MoveRunning" : "MovePausedText"]</p>
+      @if (Facts.Use.Move == MediaMoveState.Running)
+      {
+        <button class="btn btn-secondary" type="submit" name="Do" value="pause" data-move-pause><Icon Name="pause" Class="i-sm" />@T["MovePause"]</button>
+      }
+      else
+      {
+        <button class="btn btn-primary" type="submit" name="Do" value="move" data-move-start><Icon Name="upload" Class="i-sm" />@T["MoveResume"]</button>
+      }
+      break;
+    case var _ when Facts.Use.DiskFiles > 0:
+      <p class="muted" data-move-left>@(Facts.Use.DiskFiles == 1 ? T["MoveTextOne", StorageWords.Size(Facts.Use.DiskBytes, T)] : T["MoveText", Facts.Use.DiskFiles, StorageWords.Size(Facts.Use.DiskBytes, T)])</p>
+      <button class="btn btn-primary" type="submit" name="Do" value="move" data-move-start><Icon Name="upload" Class="i-sm" />@T["MoveStart"]</button>
+      break;
+    default:
+      <p class="muted" data-move-done>@T["MoveDone"]</p>
+      break;
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public StorageFacts Facts { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  private bool IsInfomaniak => Facts.Address?.Contains("infomaniak.cloud", StringComparison.OrdinalIgnoreCase) ?? false;
+
+  private int Share => StorageWords.Share(Facts.Use);
+}

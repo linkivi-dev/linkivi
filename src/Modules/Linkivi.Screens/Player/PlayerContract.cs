@@ -157,6 +157,12 @@ public sealed record PlayerScene(string Split, IReadOnlyList<PlayerPart> Parts);
 public sealed record PlayerFeed(
     string Url, string Presentation, int Articles, int SecondsPerArticle, bool Image, bool Summary, bool Date, bool Source, bool Qr, string Look);
 
+/// <summary>
+/// Where to download a media (ADR 0041): a signed address in the object store, valid one hour, to read without the token; null to read it
+/// from « /media/{id} » with the token.
+/// </summary>
+public sealed record PlayerMediaLink(string? Url);
+
 /// <summary>The articles of a feed, the most recent first, and its <paramref name="Title"/>, the source of every article.</summary>
 public sealed record PlayerNews(string Title, IReadOnlyList<PlayerArticle> Articles);
 

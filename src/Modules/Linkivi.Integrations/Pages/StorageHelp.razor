@@ -1,0 +1,46 @@
+@inject IStringLocalizer<StorageText> T
+
+@* The right of the object store's window: what will change before it is plugged; where the media are and the journal once it is. *@
+<div class="preview">
+  @if (!Facts.IsPlugged)
+  {
+    <h3>@T["Changes"]</h3>
+    <div class="storage-flow" aria-label="@T["FlowLabel"]">
+      <span class="flow-node"><span class="int-block-icon"><Icon Name="upload" /></span><b>@T["FlowMedia"]</b>@T["FlowMediaSub"]</span>
+      <span class="flow-link">@T["FlowSend"]</span>
+      <span class="flow-node"><span class="int-block-icon"><Icon Name="cloud" /></span><b>@T["FlowStore"]</b>@T["FlowStoreSub"]</span>
+      <span class="flow-link">@T["FlowLinks"]</span>
+      <span class="flow-node"><span class="int-block-icon"><Icon Name="monitor" /></span><b>@T["FlowScreens"]</b>@T["FlowScreensSub"]</span>
+    </div>
+    <ul class="help-steps">
+      <li>@T["ChangeNew"]</li>
+      <li>@T["ChangeScreens"]</li>
+      <li>@T["ChangeOld"]</li>
+    </ul>
+    <a class="link" href="https://manager.infomaniak.com/" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" /> @T["OpenManager"]</a>
+  }
+  else
+  {
+    <h3>@T["WhereMedia"]</h3>
+    <dl class="facts">
+      <dt>@T["WhereStore"]</dt><dd>@(Facts.PluggedAt is { } at ? T["WhereStoreNew", ProviderWords.Day(at, T)] : T["Server"])</dd>
+      <dt>@T["WhereDisk"]</dt><dd data-disk-files="@Facts.Use.DiskFiles">@(Facts.Use.DiskFiles > 0 ? (Facts.Use.DiskFiles == 1 ? T["WhereDiskFilesOne", StorageWords.Size(Facts.Use.DiskBytes, T)] : T["WhereDiskFiles", Facts.Use.DiskFiles, StorageWords.Size(Facts.Use.DiskBytes, T)]) : T["WorkOnly"])</dd>
+    </dl>
+    @if (Facts.Events.Count > 0)
+    {
+      <h3>@T["Journal"]</h3>
+      <dl class="facts" data-journal>
+        @foreach (var entry in Facts.Events)
+        {
+          <dt>@ProviderWords.Day(entry.At, T)</dt>
+          <dd>@T["Event_" + entry.Action] · @entry.By</dd>
+        }
+      </dl>
+    }
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public StorageFacts Facts { get; set; } = null!;
+}

@@ -1,0 +1,80 @@
+@inject IStringLocalizer<StorageText> T
+
+@* The window of the object store (maquette console-stockage-medias.html, frames 2 to 8): the keys and « Tester » until it is plugged, then
+   where the media are, « Déplacer vers le stockage objet » and the journal. A running move reloads the window every 5 seconds. *@
+@if (Facts.Use.Move == MediaMoveState.Running)
+{
+  <HeadContent><meta http-equiv="refresh" content="5" /></HeadContent>
+}
+<div class="overlay">
+  <form class="modal modal-wide plug-modal" method="post" role="dialog" aria-modal="true" aria-labelledby="storage-title" @formname="storage" @onsubmit="SubmitAsync"
+        data-storage-dialog>
+    <AntiforgeryToken />
+    @if (pending is not null)
+    {
+      <input type="hidden" name="Pending" value="@pending" />
+    }
+    <div class="modal-head">
+      <h2 id="storage-title" class="with-dot"><Icon Name="cloud" />@T[Facts.IsPlugged ? "TitlePlugged" : "Title"]@if (Facts.IsPlugged)
+        {
+          <span class="@ProviderWords.Tag(Facts.State)">@T[Facts.State == ProviderState.Server ? "Server" : "Plugged"]</span>
+        }</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        @if (Facts.State == ProviderState.Server)
+        {
+          <p class="alert alert-neutral"><Icon Name="server" Class="i-sm" /> @T["ServerText", MediaStoreKeysReader.Variables]</p>
+        }
+        @if (Editing)
+        {
+          <StorageFields Input="input" Plugged="Facts.IsPlugged" Pending="pending is not null" />
+          <div class="test-block">
+            <button class="btn btn-secondary" type="submit" name="Do" value="test" data-storage-test><Icon Name="@(Failed ? "refresh" : "check-circle")" Class="i-sm" />@T[outcome is null ? "Test" : "TestAgain"]</button>
+            @if (Message is { } message)
+            {
+              <p class="alert @(Failed ? "alert-error" : "alert-success")" role="@(Failed ? "alert" : "status")" data-storage-result="@outcome!.Verdict">@message</p>
+            }
+            @if (outcome is { Verdict: StorageVerdict.Accepted } accepted)
+            {
+              <StorageChecks Versioned="accepted.Versioned" />
+            }
+          </div>
+        }
+        else
+        {
+          <StoragePlugged Facts="Facts" Back="@Back" />
+        }
+      </div>
+      <StorageHelp Facts="Facts" />
+    </div>
+    <div class="modal-foot @(Facts.State == ProviderState.Plugged ? "split" : "")">
+      @if (Facts.State == ProviderState.Plugged)
+      {
+        <span class="actions">
+          <button class="btn btn-danger-outline" type="submit" name="Do" value="unplug" disabled="@(!Facts.CanUnplug)" data-storage-unplug><Icon Name="trash" Class="i-sm" />@T["Unplug"]</button>
+          @if (!Facts.CanUnplug)
+          {
+            <span class="hint">@T["UnplugBlocked"]</span>
+          }
+        </span>
+      }
+      <span class="actions">
+        @if (Editing)
+        {
+          @if (outcome is not { Verdict: StorageVerdict.Accepted })
+          {
+            <span class="hint">@T["TestFirst"]</span>
+          }
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="Do" value="save" disabled="@(outcome is not { Verdict: StorageVerdict.Accepted })" data-storage-save>@T["Save"]</button>
+        }
+        else
+        {
+          <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+        }
+      </span>
+    </div>
+  </form>
+</div>

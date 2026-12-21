@@ -113,7 +113,11 @@ public class ZoneSyncTests(RunningLinkivi linkivi)
         {
             await player.RouteAsync("**/media/**", async route =>
             {
-                await Task.Delay(3_000);
+                if (!route.Request.Url.EndsWith("/link", StringComparison.Ordinal))
+                {
+                    await Task.Delay(3_000);
+                }
+
                 await route.ContinueAsync();
             });
         }

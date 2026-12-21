@@ -1,0 +1,64 @@
+@inject IStringLocalizer<StorageText> T
+
+@* The block « Stockage des médias », first of Console › Intégrations (maquette console-stockage-medias.html, frames 1, 6 and 7): the
+   server's disk and the object store, always both, with what each holds. *@
+<section class="int-block" data-block="Storage" aria-labelledby="block-Storage">
+  <div class="int-block-head">
+    <span class="int-block-icon"><Icon Name="server" /></span>
+    <div>
+      <h2 id="block-Storage">@T["Block"]<span class="int-count">@T[Facts.IsPlugged ? "BlockStore" : "BlockDisk"]</span></h2>
+      <p>@T["BlockText"]</p>
+    </div>
+  </div>
+  <ul class="list" aria-label="@T["Block"]">
+    <li class="org-row provider-row list-head" aria-hidden="true"><span></span><span>@T["ColWhere"]</span><span>@T["ColHolds"]</span><span>@T["ColState"]</span><span></span></li>
+    <li class="org-row provider-row" data-storage="disk">
+      <span class="provider-tile"><Icon Name="server" /></span>
+      <span class="cell-main">@T["Disk"]<span class="cell-sub">@T["DiskSub"]</span></span>
+      <span class="uses"><span class="use"><Icon Name="image" /><b>@T["HoldsMedia"]</b>@(" · " + T[DiskHoldsMedia ? "HoldsDisk" : "HoldsWork"])</span></span>
+      <span class="cell-state">@if (DiskHoldsMedia)
+        {
+          <span class="tag tag-ok">@T["Used"]</span>
+          <span class="cell-note">@(Facts.Use.DiskFiles == 1 ? T["FilesOne", StorageWords.Size(Facts.Use.DiskBytes, T)] : T["Files", StorageWords.Size(Facts.Use.DiskBytes, T), Facts.Use.DiskFiles])</span>
+        }
+        else
+        {
+          <span class="tag">@T["WorkOnly"]</span>
+        }</span>
+      <span class="row-actions"></span>
+    </li>
+    <li class="org-row provider-row" data-storage="store">
+      <span class="provider-tile"><Icon Name="cloud" /></span>
+      <span class="cell-main">@T["Store"]<span class="cell-sub">@T["StoreSub"]</span></span>
+      <span class="uses"><span class="use"><Icon Name="cloud" /><b>@T["HoldsMedia"]</b>@(" · " + T["HoldsStore"])</span></span>
+      <span class="cell-state"><span class="@StoreTag" data-storage-state>@StoreState</span></span>
+      <span class="row-actions">
+        <a class="btn btn-small @(Facts.IsPlugged ? "btn-ghost" : "btn-secondary")" href="@Path?plug=@MediaStoreKeysReader.Key"
+           aria-label="@T[Facts.IsPlugged ? "SettingsLabel" : "PlugLabel"]">@T[Facts.IsPlugged ? "Settings" : "Plug"]</a>
+      </span>
+    </li>
+  </ul>
+</section>
+
+@code {
+  private const string Path = ConsoleLayout.IntegrationsPath;
+
+  [Parameter, EditorRequired]
+  public StorageFacts Facts { get; set; } = null!;
+
+  private bool DiskHoldsMedia => !Facts.IsPlugged || Facts.Use.DiskFiles > 0;
+
+  private string StoreTag => Facts.Use.Move switch
+  {
+    MediaMoveState.Running or MediaMoveState.Paused when Facts.IsPlugged => "tag tag-sync",
+    _ => ProviderWords.Tag(Facts.State),
+  };
+
+  private string StoreState => Facts.Use.Move switch
+  {
+    _ when !Facts.IsPlugged => T["NotPlugged"],
+    MediaMoveState.Running => T["Moving", StorageWords.Share(Facts.Use)],
+    MediaMoveState.Paused => T["Paused", StorageWords.Share(Facts.Use)],
+    _ => T[Facts.State == ProviderState.Server ? "Server" : "Used"],
+  };
+}

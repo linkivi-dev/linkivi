@@ -160,9 +160,19 @@ namespace Linkivi.Integrations.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("account_name");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("address");
+
                     b.Property<bool>("AppsOn")
                         .HasColumnType("boolean")
                         .HasColumnName("apps_on");
+
+                    b.Property<string>("Bucket")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("bucket");
 
                     b.Property<DateTimeOffset?>("CheckedAt")
                         .HasColumnType("timestamp with time zone")
@@ -198,6 +208,11 @@ namespace Linkivi.Integrations.Migrations
                     b.Property<bool>("Refused")
                         .HasColumnType("boolean")
                         .HasColumnName("refused");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("region");
 
                     b.Property<string>("Secret")
                         .HasColumnType("text")
