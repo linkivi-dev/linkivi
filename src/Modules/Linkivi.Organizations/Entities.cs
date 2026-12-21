@@ -42,6 +42,14 @@ internal sealed class Organization
     /// <summary>The days a reminder of the coming erasure was e-mailed, so that each is sent once (facturation.md, rule 4).</summary>
     public int RemindersSent { get; set; }
 
+    /// <summary>When the welcome e-mail was sent to the owner (comptes.md, rule 27); null until the owner's address is verified.</summary>
+    public DateTimeOffset? WelcomedAt { get; set; }
+
+    /// <summary>The end of Free the trial reminders were sent for, and how many (facturation.md, rule 17): a new end starts again.</summary>
+    public DateTimeOffset? TrialRemindedEnd { get; set; }
+
+    public int TrialRemindersSent { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public OfferStatus Offer => new(Plan, FreeEndsAt, Suspension, SuspendedAt);

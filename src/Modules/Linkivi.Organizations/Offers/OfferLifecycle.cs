@@ -10,7 +10,7 @@ namespace Linkivi.Organizations.Offers;
 /// <summary>
 /// What happens with time to an organization in Free (facturation.md, rule 4; ADR 0033): suspended once Free has ended, reminded
 /// 7 days then 1 day before its data is erased, erased 30 days after the end of Free. An organization given a paid offer meanwhile
-/// is reactivated, never erased. Each step may run twice, on two servers at once, without doing anything twice.
+/// is reactivated, never erased. The welcome and the reminders of the trial and of the payments follow (<see cref="OfferMails"/>). Each step may run twice, on two servers at once, without doing anything twice.
 /// </summary>
 internal static partial class OfferLifecycle
 {
@@ -25,6 +25,7 @@ internal static partial class OfferLifecycle
         await RemindAsync(services, now, cancellationToken).ConfigureAwait(false);
         await EraseAsync(services, now, cancellationToken).ConfigureAwait(false);
         await Billing.BillingLifecycle.RunAsync(services, now, cancellationToken).ConfigureAwait(false);
+        await OfferMails.RunAsync(services, now, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Paying an offer reactivates the organization at once (rule 4), however the offer was changed.</summary>

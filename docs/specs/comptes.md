@@ -26,14 +26,14 @@ Permettre à une personne de créer seule l'espace de son organisation, de s'y c
 | Assistant de démarrage « écran en service en moins de 2 minutes » (chronomètre, confettis) | simplifier | La promesse devient un critère mesuré du parcours : importer → connecter l'écran → publier. Un assistant court, pas trois versions. |
 | Premiers pas guidés par l'IA (adresse du site ou phrase → écran prêt) | abandonner | Hors V1, voir `ia.md`. |
 | Conservation puis suppression d'un espace d'essai non converti (30 jours, avertissements) | simplifier | Garder la règle ; les avertissements par e-mail se limitent à J-7 et J-1. |
-| Parcours d'e-mails (bienvenue, J+1, J+3, J+10, rappel de fin d'essai…) | simplifier | V1 : bienvenue, rappel de fin d'essai, fin d'essai. |
+| Parcours d'e-mails (bienvenue, J+1, J+3, J+10, rappel de fin d'essai…) | simplifier | V1 : bienvenue (règle 27), rappels de fin d'essai et de paiement à venir (`facturation.md`, règles 17 et 18), suppression des données (`facturation.md`, règle 4). |
 | Formulaire « offre Entreprise » sans compte | abandonner | Hors V1 ; un lien de contact sur le site vitrine suffit. |
 
 ## Questions ouvertes
 1. Connexion par clé d'accès (passkey) : proposition, après la V1.
 
 ## Règles
-Livrées par la brique « Comptes et organisation » : 1 à 18. Connexion avec un fournisseur (19 à 26) : brique « Intégrations 2/3 ». L'essai et les e-mails de parcours viennent avec leurs propres briques.
+Livrées par la brique « Comptes et organisation » : 1 à 18. Connexion avec un fournisseur (19 à 26) : brique « Intégrations 2/3 ». E-mails de parcours (27 et 28) : brique « E-mails de bienvenue et de rappel ».
 
 ### Compte
 1. Un compte est identifié par son adresse e-mail, unique sans tenir compte des majuscules.
@@ -91,6 +91,14 @@ Livrées par la brique « Comptes et organisation » : 1 à 18. Connexion avec u
 - Une invitation attend l'adresse mais le fournisseur ne la garantit pas (Microsoft sans `xms_edov`, Facebook) : « Une invitation attend cette adresse : ouvrez le lien reçu par e-mail », pas d'espace créé.
 - Un compte jamais vérifié (créé par quelqu'un d'autre avec l'adresse ?) : quand un fournisseur garantit l'adresse, le mot de passe et les identités posés avant sont retirés ; « Mot de passe oublié » sur un compte jamais vérifié retire aussi les identités liées avant. Une seule identité par fournisseur : une seconde est refusée (« déjà lié à un autre compte … »).
 - Une adresse mal saisie sur « Nom de votre entreprise » laisse un compte jamais vérifiable ; la connexion par ce fournisseur répond « adresse pas encore vérifiée » sans lien à renvoyer. « Mot de passe oublié » n'aide pas (l'adresse est fausse) : le support supprime le compte.
+
+### E-mails de parcours (demande du 2026-12-21)
+27. **Bienvenue** : le propriétaire d'une nouvelle entreprise reçoit **une seule fois** un e-mail de bienvenue dès qu'il peut se connecter : après la vérification de son adresse (inscription), à la création de l'espace par un fournisseur qui garantit l'adresse, ou quand le propriétaire invité d'un nouveau client (console) a rejoint l'entreprise. Il contient : l'espace créé avec le nom de l'entreprise ; l'offre (« Votre essai gratuit dure jusqu'au <date>, avec toutes les fonctions. » ou « Votre offre : Essentiel. ») ; le lien « Ouvrir Linkivi » ; trois premiers pas avec leur lien (importer une image ou une vidéo dans Médias, créer une liste, connecter un écran ; pour l'écran, l'adresse du player web et Réglages › Players pour Android TV et Raspberry Pi) ; l'adresse d'aide (`Platform:ContactEmail`, sinon celle du super-administrateur, comme « Contacter Linkivi »). Une personne invitée dans une entreprise existante ne le reçoit pas : l'invitation lui suffit. Une entreprise suspendue avant d'être accueillie ne le reçoit pas.
+28. **Forme des e-mails de parcours** (bienvenue, fin de l'essai, paiement à venir, suppression) : texte simple, dans la langue du compte du propriétaire, dates dans le fuseau de l'entreprise ; les liens partent de l'adresse publique du serveur (`Platform:PublicUrl`). Ils ne comptent pas dans la limite d'e-mails par adresse (seul le serveur les envoie). Chacun est noté dans la base **avant** l'envoi : il part une fois, même si le serveur redémarre ou si deux serveurs tournent ; un envoi en échec est journalisé et n'est pas refait.
+
+Écarts du code (e-mails de parcours) :
+- Le serveur regarde toutes les 5 minutes : la bienvenue arrive au plus tard 5 minutes après la vérification de l'adresse.
+- Les entreprises qui existaient avant cette brique sont notées comme déjà accueillies : elles ne reçoivent pas de bienvenue.
 
 ### Choix de la langue sans compte (livré avec le squelette)
 - L'interface existe en anglais et en français (ADR 0003).

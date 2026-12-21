@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeSubject" xml:space="preserve"><value>Welcome to Linkivi: the {0} space is ready</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Hello {0},
+
+Your {2} space is created on Linkivi. {3}
+
+Open Linkivi: {1}
+
+To get started, in three steps:
+1. Upload an image or a video in Media: {4}
+2. Create a playlist and add your media to it: {5}
+3. Connect a screen in Screens: {6}
+   On the screen, open {7} in a browser, or install the Android TV or Raspberry Pi player from Settings › Players: {8}
+{9}</value></data>
+  <data name="WelcomeTrial" xml:space="preserve"><value>Your free trial runs until {0}, with every feature.</value></data>
+  <data name="WelcomePlan" xml:space="preserve"><value>Your offer: {0}.</value></data>
+  <data name="ContactLine" xml:space="preserve"><value>
+A question? Write to us: {0}</value></data>
+  <data name="TrialSubject" xml:space="preserve"><value>Your Linkivi trial ends on {0}</value></data>
+  <data name="TrialBody" xml:space="preserve"><value>Hello {0},
+
+The trial of {2} on Linkivi ends on {3} at {4}.
+
+After that, the account will be suspended: your screens will show "Account suspended" and your data will be kept 30 days, then erased.
+
+To carry on without a break, choose an offer: {1}</value></data>
+  <data name="RenewalSubject" xml:space="preserve"><value>Next Linkivi payment on {0}</value></data>
+  <data name="FirstPaymentSubject" xml:space="preserve"><value>First Linkivi payment on {0}</value></data>
+  <data name="RenewalBody" xml:space="preserve"><value>Hello {0},
+
+On {3}, the subscription of {2} will be paid by card:
+{4} offer, {5}, for {8}
+Amount: {6} CHF excl. VAT, {7} CHF incl. VAT{9}
+
+To change the card or the offer, or to cancel, open Settings › Offer: {1}</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>{0} screen</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} screens</value></data>
+  <data name="CardLine" xml:space="preserve"><value>
+Card: {0}</value></data>
+  <data name="PaidMonthly" xml:space="preserve"><value>paid monthly</value></data>
+  <data name="PaidYearly" xml:space="preserve"><value>paid yearly</value></data>
+  <data name="Plan_Free" xml:space="preserve"><value>Trial</value></data>
+  <data name="Plan_Essential" xml:space="preserve"><value>Essential</value></data>
+  <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Plan_OnPremise" xml:space="preserve"><value>On premise</value></data>
+</root>
