@@ -22,6 +22,10 @@
   {
     <div class="toasts"><p class="alert alert-success" role="status">@T["Created", created.OwnerEmail ?? ""]</p></div>
   }
+  else if (Deleted is { Length: > 0 } deleted)
+  {
+    <div class="toasts"><p class="alert alert-success" role="status" data-client-deleted>@T["Deleted", deleted]</p></div>
+  }
   @if (clients.Count == 0)
   {
     <div class="empty">
@@ -89,6 +93,9 @@
 
   [SupplyParameterFromQuery(Name = "created")]
   private Guid? Created { get; set; }
+
+  [SupplyParameterFromQuery(Name = "deleted")]
+  private string? Deleted { get; set; }
 
   private bool New => NewQuery == 1;
 

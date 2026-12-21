@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>E-mails</value></data>
+  <data name="Intro" xml:space="preserve"><value>The server that sends invitations, forgotten passwords and reminders to your clients.</value></data>
+  <data name="Fake" xml:space="preserve"><value>This server keeps e-mails without sending them (Email__Provider=Fake in its configuration). Remove that line to send them.</value></data>
+  <data name="StateNone" xml:space="preserve"><value>No e-mail is sent yet: set the server below.</value></data>
+  <data name="StateServer" xml:space="preserve"><value>Set on the server (Email__Smtp__… in its configuration): it cannot be changed here.</value></data>
+  <data name="StateConsole" xml:space="preserve"><value>Saved on {0} by {1}.</value></data>
+  <data name="ServerTitle" xml:space="preserve"><value>Sending server (SMTP)</value></data>
+  <data name="Host" xml:space="preserve"><value>Server</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="PortHint" xml:space="preserve"><value>587 for most providers (secured after connecting), 465 for a secured connection from the start.</value></data>
+  <data name="UserName" xml:space="preserve"><value>User name</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordKept" xml:space="preserve"><value>Saved: leave empty to keep it</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>For Gmail, an app password. It is never shown again.</value></data>
+  <data name="From" xml:space="preserve"><value>Sender</value></data>
+  <data name="FromHint" xml:space="preserve"><value>Name and address the e-mails come from, for example Linkivi &lt;no-reply@example.com&gt;.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Saved" xml:space="preserve"><value>E-mail settings saved.</value></data>
+  <data name="TestTitle" xml:space="preserve"><value>Test e-mail</value></data>
+  <data name="To" xml:space="preserve"><value>Send to</value></data>
+  <data name="TestHint" xml:space="preserve"><value>Uses the values above, even before they are saved.</value></data>
+  <data name="Test" xml:space="preserve"><value>Send a test e-mail</value></data>
+  <data name="TestSent" xml:space="preserve"><value>Test e-mail sent to {0}.</value></data>
+  <data name="TestKept" xml:space="preserve"><value>Test e-mail kept on the server, not sent (test mode).</value></data>
+  <data name="TestSubject" xml:space="preserve"><value>Linkivi: test e-mail</value></data>
+  <data name="TestBody" xml:space="preserve"><value>Hello,
+
+This e-mail confirms that Linkivi sends e-mails through {0}.
+
+Linkivi</value></data>
+  <data name="Error_HostInvalid" xml:space="preserve"><value>Type the server's name, for example smtp.gmail.com.</value></data>
+  <data name="Error_PortInvalid" xml:space="preserve"><value>Type a number between 1 and 65535.</value></data>
+  <data name="Error_PasswordMissing" xml:space="preserve"><value>Type the password of this user.</value></data>
+  <data name="Error_FromInvalid" xml:space="preserve"><value>Type an address, for example Linkivi &lt;no-reply@example.com&gt;.</value></data>
+  <data name="Error_ToInvalid" xml:space="preserve"><value>Type an e-mail address.</value></data>
+  <data name="ServerSet" xml:space="preserve"><value>These settings are set on the server: change them there.</value></data>
+  <data name="Failure_Unreachable" xml:space="preserve"><value>The server cannot be reached: check its name and port.</value></data>
+  <data name="Failure_Refused" xml:space="preserve"><value>The server refused the user name or password.</value></data>
+  <data name="Failure_Rejected" xml:space="preserve"><value>The server refused the e-mail: check the sender, which must be allowed for this user.</value></data>
+  <data name="Failure_Other" xml:space="preserve"><value>The server answered in an unexpected way: check its name and port.</value></data>
+</root>

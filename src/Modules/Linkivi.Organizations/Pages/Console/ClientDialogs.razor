@@ -3,7 +3,7 @@
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
 
-@* The windows of a client's page (administration.md, rules 4 to 6; maquette, frames 10 to 12): « Prolonger Free », « Changer d'offre », « Suspendre ». *@
+@* The windows of a client's page (administration.md, rules 4 to 6; maquette, frames 10 to 12): « Prolonger Free », « Changer d'offre », « Suspendre », « Supprimer le client » (rule 23). *@
 @if (Extend == 1 && Client.Row.Offer.Plan == Plan.Free && Client.Row.State != ClientState.SuspendedByTeam)
 {
   var ended = Client.Row.State == ClientState.FreeEnded;
@@ -62,6 +62,32 @@ else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.I
     </div>
   </Dialog>
 }
+else if (Delete == 1 && !Client.Row.PaidByCard)
+{
+  <Dialog Title="@T["DeleteTitle", Client.Row.Name]" FormName="delete-client" Submit="@T["DeleteClient"]" CloseUrl="@Back" OnSubmit="DeleteAsync" Danger="true">
+    <p>@T["DeleteIntro"]</p>
+    <ul>
+      @if (Client.Members > 0)
+      {
+        <li>@T["DeleteAccounts", Client.Members]</li>
+      }
+      @if (Client.Row.Screens > 0)
+      {
+        <li>@T["DeleteScreens", Client.Row.Screens]</li>
+      }
+      <li>@T["DeleteContent"]</li>
+    </ul>
+    <p class="alert alert-error">@T["DeleteForever"]</p>
+    <div class="field @(nameError ? "invalid" : "")">
+      <label for="delete-name">@T["DeleteTypeName", Client.Row.Name]</label>
+      <input id="delete-name" name="ConfirmName" autocomplete="off" required />
+      @if (nameError)
+      {
+        <span class="error">@T["DeleteNameMismatch"]</span>
+      }
+    </div>
+  </Dialog>
+}
 
 @code {
   /// <summary>What « Done » may say after a change, on the client's page.</summary>
@@ -86,6 +112,14 @@ else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.I
 
   [SupplyParameterFromQuery(Name = "suspend")]
   private int? Suspend { get; set; }
+
+  [SupplyParameterFromQuery(Name = "delete")]
+  private int? Delete { get; set; }
+
+  [SupplyParameterFromForm(FormName = "delete-client")]
+  private string? ConfirmName { get; set; }
+
+  private bool nameError;
 
   [SupplyParameterFromForm(FormName = "extend-free")]
   private DateOnly? LastDay { get; set; }
@@ -122,6 +156,20 @@ else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.I
     await FinishAsync(Chosen is { } plan ? await Actions.ChangePlanAsync(Client.Row.Id, plan) : ClientChange.NotAllowed, "Plan");
 
   private async Task SuspendAsync() => await FinishAsync(await Actions.SuspendAsync(Client.Row.Id, Reason), "Suspended");
+
+  private async Task DeleteAsync()
+  {
+    var change = await Actions.DeleteAsync(Client.Row.Id, ConfirmName);
+    nameError = change == ClientChange.NameMismatch;
+    if (change == ClientChange.Done)
+    {
+      Navigation.NavigateTo("/console?deleted=" + Uri.EscapeDataString(Client.Row.Name));
+    }
+    else if (!nameError)
+    {
+      await OnFailure.InvokeAsync(T["DeleteRefused"]);
+    }
+  }
 
   private async Task FinishAsync(ClientChange change, string done)
   {

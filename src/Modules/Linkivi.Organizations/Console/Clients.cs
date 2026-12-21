@@ -61,4 +61,7 @@ public enum ClientChange
     HasAccount,
 
     TooManyEmails,
+
+    /// <summary>« Supprimer le client »: the name typed again is not the client's.</summary>
+    NameMismatch,
 }

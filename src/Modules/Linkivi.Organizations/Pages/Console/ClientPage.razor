@@ -46,6 +46,10 @@
             <a class="btn btn-secondary" href="@Here("suspend=1")"><Icon Name="ban" Class="i-sm" />@T["Suspend"]</a>
           }
         }
+        @if (!row.PaidByCard)
+        {
+          <a class="btn btn-danger-outline" href="@Here("delete=1")" data-delete-client><Icon Name="trash" Class="i-sm" />@T["DeleteClient"]</a>
+        }
       </div>
     </div>
     @if (Done is { } done && ClientDialogs.Messages.Contains(done))
@@ -79,7 +83,7 @@
         @if (row.PaidByCard)
         {
           <dt>@T["Payment"]</dt>
-          <dd data-paid-by-card>@T["PaidByCard"]</dd>
+          <dd data-paid-by-card>@T["PaidByCard"] <span class="muted">@T["DeletePaidByCard"]</span></dd>
         }
         @if (row.OwnerName is not null)
         {

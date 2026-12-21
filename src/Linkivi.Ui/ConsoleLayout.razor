@@ -4,7 +4,7 @@
 @inject NavigationManager Navigation
 
 @* The platform's console, for the Linkivi team (administration.md; maquettes admin-console-clients.html, console-integrations.html):
-   Clients, Offres, then Intégrations. *@
+   Clients, Offres, Intégrations, then E-mails; the language of the console at the bottom (rules 21 and 22). *@
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@T["Menu"]" />
 <header class="top">
   <Wordmark Href="/console" />
@@ -14,10 +14,12 @@
   <nav class="side-nav" aria-label="@T["Title"]">
     <Wordmark Href="/console" />
     <div class="nav-group">@T["Title"]</div>
-    <a class="nav-item" href="/console" aria-current="@(OnIntegrations || OnOffers ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
+    <a class="nav-item" href="/console" aria-current="@(OnIntegrations || OnOffers || OnEmails ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
     <a class="nav-item" href="@OffersPath" aria-current="@(OnOffers ? "page" : null)"><Icon Name="credit-card" />@T["Offers"]</a>
     <a class="nav-item" href="@IntegrationsPath" aria-current="@(OnIntegrations ? "page" : null)"><Icon Name="plug" />@T["Integrations"]</a>
+    <a class="nav-item" href="@EmailsPath" aria-current="@(OnEmails ? "page" : null)"><Icon Name="mail" />@T["Emails"]</a>
     <div class="nav-bottom">
+      <div class="console-lang"><Icon Name="globe" Class="i-sm" /><LanguageSelect Label="@T["Language"]" /></div>
       <form method="post" action="/logout">
         <AntiforgeryToken />
         <button type="submit" class="nav-item sign-out"><Icon Name="log-out" />@T["SignOut"]</button>
@@ -33,6 +35,11 @@
 
   /// <summary>Console › Offres (administration.md, rule 18).</summary>
   public const string OffersPath = "/console/offers";
+
+  /// <summary>Console › E-mails (administration.md, rule 21).</summary>
+  public const string EmailsPath = "/console/emails";
+
+  private bool OnEmails => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(EmailsPath[1..], StringComparison.Ordinal);
 
   private bool OnOffers => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(OffersPath[1..], StringComparison.Ordinal);
 

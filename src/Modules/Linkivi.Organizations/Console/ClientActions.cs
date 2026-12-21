@@ -221,6 +221,34 @@ internal sealed class ClientActions(
         return ClientChange.Done;
     }
 
+    /// <summary>
+    /// Erases the client for good, with its accounts, screens, media and lists (rule 23), once its name has been typed again.
+    /// Refused while a card subscription runs (it would go on being charged) and for the client the team's own account belongs to.
+    /// </summary>
+    public async Task<ClientChange> DeleteAsync(Guid id, string? typedName, CancellationToken cancellationToken = default)
+    {
+        var team = access.TeamMember;
+        if (await ClientAsync(id, cancellationToken).ConfigureAwait(false) is not { } client)
+        {
+            return ClientChange.NotFound;
+        }
+
+        if (!string.Equals(typedName?.Trim(), client.Name, StringComparison.Ordinal))
+        {
+            return ClientChange.NameMismatch;
+        }
+
+        if (await Db.Subscriptions.IgnoreQueryFilters()
+                .AnyAsync(s => s.OrganizationId == id && s.State != Billing.SubscriptionState.Ended, cancellationToken).ConfigureAwait(false)
+            || await Db.Memberships.IgnoreQueryFilters().AnyAsync(m => m.OrganizationId == id && m.AccountId == team, cancellationToken).ConfigureAwait(false))
+        {
+            return ClientChange.NotAllowed;
+        }
+
+        await Offers.OfferLifecycle.EraseOneAsync(scope.ServiceProvider, id, cancellationToken).ConfigureAwait(false);
+        return ClientChange.Done;
+    }
+
     /// <summary>The first moment after <paramref name="day"/> in the time zone, or null for a day no one would mean.</summary>
     internal static DateTimeOffset? EndOf(DateOnly day, string timeZone)
     {

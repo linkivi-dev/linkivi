@@ -88,8 +88,7 @@ Media__Root=${MEDIAS}
 Platform__PublicUrl=${ADRESSE_PUBLIQUE}
 Platform__SuperAdmin__Email=${SUPERADMIN_EMAIL}
 Platform__SuperAdmin__Password=${MDP_ADMIN}
-# Fake : aucun e-mail ne part. Pour les envoyer : Email__Provider=Smtp et les lignes Email__Smtp__… ci-dessous.
-Email__Provider=Fake
+# Le serveur d'e-mails se règle dans la console (Console › E-mails). En secours seulement, ces lignes l'emportent sur la console.
 #Email__From=Linkivi <no-reply@exemple.ch>
 #Email__Smtp__Host=
 #Email__Smtp__Port=587

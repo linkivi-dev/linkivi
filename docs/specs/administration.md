@@ -1,9 +1,9 @@
 # Console d'administration et revendeurs
 
-- **Statut** : console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
+- **Statut** : règles 21 à 23 (e-mails, langue, suppression d'un client) codées le 2026-12-21 (branche `claude/project-thread-9msm4x`) ; console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
-- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12)
+- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12) ; règles 21 à 23 codées sans maquette à la demande de l'utilisateur (2026-12-21)
 
 ## But
 Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger l'essai, changer d'offre, suspendre et réactiver.
@@ -19,7 +19,7 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 | Entrer dans une organisation (bandeau, entrée et sortie journalisées) | abandonner | Hors V1 (décision du 2026-11-30), y compris pour le support de l'équipe Linkivi. |
 | Supervision des écrans de toute la plateforme | simplifier | Pas de page Écrans (2026-12-12) : la fiche d'un client montre ses écrans, la liste compte ceux hors ligne. |
 | Tableau de bord, carte du monde des écrans, géolocalisation IP | abandonner | Définitif pour l'instant. |
-| Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Les intégrations (Canva, Microsoft, Google…) se règlent dans la console (règles 10 à 17, proposé le 2026-12-13) ; le reste (SMTP, quotas) reste en variables d'environnement. |
+| Réglages de la plateforme dans la console (SMTP, clés, quotas) | simplifier | Les intégrations (Canva, Microsoft, Google…) se règlent dans la console (règles 10 à 17, proposé le 2026-12-13), le serveur d'e-mails aussi depuis le 2026-12-21 (règle 21) ; les quotas restent en variables d'environnement. |
 | Espace revendeur : clients, marque, équipe, abonnement, méthodes de connexion | abandonner | Hors V1 (décision du 2026-11-30). |
 | Mise en ligne automatique d'un revendeur dans le proxy | abandonner | Définitif : lié à l'hébergement du POC. |
 | Opportunités (offre Entreprise, pilotes) | abandonner | Définitif : relève d'un CRM. |
@@ -86,6 +86,19 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     - **En secours** (règle 16), `Stripe__SecretKey` et `Stripe__WebhookSecret` posées sur le serveur l'emportent sur la console, qui l'affiche « Réglé sur le serveur » ; le webhook se déclare alors à la main.
     - Brancher, remplacer la clé, créer le webhook et débrancher sont notés au journal (règle 15).
 20. **Blocs de la page Intégrations** : les fournisseurs sont rangés par usage, chaque bloc avec une icône, son nombre de fournisseurs branchés (« 1 sur 3 branché ») et ce qui se passe quand aucun ne l'est : **Paiement** (Stripe), **Applications** (Canva, Google, Microsoft), **Connexion des personnes** (les préremplis, puis « Ajoutés par l'équipe », avec le bouton principal « Ajouter un fournisseur » dans l'en-tête du bloc). Google et Microsoft apparaissent dans deux blocs, avec la même fenêtre.
+
+### E-mails, langue, suppression d'un client (demande du 2026-12-21, sans maquette ; ADR 0040)
+21. **Page « E-mails »** de la console, pour le super-administrateur seul : le serveur SMTP qui envoie invitations, mots de passe oubliés et rappels. Champs : serveur, port (587 par défaut ; 465 = connexion chiffrée dès le début, sinon chiffrement obligatoire après la connexion), nom d'utilisateur, mot de passe, expéditeur (« Linkivi <no-reply@…> »).
+    - **Envoyer un e-mail de test** : envoie un e-mail à l'adresse choisie (celle du super-administrateur par défaut) avec les valeurs saisies, sans rien enregistrer. Un échec dit la cause en clair : serveur injoignable, identifiants refusés, e-mail refusé (expéditeur non autorisé), réponse inattendue ; jamais la réponse brute du serveur.
+    - **Enregistrer** se connecte d'abord au serveur (connexion et identification, sans envoyer) et refuse des réglages que le serveur n'accepte pas ; accepté, il prend effet tout de suite, sans redémarrage (au plus une minute sur un autre serveur Linkivi).
+    - **Le mot de passe ne se relit jamais** : chiffré en base, le champ reste vide avec « Enregistré : laissez vide pour le garder ». La page dit « Enregistré le … par … ».
+    - **En secours** (comme la règle 16), `Email__Smtp__Host` posé sur le serveur l'emporte, avec `Email__Smtp__*` et `Email__From` : la page l'affiche « Réglé sur le serveur », les champs sont grisés et seul l'e-mail de test reste possible.
+    - `Email__Provider` vaut `Smtp` par défaut ; `Fake` (tests, démo, développement) garde les e-mails sans les envoyer : la page le signale en orange et l'e-mail de test dit « gardé sur le serveur, pas envoyé ».
+    - Sans aucun réglage, la page le dit (« Aucun e-mail ne part encore ») ; les e-mails demandés entre-temps sont perdus (journal du serveur).
+22. **Langue de la console** : une liste « Langue » en bas du menu de la console (English, Français). Le choix vaut tout de suite et est gardé sur le compte du super-administrateur, comme dans Mon compte.
+23. **Supprimer le client** : bouton rouge sur la fiche d'un client. La fenêtre dit ce qui est effacé (comptes des membres, écrans, médias, listes, compositions, scènes, réglages), que c'est définitif, et demande de taper le nom du client ; le bouton rouge « Supprimer le client » efface tout de suite, comme la suppression 30 jours après la fin de l'essai (`facturation.md`, règle 4). Retour à la liste avec « Client « … » supprimé. ». Refusé pour un client qui paie par carte (le bouton n'apparaît pas et la fiche dit que l'abonnement doit d'abord prendre fin) et pour le client dont le compte du super-administrateur est membre.
+
+**Écarts (règles 21 à 23)** : pas de journal des changements des e-mails, seulement la date et l'auteur du dernier enregistrement ; pas de bouton « Remplacer » pour le mot de passe (un nouveau mot de passe tapé remplace l'ancien) ; les écrans d'un client supprimé ne reviennent pas tout seuls au code de connexion s'ils étaient hors ligne : ils le montrent à leur prochain contact.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.
