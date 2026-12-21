@@ -28,7 +28,7 @@ public class IntegrationTests(RunningLinkivi linkivi)
         await team.GotoAsync("/console");
         await team.GetByRole(AriaRole.Link, new() { Name = "Intégrations" }).ClickAsync();
         await Assertions.Expect(team.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Intégrations");
-        await Assertions.Expect(team.Locator("[data-block]")).ToHaveCountAsync(3);
+        await Assertions.Expect(team.Locator("[data-block]")).ToHaveCountAsync(4);
         await RunningLinkivi.CaptureAsync(team, "integrations-console");
         await team.GetByRole(AriaRole.Link, new() { Name = "Brancher Canva" }).ClickAsync();
         var dialog = team.GetByRole(AriaRole.Dialog, new() { Name = "Brancher Canva" });
