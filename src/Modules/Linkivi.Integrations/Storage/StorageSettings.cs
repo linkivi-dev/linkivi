@@ -104,7 +104,7 @@ internal sealed class StorageSettings(
 
         if (await media.PrepareAsync(typed, cancellationToken).ConfigureAwait(false))
         {
-            Journal(ProviderAction.BrowsersAllowed, "Linkivi", now.AddTicks(1));
+            Journal(ProviderAction.BrowsersAllowed, "Linkivi", now.AddMicroseconds(1));
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
