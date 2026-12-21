@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Déploie Linkivi sur le serveur de production (Debian 13), ou le met à jour : relançable sans risque.
+# Déploie Linkivi sur le serveur de production (VPS Debian 13, https://app.linkivi.com), ou le met à jour : relançable sans risque.
+# Depuis le PC, scripts/deployer-vps.ps1 copie ce script sur le VPS et le lance.
 #   sudo SUPERADMIN_EMAIL=moi@exemple.ch bash deployer.sh   -> première installation (branche main)
 #   sudo bash deployer.sh                                    -> mise à jour
 #   sudo BRANCHE=ma-branche bash deployer.sh
@@ -7,10 +8,9 @@
 # /opt/linkivi-src, compile et publie dans /opt/linkivi, crée /etc/linkivi.env et /var/lib/linkivi/media
 # s'ils manquent (sans jamais écraser un réglage existant), prépare /var/lib/linkivi/android pour l'APK Android, installe le service systemd « linkivi »,
 # le redémarre et vérifie /health. La version précédente reste dans /opt/linkivi.precedente.
-# PostgreSQL (base linkivi_prod, rôle linkivi_prod) et ffmpeg doivent déjà être installés.
+# PostgreSQL (base linkividb, rôle linkiviadm) et ffmpeg doivent déjà être installés ; Caddy, sur la même machine, publie le port 6001 en HTTPS.
 # Le code est lu avec une clé SSH propre au serveur (/root/.ssh/linkivi_deploy), déclarée en
 # lecture seule dans les clés de déploiement du dépôt GitHub.
-# Le POC (service linkii, port 5001) tourne sur la même machine : rien ici ne le touche.
 set -euo pipefail
 
 DEPOT="git@github.com:linkivi-dev/linkivi.git"
@@ -23,8 +23,9 @@ MEDIAS=/var/lib/linkivi/media
 ANDROID_DIR=/var/lib/linkivi/android
 RASPBERRY_DIR=/var/lib/linkivi/raspberrypi
 PORT=6001
-BASE=linkivi_prod
-ADRESSE_PUBLIQUE=https://app.linkivi.duckdns.org
+BASE="${BASE:-linkividb}"
+ROLE="${ROLE:-linkiviadm}"
+ADRESSE_PUBLIQUE="${ADRESSE_PUBLIQUE:-https://app.linkivi.com}"
 
 etape() { printf '\n\033[1;34m== %s\033[0m\n' "$*"; }
 echec() { printf '\n\033[1;31mÉchec : %s\033[0m\n' "$*" >&2; exit 1; }
@@ -76,13 +77,13 @@ if [[ ! -f $REGLAGES ]]; then
   [[ -n ${SUPERADMIN_EMAIL:-} ]] || echec "première installation : donnez SUPERADMIN_EMAIL=adresse."
   MDP=$(openssl rand -base64 33 | tr -d '/+=')
   MDP_ADMIN="$(openssl rand -base64 18 | tr -d '/+=')-Lk7"
-  sudo -u postgres psql -q -c "ALTER ROLE ${BASE} WITH LOGIN PASSWORD '${MDP}'"
+  sudo -u postgres psql -q -c "ALTER ROLE ${ROLE} WITH LOGIN PASSWORD '${MDP}'"
   cat > "$REGLAGES" <<FIN
 ASPNETCORE_ENVIRONMENT=Production
-# Le proxy HTTPS est sur une autre machine du réseau : l'app écoute le réseau local et croit ses en-têtes.
-ASPNETCORE_URLS=http://0.0.0.0:${PORT}
+# Caddy, sur la même machine, sert le HTTPS : l'app n'écoute que la machine elle-même et croit ses en-têtes.
+ASPNETCORE_URLS=http://127.0.0.1:${PORT}
 ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
-ConnectionStrings__Linkivi=Host=localhost;Port=5432;Database=${BASE};Username=${BASE};Password=${MDP}
+ConnectionStrings__Linkivi=Host=localhost;Port=5432;Database=${BASE};Username=${ROLE};Password=${MDP}
 Media__Root=${MEDIAS}
 Platform__PublicUrl=${ADRESSE_PUBLIQUE}
 Platform__SuperAdmin__Email=${SUPERADMIN_EMAIL}
