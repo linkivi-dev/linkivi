@@ -7,6 +7,16 @@ namespace Linkivi.Integration.Tests.Immich;
 /// <summary>The answers of Immich 3 and 4 read by Linkivi (ADR 0039): only the fields both versions share.</summary>
 public class ImmichJsonTests
 {
+    [Theory]
+    [InlineData("Full", 302, true)]
+    [InlineData("Full", 307, true)]
+    [InlineData("Full", 200, false)]
+    [InlineData("Full", 404, false)]
+    [InlineData("Preview", 302, false)]
+    [InlineData("Video", 302, false)]
+    public void Only_a_large_picture_sent_as_its_original_asks_for_the_original(string wanted, int status, bool original) =>
+        Assert.Equal(original, WebImmichServer.ToOriginal(Enum.Parse<ImmichWanted>(wanted), (System.Net.HttpStatusCode)status));
+
     [Fact]
     public void An_album_and_the_items_of_a_search_are_read_and_other_kinds_are_left_out()
     {
