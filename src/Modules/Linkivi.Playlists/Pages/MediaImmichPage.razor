@@ -1,0 +1,130 @@
+@page "/media/immich"
+@* The tab « Immich » of the page Médias (medias.md, rule 24; maquette applications-immich.html, sections 4, 5 and 9): the albums of the
+   company's Immich server, an album open with its photos and videos, and the viewer of one of them, from which it is copied into the
+   library. Nothing is kept while browsing. *@
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichMediaText> T
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (server is { } connected)
+    {
+      <a class="btn btn-secondary" href="@connected.Address" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["OpenImmich"]</a>
+    }
+  </div>
+  <MediaSources Current="MediaSource.Immich" Canva="canva" Immich />
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status" data-immich-done>@done <a href="@MediaSources.LibraryPath">@T["SeeLibrary"]</a></div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  @if (Reach != ImmichReach.Ready)
+  {
+    <ImmichStates Reach="Reach" CanManage="Access.CanManage" Retry="@Here" />
+  }
+  else if (page is { } open)
+  {
+    <nav class="canva-crumbs" aria-label="@T["AlbumsPath"]" data-immich-path>
+      <a href="@MediaSources.ImmichPath">@T["Albums"]</a><Icon Name="chevron-right" Class="i-sm" /><b>@(open.Album?.Name ?? "")</b>
+    </nav>
+    @if (open.Album is null)
+    {
+      <p class="muted" data-immich-state="album-gone">@T["AlbumGone"]</p>
+    }
+    else
+    {
+      <div class="picker-bar canva-media-bar immich-album-head">
+        <span class="muted">@ItemsText(open.Album.Items) · @T["ModifiedOn", Day(open.Album.ChangedAt)]</span>
+        <span class="spacer"></span>
+        <span class="chips" role="group" aria-label="@T["KindLabel"]">
+          @foreach (var (key, label) in Kinds)
+          {
+            <a class="chip" href="@KindLink(key)" aria-current="@(key == Kind ? "page" : null)">@T[label]</a>
+          }
+        </span>
+      </div>
+      @if (open.Items.Count == 0)
+      {
+        <p class="muted" data-immich-state="album-empty">@T[Kind is null ? "AlbumEmpty" : "AlbumKindEmpty"]</p>
+      }
+      else
+      {
+        <ul class="media-grid immich-items" aria-label="@T["Items"]">
+          @foreach (var item in open.Items)
+          {
+            <ImmichItemCard Item="item" Href="@OpenLink(item.Id)" />
+          }
+        </ul>
+        <div class="immich-more">
+          @if (open.More)
+          {
+            <a class="btn btn-secondary" href="@MoreLink">@T["More"]</a>
+          }
+          <span class="muted">@T["ThumbsNote"]</span>
+        </div>
+      }
+    }
+  }
+  else
+  {
+    <div class="picker-bar canva-media-bar">
+      <form class="field search" method="get" action="@MediaSources.ImmichPath" role="search">
+        <label for="immich-search" class="sr-only">@T["SearchLabel"]</label>
+        <Icon Name="search" Class="i-sm" />
+        <input id="immich-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+      </form>
+      <span class="spacer"></span>
+      <span class="muted picker-count">@(ShownAlbums.Count == 1 ? T["AlbumsOne"] : T["AlbumsMany", ShownAlbums.Count])</span>
+      <a class="btn btn-ghost" href="@Here"><Icon Name="refresh" Class="i-sm" />@T["Refresh"]</a>
+    </div>
+    @if (ShownAlbums.Count == 0)
+    {
+      <div class="empty" data-immich-state="empty"><span class="empty-icon"><Icon Name="image" /></span>
+        @if (string.IsNullOrWhiteSpace(Search))
+        {
+          <b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+        }
+        else
+        {
+          <p>@T["NoMatch", Search.Trim()]</p>
+        }
+      </div>
+    }
+    else
+    {
+      <ul class="media-grid" aria-label="@T["Albums"]">
+        @foreach (var album in ShownAlbums)
+        {
+          <li class="media-card immich-album" data-immich-album="@album.Id">
+            <a class="media-open" href="@AlbumLink(album.Id)" aria-label="@T["OpenLabel", album.Name]">
+              <span class="thumb-wrap">
+                @if (album.Cover is { } cover)
+                {
+                  <img class="media-thumb" src="@ImmichItemCard.Thumbnail(cover)" alt="" loading="lazy" />
+                }
+                else
+                {
+                  <span class="media-thumb immich-no-cover"><Icon Name="image" /></span>
+                }
+              </span>
+            </a>
+            <div class="media-name" title="@album.Name">@album.Name</div>
+            <div class="media-meta">@ItemsText(album.Items) · @T["ModifiedOn", Day(album.ChangedAt)]</div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
+
+@if (opened is not null && page?.Album is { } of)
+{
+  <ImmichItemViewer Item="opened" Album="of" Server="@(server?.Address ?? "")" Position="@(Index(opened.Id) + 1)" Total="of.Items"
+                    Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" CanEdit="Access.CanEdit" OnSubmit="CopyAsync" />
+}

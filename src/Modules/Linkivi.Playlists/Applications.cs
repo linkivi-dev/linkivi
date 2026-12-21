@@ -33,6 +33,9 @@ internal static class Applications
     /// <summary>The designs of the company's Canva account (applications.md, rules 85 to 97), installed from the Store.</summary>
     public const string Canva = Contracts.IInstalledApplications.Canva;
 
+    /// <summary>The albums of the company's Immich server (applications.md, rules 103 to 119), installed from the Store.</summary>
+    public const string Immich = Contracts.IInstalledApplications.Immich;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>

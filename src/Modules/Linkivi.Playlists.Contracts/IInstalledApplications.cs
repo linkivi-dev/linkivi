@@ -15,5 +15,8 @@ public interface IInstalledApplications
     /// <summary>The Canva application, installed from the Store (applications.md, rules 85 to 97).</summary>
     const string Canva = "canva";
 
+    /// <summary>The Immich application, installed from the Store (applications.md, rules 103 to 119).</summary>
+    const string Immich = "immich";
+
     Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default);
 }

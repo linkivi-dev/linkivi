@@ -1,0 +1,108 @@
+@* The viewer of a photo or a video of Immich (medias.md, rule 24; maquette applications-immich.html, section 5), like the viewer of a media:
+   what it is on the left, with « Ouvrir dans Immich » and « Copier dans la médiathèque »; the photo large or the video that plays on the
+   right, read from Immich through Linkivi and never kept. *@
+@using System.Globalization
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichMediaText> T
+
+<div class="overlay" data-viewer-overlay data-close="@Close">
+  <div class="modal modal-preview viewer canva-viewer immich-viewer" role="dialog" aria-modal="true" aria-labelledby="item-title">
+    <div class="modal-head">
+      <h2 id="item-title" class="with-dot"><AppDot App="@Applications.Immich" Small />@Item.FileName</h2>
+      @if (Position > 0)
+      {
+        <span class="viewer-count">@T["Position", Position, Total]</span>
+      }
+      <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <dl class="facts">
+          <dt>@T["Type"]</dt><dd data-immich-type>@TypeText</dd>
+          <dt>@T["TakenOn"]</dt><dd>@T["TakenAt", Item.TakenAt.ToString("d MMM yyyy", CultureInfo.CurrentCulture), Item.TakenAt.ToString("t", CultureInfo.CurrentCulture)]</dd>
+          <dt>@T["Album"]</dt><dd>@Album.Name</dd>
+        </dl>
+        <div class="viewer-actions canva-viewer-actions">
+          @if (Server.Length > 0)
+          {
+            <a class="btn btn-secondary" href="@($"{Server}/photos/{Uri.EscapeDataString(Item.Id)}")" target="_blank" rel="noopener noreferrer">
+              <Icon Name="external" Class="i-sm" />@T["OpenInImmich"]</a>
+          }
+        </div>
+        @if (CanEdit)
+        {
+          <form class="canva-copy" method="post" @formname="copy-immich" @onsubmit="OnSubmit">
+            <AntiforgeryToken />
+            <b>@T["CopyTitle"]</b>
+            <p class="hint">@T[Video ? "CopyVideoText" : "CopyPhotoText"]</p>
+            <button class="btn btn-secondary btn-small" type="submit"><Icon Name="copy" Class="i-sm" />@T[Video ? "CopyVideo" : "CopyPhoto"]</button>
+          </form>
+        }
+      </div>
+      <div class="preview">
+        <div class="viewer-top muted"><span>@T["PreviewFrom"]</span><span>@T["Keys"]</span></div>
+        <div class="viewer-main" data-viewer-main>
+          @Arrow(Previous, "prev", "chevron-left", T["Previous"])
+          <div class="preview-stage viewer-stage @(Item.Height > Item.Width ? "is-portrait" : "")" data-viewer-stage>
+            @if (Video)
+            {
+              <video src="@ImmichItemCard.Video(Item.Id)" poster="@ImmichItemCard.Preview(Item.Id)" controls preload="metadata" playsinline></video>
+            }
+            else
+            {
+              <img src="@ImmichItemCard.Preview(Item.Id)" alt="@Item.FileName" />
+            }
+          </div>
+          @Arrow(Next, "next", "chevron-right", T["Next"])
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ImmichItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public ImmichAlbum Album { get; set; } = null!;
+
+  /// <summary>The address of the Immich server, for « Ouvrir dans Immich ».</summary>
+  [Parameter]
+  public string Server { get; set; } = "";
+
+  /// <summary>Its place in the album, from 1; 0 when it is not among the items shown.</summary>
+  [Parameter]
+  public int Position { get; set; }
+
+  [Parameter]
+  public int Total { get; set; }
+
+  [Parameter]
+  public string? Previous { get; set; }
+
+  [Parameter]
+  public string? Next { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  /// <summary>The owner, the administrators and the editors copy (medias.md, rule 23).</summary>
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private bool Video => Item.Kind == ImmichItemKind.Video;
+
+  private string Shape => Item.Width == Item.Height ? T["Square"] : Item.Width > Item.Height ? T["Landscape"] : T["Portrait"];
+
+  private string TypeText => Video
+    ? $"{T["Video"]} · {ImmichItemCard.Length(Item.Duration)} · {Item.Width} × {Item.Height}"
+    : $"{T["Photo"]} · {Item.Width} × {Item.Height} · {Shape}";
+
+  private RenderFragment Arrow(string? to, string side, string icon, string label) => to is { } href
+    ? @<a class="viewer-arrow @side" href="@href" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>
+    : @<span class="viewer-arrow @side" aria-hidden="true" data-off><Icon Name="@icon" /></span>;
+}

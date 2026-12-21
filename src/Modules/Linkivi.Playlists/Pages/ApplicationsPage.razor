@@ -7,6 +7,8 @@
 @inject IStringLocalizer<PlaylistText> T
 @inject NavigationManager Navigation
 @inject Linkivi.Canva.Contracts.ICanvaAccount CanvaAccounts
+@inject Linkivi.Immich.Contracts.IImmichAccount ImmichServers
+@inject IStringLocalizer<ImmichText> I
 @inject Linkivi.Organizations.Contracts.IOrganizationDirectory Organizations
 
 <PageTitle>@T["AppsTitle"] · Linkivi</PageTitle>
@@ -27,6 +29,14 @@
   @if (Canva is { } outcome && outcome.Done is { } canvaDone)
   {
     <div class="alert alert-success" role="status">@T[canvaDone, canvaAccount?.DisplayName ?? ""]</div>
+  }
+  @if (ImmichAnswer == "connected" && immichAccount is not null)
+  {
+    <div class="alert alert-success" role="status">@I["DoneConnected", ImmichRows.Host(immichAccount.Address)]</div>
+  }
+  else if (ImmichAnswer == "disconnected")
+  {
+    <div class="alert alert-success" role="status">@I["DoneDisconnected"]</div>
   }
   <p class="muted page-lead">@T[Access.CanManage ? "AppsHintManage" : "AppsHintView"]</p>
   <form method="post" @formname="apps" @onsubmit="SwitchAsync">
@@ -60,6 +70,10 @@
             <CanvaAccountRow Account="canvaAccount" CanManage="Access.CanManage" Zone="zone" Locked="locked.Contains(Applications.Canva)" />
             <CanvaAutoUpdateRow On="canvaAuto" CanManage="Access.CanManage" Locked="locked.Contains(Applications.Canva)" />
           }
+          else if (app.Application == Applications.Immich)
+          {
+            <ImmichRows Account="immichAccount" Auto="immichAuto" CanManage="Access.CanManage" Zone="zone" />
+          }
         }
       </ul>
     }
@@ -91,6 +105,10 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
         <p class="muted">@T["UninstallKeeps"]@if (removed == Applications.Canva && canvaAccount is not null)
           {
             @(" " + T["CanvaUninstallDisconnects"])
+          }
+          else if (removed == Applications.Immich && immichAccount is not null)
+          {
+            @(" " + I["UninstallDisconnects"])
           }</p>
       </div>
       <div class="modal-foot">
@@ -103,6 +121,14 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
 else if (Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva) && Canva?.Problem is var problem && (Connect == Applications.Canva || problem is not null))
 {
   <CanvaConnectDialog Back="@Path" Organization="@(Person.Organization?.OrganizationName ?? "")" Problem="@problem" />
+}
+else if (Access.CanManage && removable.Contains(Applications.Immich) && Connect == Applications.Immich)
+{
+  <ImmichConnectDialog Back="@Path" Organization="@(Person.Organization?.OrganizationName ?? "")" Address="@immichAccount?.Address" />
+}
+else if (Access.CanManage && Disconnect == Applications.Immich && immichAccount is not null)
+{
+  <ImmichDisconnectDialog Back="@Path" OnDisconnect="DisconnectImmichAsync" />
 }
 else if (Access.CanManage && Disconnect == Applications.Canva && canvaAccount is not null && !locked.Contains(Applications.Canva))
 {
@@ -162,6 +188,10 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "canva")]
   private string? CanvaAnswer { get; set; }
 
+  /// <summary>« connected » or « disconnected », after the Immich windows.</summary>
+  [SupplyParameterFromQuery(Name = "immich")]
+  private string? ImmichAnswer { get; set; }
+
   [SupplyParameterFromQuery(Name = "app")]
   private string? App { get; set; }
 
@@ -173,6 +203,8 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private IReadOnlySet<string> locked = new HashSet<string>();
   private Linkivi.Canva.Contracts.CanvaAccountView? canvaAccount;
   private bool canvaAuto;
+  private Linkivi.Immich.Contracts.ImmichAccountView? immichAccount;
+  private bool immichAuto;
   private TimeZoneInfo zone = TimeZoneInfo.Utc;
 
   protected override async Task OnInitializedAsync()
@@ -194,6 +226,12 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       canvaAuto = await CanvaAccounts.AutoUpdateAsync();
       zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
     }
+    if (removable.Contains(Applications.Immich))
+    {
+      immichAccount = await ImmichServers.GetAsync();
+      immichAuto = await ImmichServers.AutoUpdateAsync();
+      zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
+    }
     notInstalled = ApplicationSettings.ToInstall.Where(a => !removable.Contains(a)).ToHashSet();
   }
 
@@ -203,6 +241,13 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     if (Form("canva-auto") is "on" or "off" && Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva))
     {
       await CanvaAccounts.SetAutoUpdateAsync(Form("canva-auto") == "on");
+      Navigation.NavigateTo(Path);
+      return;
+    }
+
+    if (Form("immich-auto") is "on" or "off" && Access.CanManage && removable.Contains(Applications.Immich))
+    {
+      await ImmichServers.SetAutoUpdateAsync(Form("immich-auto") == "on");
       Navigation.NavigateTo(Path);
       return;
     }
@@ -251,6 +296,16 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       await CanvaAccounts.SetAutoUpdateAsync(true);
     }
 
+    if (app == Applications.Immich)
+    {
+      await ImmichServers.SetAutoUpdateAsync(true);
+      if (await ImmichServers.GetAsync() is null)
+      {
+        Navigation.NavigateTo($"{Path}?done=install&app={app}&connect={app}");
+        return;
+      }
+    }
+
     if (app == Applications.Canva && await CanvaAccounts.GetAsync() is null)
     {
       Navigation.NavigateTo($"{Path}?done=install&app={app}&connect={app}");
@@ -269,6 +324,11 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       if (app == Applications.Canva && !locked.Contains(app))
       {
         await CanvaAccounts.DisconnectAsync();
+      }
+
+      if (app == Applications.Immich)
+      {
+        await ImmichServers.DisconnectAsync();
       }
 
       Navigation.NavigateTo($"{Path}?done=uninstall&app={app}");
@@ -295,6 +355,16 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     {
       await CanvaAccounts.DisconnectAsync();
       Navigation.NavigateTo($"{Path}?canva=disconnected");
+    }
+  }
+
+  /// <summary>« Déconnecter », confirmed (connexions.md, rule 14).</summary>
+  private async Task DisconnectImmichAsync()
+  {
+    if (Access.CanManage)
+    {
+      await ImmichServers.DisconnectAsync();
+      Navigation.NavigateTo($"{Path}?immich=disconnected");
     }
   }
 

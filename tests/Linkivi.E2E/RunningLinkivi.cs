@@ -61,7 +61,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake")
-                .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake").UseSetting("Canva:Source", "Fake").UseSetting("Canva:FollowMinutes", "0").UseSetting("Integrations:Source", "Fake").UseSetting("Billing:Source", "Fake")
+                .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake").UseSetting("Canva:Source", "Fake").UseSetting("Canva:FollowMinutes", "0").UseSetting("Immich:Source", "Fake").UseSetting("Integrations:Source", "Fake").UseSetting("Billing:Source", "Fake")
                 .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Platform:ContactEmail", "contact@linkivi.test")
                 .UseSetting("Platform:SuperAdmin:Email", TeamEmail).UseSetting("Platform:SuperAdmin:Password", AccountJourneys.Password)

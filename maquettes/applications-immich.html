@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<!--
+  Maquette : application Immich (Store, connexion du serveur, Réglages, onglet Médias, visionneuse, ajout d'un album, contenu « Album Immich », liste, états, téléphone).
+  Statut : validée le 2026-12-20 avec les 13 recommandations, plus deux demandes de l'utilisateur : bouton « Tester » dans la connexion,
+  interrupteur « Mise à jour automatique » sous le serveur dans Réglages › Applications (comme Canva, règle 101 d'applications.md).
+  Décidé avant la maquette (utilisateur, 2026-12-20) : clé d'API ; mise à jour comme Canva (automatique ou à la demande, puis « Publier ») ; albums seulement ;
+  photos et vidéos dès le début ; serveur joignable depuis Internet ; https obligatoire ; Immich 3 et 4 ; à faire avant Google et Microsoft.
+  Analyse : https://claude.ai/artifact/TBU17d2Tja8arSwYwqc1jr
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Application Immich (maquette)</title>
+<meta name="claude:search" content="Maquette de Linkivi pour l application Immich : Store, connexion d un serveur Immich par clé d API, Réglages, onglet Immich dans Médias avec albums et photos, visionneuse, ajout d un album dans une liste de diffusion, fenêtre du contenu Album Immich avec mise à jour à la demande, états et version téléphone. Se termine par les décisions à prendre." />
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7fa, #081628); --surface: light-dark(#ffffff, #0f2340); --surface-2: light-dark(#f0f3f7, #13294a);
+  --hover: light-dark(#eef2f6, #16304f); --selected: light-dark(#e8f0f9, #17355a);
+  --text: light-dark(#0b1f3a, #e8eef5); --text-2: light-dark(#5a6b80, #9aaabd); --text-3: light-dark(#8795a7, #6f8199);
+  --border: light-dark(#e3e8ee, #1f3657); --border-strong: light-dark(#c5ced9, #2d4a70);
+  --primary: light-dark(#0b1f3a, #e8eef5); --primary-text: light-dark(#ffffff, #0b1f3a);
+  --accent: light-dark(#2f6fad, #6aa8e0); --accent-soft: light-dark(#e8f0f9, #17355a);
+  --brand: light-dark(#cc8400, #f2a81d);
+  --ok: #1e8e5a; --ok-bg: light-dark(#e1f0e8, #123d2b); --ok-text: light-dark(#155a38, #8fd3b0);
+  --warn-bg: light-dark(#fbf0dc, #3d2f12); --warn-text: light-dark(#7a4f12, #f0c77a);
+  --info-bg: light-dark(#e3eef8, #14304f); --info-text: light-dark(#1f5a8f, #9cc6ee);
+  --danger-bg: light-dark(#fbe4e2, #3f1a18); --danger-text: light-dark(#8a231c, #f2a49d);
+  --veil: rgba(11, 31, 58, 0.45);
+  --r: 6px; --r-lg: 10px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; font: 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; color: var(--text); background: var(--bg); overflow-x: clip; }
+h1 { font-size: 26px; margin: 32px 32px 4px; }
+.lead { margin: 0 32px 28px; color: var(--text-2); max-width: 920px; font-size: 15px; }
+section.demo { margin: 0 32px 44px; }
+section.demo > h2 { font-size: 17px; margin: 0 0 4px; }
+section.demo > p { margin: 0 0 14px; color: var(--text-2); max-width: 920px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i-sm { width: 16px; height: 16px; }
+.muted { color: var(--text-2); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--border-strong); background: var(--surface); font: inherit; font-weight: 500; color: var(--text); white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.btn-ghost { border-color: transparent; background: none; color: var(--accent); }
+.btn-small { height: 28px; padding: 0 10px; font-size: 13px; }
+
+/* App frame */
+.app { display: grid; grid-template-columns: 216px 1fr; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
+.nav { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; }
+.logo { font-weight: 600; font-size: 20px; letter-spacing: -.3px; padding: 0 10px 16px; }
+.logo b { color: var(--brand); }
+.nav a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; position: relative; }
+.nav a.on { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav a.on::before { content: ""; position: absolute; left: -12px; top: 13px; width: 8px; height: 8px; background: var(--brand); border-radius: 2px; }
+.page { padding: 28px 32px 32px; }
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.page-head h2 { font-size: 26px; margin: 0; flex: 1; }
+
+/* Source tabs: the new part */
+.sources { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+.src { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-weight: 500; }
+.src.on { color: var(--text); border-bottom-color: var(--text); }
+.src small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.cdot { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg,#00c4cc,#7d2ae8); color: #fff; font-size: 10px; display: grid; place-items: center; font-weight: 700; flex: none; }
+.gdot { width: 18px; height: 18px; border-radius: 4px; background: conic-gradient(#1fa463 0 33%, #ffd04b 0 66%, #4688f4 0); flex: none; }
+.new-mark { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--info-bg); color: var(--info-text); }
+
+.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 0 1 300px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; background: var(--surface); }
+.chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--surface); }
+.chip.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.spacer { flex: 1; }
+.count { color: var(--text-2); font-size: 13px; }
+
+.crumbs { display: flex; gap: 6px; align-items: center; margin: 0 0 12px; font-size: 15px; flex-wrap: wrap; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs .sep { color: var(--text-3); }
+.zero { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--info-text); background: var(--info-bg); padding: 2px 10px; border-radius: 999px; font-weight: 500; }
+
+.folders { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.folder { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); border-radius: var(--r-lg); }
+.folder .fico { width: 40px; height: 40px; border-radius: var(--r); background: var(--surface); display: grid; place-items: center; color: var(--accent); }
+.folder small { display: block; color: var(--text-2); font-size: 12px; }
+
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; overflow: hidden; }
+.card:hover { border-color: var(--border-strong); }
+.thumb { aspect-ratio: 16/10; position: relative; display: grid; place-items: center; color: #fff; font: 600 20px Georgia, serif; text-align: center; padding: 8px; }
+.thumb.portrait { aspect-ratio: 16/10; }
+.thumb.portrait span { height: 100%; aspect-ratio: 9/16; display: grid; place-items: center; font-size: 13px; border-radius: 4px; }
+.badge { position: absolute; font: 500 12px "IBM Plex Sans", sans-serif; background: rgba(0,0,0,.55); color: #fff; padding: 1px 8px; border-radius: 999px; }
+.badge.tl { top: 8px; left: 8px; }
+.badge.br { bottom: 8px; right: 8px; }
+.card .name { padding: 10px 12px 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .meta { padding: 0 12px; font-size: 13px; color: var(--text-2); }
+.card .use { padding: 6px 12px 12px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-weight: 500; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-text); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-text); }
+.pill.plain::before { display: none; }
+
+/* Viewer */
+.stage { background: var(--veil); border-radius: var(--r-lg); padding: 28px; }
+.modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(11,31,58,.18); overflow: hidden; max-width: 1180px; margin: 0 auto; }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.modal-head h3 { margin: 0; font-size: 18px; flex: 1; }
+.viewer { display: grid; grid-template-columns: 360px 1fr; min-height: 520px; }
+.info { border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.info dl { margin: 0; display: grid; grid-template-columns: 112px 1fr; gap: 6px 10px; font-size: 14px; }
+.info dt { color: var(--text-2); }
+.info dd { margin: 0; }
+.info dd a { color: var(--accent); text-decoration: none; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.actions .btn { justify-content: center; }
+.note { font-size: 13px; color: var(--text-2); }
+.box { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; }
+.box b { display: block; margin-bottom: 4px; }
+.view { background: var(--surface-2); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.view-top { display: flex; justify-content: space-between; color: var(--text-2); font-size: 13px; }
+.screen { flex: 1; min-height: 280px; border-radius: var(--r); background: #000; display: grid; place-items: center; position: relative; }
+.screen .slide { width: 86%; aspect-ratio: 16/9; border-radius: 4px; display: grid; place-items: center; color: #fff; font: 600 34px Georgia, serif; }
+.arrow { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.9); color: #0b1f3a; display: grid; place-items: center; }
+.arrow.l { left: 12px; } .arrow.r { right: 12px; }
+.strip { display: flex; gap: 8px; overflow-x: auto; }
+.strip span { flex: none; width: 96px; aspect-ratio: 16/9; border-radius: 4px; border: 2px solid transparent; display: grid; place-items: center; color: #fff; font-size: 11px; }
+.strip span.on { border-color: var(--accent); }
+
+/* Add to list */
+.small-modal { max-width: 560px; }
+.form { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.label { font-size: 13px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
+.select { height: 40px; border: 1px solid var(--border-strong); border-radius: var(--r); display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--surface); }
+.select .th { width: 44px; height: 26px; border-radius: 3px; background: linear-gradient(135deg,#2f6fad,#0b1f3a); }
+.select .chev { margin-left: auto; color: var(--text-2); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 10px 12px; border: 1.5px solid var(--border-strong); border-radius: var(--r-lg); }
+.mode.on { border-color: var(--accent); background: var(--selected); box-shadow: 0 0 0 1px var(--accent) inset; }
+.mode .ico { grid-row: span 2; width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; }
+.mode.on .ico { background: var(--accent); color: #fff; }
+.mode small { color: var(--text-2); font-size: 12px; }
+.modal-foot { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); justify-content: flex-end; }
+
+/* States */
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.state { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.state .big { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); margin-bottom: 4px; }
+.state p { margin: 0 0 6px; color: var(--text-2); font-size: 13px; max-width: 280px; }
+.state .who { font-size: 12px; color: var(--text-3); }
+
+/* Phone */
+.phones { display: flex; gap: 28px; flex-wrap: wrap; }
+.phone { width: 360px; border: 1px solid var(--border-strong); border-radius: 28px; background: var(--bg); padding: 16px 14px 20px; }
+.phone h4 { font-size: 22px; margin: 6px 4px 10px; }
+.phone .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.phone .thumb { font-size: 13px; }
+.phone .sources { margin-bottom: 12px; }
+.phone .src { height: 38px; padding: 0 10px; font-size: 14px; }
+.phone .folders { grid-template-columns: 1fr; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.phone .folder { border-radius: 0; height: 52px; background: none; border-bottom: 1px solid var(--border); }
+.phone .folder:last-child { border-bottom: 0; }
+.phone .folder .fico { width: 30px; height: 30px; background: none; }
+
+.decisions { margin: 0 32px 56px; max-width: 980px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 24px; }
+.decisions h2 { font-size: 17px; margin: 0 0 4px; }
+.decisions > p { margin: 0 0 12px; color: var(--text-2); }
+.decisions ol { padding-left: 22px; margin: 0; }
+.decisions li { margin-bottom: 10px; }
+.decisions li span { display: block; color: var(--text-2); font-size: 13px; }
+.rec { color: var(--ok-text); font-weight: 500; }
+
+@media (max-width: 900px) {
+  h1, .lead, section.demo, .decisions { margin-left: 16px; margin-right: 16px; }
+  .app { grid-template-columns: 1fr; } .nav { display: none; }
+  .page { padding: 20px 16px; }
+  .viewer { grid-template-columns: 1fr; } .info { border-right: 0; border-bottom: 1px solid var(--border); }
+  .modes { grid-template-columns: 1fr; }
+  .stage { padding: 12px; }
+}
+
+/* Immich mockup additions */
+.idot { width: 18px; height: 18px; border-radius: 50%; background: #4250AF; color: #fff; font-size: 9px; display: grid; place-items: center; font-weight: 700; flex: none; letter-spacing: -.2px; }
+.idot.lg { width: 40px; height: 40px; font-size: 15px; }
+.idot.md { width: 28px; height: 28px; font-size: 12px; }
+.mk-states { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+.mk-states button { font: inherit; cursor: pointer; }
+.mk-states button[aria-pressed=true] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+[hidden] { display: none !important; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.plate { flex: 1 1 300px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 18px; font-size: 14px; }
+.plate h4 { margin: 0 0 6px; }
+.plate ul { margin: 0; padding-left: 18px; } .plate li { margin-bottom: 6px; }
+
+/* Store */
+.store { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 420px; }
+.store-cats { border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.store-cats span { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: var(--r); color: var(--text-2); }
+.store-cats .search { flex: none; }
+.store-cats span.on { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.store-list { padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-content: start; }
+.scard { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+.scard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.scard .sprev { height: 96px; background: #000; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 10px; }
+.scard .sprev i { border-radius: 3px; }
+.scard .sbody { padding: 10px 12px 12px; display: grid; grid-template-columns: 28px 1fr; gap: 2px 10px; }
+.scard .sbody .idot, .scard .sbody .app-ico { grid-row: span 2; }
+.scard small { color: var(--text-2); font-size: 12px; }
+.app-ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.store-sheet { border-left: 1px solid var(--border); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-prev { aspect-ratio: 16/9; background: #000; border-radius: var(--r); display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 8px; }
+.sheet-prev i { border-radius: 3px; }
+.sheet-prev i:first-child { grid-row: span 2; }
+.marks { display: flex; gap: 6px; flex-wrap: wrap; }
+.marks span { font-size: 12px; background: var(--surface-2); color: var(--text-2); padding: 2px 9px; border-radius: 999px; }
+
+/* Connect modal */
+.connect { max-width: 620px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.input { height: 40px; border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; display: flex; align-items: center; background: var(--surface); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
+.input.bad { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b inset; }
+.hint { font-size: 12px; color: var(--text-2); }
+.err { font-size: 13px; color: var(--danger-text); }
+.howto { background: var(--surface-2); border-radius: var(--r-lg); padding: 12px 14px; font-size: 13px; }
+.howto ol { margin: 6px 0 0; padding-left: 18px; } .howto li { margin-bottom: 4px; }
+.rights { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.rights code { font-size: 12px; background: var(--surface); border: 1px solid var(--border); padding: 0 6px; border-radius: 4px; }
+.alert { border-radius: var(--r); padding: 10px 12px; font-size: 13px; }
+.alert-ok { background: var(--ok-bg); color: var(--ok-text); }
+.alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+.alert-error { background: var(--danger-bg); color: var(--danger-text); }
+.who-card { display: flex; gap: 12px; align-items: center; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }
+.can { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; }
+.can ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Settings rows */
+.app-group-title { font-size: 13px; text-transform: none; color: var(--text-2); margin: 18px 0 8px; font-weight: 600; }
+.app-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.app-row, .app-account { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.app-rows li:last-child { border-bottom: 0; }
+.app-row .t, .app-account .t { flex: 1; }
+.app-row small, .app-account small { display: block; color: var(--text-2); font-size: 12px; }
+.app-row .use { color: var(--text-2); font-size: 13px; }
+.app-account { background: var(--surface-2); padding-left: 56px; }
+.switch { width: 36px; height: 20px; border-radius: 999px; background: var(--ok); position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
+.tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+.tag-info { background: var(--info-bg); color: var(--info-text); }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 8px; font-size: 14px; flex-wrap: wrap; }
+.tabs span { padding: 8px 12px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs span.on { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+
+/* Albums and photos */
+.album .thumb { padding: 0; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; }
+.album .thumb i:first-child { grid-row: span 2; }
+.photo .thumb { aspect-ratio: 4/3; }
+.photos { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.photos .card .name { font-size: 13px; padding-top: 6px; }
+.photos .card .meta { padding-bottom: 8px; font-size: 12px; }
+.dur { position: absolute; bottom: 6px; right: 6px; font: 500 11px "IBM Plex Sans", sans-serif; background: rgba(0,0,0,.6); color: #fff; padding: 1px 6px; border-radius: 999px; display: inline-flex; gap: 3px; align-items: center; }
+.album-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.album-head h3 { margin: 0; font-size: 20px; }
+.album-head .muted { font-size: 13px; }
+
+/* Content window */
+.content-modal { max-width: 1240px; }
+.split { display: grid; grid-template-columns: 380px 1fr; min-height: 600px; }
+.settings { border-right: 1px solid var(--border); padding: 16px 20px; display: flex; flex-direction: column; gap: 18px; max-height: 760px; overflow: auto; }
+.set-title { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.pick { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: center; }
+.pick .pt { aspect-ratio: 4/3; border-radius: var(--r); display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; overflow: hidden; }
+.pick .pt i:first-child { grid-row: span 2; }
+.pick small { display: block; color: var(--text-2); font-size: 12px; margin-bottom: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--r); overflow: hidden; flex-wrap: wrap; }
+.seg span { padding: 6px 12px; font-size: 13px; border-right: 1px solid var(--border-strong); }
+.seg span:last-child { border-right: 0; }
+.seg span.on { background: var(--primary); color: var(--primary-text); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--r); height: 36px; }
+.stepper b { padding: 0 14px; font-weight: 500; } .stepper span { width: 32px; text-align: center; color: var(--text-2); }
+.total { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-top: 6px; }
+.total b { color: var(--text); }
+.toggle-line { display: flex; justify-content: space-between; align-items: center; }
+.switch.off { background: var(--border-strong); } .switch.off::after { right: auto; left: 2px; }
+.export-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+.progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: block; margin: 6px 0; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+.preview { background: var(--surface-2); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.ptool { display: flex; justify-content: space-between; align-items: center; }
+.ptool h4 { margin: 0; font-size: 15px; }
+.stage-black { flex: 1; min-height: 340px; background: #000; border-radius: var(--r); display: grid; place-items: center; overflow: hidden; }
+.stage-black .shot { width: 92%; aspect-ratio: 16/9; border-radius: 3px; position: relative; }
+.shot .cap { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 4px; }
+.pstrip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.pchip { flex: none; width: 84px; aspect-ratio: 4/3; border-radius: 4px; position: relative; border: 2px solid transparent; }
+.pchip.on { border-color: var(--accent); }
+.pchip.new::after { content: "Nouvelle"; position: absolute; top: 3px; left: 3px; font-size: 10px; background: var(--brand); color: #fff; padding: 0 5px; border-radius: 999px; }
+.pchip.out { opacity: .35; }
+.pchip .ck { position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 11px; display: grid; place-items: center; }
+.pchip.out .ck { background: rgba(255,255,255,.85); color: transparent; }
+.btn-danger-outline { color: #c0392b; border-color: #e6b0aa; }
+
+/* List row */
+.list-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.lrow { display: grid; grid-template-columns: 28px 30px 96px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.lrow:last-child { border-bottom: 0; }
+.lrow .n { color: var(--text-3); text-align: right; }
+.lrow .lt { aspect-ratio: 16/9; border-radius: 4px; }
+.lrow .labels { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.lrow .labels span { font-size: 12px; background: var(--surface-2); color: var(--text-2); padding: 1px 8px; border-radius: 999px; }
+.lrow .labels span.warn { background: var(--warn-bg); color: var(--warn-text); }
+.lrow .labels span.info { background: var(--info-bg); color: var(--info-text); }
+.lrow .time { font-variant-numeric: tabular-nums; color: var(--text-2); }
+
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px; font-size: 14px; }
+.cases b { display: block; }
+.cases span { color: var(--text-2); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .store { grid-template-columns: 1fr; } .store-cats, .store-sheet { border: 0; }
+  .split { grid-template-columns: 1fr; } .settings { border-right: 0; max-height: none; }
+  .can, .cases { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></symbol>
+</svg>
+<style>
+.p1 { background: linear-gradient(160deg,#f6c177 0%,#e07a5f 45%,#3d405b 100%); }
+.p2 { background: linear-gradient(180deg,#8ecae6 0%,#219ebc 55%,#2a6f3e 56%,#1b4332 100%); }
+.p3 { background: radial-gradient(circle at 30% 35%,#ffd6a5 0 12%,transparent 13%), linear-gradient(135deg,#6d597a,#355070); }
+.p4 { background: linear-gradient(180deg,#cfe1f2 0%,#9db4c0 50%,#5c6b73 100%); }
+.p5 { background: radial-gradient(circle at 70% 40%,#fefae0 0 10%,transparent 11%), linear-gradient(160deg,#606c38,#283618); }
+.p6 { background: linear-gradient(135deg,#ffafcc,#cdb4db 50%,#a2d2ff); }
+.p7 { background: linear-gradient(200deg,#e9c46a,#f4a261 40%,#264653); }
+.p8 { background: linear-gradient(170deg,#adb5bd,#495057); }
+</style>
+
+<h1>Application Immich : vos albums photo sur les écrans</h1>
+<p class="lead">Immich est la photothèque que l’entreprise héberge elle-même. Linkivi s’y branche avec l’adresse du serveur et une clé d’API qui ne fait que lire. On parcourt les albums dans Médias sans rien importer, et on met un album dans une liste : il passe comme un diaporama de photos et de vidéos. Comme pour Canva, Linkivi reprend tout seul les nouveautés de l’album (ou à la demande), et les écrans les reçoivent au prochain « Publier ».</p>
+
+<section class="demo">
+  <h2>En bref</h2>
+  <div class="row">
+    <div class="plate"><h4>Ce qui est décidé (20 déc.)</h4><ul>
+      <li>Accès par <b>clé d’API</b>, un serveur Immich par entreprise.</li>
+      <li>Mise à jour <b>comme Canva</b> : automatique (interrupteur pour toute l’entreprise) ou à la demande ; les écrans suivent au prochain « Publier ».</li>
+      <li><b>Albums</b> seulement, <b>photos et vidéos</b> dès le début.</li>
+      <li>Serveur joignable depuis Internet, <b>https obligatoire</b>, Immich <b>3 et 4</b>.</li>
+    </ul></div>
+    <div class="plate"><h4>Même modèle que Canva</h4><ul>
+      <li>Store, connexion, ligne dans Réglages › Applications.</li>
+      <li>Onglet dans Médias (règles 17 à 23 de <code>medias.md</code>).</li>
+      <li>Contenu dans une liste avec « Depuis Immich » et « Mettre à jour ».</li>
+      <li>Les écrans ne parlent jamais à Immich : photos et vidéos sont copiées chez Linkivi au moment de l’ajout ou de la mise à jour.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="demo" id="store">
+  <h2>1. Store : carte et fiche Immich</h2>
+  <p>Rubrique <b>Médias</b>, avec Image, Vidéo et les diaporamas. Pastille ronde bleue avec « im », sans le logo officiel (comme Canva). Repères : « Compte demandé », « Hors ligne », « Mise à jour automatique ».</p>
+  <div class="app" style="grid-template-columns:1fr">
+    <div class="modal" style="max-width:none;box-shadow:none;border-radius:0">
+      <div class="modal-head"><h3>Store</h3><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
+      <div class="store">
+        <div class="store-cats">
+          <span class="search" style="margin-bottom:8px;height:34px"><svg class="i i-sm"><use href="#search"/></svg>Chercher</span>
+          <span>Toutes <small>12</small></span><span>Installées <small>7</small></span><span class="on">Médias <small>5</small></span><span>Réseaux sociaux <small>2</small></span><span>Documents <small>3</small></span><span>Web et infos <small>3</small></span>
+        </div>
+        <div class="store-list">
+          <div class="scard"><div class="sprev"><i class="p8"></i><i class="p4"></i><i class="p2"></i></div><div class="sbody"><span class="app-ico" style="background:#2f6fad"><svg class="i i-sm"><use href="#image"/></svg></span><b>Diaporama images</b><small>Installée · dans 3 listes</small></div></div>
+          <div class="scard"><div class="sprev"><i class="p7"></i><i class="p5"></i><i class="p1"></i></div><div class="sbody"><span class="app-ico" style="background:#7d3c98"><svg class="i i-sm"><use href="#play"/></svg></span><b>Diaporama vidéos</b><small>Installée</small></div></div>
+          <div class="scard on"><div class="sprev"><i class="p1"></i><i class="p2"></i><i class="p3"></i></div><div class="sbody"><span class="idot md">im</span><b>Immich</b><small>Disponible</small></div></div>
+        </div>
+        <div class="store-sheet">
+          <div class="sheet-prev"><i class="p1"></i><i class="p2"></i><i class="p3"></i></div>
+          <div class="who-card"><span class="idot lg">im</span><div><b style="font-size:17px">Immich</b><div class="muted" style="font-size:13px">Médias · toutes les offres</div></div></div>
+          <p style="margin:0">Les albums de votre serveur Immich sur vos écrans, photos et vidéos, en diaporama.</p>
+          <div class="marks"><span>Compte demandé</span><span>Hors ligne</span><span>Mise à jour automatique</span></div>
+          <p class="note" style="margin:0">Il faut un serveur Immich 3 ou 4, joignable depuis Internet en https, et une clé d’API.</p>
+          <span class="btn btn-primary" style="justify-content:center">Installer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="connexion">
+  <h2>2. Connecter le serveur Immich</h2>
+  <p>Petite fenêtre centrée, ouverte juste après « Installer » (avec « Plus tard »), ou depuis Réglages › Applications, l’onglet Médias et la fenêtre d’ajout. Deux champs, une aide repliable pour créer la clé, « Tester » qui essaie sans rien enregistrer, et « Connecter » qui refait l’essai puis enregistre.</p>
+  <div class="mk-states" data-states="connect"><span>État :</span>
+    <button class="chip" data-show="ask" aria-pressed="true">Avant</button>
+    <button class="chip" data-show="test" aria-pressed="false">Essai en cours</button>
+    <button class="chip" data-show="good" aria-pressed="false">Essai réussi</button>
+    <button class="chip" data-show="key" aria-pressed="false">Clé refusée</button>
+    <button class="chip" data-show="rights" aria-pressed="false">Droits manquants</button>
+    <button class="chip" data-show="addr" aria-pressed="false">Adresse refusée</button>
+    <button class="chip" data-show="down" aria-pressed="false">Injoignable</button>
+    <button class="chip" data-show="old" aria-pressed="false">Version trop ancienne</button>
+  </div>
+  <div class="row">
+  <div class="stage" style="flex:1 1 620px" data-frame="connect">
+    <div class="modal connect">
+      <div class="modal-head"><span class="idot md">im</span><h3>Connecter votre serveur Immich</h3><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
+      <div class="form">
+        <p style="margin:0">Linkivi lira les albums de ce compte Immich pour toute l’entreprise Horizon SA. Il ne modifiera jamais rien dans Immich.</p>
+        <div class="field">
+          <label>Adresse du serveur</label>
+          <div class="input" data-state="ask test good key rights down old">https://photos.horizon-sa.ch</div>
+          <div class="input bad" data-state="addr" hidden>http://192.168.1.40:2283</div>
+          <span class="hint" data-state="ask test good key rights down old">L’adresse que vous ouvrez dans le navigateur pour voir Immich.</span>
+          <span class="err" data-state="addr" hidden>Linkivi ne peut lire qu’une adresse en https joignable depuis Internet. Une adresse du réseau local (192.168…, 10…, .local) ne marche pas.</span>
+        </div>
+        <div class="field">
+          <label>Clé d’API</label>
+          <div class="input" data-state="ask test good rights addr down old">••••••••••••••••••••••••••••••••••••Qx7d</div>
+          <div class="input bad" data-state="key" hidden>••••••••••••••••••••••••••••••••••••Qx7d</div>
+          <span class="err" data-state="key" hidden>Immich refuse cette clé. Vérifiez qu’elle est complète et qu’elle n’a pas été supprimée.</span>
+        </div>
+        <details class="howto" open>
+          <summary><b>Créer la clé dans Immich</b></summary>
+          <ol>
+            <li>Dans Immich : votre avatar › <b>Paramètres du compte</b> › <b>Clés d’API</b> › <b>Nouvelle clé d’API</b>.</li>
+            <li>Nom : « Linkivi ». Cochez seulement ces droits de lecture :
+              <div class="rights"><code>album.read</code><code>asset.read</code><code>asset.view</code><code>asset.download</code><code>user.read</code></div></li>
+            <li>Copiez la clé et collez-la ici. Immich ne la montre qu’une fois.</li>
+          </ol>
+          <span class="hint">Conseil : un compte Immich dédié à l’affichage, avec seulement les albums à diffuser partagés avec lui.</span>
+        </details>
+        <p class="alert alert-ok" data-state="test" hidden><svg class="i i-sm" style="vertical-align:-3px"><use href="#refresh"/></svg> Essai de la connexion…</p>
+        <p class="alert alert-ok" data-state="good" hidden><b>Connexion réussie.</b> Compte Immich « Affichage Horizon » · Immich 4.0 · tous les droits sont là · 6 albums.</p>
+        <p class="alert alert-error" data-state="rights" hidden>La clé marche, mais il lui manque des droits : <b>asset.download</b>, <b>asset.view</b>. Ajoutez-les dans Immich, ou créez une nouvelle clé.</p>
+        <p class="alert alert-error" data-state="down" hidden>Le serveur ne répond pas depuis Internet. Vérifiez l’adresse, et que le serveur est bien publié en https (certificat valide).</p>
+        <p class="alert alert-error" data-state="old" hidden>Ce serveur a Immich 2.4. Linkivi demande Immich 3 ou plus récent : mettez Immich à jour, puis réessayez.</p>
+      </div>
+      <div class="modal-foot"><span class="btn" data-state="ask good key rights addr down old" style="margin-right:auto">Plus tard</span><span class="btn" data-state="test" hidden style="margin-right:auto">Annuler</span><span class="btn" data-state="ask good key rights addr down old"><svg class="i i-sm"><use href="#refresh"/></svg>Tester</span><span class="btn" data-state="test" hidden style="opacity:.45">Test en cours…</span><span class="btn btn-primary" data-state="ask good key rights addr down old">Connecter</span><span class="btn btn-primary" data-state="test" hidden style="opacity:.45">Connecter</span></div>
+    </div>
+  </div>
+  <div class="plate"><h4>Ce qui se passe</h4><ul>
+    <li>« Tester » essaie l’adresse et la clé (version d’Immich, compte, droits, nombre d’albums) et montre le résultat dans la fenêtre, sans rien enregistrer.</li>
+    <li>« Connecter » refait le même essai puis enregistre. Rien n’est enregistré si l’essai échoue ; le message dit quoi corriger. Changer un champ efface le résultat du test.</li>
+    <li>Réussi : la fenêtre se ferme, Réglages › Applications montre « Serveur Immich connecté : photos.horizon-sa.ch ».</li>
+    <li>La clé est gardée chiffrée et n’est plus jamais montrée : seuls ses 4 derniers caractères sont visibles.</li>
+    <li>Un certificat fait maison ou expiré est refusé comme « injoignable ».</li>
+    <li>Un éditeur ne voit pas cette fenêtre : il lit « Demandez à un administrateur de connecter Immich. »</li>
+  </ul></div>
+  </div>
+</section>
+
+<section class="demo" id="reglages">
+  <h2>3. Réglages › Applications</h2>
+  <p>Immich a sa ligne dans le groupe Médias, avec son interrupteur. Dessous, le serveur connecté : adresse, compte Immich, version, qui l’a connecté. « Ouvrir Immich », « Changer la clé… » (rouvre la fenêtre de connexion), « Déconnecter ». Puis l’interrupteur <b>« Mise à jour automatique »</b>, comme Canva : un seul pour toute l’entreprise, activé à l’installation.</p>
+  <div class="mk-states" data-states="settings"><span>État :</span>
+    <button class="chip" data-show="on" aria-pressed="true">Connecté</button>
+    <button class="chip" data-show="off" aria-pressed="false">Mise à jour auto coupée</button>
+    <button class="chip" data-show="lost" aria-pressed="false">À reconnecter</button>
+    <button class="chip" data-show="none" aria-pressed="false">Pas de serveur</button>
+    <button class="chip" data-show="editor" aria-pressed="false">Vu par un éditeur</button>
+  </div>
+  <div class="app" data-frame="settings">
+    <nav class="nav">
+      <div class="logo">linkiv<b>i</b></div>
+      <a><svg class="i"><use href="#home"/></svg>Accueil</a><a><svg class="i"><use href="#image"/></svg>Médias</a><a><svg class="i"><use href="#list"/></svg>Listes</a><a><svg class="i"><use href="#monitor"/></svg>Écrans</a><a class="on"><svg class="i"><use href="#cog"/></svg>Réglages</a>
+    </nav>
+    <div class="page">
+      <div class="page-head"><h2>Réglages</h2><span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter une application</span></div>
+      <div class="tabs"><span>Mon compte</span><span class="on">Applications</span><span>Widgets</span><span>Players</span><span>Membres</span><span>Entreprise</span><span>Offre</span></div>
+      <h3 class="app-group-title">Médias</h3>
+      <ul class="app-rows">
+        <li class="app-row"><span class="app-ico" style="background:#2f6fad"><svg class="i i-sm"><use href="#image"/></svg></span><span class="t"><b>Image</b><small>Une image de la médiathèque</small></span><span class="use">Dans 14 contenus · 4 listes</span><span class="switch"></span></li>
+        <li class="app-row"><span class="idot md">im</span><span class="t"><b>Immich</b><small>Les albums de votre serveur Immich, en diaporama.</small></span><span class="use">Dans 3 contenus · 2 listes</span><span class="switch"></span></li>
+        <li class="app-account" data-state="on off"><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch</b><small>Compte Immich « Affichage Horizon » · Immich 4.0 · clé …Qx7d · connecté le 20 déc. par Claire Martin</small></span><span class="btn btn-small"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Immich</span><span class="btn btn-small">Changer la clé…</span><span class="btn btn-small btn-ghost">Déconnecter</span></li>
+        <li class="app-account" data-state="on lost editor"><span class="avatar" style="background:var(--surface);color:var(--text-2)"><svg class="i i-sm"><use href="#refresh"/></svg></span><span class="t"><b>Mise à jour automatique</b><small>Quand un album change dans Immich, ses photos et vidéos sont reprises toutes seules, au plus tard 10 minutes après. Il reste à publier.</small></span><span class="switch" data-state="on lost"></span><span class="switch" data-state="editor" hidden style="opacity:.5"></span></li>
+        <li class="app-account" data-state="off" hidden><span class="avatar" style="background:var(--surface);color:var(--text-2)"><svg class="i i-sm"><use href="#refresh"/></svg></span><span class="t"><b>Mise à jour automatique</b><small>Désactivée : utilisez « Mettre à jour depuis Immich » dans chaque contenu.</small></span><span class="switch off"></span></li>
+        <li class="app-account" data-state="lost" hidden><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch <span class="tag tag-warn">À reconnecter</span></b><small>Immich refuse la clé depuis le 22 déc. (supprimée ou expirée). Les 3 contenus continuent de passer avec les photos déjà copiées.</small></span><span class="btn btn-small">Changer la clé…</span></li>
+        <li class="app-account" data-state="none" hidden><span class="avatar"><svg class="i i-sm"><use href="#link"/></svg></span><span class="t"><b>Aucun serveur Immich connecté</b><small>Sans serveur, on ne voit pas les albums et on ne peut pas en ajouter dans les listes.</small></span><span class="btn btn-small">Connecter un serveur</span></li>
+        <li class="app-account" data-state="editor" hidden><span class="avatar">HS</span><span class="t"><b>photos.horizon-sa.ch</b><small>Compte Immich « Affichage Horizon » · géré par les administrateurs</small></span></li>
+      </ul>
+      <p class="muted" style="font-size:13px;margin-top:10px">« À reconnecter » se voit aussi dans les « À faire » de l’Accueil (propriétaire et administrateurs), sur les lignes des contenus Immich et dans leurs fenêtres. Un serveur injoignable n’est <b>pas</b> « à reconnecter » : seule la mise à jour échoue, avec « Réessayer ».</p>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="medias">
+  <h2>4. Médias, onglet « Immich »</h2>
+  <p>Après « Médiathèque » et « Canva », dans l’ordre d’installation. On voit les <b>albums</b> du compte (les siens et ceux partagés avec lui), sans rien importer. Un clic ouvre l’album : ses photos et vidéos, plus récentes d’abord. Le bouton principal de l’album est « Ajouter l’album à une liste… ».</p>
+  <div class="mk-states" data-states="tab"><span>Vue :</span>
+    <button class="chip" data-show="albums" aria-pressed="true">Albums</button>
+    <button class="chip" data-show="album" aria-pressed="false">Un album ouvert</button>
+  </div>
+  <div class="app" data-frame="tab">
+    <nav class="nav">
+      <div class="logo">linkiv<b>i</b></div>
+      <a><svg class="i"><use href="#home"/></svg>Accueil</a><a class="on"><svg class="i"><use href="#image"/></svg>Médias</a><a><svg class="i"><use href="#list"/></svg>Listes</a><a><svg class="i"><use href="#layout"/></svg>Compositions</a><a><svg class="i"><use href="#monitor"/></svg>Écrans</a><a><svg class="i"><use href="#cog"/></svg>Réglages</a>
+    </nav>
+    <div class="page">
+      <div class="page-head"><h2>Médias</h2><span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Immich</span></div>
+      <div class="sources">
+        <span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span>
+        <span class="src"><span class="cdot">C</span>Canva</span>
+        <span class="src on"><span class="idot">im</span>Immich</span>
+      </div>
+      <div data-state="albums">
+        <div class="bar">
+          <span class="search"><svg class="i i-sm"><use href="#search"/></svg>Chercher un album</span>
+          <span class="chip on">Tous</span><span class="chip">Dans une liste</span>
+          <span class="spacer"></span><span class="count">6 albums</span>
+          <span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#refresh"/></svg>Actualiser</span>
+        </div>
+        <ul class="grid">
+          <li class="card album"><div class="thumb"><i class="p1"></i><i class="p3"></i><i class="p6"></i></div><div class="name">Fête de fin d’année 2026</div><div class="meta">128 photos · 6 vidéos · modifié hier</div><div class="use"><span class="pill ok">Dans 2 listes</span></div></li>
+          <li class="card album"><div class="thumb"><i class="p2"></i><i class="p5"></i><i class="p4"></i></div><div class="name">Sortie d’équipe au lac</div><div class="meta">64 photos · 2 vidéos · modifié le 9 déc.</div><div class="use"><span class="pill ok">Dans 1 liste</span></div></li>
+          <li class="card album"><div class="thumb"><i class="p8"></i><i class="p4"></i><i class="p2"></i></div><div class="name">Le Siège, nouveaux locaux</div><div class="meta">37 photos · modifié le 2 déc.</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+          <li class="card album"><div class="thumb"><i class="p7"></i><i class="p1"></i><i class="p5"></i></div><div class="name">Accueil des visiteurs</div><div class="meta">18 photos · 1 vidéo · modifié le 28 nov.</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+          <li class="card album"><div class="thumb"><i class="p6"></i><i class="p3"></i><i class="p7"></i></div><div class="name">Portes ouvertes</div><div class="meta">212 photos · 9 vidéos · modifié le 14 oct.<br><span class="muted" style="font-size:12px">Partagé par Marc Dubois</span></div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+        </ul>
+      </div>
+      <div data-state="album" hidden>
+        <div class="crumbs"><a>Albums</a><span class="sep">›</span><b>Fête de fin d’année 2026</b></div>
+        <div class="album-head">
+          <span class="muted">128 photos · 6 vidéos · modifié hier dans Immich</span><span class="pill ok">Dans 2 listes</span>
+          <span class="spacer"></span>
+          <span class="chip on">Tout</span><span class="chip">Photos</span><span class="chip">Vidéos</span>
+          <span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter l’album à une liste…</span>
+        </div>
+        <ul class="grid photos">
+          <li class="card photo"><div class="thumb p1"></div><div class="name">IMG_4120.jpg</div><div class="meta">19 déc. · 4032 × 3024</div></li>
+          <li class="card photo"><div class="thumb p3"><span class="dur"><svg class="i" style="width:10px;height:10px"><use href="#play"/></svg>0:42</span></div><div class="name">VID_0311.mov</div><div class="meta">19 déc. · vidéo 1080p</div></li>
+          <li class="card photo"><div class="thumb p6"></div><div class="name">IMG_4118.heic</div><div class="meta">19 déc. · 4032 × 3024</div></li>
+          <li class="card photo"><div class="thumb p7"></div><div class="name">DSC_8821.jpg</div><div class="meta">18 déc. · 6000 × 4000</div></li>
+          <li class="card photo"><div class="thumb p5"></div><div class="name">IMG_4102.jpg</div><div class="meta">18 déc. · 3024 × 4032</div></li>
+          <li class="card photo"><div class="thumb p2"></div><div class="name">IMG_4099.jpg</div><div class="meta">18 déc. · 4032 × 3024</div></li>
+          <li class="card photo"><div class="thumb p4"><span class="dur"><svg class="i" style="width:10px;height:10px"><use href="#play"/></svg>1:15</span></div><div class="name">VID_0309.mp4</div><div class="meta">18 déc. · vidéo 4K</div></li>
+        </ul>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">60 à la fois, puis « Afficher plus ». Les vignettes viennent d’Immich à l’affichage et ne sont pas gardées.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="visionneuse">
+  <h2>5. Visionneuse d’une photo ou d’une vidéo</h2>
+  <p>Gabarit de la visionneuse des médias : infos à gauche, la photo en grand à droite (la vidéo se lit), flèches et « 3 sur 134 » dans l’album. Pas d’ajout d’une photo seule dans une liste : on copie la photo dans la médiathèque, ou on ajoute l’album.</p>
+  <div class="stage">
+    <div class="modal">
+      <div class="modal-head"><span class="idot md">im</span><h3>IMG_4118.heic</h3><span class="muted">3 sur 134</span><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
+      <div class="viewer">
+        <div class="info">
+          <dl>
+            <dt>Type</dt><dd>Photo · 4032 × 3024 · paysage</dd>
+            <dt>Prise le</dt><dd>19 déc. 2026 à 19 h 42</dd>
+            <dt>Album</dt><dd>Fête de fin d’année 2026</dd>
+            <dt>Utilisée dans</dt><dd><a>Hall d’entrée</a> (sur 3 écrans), <a>Salle de pause</a> (sur 1 écran), avec son album</dd>
+          </dl>
+          <div class="actions">
+            <span class="btn btn-primary"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter l’album à une liste…</span>
+            <span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir dans Immich</span>
+          </div>
+          <div class="box">
+            <b>Copier dans la médiathèque</b>
+            <span class="note">Fait un média ordinaire de cette photo (environ 3 Mo) : il ne suit plus Immich, et sert dans les applications Image et Diaporama.</span>
+            <div style="margin-top:10px"><span class="btn btn-small"><svg class="i i-sm"><use href="#download"/></svg>Copier la photo</span></div>
+          </div>
+        </div>
+        <div class="view">
+          <div class="view-top"><span>Aperçu venu d’Immich</span><span>← → pour parcourir l’album</span></div>
+          <div class="screen"><div class="slide p6" style="aspect-ratio:4/3;width:70%"></div><span class="arrow l">‹</span><span class="arrow r">›</span></div>
+          <div class="strip"><span class="p1"></span><span class="p3"></span><span class="p6 on"></span><span class="p7"></span><span class="p5"></span><span class="p2"></span><span class="p4"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="ajouter">
+  <h2>6. Ajouter l’album à une liste</h2>
+  <p>Depuis l’onglet Médias (petite fenêtre ci-dessous) ou depuis la colonne des applications d’une liste (grande fenêtre d’ajout, qui montre les mêmes albums). Ensuite la liste s’ouvre sur la fenêtre « Préparation », qui suit la copie des photos et vidéos ; c’est seulement là que des fichiers sont gardés sur Linkivi.</p>
+  <div class="row">
+  <div class="stage" style="flex:1 1 560px">
+    <div class="modal small-modal">
+      <div class="modal-head"><span class="idot md">im</span><h3>Ajouter « Fête de fin d’année 2026 » à une liste</h3></div>
+      <div class="form">
+        <div><div class="label">Liste</div><div class="select"><span class="th"></span>Hall d’entrée<span class="muted" style="font-size:13px">· 8 contenus</span><svg class="i i-sm chev"><use href="#chev"/></svg></div></div>
+        <div><div class="label">Quelles photos et vidéos</div>
+          <div class="modes">
+            <div class="mode on"><span class="ico"><svg class="i"><use href="#image"/></svg></span><b>Les 50 plus récentes</b><small>Les nouvelles arrivent à chaque mise à jour</small></div>
+            <div class="mode"><span class="ico"><svg class="i"><use href="#list"/></svg></span><b>Tout l’album</b><small>134 éléments : 100 au plus</small></div>
+          </div>
+        </div>
+        <p class="note" style="margin:0">Photos 10 s chacune, vidéos en entier et sans son. Tout se règle ensuite dans la fenêtre du contenu.</p>
+      </div>
+      <div class="modal-foot"><span class="btn">Annuler</span><span class="btn btn-primary">Ajouter</span></div>
+    </div>
+  </div>
+  <div class="stage" style="flex:1 1 420px">
+    <div class="modal small-modal">
+      <div class="modal-head"><span class="idot md">im</span><h3>Préparation</h3></div>
+      <div class="form">
+        <b>Fête de fin d’année 2026</b>
+        <div class="export-line"><span>Copie depuis Immich · 34 sur 50</span></div>
+        <span class="progress"><i style="width:68%"></i></span>
+        <span class="hint">Vous pouvez fermer cette fenêtre : la copie continue. La ligne de la liste dit « En préparation » jusqu’à la fin ; les vidéos sont converties comme à l’import.</span>
+      </div>
+      <div class="modal-foot"><span class="btn">Fermer</span></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="demo" id="contenu">
+  <h2>7. Fenêtre du contenu « Album Immich »</h2>
+  <p>Grande fenêtre d’aperçu (réglages à gauche, aperçu à droite), dans l’ordre des fenêtres Canva et Diaporama : album, « Depuis Immich », nom, choix des éléments, ordre, durée des photos, vidéos, transition, période, cadrage. La bande sous l’aperçu montre les éléments copiés ; une coche retire un élément sans le supprimer d’Immich.</p>
+  <div class="mk-states" data-states="content"><span>État :</span>
+    <button class="chip" data-show="ok" aria-pressed="true">À jour</button>
+    <button class="chip" data-show="auto" aria-pressed="false">Mis à jour automatiquement</button>
+    <button class="chip" data-show="news" aria-pressed="false">Nouveautés (auto coupée)</button>
+    <button class="chip" data-show="busy" aria-pressed="false">Mise à jour en cours</button>
+    <button class="chip" data-show="done" aria-pressed="false">Mise à jour faite</button>
+    <button class="chip" data-show="fail" aria-pressed="false">Serveur injoignable</button>
+    <button class="chip" data-show="gone" aria-pressed="false">Album supprimé</button>
+  </div>
+  <div class="stage" data-frame="content">
+    <div class="modal content-modal">
+      <div class="modal-head"><span class="idot md">im</span><h3>Fête de fin d’année 2026</h3><span class="muted">Hall d’entrée</span><span class="btn btn-small btn-ghost"><svg class="i i-sm"><use href="#x"/></svg></span></div>
+      <div class="split">
+        <div class="settings">
+          <div>
+            <div class="set-title"><b>Album</b></div>
+            <div class="pick"><span class="pt"><i class="p1"></i><i class="p3"></i><i class="p6"></i></span><span><b>Fête de fin d’année 2026</b><small>134 éléments dans Immich · 128 photos, 6 vidéos</small><span class="btn btn-small"><svg class="i i-sm"><use href="#image"/></svg>Changer d’album…</span></span></div>
+            <p class="alert alert-warn" data-state="gone" hidden style="margin-top:10px">Cet album n’existe plus dans Immich. Les 50 éléments déjà copiés continuent de passer, mais ne peuvent plus être mis à jour.</p>
+          </div>
+          <div>
+            <div class="set-title"><b>Depuis Immich</b></div>
+            <div class="export-line" data-state="ok fail gone">Copié le 18 déc. à 10 h 12</div>
+            <div class="export-line" data-state="auto" hidden><span>Mis à jour automatiquement aujourd’hui à 23 h 10</span><span class="tag tag-info">À publier</span></div>
+            <div class="export-line" data-state="news" hidden><span>Copié le 18 déc. à 10 h 12</span><span class="tag tag-warn">12 nouveaux éléments dans Immich</span></div>
+            <div class="export-line" data-state="busy" hidden><b>Mise à jour · 7 sur 12</b></div>
+            <span class="progress" data-state="busy" hidden><i style="width:58%"></i></span>
+            <div class="export-line" data-state="done" hidden><span>Copié aujourd’hui à 23 h 48</span><span class="tag tag-info">À publier</span></div>
+            <span class="btn" data-state="ok news auto"><svg class="i i-sm"><use href="#refresh"/></svg>Mettre à jour depuis Immich</span>
+            <p class="hint" data-state="ok news auto" style="margin:6px 0 0">Reprend l’album tel qu’il est dans Immich, sans attendre la mise à jour automatique. Les écrans le reçoivent au prochain « Publier ».</p>
+            <p class="hint" data-state="busy" hidden style="margin:0">Vous pouvez fermer la fenêtre : la mise à jour continue. Jusqu’à la fin, les écrans gardent les éléments d’avant.</p>
+            <p class="hint" data-state="done" hidden style="margin:0">12 éléments ajoutés, 2 retirés (supprimés de l’album). Les écrans de la liste passent « À publier ».</p>
+            <p class="alert alert-error" data-state="fail" hidden style="margin:0">Mise à jour impossible : photos.horizon-sa.ch ne répond pas. Les éléments d’avant sont gardés. <span class="btn btn-small" style="margin-left:6px">Réessayer</span></p>
+          </div>
+          <div class="field"><label>Nom dans la liste</label><div class="input" style="font-family:inherit;font-size:14px">Fête de fin d’année 2026</div></div>
+          <div>
+            <div class="set-title"><b>Éléments</b><span class="muted">48 sur 50</span></div>
+            <div class="seg"><span class="on">Les plus récents</span><span>Tout l’album</span></div>
+            <div class="toggle-line" style="margin-top:10px"><span>Nombre</span><span class="stepper"><span>−</span><b>50</b><span>+</span></span></div>
+            <p class="hint" style="margin:6px 0 0">De 1 à 100. À chaque mise à jour, les nouveaux éléments arrivent et les plus anciens sortent. Les coches de la bande sont gardées.</p>
+          </div>
+          <div>
+            <div class="set-title"><b>Ordre</b></div>
+            <div class="seg"><span class="on">Plus récents d’abord</span><span>Plus anciens d’abord</span><span>Au hasard</span></div>
+          </div>
+          <div>
+            <div class="set-title"><b>Durée par photo</b></div>
+            <span class="stepper"><span>−</span><b>0:10</b><span>+</span></span>
+            <div class="total"><span>44 photos × 10 s + 4 vidéos</span><b>9:52</b></div>
+          </div>
+          <div>
+            <div class="set-title"><b>Vidéos</b></div>
+            <div class="toggle-line"><span>Son</span><span class="switch off"></span></div>
+            <p class="hint" style="margin:6px 0 0">Les vidéos passent en entier, une fois. 60 minutes au plus pour tout le contenu.</p>
+          </div>
+          <div>
+            <div class="set-title"><b>Transition</b></div>
+            <div class="seg"><span class="on">Fondu</span><span>Glisser</span><span>Aucune</span></div>
+          </div>
+          <div class="toggle-line"><span>Période de diffusion</span><span class="switch off"></span></div>
+          <div>
+            <div class="set-title"><b>Cadrage</b></div>
+            <div class="seg"><span class="on">Image entière</span><span>Remplir l’écran</span></div>
+            <div class="seg" style="margin-top:8px"><span class="on">Fond flouté</span><span>Noir</span><span>Couleur</span></div>
+            <p class="hint" style="margin:6px 0 0">Une photo en portrait sur un écran paysage est montrée en entier, sur un fond flouté.</p>
+          </div>
+        </div>
+        <div class="preview">
+          <div class="ptool"><h4>Aperçu <span class="muted" style="font-weight:400">· 1 sur 48</span></h4><span><span class="chip on">Paysage</span> <span class="chip">Portrait</span></span></div>
+          <div class="stage-black"><div class="shot p1"><span class="cap">Fondu · 10 s</span></div></div>
+          <div class="pstrip">
+            <span class="pchip p1 on new" data-state="done auto" hidden><span class="ck">✓</span></span>
+            <span class="pchip p1 on" data-state="ok news busy fail gone"><span class="ck">✓</span></span>
+            <span class="pchip p3"><span class="ck">✓</span><span class="dur" style="bottom:3px;right:3px">0:42</span></span>
+            <span class="pchip p6"><span class="ck">✓</span></span>
+            <span class="pchip p7 out"><span class="ck">✓</span></span>
+            <span class="pchip p5"><span class="ck">✓</span></span>
+            <span class="pchip p2"><span class="ck">✓</span></span>
+            <span class="pchip p4"><span class="ck">✓</span><span class="dur" style="bottom:3px;right:3px">1:15</span></span>
+            <span class="pchip p8 out"><span class="ck">✓</span></span>
+            <span class="pchip p1"><span class="ck">✓</span></span>
+          </div>
+          <p class="hint" style="margin:0">Un clic sur un élément le montre ; sa coche dit s’il passe. Un élément décoché reste décoché après les mises à jour.</p>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between"><span class="btn btn-danger-outline">Retirer de la liste</span><span style="display:flex;gap:10px"><span class="btn">Annuler</span><span class="btn btn-primary">Enregistrer</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="liste">
+  <h2>8. Dans la liste</h2>
+  <p>Une ligne comme un diaporama : vignette, nom, étiquettes et durée. Avec la mise à jour automatique, la ligne dit « mis à jour automatiquement le … » et la liste passe « À publier ». Si elle est coupée, « 12 nouveaux dans Immich » apparaît quand Linkivi voit l’album changé.</p>
+  <ul class="list-rows">
+    <li class="lrow"><span class="n">1</span><span class="app-ico" style="background:#2f6fad"><svg class="i i-sm"><use href="#image"/></svg></span><span class="lt p8"></span><span><b>Bienvenue</b><span class="labels"><span>Image</span><span>Remplir</span></span></span><span class="time">0:15</span></li>
+    <li class="lrow"><span class="n">2</span><span class="idot md">im</span><span class="lt p1"></span><span><b>Fête de fin d’année 2026</b><span class="labels"><span>48 éléments</span><span>Plus récents d’abord</span><span>10 s chacune</span><span>Fondu</span><span class="info">Mis à jour automatiquement aujourd’hui à 23 h 10</span></span></span><span class="time">9:52</span></li>
+    <li class="lrow"><span class="n">3</span><span class="idot md">im</span><span class="lt p2"></span><span><b>Sortie d’équipe au lac</b><span class="labels"><span>66 éléments</span><span>Au hasard</span><span>8 s chacune</span><span class="warn">Serveur Immich à reconnecter</span></span></span><span class="time">9:24</span></li>
+    <li class="lrow"><span class="n">4</span><span class="cdot" style="width:28px;height:28px;font-size:12px">C</span><span class="lt" style="background:linear-gradient(135deg,#1f2a44,#2f6fad)"></span><span><b>Bienvenue au Siège</b><span class="labels"><span>Canva</span><span>5 pages</span></span></span><span class="time">0:50</span></li>
+  </ul>
+</section>
+
+<section class="demo" id="etats">
+  <h2>9. États de l’onglet et de la fenêtre d’ajout</h2>
+  <div class="states">
+    <div class="state"><span class="big"><span class="idot md">im</span></span><b>Aucun serveur Immich connecté</b><p>Connectez le serveur Immich de l’entreprise pour voir vos albums ici.</p><span class="btn btn-primary">Connecter Immich</span><span class="who">Les autres lisent : « Demandez à un administrateur de connecter Immich. »</span></div>
+    <div class="state"><span class="big" style="background:var(--warn-bg);color:var(--warn-text)"><svg class="i"><use href="#link"/></svg></span><b>Serveur Immich à reconnecter</b><p>Immich refuse la clé. Les contenus déjà dans les listes continuent de passer.</p><span class="btn btn-primary">Changer la clé…</span></div>
+    <div class="state"><span class="big" style="background:var(--danger-bg);color:var(--danger-text)"><svg class="i"><use href="#alert"/></svg></span><b>Immich ne répond pas</b><p>photos.horizon-sa.ch est injoignable depuis Internet. Les écrans ne sont pas touchés.</p><span class="btn">Réessayer</span></div>
+    <div class="state"><span class="big"><svg class="i"><use href="#folder"/></svg></span><b>Aucun album</b><p>Ce compte Immich n’a pas d’album. Créez-en un dans Immich, ou partagez-en un avec ce compte.</p><span class="btn"><svg class="i i-sm"><use href="#external"/></svg>Ouvrir Immich</span></div>
+  </div>
+</section>
+
+<section class="demo" id="telephone">
+  <h2>10. Téléphone</h2>
+  <div class="phones">
+    <div class="phone">
+      <h4>Médias</h4>
+      <div class="sources"><span class="src"><svg class="i i-sm"><use href="#image"/></svg>Médiathèque</span><span class="src"><span class="cdot">C</span>Canva</span><span class="src on"><span class="idot">im</span>Immich</span></div>
+      <ul class="grid">
+        <li class="card album"><div class="thumb"><i class="p1"></i><i class="p3"></i><i class="p6"></i></div><div class="name">Fête de fin d’année</div><div class="use"><span class="pill ok">Dans 2 listes</span></div></li>
+        <li class="card album"><div class="thumb"><i class="p2"></i><i class="p5"></i><i class="p4"></i></div><div class="name">Sortie au lac</div><div class="use"><span class="pill ok">Dans 1 liste</span></div></li>
+        <li class="card album"><div class="thumb"><i class="p8"></i><i class="p4"></i><i class="p2"></i></div><div class="name">Le Siège</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+        <li class="card album"><div class="thumb"><i class="p7"></i><i class="p1"></i><i class="p5"></i></div><div class="name">Accueil des visiteurs</div><div class="use"><span class="pill">Dans aucune liste</span></div></li>
+      </ul>
+    </div>
+    <div class="phone">
+      <h4 style="font-size:18px">Fête de fin d’année 2026</h4>
+      <p class="muted" style="margin:0 4px 10px;font-size:13px">128 photos · 6 vidéos</p>
+      <span class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px"><svg class="i i-sm"><use href="#plus"/></svg>Ajouter l’album à une liste…</span>
+      <ul class="grid photos" style="grid-template-columns:repeat(3,1fr);gap:4px">
+        <li class="thumb p1" style="border-radius:4px"></li><li class="thumb p3" style="border-radius:4px;position:relative"><span class="dur">0:42</span></li><li class="thumb p6" style="border-radius:4px"></li><li class="thumb p7" style="border-radius:4px"></li><li class="thumb p5" style="border-radius:4px"></li><li class="thumb p2" style="border-radius:4px"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="cas">
+  <h2>Ce qui se passe quand…</h2>
+  <div class="cases">
+    <div><b>Une photo est ajoutée dans l’album</b><span>Mise à jour automatique : Linkivi la copie au plus tard 10 minutes après, la liste passe « À publier ». Coupée : la ligne dit « N nouveaux dans Immich » et « Mettre à jour » la copie. Puis « Publier ».</span></div>
+    <div><b>Une photo est supprimée dans Immich</b><span>Elle passe toujours jusqu’à la prochaine mise à jour, qui la retire.</span></div>
+    <div><b>La clé est supprimée dans Immich</b><span>« À reconnecter » partout ; les écrans continuent avec les éléments copiés.</span></div>
+    <div><b>Le serveur est éteint ou l’écran est sans Internet</b><span>Les écrans ne le voient pas : ils passent les fichiers déjà copiés chez Linkivi et gardés sur l’appareil. Seuls l’onglet Médias et la mise à jour disent « Immich ne répond pas » ; l’automatique réessaie au tour suivant.</span></div>
+    <div><b>On déconnecte ou on change de serveur</b><span>Rien n’est effacé ; les albums de l’ancien serveur ne se mettent plus à jour (« Album introuvable sur ce serveur »).</span></div>
+    <div><b>On désinstalle Immich</b><span>Comme Canva : confirmation, ses contenus quittent les écrans au prochain « Publier », réglages gardés pour une réinstallation, serveur déconnecté.</span></div>
+    <div><b>Photo HEIC ou RAW</b><span>Linkivi prend la version lisible qu’Immich a déjà faite (JPEG en grand format) ; jamais de HEIC sur un écran.</span></div>
+    <div><b>Album de plus de 100 éléments</b><span>« Tout l’album » s’arrête aux 100 plus récents et le dit sous le champ ; plus de 60 minutes est refusé comme un diaporama.</span></div>
+  </div>
+</section>
+
+<div class="decisions">
+  <h2>Décisions (validées le 20 déc.)</h2>
+  <p>Les 13 recommandations sont acceptées. Ajouts de l’utilisateur : « Tester » dans la connexion (14) et la mise à jour automatique (15).</p>
+  <ol>
+    <li><b>Place dans le Store et la colonne des listes.</b> <span class="rec">Recommandé : rubrique Médias, toutes les offres</span>, pastille ronde bleue « im » sans logo officiel.</li>
+    <li><b>Un seul serveur Immich par entreprise.</b> <span class="rec">Recommandé : oui</span>, comme Canva ; conseil d’un compte Immich dédié à l’affichage avec les albums partagés avec lui.</li>
+    <li><b>Essai à la connexion.</b> <span class="rec">Recommandé : « Connecter » vérifie version, clé et droits, et refuse avec un message précis</span> (clé refusée, droits manquants, adresse locale, injoignable, version 2 ou plus ancienne).</li>
+    <li><b>Albums montrés.</b> <span class="rec">Recommandé : ceux du compte et ceux partagés avec lui</span>, plus récemment modifiés d’abord, recherche par nom, filtre « Dans une liste ».</li>
+    <li><b>Ajout d’une photo seule dans une liste.</b> <span class="rec">Recommandé : non</span> ; on ajoute l’album, ou on copie la photo dans la médiathèque (puis Image ou Diaporama).</li>
+    <li><b>Quels éléments d’un album.</b> <span class="rec">Recommandé : « Les plus récents » (50 par défaut, de 1 à 100) ou « Tout l’album » (100 au plus)</span>, avec des coches dans la bande pour en retirer, gardées après les mises à jour.</li>
+    <li><b>Ordre.</b> <span class="rec">Recommandé : plus récents d’abord (par défaut), plus anciens d’abord, au hasard</span>.</li>
+    <li><b>Photos et vidéos mélangées dans un seul contenu.</b> <span class="rec">Recommandé : oui</span> ; une durée pour toutes les photos, vidéos en entier, une fois, son coupé par défaut. Pas d’extrait ni de réglage par élément (à l’inverse des diaporamas), pour rester simple ; si besoin, copier dans la médiathèque.</li>
+    <li><b>Qualité copiée.</b> <span class="rec">Recommandé : la photo en grand format</span> (l’original s’il est en JPEG, PNG ou WebP, sinon la version lisible faite par Immich), réduite à la taille d’écran 4K au plus ; les vidéos passent par la conversion habituelle (1080p).</li>
+    <li><b>Voir les nouveautés.</b> <span class="rec">Recommandé : « N nouveaux dans Immich » calculé à l’ouverture de la liste, de la fenêtre ou de l’onglet</span> quand la mise à jour automatique est coupée ; pas d’e-mail.</li>
+    <li><b>Fichiers copiés.</b> <span class="rec">Recommandé : gardés avec le contenu, hors de la médiathèque</span> (comme les pages Canva) ; une mise à jour retire ceux qui ne servent plus.</li>
+    <li><b>Droits.</b> <span class="rec">Recommandé : comme Canva</span> : tout membre voit l’onglet ; éditeurs et plus ajoutent, mettent à jour, copient ; propriétaire et administrateurs connectent.</li>
+    <li><b>Rien n’est modifié dans Immich.</b> <span class="rec">Recommandé : lecture seule</span> ; « Ouvrir Immich » pour gérer les albums.</li>
+    <li><b>Bouton « Tester ».</b> <span class="rec">Décidé : oui</span>, à côté de « Connecter », sans rien enregistrer.</li>
+    <li><b>Mise à jour automatique.</b> <span class="rec">Décidé : comme Canva</span> : un interrupteur pour toute l’entreprise sous le serveur, activé à l’installation ; chaque album lu au plus toutes les 10 minutes, même sans personne dans Linkivi ; jamais de republication seule, la liste passe « À publier ».</li>
+  </ol>
+</div>
+
+<script>
+document.querySelectorAll('.mk-states').forEach(function (bar) {
+  var name = bar.dataset.states;
+  var frame = document.querySelector('[data-frame="' + name + '"]');
+  bar.querySelectorAll('button[data-show]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.dataset.show;
+      bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      frame.querySelectorAll('[data-state]').forEach(function (el) {
+        el.hidden = el.dataset.state.split(' ').indexOf(s) < 0;
+      });
+    });
+  });
+});
+</script>
+</body>
+</html>

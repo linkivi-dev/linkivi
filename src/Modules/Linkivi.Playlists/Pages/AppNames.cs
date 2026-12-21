@@ -13,6 +13,7 @@ internal static class AppNames
         Applications.Scene => "AppScene",
         Applications.Weather => "AppWeather",
         Applications.Canva => "AppCanva",
+        Applications.Immich => "AppImmich",
         _ => "AppImage",
     };
 
@@ -25,7 +26,7 @@ internal static class AppNames
         var all = items.ToList();
         return new (string Group, IReadOnlyList<T> Items)[]
         {
-            ("GroupMedia", all.Where(i => app(i) is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides).ToList()),
+            ("GroupMedia", all.Where(i => app(i) is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides or Applications.Immich).ToList()),
             ("GroupCreate", all.Where(i => app(i) == Applications.Composition).ToList()),
             ("GroupWeb", all.Where(i => app(i) is Applications.Rss or Applications.Weather).ToList()),
             ("GroupDocuments", all.Where(i => app(i) == Applications.Canva).ToList()),

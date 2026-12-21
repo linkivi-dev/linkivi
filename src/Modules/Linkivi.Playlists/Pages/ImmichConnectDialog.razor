@@ -1,0 +1,104 @@
+@* « Connecter votre serveur Immich » (applications.md, rules 104 and 105; maquette applications-immich.html, section 2): opened right after
+   « Installer », from Réglages › Applications and with « Changer la clé… ». « Tester » tries without keeping anything; « Connecter » tries,
+   then keeps the server. *@
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<ImmichText> T
+@inject IImmichAccount Immich
+@inject NavigationManager Navigation
+
+<div class="overlay">
+  <EditForm Model="Input" FormName="immich-connect" OnSubmit="SubmitAsync" class="modal" role="dialog" aria-modal="true" aria-labelledby="immich-title" data-immich-connect>
+    <div class="modal-head">
+      <h2 id="immich-title" class="with-dot"><AppDot App="@Applications.Immich" Small="true" />@T["ConnectTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Later"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body fields">
+      <p>@T["ConnectText", Organization]</p>
+      <Field Id="immich-address" Label="@T["Address"]" Error="@(test?.Problem == ImmichProblem.Address ? T["ProblemAddress"].Value : null)" Hint="@T["AddressHint"]">
+        <InputText id="immich-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://photos.horizon-sa.ch" @bind-Value="Input!.Address" />
+      </Field>
+      <Field Id="immich-key" Label="@T["Key"]" Error="@(test?.Problem == ImmichProblem.KeyRefused ? T["ProblemKeyRefused"].Value : null)" Hint="@T["KeyHint"]">
+        <InputText id="immich-key" type="password" autocomplete="off" spellcheck="false" @bind-Value="Input!.Key" />
+      </Field>
+      <details class="immich-howto" open="@(test is null)">
+        <summary>@T["HowTo"]</summary>
+        <ol>
+          <li>@T["HowTo1"]</li>
+          <li>@T["HowTo2"] <span class="immich-rights">@foreach (var right in IImmichAccount.Rights)
+            {
+              <code>@right</code>
+            }</span></li>
+          <li>@T["HowTo3"]</li>
+        </ol>
+        <p class="hint">@T["Tip"]</p>
+      </details>
+      @switch (test)
+      {
+        case { Ok: true } ok:
+          <p class="alert alert-success" role="status" data-immich-test="ok"><b>@T["Success"]</b> @T["SuccessDetail", ok.UserName, ok.Version, Albums(ok.Albums)]</p>
+          break;
+        case { Problem: ImmichProblem.MissingRights } missing:
+          <p class="alert alert-error" role="alert" data-immich-test="rights">@T["ProblemMissingRights", string.Join(", ", missing.Missing)]</p>
+          break;
+        case { Problem: ImmichProblem.Unreachable }:
+          <p class="alert alert-error" role="alert" data-immich-test="down">@T["ProblemUnreachable"]</p>
+          break;
+        case { Problem: ImmichProblem.TooOld } old:
+          <p class="alert alert-error" role="alert" data-immich-test="old">@T["ProblemTooOld", old.Version]</p>
+          break;
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back" style="margin-right:auto">@T["Later"]</a>
+      <button class="btn btn-secondary" type="submit" name="Input.Action" value="test"><Icon Name="refresh" Class="i-sm" />@T["Test"]</button>
+      <button class="btn btn-primary" type="submit" name="Input.Action" value="connect">@T["Connect"]</button>
+    </div>
+  </EditForm>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Organization { get; set; } = "";
+
+  /// <summary>The address of the server already connected, written in the field for « Changer la clé… ».</summary>
+  [Parameter]
+  public string? Address { get; set; }
+
+  [SupplyParameterFromForm(FormName = "immich-connect")]
+  private ConnectInput? Input { get; set; }
+
+  private ImmichTest? test;
+
+  protected override void OnInitialized() => Input ??= new() { Address = Address };
+
+  private async Task SubmitAsync()
+  {
+    if (Input!.Action == "connect")
+    {
+      test = await Immich.ConnectAsync(Input.Address, Input.Key);
+      if (test.Ok)
+      {
+        Navigation.NavigateTo($"{Back}?immich=connected");
+      }
+
+      return;
+    }
+
+    test = await Immich.TestAsync(Input.Address, Input.Key);
+  }
+
+  private string Albums(int count) => count switch { 0 => T["AlbumsNone"], 1 => T["AlbumsOne"], _ => T["AlbumsMany", count] };
+
+  private sealed class ConnectInput
+  {
+    public string? Address { get; set; }
+
+    public string? Key { get; set; }
+
+    /// <summary>« test » or « connect », the button pressed.</summary>
+    public string? Action { get; set; }
+  }
+}
