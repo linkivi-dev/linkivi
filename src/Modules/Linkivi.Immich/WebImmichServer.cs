@@ -83,6 +83,12 @@ internal sealed class WebImmichServer(ImmichHttp http) : IImmichServer
             _ => $"assets/{itemId:D}/original",
         };
         var response = await http.FileAsync(address, path, key, wanted == ImmichWanted.Video ? range : null, cancellationToken).ConfigureAwait(false);
+        if (response is not null && ToOriginal(wanted, response.StatusCode))
+        {
+            response.Dispose();
+            response = await http.FileAsync(address, $"assets/{itemId:D}/original", key, null, cancellationToken).ConfigureAwait(false);
+        }
+
         if (response is null)
         {
             return new Heard<ImmichFile>(Hearing.Down);
@@ -101,6 +107,13 @@ internal sealed class WebImmichServer(ImmichHttp http) : IImmichServer
         return Heard<ImmichFile>.Of(new ImmichFile(new Owned(content, response), type, response.Content.Headers.ContentLength,
             response.StatusCode == HttpStatusCode.PartialContent ? response.Content.Headers.ContentRange?.ToString() : null));
     }
+
+    /// <summary>
+    /// Immich makes no large picture of a photo that browsers already show (« fullsize » off, its default): it sends the original instead, by a
+    /// redirection, which Linkivi never follows (ADR 0039). The original of the same item is then asked for, on the same server.
+    /// </summary>
+    internal static bool ToOriginal(ImmichWanted wanted, HttpStatusCode status) =>
+        wanted == ImmichWanted.Full && (int)status is >= 300 and < 400;
 
     private static Heard<T> Read<T>(HttpStatusCode? status, T? value) =>
         status == HttpStatusCode.OK && value is not null ? Heard<T>.Of(value) : new Heard<T>(HearingOf(status));
