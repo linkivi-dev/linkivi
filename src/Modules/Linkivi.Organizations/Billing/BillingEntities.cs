@@ -112,6 +112,11 @@ internal sealed class Subscription : IOrganizationOwned
 
     public decimal? NextPrice { get; set; }
 
+    /// <summary>The payment date the renewal reminders were sent for, and how many (facturation.md, rule 18): a new period starts again.</summary>
+    public DateTimeOffset? RenewalRemindedEnd { get; set; }
+
+    public int RenewalRemindersSent { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 
     /// <summary>What the subscription costs per period, excluding VAT.</summary>

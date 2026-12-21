@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeSubject" xml:space="preserve"><value>Bienvenue sur Linkivi : l'espace {0} est prêt</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Bonjour {0},
+
+Votre espace {2} est créé sur Linkivi. {3}
+
+Ouvrir Linkivi : {1}
+
+Pour commencer, en trois étapes :
+1. Importez une image ou une vidéo dans Médias : {4}
+2. Créez une liste et ajoutez-y vos médias : {5}
+3. Connectez un écran dans Écrans : {6}
+   Sur l'écran, ouvrez {7} dans un navigateur, ou installez le player Android TV ou Raspberry Pi depuis Réglages › Players : {8}
+{9}</value></data>
+  <data name="WelcomeTrial" xml:space="preserve"><value>Votre essai gratuit dure jusqu'au {0}, avec toutes les fonctions.</value></data>
+  <data name="WelcomePlan" xml:space="preserve"><value>Votre offre : {0}.</value></data>
+  <data name="ContactLine" xml:space="preserve"><value>
+Une question ? Écrivez-nous : {0}</value></data>
+  <data name="TrialSubject" xml:space="preserve"><value>Votre essai Linkivi se termine le {0}</value></data>
+  <data name="TrialBody" xml:space="preserve"><value>Bonjour {0},
+
+L'essai de {2} sur Linkivi se termine le {3} à {4}.
+
+Ensuite, le compte sera suspendu : vos écrans afficheront « Compte suspendu » et vos données seront gardées 30 jours, puis supprimées.
+
+Pour continuer sans interruption, choisissez une offre : {1}</value></data>
+  <data name="RenewalSubject" xml:space="preserve"><value>Prochain paiement Linkivi le {0}</value></data>
+  <data name="FirstPaymentSubject" xml:space="preserve"><value>Premier paiement Linkivi le {0}</value></data>
+  <data name="RenewalBody" xml:space="preserve"><value>Bonjour {0},
+
+Le {3}, l'abonnement de {2} sera payé par carte :
+Offre {4}, {5}, pour {8}
+Montant : {6} CHF HT, soit {7} CHF TVA comprise{9}
+
+Pour changer de carte ou d'offre, ou pour résilier, ouvrez Réglages › Offre : {1}</value></data>
+  <data name="ScreensOne" xml:space="preserve"><value>{0} écran</value></data>
+  <data name="ScreensMany" xml:space="preserve"><value>{0} écrans</value></data>
+  <data name="CardLine" xml:space="preserve"><value>
+Carte : {0}</value></data>
+  <data name="PaidMonthly" xml:space="preserve"><value>payée par mois</value></data>
+  <data name="PaidYearly" xml:space="preserve"><value>payée par an</value></data>
+  <data name="Plan_Free" xml:space="preserve"><value>Essai</value></data>
+  <data name="Plan_Essential" xml:space="preserve"><value>Essentiel</value></data>
+  <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Plan_OnPremise" xml:space="preserve"><value>On premise</value></data>
+</root>
