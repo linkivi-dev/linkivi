@@ -62,6 +62,17 @@ internal static class PlayerEndpoints
             })
             .Produces<Stream>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")
             .WithSummary("An image of the playlist the screen shows, with the token.");
+        api.MapGet("/media/{id:guid}/link", async Task<Results<Ok<PlayerMediaLink>, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                http.Response.Headers.CacheControl = "no-store";
+                return await player.MediaLinkAsync(screen, id, cancellationToken) is { } link ? TypedResults.Ok(link) : TypedResults.NotFound();
+            })
+            .WithSummary("Where to download a media the screen shows: a signed address of the object store, or null for « /media/{id} ».");
         api.MapGet("/feeds/{key}", async Task<Results<Ok<PlayerNews>, NotFound, UnauthorizedHttpResult>> (string key, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)

@@ -4,6 +4,8 @@
 @inject ProviderSettings Settings
 @inject AddedSettings Added
 @inject StripeSettings Stripe
+@inject StorageSettings Storage
+@inject IStringLocalizer<StorageText> S
 @inject IStringLocalizer<IntegrationText> T
 @inject IStringLocalizer<AddedText> A
 
@@ -23,6 +25,10 @@
   {
     <p class="alert alert-neutral">@T["NonePlugged"]</p>
   }
+  @if (storage is not null)
+  {
+    <StorageBlock Facts="storage" />
+  }
   <ProviderBlock Use="Payment" Lines="@lines.Where(l => l.Provider.IsStripe).ToList()" Stripe="stripe" />
   <ProviderBlock Use="Apps" Lines="@lines.Where(l => l.Provider.Apps).ToList()" />
   <ProviderBlock Use="SignIn" Lines="@lines.Where(l => l.Provider.SignIn).ToList()" AddedPlugged="added.Count">
@@ -31,7 +37,11 @@
   </ProviderBlock>
   <p class="muted">@T["JournalNote"]</p>
 </div>
-@if (Add is { } add && (addDetails is not null || (add == "new" && newKey.Length > 0)))
+@if (Plug == MediaStoreKeysReader.Key && storage is not null)
+{
+  <StorageDialog Facts="storage" Back="@Path" Replace="Replace == 1" />
+}
+else if (Add is { } add && (addDetails is not null || (add == "new" && newKey.Length > 0)))
 {
   <AddDialog Details="addDetails" Key="@(addDetails?.Row.Key ?? newKey)" Back="@Path" />
 }
@@ -84,12 +94,14 @@ else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged 
 
   private IReadOnlyList<ProviderLine> lines = [];
   private StripeFacts? stripe;
+  private StorageFacts? storage;
   private ProviderDetails? details;
   private IReadOnlyList<AddedLine> added = [];
   private AddedDetails? addDetails;
   private string newKey = "";
 
-  private string? DoneText => Key == PaymentKeysReader.Key && Done == "plugged" ? T["Done_stripe"].Value
+  private string? DoneText => Key == MediaStoreKeysReader.Key && Done is "plugged" or "saved" or "unplugged" ? S["Done_" + Done].Value
+    : Key == PaymentKeysReader.Key && Done == "plugged" ? T["Done_stripe"].Value
     : lines.FirstOrDefault(l => l.Provider.Key == Key) is { } line && Done is "plugged" or "saved" or "unplugged"
     ? T["Done_" + Done, line.Provider.Name].Value
     : Done is "added" or "saved" && added.FirstOrDefault(a => a.Row.Key == Key) is { } one ? A["Done_" + Done, one.Row.Name].Value
@@ -100,6 +112,7 @@ else if (Unplug is { } unplug && details is { Line.State: ProviderState.Plugged 
   {
     lines = await Settings.ListAsync();
     stripe = await Stripe.FactsAsync();
+    storage = await Storage.FactsAsync();
     added = await Added.ListAsync();
     if ((Remove ?? Add) is { } addKey && addKey != "new")
     {

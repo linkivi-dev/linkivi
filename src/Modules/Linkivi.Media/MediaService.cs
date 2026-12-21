@@ -301,8 +301,8 @@ internal sealed partial class MediaService(
         }
         catch (Exception error) when (error is IOException or OperationCanceledException)
         {
-            storage.Delete(fileKey);
-            storage.Delete(thumbnailKey);
+            await DeleteQuietlyAsync(fileKey).ConfigureAwait(false);
+            await DeleteQuietlyAsync(thumbnailKey).ConfigureAwait(false);
             db.Items.Remove(item);
             await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
             if (error is OperationCanceledException)
@@ -312,6 +312,18 @@ internal sealed partial class MediaService(
 
             LogStorageFailed(logger, error, item.Id);
             return new ImportedFile(file.FileName, ImportRefusal.StorageFailed);
+        }
+    }
+
+    /// <summary>Removes what an import that failed may have left; a store that still fails leaves it there.</summary>
+    private async Task DeleteQuietlyAsync(string key)
+    {
+        try
+        {
+            await storage.DeleteAsync(key, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (IOException)
+        {
         }
     }
 

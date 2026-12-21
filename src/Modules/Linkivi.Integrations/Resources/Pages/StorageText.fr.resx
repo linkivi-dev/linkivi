@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Block" xml:space="preserve"><value>Stockage des médias</value></data>
+  <data name="BlockText" xml:space="preserve"><value>Où sont gardés les fichiers des clients. Les clients ne voient aucune différence.</value></data>
+  <data name="BlockDisk" xml:space="preserve"><value>Disque du serveur</value></data>
+  <data name="BlockStore" xml:space="preserve"><value>Stockage objet</value></data>
+  <data name="ColWhere" xml:space="preserve"><value>Où</value></data>
+  <data name="ColHolds" xml:space="preserve"><value>Contient</value></data>
+  <data name="ColState" xml:space="preserve"><value>État</value></data>
+  <data name="Disk" xml:space="preserve"><value>Disque du serveur</value></data>
+  <data name="DiskSub" xml:space="preserve"><value>Toujours présent</value></data>
+  <data name="Store" xml:space="preserve"><value>Stockage objet</value></data>
+  <data name="StoreSub" xml:space="preserve"><value>Compatible S3 · Infomaniak préréglé</value></data>
+  <data name="HoldsMedia" xml:space="preserve"><value>Médias</value></data>
+  <data name="HoldsDisk" xml:space="preserve"><value>miniatures, bandes vidéo</value></data>
+  <data name="HoldsStore" xml:space="preserve"><value>hors du serveur</value></data>
+  <data name="HoldsWork" xml:space="preserve"><value>fichiers de travail seulement</value></data>
+  <data name="Used" xml:space="preserve"><value>Utilisé</value></data>
+  <data name="NotPlugged" xml:space="preserve"><value>Non branché</value></data>
+  <data name="Plugged" xml:space="preserve"><value>Branché</value></data>
+  <data name="Server" xml:space="preserve"><value>Réglé sur le serveur</value></data>
+  <data name="Moving" xml:space="preserve"><value>Déplacement {0} %</value></data>
+  <data name="Paused" xml:space="preserve"><value>Déplacement en pause {0} %</value></data>
+  <data name="Files" xml:space="preserve"><value>{0} · {1} fichiers</value></data>
+  <data name="WorkOnly" xml:space="preserve"><value>Fichiers de travail seulement</value></data>
+  <data name="Plug" xml:space="preserve"><value>Brancher</value></data>
+  <data name="Settings" xml:space="preserve"><value>Régler</value></data>
+  <data name="PlugLabel" xml:space="preserve"><value>Brancher le stockage objet</value></data>
+  <data name="SettingsLabel" xml:space="preserve"><value>Régler le stockage objet</value></data>
+  <data name="Title" xml:space="preserve"><value>Brancher le stockage objet</value></data>
+  <data name="TitlePlugged" xml:space="preserve"><value>Stockage objet</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Test" xml:space="preserve"><value>Tester</value></data>
+  <data name="TestAgain" xml:space="preserve"><value>Tester à nouveau</value></data>
+  <data name="TestFirst" xml:space="preserve"><value>Testez d'abord.</value></data>
+  <data name="Unplug" xml:space="preserve"><value>Débrancher</value></data>
+  <data name="UnplugBlocked" xml:space="preserve"><value>Impossible tant que le stockage objet contient des médias.</value></data>
+  <data name="Provider" xml:space="preserve"><value>Fournisseur</value></data>
+  <data name="ProviderInfomaniak" xml:space="preserve"><value>Infomaniak Public Cloud</value></data>
+  <data name="ProviderInfomaniakText" xml:space="preserve"><value>En Suisse. Adresse et région déjà remplies.</value></data>
+  <data name="ProviderOther" xml:space="preserve"><value>Autre compatible S3</value></data>
+  <data name="ProviderOtherText" xml:space="preserve"><value>Tout service qui parle S3 : adresse et région à saisir.</value></data>
+  <data name="Address" xml:space="preserve"><value>Adresse du service</value></data>
+  <data name="Region" xml:space="preserve"><value>Région</value></data>
+  <data name="RegionHint" xml:space="preserve"><value>Laissez us-east-1 pour Infomaniak.</value></data>
+  <data name="Bucket" xml:space="preserve"><value>Nom du conteneur (bucket)</value></data>
+  <data name="AccessKey" xml:space="preserve"><value>Clé d'accès</value></data>
+  <data name="SecretKey" xml:space="preserve"><value>Clé secrète</value></data>
+  <data name="SecretHint" xml:space="preserve"><value>Elle ne sera plus jamais affichée.</value></data>
+  <data name="SecretKeep" xml:space="preserve"><value>Enregistrée : laissez vide pour la garder.</value></data>
+  <data name="SavedOn" xml:space="preserve"><value>Enregistrée le {0}</value></data>
+  <data name="Replace" xml:space="preserve"><value>Remplacer la clé</value></data>
+  <data name="Where" xml:space="preserve"><value>Où trouver ces valeurs ?</value></data>
+  <data name="WhereText" xml:space="preserve"><value>Manager Infomaniak › Public Cloud › Object Storage : créez le conteneur, puis des identifiants EC2 (clé d'accès et clé secrète).</value></data>
+  <data name="Changes" xml:space="preserve"><value>Ce qui va changer</value></data>
+  <data name="FlowMedia" xml:space="preserve"><value>Médias</value></data>
+  <data name="FlowMediaSub" xml:space="preserve"><value>importés</value></data>
+  <data name="FlowSend" xml:space="preserve"><value>envoi →</value></data>
+  <data name="FlowStore" xml:space="preserve"><value>Stockage objet</value></data>
+  <data name="FlowStoreSub" xml:space="preserve"><value>privé</value></data>
+  <data name="FlowLinks" xml:space="preserve"><value>← liens signés</value></data>
+  <data name="FlowScreens" xml:space="preserve"><value>Écrans</value></data>
+  <data name="FlowScreensSub" xml:space="preserve"><value>téléchargent</value></data>
+  <data name="FlowLabel" xml:space="preserve"><value>Les médias vont dans le stockage objet ; les écrans les y téléchargent par des liens signés</value></data>
+  <data name="ChangeNew" xml:space="preserve"><value>Les nouveaux médias vont dans le stockage objet.</value></data>
+  <data name="ChangeScreens" xml:space="preserve"><value>Les écrans téléchargent directement les fichiers : le serveur ne fait plus passer les vidéos.</value></data>
+  <data name="ChangeOld" xml:space="preserve"><value>Les médias déjà importés restent sur le disque jusqu'au déplacement.</value></data>
+  <data name="OpenManager" xml:space="preserve"><value>Ouvrir le Manager Infomaniak</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Le stockage répond. Rien n'est encore enregistré.</value></data>
+  <data name="FactBucket" xml:space="preserve"><value>Conteneur</value></data>
+  <data name="FactBucketOk" xml:space="preserve"><value>Trouvé, privé</value></data>
+  <data name="FactFile" xml:space="preserve"><value>Fichier d'essai</value></data>
+  <data name="FactFileOk" xml:space="preserve"><value>Écrit, lu, effacé</value></data>
+  <data name="FactLinks" xml:space="preserve"><value>Liens signés</value></data>
+  <data name="FactLinksOk" xml:space="preserve"><value>Fonctionnent</value></data>
+  <data name="FactLinksLife" xml:space="preserve"><value>Valables 1 heure</value></data>
+  <data name="FactCors" xml:space="preserve"><value>CORS</value></data>
+  <data name="FactCorsLater" xml:space="preserve"><value>Linkivi le réglera à l'enregistrement.</value></data>
+  <data name="FactCorsSet" xml:space="preserve"><value>Réglé par Linkivi</value></data>
+  <data name="FactCorsMissing" xml:space="preserve"><value>Refusé par le stockage : les écrans téléchargent par le serveur.</value></data>
+  <data name="FactCorsSub" xml:space="preserve"><value>Accès des navigateurs aux fichiers</value></data>
+  <data name="FactVersions" xml:space="preserve"><value>Versions</value></data>
+  <data name="VersionsOn" xml:space="preserve"><value>Activées</value></data>
+  <data name="VersionsOff" xml:space="preserve"><value>Désactivées</value></data>
+  <data name="VersionsAdvice" xml:space="preserve"><value>Conseillé de les activer dans le Manager.</value></data>
+  <data name="Missing" xml:space="preserve"><value>Remplissez tous les champs.</value></data>
+  <data name="AddressInvalid" xml:space="preserve"><value>L'adresse doit commencer par https://, sans rien après le nom.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Le stockage ne répond pas à cette adresse.</value></data>
+  <data name="Refused" xml:space="preserve"><value>Clés refusées par le fournisseur. Vérifiez la clé d'accès et la clé secrète. Réponse : « {0} ».</value></data>
+  <data name="BucketMissing" xml:space="preserve"><value>Aucun conteneur de ce nom avec ces clés.</value></data>
+  <data name="BucketPublic" xml:space="preserve"><value>Ce conteneur est public : rendez-le privé avant de le brancher. Sinon n'importe qui pourrait lire les médias des clients.</value></data>
+  <data name="Failed" xml:space="preserve"><value>Le conteneur répond mais le fichier d'essai a échoué. Réponse : « {0} ».</value></data>
+  <data name="PluggedOn" xml:space="preserve"><value>Branché</value></data>
+  <data name="PluggedDate" xml:space="preserve"><value>Le {0}</value></data>
+  <data name="FactProvider" xml:space="preserve"><value>Fournisseur</value></data>
+  <data name="FactAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="FactAccessKey" xml:space="preserve"><value>Clé d'accès</value></data>
+  <data name="ServerText" xml:space="preserve"><value>Le stockage vient de la configuration du serveur ({0}) et l'emporte sur la console.</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Déplacer les médias existants</value></data>
+  <data name="MoveText" xml:space="preserve"><value>{0} fichiers ({1}) sont encore sur le disque du serveur.</value></data>
+  <data name="MoveStart" xml:space="preserve"><value>Déplacer vers le stockage objet</value></data>
+  <data name="MoveResume" xml:space="preserve"><value>Reprendre le déplacement</value></data>
+  <data name="MovePause" xml:space="preserve"><value>Mettre en pause</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>{0} / {1} fichiers · {2} / {3}</value></data>
+  <data name="MoveRunning" xml:space="preserve"><value>Les écrans continuent de jouer pendant le déplacement. Chaque fichier n'est effacé du disque qu'une fois sa copie vérifiée.</value></data>
+  <data name="MovePausedText" xml:space="preserve"><value>En pause. Les écrans lisent aux deux endroits en attendant.</value></data>
+  <data name="MoveDone" xml:space="preserve"><value>Tous les médias sont dans le stockage objet.</value></data>
+  <data name="WhereMedia" xml:space="preserve"><value>Où sont les médias</value></data>
+  <data name="WhereStore" xml:space="preserve"><value>Stockage objet</value></data>
+  <data name="WhereStoreNew" xml:space="preserve"><value>Nouveaux médias depuis le {0}</value></data>
+  <data name="WhereDisk" xml:space="preserve"><value>Disque du serveur</value></data>
+  <data name="WhereDiskFiles" xml:space="preserve"><value>{0} fichiers · {1}</value></data>
+  <data name="Journal" xml:space="preserve"><value>Journal</value></data>
+  <data name="Done_plugged" xml:space="preserve"><value>Le stockage objet est branché. Les nouveaux médias y vont.</value></data>
+  <data name="Done_saved" xml:space="preserve"><value>Stockage objet enregistré.</value></data>
+  <data name="Done_unplugged" xml:space="preserve"><value>Stockage objet débranché. Les médias restent sur le disque du serveur.</value></data>
+  <data name="Done_moved" xml:space="preserve"><value>Médias déplacés vers le stockage objet.</value></data>
+  <data name="Event_Plugged" xml:space="preserve"><value>Branché</value></data>
+  <data name="Event_SecretReplaced" xml:space="preserve"><value>Clé secrète remplacée</value></data>
+  <data name="Event_BrowsersAllowed" xml:space="preserve"><value>Accès des navigateurs réglé</value></data>
+  <data name="Event_MoveStarted" xml:space="preserve"><value>Déplacement lancé</value></data>
+  <data name="Event_MovePaused" xml:space="preserve"><value>Déplacement mis en pause</value></data>
+  <data name="Event_Unplugged" xml:space="preserve"><value>Débranché</value></data>
+  <data name="Bytes_B" xml:space="preserve"><value>{0} o</value></data>
+  <data name="Bytes_KB" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="Bytes_MB" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="Bytes_GB" xml:space="preserve"><value>{0} Go</value></data>
+  <data name="DayFormat" xml:space="preserve"><value>d MMM yyyy</value></data>
+  <data name="FilesOne" xml:space="preserve"><value>{0} · 1 fichier</value></data>
+  <data name="MoveTextOne" xml:space="preserve"><value>1 fichier ({0}) est encore sur le disque du serveur.</value></data>
+  <data name="WhereDiskFilesOne" xml:space="preserve"><value>1 fichier · {0}</value></data>
+</root>

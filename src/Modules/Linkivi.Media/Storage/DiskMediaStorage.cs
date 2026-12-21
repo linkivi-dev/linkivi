@@ -11,15 +11,21 @@ internal sealed class MediaOptions
     /// <summary>« Ffmpeg » on a server; « Fake » for the tests (ADR 0012).</summary>
     public string Converter { get; set; } = "Ffmpeg";
 
+    /// <summary>« S3 » on a server; « Fake » for the tests and the demo: a folder that stands for the object store (ADR 0041).</summary>
+    public string ObjectStore { get; set; } = "S3";
+
     public string Ffmpeg { get; set; } = "ffmpeg";
 
     public string Ffprobe { get; set; } = "ffprobe";
 }
 
 /// <summary>The files on the server's disk, under <see cref="MediaOptions.Root"/> (relative to the application's folder when not absolute).</summary>
-internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvironment environment) : IMediaStorage
+internal sealed class DiskMediaStorage(IOptions<MediaOptions> options, IHostEnvironment environment)
 {
     private readonly string root = Path.GetFullPath(options.Value.Root, environment.ContentRootPath);
+
+    /// <summary>The folder of the files.</summary>
+    public string Root => root;
 
     /// <summary>Under the root, so that a converted video is moved into place, not copied.</summary>
     public string WorkFolder => Directory.CreateDirectory(Path.Combine(root, ".work")).FullName;

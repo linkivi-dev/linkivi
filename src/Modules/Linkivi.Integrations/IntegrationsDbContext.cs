@@ -33,6 +33,9 @@ internal sealed class IntegrationsDbContext(DbContextOptions<IntegrationsDbConte
             provider.Property(p => p.AccountName).HasMaxLength(PluggedProvider.IdMaxLength);
             provider.Property(p => p.WebhookId).HasMaxLength(PluggedProvider.ShortIdMaxLength * 2);
             provider.Property(p => p.PortalId).HasMaxLength(PluggedProvider.ShortIdMaxLength * 2);
+            provider.Property(p => p.Address).HasMaxLength(PluggedProvider.IdMaxLength);
+            provider.Property(p => p.Region).HasMaxLength(PluggedProvider.ShortIdMaxLength);
+            provider.Property(p => p.Bucket).HasMaxLength(PluggedProvider.ShortIdMaxLength * 2);
             provider.Ignore(p => p.HasCredentials);
         });
         modelBuilder.Entity<ProviderEvent>(entry =>

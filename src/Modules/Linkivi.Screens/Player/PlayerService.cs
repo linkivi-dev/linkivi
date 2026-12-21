@@ -152,12 +152,23 @@ internal sealed class PlayerService(
     /// <summary>An image or a video of a playlist the screen shows, its own or a programmed one, and nothing else.</summary>
     public async Task<MediaFile?> MediaAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default)
     {
-        var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
-        return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId || c.Media.Contains(mediaId)))
-            || SceneRules.Read(screen.PublishedScenes).Any(s => s.Media.Contains(mediaId))
+        return await ShowsAsync(screen, mediaId, cancellationToken).ConfigureAwait(false)
             ? await library.OpenAsync(mediaId, cancellationToken).ConfigureAwait(false)
             : null;
     }
+
+    private async Task<bool> ShowsAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken)
+    {
+        var shown = await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false);
+        return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId || c.Media.Contains(mediaId)))
+            || SceneRules.Read(screen.PublishedScenes).Any(s => s.Media.Contains(mediaId));
+    }
+
+    /// <summary>Where the screen downloads a media it shows (ADR 0041); null for any other.</summary>
+    public async Task<PlayerMediaLink?> MediaLinkAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default) =>
+        await ShowsAsync(screen, mediaId, cancellationToken).ConfigureAwait(false)
+            ? new PlayerMediaLink((await library.LinkAsync(mediaId, cancellationToken).ConfigureAwait(false))?.ToString())
+            : null;
 
     /// <summary>The latest articles of a feed that a playlist of the screen shows, by its key (ADR 0024); null for any other.</summary>
     public async Task<PlayerNews?> NewsAsync(Screen screen, string key, CancellationToken cancellationToken = default)

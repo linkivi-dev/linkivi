@@ -100,7 +100,7 @@ internal sealed partial class VideoFilmCatchUp(IServiceScopeFactory scopes, IMed
                 if (storage.LocalFile(StorageKeys.File(organization, id, extension)) is null)
                 {
                     // Deleted while its film was being made.
-                    storage.Delete(StorageKeys.Film(organization, id));
+                    await storage.DeleteAsync(StorageKeys.Film(organization, id), stoppingToken).ConfigureAwait(false);
                 }
             }
             catch (Exception error) when (error is not OperationCanceledException)

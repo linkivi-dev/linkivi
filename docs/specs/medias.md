@@ -15,7 +15,7 @@ Importer ses images et vidéos une fois, les retrouver facilement et les utilise
 | Vidéos de presque tous formats converties en MP4 H.264, 1080p maximum | garder | ffmpeg seulement. |
 | Vignettes des vidéos, dimensions et format affichés | garder |  |
 | Import par adresse web, téléchargé par le serveur (2 Go max, jamais le réseau interne) | garder | Derrière la protection des appels sortants. |
-| Fichiers rangés par organisation et par membre | garder | Sur le disque du serveur (ADR 0001), derrière une interface de stockage pour pouvoir changer plus tard. |
+| Fichiers rangés par organisation et par membre | garder | Sur le disque du serveur (ADR 0001), ou dans un stockage objet S3 (ADR 0041), derrière une interface de stockage. |
 | Filtre par type et recherche | garder |  |
 | Dossiers, sous-dossiers, déplacer, glisser-déposer | simplifier | Repris le 2026-12-11 : dossiers d'un seul niveau, glisser-déposer, « Déplacer vers… » (`interface.md`, règles 17 à 30). Pas de sous-dossiers. |
 | Propriétaire de chaque élément ; partage à des personnes ou à toute l'organisation, « peut utiliser / peut modifier », lien vivant | abandonner | Hors V1 (décision du 2026-11-30). Tout est à l'organisation. |
@@ -44,7 +44,7 @@ Première PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 
 ### Médiathèque
 6. La page Médias montre les médias de l'organisation en cartes de la même taille que celles des listes (240 px de large au moins ; deux par ligne sur téléphone), les plus récents d'abord, avec le nom, les dimensions et le poids, 60 à la fois puis « Afficher plus ». On cherche par nom et on filtre avec le panneau « Filtres » (`interface.md`, règles 6 à 11) : Type (Images, Vidéos), État (Prêt, En conversion, Échec), Utilisation (Dans une liste, Dans aucune liste), Format (Paysage, Portrait, Carré), Ajouté (7 derniers jours, 30 derniers jours) ; Trier par : Plus récents (par défaut), Nom, Taille. Cliquer une vignette ouvre la visionneuse (règle 13).
-7. Les fichiers sont rangés par organisation sur le disque du serveur, derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
+7. Les fichiers sont rangés par organisation sur le disque du serveur, ou dans un stockage objet compatible S3 une fois branché dans la console (`administration.md`, règles 24 à 27), derrière une interface de stockage. Ils ne sont jamais publics : le back-office les sert à un membre connecté de l'organisation, le player à un écran de l'organisation par son jeton.
 
 ### Supprimer
 8. Supprimer un média demande une confirmation et efface le fichier.
