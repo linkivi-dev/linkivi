@@ -23,6 +23,13 @@ internal sealed class AccountDirectory(AccountsDbContext db) : IAccountDirectory
             .ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyCollection<Guid>> VerifiedAsync(IEnumerable<Guid> accountIds, CancellationToken cancellationToken = default)
+    {
+        var ids = accountIds.Distinct().ToList();
+        return await db.Users.Where(a => ids.Contains(a.Id) && a.EmailConfirmed).Select(a => a.Id)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public Task DeleteAsync(Guid accountId, CancellationToken cancellationToken = default) =>
         db.Users.Where(a => a.Id == accountId).ExecuteDeleteAsync(cancellationToken);
 }

@@ -41,6 +41,7 @@ public sealed class AccountsModule : IModule
         services.AddScoped<AccountService>();
         services.AddScoped<PasswordService>();
         services.AddScoped<AccountEmails>();
+        services.AddScoped<OfferEmails>();
         services.AddScoped<AccountLinks>();
         services.AddScoped<IInvitationMailer, InvitationMailer>();
         services.AddScoped<InvitationAccounts>();

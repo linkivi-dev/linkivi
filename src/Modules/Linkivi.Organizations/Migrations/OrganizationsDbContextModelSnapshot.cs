@@ -145,6 +145,14 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("provider_id");
 
+                    b.Property<DateTimeOffset?>("RenewalRemindedEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("renewal_reminded_end");
+
+                    b.Property<int>("RenewalRemindersSent")
+                        .HasColumnType("integer")
+                        .HasColumnName("renewal_reminders_sent");
+
                     b.Property<int>("Screens")
                         .HasColumnType("integer")
                         .HasColumnName("screens");
@@ -430,6 +438,18 @@ namespace Linkivi.Organizations.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("time_zone");
+
+                    b.Property<DateTimeOffset?>("TrialRemindedEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("trial_reminded_end");
+
+                    b.Property<int>("TrialRemindersSent")
+                        .HasColumnType("integer")
+                        .HasColumnName("trial_reminders_sent");
+
+                    b.Property<DateTimeOffset?>("WelcomedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("welcomed_at");
 
                     b.HasKey("Id")
                         .HasName("pk_organizations");
