@@ -5,7 +5,8 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// Reads the window of an « Album Immich » content (applications.md, rules 109 to 111). Field names: Name, Choice (recent or all), Count,
-/// Order, Seconds, Sound, Volume, Transition, Fit, Background, Color, From, To, and Checked once per item ticked in the strip.
+/// Order, Seconds, Sound, Volume, Transition, Fit, Background, Color, From, To, Checked once per item ticked in the strip and Listed once per item
+/// the strip showed: an item copied after the window was opened keeps its tick.
 /// </summary>
 internal static class ImmichForm
 {
@@ -32,6 +33,7 @@ internal static class ImmichForm
         }
 
         var ticked = many("Checked").ToHashSet();
+        var listed = many("Listed").ToHashSet();
         var (from, to) = ContentForm.PeriodOf(field, errors);
         var fit = field("Fit") == ContentSettings.Fill ? ContentSettings.Fill : ContentSettings.Whole;
         var background = field("Background") is ContentSettings.Blur or ContentSettings.Black ? field("Background") : null;
@@ -49,7 +51,9 @@ internal static class ImmichForm
             BackgroundColor = null,
             From = from,
             To = to,
-            Unchecked = field("Strip") == "on" ? current.Items.Select(i => i.ItemId).Where(id => !ticked.Contains(id)).ToList() : current.Unchecked,
+            Unchecked = field("Strip") == "on"
+                ? current.Unchecked.Where(id => !listed.Contains(id)).Concat(listed.Where(id => !ticked.Contains(id))).Distinct().ToList()
+                : current.Unchecked,
         };
         if (settings.Items.Count > 0 && settings.Played.Count == 0)
         {

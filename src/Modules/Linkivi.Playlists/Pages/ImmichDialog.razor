@@ -46,7 +46,12 @@
         </div>
         <div class="set" data-immich-copy>
           <div class="set-title"><b>@T["FromImmich"]</b></div>
-          <p class="hint">@Status</p>
+          <p class="hint" data-immich-status>@Status</p>
+          @if (Copy is { State: ImmichCopyState.Waiting or ImmichCopyState.Running } copying)
+          {
+            <progress class="immich-progress" max="@Math.Max(1, Math.Max(copying.Done, copying.Total))" value="@copying.Done" aria-label="@Status"
+                      data-immich-progress="@copying.Id" data-template="@T["Copying", "{0}", "{1}"]" data-ended="@T["CopyEnded"]"></progress>
+          }
           @if (Error is not null)
           {
             <p class="alert alert-error" role="alert">@Error</p>
@@ -112,7 +117,16 @@
         <FitFields Values="Framing" Errors="Errors" Video="false" />
       </fieldset>
       <div class="preview immich-strip-wrap">
-        <p class="muted">@T["Strip"]</p>
+        <div class="immich-strip-head">
+          <p class="muted">@T["Strip"]</p>
+          @if (CanEdit && Shown.Items.Count > 1)
+          {
+            <span class="row-actions" data-immich-ticks hidden>
+              <button class="btn btn-secondary btn-small" type="button" data-immich-tick="on">@T["SelectAll"]</button>
+              <button class="btn btn-secondary btn-small" type="button" data-immich-tick="off">@T["SelectNone"]</button>
+            </span>
+          }
+        </div>
         @if (Errors.ContainsKey("Checked"))
         {
           <p class="error">@T["NoneTicked"]</p>
@@ -127,6 +141,7 @@
                 {
                   <span class="dur-badge"><Icon Name="play" Class="i-sm" />@ImmichItemCard.Length(TimeSpan.FromSeconds(item.Seconds))</span>
                 }
+                <input type="hidden" name="Listed" value="@item.ItemId" />
                 <input type="checkbox" name="Checked" value="@item.ItemId" checked="@(!Shown.Unchecked.Contains(item.ItemId))" disabled="@(!CanEdit)"
                        aria-label="@item.TakenAt.ToString("g", CultureInfo.CurrentCulture)" />
               </label>

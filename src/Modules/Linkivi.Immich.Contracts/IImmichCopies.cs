@@ -6,6 +6,9 @@ namespace Linkivi.Immich.Contracts;
 /// </summary>
 public interface IImmichCopies
 {
+    /// <summary>Where the page follows a copy: its state, the items done and their number.</summary>
+    public const string ProgressPath = "/immich/copies";
+
     /// <summary>The most items a content shows (rule 109).</summary>
     const int MaxItems = 100;
 

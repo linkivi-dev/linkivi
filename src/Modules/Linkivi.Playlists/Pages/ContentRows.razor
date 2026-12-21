@@ -103,6 +103,11 @@
               <span class="badge badge-warn">@ImmichText["AlbumGone"]</span>
             }
             <span class="badge" data-immich-status>@ImmichRowWords.Status(album, ImmichRowWords.CopyOf(album, ImmichCopies), CanvaZone, ImmichText)</span>
+            @if (ImmichRowWords.CopyOf(album, ImmichCopies) is { State: Linkivi.Immich.Contracts.ImmichCopyState.Waiting or Linkivi.Immich.Contracts.ImmichCopyState.Running } copying)
+            {
+              <progress class="immich-progress sm" max="@Math.Max(1, Math.Max(copying.Done, copying.Total))" value="@copying.Done" aria-hidden="true"
+                        data-immich-progress="@copying.Id" data-template="@ImmichText["Copying", "{0}", "{1}"]"></progress>
+            }
           }@if (WeatherDownFor(content) is { } late)
           {
             <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>

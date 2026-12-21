@@ -11,8 +11,8 @@
 .immich-rights code { font-size: 12px; background: var(--surface); border: 1px solid var(--border); padding: 0 6px; border-radius: 4px; }
 
 /* L'onglet « Immich » de la page Médias (medias.md, règle 24 ; maquette sections 4, 5 et 9). */
-.immich-tab-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #4250af; color: #fff; font-size: 9px; font-weight: 700; }
-.empty-icon .immich-tab-dot { width: 28px; height: 28px; font-size: 12px; }
+.media-sources .immich-logo { width: 18px; height: 18px; }
+.empty-icon .immich-logo { width: 28px; height: 28px; }
 .immich-album .media-thumb, .immich-item .media-thumb { object-fit: cover; background: var(--surface-2); }
 .immich-no-cover { display: grid; place-items: center; color: var(--text-2); }
 .immich-item .dur-badge { display: inline-flex; align-items: center; gap: 3px; }
@@ -28,3 +28,19 @@
 .immich-strip .dur-badge { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; }
 .immich-choice label, .immich-window [data-immich-choice] label { display: flex; align-items: center; gap: 8px; }
 .immich-strip .dur-badge { right: auto; width: auto; }
+.immich-progress { display: block; width: 100%; height: 6px; margin: 8px 0 4px; appearance: none; border: 0; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.immich-progress::-webkit-progress-bar { background: var(--surface-2); border-radius: 3px; }
+.immich-progress::-webkit-progress-value { background: var(--accent); border-radius: 3px; transition: width .4s; }
+.immich-progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
+.immich-progress.sm { display: inline-block; width: 90px; height: 4px; margin: 0 0 0 6px; vertical-align: middle; }
+.immich-strip-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.immich-strip-head .muted { margin: 0; flex: 1; }
+.immich-pick .immich-album { cursor: pointer; overflow: hidden; }
+.immich-pick .immich-album label { display: flex; flex-direction: column; cursor: pointer; }
+.immich-pick .immich-album .media-name { padding: 8px 12px 0; font-weight: 600; }
+.immich-pick .immich-album .media-meta { padding: 2px 12px 10px; }
+.immich-pick .immich-album:has(input:checked) { border-color: var(--accent); background: var(--selected); box-shadow: 0 0 0 2px var(--accent); }
+.immich-pick .immich-album:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.immich-choice { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.immich-choice legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.immich-choice .input-small { width: 80px; }

@@ -108,6 +108,7 @@ public class ImmichTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Choisir un album Immich" })).ToBeVisibleAsync();
         await Assertions.Expect(dialog.Locator("[data-immich-album]")).ToHaveCountAsync(5);
         await dialog.Locator("[data-immich-album]", new() { HasText = "Équipes" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-immich-album]:has(input:checked)")).ToContainTextAsync("Équipes");
         await RunningLinkivi.CaptureAsync(page, "immich-choisir-album");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter l’album" }).ClickAsync();
 
@@ -122,7 +123,10 @@ public class ImmichTests(RunningLinkivi linkivi)
         await Assertions.Expect(window.Locator("[data-immich-strip-item]")).ToHaveCountAsync(8);
         await Assertions.Expect(window.Locator("[data-immich-strip-item] img").First).ToHaveJSPropertyAsync("complete", true);
         await RunningLinkivi.CaptureAsync(page, "immich-fenetre-album");
-        await window.Locator("[data-immich-strip-item] input").First.UncheckAsync();
+        await window.GetByRole(AriaRole.Button, new() { Name = "Tout désélectionner" }).ClickAsync();
+        await Assertions.Expect(window.Locator("[data-immich-strip-item] input:checked")).ToHaveCountAsync(0);
+        await window.GetByRole(AriaRole.Button, new() { Name = "Tout sélectionner" }).ClickAsync();
+        await window.Locator("[data-immich-strip-item] input[type=checkbox]").First.UncheckAsync();
         await window.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         var row = page.Locator(".content-row", new() { HasText = "Équipes" });
