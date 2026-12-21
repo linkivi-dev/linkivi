@@ -7,11 +7,18 @@ namespace Linkivi.Immich;
 /// <summary>Reads the albums and the items of Immich 3 and 4 (ADR 0039): the fields the two versions share, nothing else.</summary>
 internal static class ImmichJson
 {
-    public static ImmichAlbum? Album(JsonElement album) =>
-        Text(album, "id") is { Length: > 0 } id
-            ? new ImmichAlbum(id, Text(album, "albumName") ?? "", Number(album, "assetCount"), Date(album, "updatedAt") ?? DateTimeOffset.MinValue,
-                Text(album, "albumThumbnailAssetId"))
-            : null;
+    /// <summary>An album; it changed when it was renamed or when an item was added or removed, whichever is the latest.</summary>
+    public static ImmichAlbum? Album(JsonElement album)
+    {
+        if (Text(album, "id") is not { Length: > 0 } id)
+        {
+            return null;
+        }
+
+        var updated = Date(album, "updatedAt") ?? DateTimeOffset.MinValue;
+        var changed = Date(album, "lastModifiedAssetTimestamp") is { } item && item > updated ? item : updated;
+        return new ImmichAlbum(id, Text(album, "albumName") ?? "", Number(album, "assetCount"), changed, Text(album, "albumThumbnailAssetId"));
+    }
 
     /// <summary>An item; null for what is neither a photo nor a video.</summary>
     public static ImmichItem? Item(JsonElement asset)

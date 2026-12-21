@@ -88,6 +88,11 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return Slides(canva.SlidesApplication, canva.AsSlideshow(), index);
         }
 
+        if (Applications.ReadImmich(item.Application, item.Settings) is { } album)
+        {
+            return Album(album, index);
+        }
+
         return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
             ? Slides(item.Application, slides, index)
             : [new PublishedContent(item.Application, item.DurationSeconds, Applications.MediaOf(item.Application, item.Settings), LookOf(item))];
@@ -113,6 +118,25 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
                 Transition = slides.TransitionFor(application),
                 Shuffle = slides.Order == SlideshowSettings.Random && slides.Media.Count > 1 ? $"slideshow-{index}" : null,
             };
+        });
+    }
+
+    /// <summary>
+    /// One content per item of an « Album Immich », photos and videos mixed, framed as set; each photo for its duration, each video whole and
+    /// once (applications.md, rules 109 and 110).
+    /// </summary>
+    private static IEnumerable<PublishedContent> Album(ImmichSettings album, int index)
+    {
+        var background = album.BackgroundShown == ContentSettings.Color ? album.BackgroundColor ?? ContentSettings.Black : album.BackgroundShown;
+        var played = album.Played;
+        return played.Select(shown => new PublishedContent(
+            shown.Video ? PublishedContent.Video : PublishedContent.Image,
+            shown.Video ? Math.Max(Applications.MinSeconds, shown.Seconds) : album.SecondsPerPhoto,
+            shown.MediaId,
+            new ContentLook(album.Fit, background, 50, 50, ContentSettings.NoMotion, 0, null, shown.Video ? album.Volume : 0, album.From, album.To))
+        {
+            Transition = album.Transition,
+            Shuffle = album.Order == SlideshowSettings.Random && played.Count > 1 ? $"slideshow-{index}" : null,
         });
     }
 

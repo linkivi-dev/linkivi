@@ -84,4 +84,49 @@ public class ImmichTests(RunningLinkivi linkivi)
         await page.GotoAsync("/media");
         await Assertions.Expect(page.Locator(".media-card", new() { HasText = "IMG_1000" })).ToBeVisibleAsync();
     }
+
+    [Fact]
+    public async Task An_album_added_to_a_list_is_copied_and_its_window_keeps_the_items_ticked()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await page.SetViewportSizeAsync(1440, 900);
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/settings/apps?add=true&app=Immich");
+        await page.GetByRole(AriaRole.Dialog).Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre serveur Immich" });
+        await connect.GetByLabel("Adresse du serveur").FillAsync("https://photos.horizon-sa.ch");
+        await connect.GetByLabel("Clé d’API").FillAsync("cle-de-demonstration");
+        await connect.GetByRole(AriaRole.Button, new() { Name = "Connecter", Exact = true }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Serveur Immich connecté");
+
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await page.GotoAsync("/playlists");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Nouvelle liste" }).ClickAsync();
+        await dialog.GetByLabel("Nom").FillAsync("Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Immich" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = "Choisir un album Immich" })).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator("[data-immich-album]")).ToHaveCountAsync(5);
+        await dialog.Locator("[data-immich-album]", new() { HasText = "Équipes" }).ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "immich-choisir-album");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter l’album" }).ClickAsync();
+
+        var window = page.GetByRole(AriaRole.Dialog, new() { Name = "Équipes" });
+        await Assertions.Expect(window).ToBeVisibleAsync();
+        for (var tries = 0; tries < 50 && await window.Locator("[data-immich-strip-item]").CountAsync() < 8; tries++)
+        {
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+            await page.ReloadAsync();
+        }
+
+        await Assertions.Expect(window.Locator("[data-immich-strip-item]")).ToHaveCountAsync(8);
+        await Assertions.Expect(window.Locator("[data-immich-strip-item] img").First).ToHaveJSPropertyAsync("complete", true);
+        await RunningLinkivi.CaptureAsync(page, "immich-fenetre-album");
+        await window.Locator("[data-immich-strip-item] input").First.UncheckAsync();
+        await window.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+
+        var row = page.Locator(".content-row", new() { HasText = "Équipes" });
+        await Assertions.Expect(row).ToContainTextAsync("7 éléments");
+        await RunningLinkivi.CaptureAsync(page, "immich-liste");
+    }
 }

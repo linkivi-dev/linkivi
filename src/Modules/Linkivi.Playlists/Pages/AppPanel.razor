@@ -87,7 +87,7 @@
   private IEnumerable<(string Group, IReadOnlyList<string> Apps)> Groups =>
     new (string Group, IReadOnlyList<string> Apps)[]
     {
-      ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides).ToList()),
+      ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides or Applications.Immich).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
       ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
       ("GroupDocuments", Enabled.Concat(Locked).Where(a => a == Applications.Canva).ToList()),

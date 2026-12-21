@@ -255,6 +255,7 @@ Propriétaire : Store → Médias → Immich → Installer → « Connecter votr
 
 - Canva, dossiers (règle 100) : les tuiles de dossier ne montrent ni le nombre de designs ni les vignettes empilées (Canva ne les donne qu’en lisant chaque dossier) ; elles disent « Dossier Canva ». Un dossier sans design affiche « Aucun design dans ce dossier : ouvrez un de ses dossiers. ».
 - Canva, mise à jour automatique (règle 101) : Linkivi regarde toutes les minutes, et un design est relu au plus toutes les 10 minutes ; une liste ouverte juste avant la modification peut donc attendre un peu plus de 10 minutes.
+- Immich, contenu « Album Immich » (règles 108 à 117) : pas de fenêtre « Préparation » ; la fenêtre du contenu s’ouvre tout de suite et la ligne dit où en est la copie (« Copie · 3 sur 8 », recharger la page pour suivre). Les photos sont copiées à la taille donnée par Immich (pas de réduction à 3840 px) ; la durée d’une vidéo est celle qu’Immich donne, sans attendre la conversion. Mise à jour automatique désactivée : la ligne ne dit pas « N nouveaux dans Immich ». Comme pour Canva, Linkivi regarde toutes les minutes et relit un album au plus toutes les 10 minutes.
 
 ## Droits
 Propriétaire, Administrateur et Éditeur : créent et configurent des contenus d'applications. Lecteur : voit seulement. Seuls Propriétaire et Administrateur gèrent les comptes connectés, qui relèvent des réglages.
