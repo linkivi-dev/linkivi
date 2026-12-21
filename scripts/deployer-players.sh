@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Met en place sur le serveur les players Android et Raspberry Pi compilés par la CI, en gardant les versions précédentes.
-# deployer.sh l'installe sur le serveur sous le nom « linkivi-players » :
-#   sudo linkivi-players                 -> les players du dernier passage réussi de la CI sur main
-#   sudo linkivi-players 1.0.380         -> une version précise : reprise des versions gardées, sinon téléchargée
-#   sudo linkivi-players Linkivi-1.0.300.apk linkivi-player_1.0.300_all.deb   -> des fichiers déjà copiés
+# À côté de deployer.sh sur le serveur (deployer.sh le met à jour à chaque passage) :
+#   sudo bash deployer-players.sh                 -> les players du dernier passage réussi de la CI sur main
+#   sudo bash deployer-players.sh 1.0.380         -> une version précise : reprise des versions gardées, sinon téléchargée
+#   sudo bash deployer-players.sh Linkivi-1.0.300.apk linkivi-player_1.0.300_all.deb   -> des fichiers déjà copiés
 # Le téléchargement passe par GitHub CLI (sudo apt install gh, puis « gh auth login » une fois, sans sudo) : GitHub ne donne
 # les fichiers de la CI qu'à un compte connecté. Depuis le PC, scripts/deployer-vps.ps1 fait la même chose.
 # Android : l'APK servi à /android est /var/lib/linkivi/android/Linkivi.apk ; chaque version reste dans versions/.
