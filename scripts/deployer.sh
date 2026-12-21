@@ -103,12 +103,14 @@ fi
 mkdir -p "$ANDROID_DIR"
 chown linkivi:linkivi "$ANDROID_DIR"
 grep -q '^Android__Apk=' "$REGLAGES" || echo "Android__Apk=${ANDROID_DIR}/Linkivi.apk" >> "$REGLAGES"
-[[ -f $ANDROID_DIR/Linkivi.apk ]] || echo "Pas encore d'APK Android : déposez-le dans $ANDROID_DIR/Linkivi.apk pour qu'il soit servi à /android."
+[[ -f $ANDROID_DIR/Linkivi.apk ]] || echo "Pas encore d'APK Android : lancez sudo linkivi-players pour déposer celui de la CI."
 # Les paquets du player Raspberry Pi (linkivi-player_<version>_all.deb), déposés à la main : le plus récent est servi à /raspberrypi (ADR 0028).
 mkdir -p "$RASPBERRY_DIR"
 chown linkivi:linkivi "$RASPBERRY_DIR"
 grep -q '^RaspberryPi__Folder=' "$REGLAGES" || echo "RaspberryPi__Folder=${RASPBERRY_DIR}" >> "$REGLAGES"
-compgen -G "$RASPBERRY_DIR/linkivi-player_*_all.deb" >/dev/null || echo "Pas encore de paquet Raspberry Pi : déposez linkivi-player_<version>_all.deb dans $RASPBERRY_DIR pour qu'il soit servi à /raspberrypi."
+compgen -G "$RASPBERRY_DIR/linkivi-player_*_all.deb" >/dev/null || echo "Pas encore de paquet Raspberry Pi : lancez sudo linkivi-players pour déposer ceux de la CI."
+# La commande qui dépose les players de la CI (scripts/deployer-players.sh).
+install -m 755 "$SOURCES/scripts/deployer-players.sh" /usr/local/sbin/linkivi-players
 chown root:linkivi "$REGLAGES"
 chmod 640 "$REGLAGES"
 

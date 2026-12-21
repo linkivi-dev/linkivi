@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Met en place sur le serveur les players compilés par la CI, avec leurs versions précédentes pour revenir en arrière.
-#   sudo bash deployer-players.sh /tmp/Linkivi-1.0.300.apk /tmp/linkivi-player_1.0.300_all.deb
-#   sudo bash deployer-players.sh /var/lib/linkivi/android/versions/Linkivi-1.0.290.apk      -> revenir à une version gardée
-#   sudo bash deployer-players.sh /var/lib/linkivi/raspberrypi/anciennes/linkivi-player_1.0.290_all.deb
-# Depuis le PC, scripts/deployer-vps.ps1 télécharge les fichiers de la CI, les copie sur le serveur et lance ce script.
+# Met en place sur le serveur les players Android et Raspberry Pi compilés par la CI, en gardant les versions précédentes.
+# deployer.sh l'installe sur le serveur sous le nom « linkivi-players » :
+#   sudo linkivi-players                 -> les players du dernier passage réussi de la CI sur main
+#   sudo linkivi-players 1.0.380         -> une version précise : reprise des versions gardées, sinon téléchargée
+#   sudo linkivi-players Linkivi-1.0.300.apk linkivi-player_1.0.300_all.deb   -> des fichiers déjà copiés
+# Le téléchargement passe par GitHub CLI (sudo apt install gh, puis « gh auth login » une fois, sans sudo) : GitHub ne donne
+# les fichiers de la CI qu'à un compte connecté. Depuis le PC, scripts/deployer-vps.ps1 fait la même chose.
 # Android : l'APK servi à /android est /var/lib/linkivi/android/Linkivi.apk ; chaque version reste dans versions/.
 # Raspberry Pi : le seul paquet du dossier est celui servi à /raspberrypi ; les précédents vont dans anciennes/.
 # Les 5 dernières versions sont gardées.
@@ -14,12 +16,12 @@ RASPBERRY_DIR=/var/lib/linkivi/raspberrypi
 REGLAGES=/etc/linkivi.env
 PORT=6001
 GARDER=5
+DEPOT=linkivi-dev/linkivi
 
 echec() { printf '\n\033[1;31mÉchec : %s\033[0m\n' "$*" >&2; exit 1; }
 ok() { printf '\033[1;32m%s\033[0m\n' "$*"; }
 
 [[ $EUID -eq 0 ]] || echec "lancez le script avec sudo."
-(( $# > 0 )) || echec "donnez au moins un fichier : Linkivi-<version>.apk ou linkivi-player_<version>_all.deb."
 id linkivi >/dev/null 2>&1 && [[ -f $REGLAGES ]] || echec "Linkivi n'est pas installé ici : lancez d'abord deployer.sh."
 
 # Ne garde que les $2 fichiers les plus récemment mis en place du dossier $1.
@@ -63,8 +65,50 @@ raspberry() {
   ok "Raspberry Pi : $nom servi à /raspberrypi"
 }
 
-for fichier in "$@"; do
-  [[ -f $fichier ]] || echec "fichier introuvable : $fichier"
+# GitHub CLI tourne sous le compte qui a lancé sudo : c'est lui qui a fait « gh auth login ».
+gh_compte() { sudo -u "${SUDO_USER:-root}" -H gh "$@"; }
+
+# Télécharge dans $TELECHARGES les players du passage de la CI numéro $1 (vide : le dernier réussi sur main) ; écrit sa version.
+telecharger() {
+  command -v gh >/dev/null || echec "GitHub CLI manque : sudo apt install -y gh, puis gh auth login (sans sudo)."
+  gh_compte auth status >/dev/null 2>&1 || echec "GitHub CLI n'est pas connecté : lancez gh auth login (sans sudo), puis relancez."
+  local filtre='.[0]' passage numero
+  [[ -n $1 ]] && filtre=".[] | select(.number == $1)"
+  read -r passage numero < <(gh_compte run list -R "$DEPOT" -w ci.yml -b main -e push -s success -L 100 \
+    --json databaseId,number --jq "$filtre | \"\\(.databaseId) \\(.number)\"" | head -n 1) || true
+  [[ -n ${passage:-} ]] || echec "aucun passage réussi de la CI sur main${1:+ avec le numéro $1}."
+  echo "Passage $passage de la CI : version 1.0.$numero"
+  chown "${SUDO_USER:-root}" "$TELECHARGES"
+  (cd "$TELECHARGES" && gh_compte run download "$passage" -R "$DEPOT" -n linkivi-android-tv -n linkivi-raspberry-pi) ||
+    echec "fichiers du passage $passage introuvables (la CI les garde 30 jours)."
+  VERSION=1.0.$numero
+}
+
+TELECHARGES=$(mktemp -d)
+trap 'rm -rf "$TELECHARGES"' EXIT
+fichiers=("$@")
+if (( $# == 0 )) || [[ $# == 1 && $1 =~ ^1\.0\.[0-9]+$ ]]; then
+  VERSION=${1:-}
+  apk=$ANDROID_DIR/versions/Linkivi-$VERSION.apk
+  deb=$RASPBERRY_DIR/anciennes/linkivi-player_${VERSION}_all.deb
+  [[ -f $deb ]] || deb=$RASPBERRY_DIR/linkivi-player_${VERSION}_all.deb
+  if [[ -z $VERSION || ! -f $apk || ! -f $deb ]]; then
+    telecharger "${VERSION#1.0.}"
+    apk=$(find "$TELECHARGES/linkivi-android-tv" -name '*.apk' | head -n 1)
+    [[ -n $apk ]] || echec "pas d'APK dans les fichiers de la CI."
+    mv "$apk" "$TELECHARGES/Linkivi-$VERSION.apk"
+    apk=$TELECHARGES/Linkivi-$VERSION.apk
+    deb=$TELECHARGES/linkivi-raspberry-pi/linkivi-player_${VERSION}_all.deb
+  else
+    echo "Version $VERSION reprise des versions gardées sur le serveur."
+  fi
+  fichiers=("$apk" "$deb")
+fi
+
+for fichier in "${fichiers[@]}"; do
+  [[ -f $fichier ]] || echec "fichier introuvable : $fichier (rien n'a été changé)."
+done
+for fichier in "${fichiers[@]}"; do
   case "$(basename "$fichier")" in
     Linkivi-[0-9]*.apk) android "$fichier" ;;
     linkivi-player_[0-9]*_all.deb) raspberry "$fichier" ;;
