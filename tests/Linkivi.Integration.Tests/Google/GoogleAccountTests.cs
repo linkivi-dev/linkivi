@@ -38,7 +38,7 @@ public class GoogleAccountTests(PostgresFixture postgres)
         Assert.Contains("Voir vos autres fichiers", ask, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?google=connected", Where(back));
         Assert.Contains("Le compte Google affichage@horizon-sa.example est connecté.", settings, StringComparison.Ordinal);
-        Assert.Contains("Compte Google · aucun fichier choisi · connecté le", settings, StringComparison.Ordinal);
+        Assert.Matches("Connecté le [^<]* · aucun fichier choisi", settings);
         Assert.Contains("data-google-auto=\"on\"", settings, StringComparison.Ordinal);
         Assert.DoesNotContain("fake-refresh", account!.RefreshToken, StringComparison.Ordinal);
     }
@@ -111,7 +111,7 @@ public class GoogleAccountTests(PostgresFixture postgres)
         using var post = await PostAsync(editor, "/settings/apps", "google-disconnect");
 
         Assert.Equal("/settings/apps", Where(connect));
-        Assert.Contains("Compte Google · géré par les administrateurs", page, StringComparison.Ordinal);
+        Assert.Contains("affichage@horizon-sa.example", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Déconnecter", page, StringComparison.Ordinal);
         Assert.NotEqual(HttpStatusCode.Redirect, post.StatusCode);
         Assert.NotNull(await AccountAsync(host, horizon));
@@ -132,7 +132,7 @@ public class GoogleAccountTests(PostgresFixture postgres)
         using var uninstalled = await PostAsync(owner, "/settings/apps?uninstall=google-slides", "uninstall-app", ("app", "google-slides"));
 
         Assert.Equal("/settings/apps?google=disconnected", Where(disconnected));
-        Assert.Contains("Aucun compte Google connecté", after, StringComparison.Ordinal);
+        Assert.Contains("Aucun compte connecté", after, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=uninstall&app=google-slides", Where(uninstalled));
         Assert.Null(await AccountAsync(host, horizon));
         Assert.Equal(2, host.Service<FakeGoogleProvider>().Revoked.Count);
@@ -184,7 +184,7 @@ public class GoogleAccountTests(PostgresFixture postgres)
         using var thumbnail = await lea.GetAsync(new Uri("/google/files/fake-home/thumbnail", UriKind.Relative), Ct);
         using var mine = await owner.GetAsync(new Uri("/google/files/fake-home/thumbnail", UriKind.Relative), Ct);
 
-        Assert.Contains("Aucun compte Google connecté", settings, StringComparison.Ordinal);
+        Assert.Contains("Aucun compte connecté", settings, StringComparison.Ordinal);
         Assert.Contains("Aucune présentation choisie", window, StringComparison.Ordinal);
         Assert.DoesNotContain("Écran d’accueil", window, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, progress.StatusCode);

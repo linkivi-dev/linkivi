@@ -93,10 +93,10 @@ public class ImmichAccountTests(PostgresFixture postgres)
         var seen = await PageAsync(editor, Connect);
         var atlas = await PageAsync(lea, Settings);
 
-        Assert.Contains("Compte Immich « Affichage Horizon » · géré par les administrateurs", seen, StringComparison.Ordinal);
+        Assert.Contains("photos.horizon-sa.ch", seen, StringComparison.Ordinal);
         Assert.DoesNotContain("Changer la clé", seen, StringComparison.Ordinal);
         Assert.DoesNotContain("data-immich-connect", seen, StringComparison.Ordinal);
-        Assert.Contains("Aucun serveur Immich connecté", atlas, StringComparison.Ordinal);
+        Assert.Contains("Aucun compte connecté", atlas, StringComparison.Ordinal);
         Assert.DoesNotContain("photos.horizon-sa.ch", atlas, StringComparison.Ordinal);
     }
 
@@ -121,7 +121,6 @@ public class ImmichAccountTests(PostgresFixture postgres)
         var reinstalled = await PageAsync(owner, Settings);
 
         Assert.Contains("data-immich-auto=\"off\"", switched, StringComparison.Ordinal);
-        Assert.Contains("Désactivée : utilisez « Mettre à jour depuis Immich »", switched, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?immich=disconnected", Where(disconnected));
         Assert.Contains("Le serveur Immich est déconnecté.", gone, StringComparison.Ordinal);
         Assert.Null(forgotten);

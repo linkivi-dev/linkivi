@@ -132,7 +132,7 @@ public class GoogleSlidesTests(PostgresFixture postgres)
 
         Assert.Contains("Google ne répond pas. Rien n’a été ajouté", await TextAsync(down), StringComparison.Ordinal);
         Assert.Contains("Compte Google à reconnecter", await TextAsync(lost), StringComparison.Ordinal);
-        Assert.Contains("À reconnecter : Google refuse l’accès.", settings, StringComparison.Ordinal);
+        Assert.Contains("data-google-lost", settings, StringComparison.Ordinal);
         Assert.Contains("data-todo=\"google\"", home, StringComparison.Ordinal);
         Assert.Empty(await ItemsAsync(host, horizon, list));
     }

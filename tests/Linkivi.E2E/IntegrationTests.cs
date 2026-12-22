@@ -80,7 +80,7 @@ public class IntegrationTests(RunningLinkivi linkivi)
         var row = owner.Locator("[data-app-row='canva']");
         await Assertions.Expect(row).ToContainTextAsync("Indisponible pour le moment");
         await Assertions.Expect(row.GetByRole(AriaRole.Switch)).ToHaveCountAsync(0);
-        await Assertions.Expect(owner.Locator("[data-canva-account]")).ToContainTextAsync("Canva est indisponible pour le moment.");
+        await Assertions.Expect(owner.Locator("[data-canva-account]")).ToContainTextAsync("Indisponible pour le moment");
         await RunningLinkivi.CaptureAsync(owner, "integrations-reglages-verrouille");
         await owner.GotoAsync(playlist);
         var locked = owner.Locator("[data-app-locked='canva']");

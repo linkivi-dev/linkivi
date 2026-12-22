@@ -73,7 +73,6 @@ public class CanvaFollowTests(PostgresFixture postgres)
         var back = await PageAsync(owner, "/settings/apps");
 
         Assert.Contains("data-canva-auto=\"off\"", settings, StringComparison.Ordinal);
-        Assert.Contains("Désactivée : utilisez « Mettre à jour depuis Canva »", settings, StringComparison.Ordinal);
         Assert.Equal(0, followed);
         Assert.Single(exports);
         Assert.Contains("data-canva-auto=\"on\"", back, StringComparison.Ordinal);

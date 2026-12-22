@@ -66,7 +66,7 @@ Deuxième PR de la tranche verticale (découpage dans `players.md`) : règles 1 
 18. Bouton « Programmer » sur la page d'une liste, une liste programmée compte comme diffusée et ne se supprime pas tant qu'elle est programmée : `ecrans.md`, règles 31 à 40.
 
 ### Après la tranche
-13. Les autres applications (page web, YouTube, RSS…), avec leur fenêtre standard ; Image, Vidéo et les deux diaporamas ont leurs réglages complets (`applications.md`).
+13. Les autres applications (RSS, météo, Canva…), avec leur fenêtre standard ; Image, Vidéo et les deux diaporamas ont leurs réglages complets (`applications.md`).
 14. Période de diffusion d'un contenu (du… au…) : faite pour Image et Vidéo (règle 8 d'`applications.md`).
 15. Onglet Aperçu, qui réutilise le player web.
 

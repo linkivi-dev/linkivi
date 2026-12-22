@@ -144,7 +144,6 @@
 .pv .play::after { content: ""; position: absolute; left: 40%; top: 30%; border-left: 12px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
 .pv .bar { left: 6%; right: 6%; bottom: 9%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
 .pv .bar i { position: static; height: 100%; width: 38%; border-radius: 2px; background: #fff; }
-.pv .bar.red i { background: #ff2d2d; }
 .pv-stack { background: #101826; }
 .pv-stack .s { width: 56%; aspect-ratio: 16 / 10; border-radius: 4px; border: 2px solid #fff; }
 .pv-stack .s1 { left: 12%; top: 20%; transform: rotate(-6deg); background: linear-gradient(135deg, #f0a92e, #f6d58a); }
@@ -203,16 +202,6 @@
 .pv-slide .bars { left: 9%; bottom: 14%; width: 40%; height: 50%; display: flex; align-items: flex-end; gap: 8%; }
 .pv-slide .bars i { position: static; flex: 1; background: #f4b400; border-radius: 2px 2px 0 0; }
 .pv-slide .kpi { right: 12%; bottom: 24%; width: 26%; height: 14%; border-radius: 3px; background: #188038; }
-.pv-web { background: #fff; }
-.pv-web .nav { left: 0; right: 0; top: 0; height: 12%; background: #0b1f3a; }
-.pv-web .hero { left: 0; right: 0; top: 12%; height: 44%; background: linear-gradient(120deg, #3a9399, #a7d7d4); padding: 5% 6%; }
-.pv-web .hero i { position: static; width: 50%; height: 8px; border-radius: 2px; background: #fff; }
-.pv-web .hero i + i { width: 34%; height: 4px; margin-top: 6px; background: rgba(255, 255, 255, 0.75); }
-.pv-web .cards { left: 6%; right: 6%; top: 64%; height: 26%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
-.pv-web .cards i { position: static; border-radius: 3px; background: #edf1f5; }
-.pv-yt { background: radial-gradient(100% 80% at 30% 30%, #4a4a4a, #111); }
-.pv-yt .logo { left: 50%; top: 44%; transform: translate(-50%, -50%); width: 20%; aspect-ratio: 1.45; border-radius: 22%; background: #e3261d; }
-.pv-yt .logo::after { content: ""; position: absolute; left: 40%; top: 28%; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .pv-rss { background: #0b1f3a; }
 .pv-rss .tag { left: 8%; top: 14%; width: 16%; height: 4px; border-radius: 2px; background: #f2a07a; }
 .pv-rss .title { left: 8%; top: 26%; width: 70%; height: 10%; border-radius: 3px; background: #fff; }

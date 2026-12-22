@@ -1,6 +1,6 @@
 namespace Linkivi.Playlists.Pages;
 
-/// <summary>The text keys of an application: its name, its hint in the applications column, its line in the settings.</summary>
+/// <summary>The text keys of an application: its name, its hint in the applications column.</summary>
 internal static class AppNames
 {
     public static string Name(string app) => app switch
@@ -41,6 +41,4 @@ internal static class AppNames
 
     /// <summary>The name of the row an application makes while it is dragged into a list, before its media is chosen.</summary>
     public static string NewName(string app) => Name(app) + "New";
-
-    public static string About(string app) => Name(app) + "About";
 }
