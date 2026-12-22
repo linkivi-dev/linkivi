@@ -4,7 +4,6 @@ using Linkivi.Organizations.Billing;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Organizations.Offers;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Stripe;
 using static Linkivi.Integration.Tests.Organizations.OfferLimitSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;

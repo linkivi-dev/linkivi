@@ -155,6 +155,6 @@ public class MediaLimitTests(PostgresFixture postgres)
     private static byte[] Heavy(int megabytes) => [.. FakeVideo("duration=60"), .. new byte[megabytes * 1024 * 1024]];
 
     /// <summary>The library as if its only media had this weight.</summary>
-    private static Task UsedAsync(AccountsHost host, Guid organization, long bytes) =>
+    private static Task<int> UsedAsync(AccountsHost host, Guid organization, long bytes) =>
         InMediaAsync(host, organization, db => db.Items.ExecuteUpdateAsync(i => i.SetProperty(x => x.Size, bytes), Ct));
 }

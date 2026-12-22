@@ -90,13 +90,13 @@ public class OfferTests(RunningLinkivi linkivi)
         await team.Locator("input[name='Input.Essential']").FillAsync("14,50");
         await RunningLinkivi.CaptureAsync(team, "console-offres");
         await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix enregistrés.");
+        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix et limites enregistrés.");
 
         await page.GotoAsync("/organization/offer");
         await Assertions.Expect(page.Locator("[data-amount]")).ToContainTextAsync("12,00");
         await team.Locator("input[name='Input.Essential']").FillAsync("12");
         await team.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
-        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix enregistrés.");
+        await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Prix et limites enregistrés.");
     }
 
     private async Task<IPage> ConnectedPlayerAsync(IPage page)

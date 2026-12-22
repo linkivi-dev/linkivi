@@ -28,6 +28,8 @@
 .preview-stage.media-busy .busy-label { max-width: 360px; font-size: 14px; }
 .video-stage video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .upload-progress { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.upload-progress[hidden] { display: none; }
+.modal-import { max-width: 600px; }
 .upload-progress .row { display: flex; justify-content: space-between; }
 
 @media (max-width: 720px) {

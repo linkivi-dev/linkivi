@@ -58,7 +58,7 @@ public partial class PlaylistPage
     }
 
     /// <summary>The files the offer refused at the last import of the add window (medias.md, rule 10 bis).</summary>
-    private IReadOnlyList<ImportedFile> importRefused = [];
+    private List<ImportedFile> importRefused = [];
 
     /// <summary>A file imported from the add window joins the library and becomes the choice.</summary>
     private async Task ImportAsync()
