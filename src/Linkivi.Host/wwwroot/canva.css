@@ -91,6 +91,9 @@
 .media-sources .brand-logo { width: 18px; height: 18px; }
 .media-sources .i { width: 16px; height: 16px; }
 .canva-media-bar { padding: 0; border-bottom: 0; margin-bottom: 16px; }
+.google-error:has(> [hidden]) { display: none; }
+.canva-card .media-name.with-dot { display: flex; align-items: center; gap: 8px; }
+.canva-card .media-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .canva-card .media-thumb { object-fit: contain; background: var(--surface-2); }
 .canva-viewer-actions { flex-direction: column; align-items: stretch; margin-top: 16px; }
 .canva-viewer-actions .btn { justify-content: center; }

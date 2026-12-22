@@ -1,0 +1,148 @@
+@* The viewer of a file chosen in Google (medias.md, rule 25; maquette applications-google.html, section 10), like the one of a Canva design:
+   what it is and where it is used on the left, with « Ajouter à une liste… », « Ouvrir dans Google », « Copier dans la médiathèque » and
+   « Retirer de Linkivi »; its first page, as Google gives it, large on the right. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GoogleMediaText> T
+@inject IStringLocalizer<GooglePageText> G
+@inject IStringLocalizer<CanvaMediaText> C
+
+<div class="overlay" data-viewer-overlay data-close="@Close">
+  <div class="modal modal-preview viewer canva-viewer" role="dialog" aria-modal="true" aria-labelledby="file-title">
+    <div class="modal-head">
+      <h2 id="file-title" class="with-dot"><AppDot App="@GoogleWords.ApplicationOf(File.Kind)" Small />@File.Name</h2>
+      @if (Position > 0)
+      {
+        <span class="viewer-count">@C["Position", Position, Total]</span>
+      }
+      <a class="modal-close" href="@Close" aria-label="@G["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <dl class="facts">
+          <dt>@C["Type"]</dt><dd>@KindText</dd>
+          @if (File.UpdatedAt is { } at)
+          {
+            <dt>@C["Modified"]</dt><dd>@T["ModifiedInGoogle", TimeZoneInfo.ConvertTime(at, Zone).ToString("d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)]</dd>
+          }
+          <dt>@C["UsedIn"]</dt>
+          <dd data-google-used>
+            @if (Users.Count == 0)
+            {
+              @C["UsedInNone"]
+            }
+            else
+            {
+              @for (var i = 0; i < Users.Count; i++)
+              {
+                var user = Users[i];
+                @if (i > 0)
+                {
+                  @(", ")
+                }
+                <a href="/playlists/@user.PlaylistId">@user.Name</a>
+                <span class="muted"> (@CanvaDesignWords.Screens(user.Screens, C))</span>
+              }
+            }
+          </dd>
+        </dl>
+        <div class="viewer-actions canva-viewer-actions">
+          @if (CanEdit)
+          {
+            <a class="btn btn-primary" href="@AddHref"><Icon Name="plus" Class="i-sm" />@C["AddToList"]</a>
+          }
+          <a class="btn btn-secondary" href="@File.OpenAddress" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["OpenInGoogle"]</a>
+        </div>
+        @if (CanEdit)
+        {
+          @if (File.Kind != GoogleFileKind.Sheets)
+          {
+            <form class="canva-copy" method="post" @formname="copy-google" @onsubmit="OnCopy">
+              <AntiforgeryToken />
+              <b>@C["CopyTitle"]</b>
+              <p class="hint">@T[File.Form is DriveForm.Image or DriveForm.Video ? "CopyTextFile" : "CopyTextPages"]</p>
+              <button class="btn btn-secondary btn-small" type="submit"><Icon Name="copy" Class="i-sm" />@T["Copy"]</button>
+            </form>
+          }
+          <form class="canva-copy" method="post" @formname="remove-google" @onsubmit="OnRemove">
+            <AntiforgeryToken />
+            <b>@T["Remove"]</b>
+            <p class="hint">@T[Users.Count == 0 ? "RemoveText" : "RemoveTextUsed"]</p>
+            <button class="btn btn-danger-outline btn-small" type="submit"><Icon Name="trash" Class="i-sm" />@T["RemoveShort"]</button>
+          </form>
+        }
+      </div>
+      <div class="preview">
+        <div class="viewer-top muted">
+          <span>@T[PreviewKey]</span>
+          <span>@T["PreviewFrom"]</span>
+        </div>
+        <div class="viewer-main" data-viewer-main>
+          @Arrow(Previous, "prev", "chevron-left", T["Previous"])
+          <div class="preview-stage viewer-stage @(File.Height > File.Width ? "is-portrait" : "")" data-viewer-stage>
+            <img src="@File.Preview" alt="@File.Name" />
+          </div>
+          @Arrow(Next, "next", "chevron-right", T["Next"])
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public GoogleFile File { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<ContentUser> Users { get; set; } = [];
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  /// <summary>Its place among the files shown, from 1; 0 when it is not among them.</summary>
+  [Parameter]
+  public int Position { get; set; }
+
+  [Parameter]
+  public int Total { get; set; }
+
+  [Parameter]
+  public string? Previous { get; set; }
+
+  [Parameter]
+  public string? Next { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string AddHref { get; set; } = "";
+
+  /// <summary>The owner, the administrators and the editors add the file to a list, copy it and remove it.</summary>
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public EventCallback OnCopy { get; set; }
+
+  [Parameter]
+  public EventCallback OnRemove { get; set; }
+
+  private string KindText => File.Kind switch
+  {
+    GoogleFileKind.Docs => "Google Docs",
+    var kind => $"Google {kind} · {GoogleWords.What(G, File)}",
+  };
+
+  private string PreviewKey => File switch
+  {
+    { Form: DriveForm.Image } => "PreviewImage",
+    { Form: DriveForm.Video } => "PreviewVideo",
+    { Kind: GoogleFileKind.Sheets } => "PreviewSheet",
+    { Kind: GoogleFileKind.Slides } => "PreviewSlide",
+    _ => "PreviewPage",
+  };
+
+  private RenderFragment Arrow(string? to, string side, string icon, string label) => to is { } href
+    ? @<a class="viewer-arrow @side" href="@href" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>
+    : @<span class="viewer-arrow @side" aria-hidden="true" data-off><Icon Name="@icon" /></span>;
+}

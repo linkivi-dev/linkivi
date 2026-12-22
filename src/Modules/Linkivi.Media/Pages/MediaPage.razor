@@ -36,9 +36,9 @@
       }
     }
   </div>
-  @if (MediaSources.Shown(canva, immich))
+  @if (MediaSources.Shown(canva, immich, google))
   {
-    <MediaSources Canva="canva" Immich="immich" />
+    <MediaSources Canva="canva" Immich="immich" Google="google" />
   }
   @if (folderDone is not null)
   {
@@ -243,6 +243,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   /// <summary>Immich installed and on (rule 24).</summary>
   private bool immich;
 
+  /// <summary>One of the Google applications at least installed and on: the tab « Google » (rule 25).</summary>
+  private bool google;
+
   private int Shown => Math.Max(MediaService.PageSize, Count ?? 0);
 
   private bool VideosImported => imported is { } results && page.Cards.Any(c => c.Kind == MediaKind.Video && results.Any(r => r.Id == c.Id));
@@ -277,6 +280,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     await LoadFoldersAsync();
     canva = await Installed.IsOnAsync(Linkivi.Playlists.Contracts.IInstalledApplications.Canva);
     immich = await Installed.IsOnAsync(Linkivi.Playlists.Contracts.IInstalledApplications.Immich);
+    google = await Linkivi.Playlists.Contracts.GoogleApplicationsOn.AnyGoogleOnAsync(Installed, CancellationToken.None);
     if (Done is not ("Renamed" or "Deleted" or "Imported" or "Retouched" or "Copied" or "Restored"))
     {
       Done = null;

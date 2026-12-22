@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Médias</value></data>
+  <data name="KindLabel" xml:space="preserve"><value>Type de fichier</value></data>
+  <data name="KindAll" xml:space="preserve"><value>Tous</value></data>
+  <data name="KindSlides" xml:space="preserve"><value>Présentations</value></data>
+  <data name="KindDocs" xml:space="preserve"><value>Documents</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Tableaux</value></data>
+  <data name="KindDrive" xml:space="preserve"><value>Images, vidéos, PDF</value></data>
+  <data name="Files" xml:space="preserve"><value>Fichiers Google</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour voir ici les fichiers choisis.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun fichier choisi</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Les fichiers choisis dans Google Drive restent ici pour toutes vos listes.</value></data>
+  <data name="KindEmpty" xml:space="preserve"><value>Aucun fichier de ce type.</value></data>
+  <data name="ChooseList" xml:space="preserve"><value>Choisissez une liste.</value></data>
+  <data name="ListChanged" xml:space="preserve"><value>Cette liste vient de changer. Réessayez.</value></data>
+  <data name="AddEnd" xml:space="preserve"><value>Le fichier va à la fin de la liste.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Ce fichier n’est plus dans Linkivi : il a été retiré, supprimé de Google Drive, ou n’est plus partagé avec le compte de l’entreprise.</value></data>
+  <data name="RefusedOne" xml:space="preserve"><value>1 fichier n’a pas été pris : aucune application Google installée ne le montre.</value></data>
+  <data name="RefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas été pris : aucune application Google installée ne les montre, ou plus de 100 à la fois.</value></data>
+  <data name="Chosen" xml:space="preserve"><value>Fichiers ajoutés.</value></data>
+  <data name="Removed" xml:space="preserve"><value>Fichier retiré de Linkivi.</value></data>
+  <data name="Copying" xml:space="preserve"><value>Copie en cours : « {0} » arrive dans la médiathèque dans un instant.</value></data>
+  <data name="CopyDown" xml:space="preserve"><value>Google ne répond pas. Rien n’a été copié ; réessayez dans un moment.</value></data>
+  <data name="CopyRefused" xml:space="preserve"><value>« {0} » ne peut pas être copié dans la médiathèque : il a plus de 100 pages, ou son format n’est pas lisible.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>La dernière copie de « {0} » dans la médiathèque n’a pas abouti. Réessayez.</value></data>
+  <data name="ModifiedInGoogle" xml:space="preserve"><value>Le {0} dans Google</value></data>
+  <data name="OpenInGoogle" xml:space="preserve"><value>Ouvrir dans Google</value></data>
+  <data name="CopyTextPages" xml:space="preserve"><value>Fait une image par page, comme un média importé : la copie prend de la place et ne suit plus Google.</value></data>
+  <data name="CopyTextFile" xml:space="preserve"><value>Comme un média importé : la copie prend de la place et ne suit plus Google.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Remove" xml:space="preserve"><value>Retirer de Linkivi</value></data>
+  <data name="RemoveShort" xml:space="preserve"><value>Retirer</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>Le fichier reste dans Google Drive. On peut le choisir de nouveau.</value></data>
+  <data name="RemoveTextUsed" xml:space="preserve"><value>Le fichier reste dans Google Drive, et les listes qui le montrent le gardent. On peut le choisir de nouveau.</value></data>
+  <data name="PreviewImage" xml:space="preserve"><value>L’image</value></data>
+  <data name="PreviewVideo" xml:space="preserve"><value>Une image de la vidéo</value></data>
+  <data name="PreviewSheet" xml:space="preserve"><value>Début de la feuille</value></data>
+  <data name="PreviewSlide" xml:space="preserve"><value>Première diapositive</value></data>
+  <data name="PreviewPage" xml:space="preserve"><value>Première page</value></data>
+  <data name="PreviewFrom" xml:space="preserve"><value>Aperçu venu de Google</value></data>
+  <data name="Previous" xml:space="preserve"><value>Fichier précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Fichier suivant</value></data>
+</root>

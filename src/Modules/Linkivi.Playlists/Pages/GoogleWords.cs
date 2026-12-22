@@ -22,6 +22,36 @@ internal static class GoogleWords
         _ => null,
     };
 
+    public static string ApplicationOf(GoogleFileKind kind) => kind switch
+    {
+        GoogleFileKind.Sheets => Applications.GoogleSheets,
+        GoogleFileKind.Docs => Applications.GoogleDocs,
+        GoogleFileKind.Drive => Applications.GoogleDrive,
+        _ => Applications.GoogleSlides,
+    };
+
+    /// <summary>« 6 diapositives · modifiée le 21 déc. », « Image · modifié le 12 déc. »; Google does not say how many pages a document has.</summary>
+    public static string Meta(this IStringLocalizer<GooglePageText> text, GoogleFile file, TimeZoneInfo zone)
+    {
+        var day = file.UpdatedAt is { } at ? TimeZoneInfo.ConvertTime(at, zone).ToString(text["ShortFormat"].Value, System.Globalization.CultureInfo.CurrentCulture) : null;
+        if (file.Kind == GoogleFileKind.Docs)
+        {
+            return day is null ? "" : text["DocsMetaChanged", day];
+        }
+
+        var what = What(text, file);
+        return day is null ? what : text["MetaChanged", what, day];
+    }
+
+    /// <summary>« 6 diapositives », « 3 onglets », « Vidéo »; the name of the application for a document.</summary>
+    public static string What(IStringLocalizer<GooglePageText> text, GoogleFile file) => file.Kind switch
+    {
+        GoogleFileKind.Drive => text["DriveForm" + (file.Form ?? DriveForm.Image)],
+        GoogleFileKind.Sheets => file.Tabs.Count == 1 ? text["TabsOne"] : text["TabsMany", file.Tabs.Count],
+        GoogleFileKind.Slides => file.Slides == 1 ? text["SlidesOne"] : text["SlidesMany", file.Slides],
+        _ => "Google Docs",
+    };
+
     /// <summary>« Lu aujourd’hui à 09 h 42 », or « Lu le 21 déc. à 09 h 42 », at the company's time.</summary>
     public static string ReadAt(this IStringLocalizer<GooglePageText> text, DateTimeOffset at, TimeZoneInfo zone, DateTimeOffset now)
     {

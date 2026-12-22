@@ -1,0 +1,39 @@
+@* The list where a Canva design or a Google file goes, with its thumbnail (medias.md, rules 20 and 25); says so when there is no list yet. *@
+@inject IStringLocalizer<CanvaMediaText> T
+@inject IStringLocalizer<PlaylistText> L
+@inject FolderLabels Folders
+
+@if (Lists.Count == 0)
+{
+  <p>@T["NoList"]</p>
+}
+else
+{
+  <div class="field">
+    <label for="addto-list">@T["List"]</label>
+    <select id="addto-list" class="select-rich" name="List" required>
+      <option value="">@T["ChooseList"]</option>
+      @foreach (var list in Folders.Order(FolderKind.Playlist, Lists, l => l.Id))
+      {
+        <option value="@list.Id" data-thumb="@(list.Mosaic is [var cover, ..] ? $"/media/{cover}/thumbnail" : null)" data-hint="@Count(list)" data-folder="@Folders.Of(FolderKind.Playlist, list.Id)">@list.Name</option>
+      }
+    </select>
+    <div class="meta"><span class="hint">@Hint</span></div>
+  </div>
+}
+
+@code {
+  [Parameter]
+  public IReadOnlyList<PlaylistCard> Lists { get; set; } = [];
+
+  /// <summary>Where it goes in the list.</summary>
+  [Parameter]
+  public string Hint { get; set; } = "";
+
+  private string Count(PlaylistCard list) => list.Contents switch
+  {
+    0 => L["ContentsNone"],
+    1 => L["ContentsOne"],
+    var n => L["ContentsMany", n],
+  };
+}

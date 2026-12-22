@@ -26,7 +26,7 @@ internal sealed partial class GoogleAccountService(
         }
 
         var by = await directory.FindAsync([account.ConnectedBy], cancellationToken).ConfigureAwait(false);
-        var files = await db.Files.CountAsync(f => !f.Gone, cancellationToken).ConfigureAwait(false);
+        var files = await db.Files.CountAsync(f => !f.Gone && !f.Removed, cancellationToken).ConfigureAwait(false);
         return new GoogleAccountView(account.Email, account.ConnectedAt, by.TryGetValue(account.ConnectedBy, out var member) ? member.DisplayName : "", files)
         {
             Lost = account.LostAt is not null,

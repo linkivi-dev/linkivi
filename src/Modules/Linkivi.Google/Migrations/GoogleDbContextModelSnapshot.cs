@@ -70,6 +70,10 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<bool>("Removed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("removed");
+
                     b.Property<int>("Skipped")
                         .HasColumnType("integer")
                         .HasColumnName("skipped");
@@ -229,11 +233,20 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("state");
 
+                    b.Property<bool>("ToLibrary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("to_library");
+
                     b.HasKey("Id")
                         .HasName("pk_copies");
 
                     b.HasIndex("State")
                         .HasDatabaseName("ix_copies_state");
+
+                    b.HasIndex("OrganizationId", "FileId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_copies_one_to_library")
+                        .HasFilter("to_library AND state IN ('Waiting', 'Running')");
 
                     b.ToTable("copies", "google");
                 });

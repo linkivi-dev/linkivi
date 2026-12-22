@@ -89,7 +89,7 @@
                 <img class="tile-thumb canva-thumb" src="@file.Thumbnail" alt="" loading="lazy" />
                 <span class="check" aria-hidden="true"></span>
                 <span class="tile-name" title="@file.Name">@file.Name</span>
-                <span class="tile-meta">@Meta(file)</span>
+                <span class="tile-meta">@T.Meta(file, Zone)</span>
                 <span class="tile-meta">@(Uses.GetValueOrDefault(file.Id) switch { 0 => T["UsedNone"], 1 => T["UsedOne"], var n => T["UsedMany", n] })</span>
                 @if (warn is not null)
                 {
@@ -213,28 +213,6 @@
     : Formats == PreviewFormats.Landscape && file.Height > file.Width ? "WarnPortrait"
     : Formats == PreviewFormats.Portrait && file.Width > file.Height ? "WarnLandscape"
     : null;
-
-  private string Meta(GoogleFile file)
-  {
-    if (Kind == GoogleFileKind.Drive)
-    {
-      var form = T["DriveForm" + (file.Form ?? DriveForm.Image)];
-      return file.UpdatedAt is { } touched ? T["MetaChanged", form, TimeZoneInfo.ConvertTime(touched, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)] : form;
-    }
-
-    if (Kind == GoogleFileKind.Docs)
-    {
-      // Google does not say how many pages a document has.
-      return file.UpdatedAt is { } changed ? T["DocsMetaChanged", TimeZoneInfo.ConvertTime(changed, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)] : "";
-    }
-
-    var slides = Kind == GoogleFileKind.Sheets
-      ? file.Tabs.Count == 1 ? T["TabsOne"] : T["TabsMany", file.Tabs.Count]
-      : file.Slides == 1 ? T["SlidesOne"] : T["SlidesMany", file.Slides];
-    return file.UpdatedAt is { } at
-      ? T["MetaChanged", slides, TimeZoneInfo.ConvertTime(at, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)]
-      : slides;
-  }
 
   private string Note(GoogleFile file) => Kind != GoogleFileKind.Slides
     ? T[Kind + "Note"]

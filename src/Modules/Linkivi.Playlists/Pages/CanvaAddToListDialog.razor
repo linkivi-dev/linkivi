@@ -3,8 +3,6 @@
 @using Linkivi.Canva.Contracts
 @inject IStringLocalizer<CanvaMediaText> T
 @inject IStringLocalizer<CanvaPageText> C
-@inject IStringLocalizer<PlaylistText> L
-@inject FolderLabels Folders
 
 <div class="overlay">
   <form id="add-canva-to" class="modal canva-addto" method="post" role="dialog" aria-modal="true" aria-labelledby="addto-title" @formname="add-canva-to" @onsubmit="OnSubmit">
@@ -18,23 +16,9 @@
       {
         <div class="alert alert-error" role="alert">@Error</div>
       }
-      @if (Lists.Count == 0)
+      <ListField Lists="Lists" Hint="@T["AddEnd"]" />
+      @if (Lists.Count > 0)
       {
-        <p>@T["NoList"]</p>
-      }
-      else
-      {
-        <div class="field">
-          <label for="addto-list">@T["List"]</label>
-          <select id="addto-list" class="select-rich" name="List" required>
-            <option value="">@T["ChooseList"]</option>
-            @foreach (var list in Folders.Order(FolderKind.Playlist, Lists, l => l.Id))
-            {
-              <option value="@list.Id" data-thumb="@(list.Mosaic is [var cover, ..] ? $"/media/{cover}/thumbnail" : null)" data-hint="@Count(list)" data-folder="@Folders.Of(FolderKind.Playlist, list.Id)">@list.Name</option>
-            }
-          </select>
-          <div class="meta"><span class="hint">@T["AddEnd"]</span></div>
-        </div>
         <div class="field">
           <span class="label">@C["ModeLabel"]</span>
           @if (Design.Kind == CanvaDesignKind.Video)
@@ -73,11 +57,4 @@
 
   [Parameter]
   public EventCallback OnSubmit { get; set; }
-
-  private string Count(PlaylistCard list) => list.Contents switch
-  {
-    0 => L["ContentsNone"],
-    1 => L["ContentsOne"],
-    var n => L["ContentsMany", n],
-  };
 }

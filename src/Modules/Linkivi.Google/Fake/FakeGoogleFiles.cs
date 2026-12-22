@@ -114,13 +114,13 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
             : Task.FromResult<Stream>(new MemoryStream(deck.Draw(int.Parse(slideId["slide-".Length..], System.Globalization.CultureInfo.InvariantCulture), 1f)));
     }
 
-    public Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken)
+    public Task<Stream?> ThumbnailAsync(string access, string fileId, bool large, CancellationToken cancellationToken)
     {
         Answer();
         return Task.FromResult<Stream?>(Find(fileId) is { } deck ? new MemoryStream(deck.Draw(1, 0.2f))
             : Sheet(fileId) is { } sheet ? new MemoryStream(FakeGoogleSheets.Thumbnail(sheet))
             : Doc(fileId) is { } doc ? new MemoryStream(FakeGoogleDocs.Thumbnail(doc))
-            : Kept(fileId) is { } file ? new MemoryStream(file.Thumbnail()) : null);
+            : Kept(fileId) is { } file ? new MemoryStream(large && file.Form != DriveForm.Pdf ? file.Draw(1600, 900) : file.Thumbnail()) : null);
     }
 
     private FakeDeck? Find(string fileId) => deleted.ContainsKey(fileId) ? null : Array.Find(Decks, d => d.Id == fileId);

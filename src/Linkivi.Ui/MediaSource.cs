@@ -6,4 +6,5 @@ public enum MediaSource
     Library,
     Canva,
     Immich,
+    Google,
 }

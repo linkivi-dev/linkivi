@@ -17,21 +17,25 @@ internal sealed class GoogleFileService(
     /// <summary>The files kept in one go: what a person ticks in Google's window, never a flood of ids.</summary>
     private const int MaxChosen = 100;
 
-    public async Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default)
+    public async Task<GoogleFileList> ListAsync(IReadOnlyCollection<GoogleFileKind> kinds, CancellationToken cancellationToken = default)
     {
         DemandMember();
-        var ids = await db.Files.Where(f => !f.Gone && f.Kind == kind).OrderBy(f => f.CheckedAt).Select(f => f.FileId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ids = await db.Files.Where(f => !f.Gone && !f.Removed && kinds.Contains(f.Kind)).OrderBy(f => f.CheckedAt).Select(f => f.FileId).ToListAsync(cancellationToken).ConfigureAwait(false);
         var reach = ids.Count > 0
             ? (await checker.CheckAsync(ids, cancellationToken).ConfigureAwait(false)).Reach
             : (await session.AccessAsync(cancellationToken).ConfigureAwait(false)).Reach;
-        var files = await db.Files.AsNoTracking().Where(f => !f.Gone && f.Kind == kind).OrderByDescending(f => f.ChosenAt).ThenBy(f => f.Name)
+        var files = await db.Files.AsNoTracking().Where(f => !f.Gone && !f.Removed && kinds.Contains(f.Kind)).OrderByDescending(f => f.ChosenAt).ThenBy(f => f.Name)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return new GoogleFileList(reach, files.Select(f => f.View()).ToList());
     }
 
-    public async Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
+    public async Task<GoogleChosen> KeepAsync(IReadOnlyCollection<GoogleFileKind> kinds, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(GoogleApplications.Of(kind), cancellationToken).ConfigureAwait(false);
+        foreach (var kind in kinds)
+        {
+            await DemandEditAsync(GoogleApplications.Of(kind), cancellationToken).ConfigureAwait(false);
+        }
+
         var picked = fileIds.Where(id => id.Length is > 0 and <= GoogleAccount.IdMaxLength).Distinct().ToList();
         var wanted = picked.Take(MaxChosen).ToList();
         return await WithAccessAsync(
@@ -41,7 +45,7 @@ internal sealed class GoogleFileService(
                 foreach (var some in wanted.Chunk(GoogleFileChecker.AtOnce))
                 {
                     var found = await Task.WhenAll(some.Select(id => source.FindAsync(access, id, cancellationToken))).ConfigureAwait(false);
-                    read.AddRange(found.OfType<GoogleFound>().Where(f => f.Kind == kind));
+                    read.AddRange(found.OfType<GoogleFound>().Where(f => kinds.Contains(f.Kind)));
                 }
 
                 try
@@ -61,7 +65,63 @@ internal sealed class GoogleFileService(
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveAsync(string fileId, CancellationToken cancellationToken = default)
+    {
+        await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
+        return await db.Files.Where(f => f.FileId == fileId && !f.Removed).ExecuteUpdateAsync(s => s.SetProperty(f => f.Removed, true), cancellationToken).ConfigureAwait(false) > 0;
+    }
+
+    public async Task<GoogleCopyStart?> CopyToLibraryAsync(string fileId, CancellationToken cancellationToken = default)
+    {
+        await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
+        var file = await db.Files.AsNoTracking().SingleOrDefaultAsync(f => f.FileId == fileId && !f.Removed && f.Kind != GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false);
+        if (file is null)
+        {
+            return null;
+        }
+
+        // Asked twice, it is copied once.
+        if (await RunningAsync().ConfigureAwait(false) is { } already)
+        {
+            return already;
+        }
+
+        GoogleCopyStart start;
+        try
+        {
+            start = await CopyAsync(fileId, toLibrary: true, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            // Another editor asked for it while Google was answering.
+            db.ChangeTracker.Clear();
+            if (await RunningAsync().ConfigureAwait(false) is { } same)
+            {
+                return same;
+            }
+
+            throw;
+        }
+
+        if (start.File is not null)
+        {
+            queue.Enqueue(start.CopyId, file.Kind);
+        }
+
+        return start;
+
+        async Task<GoogleCopyStart?> RunningAsync() =>
+            await db.Copies.AsNoTracking().Where(c => c.FileId == fileId && c.ToLibrary && (c.State == GoogleCopyState.Waiting || c.State == GoogleCopyState.Running))
+                .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } id ? new GoogleCopyStart(GoogleReach.Ready, file.View(), id) : null;
+    }
+
+    public async Task<GoogleCopyProblem> LastLibraryCopyAsync(string fileId, CancellationToken cancellationToken = default) =>
+        await db.Copies.AsNoTracking().Where(c => c.FileId == fileId && c.ToLibrary).OrderByDescending(c => c.RequestedAt).Select(c => c.Problem)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+
+    public Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default) => CopyAsync(fileId, toLibrary: false, cancellationToken);
+
+    private async Task<GoogleCopyStart> CopyAsync(string fileId, bool toLibrary, CancellationToken cancellationToken)
     {
         await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
         if (await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind != GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false) is not { } file)
@@ -89,10 +149,18 @@ internal sealed class GoogleFileService(
                     Id = Guid.CreateVersion7(),
                     FileId = fileId,
                     Kind = file.Kind,
+                    ToLibrary = toLibrary,
                     SlideCount = read.Slides.Count,
                     RequestedAt = clock.GetUtcNow(),
                     RequestedBy = person.Account!.Id,
                 };
+                if (toLibrary && await db.Copies.AsNoTracking().Where(c => c.FileId == fileId && c.ToLibrary).OrderByDescending(c => c.RequestedAt).FirstOrDefaultAsync(cancellationToken)
+                    .ConfigureAwait(false) is { State: GoogleCopyState.Failed } failed)
+                {
+                    // It goes on from the images the failed copy left in the library.
+                    (copy.Slides, copy.FileUpdatedAt) = (failed.Slides, failed.FileUpdatedAt);
+                }
+
                 db.Copies.Add(copy);
                 await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
                 return new GoogleCopyStart(GoogleReach.Ready, file.View(), copy.Id);
@@ -161,11 +229,11 @@ internal sealed class GoogleFileService(
     }
 
     /// <summary>The thumbnail of a file the company chose; null when it did not, or when Google has none or cannot be read.</summary>
-    public async Task<Stream?> ThumbnailAsync(string fileId, CancellationToken cancellationToken)
+    public async Task<Stream?> ThumbnailAsync(string fileId, bool large, CancellationToken cancellationToken)
     {
         DemandMember();
         return await db.Files.AnyAsync(f => f.FileId == fileId && !f.Gone, cancellationToken).ConfigureAwait(false)
-            ? await WithAccessAsync(access => source.ThumbnailAsync(access, fileId, cancellationToken), _ => null, cancellationToken).ConfigureAwait(false)
+            ? await WithAccessAsync(access => source.ThumbnailAsync(access, fileId, large, cancellationToken), _ => null, cancellationToken).ConfigureAwait(false)
             : null;
     }
 
@@ -183,7 +251,7 @@ internal sealed class GoogleFileService(
             }
 
             file.Take(found);
-            (file.ChosenAt, file.CheckedAt) = (now, now);
+            (file.ChosenAt, file.CheckedAt, file.Removed) = (now, now, false);
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

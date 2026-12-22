@@ -27,6 +27,13 @@ public class GoogleDriveCopyTests(PostgresFixture postgres)
         var problems = (await FinishedAsync(host, horizon)).Select(c => c.Problem);
         var cut = await DriveAsync(host, horizon, list);
 
+        // The list hears about a failed copy just after it is marked failed.
+        for (var tries = 0; cut.Files.All(f => f.Pages.Count == 0) && tries < 100; tries++)
+        {
+            await Task.Delay(100, Ct);
+            cut = await DriveAsync(host, horizon, list);
+        }
+
         google.Drive.Cut.Clear();
         using var again = await SaveAsync(host, owner, horizon, list, content, Files, Files, ("act", "update"));
         await FinishedAsync(host, horizon);

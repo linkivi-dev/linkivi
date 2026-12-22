@@ -65,6 +65,9 @@ internal sealed class GoogleDbContext(DbContextOptions<GoogleDbContext> options,
             copy.Property(c => c.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(GoogleFileKind.Slides);
             copy.Property(c => c.Shapes).HasColumnType("jsonb").HasDefaultValueSql("'[]'");
             copy.HasIndex(c => c.State);
+
+            // « Copier dans la médiathèque » asked twice at the same moment is copied once.
+            copy.HasIndex(c => new { c.OrganizationId, c.FileId }).IsUnique().HasFilter("to_library AND state IN ('Waiting', 'Running')").HasDatabaseName("ix_copies_one_to_library");
         });
     }
 }

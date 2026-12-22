@@ -1,5 +1,6 @@
 using System.Globalization;
 using Linkivi.Immich.Contracts;
+using Linkivi.Playlists.Contracts;
 using Linkivi.Ui;
 using Microsoft.AspNetCore.Components;
 
@@ -20,6 +21,7 @@ public partial class MediaImmichPage
     private string? error;
     private IReadOnlyList<Linkivi.Media.Contracts.ImportedFile> refused = [];
     private bool canva;
+    private bool google;
 
     [Inject]
     private IImmichAlbums Albums { get; set; } = null!;
@@ -88,6 +90,7 @@ public partial class MediaImmichPage
         }
 
         canva = await Installed.IsOnAsync(Applications.Canva);
+        google = await Installed.AnyGoogleOnAsync(CancellationToken.None);
         server = await Account.GetAsync();
         if (Album is { Length: > 0 } album)
         {

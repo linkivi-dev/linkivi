@@ -75,6 +75,9 @@ internal sealed class ChosenFile : IOrganizationOwned
     /// <summary>Deleted, or no longer shared with the account: out of the list of the files chosen until it is chosen again.</summary>
     public bool Gone { get; set; }
 
+    /// <summary>« Retirer de Linkivi » (medias.md, rule 25): no longer offered until it is chosen again; the contents that show it keep following it.</summary>
+    public bool Removed { get; set; }
+
     public DateTimeOffset ChosenAt { get; set; }
 
     public DateTimeOffset CheckedAt { get; set; }
@@ -118,6 +121,9 @@ internal sealed class GoogleCopy : IOrganizationOwned
     public string FileId { get; set; } = "";
 
     public GoogleFileKind Kind { get; set; }
+
+    /// <summary>« Copier dans la médiathèque » (medias.md, rule 25): ordinary media of the library, rather than those of a content.</summary>
+    public bool ToLibrary { get; set; }
 
     public GoogleCopyState State { get; set; }
 

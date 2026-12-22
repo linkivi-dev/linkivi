@@ -21,6 +21,7 @@ internal sealed class GoogleMediaUsage(GoogleDbContext db, TimeProvider clock) :
     {
         var recent = clock.GetUtcNow() - Joining;
         return (await db.Copies.AsNoTracking()
+            .Where(e => !e.ToLibrary)
             .Where(e => e.State == GoogleCopyState.Waiting || e.State == GoogleCopyState.Running || (e.Kind == GoogleFileKind.Drive && e.State == GoogleCopyState.Done && e.CopiedAt > recent))
             .Select(e => e.Slides).ToListAsync(cancellationToken).ConfigureAwait(false)).SelectMany(p => p).ToList();
     }

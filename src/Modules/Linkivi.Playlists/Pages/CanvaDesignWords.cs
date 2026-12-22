@@ -27,7 +27,7 @@ internal static class CanvaDesignWords
     };
 
     /// <summary>The lists in the usage bubble, each with its number of screens.</summary>
-    public static IReadOnlyList<UsageRow> Rows(IReadOnlyList<CanvaDesignUser> users, IStringLocalizer<CanvaMediaText> text) =>
+    public static IReadOnlyList<UsageRow> Rows(IReadOnlyList<ContentUser> users, IStringLocalizer<CanvaMediaText> text) =>
         users.Select(u => new UsageRow(u.Name, $"/playlists/{u.PlaylistId}", Screens(u.Screens, text)) { Faint = u.Screens == 0 }).ToList();
 
     public static string Screens(int count, IStringLocalizer<CanvaMediaText> text) => count switch

@@ -1,4 +1,5 @@
 using Linkivi.Canva.Contracts;
+using Linkivi.Playlists.Contracts;
 using Linkivi.Ui;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +16,7 @@ public partial class MediaCanvaPage
         [(null, "TypeAll"), ("presentation", "TypePresentations"), ("video", "TypeVideos"), ("other", "TypeOthers")];
 
     private CanvaDesignList designs = new(CanvaReach.Ready, []);
-    private ILookup<string, CanvaDesignUser> uses = Array.Empty<CanvaDesignUser>().ToLookup(u => u.DesignId);
+    private ILookup<string, ContentUser> uses = Array.Empty<ContentUser>().ToLookup(u => u.Key);
     private IReadOnlyList<PlaylistCard> lists = [];
     private CanvaDesign? opened;
     private CanvaDesign? adding;
@@ -25,12 +26,13 @@ public partial class MediaCanvaPage
     private CanvaExportProblem copyProblem;
     private string? dialogError;
     private bool immich;
+    private bool google;
 
     [Inject]
     private ICanvaDesigns Canva { get; set; } = null!;
 
     [Inject]
-    private CanvaDesignUses Uses { get; set; } = null!;
+    private ContentUses Uses { get; set; } = null!;
 
     [Inject]
     private CanvaEditor Contents { get; set; } = null!;
@@ -100,9 +102,10 @@ public partial class MediaCanvaPage
         }
 
         immich = await Installed.IsOnAsync(Applications.Immich);
+        google = await Installed.AnyGoogleOnAsync(CancellationToken.None);
         designs = string.IsNullOrWhiteSpace(Search) && Type is null ? await Canva.BrowseAsync(Folder) : await Canva.ListAsync(Search);
         shown = designs.Designs.Where(d => Type is null || CanvaShapes.KindKey(d.Kind) == Type).ToList();
-        uses = await Uses.ReadAsync();
+        uses = await Uses.OfCanvaAsync();
         if ((AddTo ?? Open) is { Length: > 0 } asked)
         {
             var found = Shown.FirstOrDefault(d => d.Id == asked) ?? (await Canva.FindAsync(asked)).Design;

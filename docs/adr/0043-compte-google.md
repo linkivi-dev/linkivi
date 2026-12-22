@@ -30,4 +30,5 @@ Quatre applications (Google Slides, Sheets, Docs, Drive) montreront des fichiers
 - Les animations, vidéos et transitions d'une présentation ne passent pas.
 - Un dossier Drive suivi n'est pas possible avec cet accès (choisir un dossier ne donne pas ses fichiers) : à revoir après une réponse écrite de Google.
 - **Google Drive** (4e livraison) suit la même copie : chaque fichier choisi a la sienne, téléchargée telle quelle (`alt=media`), puis importée comme un média du contenu ; un PDF passe par PDFtoImage (ADR 0045). Le player reçoit des images et des vidéos ordinaires : son contrat ne change pas.
+- **Onglet « Google » de Médias** (`medias.md`, règle 25) : il lit les fichiers déjà choisis, sans rien importer. « Copier dans la médiathèque » est la même copie, marquée `to_library` : ses images deviennent des médias ordinaires. « Retirer de Linkivi » marque le fichier `removed` sans l'effacer : les contenus qui le montrent continuent de le suivre. Migration `AddGoogleLibraryCopies`.
 - Jamais essayé avec un vrai compte Google (`verifications-reelles.md`).

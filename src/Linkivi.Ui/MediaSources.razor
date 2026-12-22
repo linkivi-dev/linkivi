@@ -1,5 +1,5 @@
-@* The tabs of the page Médias (medias.md, rules 17 and 24): the library, then one per application tied to an account, installed and on
-   (Canva, Immich). Named after the application only, never the account; no storage counter. *@
+@* The tabs of the page Médias (medias.md, rules 17, 24 and 25): the library, then one per application tied to an account, installed and on
+   (Canva, Immich, and Google for its four applications). Named after the application only, never the account; no storage counter. *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<MediaSources> T
 
@@ -13,6 +13,10 @@
   {
     <a href="@ImmichPath" aria-current="@Here(MediaSource.Immich)"><ImmichLogo />Immich</a>
   }
+  @if (Google)
+  {
+    <a href="@GooglePath" aria-current="@Here(MediaSource.Google)"><ProviderLogo Key="google" />Google</a>
+  }
 </nav>
 
 @code {
@@ -21,6 +25,8 @@
   public const string CanvaPath = "/media/canva";
 
   public const string ImmichPath = "/media/immich";
+
+  public const string GooglePath = "/media/google";
 
   /// <summary>The tab open.</summary>
   [Parameter]
@@ -34,8 +40,12 @@
   [Parameter]
   public bool Immich { get; set; }
 
+  /// <summary>One of the Google applications at least installed and on.</summary>
+  [Parameter]
+  public bool Google { get; set; }
+
   /// <summary>Whether the page shows the tabs at all: only when an application tied to an account is on.</summary>
-  public static bool Shown(bool canva, bool immich) => canva || immich;
+  public static bool Shown(bool canva, bool immich, bool google) => canva || immich || google;
 
   private string? Here(MediaSource source) => source == Current ? "page" : null;
 }
