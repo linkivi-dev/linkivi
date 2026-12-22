@@ -44,8 +44,9 @@ internal sealed partial class GoogleCopyRun(
             return;
         }
 
-        var partial = copy.Slides.Count > 0;
-        (copy.State, copy.Problem, copy.Slides) = (GoogleCopyState.Failed, problem, []);
+        // What a copy brought to the library stays there: the next one goes on from it.
+        var partial = copy.Slides.Count > 0 && !copy.ToLibrary;
+        (copy.State, copy.Problem, copy.Slides) = (GoogleCopyState.Failed, problem, partial ? [] : copy.Slides);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         if (partial)
         {
@@ -93,11 +94,12 @@ internal sealed partial class GoogleCopyRun(
                 return GoogleCopyProblem.StorageFull;
             }
 
+            var already = await AlreadyAsync(copy, file, cancellationToken).ConfigureAwait(false);
             copy.FileUpdatedAt = file.UpdatedAt;
             copy.SlideCount = count;
             copy.Skipped = file.Slides.Select((s, i) => (s.Skipped, Number: i + 1)).Where(s => s.Skipped).Select(s => s.Number).ToList();
             copy.SlideIds = file.Slides.Select(s => s.Id).ToList();
-            copy.Slides = [];
+            copy.Slides = already;
             if (pdf is not null)
             {
                 // The page tells how many pages the document has as soon as they are counted.
@@ -105,7 +107,7 @@ internal sealed partial class GoogleCopyRun(
             }
 
             var shapes = new List<PageShape>();
-            for (var number = 1; number <= count; number++)
+            for (var number = already.Count + 1; number <= count; number++)
             {
                 Stream image;
                 if (pdf is null)
@@ -120,7 +122,7 @@ internal sealed partial class GoogleCopyRun(
                     copy.Shapes = JsonSerializer.Serialize(shapes);
                 }
 
-                var kept = await KeepAsync(image, $"{file.Name} {number}.png", cancellationToken).ConfigureAwait(false);
+                var kept = await KeepAsync(copy, image, count == 1 ? $"{NameOf(file)}.png" : $"{NameOf(file)} {number}.png", cancellationToken).ConfigureAwait(false);
                 if (kept.Id is not { } media)
                 {
                     return Problem(kept.Refusal);
@@ -152,11 +154,33 @@ internal sealed partial class GoogleCopyRun(
         }
     }
 
-    private async Task<ImportedFile> KeepAsync(Stream content, string name, CancellationToken cancellationToken)
+    /// <summary>
+    /// The images an interrupted copy already brought to the library, while the file has not changed in Google: they are not imported twice. It goes on
+    /// from the first one deleted since. A copy kept with a content always starts again.
+    /// </summary>
+    private async Task<List<Guid>> AlreadyAsync(GoogleCopy copy, GoogleFound file, CancellationToken cancellationToken)
+    {
+        if (!copy.ToLibrary || copy.Slides.Count == 0 || copy.FileUpdatedAt != file.UpdatedAt)
+        {
+            return [];
+        }
+
+        var there = await library.FindAsync(copy.Slides, cancellationToken).ConfigureAwait(false);
+        return copy.Slides.TakeWhile(there.ContainsKey).ToList();
+    }
+
+    /// <summary>The name of a presentation, of a document, or of a file of Google Drive without its extension.</summary>
+    private static string NameOf(GoogleFound file) => file.Form is null ? file.Name : Path.GetFileNameWithoutExtension(file.Name);
+
+    /// <summary>A media kept with the content, or imported into the library for « Copier dans la médiathèque » (medias.md, rule 25).</summary>
+    private async Task<ImportedFile> KeepAsync(GoogleCopy copy, Stream content, string name, CancellationToken cancellationToken)
     {
         await using (content.ConfigureAwait(false))
         {
-            return await attached.AttachAsync(new UploadedFile(name, content.Length, () => content), cancellationToken).ConfigureAwait(false);
+            var upload = new UploadedFile(name, content.Length, () => content);
+            return copy.ToLibrary
+                ? (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0]
+                : await attached.AttachAsync(upload, cancellationToken).ConfigureAwait(false);
         }
     }
 

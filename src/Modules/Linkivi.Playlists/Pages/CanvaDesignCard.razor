@@ -41,7 +41,7 @@
 
   /// <summary>The lists whose draft shows the design.</summary>
   [Parameter]
-  public IReadOnlyList<CanvaDesignUser> Users { get; set; } = [];
+  public IReadOnlyList<ContentUser> Users { get; set; } = [];
 
   private RenderFragment<int> More => others => @<text>@T["UsageMore", others]</text>;
 }

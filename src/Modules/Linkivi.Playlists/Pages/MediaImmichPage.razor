@@ -15,7 +15,7 @@
       <a class="btn btn-secondary" href="@connected.Address" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["OpenImmich"]</a>
     }
   </div>
-  <MediaSources Current="MediaSource.Immich" Canva="canva" Immich />
+  <MediaSources Current="MediaSource.Immich" Canva="canva" Immich Google="google" />
   @if (DoneText is { } done)
   {
     <div class="alert alert-success" role="status" data-immich-done>@done <a href="@MediaSources.LibraryPath">@T["SeeLibrary"]</a></div>

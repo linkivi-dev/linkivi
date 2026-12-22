@@ -34,12 +34,17 @@ internal sealed partial class GoogleCopyRun
             return Problem(refused);
         }
 
+        if ((await AlreadyAsync(copy, file, cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return GoogleCopyProblem.None;
+        }
+
         copy.FileUpdatedAt = file.UpdatedAt;
         copy.SlideCount = 1;
         copy.Slides = [];
         var max = await rules.MaxBytesAsync(video, cancellationToken).ConfigureAwait(false);
         var content = await source.ContentAsync(access, file.Id, max, cancellationToken).ConfigureAwait(false);
-        var kept = await KeepAsync(content, Path.GetFileNameWithoutExtension(file.Name) + file.Extension, cancellationToken).ConfigureAwait(false);
+        var kept = await KeepAsync(copy, content, NameOf(file) + file.Extension, cancellationToken).ConfigureAwait(false);
         if (kept.Id is not { } media)
         {
             return Problem(kept.Refusal);

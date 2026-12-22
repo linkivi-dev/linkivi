@@ -50,6 +50,9 @@ public sealed record GoogleFile(string Id, string Name, int Slides, int Skipped,
     /// <summary>Its thumbnail, read from Google by Linkivi.</summary>
     public string Thumbnail => $"/google/files/{Uri.EscapeDataString(Id)}/thumbnail";
 
+    /// <summary>The same, large enough for a viewer.</summary>
+    public string Preview => Thumbnail + "?large=true";
+
     public string OpenAddress => IGoogleFiles.OpenAddress(Id, Kind);
 }
 
@@ -131,6 +134,15 @@ public interface IGoogleFiles
     /// <summary>The types of files Google's window shows for Google Drive (rule 130): images, videos and PDFs.</summary>
     const string DriveTypes = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/x-m4v,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,video/avi,application/pdf";
 
+    /// <summary>The types of files Google's window shows for these applications together (medias.md, rule 25).</summary>
+    static string TypesOf(IEnumerable<GoogleFileKind> kinds) => string.Join(',', kinds.Select(kind => kind switch
+    {
+        GoogleFileKind.Sheets => "application/vnd.google-apps.spreadsheet",
+        GoogleFileKind.Docs => "application/vnd.google-apps.document",
+        GoogleFileKind.Drive => DriveTypes,
+        _ => "application/vnd.google-apps.presentation",
+    }));
+
     /// <summary>At most 100 slides or pages, as a slideshow.</summary>
     const int MaxSlides = 100;
 
@@ -142,10 +154,30 @@ public interface IGoogleFiles
         : $"https://docs.google.com/{kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "document", _ => "presentation" }}/d/{Uri.EscapeDataString(fileId)}/edit";
 
     /// <summary>The files of this kind chosen, the last one first. Every member.</summary>
-    Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default);
+    Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default) => ListAsync([kind], cancellationToken);
+
+    /// <summary>The files of these kinds chosen, the last one first (medias.md, rule 25). Every member.</summary>
+    Task<GoogleFileList> ListAsync(IReadOnlyCollection<GoogleFileKind> kinds, CancellationToken cancellationToken = default);
 
     /// <summary>Keeps the files of this kind picked in Google's window, once Google gives them to Linkivi. Owner, administrators and editors.</summary>
-    Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+    Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default) => KeepAsync([kind], fileIds, cancellationToken);
+
+    Task<GoogleChosen> KeepAsync(IReadOnlyCollection<GoogleFileKind> kinds, IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// « Retirer de Linkivi » (medias.md, rule 25): the file is no longer offered until it is chosen again; nothing changes in Google, nor in
+    /// the contents that show it. Owner, administrators and editors.
+    /// </summary>
+    Task<bool> RemoveAsync(string fileId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// « Copier dans la médiathèque » (medias.md, rule 25), in the background: an image per slide or per page, or the image or the video itself.
+    /// Null for a file never chosen or a spreadsheet. Owner, administrators and editors.
+    /// </summary>
+    Task<GoogleCopyStart?> CopyToLibraryAsync(string fileId, CancellationToken cancellationToken = default);
+
+    /// <summary>Why the last « Copier dans la médiathèque » of this file failed; None when it did not.</summary>
+    Task<GoogleCopyProblem> LastLibraryCopyAsync(string fileId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync(Guid, bool, CancellationToken)"/>, so a content refused or not added

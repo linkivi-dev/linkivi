@@ -32,9 +32,9 @@ internal static class GoogleFileEndpoints
                 ? Results.Json(new { script = fake ? FakeGooglePicker.Path : PickerScript, token = access, project = Project(credentials.ClientId) })
                 : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         });
-        endpoints.MapGet("/google/files/{id}/thumbnail", async (string id, HttpContext http, ISignedInPerson person, GoogleFileService files, CancellationToken cancellationToken) =>
+        endpoints.MapGet("/google/files/{id}/thumbnail", async (string id, bool? large, HttpContext http, ISignedInPerson person, GoogleFileService files, CancellationToken cancellationToken) =>
         {
-            if (person.Organization is null || await files.ThumbnailAsync(id, cancellationToken).ConfigureAwait(false) is not { } image)
+            if (person.Organization is null || await files.ThumbnailAsync(id, large == true, cancellationToken).ConfigureAwait(false) is not { } image)
             {
                 return Results.NotFound();
             }

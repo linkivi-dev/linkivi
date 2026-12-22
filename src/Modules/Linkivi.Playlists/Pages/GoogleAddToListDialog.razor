@@ -1,0 +1,47 @@
+@* « Ajouter à une liste… » from the tab « Google » of the page Médias (medias.md, rule 25): the list, with its thumbnail; the file goes at
+   its end, with the usual settings of its application. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GoogleMediaText> T
+@inject IStringLocalizer<GooglePageText> G
+@inject IStringLocalizer<CanvaMediaText> C
+
+<div class="overlay">
+  <form id="add-google-to" class="modal canva-addto" method="post" role="dialog" aria-modal="true" aria-labelledby="addto-title" @formname="add-google-to" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="addto-title" class="with-dot"><AppDot App="@GoogleWords.ApplicationOf(File.Kind)" Small />@C["AddTitle", File.Name]</h2>
+      <a class="modal-close" href="@Back" aria-label="@G["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      <ListField Lists="Lists" Hint="@T["AddEnd"]" />
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@G["Cancel"]</a>
+      @if (Lists.Count > 0)
+      {
+        <button class="btn btn-primary" type="submit">@C["Add"]</button>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public GoogleFile File { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyList<PlaylistCard> Lists { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+}

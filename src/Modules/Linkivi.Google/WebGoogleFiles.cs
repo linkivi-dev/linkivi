@@ -170,10 +170,15 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         }
     }
 
-    public async Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken) =>
+    public async Task<Stream?> ThumbnailAsync(string access, string fileId, bool large, CancellationToken cancellationToken) =>
         await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { Thumbnail: { } thumbnail }
-            ? await download.GetAsync(thumbnail, MaxThumbnailBytes, access, cancellationToken).ConfigureAwait(false)
+            ? await download.GetAsync(large ? Larger(thumbnail) : thumbnail, MaxThumbnailBytes, access, cancellationToken).ConfigureAwait(false)
             : null;
+
+    /// <summary>Google ends the address of a thumbnail with its size, 220 px: 1600 px for a viewer; an address written another way is left as it is.</summary>
+    internal static string Larger(string thumbnail) =>
+        thumbnail.LastIndexOf("=s", StringComparison.Ordinal) is var at and > 0 && thumbnail.AsSpan(at + 2) is { Length: > 0 } size && !size.ContainsAnyExceptInRange('0', '9')
+            ? thumbnail[..at] + "=s1600" : thumbnail;
 
     public void Dispose()
     {

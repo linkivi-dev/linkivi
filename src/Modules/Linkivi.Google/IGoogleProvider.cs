@@ -50,7 +50,7 @@ internal interface IGoogleFileSource
     Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken);
 
     /// <summary>A small image of the file; null when Google has none.</summary>
-    Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken);
+    Task<Stream?> ThumbnailAsync(string access, string fileId, bool large, CancellationToken cancellationToken);
 }
 
 /// <summary>A file as Google gives it: the slides and the shape of a presentation, or the tabs of a spreadsheet; the pages of a document are only in its PDF.</summary>

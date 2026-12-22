@@ -1,0 +1,39 @@
+@* A file chosen in Google, in the tab « Google » of the page Médias (medias.md, rule 25): a card like a media, its thumbnail given by Google
+   and never kept, what it is, its last change, and the lists that show it. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> G
+@inject IStringLocalizer<CanvaMediaText> C
+
+<li class="media-card canva-card" data-google-file="@File.Id">
+  <a class="media-open" href="@Href" aria-label="@C["OpenLabel", File.Name]">
+    <span class="thumb-wrap">
+      <img class="media-thumb canva-thumb" src="@File.Thumbnail" alt="" loading="lazy" />
+      @if (File.Form == DriveForm.Video)
+      {
+        <span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
+      }
+    </span>
+  </a>
+  <div class="media-name with-dot" title="@File.Name"><AppDot App="@GoogleWords.ApplicationOf(File.Kind)" Small /><span class="media-name-text">@File.Name</span></div>
+  <div class="media-meta">@G.Meta(File, Zone)</div>
+  <div class="media-usage">
+    <UsageTag Count="Users.Count" IconName="list" Label="@CanvaDesignWords.Usage(Users.Count, C)" Title="@C["UsageTitle"]" Rows="@CanvaDesignWords.Rows(Users, C)" More="More" />
+  </div>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public GoogleFile File { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Href { get; set; } = "";
+
+  /// <summary>The lists whose draft shows the file.</summary>
+  [Parameter]
+  public IReadOnlyList<ContentUser> Users { get; set; } = [];
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  private RenderFragment<int> More => others => @<text>@C["UsageMore", others]</text>;
+}

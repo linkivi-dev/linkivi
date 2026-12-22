@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Media</value></data>
+  <data name="KindLabel" xml:space="preserve"><value>File type</value></data>
+  <data name="KindAll" xml:space="preserve"><value>All</value></data>
+  <data name="KindSlides" xml:space="preserve"><value>Presentations</value></data>
+  <data name="KindDocs" xml:space="preserve"><value>Documents</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Tables</value></data>
+  <data name="KindDrive" xml:space="preserve"><value>Images, videos, PDFs</value></data>
+  <data name="Files" xml:space="preserve"><value>Google files</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connect the company’s Google account to see the chosen files here.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>The files chosen in Google Drive stay here for all your playlists.</value></data>
+  <data name="KindEmpty" xml:space="preserve"><value>No file of this type.</value></data>
+  <data name="ChooseList" xml:space="preserve"><value>Choose a playlist.</value></data>
+  <data name="ListChanged" xml:space="preserve"><value>This playlist has just changed. Try again.</value></data>
+  <data name="AddEnd" xml:space="preserve"><value>The file goes at the end of the playlist.</value></data>
+  <data name="Gone" xml:space="preserve"><value>This file is no longer in Linkivi: it was removed, deleted from Google Drive, or is no longer shared with the company’s account.</value></data>
+  <data name="RefusedOne" xml:space="preserve"><value>1 file was not taken: no Google application installed shows it.</value></data>
+  <data name="RefusedMany" xml:space="preserve"><value>{0} files were not taken: no Google application installed shows them, or more than 100 at a time.</value></data>
+  <data name="Chosen" xml:space="preserve"><value>Files added.</value></data>
+  <data name="Removed" xml:space="preserve"><value>File removed from Linkivi.</value></data>
+  <data name="Copying" xml:space="preserve"><value>Copy in progress: “{0}” will reach the library in a moment.</value></data>
+  <data name="CopyDown" xml:space="preserve"><value>Google is not answering. Nothing was copied; try again in a moment.</value></data>
+  <data name="CopyRefused" xml:space="preserve"><value>“{0}” cannot be copied into the library: it has more than 100 pages, or its format cannot be read.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>The last copy of “{0}” into the library did not succeed. Try again.</value></data>
+  <data name="ModifiedInGoogle" xml:space="preserve"><value>{0} in Google</value></data>
+  <data name="OpenInGoogle" xml:space="preserve"><value>Open in Google</value></data>
+  <data name="CopyTextPages" xml:space="preserve"><value>Makes one image per page, like an imported media: the copy takes up space and no longer follows Google.</value></data>
+  <data name="CopyTextFile" xml:space="preserve"><value>Like an imported media: the copy takes up space and no longer follows Google.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove from Linkivi</value></data>
+  <data name="RemoveShort" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>The file stays in Google Drive. You can choose it again.</value></data>
+  <data name="RemoveTextUsed" xml:space="preserve"><value>The file stays in Google Drive, and the playlists that show it keep it. You can choose it again.</value></data>
+  <data name="PreviewImage" xml:space="preserve"><value>The image</value></data>
+  <data name="PreviewVideo" xml:space="preserve"><value>A picture of the video</value></data>
+  <data name="PreviewSheet" xml:space="preserve"><value>Start of the spreadsheet</value></data>
+  <data name="PreviewSlide" xml:space="preserve"><value>First slide</value></data>
+  <data name="PreviewPage" xml:space="preserve"><value>First page</value></data>
+  <data name="PreviewFrom" xml:space="preserve"><value>Preview from Google</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous file</value></data>
+  <data name="Next" xml:space="preserve"><value>Next file</value></data>
+</root>

@@ -1,0 +1,123 @@
+@page "/media/google"
+@* The tab « Google » of the page Médias (medias.md, rule 25; maquette applications-google.html, section 10): the files the company chose for
+   its Google applications, with the lists that show them; a file opens its viewer. Nothing is imported while browsing. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GoogleMediaText> T
+@inject IStringLocalizer<GooglePageText> G
+
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Title"]</h1>
+    @if (Access.CanEdit && files.Reach == GoogleReach.Ready)
+    {
+      <button class="btn btn-primary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@G["PickInGoogle"]</button>
+    }
+  </div>
+  <MediaSources Current="MediaSource.Google" Canva="canva" Immich="immich" Google />
+  @if (Access.CanEdit)
+  {
+    <form method="post" @formname="google-picked" @onsubmit="KeepAsync" data-google-picked data-view="DOCS" data-types="@IGoogleFiles.TypesOf(kinds)" data-failed="@G["PickerFailed"]" data-blocked="@G["PickerBlocked"]" hidden>
+      <AntiforgeryToken />
+      <input type="hidden" name="FileIds" />
+    </form>
+  }
+  @if (DoneText is { } done)
+  {
+    <div class="alert alert-success" role="status">@done</div>
+  }
+  @* In a block of its own: a message straight in the page pops up at once, and google.js fills this one later. *@
+  <div><div class="alert alert-error" role="alert" data-google-error hidden="@(error is null)">@error</div></div>
+  @if (Refused > 0)
+  {
+    <div class="alert alert-warn" role="status" data-google-refused>@(Refused == 1 ? T["RefusedOne"] : T["RefusedMany", Refused])</div>
+  }
+  @if (opened is not null)
+  {
+    <ImportNoteLine Files="ImportNoteLine.Of(copyProblem, opened.Name)" />
+    @if (CopyFailed)
+    {
+      <div class="alert alert-warn" role="status" data-google-copy-failed>@T[copyProblem == GoogleCopyProblem.Refused ? "CopyRefused" : "CopyFailed", opened.Name]</div>
+    }
+  }
+  @if (files.Reach == GoogleReach.NoAccount)
+  {
+    <div class="empty" data-google-state="none"><span class="empty-icon"><Icon Name="lock" /></span><b>@G["NoneTitle"]</b><p>@T["NoneText"]</p>
+      @if (Access.CanManage)
+      {
+        <a class="btn btn-primary" href="/settings/apps?connect=google">@G["Connect"]</a>
+      }
+      else
+      {
+        <p class="muted">@G["NoneAsk"]</p>
+      }
+    </div>
+  }
+  else
+  {
+    @if (files.Reach == GoogleReach.Down)
+    {
+      <div class="alert alert-error" role="alert" data-google-state="down"><div class="row-inline"><span>@G["DownText"]</span><a class="btn btn-secondary btn-small" href="@Here">@G["Retry"]</a></div></div>
+    }
+    else if (files.Reach == GoogleReach.Lost)
+    {
+      <div class="alert alert-warn" role="status" data-google-state="lost"><div class="row-inline"><span><b>@G["LostTitle"].</b> @G["LostText"] @(Access.CanManage ? "" : G["LostAsk"])</span>
+        @if (Access.CanManage)
+        {
+          <a class="btn btn-secondary btn-small" href="@IGoogleAccount.ConnectPath">@G["Reconnect"]</a>
+        }
+      </div></div>
+    }
+    <div class="picker-bar canva-media-bar">
+      <form class="field search" method="get" action="@MediaSources.GooglePath" role="search">
+        @if (KindOf is not null)
+        {
+          <input type="hidden" name="kind" value="@Kind" />
+        }
+        <label for="google-search" class="sr-only">@G["DriveSearchPlaceholder"]</label>
+        <Icon Name="search" Class="i-sm" />
+        <input id="google-search" type="search" name="q" value="@Search" placeholder="@G["DriveSearchPlaceholder"]" />
+      </form>
+      @if (kinds.Count > 1)
+      {
+        <span class="chips" role="group" aria-label="@T["KindLabel"]">
+          <a class="chip" href="@KindLink(null)" aria-current="@(KindOf is null ? "page" : null)">@T["KindAll"]</a>
+          @foreach (var kind in kinds)
+          {
+            <a class="chip" href="@KindLink(KeyOf(kind))" aria-current="@(kind == KindOf ? "page" : null)">@T["Kind" + kind]</a>
+          }
+        </span>
+      }
+      <span class="spacer"></span>
+      <span class="muted picker-count">@(shown.Count == 1 ? G["DriveCountOne"] : G["DriveCountMany", shown.Count])</span>
+    </div>
+    @if (shown.Count > 0)
+    {
+      <ul class="media-grid" aria-label="@T["Files"]">
+        @foreach (var file in shown)
+        {
+          <GoogleFileCard File="file" Href="@Link("open", file.Id)" Users="@uses[file.Id].ToList()" Zone="zone" />
+        }
+      </ul>
+    }
+    else if (files.Files.Count == 0)
+    {
+      <div class="empty" data-google-state="empty"><span class="empty-icon"><Icon Name="image" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p></div>
+    }
+    else
+    {
+      <div class="empty" data-google-state="no-match"><span class="empty-icon"><Icon Name="search" /></span><p>@(string.IsNullOrWhiteSpace(Search) ? T["KindEmpty"] : G["DriveNoMatch", Search.Trim()])</p></div>
+    }
+  }
+</div>
+
+@if (opened is not null)
+{
+  <GoogleFileViewer File="opened" Users="@uses[opened.Id].ToList()" Zone="zone" Position="@(shown.IndexOf(opened) + 1)" Total="shown.Count"
+                    Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" AddHref="@Link("addto", opened.Id)" CanEdit="Access.CanEdit" OnCopy="CopyAsync" OnRemove="RemoveAsync" />
+}
+@if (adding is not null)
+{
+  <GoogleAddToListDialog File="adding" Lists="lists" Back="@Link("open", adding.Id)" Error="@dialogError" OnSubmit="AddAsync" />
+}
