@@ -1,4 +1,4 @@
-@* The Google account and « Mise à jour automatique », under the Google applications in Réglages › Applications (applications.md, rules 121 and
+@* The Google account and « Mise à jour automatique », under the last Google application in Réglages › Applications (applications.md, rules 121 and
    124; connexions.md, « Compte Google »; maquette applications-google, section 3): the owner and the administrators connect and disconnect,
    the others see. *@
 @using Linkivi.Google.Contracts
@@ -20,7 +20,7 @@
         {
           <a class="btn btn-primary btn-small" href="@IGoogleAccount.ConnectPath">@T["Reconnect"]</a>
         }
-        <a class="btn btn-ghost btn-small" href="/settings/apps?disconnect=google-slides">@T["Disconnect"]</a>
+        <a class="btn btn-ghost btn-small" href="/settings/apps?disconnect=google">@T["Disconnect"]</a>
       </span>
     }
   }
@@ -30,7 +30,7 @@
     <span class="account-text"><b>@T["NoneTitle"]</b><small>@T[Locked ? "NoneLocked" : "NoneRow"]</small></span>
     @if (CanManage && !Locked)
     {
-      <span class="row-actions"><a class="btn btn-secondary btn-small" href="/settings/apps?connect=google-slides">@T["Connect"]</a></span>
+      <span class="row-actions"><a class="btn btn-secondary btn-small" href="/settings/apps?connect=google">@T["Connect"]</a></span>
     }
   }
 </li>

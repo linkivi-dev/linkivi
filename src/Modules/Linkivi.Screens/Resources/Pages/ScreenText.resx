@@ -341,4 +341,5 @@
   <data name="AddsToSubscription" xml:space="preserve"><value>This screen (number {0}) adds {1} CHF excl. VAT per month to your subscription, prorated for this month.</value></data>
   <data name="First" xml:space="preserve"><value>1</value></data>
   <data name="Nth" xml:space="preserve"><value>{0}</value></data>
+  <data name="PreviewTable" xml:space="preserve"><value>Google table</value></data>
 </root>

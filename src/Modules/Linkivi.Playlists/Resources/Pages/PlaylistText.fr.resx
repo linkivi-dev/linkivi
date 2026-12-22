@@ -589,4 +589,17 @@
   <data name="SetGoogleFile" xml:space="preserve"><value>Présentation</value></data>
   <data name="SetGoogleSlides" xml:space="preserve"><value>Diapositives diffusées</value></data>
   <data name="SetSlideDuration" xml:space="preserve"><value>Durée par diapositive</value></data>
+  <data name="CatGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
+  <data name="CatGoogleSheetsHint" xml:space="preserve"><value>Un tableau lisible, toujours à jour.</value></data>
+  <data name="CatGoogleSheetsLong" xml:space="preserve"><value>Un onglet de vos feuilles Google Sheets, redessiné en tableau lisible de loin. Les nouvelles valeurs arrivent seules sur les écrans, sans rien publier. Les graphiques ne sont pas repris.</value></data>
+  <data name="HintTen" xml:space="preserve"><value>Relu toutes les 10 minutes</value></data>
+  <data name="AppGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
+  <data name="AppGoogleSheetsHint" xml:space="preserve"><value>Vos tableaux Google</value></data>
+  <data name="AppGoogleSheetsAbout" xml:space="preserve"><value>Vos tableaux Google Sheets, toujours à jour.</value></data>
+  <data name="AppGoogleSheetsNew" xml:space="preserve"><value>Nouveau tableau Google</value></data>
+  <data name="SetSheetCells" xml:space="preserve"><value>Onglet et cellules</value></data>
+  <data name="SetSheetLook" xml:space="preserve"><value>Apparence</value></data>
+  <data name="SetSheetRows" xml:space="preserve"><value>Lignes par page</value></data>
+  <data name="SetSheetDuration" xml:space="preserve"><value>Durée par page</value></data>
+  <data name="SetSheetTime" xml:space="preserve"><value>Heure de mise à jour</value></data>
 </root>

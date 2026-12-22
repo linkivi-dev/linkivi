@@ -34,4 +34,6 @@
   <data name="WeatherUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
   <data name="WeatherCredit" xml:space="preserve"><value>Données MET Norway</value></data>
   <data name="CountdownUnits" xml:space="preserve"><value>j|h|min|s|J-{0}</value></data>
+  <data name="SheetUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
+  <data name="SheetUpdatedOn" xml:space="preserve"><value>Mis à jour le {0} à {1}</value></data>
 </root>

@@ -1,0 +1,25 @@
+/* Google Sheets en plein écran (applications.md, règle 128 ; maquettes/applications-google.html, partie 7) : 1 em = 1 % de la largeur, posé par render.ts. */
+.sheet { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; padding: 3.4em 4em; background: #0b1f3a; color: #eef3f8; font-family: "IBM Plex Sans", system-ui, sans-serif; line-height: 1.2; text-align: left; --line: #27405f; --soft: #9aaabd; }
+.sheet-light { background: #fff; color: #0b1f3a; --line: #dde3ea; --soft: #5a6b80; }
+.sheet-color { background: #1f5a8f; color: #fff; --line: #4c83b4; --soft: #d5e6f5; }
+.sheet-sheet { background: #fff; color: #111; --line: #d0d0d0; --soft: #555; }
+.sheet-title { flex: none; font-size: 4.2em; font-weight: 600; margin-bottom: .38em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-area { flex: 1; min-height: 0; overflow: hidden; }
+.sheet table { border-collapse: collapse; width: 100%; font-size: 2.35em; }
+.sheet th, .sheet td { padding: .1em .5em .1em 0; border: 0; border-bottom: .06em solid var(--line); text-align: left; vertical-align: middle; }
+.sheet th { color: var(--soft); font-weight: 500; font-size: .86em; }
+.sheet td { font-variant-numeric: tabular-nums; }
+.sheet td:first-child, .sheet .is-bold { font-weight: 600; }
+.sheet .is-right { text-align: right; }
+.sheet .is-center { text-align: center; }
+.sheet th:last-child, .sheet td:last-child { padding-right: 0; }
+.sheet-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sheet-pill { display: inline-block; padding: .17em .6em; border-radius: 3em; white-space: nowrap; }
+.sheet-sheet th, .sheet-sheet td { border: .05em solid var(--line); padding: .1em .5em; color: inherit; }
+.sheet-sheet th:last-child, .sheet-sheet td:last-child { padding-right: .5em; }
+.sheet-sheet td:first-child:not(.is-bold) { font-weight: 400; }
+.sheet-foot { flex: none; display: flex; justify-content: space-between; gap: 2em; margin-top: .8em; font-size: 1.7em; color: var(--soft); }
+.sheet.is-portrait { padding: 7em 5em; }
+.sheet.is-portrait .sheet-title { font-size: 7.5em; margin-bottom: .53em; }
+.sheet.is-portrait table { font-size: 3.5em; }
+.sheet.is-portrait .sheet-foot { font-size: 2.8em; }

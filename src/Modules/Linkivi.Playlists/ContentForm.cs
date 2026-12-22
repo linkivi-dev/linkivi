@@ -25,6 +25,9 @@ public enum ContentError
     PlaceMissing,
     NoPage,
     PagesTooLong,
+    RangeInvalid,
+    RowsInvalid,
+    TableTooLong,
 }
 
 /// <summary>

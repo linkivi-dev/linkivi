@@ -11,6 +11,8 @@ import { fontsOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
+import { drawTable, type TableShow } from "./sheet/render.ts";
+import { pagesOf, tableRefreshMs, type SheetTable, type SheetTexts } from "./sheet/table.ts";
 import { drawWeatherPage, type WeatherPageShow, type WeatherTexts } from "./weather/page.ts";
 
 export function element(tag: string, className: string, text?: string): HTMLElement {
@@ -229,6 +231,42 @@ export class Stage {
     window.clearInterval(this.feedTimer);
     this.feedTimer = window.setInterval(draw, 60_000);
     return true;
+  }
+
+  /**
+   * Draws a table (applications.md, rule 128) in a hidden layer, fades it in, then moves to the next page every `show.secondsPerPage`, from
+   * `elapsed` ms after its start; `latest` gives the values again meanwhile, so that a table alone on its screen follows its sheet.
+   */
+  showTable(show: TableShow, first: SheetTable, elapsed: number, zone: string | undefined, texts: SheetTexts, latest: () => Promise<SheetTable | null>): void {
+    this.asked++;
+    const back = this.pages[1 - this.frontPage];
+    const started = Date.now() - elapsed;
+    let table = first;
+    let drawn = "";
+    let askedAt = Date.now();
+    const draw = () => {
+      const pages = pagesOf(table.rows.length, show.header, show.rowsPerPage);
+      const page = articleAt(Date.now() - started, show.secondsPerPage, pages);
+      const now = `${page} ${table.readAt}`;
+      if (now === drawn) return;
+      drawn = now;
+      drawTable(back, { show, table, page, texts, lang: document.documentElement.lang, zone, now: new Date() });
+    };
+    draw();
+    this.frontPage = 1 - this.frontPage;
+    this.reveal(back);
+    window.clearInterval(this.feedTimer);
+    const timer = window.setInterval(() => {
+      draw();
+      if (Date.now() - askedAt < tableRefreshMs) return;
+      askedAt = Date.now();
+      void latest().then((next) => {
+        // The number of pages stays the one the loop counted on: more or fewer come with the next turn.
+        const pages = (rows: SheetTable["rows"]) => pagesOf(rows.length, show.header, show.rowsPerPage);
+        if (next && timer === this.feedTimer && pages(next.rows) === pages(table.rows)) table = next;
+      });
+    }, 1000);
+    this.feedTimer = timer;
   }
 
   /**

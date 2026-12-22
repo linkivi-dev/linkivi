@@ -341,4 +341,5 @@
   <data name="AddsToSubscription" xml:space="preserve"><value>Ce {0} écran ajoute {1} CHF HT par mois à votre abonnement, au prorata pour ce mois.</value></data>
   <data name="First" xml:space="preserve"><value>1er</value></data>
   <data name="Nth" xml:space="preserve"><value>{0}e</value></data>
+  <data name="PreviewTable" xml:space="preserve"><value>Tableau Google</value></data>
 </root>

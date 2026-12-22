@@ -10,7 +10,7 @@ namespace Linkivi.Google;
 
 /// <summary>
 /// The Google account of each company, the files it chose and their copies (ADR 0043). Other modules reach them through
-/// <see cref="IGoogleAccount"/> and <see cref="IGoogleFiles"/>.
+/// <see cref="IGoogleAccount"/>, <see cref="IGoogleFiles"/> and <see cref="IGoogleSheets"/>.
 /// </summary>
 public sealed class GoogleModule : IModule
 {
@@ -32,6 +32,8 @@ public sealed class GoogleModule : IModule
         services.AddScoped<GoogleFileChecker>();
         services.AddScoped<GoogleFileService>();
         services.AddScoped<IGoogleFiles>(sp => sp.GetRequiredService<GoogleFileService>());
+        services.AddSingleton<GoogleSheetLocks>();
+        services.AddScoped<IGoogleSheets, GoogleSheetReader>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaUsage, GoogleMediaUsage>();
         services.AddHostedService<GoogleCopyWorker>();
         services.AddSingleton<GoogleAutoUpdater>();

@@ -17,6 +17,7 @@ internal enum GoogleAddOutcome
     NoSlide,
     TooMany,
     TooLong,
+    NoTab,
 }
 
 /// <summary>

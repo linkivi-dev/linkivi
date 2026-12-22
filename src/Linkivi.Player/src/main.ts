@@ -2,6 +2,7 @@
 import "./player.css";
 import "./feed/feed.css";
 import "./weather/page.css";
+import "./sheet/sheet.css";
 import { pairingStatus, requestCode, type PairingDevice } from "./api.ts";
 import { readConfig } from "./config.ts";
 import { startBoot } from "./boot.ts";

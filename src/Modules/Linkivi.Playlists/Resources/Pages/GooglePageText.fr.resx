@@ -113,10 +113,10 @@
   <data name="SkippedSlide" xml:space="preserve"><value>Diapositive ignorée dans Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>Un clic sur une diapositive la montre ; sa coche dit si elle passe.</value></data>
   <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Il reste à publier.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu.</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides attend ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
   <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Google refuse l’accès. Les écrans gardent les dernières versions.</value></data>
-  <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec les diapositives déjà reprises.</value></data>
+  <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec ce qui a déjà été repris.</value></data>
   <data name="Managed" xml:space="preserve"><value>Compte Google · géré par les administrateurs</value></data>
   <data name="ConnectedBy" xml:space="preserve"><value>Compte Google · {0} · connecté le {1} par {2}</value></data>
   <data name="ConnectedOn" xml:space="preserve"><value>Compte Google · {0} · connecté le {1}</value></data>
@@ -125,11 +125,11 @@
   <data name="FilesMany" xml:space="preserve"><value>{0} fichiers choisis</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="DisconnectTitle" xml:space="preserve"><value>Déconnecter le compte Google ?</value></data>
-  <data name="DisconnectText" xml:space="preserve"><value>Les présentations déjà placées continuent de passer, avec les diapositives déjà reprises. Elles ne se mettent plus à jour.</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>Les contenus déjà placés continuent de passer, avec les diapositives et les valeurs déjà reprises. Ils ne se mettent plus à jour.</value></data>
   <data name="DisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, il faudra peut-être choisir de nouveau les fichiers.</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>Le compte Google {0} est connecté.</value></data>
   <data name="DoneDisconnected" xml:space="preserve"><value>Le compte Google est déconnecté.</value></data>
-  <data name="UninstallUsed" xml:space="preserve"><value>Google Slides est utilisée par {0} dans {1} : ces contenus quittent les écrans au prochain « Publier ».</value></data>
+  <data name="UninstallUsed" xml:space="preserve"><value>{0} est utilisée par {1} dans {2} : ces contenus quittent les écrans au prochain « Publier ».</value></data>
   <data name="UninstallDisconnects" xml:space="preserve"><value>Le compte Google est aussi déconnecté.</value></data>
   <data name="ConnectTitle" xml:space="preserve"><value>Connecter votre compte Google</value></data>
   <data name="ConnectText" xml:space="preserve"><value>Ce compte servira aux applications Google de Linkivi pour toute l’entreprise {0}.</value></data>
@@ -152,4 +152,64 @@
   <data name="BadgeUnfitTooLong" xml:space="preserve"><value>Dure plus de 60 minutes</value></data>
   <data name="UnfitNoSlide" xml:space="preserve"><value>Toutes les diapositives de la nouvelle version sont ignorées dans Google Slides. La version d’avant continue de passer.</value></data>
   <data name="UnfitTooLong" xml:space="preserve"><value>La nouvelle version de la présentation dure plus de 60 minutes. La version d’avant continue de passer. Raccourcissez la durée par diapositive, enregistrez, puis mettez à jour.</value></data>
+  <data name="SheetsPickTitle" xml:space="preserve"><value>Choisir une feuille Google Sheets</value></data>
+  <data name="SheetsSearchPlaceholder" xml:space="preserve"><value>Rechercher une feuille</value></data>
+  <data name="SheetsCountOne" xml:space="preserve"><value>1 feuille</value></data>
+  <data name="SheetsCountMany" xml:space="preserve"><value>{0} feuilles</value></data>
+  <data name="SheetsRefusedOne" xml:space="preserve"><value>1 fichier n’a pas pu être lu : seules les feuilles Google Sheets sont acceptées.</value></data>
+  <data name="SheetsRefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas pu être lus : seules les feuilles Google Sheets sont acceptées.</value></data>
+  <data name="SheetsFiles" xml:space="preserve"><value>Feuilles choisies</value></data>
+  <data name="SheetsNoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour choisir une feuille.</value></data>
+  <data name="SheetsEmptyTitle" xml:space="preserve"><value>Aucune feuille choisie</value></data>
+  <data name="SheetsEmptyText" xml:space="preserve"><value>Choisissez vos feuilles dans Google Drive. Elles resteront ici pour toutes vos listes.</value></data>
+  <data name="SheetsNoMatch" xml:space="preserve"><value>Aucune feuille ne correspond à « {0} ».</value></data>
+  <data name="SheetsStillHint" xml:space="preserve"><value>Un onglet devient un tableau lisible de loin. Les graphiques ne sont pas repris.</value></data>
+  <data name="SheetsChosenNone" xml:space="preserve"><value>Aucune feuille choisie</value></data>
+  <data name="SheetsAddedAtEnd" xml:space="preserve"><value>Ajoutée à la fin de la liste ; vous choisissez ensuite l’onglet et l’apparence.</value></data>
+  <data name="SheetsAddedAt" xml:space="preserve"><value>Ajoutée en position {0} ; vous choisissez ensuite l’onglet et l’apparence.</value></data>
+  <data name="SheetsReplacesFile" xml:space="preserve"><value>Remplace la feuille du contenu ; son apparence et ses durées restent.</value></data>
+  <data name="SheetsUseFile" xml:space="preserve"><value>Utiliser cette feuille</value></data>
+  <data name="SheetsNothingChosen" xml:space="preserve"><value>Choisissez une feuille.</value></data>
+  <data name="SheetsGone" xml:space="preserve"><value>Cette feuille a été supprimée de Google Drive, ou n’est plus partagée avec le compte de l’entreprise.</value></data>
+  <data name="NoTab" xml:space="preserve"><value>Cette feuille n’a aucun onglet à montrer.</value></data>
+  <data name="TabsOne" xml:space="preserve"><value>1 onglet</value></data>
+  <data name="TabsMany" xml:space="preserve"><value>{0} onglets</value></data>
+  <data name="SheetsNote" xml:space="preserve"><value>Relue toutes les 10 minutes</value></data>
+  <data name="TimeFormat" xml:space="preserve"><value>HH 'h' mm</value></data>
+  <data name="ReadToday" xml:space="preserve"><value>Lu aujourd’hui à {0}</value></data>
+  <data name="ReadOn" xml:space="preserve"><value>Lu le {0} à {1}</value></data>
+  <data name="SheetsReadHint" xml:space="preserve"><value>Relu toutes les 10 minutes. Les nouvelles valeurs arrivent seules sur les écrans ; changer un réglage attend « Publier ».</value></data>
+  <data name="SheetsProblemDown" xml:space="preserve"><value>Google ne répond pas. Les écrans gardent les dernières valeurs lues.</value></data>
+  <data name="SheetsProblemAccount" xml:space="preserve"><value>Le compte Google est à reconnecter. Les écrans gardent les dernières valeurs lues.</value></data>
+  <data name="SheetsProblemGone" xml:space="preserve"><value>Ce fichier n’est plus dans Google Drive, ou n’est plus partagé avec ce compte. Les écrans gardent les dernières valeurs lues.</value></data>
+  <data name="SheetsProblemTabGone" xml:space="preserve"><value>Cet onglet a été supprimé ou masqué dans Google Sheets. Les écrans gardent les dernières valeurs lues ; choisissez un autre onglet.</value></data>
+  <data name="SheetsBadgeDown" xml:space="preserve"><value>Google n’a pas répondu</value></data>
+  <data name="SheetsBadgeAccount" xml:space="preserve"><value>Compte Google à reconnecter</value></data>
+  <data name="SheetsBadgeGone" xml:space="preserve"><value>Supprimée de Google Drive</value></data>
+  <data name="SheetsBadgeTabGone" xml:space="preserve"><value>Onglet supprimé ou masqué</value></data>
+  <data name="SheetsScreens" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="SheetsNameHint" xml:space="preserve"><value>C’est aussi le titre sur l’écran.</value></data>
+  <data name="Tab" xml:space="preserve"><value>Onglet</value></data>
+  <data name="Cells" xml:space="preserve"><value>Cellules</value></data>
+  <data name="AllCells" xml:space="preserve"><value>Tout le tableau</value></data>
+  <data name="SomeCells" xml:space="preserve"><value>Une plage</value></data>
+  <data name="CellsHint" xml:space="preserve"><value>Linkivi s’arrête à la dernière ligne remplie. Exemple de plage : A1:E20. Au plus 200 lignes et 20 colonnes.</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Écrivez une plage, par exemple A1:E20.</value></data>
+  <data name="Header" xml:space="preserve"><value>La première ligne donne les titres</value></data>
+  <data name="Look" xml:space="preserve"><value>Apparence</value></data>
+  <data name="LookSheet" xml:space="preserve"><value>Comme la feuille</value></data>
+  <data name="LookSheetHint" xml:space="preserve"><value>« Comme la feuille » garde les couleurs des cellules de Google Sheets.</value></data>
+  <data name="RowsPerPage" xml:space="preserve"><value>Lignes par page</value></data>
+  <data name="RowsLess" xml:space="preserve"><value>Moins de lignes</value></data>
+  <data name="RowsMore" xml:space="preserve"><value>Plus de lignes</value></data>
+  <data name="RowsInvalid" xml:space="preserve"><value>Entre {0} et {1} lignes.</value></data>
+  <data name="RowsHint" xml:space="preserve"><value>Au-delà, le tableau passe en plusieurs pages, titres répétés.</value></data>
+  <data name="SecondsPerPage" xml:space="preserve"><value>Durée par page</value></data>
+  <data name="SheetsTooLong" xml:space="preserve"><value>Ce tableau durerait plus de 60 minutes. Raccourcissez la durée par page, ou mettez plus de lignes par page.</value></data>
+  <data name="ShowTime" xml:space="preserve"><value>Afficher l’heure de mise à jour</value></data>
+  <data name="SheetsPage" xml:space="preserve"><value>· page {0} sur {1}</value></data>
+  <data name="SheetsEmpty" xml:space="preserve"><value>Cette plage est vide. Sur l’écran, ce contenu est sauté tant qu’il n’y a rien à montrer.</value></data>
+  <data name="SheetsPreviewNote" xml:space="preserve"><value>Les graphiques de la feuille ne sont pas repris : placez-les dans une présentation Google Slides.</value></data>
+  <data name="SheetUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
+  <data name="SheetUpdatedOn" xml:space="preserve"><value>Mis à jour le {0} à {1}</value></data>
 </root>

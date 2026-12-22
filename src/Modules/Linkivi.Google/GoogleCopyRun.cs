@@ -115,7 +115,7 @@ internal sealed class GoogleCopyRun(
         }
     }
 
-    private async Task<ImportedFile> KeepAsync(GooglePresentation file, GoogleSlide slide, int number, string access, CancellationToken cancellationToken)
+    private async Task<ImportedFile> KeepAsync(GoogleFound file, GoogleSlide slide, int number, string access, CancellationToken cancellationToken)
     {
         var max = await rules.MaxBytesAsync(false, cancellationToken).ConfigureAwait(false);
         var content = await source.SlideAsync(access, file.Id, slide.Id, max, cancellationToken).ConfigureAwait(false);

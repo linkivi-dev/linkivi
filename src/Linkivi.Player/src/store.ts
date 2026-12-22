@@ -3,6 +3,7 @@ import type { PlayerState } from "./api.ts";
 import { nativeBridge } from "./native.ts";
 import { feedsOf, filesOf, oldFeedImages, staleImages, weathersOf } from "./offline.ts";
 import { forgetOtherFeeds } from "./feed/news.ts";
+import { forgetOtherTables } from "./sheet/table.ts";
 import { forgetOtherWeather } from "./weather/forecast.ts";
 import { everyImage, everyWidget } from "./parts.ts";
 
@@ -109,6 +110,7 @@ export async function purge(state: PlayerState): Promise<void> {
   const feeds = [...shown.flatMap(feedsOf), ...everyWidget(state).map((w) => w.feed).filter((f): f is string => !!f)];
   forgetOtherFeeds(feeds);
   forgetOtherWeather([...everyWidget(state).map((w) => w.weather), ...shown.flatMap(weathersOf)].filter((f): f is string => !!f));
+  forgetOtherTables(shown.map((image) => image.table?.url).filter((f): f is string => !!f));
   const cache = await media();
   if (!cache) {
     return;
@@ -133,6 +135,7 @@ export async function forget(): Promise<void> {
   nativeBridge()?.forget();
   forgetOtherFeeds([]);
   forgetOtherWeather([]);
+  forgetOtherTables([]);
   try {
     localStorage.removeItem(stateKey);
   } catch {

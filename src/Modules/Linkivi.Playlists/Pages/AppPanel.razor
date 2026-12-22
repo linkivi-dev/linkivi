@@ -90,7 +90,7 @@
       ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides or Applications.Immich).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
       ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
-      ("GroupDocuments", Enabled.Concat(Locked).Where(a => a is Applications.Canva or Applications.GoogleSlides).ToList()),
+      ("GroupDocuments", Enabled.Concat(Locked).Where(a => a is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets).ToList()),
     }.Where(g => g.Apps.Count > 0);
 
   /// <summary>Each application opens its add window: media of the library, or compositions (compositions.md, rule 1 quinquies).</summary>

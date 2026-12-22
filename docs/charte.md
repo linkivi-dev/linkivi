@@ -93,6 +93,7 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Vidéo · Diaporama vidéos | `#7B5CC4` | lecture |
 | YouTube | `#E3261D` | lecture |
 | Canva | `#00A3B4` (repli) | logo de Canva : rond en dégradé `#00C4CC` → `#7D2AE8` et « C » blanc (`CanvaLogo.razor`), tel quel |
+| Google Sheets | `#34A853` (repli) | logo officiel de Google Sheets sur un rond blanc (`GoogleSheetsLogo.razor`), tel quel |
 | Google Slides | `#F4B400` (repli) | logo officiel de Google Slides sur un rond blanc (`GoogleSlidesLogo.razor`), tel quel |
 | Autre / inconnue | `#5A6B80` (Acier) | emoji du manifeste |
 

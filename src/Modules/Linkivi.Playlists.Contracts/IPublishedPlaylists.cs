@@ -51,6 +51,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     /// <summary>A Météo content: the place and how its weather is shown (applications.md, rules 71 to 75); null otherwise.</summary>
     public WeatherShow? Weather { get; init; }
 
+    /// <summary>A Google Sheets content: the cells and how they are drawn (applications.md, rule 128); null otherwise.</summary>
+    public TableShow? Table { get; init; }
+
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
 
@@ -83,6 +86,14 @@ public sealed record FeedShow(
 /// </summary>
 public sealed record WeatherShow(
     string Place, double Latitude, double Longitude, string Presentation, bool Wind, bool Rain, bool Humidity, bool Time, string Unit, string Look);
+
+/// <summary>
+/// How a Google Sheets content shows its table (applications.md, rule 128): the <paramref name="Range"/> (null: every cell) of the
+/// <paramref name="Tab"/> of a file; its <paramref name="Title"/>; <paramref name="Header"/> when the first row gives the titles; the rows and the
+/// seconds of each page; the time of the reading shown or not; <paramref name="Look"/> « dark », « light », « color » or « sheet ».
+/// </summary>
+public sealed record TableShow(
+    string FileId, int Tab, string? Range, string Title, bool Header, int RowsPerPage, int SecondsPerPage, bool Time, string Look);
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>
 public sealed record PublishedPlaylist(Guid Id, string Name, int Revision, IReadOnlyList<PublishedContent> Contents);

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Linkivi.Google.Contracts;
 using Microsoft.Extensions.Localization;
 
 namespace Linkivi.Google;
@@ -18,16 +19,16 @@ internal static class FakeGooglePicker
             title = t["PickTitle"].Value,
             select = t["PickSelect"].Value,
             cancel = t["PickCancel"].Value,
-            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name }),
+            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind == GoogleFileKind.Sheets ? "spreadsheets" : "presentations" }),
         });
         return $"const fake = {data};\n" + Window;
     }
 
     private const string Window = """
         window.gapi = { load: (_, { callback }) => callback() };
-        class DocsView { setMimeTypes() { return this; } setIncludeFolders() { return this; } setEnableDrives() { return this; } setMode() { return this; } }
+        class DocsView { constructor(view) { this.view = view; } setMimeTypes() { return this; } setIncludeFolders() { return this; } setEnableDrives() { return this; } setMode() { return this; } }
         class PickerBuilder {
-          addView() { return this; } enableFeature() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
+          addView(shown) { this.view = shown.view; return this; } enableFeature() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
           setCallback(callback) { this.callback = callback; return this; }
           build() {
             return { setVisible: () => {
@@ -37,7 +38,7 @@ internal static class FakeGooglePicker
               const heading = document.createElement("h2");
               heading.textContent = fake.title;
               const list = document.createElement("div");
-              for (const file of fake.files) {
+              for (const file of fake.files.filter((f) => f.view === this.view)) {
                 const label = document.createElement("label");
                 const tick = document.createElement("input");
                 tick.type = "checkbox";
@@ -61,7 +62,7 @@ internal static class FakeGooglePicker
             } };
           }
         }
-        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations" }, DocsViewMode: { LIST: "list", GRID: "grid" },
+        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets" }, DocsViewMode: { LIST: "list", GRID: "grid" },
           Feature: { MULTISELECT_ENABLED: "multiselect", SUPPORT_DRIVES: "drives" }, Action: { PICKED: "picked", CANCEL: "cancel" } } };
         """;
 }

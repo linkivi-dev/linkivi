@@ -1,3 +1,4 @@
+using Linkivi.Google.Contracts;
 using Linkivi.Integrations.Contracts;
 
 namespace Linkivi.Google;
@@ -27,20 +28,42 @@ internal interface IGoogleProvider
 /// </summary>
 internal interface IGoogleFileSource
 {
-    /// <summary>When the file was last changed; null when it is deleted, in the bin, not shared with the account or not a presentation.</summary>
+    /// <summary>When the file was last changed; null when it is deleted, in the bin, not shared with the account or of another kind than <see cref="GoogleFileKind"/>.</summary>
     Task<DateTimeOffset?> ChangedAsync(string access, string fileId, CancellationToken cancellationToken);
 
-    /// <summary>The presentation and its slides; null as for <see cref="ChangedAsync"/>.</summary>
-    Task<GooglePresentation?> FindAsync(string access, string fileId, CancellationToken cancellationToken);
+    /// <summary>The file with its slides or its tabs; null as for <see cref="ChangedAsync"/>.</summary>
+    Task<GoogleFound?> FindAsync(string access, string fileId, CancellationToken cancellationToken);
 
     /// <summary>A slide as an image, never over <paramref name="maxBytes"/> (<see cref="GoogleFileRefusedException"/>).</summary>
     Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The cells of a tab, or of a range of it, never over <paramref name="limit"/>, without the rows and the columns hidden in Google; null
+    /// when the file or the tab is gone.
+    /// </summary>
+    Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken);
 
     /// <summary>A small image of the file; null when Google has none.</summary>
     Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken);
 }
 
-internal sealed record GooglePresentation(string Id, string Name, DateTimeOffset? UpdatedAt, int Width, int Height, IReadOnlyList<GoogleSlide> Slides);
+/// <summary>A file as Google gives it: the slides and the shape of a presentation, or the tabs of a spreadsheet.</summary>
+internal sealed record GoogleFound(string Id, string Name, DateTimeOffset? UpdatedAt, GoogleFileKind Kind)
+{
+    public int Width { get; init; }
+
+    public int Height { get; init; }
+
+    public IReadOnlyList<GoogleSlide> Slides { get; init; } = [];
+
+    public IReadOnlyList<GoogleTab> Tabs { get; init; } = [];
+}
+
+/// <summary>The most cells read at once.</summary>
+internal sealed record CellLimit(int Rows, int Columns);
+
+/// <summary>The rows as Google shows them; <paramref name="GoneTab"/> when the file is there without this tab.</summary>
+internal sealed record GoogleCells(IReadOnlyList<IReadOnlyList<GoogleCell>> Rows, bool GoneTab = false);
 
 internal sealed record GoogleSlide(string Id, bool Skipped);
 

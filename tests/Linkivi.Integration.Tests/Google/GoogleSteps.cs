@@ -25,8 +25,8 @@ internal static class GoogleSteps
     public static string Where(HttpResponseMessage response) =>
         response.Headers.Location is { IsAbsoluteUri: true } absolute ? absolute.PathAndQuery : response.Headers.Location?.OriginalString ?? "";
 
-    public static Task<HttpResponseMessage> InstallAsync(HttpClient client) =>
-        PostAsync(client, "/settings/apps?add=true&app=GoogleSlides", "install-app", ("app", "google-slides"));
+    public static Task<HttpResponseMessage> InstallAsync(HttpClient client, string app = "google-slides") =>
+        PostAsync(client, $"/settings/apps?add=true&app={(app == "google-sheets" ? "GoogleSheets" : "GoogleSlides")}", "install-app", ("app", app));
 
     /// <summary>« Continuer avec Google » up to the fake Google page: the address of « Autoriser » (« allow »), of the box left empty (« untick ») or of « Refuser » (« refuse »).</summary>
     public static async Task<string> StartAsync(HttpClient client, string answer = "allow")
@@ -52,11 +52,14 @@ internal static class GoogleSteps
 
     /// <summary>The files Google's window gives back to the add window of the list.</summary>
     public static Task<HttpResponseMessage> PickAsync(HttpClient client, Guid playlist, params string[] files) =>
-        PostAsync(client, $"/playlists/{playlist}?add=google-slides", "google-picked", ("FileIds", string.Join(',', files)));
+        PickForAsync(client, "google-slides", playlist, files);
+
+    public static Task<HttpResponseMessage> PickForAsync(HttpClient client, string app, Guid playlist, params string[] files) =>
+        PostAsync(client, $"/playlists/{playlist}?add={app}", "google-picked", ("FileIds", string.Join(',', files)));
 
     /// <summary>« Ajouter à la liste » in the add window of the list.</summary>
-    public static Task<HttpResponseMessage> AddAsync(HttpClient client, Guid playlist, string version, string file, string query = "") =>
-        PostAsync(client, $"/playlists/{playlist}?add=google-slides{query}", "add-google", ("Input.Version", version), ("FileId", file));
+    public static Task<HttpResponseMessage> AddAsync(HttpClient client, Guid playlist, string version, string file, string query = "", string app = "google-slides") =>
+        PostAsync(client, $"/playlists/{playlist}?add={app}{query}", "add-google", ("Input.Version", version), ("FileId", file));
 
     /// <summary>The window of a Google Slides content, posted with « Enregistrer » unless <paramref name="fields"/> name another act.</summary>
     public static Task<HttpResponseMessage> WindowAsync(HttpClient client, Guid playlist, Guid content, string version, params (string Key, string Value)[] fields) =>

@@ -12,11 +12,12 @@ import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import { clipAt, momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
+import { pagesOf, tableOf } from "./sheet/table.ts";
 import { forecastOf, type Forecast } from "./weather/forecast.ts";
 
 /**
- * A feed without any article, or a weather without the current hour: its content is skipped, without counting as broken (applications.md,
- * rules 52 and 75).
+ * A feed without any article, a weather without the current hour or a table without any row: its content is skipped, without counting as broken (applications.md,
+ * rules 52, 75 and 128).
  */
 class NoArticle extends Error {}
 
@@ -192,7 +193,7 @@ export class Playback {
 
   /**
    * Shows one entry; in a synchronized zone, the entry began at `since` (ms, on the clock) and a video joins where it stands
-   * once it is ready (players.md, rule 28); a feed returns how long it lasts.
+   * once it is ready (players.md, rule 28); a feed or a table returns how long it lasts.
    */
   private async present(state: PlayerState, index: number, since: number | null): Promise<number | undefined> {
     const item = state.images[index];
@@ -220,6 +221,9 @@ export class Playback {
       this.onTime(ticket);
       if (!forecast || !this.stage.showWeather(item.weather, forecast, this.zone, this.texts)) throw new NoArticle();
       return undefined;
+    }
+    if (item.table) {
+      return this.showTable(item.table, since, ticket);
     }
     if (item.composition) {
       const page = JSON.parse(item.composition) as Page;
@@ -324,6 +328,19 @@ export class Playback {
   }
 
   /**
+   * The latest values of a Google Sheets content (rule 128), page after page; returns how long they last: the pages the rows received make
+   * times the duration of each. In a synchronized zone the pages are counted from the start of the entry, as on the other screens.
+   */
+  private async showTable(show: NonNullable<PlayerState["images"][number]["table"]>, since: number | null, ticket: number): Promise<number> {
+    const table = await tableOf(this.token, show.url);
+    this.onTime(ticket);
+    const pages = pagesOf(table?.rows.length ?? 0, show.header, show.rowsPerPage);
+    if (!table || pages === 0) throw new NoArticle();
+    this.stage.showTable(show, table, since === null ? 0 : this.clock() - since, this.zone, this.texts, () => tableOf(this.token, show.url));
+    return pages * show.secondsPerPage;
+  }
+
+  /**
    * The articles of the Flux RSS elements of a page (compositions.md, rule 11 ter), their pictures kept on the device; a feed without
    * article leaves its element empty.
    */
@@ -386,7 +403,7 @@ export class Playback {
 
   /** The file of the next entry of a synchronized loop, fetched without a note so that it is ready at its time. */
   private prefetch(item: PlayerState["images"][number]): void {
-    if (item.feed || item.composition || item.scene || this.sources.has(item.url)) return;
+    if (item.feed || item.weather || item.table || item.composition || item.scene || this.sources.has(item.url)) return;
     const bridge = nativeBridge();
     if (bridge) {
       bridge.file(item.url);

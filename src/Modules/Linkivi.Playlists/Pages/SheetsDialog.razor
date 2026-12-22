@@ -1,0 +1,219 @@
+@* The window of a Google Sheets content (applications.md, rule 128; maquette applications-google, section 7): on the left the file, « Depuis
+   Google », the name, the tab and the cells, the look, the pages, the period; on the right the table as the screens draw it, by the composer
+   bundle (sheetPreview.ts), which reads the table again when the tab or the range changes. *@
+@using System.Text.Json
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<PlaylistText> W
+@inject TimeProvider Clock
+
+<div class="overlay">
+  <form class="modal modal-preview rss-window sheets-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="google-sheet" @onsubmit="OnSubmit"
+        data-sheet-window data-table="@IGoogleSheets.TablePath" data-file="@Settings.FileId">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.GoogleSheets" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body settings">
+        <fieldset class="rss-fields" disabled="@(!CanEdit)">
+          <legend class="sr-only">@T["Settings"]</legend>
+          <div class="set">
+            <div class="set-title"><b>@T["File"]</b></div>
+            <div class="media-pick">
+              <span class="media-pick-thumb"><AppDot App="@Applications.GoogleSheets" /></span>
+              <span>
+                <b>@(Shown.File?.Name ?? Settings.Title)</b><small>@(Tabs.Count == 1 ? T["TabsOne"] : T["TabsMany", Tabs.Count])</small>
+                <span class="row-actions">
+                  @if (CanEdit)
+                  {
+                    <a class="btn btn-secondary btn-small" href="@Back?add=@Applications.GoogleSheets&content=@Content.Id">@T["ChangeFile"]</a>
+                  }
+                  <a class="btn btn-ghost btn-small" href="@IGoogleFiles.OpenAddress(Settings.FileId, GoogleFileKind.Sheets)" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["Open"]</a>
+                </span>
+              </span>
+            </div>
+          </div>
+          <div class="set">
+            <div class="set-title"><b>@T["FromGoogle"]</b><span class="muted" data-sheet-read>@(Shown.Table is { ReadAt: { } at } ? T.ReadAt(at, Zone, Clock.GetUtcNow()) : "")</span></div>
+            @foreach (var problem in new[] { SheetProblem.Down, SheetProblem.Account, SheetProblem.Gone, SheetProblem.TabGone })
+            {
+              <p class="alert alert-warn" data-sheet-problem="@problem" hidden="@(Problem != problem)">@T["SheetsProblem" + problem]</p>
+            }
+            <span class="hint">@T["SheetsReadHint"]</span>
+          </div>
+          <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+            <label class="field-label" for="content-name">@W["NameInPlaylist"]</label>
+            <input id="content-name" name="Name" value="@Settings.Name" placeholder="@Settings.Title" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+            @if (Errors.ContainsKey("Name"))
+            {
+              <span class="error">@W["NameTooLong", ContentSettings.NameMaxLength]</span>
+            }
+            <span class="hint">@T["SheetsNameHint"]</span>
+          </div>
+          <div class="set field">
+            <label class="field-label" for="sheet-tab">@T["Tab"]</label>
+            <select id="sheet-tab" name="Tab">
+              @foreach (var tab in Tabs)
+              {
+                <option value="@tab.Id" selected="@(tab.Id == Settings.Tab)">@tab.Name</option>
+              }
+            </select>
+          </div>
+          <div class="set field @(Errors.ContainsKey("Range") ? "invalid" : "")">
+            <SegmentedChoice Name="Cells" Legend="@T["Cells"]" LegendClass="field-label" Value="@(Settings.Range is null ? "all" : "range")"
+                             Options="@([("all", T["AllCells"].Value), ("range", T["SomeCells"].Value)])" />
+            <input class="when-range" name="Range" value="@Settings.Range" placeholder="A1:E20" maxlength="20" spellcheck="false" autocomplete="off" aria-label="@T["SomeCells"]" />
+            @if (Errors.ContainsKey("Range"))
+            {
+              <span class="error">@T["RangeInvalid"]</span>
+            }
+            <span class="hint">@T["CellsHint"]</span>
+          </div>
+          <div class="set line">
+            <label class="switch"><span>@T["Header"]</span><input class="sr-only" type="checkbox" name="Header" value="on" checked="@Settings.Header" /><span class="track" aria-hidden="true"></span></label>
+          </div>
+          <div class="set field">
+            <SegmentedChoice Name="Look" Legend="@T["Look"]" LegendClass="field-label" Value="@Settings.Look"
+                             Options="@Looks" />
+            <span class="hint">@T["LookSheetHint"]</span>
+          </div>
+          <div class="set field @(Errors.ContainsKey("Rows") ? "invalid" : "")">
+            <label class="field-label" for="sheet-rows">@T["RowsPerPage"]</label>
+            <Stepper Id="sheet-rows" Name="Rows" Value="@Settings.RowsPerPage.ToString(System.Globalization.CultureInfo.InvariantCulture)" Min="@GoogleSheetsSettings.MinRows"
+                     Max="@GoogleSheetsSettings.MaxRows" MinusLabel="@T["RowsLess"]" PlusLabel="@T["RowsMore"]" />
+            @if (Errors.ContainsKey("Rows"))
+            {
+              <span class="error">@T["RowsInvalid", GoogleSheetsSettings.MinRows, GoogleSheetsSettings.MaxRows]</span>
+            }
+            <span class="hint">@T["RowsHint"]</span>
+          </div>
+          <div class="set field @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+            <label class="field-label" for="sheet-seconds">@T["SecondsPerPage"]</label>
+            <Stepper Id="sheet-seconds" Name="Seconds" Value="@DurationText.Format(Settings.SecondsPerPage)" Kind="duration" Min="@Applications.MinSeconds"
+                     Max="@Applications.MaxSeconds" Step="5" MinusLabel="@W["DurationLess"]" PlusLabel="@W["DurationMore"]" />
+            <span class="muted" data-sheet-total>@Total</span>
+            @if (Errors.ContainsKey("Seconds"))
+            {
+              <span class="error">@W["DurationInvalid"]</span>
+            }
+            @if (Errors.ContainsKey("Total"))
+            {
+              <span class="error">@T["SheetsTooLong"]</span>
+            }
+          </div>
+          <div class="set line">
+            <label class="switch"><span>@T["ShowTime"]</span><input class="sr-only" type="checkbox" name="Time" value="on" checked="@Settings.ShowTime" /><span class="track" aria-hidden="true"></span></label>
+          </div>
+          <PeriodFields On="@(Settings.From is not null || Settings.To is not null)" From="@(Settings.From is { } from ? ContentForm.DateText(from) : "")"
+                        To="@(Settings.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
+        </fieldset>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@W["Preview"] <span class="muted" data-sheet-page data-template="@T["SheetsPage", "{0}", "{1}"]"></span></h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@W["PreviewFormat"]</legend>
+              @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@format" Class="i-sm" />@W[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-sheet-preview></div>
+        <p class="alert alert-warn" data-sheet-empty hidden>@T["SheetsEmpty"]</p>
+        <p class="hint">@T["SheetsPreviewNote"]</p>
+        <script type="application/json" data-sheet-data>@((MarkupString)Data())</script>
+      </div>
+    </div>
+    @if (!CanEdit)
+    {
+      <div class="modal-foot"><span class="muted">@W["ReadOnlyNote"]</span><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    }
+    else
+    {
+      <div class="modal-foot split">
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove" formnovalidate><Icon Name="trash" Class="i-sm" />@W["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@W["Save"]</button>
+        </span>
+      </div>
+    }
+  </form>
+</div>
+
+@code {
+  private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public SheetWindow Shown { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter, EditorRequired]
+  public TimeZoneInfo Zone { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private GoogleSheetsSettings Settings => Shown.Settings;
+
+  private (string Value, string Label)[] Looks =>
+    [.. new[] { GoogleSheetsSettings.Dark, GoogleSheetsSettings.Light, GoogleSheetsSettings.Color, GoogleSheetsSettings.Sheet }.Select(l => (l, SheetsBadges.Look(l, T, W)))];
+
+  /// <summary>The tabs of the file; the one saved stays even when Google no longer has it, or does not answer.</summary>
+  private IReadOnlyList<GoogleTab> Tabs =>
+    Shown.File?.Tabs is { } tabs && tabs.Any(t => t.Id == Settings.Tab) ? tabs : [new GoogleTab(Settings.Tab, Settings.TabName), .. Shown.File?.Tabs ?? []];
+
+  /// <summary>Why the values are not those of now: a table never read has its own reason only when Google does not answer.</summary>
+  private SheetProblem Problem => Shown.Table?.Problem ?? SheetProblem.Down;
+
+  /// <summary>« 2 × 15 s = 0:30 ».</summary>
+  private string Total
+  {
+    get
+    {
+      var (pages, seconds) = (Math.Max(1, Settings.Pages), Settings.SecondsPerPage);
+      return $"{pages} × {(seconds < 60 ? $"{seconds} s" : DurationText.Format(seconds))} = {Durations.Clock(pages * seconds)}";
+    }
+  }
+
+  /// <summary>The table and the words of the preview, as the player gets them; « &lt; » escaped so that the script cannot be closed.</summary>
+  private string Data() => JsonSerializer.Serialize(new
+  {
+    title = Settings.Title,
+    lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
+    zone = Zone.Id,
+    texts = new Dictionary<string, string>
+    {
+      ["SheetUpdated"] = T["SheetUpdated"].Value,
+      ["SheetUpdatedOn"] = T["SheetUpdatedOn"].Value,
+      ["ReadToday"] = T["ReadToday"].Value,
+      ["ReadOn"] = T["ReadOn"].Value,
+    },
+    table = Shown.Table is { } table ? new { table.ReadAt, table.Rows } : null,
+  }, Json).Replace("<", "\\u003c", StringComparison.Ordinal);
+}

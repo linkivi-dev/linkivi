@@ -589,4 +589,17 @@
   <data name="SetGoogleFile" xml:space="preserve"><value>Presentation</value></data>
   <data name="SetGoogleSlides" xml:space="preserve"><value>Slides shown</value></data>
   <data name="SetSlideDuration" xml:space="preserve"><value>Duration per slide</value></data>
+  <data name="CatGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
+  <data name="CatGoogleSheetsHint" xml:space="preserve"><value>A readable table, always up to date.</value></data>
+  <data name="CatGoogleSheetsLong" xml:space="preserve"><value>A tab of your Google Sheets spreadsheets, drawn again as a table that reads well from afar. New values reach the screens on their own, without publishing. Charts are not taken.</value></data>
+  <data name="HintTen" xml:space="preserve"><value>Read again every 10 minutes</value></data>
+  <data name="AppGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
+  <data name="AppGoogleSheetsHint" xml:space="preserve"><value>Your Google tables</value></data>
+  <data name="AppGoogleSheetsAbout" xml:space="preserve"><value>Your Google Sheets tables, always up to date.</value></data>
+  <data name="AppGoogleSheetsNew" xml:space="preserve"><value>New Google table</value></data>
+  <data name="SetSheetCells" xml:space="preserve"><value>Tab and cells</value></data>
+  <data name="SetSheetLook" xml:space="preserve"><value>Look</value></data>
+  <data name="SetSheetRows" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="SetSheetDuration" xml:space="preserve"><value>Duration per page</value></data>
+  <data name="SetSheetTime" xml:space="preserve"><value>Time of the update</value></data>
 </root>

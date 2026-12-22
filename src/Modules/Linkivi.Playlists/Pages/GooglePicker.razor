@@ -1,4 +1,4 @@
-@* The add window of Google Slides (applications.md, rule 122; maquette applications-google, section 4): the presentations the company already
+@* The add window of Google Slides and Google Sheets (applications.md, rules 122 and 128; maquette applications-google, section 4): the files of that application the company already
    chose, and « Choisir dans Google Drive… », which opens Google's own window (google.js); the files picked there come back through the form
    « google-picked » and stay for every list. *@
 @using System.Globalization
@@ -8,12 +8,12 @@
 <div class="overlay">
   <div class="modal modal-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
     <div class="modal-head">
-      <h2 id="add-title" class="with-dot"><AppDot App="@Applications.GoogleSlides" Small />@T["PickTitle"]</h2>
+      <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@W("PickTitle")</h2>
       <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="picker-bar">
       <form class="field search" method="get" action="@Back" role="search">
-        <input type="hidden" name="add" value="@Applications.GoogleSlides" />
+        <input type="hidden" name="add" value="@App" />
         @if (ContentId is { } changing)
         {
           <input type="hidden" name="content" value="@changing" />
@@ -24,19 +24,19 @@
         }
         <label for="pick-search" class="sr-only">@T["Search"]</label>
         <Icon Name="search" Class="i-sm" />
-        <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
+        <input id="pick-search" type="search" name="q" value="@Search" placeholder="@W("SearchPlaceholder")" />
       </form>
       <span class="spacer"></span>
       @if (Files.Files.Count > 0)
       {
-        <span class="muted picker-count">@(Shown.Count == 1 ? T["CountOne"] : T["CountMany", Shown.Count])</span>
+        <span class="muted picker-count">@(Shown.Count == 1 ? W("CountOne") : W("CountMany", Shown.Count))</span>
       }
       @if (Files.Reach == GoogleReach.Ready && Files.Files.Count > 0)
       {
         <button class="btn btn-secondary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@T["PickInGoogle"]</button>
       }
     </div>
-    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
+    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@(Kind == GoogleFileKind.Sheets ? "SPREADSHEETS" : "PRESENTATIONS")" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
       <AntiforgeryToken />
       <input type="hidden" name="FileIds" />
     </form>
@@ -46,7 +46,7 @@
       <div class="alert alert-error" role="alert" data-google-error hidden="@(Error is null)">@Error</div>
       @if (Refused > 0)
       {
-        <div class="alert alert-warn" role="status" data-google-refused>@(Refused == 1 ? T["RefusedOne"] : T["RefusedMany", Refused])</div>
+        <div class="alert alert-warn" role="status" data-google-refused>@(Refused == 1 ? W("RefusedOne") : W("RefusedMany", Refused))</div>
       }
       @if (Files.Reach == GoogleReach.Down)
       {
@@ -55,10 +55,10 @@
       else if (Files.Reach is GoogleReach.Lost or GoogleReach.NoAccount)
       {
         var lost = Files.Reach == GoogleReach.Lost;
-        <div class="empty" data-google-state="@(lost ? "lost" : "none")"><span class="empty-icon"><Icon Name="lock" /></span><b>@T[lost ? "LostTitle" : "NoneTitle"]</b><p>@T[lost ? "LostText" : "NoneText"]</p>
+        <div class="empty" data-google-state="@(lost ? "lost" : "none")"><span class="empty-icon"><Icon Name="lock" /></span><b>@T[lost ? "LostTitle" : "NoneTitle"]</b><p>@(lost ? T["LostText"] : W("NoneText"))</p>
           @if (CanManage)
           {
-            <a class="btn btn-secondary" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google-slides")">@T[lost ? "Reconnect" : "Connect"]</a>
+            <a class="btn btn-secondary" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google")">@T[lost ? "Reconnect" : "Connect"]</a>
           }
           else
           {
@@ -68,21 +68,21 @@
       }
       else if (Files.Files.Count == 0)
       {
-        <div class="empty" data-google-state="empty"><span class="empty-icon"><AppDot App="@Applications.GoogleSlides" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+        <div class="empty" data-google-state="empty"><span class="empty-icon"><AppDot App="@App" /></span><b>@W("EmptyTitle")</b><p>@W("EmptyText")</p>
           <button class="btn btn-primary" type="button" data-google-pick>@T["PickInGoogle"]</button>
         </div>
       }
       else if (Shown.Count == 0)
       {
-        <div class="empty"><span class="empty-icon"><Icon Name="search" /></span><p>@T["NoMatch", Search!.Trim()]</p></div>
+        <div class="empty"><span class="empty-icon"><Icon Name="search" /></span><p>@W("NoMatch", Search!.Trim())</p></div>
       }
       else
       {
-        <ul class="picker-grid" aria-label="@T["Files"]">
+        <ul class="picker-grid" aria-label="@W("Files")">
           @foreach (var file in Shown)
           {
             var warn = Warning(file);
-            var refusal = GoogleSlidesEditor.Refusal(file, DefaultSeconds);
+            var refusal = Kind == GoogleFileKind.Sheets ? (file.Tabs.Count == 0 ? GoogleAddOutcome.NoTab : (GoogleAddOutcome?)null) : GoogleSlidesEditor.Refusal(file, DefaultSeconds);
             <li>
               <label class="tile" data-name="@file.Name" data-note="@(refusal is { } why ? T[why.ToString()] : Note(file))" data-warn="@(warn is null ? null : T[warn].Value)">
                 <input class="sr-only" type="radio" name="FileId" value="@file.Id" aria-label="@file.Name" checked="@(file.Id == Chosen)" />
@@ -99,16 +99,16 @@
             </li>
           }
         </ul>
-        <p class="hint-line">@T["StillHint"]</p>
+        <p class="hint-line">@W("StillHint")</p>
       }
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@T["ChosenNone"]">@T["ChosenNone"]</b><span data-google-note>@(ContentId is not null ? T["ReplacesFile"] : Position is { } slot ? T["AddedAt", slot] : T["AddedAtEnd"])</span>
+        <b data-picker-chosen data-none="@W("ChosenNone")">@W("ChosenNone")</b><span data-google-note>@(ContentId is not null ? W("ReplacesFile") : Position is { } slot ? W("AddedAt", slot) : W("AddedAtEnd"))</span>
         <span class="tile-warn" data-google-warn hidden></span>
       </span>
       <a class="btn btn-secondary" href="@Close">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-google" disabled="@(Files.Reach != GoogleReach.Ready || Shown.Count == 0)">@T[ContentId is null ? "Add" : "UseFile"]</button>
+      <button class="btn btn-primary" type="submit" form="add-google" disabled="@(Files.Reach != GoogleReach.Ready || Shown.Count == 0)">@(ContentId is null ? T["Add"] : W("UseFile"))</button>
     </div>
   </div>
 </div>
@@ -123,14 +123,22 @@
   [Parameter, EditorRequired]
   public GoogleFileList Files { get; set; } = new(GoogleReach.Ready, []);
 
-  /// <summary>In how many lists each presentation is.</summary>
+  /// <summary>The application: Google Slides, or Google Sheets.</summary>
+  [Parameter]
+  public GoogleFileKind Kind { get; set; }
+
+  private string App => Kind == GoogleFileKind.Sheets ? Applications.GoogleSheets : Applications.GoogleSlides;
+
+  private LocalizedString W(string key, params object[] args) => T.Of(Kind, key, args);
+
+  /// <summary>In how many lists each file is.</summary>
   [Parameter]
   public IReadOnlyDictionary<string, int> Uses { get; set; } = new Dictionary<string, int>();
 
   [Parameter]
   public string? Search { get; set; }
 
-  /// <summary>Where the presentation goes, from 1; null for the end.</summary>
+  /// <summary>Where the file goes, from 1; null for the end.</summary>
   [Parameter]
   public int? Position { get; set; }
 
@@ -158,7 +166,7 @@
   [Parameter]
   public Guid? ContentId { get; set; }
 
-  /// <summary>The presentation ticked: the one just picked in Google, or the one of the content.</summary>
+  /// <summary>The file ticked: the one just picked in Google, or the one of the content.</summary>
   [Parameter]
   public string? Chosen { get; set; }
 
@@ -181,23 +189,28 @@
 
   private string Close => ContentId is { } changing ? $"{Back}?content={changing}" : Back;
 
-  private string Again => $"{Back}?add={Applications.GoogleSlides}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "");
+  private string Again => $"{Back}?add={App}" + (ContentId is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "");
 
   /// <summary>A presentation of another shape than the screens is flagged, never refused.</summary>
   private string? Warning(GoogleFile file) =>
-    Formats == PreviewFormats.Landscape && file.Height > file.Width ? "WarnPortrait"
+    Kind != GoogleFileKind.Slides ? null
+    : Formats == PreviewFormats.Landscape && file.Height > file.Width ? "WarnPortrait"
     : Formats == PreviewFormats.Portrait && file.Width > file.Height ? "WarnLandscape"
     : null;
 
   private string Meta(GoogleFile file)
   {
-    var slides = file.Slides == 1 ? T["SlidesOne"] : T["SlidesMany", file.Slides];
+    var slides = Kind == GoogleFileKind.Sheets
+      ? file.Tabs.Count == 1 ? T["TabsOne"] : T["TabsMany", file.Tabs.Count]
+      : file.Slides == 1 ? T["SlidesOne"] : T["SlidesMany", file.Slides];
     return file.UpdatedAt is { } at
       ? T["MetaChanged", slides, TimeZoneInfo.ConvertTime(at, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)]
       : slides;
   }
 
-  private string Note(GoogleFile file) => file.Shown == 1
+  private string Note(GoogleFile file) => Kind == GoogleFileKind.Sheets
+    ? T["SheetsNote"]
+    : file.Shown == 1
     ? T["NoteOne", Linkivi.Ui.DurationText.Format(DefaultSeconds)]
     : T["NoteMany", file.Shown, DefaultSeconds, Durations.Clock(file.Shown * DefaultSeconds)];
 }

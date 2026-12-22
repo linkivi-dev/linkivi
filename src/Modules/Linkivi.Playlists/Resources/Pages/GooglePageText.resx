@@ -113,10 +113,10 @@
   <data name="SkippedSlide" xml:space="preserve"><value>Slide skipped in Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>A click on a slide shows it; its tick says whether it plays.</value></data>
   <data name="AutoTitle" xml:space="preserve"><value>Automatic update</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>A file changed in Google is taken again within 10 minutes. It then waits to be published.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Google” in each content.</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>A file changed in Google is taken again within 10 minutes. Google Slides then waits for “Publish”; Google Sheets tables reach the screens directly.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Google” in each Google Slides content. Google Sheets tables still reach the screens on their own.</value></data>
   <data name="AccountLost" xml:space="preserve"><value>To reconnect: Google refuses the access. The screens keep the last versions.</value></data>
-  <data name="KeptLocked" xml:space="preserve"><value>Kept; it comes back as soon as Google is available again. The contents play with the slides already taken.</value></data>
+  <data name="KeptLocked" xml:space="preserve"><value>Kept; it comes back as soon as Google is available again. The contents play with what was already taken.</value></data>
   <data name="Managed" xml:space="preserve"><value>Google account · managed by the administrators</value></data>
   <data name="ConnectedBy" xml:space="preserve"><value>Google account · {0} · connected on {1} by {2}</value></data>
   <data name="ConnectedOn" xml:space="preserve"><value>Google account · {0} · connected on {1}</value></data>
@@ -125,11 +125,11 @@
   <data name="FilesMany" xml:space="preserve"><value>{0} files chosen</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="DisconnectTitle" xml:space="preserve"><value>Disconnect the Google account?</value></data>
-  <data name="DisconnectText" xml:space="preserve"><value>The presentations already placed keep playing, with the slides already taken. They are no longer updated.</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>The contents already placed keep playing, with the slides and values already taken. They are no longer updated.</value></data>
   <data name="DisconnectMore" xml:space="preserve"><value>You can connect this account again, or another one: with another account, the files may have to be chosen again.</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>The Google account {0} is connected.</value></data>
   <data name="DoneDisconnected" xml:space="preserve"><value>The Google account is disconnected.</value></data>
-  <data name="UninstallUsed" xml:space="preserve"><value>Google Slides is used by {0} in {1}: these contents leave the screens at the next “Publish”.</value></data>
+  <data name="UninstallUsed" xml:space="preserve"><value>{0} is used by {1} in {2}: these contents leave the screens at the next “Publish”.</value></data>
   <data name="UninstallDisconnects" xml:space="preserve"><value>The Google account is disconnected too.</value></data>
   <data name="ConnectTitle" xml:space="preserve"><value>Connect your Google account</value></data>
   <data name="ConnectText" xml:space="preserve"><value>This account will serve Linkivi’s Google applications for the whole company {0}.</value></data>
@@ -152,4 +152,64 @@
   <data name="BadgeUnfitTooLong" xml:space="preserve"><value>Longer than 60 minutes</value></data>
   <data name="UnfitNoSlide" xml:space="preserve"><value>Every slide of the new version is skipped in Google Slides. The version before keeps playing.</value></data>
   <data name="UnfitTooLong" xml:space="preserve"><value>The new version of the presentation is longer than 60 minutes. The version before keeps playing. Shorten the time per slide, save, then update.</value></data>
+  <data name="SheetsPickTitle" xml:space="preserve"><value>Choose a Google Sheets spreadsheet</value></data>
+  <data name="SheetsSearchPlaceholder" xml:space="preserve"><value>Search a spreadsheet</value></data>
+  <data name="SheetsCountOne" xml:space="preserve"><value>1 spreadsheet</value></data>
+  <data name="SheetsCountMany" xml:space="preserve"><value>{0} spreadsheets</value></data>
+  <data name="SheetsRefusedOne" xml:space="preserve"><value>1 file could not be read: only Google Sheets spreadsheets are accepted.</value></data>
+  <data name="SheetsRefusedMany" xml:space="preserve"><value>{0} files could not be read: only Google Sheets spreadsheets are accepted.</value></data>
+  <data name="SheetsFiles" xml:space="preserve"><value>Chosen spreadsheets</value></data>
+  <data name="SheetsNoneText" xml:space="preserve"><value>Connect the company’s Google account to choose a spreadsheet.</value></data>
+  <data name="SheetsEmptyTitle" xml:space="preserve"><value>No spreadsheet chosen</value></data>
+  <data name="SheetsEmptyText" xml:space="preserve"><value>Choose your spreadsheets in Google Drive. They will stay here for all your playlists.</value></data>
+  <data name="SheetsNoMatch" xml:space="preserve"><value>No spreadsheet matches “{0}”.</value></data>
+  <data name="SheetsStillHint" xml:space="preserve"><value>A tab becomes a table that reads well from afar. Charts are not taken.</value></data>
+  <data name="SheetsChosenNone" xml:space="preserve"><value>No spreadsheet chosen</value></data>
+  <data name="SheetsAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist; you then choose the tab and the look.</value></data>
+  <data name="SheetsAddedAt" xml:space="preserve"><value>Added at position {0}; you then choose the tab and the look.</value></data>
+  <data name="SheetsReplacesFile" xml:space="preserve"><value>Replaces the spreadsheet of the content; its look and durations stay.</value></data>
+  <data name="SheetsUseFile" xml:space="preserve"><value>Use this spreadsheet</value></data>
+  <data name="SheetsNothingChosen" xml:space="preserve"><value>Choose a spreadsheet.</value></data>
+  <data name="SheetsGone" xml:space="preserve"><value>This spreadsheet was deleted from Google Drive, or is no longer shared with the company’s account.</value></data>
+  <data name="NoTab" xml:space="preserve"><value>This spreadsheet has no tab to show.</value></data>
+  <data name="TabsOne" xml:space="preserve"><value>1 tab</value></data>
+  <data name="TabsMany" xml:space="preserve"><value>{0} tabs</value></data>
+  <data name="SheetsNote" xml:space="preserve"><value>Read again every 10 minutes</value></data>
+  <data name="TimeFormat" xml:space="preserve"><value>HH:mm</value></data>
+  <data name="ReadToday" xml:space="preserve"><value>Read today at {0}</value></data>
+  <data name="ReadOn" xml:space="preserve"><value>Read on {0} at {1}</value></data>
+  <data name="SheetsReadHint" xml:space="preserve"><value>Read again every 10 minutes. New values reach the screens on their own; a changed setting waits for “Publish”.</value></data>
+  <data name="SheetsProblemDown" xml:space="preserve"><value>Google does not answer. The screens keep the last values read.</value></data>
+  <data name="SheetsProblemAccount" xml:space="preserve"><value>The Google account must be reconnected. The screens keep the last values read.</value></data>
+  <data name="SheetsProblemGone" xml:space="preserve"><value>This file is no longer in Google Drive, or no longer shared with this account. The screens keep the last values read.</value></data>
+  <data name="SheetsProblemTabGone" xml:space="preserve"><value>This tab was deleted or hidden in Google Sheets. The screens keep the last values read; choose another tab.</value></data>
+  <data name="SheetsBadgeDown" xml:space="preserve"><value>Google did not answer</value></data>
+  <data name="SheetsBadgeAccount" xml:space="preserve"><value>Google account to reconnect</value></data>
+  <data name="SheetsBadgeGone" xml:space="preserve"><value>Deleted from Google Drive</value></data>
+  <data name="SheetsBadgeTabGone" xml:space="preserve"><value>Tab deleted or hidden</value></data>
+  <data name="SheetsScreens" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="SheetsNameHint" xml:space="preserve"><value>It is also the title on the screen.</value></data>
+  <data name="Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Cells" xml:space="preserve"><value>Cells</value></data>
+  <data name="AllCells" xml:space="preserve"><value>The whole table</value></data>
+  <data name="SomeCells" xml:space="preserve"><value>A range</value></data>
+  <data name="CellsHint" xml:space="preserve"><value>Linkivi stops at the last row filled in. Example of a range: A1:E20. At most 200 rows and 20 columns.</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Write a range, for example A1:E20.</value></data>
+  <data name="Header" xml:space="preserve"><value>The first row holds the titles</value></data>
+  <data name="Look" xml:space="preserve"><value>Look</value></data>
+  <data name="LookSheet" xml:space="preserve"><value>As in the sheet</value></data>
+  <data name="LookSheetHint" xml:space="preserve"><value>“As in the sheet” keeps the colours of the cells of Google Sheets.</value></data>
+  <data name="RowsPerPage" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="RowsLess" xml:space="preserve"><value>Fewer rows</value></data>
+  <data name="RowsMore" xml:space="preserve"><value>More rows</value></data>
+  <data name="RowsInvalid" xml:space="preserve"><value>Between {0} and {1} rows.</value></data>
+  <data name="RowsHint" xml:space="preserve"><value>Beyond, the table takes several pages, with the titles repeated.</value></data>
+  <data name="SecondsPerPage" xml:space="preserve"><value>Duration per page</value></data>
+  <data name="SheetsTooLong" xml:space="preserve"><value>This table would last more than 60 minutes. Shorten the duration per page, or put more rows on each page.</value></data>
+  <data name="ShowTime" xml:space="preserve"><value>Show the time of the update</value></data>
+  <data name="SheetsPage" xml:space="preserve"><value>· page {0} of {1}</value></data>
+  <data name="SheetsEmpty" xml:space="preserve"><value>This range is empty. On the screen, this content is skipped as long as there is nothing to show.</value></data>
+  <data name="SheetsPreviewNote" xml:space="preserve"><value>The charts of the sheet are not taken: put them in a Google Slides presentation.</value></data>
+  <data name="SheetUpdated" xml:space="preserve"><value>Updated at {0}</value></data>
+  <data name="SheetUpdatedOn" xml:space="preserve"><value>Updated on {0} at {1}</value></data>
 </root>
