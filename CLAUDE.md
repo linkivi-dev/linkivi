@@ -13,6 +13,7 @@ Ce dépôt est la **version prod**, reconstruite brique par brique. Le POC (`C:\
 | Ce qu'une brique doit faire | `docs/specs/<domaine>.md` |
 | Pourquoi c'est construit ainsi | `docs/adr/` (une décision = un fichier) |
 | Où en est le projet | `docs/etat.md` |
+| Installer, mettre à jour, sauvegarder le serveur | `docs/serveur.md` |
 | Charte graphique | `docs/charte.md` |
 | Ce qui demande un vrai appareil / vrai compte | `docs/verifications-reelles.md` |
 | Maquettes validées | `maquettes/` |

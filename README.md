@@ -8,10 +8,11 @@ Version prod, reconstruite brique par brique et développée par l'IA. Point d'e
 - Spécifications : [`docs/specs/`](docs/specs/README.md)
 - Décisions : [`docs/adr/`](docs/adr)
 - Glossaire : [`docs/glossaire.md`](docs/glossaire.md)
+- Serveur de production : [`docs/serveur.md`](docs/serveur.md)
 
 ## Lancer en local
 
-Prérequis : SDK .NET 10, Docker (pour les tests), un PostgreSQL accessible.
+Prérequis : SDK .NET 10, Node 22 (player web), ffmpeg (vidéos), Docker (pour les tests), un PostgreSQL accessible.
 
 ```bash
 dotnet tool restore
@@ -20,15 +21,8 @@ dotnet run --project src/Linkivi.Host            # http://localhost:5100
 dotnet test --solution Linkivi.slnx --filter-not-trait "Category=E2E" --ignore-exit-code 8
 ```
 
-Sur un serveur, tout passe par des variables d'environnement, jamais par le dépôt :
+En local, les e-mails ne partent pas (`Email__Provider` vaut `Fake` en développement) : leurs liens (vérification, mot de passe) sont dans le journal de la console. L'état de santé (base comprise) est sur `/health`.
 
-| Variable | Rôle |
-|---|---|
-| `ConnectionStrings__Linkivi` | Base PostgreSQL |
-| `Email__Provider` | `Smtp` sur un serveur ; `Fake` (par défaut) garde les e-mails en mémoire et les écrit dans le journal |
-| `Email__From` | Expéditeur, par exemple `Linkivi <no-reply@lok-izy.fr>` |
-| `Email__Smtp__Host`, `Email__Smtp__Port`, `Email__Smtp__UserName`, `Email__Smtp__Password` | Serveur SMTP |
-| `Platform__PublicUrl` | Adresse publique du site (`https://…`), utilisée dans les liens des e-mails ; obligatoire hors développement |
-| `Platform__SuperAdmin__Email`, `Platform__SuperAdmin__Password` | Super-administrateur créé au démarrage s'il n'existe pas |
+## Sur un serveur
 
-En local, les e-mails ne partent pas : leurs liens (vérification, mot de passe) sont dans le journal de la console. L'état de santé (base comprise) est sur `/health`.
+Installer, mettre à jour, sauvegarder, restaurer, et la liste des réglages : [`docs/serveur.md`](docs/serveur.md). Les réglages passent par des variables d'environnement, jamais par le dépôt. Le serveur d'envoi des e-mails se règle dans la console (Console › E-mails), sans redémarrage.
