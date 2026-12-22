@@ -18,6 +18,7 @@ public sealed class CanvaModule : IModule
         services.Configure<CanvaOptions>(section);
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<CanvaDbContext>();
+        services.AddScoped<Linkivi.Media.Contracts.ILibraryCopySource, CanvaLibraryCopies>();
         services.AddSingleton<CanvaConnection>();
         services.AddScoped<CanvaAccountService>();
         services.AddScoped<ICanvaAccount>(sp => sp.GetRequiredService<CanvaAccountService>());

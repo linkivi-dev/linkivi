@@ -49,6 +49,11 @@ internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess acces
             LogUnreadable(logger, error, file.FileName);
             return new ImportedFile(file.FileName, ImportRefusal.VideosUnavailable);
         }
+        catch (OperationCanceledException)
+        {
+            File.Delete(source);
+            throw;
+        }
 
         var refusal = probe is null ? ImportRefusal.Unreadable : probe.Duration > ImportLimits.MaxVideoSeconds ? ImportRefusal.TooLong
             : await rules.RefusedAsync(video: true, file.Length, probe.Duration, cancellationToken).ConfigureAwait(false);

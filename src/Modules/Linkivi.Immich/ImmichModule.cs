@@ -17,6 +17,7 @@ public sealed class ImmichModule : IModule
         services.Configure<ImmichOptions>(section);
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<ImmichDbContext>();
+        services.AddScoped<Linkivi.Media.Contracts.ILibraryCopySource, ImmichLibraryCopies>();
         services.AddScoped<ImmichAccountService>();
         services.AddScoped<IImmichAccount>(sp => sp.GetRequiredService<ImmichAccountService>());
         services.AddScoped<ImmichKey>();
@@ -26,6 +27,9 @@ public sealed class ImmichModule : IModule
         services.AddSingleton<ImmichCopyQueue>();
         services.AddSingleton<ImmichChecks>();
         services.AddHostedService<ImmichCopyWorker>();
+        services.AddSingleton<ImmichLibraryCopyQueue>();
+        services.AddScoped<ImmichLibraryCopyRun>();
+        services.AddHostedService<ImmichLibraryCopyWorker>();
         services.AddSingleton<ImmichAutoUpdater>();
         services.AddHostedService(sp => sp.GetRequiredService<ImmichAutoUpdater>());
         switch (section.GetValue<string>(nameof(ImmichOptions.Source)) ?? "Web")
@@ -37,7 +41,8 @@ public sealed class ImmichModule : IModule
             case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
                 throw new InvalidOperationException("Immich:Source 'Fake' answers for any server: it is refused in Production.");
             case "Fake":
-                services.AddSingleton<IImmichServer, FakeImmichServer>();
+                services.AddSingleton<FakeImmichServer>();
+                services.AddSingleton<IImmichServer>(s => s.GetRequiredService<FakeImmichServer>());
                 break;
             case var other:
                 throw new InvalidOperationException($"Immich:Source '{other}' is unknown: use 'Web' or 'Fake'.");

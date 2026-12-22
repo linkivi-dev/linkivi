@@ -53,14 +53,10 @@
   <data name="Album" xml:space="preserve"><value>Album</value></data>
   <data name="VideoMeta" xml:space="preserve"><value>video {0}</value></data>
   <data name="OpenInImmich" xml:space="preserve"><value>Open in Immich</value></data>
-  <data name="CopyTitle" xml:space="preserve"><value>Copy into the library</value></data>
   <data name="CopyPhotoText" xml:space="preserve"><value>Makes an ordinary media of this photo: it no longer follows Immich, and serves in the Image and Slideshow applications.</value></data>
   <data name="CopyVideoText" xml:space="preserve"><value>Makes an ordinary media of this video: it no longer follows Immich, and serves in the Video and Slideshow applications.</value></data>
   <data name="CopyPhoto" xml:space="preserve"><value>Copy the photo</value></data>
   <data name="CopyVideo" xml:space="preserve"><value>Copy the video</value></data>
-  <data name="Copied" xml:space="preserve"><value>Copied: “{0}” is in the library.</value></data>
-  <data name="SeeLibrary" xml:space="preserve"><value>See the library</value></data>
-  <data name="CopyRefused" xml:space="preserve"><value>Linkivi could not copy this file: it is too heavy or of a type it does not read.</value></data>
   <data name="CopyDown" xml:space="preserve"><value>Immich does not answer: try again in a moment.</value></data>
   <data name="PreviewFrom" xml:space="preserve"><value>Preview from Immich</value></data>
   <data name="Keys" xml:space="preserve"><value>← → to browse the album</value></data>
@@ -68,4 +64,5 @@
   <data name="Previous" xml:space="preserve"><value>Previous item</value></data>
   <data name="Next" xml:space="preserve"><value>Next item</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CopyGone" xml:space="preserve"><value>This file is no longer in Immich.</value></data>
 </root>

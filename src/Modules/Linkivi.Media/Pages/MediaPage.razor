@@ -12,6 +12,7 @@
 @inject IOfferLimits Offer
 @inject IMediaSpace Space
 @inject IImportRules Rules
+@inject ILibraryCopies Copies
 @inject Linkivi.Playlists.Contracts.IInstalledApplications Installed
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
@@ -94,7 +95,7 @@
     <FilterBar Action="/media" Query="query" Groups="MediaFilters.Groups(query, T)" SearchId="media-search" SearchLabel="@T["Search"]"
                Placeholder="@T["SearchPlaceholder"]" Count="@CountText" />
   }
-  @if (page.Cards.Count > 0 || folderCards.Count > 0)
+  @if (page.Cards.Count > 0 || folderCards.Count > 0 || coming.Count > 0)
   {
     <FolderRow Count="folderCards.Count" Items="Media" ItemsCount="@(AtRoot ? page.Total : 0)">
       @foreach (var card in folderCards)
@@ -117,6 +118,7 @@
       }
     </FolderRow>
     <ul class="media-grid" aria-label="@T["Title"]">
+      <CopyCards Copies="coming" />
       @foreach (var card in page.Cards)
       {
         <MediaCardView Card="card" Href="@Link("open", card.Id)" Users="@users[card.Id].ToList()" Where="@(folder is null && !AtRoot ? shelf.Of(card.Id)?.Name : null)" />
@@ -268,6 +270,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   private long used;
   private ImportNote? note;
 
+  /// <summary>At the root, the files being copied from Canva, Google or Immich (rule 26).</summary>
+  private List<LibraryCopyView> coming = [];
+
   protected override async Task OnInitializedAsync()
   {
     query = MediaFilters.Query(Navigation.Uri);
@@ -312,6 +317,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   {
     page = await Media.ListAsync(Scoped(MediaFilters.Of(query)), Shown);
     users = await Uses.ReadAsync();
+    coming = AtRoot ? (await Copies.FollowedAsync()).Where(c => c.Step is LibraryCopyStep.Preparing or LibraryCopyStep.Copying).ToList() : [];
     limits = await Offer.CurrentAsync();
     used = await Space.UsedAsync();
     offers = Import ? await Offer.OffersAsync() : [];

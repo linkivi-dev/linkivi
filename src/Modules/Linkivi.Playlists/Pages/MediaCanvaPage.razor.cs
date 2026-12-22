@@ -21,12 +21,12 @@ public partial class MediaCanvaPage
     private CanvaDesign? opened;
     private CanvaDesign? adding;
     private string? error;
-
-    /// <summary>Why the last « Copier dans la médiathèque » of the design open failed.</summary>
-    private CanvaExportProblem copyProblem;
     private string? dialogError;
     private bool immich;
     private bool google;
+
+    /// <summary>The last copy into the library of each file shown (rule 26).</summary>
+    private IReadOnlyDictionary<string, Linkivi.Media.Contracts.LibraryCopyView> copies = new Dictionary<string, Linkivi.Media.Contracts.LibraryCopyView>();
 
     [Inject]
     private ICanvaDesigns Canva { get; set; } = null!;
@@ -48,6 +48,9 @@ public partial class MediaCanvaPage
 
     [Inject]
     private Linkivi.Folders.Contracts.FolderLabels Labels { get; set; } = null!;
+
+    [Inject]
+    private Linkivi.Media.Contracts.ILibraryCopies Copies { get; set; } = null!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = null!;
@@ -72,17 +75,11 @@ public partial class MediaCanvaPage
     [SupplyParameterFromQuery(Name = "addto")]
     private string? AddTo { get; set; }
 
-    /// <summary>« Copying » after « Copier dans la médiathèque ».</summary>
-    [SupplyParameterFromQuery(Name = "done")]
-    private string? Done { get; set; }
-
     private bool CanManage => Access.CanManage;
 
     private List<CanvaDesign> shown = [];
 
     private List<CanvaDesign> Shown => shown;
-
-    private string? DoneText => Done == "Copying" && opened is not null ? T["Copying", opened.Title].Value : null;
 
     /// <summary>The tab as it is: the folder open, or the search and the type.</summary>
     private string Here => MediaSources.CanvaPath + Query(Type);
@@ -116,7 +113,6 @@ public partial class MediaCanvaPage
             }
 
             opened = AddTo is null ? found : null;
-            copyProblem = opened is null ? CanvaExportProblem.None : await Canva.LastCopyAsync(opened.Id);
             adding = AddTo is not null && Access.CanEdit ? found : null;
             if (adding is not null)
             {
@@ -124,9 +120,12 @@ public partial class MediaCanvaPage
                 await Labels.ReadAsync();
             }
         }
+
+        copies = await Copies.LastAsync(
+            Linkivi.Media.Contracts.LibraryCopyOrigin.Canva, shown.Select(d => d.Id).Concat(opened is null ? [] : [opened.Id]).Distinct().ToList());
     }
 
-    /// <summary>« Copier dans la médiathèque » (rule 22): the export runs in the background; the viewer says so.</summary>
+    /// <summary>« Copier dans la médiathèque » (rule 22): the export runs in the background; the viewer follows it (rule 26).</summary>
     private async Task CopyAsync()
     {
         if (opened is null || !Access.CanEdit)
@@ -148,7 +147,7 @@ public partial class MediaCanvaPage
             return;
         }
 
-        Navigation.NavigateTo(OpenLink(opened.Id) + "&done=Copying");
+        Navigation.NavigateTo(OpenLink(opened.Id));
     }
 
     /// <summary>« Ajouter » (rule 20): at the end of the list chosen, then the list opens on « Préparation » (applications.md, rule 102).</summary>

@@ -14,6 +14,8 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
 
     public DbSet<ImmichCopyJob> Copies => Set<ImmichCopyJob>();
 
+    public DbSet<ImmichLibraryCopy> LibraryCopies => Set<ImmichLibraryCopy>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ImmichAccount>(account =>
@@ -44,6 +46,19 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
             copy.Property(c => c.Kept).HasColumnType("jsonb");
             copy.Property(c => c.Refused).HasColumnType("jsonb");
             copy.HasIndex(c => new { c.OrganizationId, c.State });
+        });
+        modelBuilder.Entity<ImmichLibraryCopy>(copy =>
+        {
+            copy.ToTable("library_copies");
+            copy.Property(c => c.Id).ValueGeneratedNever();
+            copy.Property(c => c.ItemId).HasMaxLength(64);
+            copy.Property(c => c.Name).HasMaxLength(ImmichLibraryCopy.NameMaxLength);
+            copy.Property(c => c.State).HasConversion<string>().HasMaxLength(16);
+            copy.Property(c => c.Problem).HasConversion<string>().HasMaxLength(16);
+            copy.HasIndex(c => c.State);
+
+            // Asked twice at the same moment, an item is copied once.
+            copy.HasIndex(c => new { c.OrganizationId, c.ItemId }).IsUnique().HasFilter("state IN ('Waiting', 'Running')").HasDatabaseName("ix_library_copies_one_running");
         });
     }
 }

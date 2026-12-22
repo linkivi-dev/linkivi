@@ -157,6 +157,10 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Closed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("closed");
+
                     b.Property<DateTimeOffset?>("CopiedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("copied_at");

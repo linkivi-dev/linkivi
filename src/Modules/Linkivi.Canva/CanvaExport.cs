@@ -24,6 +24,9 @@ internal sealed class CanvaExport : IOrganizationOwned
     /// <summary>« Copier dans la médiathèque » (medias.md, rule 22): the pages are imported into the library, not kept with a content.</summary>
     public bool ToLibrary { get; set; }
 
+    /// <summary>The person closed it in the panel that follows the copies into the library (medias.md, rule 26).</summary>
+    public bool Closed { get; set; }
+
     public CanvaExportState State { get; set; }
 
     public CanvaExportProblem Problem { get; set; }

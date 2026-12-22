@@ -9,6 +9,12 @@ namespace Linkivi.Immich;
 /// </summary>
 internal sealed class FakeImmichServer : IImmichServer
 {
+    /// <summary>The files to copy stop at their half, until set back to false.</summary>
+    public bool Holds { get; set; }
+
+    /// <summary>Immich stops answering in the middle of the files to copy.</summary>
+    public bool Cuts { get; set; }
+
     public Task<Probe> ProbeAsync(Uri address, string key, CancellationToken cancellationToken) =>
         Task.FromResult<Probe>(
             Down(address) ? new Probe.Unreachable()
@@ -43,13 +49,25 @@ internal sealed class FakeImmichServer : IImmichServer
         if (item!.Kind == ImmichItemKind.Video && wanted is ImmichWanted.Video or ImmichWanted.Original)
         {
             var video = FakeImmichCatalog.Video();
-            return Task.FromResult(Heard<ImmichFile>.Of(new ImmichFile(video, "video/mp4", video.Length, null)));
+            var length = video.Length;
+            return Task.FromResult(Heard<ImmichFile>.Of(new ImmichFile(wanted == ImmichWanted.Original ? Held(video) : video, "video/mp4", length, null)));
         }
 
         var picture = FakeImmichCatalog.Picture(item, wanted == ImmichWanted.Original ? ImmichWanted.Full : wanted);
         return Task.FromResult(wanted == ImmichWanted.Video
             ? new Heard<ImmichFile>(Hearing.Missing)
-            : Heard<ImmichFile>.Of(new ImmichFile(new MemoryStream(picture), "image/jpeg", picture.Length, null)));
+            : Heard<ImmichFile>.Of(new ImmichFile(wanted == ImmichWanted.Full ? Held(new MemoryStream(picture)) : new MemoryStream(picture), "image/jpeg", picture.Length, null)));
+    }
+
+    private HeldFile Held(Stream file)
+    {
+        using var whole = new MemoryStream();
+        using (file)
+        {
+            file.CopyTo(whole);
+        }
+
+        return new HeldFile(whole.ToArray(), () => Holds, () => Cuts);
     }
 
     private static Heard<T> Answer<T>(Uri address, string key, T? value) =>

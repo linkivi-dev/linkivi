@@ -39,7 +39,7 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler, TimeSpan si
         host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The image; <paramref name="access"/> goes with the first request only, never to where it is redirected.</summary>
-    public async Task<Stream> GetAsync(string address, long maxBytes, string? access, CancellationToken cancellationToken)
+    public async Task<Stream> GetAsync(string address, long maxBytes, string? access, CancellationToken cancellationToken, IProgress<double>? progress = null)
     {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri))
         {
@@ -88,7 +88,7 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler, TimeSpan si
                 throw new GoogleFileTooHeavyException("The file is heavier than a media may be.");
             }
 
-            return await KeepAsync(response.Content, maxBytes, cancellationToken).ConfigureAwait(false);
+            return await KeepAsync(response.Content, maxBytes, progress, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -110,7 +110,7 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler, TimeSpan si
     /// The content in a temporary file deleted once closed, cut short as soon as it is heavier than <paramref name="maxBytes"/>, or when Google
     /// gives nothing more for a while: a silent connection never holds up the copies that wait.
     /// </summary>
-    private async Task<Stream> KeepAsync(HttpContent content, long maxBytes, CancellationToken cancellationToken)
+    private async Task<Stream> KeepAsync(HttpContent content, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
         try
@@ -128,6 +128,10 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler, TimeSpan si
                     }
 
                     await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    if (content.Headers.ContentLength is > 0 and var length)
+                    {
+                        progress?.Report((double)file.Length / length);
+                    }
                 }
             }
 

@@ -56,10 +56,31 @@ internal sealed class CanvaExportRun(
             return;
         }
 
+        // Canva makes the files again at the next try: the pages already in the library would be there twice.
+        var brought = export.ToLibrary ? export.Pages : [];
         export.State = CanvaExportState.Failed;
         export.Problem = problem;
+        export.Pages = export.ToLibrary ? [] : export.Pages;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await DropAsync(brought, cancellationToken).ConfigureAwait(false);
         await TellAsync(export, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task DropAsync(List<Guid> brought, CancellationToken cancellationToken)
+    {
+        if (brought.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await library.DropAsync(brought, cancellationToken).ConfigureAwait(false);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The member lost the right meanwhile: the pages stay in the library, where another one deletes them.
+        }
     }
 
     private async Task<CanvaExportProblem> MakeAsync(CanvaExport export, CancellationToken cancellationToken)
@@ -105,7 +126,8 @@ internal sealed class CanvaExportRun(
                 }
 
                 export.Pages = [.. export.Pages, media];
-                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                // Noted even when the copy is asked to stop meanwhile, so that what it brought goes with it.
+                await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
             }
 
             return export.IsVideo ? await ReadyAsync(export, cancellationToken).ConfigureAwait(false) : CanvaExportProblem.None;

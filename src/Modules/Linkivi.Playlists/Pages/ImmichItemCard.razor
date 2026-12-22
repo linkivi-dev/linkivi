@@ -12,6 +12,7 @@
       {
         <span class="dur-badge"><Icon Name="play" Class="i-sm" />@Length(Item.Duration)</span>
       }
+      <CopyBadge ItemId="@Item.Id" Copy="Copy" />
     </span>
   </a>
   <div class="media-name" title="@Item.FileName">@Item.FileName</div>
@@ -21,6 +22,10 @@
 @code {
   [Parameter, EditorRequired]
   public ImmichItem Item { get; set; } = null!;
+
+  /// <summary>Its last copy into the library.</summary>
+  [Parameter]
+  public Linkivi.Media.Contracts.LibraryCopyView? Copy { get; set; }
 
   [Parameter, EditorRequired]
   public string Href { get; set; } = "";

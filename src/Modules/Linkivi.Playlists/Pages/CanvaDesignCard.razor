@@ -23,6 +23,7 @@
       {
         <span class="dur-badge">@T["PagesBadge", Design.Pages]</span>
       }
+      <CopyBadge ItemId="@Design.Id" Copy="Copy" />
     </span>
   </a>
   <div class="media-name" title="@Design.Title">@Design.Title</div>
@@ -35,6 +36,10 @@
 @code {
   [Parameter, EditorRequired]
   public CanvaDesign Design { get; set; } = null!;
+
+  /// <summary>Its last copy into the library.</summary>
+  [Parameter]
+  public Linkivi.Media.Contracts.LibraryCopyView? Copy { get; set; }
 
   [Parameter, EditorRequired]
   public string Href { get; set; } = "";

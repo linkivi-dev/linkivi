@@ -119,8 +119,9 @@ public class CanvaMediaTabTests(PostgresFixture postgres)
         var said = await PageAsync(owner, Where(copied));
 
         Assert.Equal(HttpStatusCode.Redirect, copied.StatusCode);
-        Assert.Contains("done=Copying", Where(copied), StringComparison.Ordinal);
-        Assert.Contains("Copie en cours", said, StringComparison.Ordinal);
+        Assert.EndsWith("open=fake-safety", Where(copied), StringComparison.Ordinal);
+        Assert.Contains("3 images dans la médiathèque", said, StringComparison.Ordinal);
+        Assert.Contains("Voir les images", said, StringComparison.Ordinal);
         Assert.Equal(Linkivi.Canva.Contracts.CanvaExportState.Done, Assert.Single(exports).State);
         Assert.Equal(["Consignes de sécurité 1", "Consignes de sécurité 2", "Consignes de sécurité 3"], media.Select(m => m.Name));
         Assert.All(media, m => Assert.False(m.Attached));

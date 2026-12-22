@@ -134,20 +134,20 @@ public class GoogleMediaTabTests(PostgresFixture postgres)
         foreach (var file in new[] { "drive-front", "drive-plan", "fake-people", "drive-visit", "drive-hall" })
         {
             using var copied = await PostAsync(owner, $"{Tab}?open={file}", "copy-google");
-            Assert.Equal($"{Tab}?open={file}&done=Copying", Where(copied));
-            said = file == "drive-front" ? await PageAsync(owner, Where(copied)) : said;
+            Assert.Equal($"{Tab}?open={file}", Where(copied));
             await FinishedAsync(host, horizon);
+            said = file == "drive-front" ? await PageAsync(owner, Where(copied)) : said;
         }
 
         var media = await InMediaAsync(host, horizon, db => db.Items.OrderBy(i => i.Name).ToListAsync(Ct));
         var failed = await PageAsync(owner, $"{Tab}?open=drive-hall");
 
-        Assert.Contains("Copie en cours : « Façade.jpg »", said, StringComparison.Ordinal);
+        Assert.Contains("data-state=\"done\"", said, StringComparison.Ordinal);
         Assert.Equal(
             "Façade, Nouveaux collègues 1, Nouveaux collègues 2, Nouveaux collègues 3, Nouveaux collègues 4, Plan d’accès 1, Plan d’accès 2, Visite des locaux",
             string.Join(", ", media.Select(m => m.Name).Order(StringComparer.Ordinal)));
         Assert.All(media, m => Assert.False(m.Attached));
-        Assert.Contains("« Hall.png » ne peut pas être copié dans la médiathèque", failed, StringComparison.Ordinal);
+        Assert.Contains("Linkivi ne peut pas copier ce fichier", failed, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -171,7 +171,9 @@ public class GoogleMediaTabTests(PostgresFixture postgres)
         var names = await InMediaAsync(host, horizon, db => db.Items.OrderBy(i => i.Name).Select(i => i.Name).ToListAsync(Ct));
 
         Assert.Equal(2, cut);
-        Assert.Contains("n’a pas abouti. Réessayez", said, StringComparison.Ordinal);
+        Assert.Contains("Copie interrompue", said, StringComparison.Ordinal);
+        Assert.Contains("Google ne répond plus. Les 2 premières pages sont dans la médiathèque.", said, StringComparison.Ordinal);
+        Assert.Contains("Reprendre", said, StringComparison.Ordinal);
         Assert.Equal("Nouveaux collègues 1, Nouveaux collègues 2, Nouveaux collègues 3, Nouveaux collègues 4", string.Join(", ", names));
     }
 

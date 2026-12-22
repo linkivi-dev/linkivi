@@ -53,19 +53,24 @@ internal sealed class CanvaDesignService(
     public async Task<CanvaExportStart> CopyAsync(string designId, CancellationToken cancellationToken = default)
     {
         var start = await PrepareAsync(designId, false, true, cancellationToken).ConfigureAwait(false);
-        if (start.Design is not null)
+        if (start.Design is null)
         {
-            queue.Enqueue(start.ExportId);
+            return start;
         }
 
-        return start;
-    }
+        // Asked twice, it is copied once.
+        var first = await db.Exports.AsNoTracking()
+            .Where(e => e.DesignId == start.Design.Id && e.ToLibrary && (e.State == CanvaExportState.Waiting || e.State == CanvaExportState.Running))
+            .OrderBy(e => e.RequestedAt).ThenBy(e => e.Id).Select(e => e.Id).FirstAsync(cancellationToken).ConfigureAwait(false);
+        if (first != start.ExportId)
+        {
+            await db.Exports.Where(e => e.Id == start.ExportId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            return start with { ExportId = first };
+        }
 
-    public async Task<CanvaExportProblem> LastCopyAsync(string designId, CancellationToken cancellationToken = default)
-    {
-        DemandMember();
-        return await db.Exports.AsNoTracking().Where(e => e.DesignId == designId && e.ToLibrary).OrderByDescending(e => e.RequestedAt)
-            .Select(e => e.Problem).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        await CanvaLibraryCopies.ReplaceAsync(db, start.Design.Id, cancellationToken).ConfigureAwait(false);
+        queue.Enqueue(start.ExportId);
+        return start;
     }
 
     public Task<CanvaExportStart> ExportAsync(string designId, bool animated, CancellationToken cancellationToken = default) =>

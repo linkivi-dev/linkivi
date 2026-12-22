@@ -14,17 +14,9 @@
     <a class="btn btn-secondary" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer"><Icon Name="external" Class="i-sm" />@T["OpenCanva"]</a>
   </div>
   <MediaSources Current="MediaSource.Canva" Canva Immich="immich" Google="google" />
-  @if (DoneText is { } done)
-  {
-    <div class="alert alert-success" role="status">@done</div>
-  }
   @if (error is not null)
   {
     <div class="alert alert-error" role="alert">@error</div>
-  }
-  @if (opened is not null)
-  {
-    <ImportNoteLine Files="ImportNoteLine.Of(copyProblem, opened.Title)" />
   }
   <div class="picker-bar canva-media-bar">
     <form class="field search" method="get" action="@MediaSources.CanvaPath" role="search">
@@ -103,7 +95,7 @@
         <ul class="media-grid" aria-label="@C["Designs"]">
           @foreach (var design in Shown)
           {
-            <CanvaDesignCard Design="design" Href="@OpenLink(design.Id)" Users="@uses[design.Id].ToList()" />
+            <CanvaDesignCard Design="design" Copy="@copies.GetValueOrDefault(design.Id)" Href="@OpenLink(design.Id)" Users="@uses[design.Id].ToList()" />
           }
         </ul>
       }
@@ -113,7 +105,7 @@
 
 @if (opened is not null)
 {
-  <CanvaDesignViewer Design="opened" Users="@uses[opened.Id].ToList()" Position="@(Index(opened.Id) + 1)" Total="Shown.Count"
+  <CanvaDesignViewer Design="opened" Copy="@copies.GetValueOrDefault(opened.Id)" Users="@uses[opened.Id].ToList()" Position="@(Index(opened.Id) + 1)" Total="Shown.Count"
                      Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" AddHref="@AddLink(opened.Id)" CanEdit="Access.CanEdit" OnSubmit="CopyAsync" />
 }
 @if (adding is not null && Access.CanEdit)

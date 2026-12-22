@@ -5,13 +5,15 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Guide du serveur | branche `claude/project-thread-a625iw`, PR | `serveur.md` : installer, mettre à jour, sauvegarder et restaurer le VPS. Sauvegarde et restauration de la base essayées sur un PostgreSQL 19 d'essai. Reste : installer la sauvegarde de chaque nuit sur le VPS et confirmer la configuration réelle (fin du guide) |
+| — | — | Rien en cours |
 
 ## Fusionné
 Tout est dans `main`. La dernière colonne dit ce que la brique fait et ce qui n'a pas encore été vu en vrai (`verifications-reelles.md`).
 
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
+| Guide du serveur | PR 137 | `serveur.md` : installer, mettre à jour, sauvegarder et restaurer le VPS. Sauvegarde et restauration de la base essayées sur un PostgreSQL 19 d'essai. Reste : installer la sauvegarde de chaque nuit sur le VPS et confirmer la configuration réelle (fin du guide) |
+| Suivre une copie vers la médiathèque | PR 136 fusionnée le 2026-12-22 ; ADR 0046 proposée | Codé et testé (maquette `medias-copie-en-cours.html` validée le 2026-12-22 ; `medias.md` règle 26) : avancement dans la visionneuse à la place du bouton, suivi en bas à droite sur toutes les pages, carte tout de suite dans la médiathèque, « Annuler », « Réessayer » ou « Reprendre », « Dans la médiathèque » pour un fichier déjà copié ; Immich copie désormais en arrière-plan ; les aperçus de photos, vidéos et documents montrent le fichier entier (règle 13 bis). Pas essayé avec de vrais comptes (`verifications-reelles.md`) |
 | Réglages › Applications plus lisible | PR 135 fusionnée le 2026-12-22 | Codé et testé (maquette `reglages-applications.html` validée le 2026-12-22 ; `applications.md` règles 15 et 15 bis) : applications installées rangées par type en grandes cartes, un clic ouvre leur page dans le Store ; comptes connectés dans leur propre bloc, détails et actions sous « ⋯ » ; YouTube et Page web retirées du Store |
 | Store en cartes carrées | PR 133 fusionnée le 2026-12-22 | Codé et testé (maquette `applications-store.html` validée le 2026-12-22 ; `applications.md` règle 18) : cartes carrées avec l'icône de l'application, page complète par application à la place du panneau de droite, recherche dans toutes les applications, « Toutes » rangée en À installer, Déjà installées, Bientôt ; « À la une » tire au hasard une application pas encore installée à chaque ouverture du Store |
 | Choisir un fichier Google | PR 134 fusionnée le 2026-12-22 | Codé et testé (maquette `applications-google-choisir.html` validée le 2026-12-22 ; `medias.md` règle 25, `applications.md` règle 122) : un menu dit où chercher (fichiers récents, mes dossiers, partagés avec moi, Drive partagés) et quel type, puis la fenêtre de Google s'ouvre au bon endroit au lieu de lister tous les dossiers à la suite. Pas essayé avec un vrai compte Google (`verifications-reelles.md`) |

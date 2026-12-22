@@ -115,10 +115,6 @@ internal sealed class GoogleFileService(
                 .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } id ? new GoogleCopyStart(GoogleReach.Ready, file.View(), id) : null;
     }
 
-    public async Task<GoogleCopyProblem> LastLibraryCopyAsync(string fileId, CancellationToken cancellationToken = default) =>
-        await db.Copies.AsNoTracking().Where(c => c.FileId == fileId && c.ToLibrary).OrderByDescending(c => c.RequestedAt).Select(c => c.Problem)
-            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-
     public Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default) => CopyAsync(fileId, toLibrary: false, cancellationToken);
 
     private async Task<GoogleCopyStart> CopyAsync(string fileId, bool toLibrary, CancellationToken cancellationToken)
@@ -163,6 +159,11 @@ internal sealed class GoogleFileService(
 
                 db.Copies.Add(copy);
                 await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                if (toLibrary)
+                {
+                    await GoogleLibraryCopies.ReplaceAsync(db, fileId, cancellationToken).ConfigureAwait(false);
+                }
+
                 return new GoogleCopyStart(GoogleReach.Ready, file.View(), copy.Id);
             },
             reach => new GoogleCopyStart(reach, null, Guid.Empty),

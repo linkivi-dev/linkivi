@@ -110,7 +110,7 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
 
         await page.Locator("[data-google-file=drive-plan] .media-open").ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Copier" }).ClickAsync();
-        await Assertions.Expect(page.GetByText("Copie en cours : « Plan d’accès.pdf »")).ToBeVisibleAsync();
+        await Assertions.Expect(dialog.Locator(".canva-copy[data-state]")).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Retirer" }).ClickAsync();
         await Assertions.Expect(page.GetByText("Fichier retiré de Linkivi.")).ToBeVisibleAsync();
         await Assertions.Expect(cards).ToHaveCountAsync(4);

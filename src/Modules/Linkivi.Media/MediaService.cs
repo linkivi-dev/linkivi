@@ -153,7 +153,7 @@ internal sealed partial class MediaService(
         {
             await journal.RecordAsync(
                 new Activity(ActivityKind.MediaImported, NameOf(imported[0].FileName), Media: imported.Select(r => r.Id!.Value).ToList(), Count: imported.Count),
-                cancellationToken).ConfigureAwait(false);
+                CancellationToken.None).ConfigureAwait(false);
         }
 
         return results;
@@ -232,6 +232,20 @@ internal sealed partial class MediaService(
 
         await journal.RecordAsync(new Activity(ActivityKind.MediaDeleted, item.Name, item.Id), cancellationToken).ConfigureAwait(false);
         return MediaOutcome.Done;
+    }
+
+    /// <summary>What a copy stopped or failed brought to the library goes (rule 26); a media already in use stays.</summary>
+    public async Task DropAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        foreach (var item in await Library.Where(i => ids.Contains(i.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if ((await UsedByAsync(item.Id, cancellationToken).ConfigureAwait(false)).Count == 0)
+            {
+                queue.Cancel(item.Id);
+                await ForgetAsync(item, cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private async Task<ImportedFile> ImportOneAsync(UploadedFile file, bool attached, CancellationToken cancellationToken)

@@ -12,6 +12,7 @@
       {
         <span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
       }
+      <CopyBadge ItemId="@File.Id" Copy="Copy" />
     </span>
   </a>
   <div class="media-name with-dot" title="@File.Name"><AppDot App="@GoogleWords.ApplicationOf(File.Kind)" Small /><span class="media-name-text">@File.Name</span></div>
@@ -24,6 +25,10 @@
 @code {
   [Parameter, EditorRequired]
   public GoogleFile File { get; set; } = null!;
+
+  /// <summary>Its last copy into the library.</summary>
+  [Parameter]
+  public Linkivi.Media.Contracts.LibraryCopyView? Copy { get; set; }
 
   [Parameter, EditorRequired]
   public string Href { get; set; } = "";

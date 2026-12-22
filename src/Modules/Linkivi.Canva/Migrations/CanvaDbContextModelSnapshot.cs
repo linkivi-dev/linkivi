@@ -81,6 +81,10 @@ namespace Linkivi.Canva.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Closed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("closed");
+
                     b.Property<string>("DesignId")
                         .IsRequired()
                         .HasMaxLength(100)

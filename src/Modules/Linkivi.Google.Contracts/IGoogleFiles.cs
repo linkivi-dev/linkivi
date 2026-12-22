@@ -176,9 +176,6 @@ public interface IGoogleFiles
     /// </summary>
     Task<GoogleCopyStart?> CopyToLibraryAsync(string fileId, CancellationToken cancellationToken = default);
 
-    /// <summary>Why the last « Copier dans la médiathèque » of this file failed; None when it did not.</summary>
-    Task<GoogleCopyProblem> LastLibraryCopyAsync(string fileId, CancellationToken cancellationToken = default);
-
     /// <summary>
     /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync(Guid, bool, CancellationToken)"/>, so a content refused or not added
     /// costs no copy. Owner, administrators and editors.

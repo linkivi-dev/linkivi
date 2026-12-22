@@ -1,0 +1,42 @@
+/* « Copier dans la médiathèque » (medias.md, rule 26; maquette medias-copie-en-cours.html): the box of a viewer, the badge of a card and the
+   panel at the bottom right of every page. */
+.canva-copy[data-state] { align-items: stretch; gap: 8px; }
+.canva-copy[data-state="busy"] { border-color: var(--accent); }
+.canva-copy[data-state="done"] { background: var(--ok-bg); border-color: transparent; color: var(--ok-text); }
+.canva-copy[data-state="failed"] { background: var(--danger-bg); border-color: transparent; color: var(--danger-text); }
+.canva-copy[data-state="done"] .hint, .canva-copy[data-state="failed"] .hint { color: inherit; }
+.canva-copy[data-state] .btn-ghost { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.copy-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.copy-title .spinner, .canva-copy .btn .spinner { width: 16px; height: 16px; border-width: 2px; }
+.copy-percent { margin-left: auto; font-variant-numeric: tabular-nums; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.copy-badge { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; background: rgba(6, 16, 30, 0.78); color: #fff; }
+.copy-badge.is-done { background: #1a7048; }
+.copy-badge.is-failed { background: #a52c23; }
+
+/* Under the windows (40), the menus (30) and the bar of a phone (25). */
+.copy-tray { position: fixed; right: 20px; bottom: 20px; z-index: 23; width: min(380px, calc(100vw - 40px)); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-float); overflow: hidden; }
+.copy-tray summary, .copy-tray-head { display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 6px 8px 6px 14px; }
+.copy-tray summary { cursor: pointer; list-style: none; padding-right: 14px; }
+.copy-tray summary::-webkit-details-marker { display: none; }
+.copy-tray summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-lg); }
+.copy-tray summary b, .copy-tray-head b { flex: 1; min-width: 0; font-weight: 600; }
+.copy-fold { font-size: 13px; font-weight: 500; color: var(--accent); }
+.copy-tray details[open] .when-closed, .copy-tray details:not([open]) .when-open { display: none; }
+.copy-tray ul { list-style: none; margin: 0; padding: 0; max-height: min(260px, 40vh); overflow-y: auto; }
+.copy-tray li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); }
+.copy-tray li form { margin: 0; }
+.copy-thumb { display: grid; place-items: center; width: 56px; aspect-ratio: 16 / 10; border-radius: var(--r-sm); overflow: hidden; background: var(--surface-2); color: var(--text-2); }
+.copy-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.copy-what { display: block; min-width: 0; }
+.copy-name { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy-status { display: block; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.copy-status.is-done { color: var(--ok-text); }
+.copy-status.is-failed { color: var(--danger-text); }
+.copy-what .progress { margin-top: 4px; }
+.app:has(.copy-tray) main { padding-bottom: 140px; }
+@media (max-width: 720px) {
+  .copy-tray { right: 10px; left: 10px; bottom: calc(74px + env(safe-area-inset-bottom)); width: auto; }
+  .copy-tray .btn, .copy-tray .icon-btn { min-height: 40px; }
+}

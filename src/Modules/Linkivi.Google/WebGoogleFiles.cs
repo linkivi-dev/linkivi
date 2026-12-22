@@ -155,13 +155,13 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         }
     }
 
-    public async Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken)
+    public async Task<Stream> ContentAsync(string access, string fileId, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         for (var waits = 0; ; waits++)
         {
             try
             {
-                return await download.GetAsync($"{Drive}{Uri.EscapeDataString(fileId)}?alt=media&supportsAllDrives=true", maxBytes, access, cancellationToken).ConfigureAwait(false);
+                return await download.GetAsync($"{Drive}{Uri.EscapeDataString(fileId)}?alt=media&supportsAllDrives=true", maxBytes, access, cancellationToken, progress).ConfigureAwait(false);
             }
             catch (GoogleSlowException slow) when (waits < MaxWaits)
             {
