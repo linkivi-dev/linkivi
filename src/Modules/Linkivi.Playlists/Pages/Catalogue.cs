@@ -30,12 +30,14 @@ internal static class Catalogue
     private static readonly (string, string) Shapes = ("portrait", "HintShapes");
     private static readonly (string, string) Address = ("link", "HintAddress");
     private static readonly (string, string) Hourly = ("rotate-cw", "HintHourly");
-    private static readonly (string, string) Live = ("rotate-cw", "HintLive");
     private static readonly (string, string) HalfHour = ("rotate-cw", "HintHalfHour");
 
     /// <summary>The key of the Store's tile of an application (« Weather » for « weather »).</summary>
     public static string? KeyOf(string application) =>
-        Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == application)?.Key;
+        ItemOf(application)?.Key;
+
+    public static CatalogueItem? ItemOf(string application) =>
+        Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == application);
 
     /// <summary>What a hint is about, by its icon: the text key above it on the application's page.</summary>
     public static string FactOf(string icon) => icon switch
@@ -118,8 +120,6 @@ internal static class Catalogue
         ]),
         new("GroupWeb", "globe",
         [
-            new("WebPage", "globe", "#3A9399", "pv-web") { Hints = [Address, Live] },
-            new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address] },
             new("Rss", "rss", "#F2541B", "pv-rss", Installed: Playlists.Applications.Rss) { Hints = [Address, ("rotate-cw", "HintQuarter")] },
             new("Weather", "cloud-sun", "#3D63F2", "pv-weather", Installed: Playlists.Applications.Weather)
             {

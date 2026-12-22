@@ -1,0 +1,60 @@
+/* Réglages › Applications (applications.md, rule 15; maquette reglages-applications): the applications installed, by type, then the accounts. */
+.apps-settings { display: flex; flex-direction: column; gap: 28px; margin: 0; }
+.apps-block { display: grid; gap: 14px; min-width: 0; }
+.apps-block h2 { font-size: 18px; font-weight: 500; margin: 0; }
+.apps-types { container-type: inline-size; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.apps-type { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; padding: 16px; }
+.apps-type + .apps-type { border-top: 1px solid var(--border); }
+.apps-type h3 { display: flex; align-items: center; gap: 10px; height: 96px; margin: 0; font-size: 15px; font-weight: 500; }
+.apps-type h3 .i { color: var(--text-2); }
+.apps-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+
+/* An application: its icon, its name, where it stands, its switch; the whole card opens its page in the Store. */
+.apps-tile { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 96px; padding: 0 14px; background: var(--bg); border: 1px solid transparent; border-radius: 12px; transition: border-color 0.15s; }
+.apps-tile:hover { border-color: var(--border-strong); }
+.apps-tile:has(.store-name:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.apps-tile .app-tile, .conn .app-tile { --size: 60px; box-shadow: none; }
+.apps-tile .app-tile.is-logo, .conn .app-tile.is-logo { border: 1px solid var(--border); }
+.apps-tile-text { display: grid; min-width: 0; }
+.apps-tile .store-name { font-size: 16px; line-height: 24px; }
+.apps-tile small { font-size: 14px; line-height: 20px; color: var(--text-2); }
+.apps-tile small.is-warn { color: var(--warn-text); }
+.apps-tile > .app-switch { position: relative; z-index: 1; }
+.apps-tile > .i { color: var(--text-3); }
+.apps-tile.is-off .app-tile { filter: grayscale(1); opacity: 0.55; }
+.apps-tile.is-off .store-name { color: var(--text-2); }
+
+/* A connected account. */
+.conn-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; }
+.conn { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.conn.is-lost { border-color: var(--warn-text); }
+.conn-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 8px 14px 14px; }
+.conn .provider-logo { width: 62%; height: 62%; }
+.conn-text { display: grid; min-width: 0; }
+.conn-text b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 16px; font-weight: 500; line-height: 24px; }
+.conn-text small { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conn-text .conn-lost { color: var(--warn-text); }
+.conn .menu { top: auto; bottom: calc(100% + 6px); width: max-content; max-width: 280px; }
+.conn-foot { margin-top: auto; border-top: 1px solid var(--border); min-height: 52px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.conn-foot.is-action { justify-content: flex-end; }
+.conn.is-locked .app-tile { filter: grayscale(1); opacity: 0.55; }
+
+@container (max-width: 770px) {
+  .apps-type { grid-template-columns: 122px minmax(0, 1fr); gap: 8px; padding: 12px; }
+  .apps-type h3 { height: 88px; gap: 8px; font-size: 14px; }
+  .apps-tile { min-height: 88px; gap: 12px; padding: 0 12px; }
+  .apps-tile .app-tile { --size: 48px; }
+  .apps-tile .store-name { font-size: 15px; line-height: 20px; }
+  .apps-tile small { font-size: 13px; }
+}
+@container (max-width: 560px) {
+  .apps-type { grid-template-columns: minmax(0, 1fr); }
+  .apps-type h3 { height: 32px; }
+  .apps-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .apps-tile { min-height: 84px; padding: 0 14px; }
+  .apps-tile .app-tile { --size: 52px; }
+  .apps-tile .store-name { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .conn .app-tile { --size: 52px; }
+}

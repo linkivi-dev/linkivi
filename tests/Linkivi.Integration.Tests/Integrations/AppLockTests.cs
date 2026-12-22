@@ -64,7 +64,7 @@ public class AppLockTests(PostgresFixture postgres)
         Assert.Contains("Canva is locked for 1 company.", confirm, StringComparison.Ordinal);
         Assert.Contains("data-app-row=\"canva\"", settings, StringComparison.Ordinal);
         Assert.Contains("Indisponible pour le moment", settings, StringComparison.Ordinal);
-        Assert.Contains("Gardé ; revient dès que Canva est de nouveau disponible.", settings, StringComparison.Ordinal);
+        Assert.Contains("Horizon SA · Communication", settings, StringComparison.Ordinal);
         Assert.DoesNotContain("?disconnect=canva", settings, StringComparison.Ordinal);
         Assert.Contains("Désinstaller", store, StringComparison.Ordinal);
         Assert.Contains("data-app-locked=\"canva\"", column, StringComparison.Ordinal);

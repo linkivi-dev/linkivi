@@ -1,0 +1,122 @@
+@* The card of an account in Réglages › Applications (connexions.md, rule 6; maquette reglages-applications): its logo, its name, whether it
+   is connected, its details and actions under « ⋯ », « Mise à jour automatique ». The owner and the administrators act, the others see. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<li class="conn @(Lost ? "is-lost" : "") @(Locked ? "is-locked" : "")" @attributes="Marks">
+  <div class="conn-head">
+    @Logo
+    <div class="conn-text">
+      <b>@Name@if (Locked)
+        {
+          <span class="tag tag-lock"><Icon Name="lock" />@T["AppUnavailable"]</span>
+        }
+        else if (Lost)
+        {
+          <span class="tag tag-warn">@T["AccountLost"]</span>
+        }
+        else if (Who is not null)
+        {
+          <span class="tag tag-ok">@T["AccountConnected"]</span>
+        }</b>
+      <small>@(Who ?? T["AccountNone"])</small>
+      @if (Lost)
+      {
+        <small class="conn-lost">@T["AccountRefused"]</small>
+      }
+    </div>
+    @if (Who is not null && Acts)
+    {
+      <details class="row-menu">
+        <summary class="icon-btn" title="@T["AccountMore", Name]" aria-label="@T["AccountMore", Name]"><Icon Name="more" Class="i-sm" /></summary>
+        <nav class="menu" aria-label="@T["AccountMore", Name]">
+          <div class="menu-label">@Detail</div>
+          @Actions
+          <div class="sep"></div>
+          <a class="danger" href="/settings/apps?disconnect=@Key"><Icon Name="log-out" Class="i-sm" />@T["AccountDisconnect"]</a>
+        </nav>
+      </details>
+    }
+  </div>
+  @if (Who is null || Lost)
+  {
+    @if (Acts)
+    {
+      <div class="conn-foot is-action"><a class="btn @(Lost ? "btn-primary" : "btn-secondary")" href="@(Lost ? ReconnectHref : $"/settings/apps?connect={Key}")">@T[Lost ? "AccountReconnect" : "AccountConnect"]</a></div>
+    }
+  }
+  else
+  {
+    <div class="conn-foot">
+      <span>@T["AccountAuto"]</span>
+      @if (Acts)
+      {
+        <button class="app-switch" type="submit" role="switch" name="@($"{Key}-auto")" value="@(Auto ? "off" : "on")" aria-checked="@(Auto ? "true" : "false")"
+                aria-label="@T["AccountAutoOf", Name]"><span class="track" aria-hidden="true"></span></button>
+      }
+      else
+      {
+        <span class="tag @(Auto ? "tag-ok" : "")">@T[Auto ? "AppEnabled" : "AppDisabled"]</span>
+      }
+    </div>
+  }
+</li>
+
+@code {
+  /// <summary>« canva », « google » or « immich »: the windows and the switch of the page go by it.</summary>
+  [Parameter, EditorRequired]
+  public string Key { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public RenderFragment? Logo { get; set; }
+
+  /// <summary>The account or the address connected; null when none is.</summary>
+  [Parameter]
+  public string? Who { get; set; }
+
+  /// <summary>When and by whom it was connected, under « ⋯ ».</summary>
+  [Parameter]
+  public string Detail { get; set; } = "";
+
+  /// <summary>The actions of this provider only, above « Déconnecter ».</summary>
+  [Parameter]
+  public RenderFragment? Actions { get; set; }
+
+  /// <summary>The provider refuses the access.</summary>
+  [Parameter]
+  public bool Refused { get; set; }
+
+  /// <summary>Unplugged in the console: the account is kept, without buttons (applications.md, rule 98).</summary>
+  [Parameter]
+  public bool Locked { get; set; }
+
+  [Parameter]
+  public bool Auto { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>Where « Reconnecter » leads.</summary>
+  [Parameter]
+  public string ReconnectHref { get; set; } = "";
+
+  private bool Acts => CanManage && !Locked;
+
+  private bool Lost => Refused && !Locked;
+
+  private Dictionary<string, object> Marks
+  {
+    get
+    {
+      var marks = new Dictionary<string, object> { [$"data-{Key}-account"] = "", [$"data-{Key}-auto"] = Auto ? "on" : "off" };
+      if (Lost)
+      {
+        marks[$"data-{Key}-lost"] = "";
+      }
+
+      return marks;
+    }
+  }
+}

@@ -39,8 +39,6 @@
   <data name="Reconnect" xml:space="preserve"><value>Reconnecter</value></data>
   <data name="NoneTitle" xml:space="preserve"><value>Aucun compte Google connecté</value></data>
   <data name="NoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour choisir une présentation.</value></data>
-  <data name="NoneRow" xml:space="preserve"><value>Sans compte, on ne peut pas choisir de fichiers.</value></data>
-  <data name="NoneLocked" xml:space="preserve"><value>Google est indisponible pour le moment.</value></data>
   <data name="NoneAsk" xml:space="preserve"><value>Demandez à un administrateur de connecter le compte Google.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connecter Google</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Aucune présentation choisie</value></data>
@@ -127,14 +125,8 @@
   <data name="PagePasses" xml:space="preserve"><value>Diffuser la diapositive {0}</value></data>
   <data name="SkippedSlide" xml:space="preserve"><value>Diapositive ignorée dans Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>Un clic sur une diapositive la montre ; sa coche dit si elle passe.</value></data>
-  <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides, Google Docs et Google Drive attendent ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides, Google Docs ou Google Drive. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
-  <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Google refuse l’accès. Les écrans gardent les dernières versions.</value></data>
-  <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec ce qui a déjà été repris.</value></data>
-  <data name="Managed" xml:space="preserve"><value>Compte Google · géré par les administrateurs</value></data>
-  <data name="ConnectedBy" xml:space="preserve"><value>Compte Google · {0} · connecté le {1} par {2}</value></data>
-  <data name="ConnectedOn" xml:space="preserve"><value>Compte Google · {0} · connecté le {1}</value></data>
+  <data name="ConnectedBy" xml:space="preserve"><value>Connecté le {1} par {2} · {0}</value></data>
+  <data name="ConnectedOn" xml:space="preserve"><value>Connecté le {1} · {0}</value></data>
   <data name="FilesNone" xml:space="preserve"><value>aucun fichier choisi</value></data>
   <data name="FilesOne" xml:space="preserve"><value>1 fichier choisi</value></data>
   <data name="FilesMany" xml:space="preserve"><value>{0} fichiers choisis</value></data>

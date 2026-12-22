@@ -1,0 +1,96 @@
+@* « Comptes connectés » in Réglages › Applications (maquette reglages-applications): one card per provider whose application is installed. *@
+@using Linkivi.Canva.Contracts
+@using Linkivi.Google.Contracts
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<GooglePageText> G
+@inject IStringLocalizer<ImmichText> I
+
+<section class="apps-block" aria-labelledby="accounts-title">
+  <h2 id="accounts-title">@T["AccountsTitle"]</h2>
+  <ul class="conn-grid">
+    @if (HasCanva)
+    {
+      <AccountCard Key="canva" Name="Canva" Who="@Canva?.DisplayName" Refused="Canva?.Lost == true" Locked="CanvaLocked" Auto="CanvaAuto" CanManage="CanManage"
+                   Detail="@(Canva is null ? "" : T["CanvaConnectedOn", Day(Canva.ConnectedAt, T["CanvaDayFormat"])])" ReconnectHref="@ICanvaAccount.ConnectPath">
+        <Logo><StoreTile Item="Catalogue.ItemOf(Applications.Canva)!" /></Logo>
+        <Actions><a href="https://www.canva.com/" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["CanvaSee"]</a></Actions>
+      </AccountCard>
+    }
+    @if (HasGoogle)
+    {
+      <AccountCard Key="google" Name="Google" Who="@Google?.Email" Refused="Google?.Lost == true" Locked="GoogleLocked" Auto="GoogleAuto" CanManage="CanManage"
+                   Detail="@(Google is null ? "" : GoogleDetail(Google))" ReconnectHref="@IGoogleAccount.ConnectPath">
+        <Logo><span class="app-tile is-logo" aria-hidden="true"><ProviderLogo Key="google" /></span></Logo>
+      </AccountCard>
+    }
+    @if (HasImmich)
+    {
+      <AccountCard Key="immich" Name="Immich" Who="@(Immich is null ? null : Host(Immich.Address))" Refused="Immich?.Lost == true" Auto="ImmichAuto" CanManage="CanManage"
+                   Detail="@(Immich is null ? "" : ImmichDetail(Immich))" ReconnectHref="/settings/apps?connect=immich">
+        <Logo><StoreTile Item="Catalogue.ItemOf(Applications.Immich)!" /></Logo>
+        <Actions>
+          <a href="@Immich?.Address" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@I["Open"]</a>
+          <a href="/settings/apps?connect=immich"><Icon Name="key" Class="i-sm" />@I["ChangeKey"]</a>
+        </Actions>
+      </AccountCard>
+    }
+  </ul>
+</section>
+
+@code {
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>The company's time zone: the day is the one it saw.</summary>
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public bool HasCanva { get; set; }
+
+  [Parameter]
+  public CanvaAccountView? Canva { get; set; }
+
+  [Parameter]
+  public bool CanvaAuto { get; set; }
+
+  [Parameter]
+  public bool CanvaLocked { get; set; }
+
+  [Parameter]
+  public bool HasGoogle { get; set; }
+
+  [Parameter]
+  public GoogleAccountView? Google { get; set; }
+
+  [Parameter]
+  public bool GoogleAuto { get; set; }
+
+  [Parameter]
+  public bool GoogleLocked { get; set; }
+
+  [Parameter]
+  public bool HasImmich { get; set; }
+
+  [Parameter]
+  public ImmichAccountView? Immich { get; set; }
+
+  [Parameter]
+  public bool ImmichAuto { get; set; }
+
+  /// <summary>« photos.horizon-sa.ch », the address without « https:// ».</summary>
+  internal static string Host(string address) => Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri.Host + uri.AbsolutePath.TrimEnd('/') : address;
+
+  private string Day(DateTimeOffset at, string format) => TimeZoneInfo.ConvertTime(at, Zone).ToString(format, System.Globalization.CultureInfo.CurrentCulture);
+
+  private string GoogleDetail(GoogleAccountView account)
+  {
+    var files = account.Files switch { 0 => G["FilesNone"], 1 => G["FilesOne"], var n => G["FilesMany", n] };
+    var day = Day(account.ConnectedAt, G["ShortFormat"]);
+    return account.ConnectedBy.Length > 0 ? G["ConnectedBy", files, day, account.ConnectedBy] : G["ConnectedOn", files, day];
+  }
+
+  private string ImmichDetail(ImmichAccountView account) =>
+    I["ServerDetail", account.UserName, account.Version, account.KeyEnd, Day(account.ConnectedAt, I["DayFormat"])] + (account.ConnectedBy.Length > 0 ? I["ServerBy", account.ConnectedBy] : "");
+}
