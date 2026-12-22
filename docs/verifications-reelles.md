@@ -107,3 +107,7 @@ Ce que les tests automatiques et les faux fournisseurs ne peuvent pas prouver : 
 | ☐ | Guide du serveur | Sur le VPS : installer la sauvegarde de chaque nuit (`serveur.md`), voir un fichier dans `/var/backups/linkivi` le lendemain, le copier sur le PC avec les médias, puis faire « S'entraîner, sans rien toucher » : les nombres d'entreprises, d'écrans et de médias sont les bons | VPS et PC de l'utilisateur | |
 | ☐ | Guide du serveur | Comparer le vrai `Caddyfile`, le pare-feu et les noms des réglages de `/etc/linkivi.env` avec `serveur.md`, et corriger le guide | VPS | |
 | ☐ | Guide du serveur | Repartir d'une sauvegarde sur un VPS vierge en suivant le guide, sans toucher à la production | Un VPS loué quelques heures | |
+| ☐ | État du serveur | Lancer `sudo bash /opt/linkivi-src/scripts/installer-sauvegarde.sh`, puis ouvrir Console › État du serveur : la sauvegarde est « Bien », Caddy « En marche », les certificats de `app.`, `admin.` et `player.` ont leur date de fin, le disque et les mises à jour de Debian correspondent à `df -h` et `apt list --upgradable` | VPS de production | |
+| ☐ | État du serveur | « Alertes » › « Envoyer une alerte de test » : l'e-mail arrive, pas en indésirables | Serveur d'envoi réglé et une vraie adresse | |
+| ☐ | État du serveur | Relancer une vraie vidéo en échec et annuler une longue conversion en cours : ffmpeg s'arrête, la vidéo suivante démarre | VPS et vraies vidéos | |
+| ☐ | État du serveur | Créer les deux surveillances UptimeRobot du guide du serveur et recevoir une alerte d'essai | Compte UptimeRobot | |

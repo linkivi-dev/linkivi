@@ -17,6 +17,22 @@ public enum MediaState
     Failed,
 }
 
+/// <summary>Why a video failed, for the console (administration.md, rule 30).</summary>
+internal enum VideoFailure
+{
+    /// <summary>ffmpeg could not convert it.</summary>
+    Broken,
+
+    /// <summary>It no longer moved.</summary>
+    Stuck,
+
+    /// <summary>« Annuler » in the console.</summary>
+    Cancelled,
+
+    /// <summary>The server restarted and its file was gone.</summary>
+    Interrupted,
+}
+
 /// <summary>
 /// An imported file of the organization. Its file never changes: renaming touches the name only, and a
 /// retouch makes a new media that takes the place of this one (spec medias.md, rule 14).
@@ -37,6 +53,11 @@ internal sealed class MediaItem : IOrganizationOwned
 
     /// <summary>Percent of the conversion done, while <see cref="State"/> is converting.</summary>
     public int Progress { get; set; }
+
+    /// <summary>Why and when the conversion failed; null for a video that did not, or that failed before 2026-12-23.</summary>
+    public VideoFailure? Failure { get; set; }
+
+    public DateTimeOffset? FailedAt { get; set; }
 
     /// <summary>« image/jpeg », as sent back when the file is read.</summary>
     public required string ContentType { get; set; }

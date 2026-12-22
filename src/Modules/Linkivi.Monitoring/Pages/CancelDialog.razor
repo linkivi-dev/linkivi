@@ -1,0 +1,29 @@
+@inject IVideoConversions Conversions
+@inject HealthChecker Checker
+@inject HealthWords Words
+@inject NavigationManager Navigation
+@inject IStringLocalizer<HealthText> T
+
+@* « Annuler » a conversion (rule 30): the video is failed, and may be started again for 7 days. *@
+<Dialog Name="health-cancel" Title="@T["CancelTitle"]" OnSubmit="CancelAsync">
+  <ChildContent>
+    <p>@T["CancelVideo", HealthWords.Client(Video.OrganizationId, Now), Words.Video(Video)]</p>
+    <p>@T["CancelEffect", (int)IVideoConversions.SourceKept.TotalDays]</p>
+  </ChildContent>
+  <Action><button class="btn btn-danger" type="submit">@T["CancelConfirm"]</button></Action>
+</Dialog>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public VideoConversion Video { get; set; } = null!;
+
+  private async Task CancelAsync()
+  {
+    var done = await Conversions.CancelAsync(Video.Id) ? "cancelled" : "cancel-late";
+    await Checker.CheckAsync(fresh: false);
+    Navigation.NavigateTo(HealthPage.Link("done=" + done));
+  }
+}

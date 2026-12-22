@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| — | — | Rien en cours |
+| État du serveur, 1re livraison sur 2 | `claude/project-thread-xppvcm` ; ADR 0047 | Codé et testé (maquette `console-etat-serveur.html` validée le 2026-12-23 ; `administration.md` règles 28 à 33) : Console › État du serveur avec conversions, serveur, services et sauvegardes, alertes par e-mail, `/health/server` ; une vidéo en échec se relance pendant 7 jours, une vidéo bloquée est mise de côté après 30 minutes. Reste : installer la sauvegarde sur le VPS et y vérifier les mesures (`verifications-reelles.md`). Ensuite, 2e livraison : Application et dernières erreurs |
 
 ## Fusionné
 Tout est dans `main`. La dernière colonne dit ce que la brique fait et ce qui n'a pas encore été vu en vrai (`verifications-reelles.md`).

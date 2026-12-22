@@ -58,6 +58,15 @@ namespace Linkivi.Media.Migrations
                         .HasColumnType("character varying(8)")
                         .HasColumnName("extension");
 
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("failed_at");
+
+                    b.Property<string>("Failure")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("failure");
+
                     b.Property<bool>("HasSound")
                         .HasColumnType("boolean")
                         .HasColumnName("has_sound");

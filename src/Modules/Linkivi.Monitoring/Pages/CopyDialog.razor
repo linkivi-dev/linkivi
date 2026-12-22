@@ -1,0 +1,52 @@
+@using System.Globalization
+@using Microsoft.Extensions.Configuration
+@inject AlertService Alerts
+@inject HealthChecker Checker
+@inject IConfiguration Configuration
+@inject NavigationManager Navigation
+@inject IStringLocalizer<HealthText> T
+
+@* « Noter une copie » (rule 29): the commands of docs/serveur.md, then the day it was done. *@
+<Dialog Name="health-copy" Title="@T["CopyTitle"]" OnSubmit="NoteAsync">
+  <ChildContent>
+    <p>@T["CopyText"]</p>
+    <CommandLine Text="@($@"scp -r debian@{Host}:/var/backups/linkivi D:\Sauvegardes\linkivi\")" />
+    <CommandLine Text="@($@"scp -r debian@{Host}:/var/lib/linkivi/media D:\Sauvegardes\linkivi\")" />
+    <div class="field @(refused ? "invalid" : "")">
+      <label for="copied-on">@T["CopyDay"]</label>
+      <input id="copied-on" type="date" name="CopiedOn" required max="@Text(today)" value="@Text(CopiedOn ?? today)" />
+      @if (refused)
+      {
+        <span class="error">@T["CopyDayInvalid"]</span>
+      }
+    </div>
+  </ChildContent>
+  <Action><button class="btn btn-primary" type="submit">@T["CopyConfirm"]</button></Action>
+</Dialog>
+
+@code {
+  private DateOnly today;
+  private bool refused;
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  [SupplyParameterFromForm(FormName = "health-copy")]
+  private DateOnly? CopiedOn { get; set; }
+
+  private string Host => Uri.TryCreate(Configuration["Platform:PublicUrl"], UriKind.Absolute, out var address) ? address.Host : "app.linkivi.com";
+
+  protected override void OnInitialized() => today = DateOnly.FromDateTime(Now.At.LocalDateTime);
+
+  private async Task NoteAsync()
+  {
+    refused = CopiedOn is not { } day || !await Alerts.NoteCopyAsync(day);
+    if (!refused)
+    {
+      await Checker.CheckAsync(fresh: false);
+      Navigation.NavigateTo(HealthPage.Link("done=noted"));
+    }
+  }
+
+  private static string Text(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}

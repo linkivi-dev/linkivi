@@ -1,0 +1,105 @@
+@page "/console/health"
+@layout ConsoleLayout
+@attribute [Authorize(Policy = AccessPolicies.Platform)]
+@inject HealthChecker Checker
+@inject AlertService Alerts
+@inject IVideoConversions Conversions
+@inject NavigationManager Navigation
+@inject TimeProvider Clock
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* Console › État du serveur (administration.md, rules 28 to 33; maquette console-etat-serveur.html): what is wrong first, with the button
+   or the command that repairs it, then one light for each line. health.js reads the page again every 30 seconds. *@
+<PageTitle>@T["Title"] · Linkivi</PageTitle>
+
+@if (Done is { Length: > 0 } done && !T["Done_" + done].ResourceNotFound)
+{
+  <div class="toasts"><p class="alert @(done is "relaunch-late" or "cancel-late" ? "alert-warn" : "alert-success")" role="status" data-health-done>@T["Done_" + done]</p></div>
+}
+@if (now is { } n)
+{
+  <form class="page-full" method="post" @formname="health" @onsubmit="ActAsync" data-health>
+    <AntiforgeryToken />
+    <div class="page-head">
+      <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
+      <div class="row-actions">
+        <a class="btn btn-secondary" href="@Link("alerts=1")" data-open-alerts><Icon Name="mail" Class="i-sm" />@T["Alerts"]</a>
+        <button class="btn btn-secondary" type="submit" name="Do" value="check" data-check><Icon Name="refresh" Class="i-sm" />@T["Check"]</button>
+      </div>
+    </div>
+    <div class="health"><SummaryBlock Now="n" LastEnd="lastEnd" /></div>
+    <ConversionsBlock Now="n" />
+    <div class="health">
+      <div class="health-grid">
+        <div class="health-col"><ServerBlock Now="n" /></div>
+        <div class="health-col"><ServicesBlock Now="n" StartedAt="Checker.StartedAt" /><BackupBlock Now="n" /></div>
+      </div>
+    </div>
+  </form>
+  @if (n.Conversions.Videos.FirstOrDefault(v => v.Id == Cancel && v.State != ConversionState.Failed) is { } video)
+  {
+    <CancelDialog Now="n" Video="video" />
+  }
+  else if (Clean == 1 && n.Conversions.ForgottenFiles > 0)
+  {
+    <CleanDialog Now="n" />
+  }
+  else if (Copy == 1)
+  {
+    <CopyDialog Now="n" />
+  }
+  else if (AlertsOpen == 1)
+  {
+    <AlertsDialog Settings="settings!" Now="n" />
+  }
+}
+
+@code {
+  /// <summary>A check older than this is made again before the page is shown.</summary>
+  private static readonly TimeSpan Recent = TimeSpan.FromSeconds(10);
+
+  private HealthSnapshot? now;
+  private DateTimeOffset? lastEnd;
+  private AlertSettings? settings;
+
+  [SupplyParameterFromForm(FormName = "health")]
+  private string? Do { get; set; }
+
+  [SupplyParameterFromQuery]
+  private string? Done { get; set; }
+
+  [SupplyParameterFromQuery]
+  private Guid? Cancel { get; set; }
+
+  [SupplyParameterFromQuery]
+  private int? Clean { get; set; }
+
+  [SupplyParameterFromQuery]
+  private int? Copy { get; set; }
+
+  [SupplyParameterFromQuery(Name = "alerts")]
+  private int? AlertsOpen { get; set; }
+
+  protected override async Task OnInitializedAsync()
+  {
+    var last = Checker.Last is { } known && Clock.GetUtcNow() - known.At < Recent ? known : await Checker.CheckAsync(fresh: false);
+    lastEnd = await Alerts.LastEndAsync();
+    settings = await Alerts.SettingsAsync();
+    now = last;
+  }
+
+  private async Task ActAsync()
+  {
+    var done = "checked";
+    if (Do?.Split(':') is ["relaunch", var text] && Guid.TryParse(text, out var id))
+    {
+      done = await Conversions.RelaunchAsync(id) ? "relaunched" : "relaunch-late";
+    }
+
+    await Checker.CheckAsync(fresh: Do == "check");
+    Navigation.NavigateTo(Link("done=" + done));
+  }
+
+  internal static string Link(string query) => $"{ConsoleLayout.HealthPath}?{query}";
+}

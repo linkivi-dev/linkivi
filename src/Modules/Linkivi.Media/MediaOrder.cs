@@ -51,6 +51,11 @@ internal sealed partial class MediaService
     {
         db.Items.Remove(item);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (item.State != MediaState.Ready && queue.Running?.Id != item.Id)
+        {
+            Videos.VideoQueue.Clean(storage.WorkFolder, item.Id);
+        }
+
         await storage.DeleteAsync(Storage.StorageKeys.File(item.OrganizationId, item.Id, item.Extension), CancellationToken.None).ConfigureAwait(false);
         await storage.DeleteAsync(Storage.StorageKeys.Thumbnail(item.OrganizationId, item.Id), CancellationToken.None).ConfigureAwait(false);
         await storage.DeleteAsync(Storage.StorageKeys.Film(item.OrganizationId, item.Id), CancellationToken.None).ConfigureAwait(false);
