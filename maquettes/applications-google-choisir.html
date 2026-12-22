@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--
   Maquette : choisir un fichier Google (menu « Choisir dans Google… », fenêtre de Google rangée, fenêtre d'ajout, téléphone).
-  Statut : proposée le 2026-12-22. Suite de applications-google.html (parties 4 et 10), après l'essai de l'utilisateur : la fenêtre listait tous les dossiers à la suite.
+  Statut : validée le 2026-12-22, avec les cinq recommandations. Suite de applications-google.html (parties 4 et 10), après l'essai de l'utilisateur : la fenêtre listait tous les dossiers à la suite.
   La fenêtre blanche est celle de Google : Linkivi règle son titre, sa taille, l'endroit ouvert, les types de fichiers et l'affichage, pas son dessin.
 -->
 <html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Choisir un fichier Google (maquette)</title>
-<meta name="claude:search" content="Maquette de Linkivi pour choisir un fichier Google : un menu propose fichiers récents, mes dossiers, partagés avec moi et Drive partagés, puis la fenêtre de Google s ouvre au bon endroit. On peut cliquer dans les dossiers et cocher des fichiers d exemple. Montre aussi la fenêtre d ajout à une liste, le téléphone et les décisions à prendre." />
+<meta name="claude:search" content="Maquette de Linkivi pour choisir un fichier Google : un menu propose fichiers récents, mes dossiers, partagés avec moi et Drive partagés, puis la fenêtre de Google s ouvre au bon endroit. On peut cliquer dans les dossiers et cocher des fichiers d exemple. Montre aussi la fenêtre d ajout à une liste, le téléphone et les décisions prises." />
 <style>
 :root {
   color-scheme: light dark;
@@ -469,7 +469,7 @@ button.btn, button.chip { cursor: pointer; font: inherit; color: inherit; } butt
 <section class="demo" id="telephone"><h2>4. Téléphone</h2><div class="row"><div class="phone crop"><h4>Médias</h4><span class="btn btn-primary" style="width:100%;justify-content:center"><svg class="i i-sm"><use href="#plus"/></svg>Choisir dans Google…</span><div class="sheetp"><div class="cap muted" style="padding:0 10px 6px">Où chercher</div><button class="place" type="button" data-place="recent"><span class="pi"><svg class="i i-sm"><use href="#refresh"/></svg></span><span><b>Fichiers récents</b><small>Les derniers modifiés, sans les dossiers</small></span></button><button class="place" type="button" data-place="mine"><span class="pi"><svg class="i i-sm"><use href="#folder"/></svg></span><span><b>Mes dossiers</b><small>Mon Drive, rangé comme dans Google</small></span></button><button class="place" type="button" data-place="shared"><span class="pi"><svg class="i i-sm"><use href="#link"/></svg></span><span><b>Partagés avec moi</b><small>Les fichiers que d’autres vous ont ouverts</small></span></button><button class="place" type="button" data-place="drives"><span class="pi"><svg class="i i-sm"><use href="#cloud"/></svg></span><span><b>Drive partagés</b><small>Les espaces communs de l’entreprise</small></span></button></div></div>
 <div class="plate"><h4>Ce que Google permet de régler</h4><ul><li>L’endroit ouvert, les types de fichiers, le titre, la langue.</li><li>Une liste ou des vignettes.</li><li>La taille : 1051 × 650 pixels au plus.</li></ul><h4>Ce qu’il ne permet pas</h4><ul><li>Changer ses couleurs, ses boutons ou sa police.</li><li>Montrer votre Drive directement dans une page de Linkivi, sans l’accès à <b>tout</b> le Drive. Google impose alors un audit de sécurité, écarté le 22 décembre.</li></ul></div></div></section>
 
-<div class="decisions" id="decisions"><h2>Décisions à prendre</h2><p>Sous chaque question, la première ligne est ma recommandation.</p><ol>
+<div class="decisions" id="decisions"><h2>Décisions prises</h2><p>Validées le 22 décembre : la première ligne sous chaque question.</p><ol>
 <li><b>Choisir l’endroit avant la fenêtre :</b> <span class="rec">oui, un menu Linkivi de quatre endroits.</span><span>Autre possibilité : quatre onglets dans la fenêtre de Google, mais c’est lui qui choisit leurs noms.</span></li>
 <li><b>Premier endroit proposé :</b> <span class="rec">« Fichiers récents ».</span><span>Souvent un seul clic suffit, et la recherche y porte sur tous vos fichiers.</span></li>
 <li><b>Affichage :</b> <span class="rec">vignettes pour « Fichiers récents » et « Partagés avec moi », liste pour les dossiers.</span><span>À confirmer avec un vrai compte : Google pourrait montrer une icône à la place de certaines vignettes.</span></li>

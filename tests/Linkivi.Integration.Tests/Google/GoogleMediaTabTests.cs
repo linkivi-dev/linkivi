@@ -1,5 +1,6 @@
 using System.Net;
 using Linkivi.Google;
+using Linkivi.Google.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists;
 using Microsoft.EntityFrameworkCore;
@@ -57,6 +58,32 @@ public class GoogleMediaTabTests(PostgresFixture postgres)
         Assert.Contains("data-google-file=\"drive-front\"", search, StringComparison.Ordinal);
         Assert.DoesNotContain("data-google-file=\"fake-people\"", search, StringComparison.Ordinal);
         Assert.Equal(0, media);
+    }
+
+    [Fact]
+    public async Task The_menu_offers_four_places_and_the_types_only_when_there_are_several()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        using var slides = await InstallAsync(owner, "google-slides");
+        using var connected = await ConnectAsync(owner);
+
+        var one = await PageAsync(owner, Tab);
+        using var drive = await InstallAsync(owner, "google-drive");
+        var several = await PageAsync(owner, Tab);
+        using var off = await PostAsync(owner, "/settings/apps", "apps", ("app", "google-drive:off"));
+        var turnedOff = await PageAsync(owner, Tab);
+
+        Assert.All(["recent", "mine", "shared", "drives"], place => Assert.Contains($"data-google-pick=\"{place}\"", one, StringComparison.Ordinal));
+        Assert.DoesNotContain("data-google-type", one, StringComparison.Ordinal);
+        Assert.Contains("data-types=\"application/vnd.google-apps.presentation\"", one, StringComparison.Ordinal);
+        Assert.Contains("data-google-type=\"application/vnd.google-apps.presentation\" data-name=\"présentations\"", several, StringComparison.Ordinal);
+        Assert.Contains($"data-google-type=\"{IGoogleFiles.DriveTypes}\" data-name=\"images, vidéos, PDF\"", several, StringComparison.Ordinal);
+
+        // Installed and turned off: not to install again.
+        Assert.Contains("installez aussi : Google Docs (documents), Google Sheets (tableaux).", turnedOff, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-google-type", turnedOff, StringComparison.Ordinal);
     }
 
     [Fact]

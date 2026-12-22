@@ -1,5 +1,5 @@
-// « Choisir dans Google Drive… » (applications.md, rules 122 and 128; ADR 0043): opens Google's own window with the company's account; the ids of the
-// files picked are posted back to the page, which reads them from Google.
+// « Choisir dans Google… » (applications.md, rule 122; medias.md, rule 25; ADR 0043): opens Google's own window at the place chosen (GooglePlaces.razor),
+// with the company's account; the ids of the files picked are posted back to the page, which reads them from Google.
 {
   const form = document.querySelector("[data-google-picked]");
   const buttons = document.querySelectorAll("[data-google-pick]");
@@ -24,16 +24,26 @@
 
     const library = () => new Promise((resolve, reject) => window.gapi.load("picker", { callback: resolve, onerror: reject }));
 
-    const show = ({ token, project }) => {
+    // One place, one view: folders are asked for only where they are browsed, and « Mes dossiers » starts at the root; without a parent, Google
+    // lists the folders of the whole Drive one after the other.
+    const places = {
+      recent: (view, { GRID }) => view.setMode(GRID),
+      mine: (view, { LIST }) => view.setIncludeFolders(true).setParent("root").setMode(LIST),
+      shared: (view, { GRID }) => view.setOwnedByMe(false).setMode(GRID),
+      drives: (view, { LIST }) => view.setIncludeFolders(true).setEnableDrives(true).setMode(LIST),
+    };
+
+    const show = ({ token, project }, { googlePick, title }) => {
       const { picker } = window.google;
-      const view = (drives) => {
-        const made = new picker.DocsView(picker.ViewId[form.dataset.view]).setIncludeFolders(true).setMode(picker.DocsViewMode.LIST);
-        if (form.dataset.types) made.setMimeTypes(form.dataset.types);
-        return drives ? made.setEnableDrives(true) : made;
-      };
-      new picker.PickerBuilder()
-        .addView(view(false))
-        .addView(view(true))
+      const type = document.querySelector("[data-google-type][aria-pressed=true]");
+      const view = new picker.DocsView(picker.ViewId.DOCS).setMimeTypes(type?.dataset.googleType ?? form.dataset.types);
+      const builder = new picker.PickerBuilder();
+      // Google's largest window; a small screen keeps the size Google picks.
+      if (innerWidth >= 640 && innerHeight >= 400) builder.setSize(Math.min(1051, innerWidth - 32), Math.min(650, innerHeight - 32));
+      builder
+        .addView(places[googlePick](view, picker.DocsViewMode))
+        .setTitle(type?.dataset.name ? `${title} · ${type.dataset.name}` : title)
+        .enableFeature(picker.Feature.NAV_HIDDEN)
         .enableFeature(picker.Feature.MULTISELECT_ENABLED)
         .enableFeature(picker.Feature.SUPPORT_DRIVES)
         .setMaxItems(100)
@@ -49,8 +59,13 @@
         .setVisible(true);
     };
 
+    const types = document.querySelectorAll("[data-google-type]");
+    types.forEach((type) => type.addEventListener("click", () => types.forEach((other) => other.setAttribute("aria-pressed", String(other === type)))));
+
+    const busy = (on) => buttons.forEach((button) => { button.disabled = on; });
     buttons.forEach((button) => button.addEventListener("click", async () => {
-      button.disabled = true;
+      button.closest("details")?.removeAttribute("open");
+      busy(true);
       box.hidden = true;
       try {
         const response = await fetch("/google/picker", { cache: "no-store" });
@@ -61,11 +76,11 @@
         const access = await response.json();
         await load(access.script);
         await library();
-        show(access);
+        show(access, button.dataset);
       } catch {
         fail(form.dataset.blocked);
       } finally {
-        button.disabled = false;
+        busy(false);
       }
     }));
   }

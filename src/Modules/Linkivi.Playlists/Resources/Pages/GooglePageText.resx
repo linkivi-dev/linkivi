@@ -10,6 +10,21 @@
   <data name="CountOne" xml:space="preserve"><value>1 presentation</value></data>
   <data name="CountMany" xml:space="preserve"><value>{0} presentations</value></data>
   <data name="PickInGoogle" xml:space="preserve"><value>Choose in Google…</value></data>
+  <data name="SearchInGoogle" xml:space="preserve"><value>Search in Google</value></data>
+  <data name="WhichFiles" xml:space="preserve"><value>Which files</value></data>
+  <data name="WhereToLook" xml:space="preserve"><value>Where to look</value></data>
+  <data name="PlaceRecent" xml:space="preserve"><value>Recent files</value></data>
+  <data name="PlaceRecentHint" xml:space="preserve"><value>The last ones changed, without the folders</value></data>
+  <data name="PlaceMine" xml:space="preserve"><value>My folders</value></data>
+  <data name="PlaceMineHint" xml:space="preserve"><value>My Drive, arranged as in Google</value></data>
+  <data name="PlaceShared" xml:space="preserve"><value>Shared with me</value></data>
+  <data name="PlaceSharedHint" xml:space="preserve"><value>The files others opened to you</value></data>
+  <data name="PlaceDrives" xml:space="preserve"><value>Shared drives</value></data>
+  <data name="PlaceDrivesHint" xml:space="preserve"><value>The common spaces of the company</value></data>
+  <data name="Already" xml:space="preserve"><value>Already chosen by the company</value></data>
+  <data name="SheetsAlready" xml:space="preserve"><value>Already chosen by the company</value></data>
+  <data name="DocsAlready" xml:space="preserve"><value>Already chosen by the company</value></data>
+  <data name="DriveAlready" xml:space="preserve"><value>Already chosen by the company</value></data>
   <data name="PickerFailed" xml:space="preserve"><value>Google’s window does not open. Try again in a moment.</value></data>
   <data name="PickerBlocked" xml:space="preserve"><value>Google does not answer, or the browser blocks its window. Allow apis.google.com, then try again.</value></data>
   <data name="PickDown" xml:space="preserve"><value>Google does not answer. The files chosen were not kept; try again in a moment.</value></data>
@@ -29,7 +44,7 @@
   <data name="NoneAsk" xml:space="preserve"><value>Ask an administrator to connect the Google account.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connect Google</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No presentation chosen</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Choose your presentations in Google Drive. They will stay here for all your playlists.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Choose your presentations in Google. They will stay here for all your playlists.</value></data>
   <data name="NoMatch" xml:space="preserve"><value>No presentation matches “{0}”.</value></data>
   <data name="UsedNone" xml:space="preserve"><value>In no playlist</value></data>
   <data name="UsedOne" xml:space="preserve"><value>In 1 playlist</value></data>
@@ -161,7 +176,7 @@
   <data name="SheetsFiles" xml:space="preserve"><value>Chosen spreadsheets</value></data>
   <data name="SheetsNoneText" xml:space="preserve"><value>Connect the company’s Google account to choose a spreadsheet.</value></data>
   <data name="SheetsEmptyTitle" xml:space="preserve"><value>No spreadsheet chosen</value></data>
-  <data name="SheetsEmptyText" xml:space="preserve"><value>Choose your spreadsheets in Google Drive. They will stay here for all your playlists.</value></data>
+  <data name="SheetsEmptyText" xml:space="preserve"><value>Choose your spreadsheets in Google. They will stay here for all your playlists.</value></data>
   <data name="SheetsNoMatch" xml:space="preserve"><value>No spreadsheet matches “{0}”.</value></data>
   <data name="SheetsStillHint" xml:space="preserve"><value>A tab becomes a table that reads well from afar. Charts are not taken.</value></data>
   <data name="SheetsChosenNone" xml:space="preserve"><value>No spreadsheet chosen</value></data>
@@ -221,7 +236,7 @@
   <data name="DocsFiles" xml:space="preserve"><value>Chosen documents</value></data>
   <data name="DocsNoneText" xml:space="preserve"><value>Connect the company’s Google account to choose a document.</value></data>
   <data name="DocsEmptyTitle" xml:space="preserve"><value>No document chosen</value></data>
-  <data name="DocsEmptyText" xml:space="preserve"><value>Choose your documents in Google Drive. They will stay here for all your playlists.</value></data>
+  <data name="DocsEmptyText" xml:space="preserve"><value>Choose your documents in Google. They will stay here for all your playlists.</value></data>
   <data name="DocsNoMatch" xml:space="preserve"><value>No document matches “{0}”.</value></data>
   <data name="DocsStillHint" xml:space="preserve"><value>The pages look as they do in print: same layout, without the comments or the suggestions.</value></data>
   <data name="DocsChosenNone" xml:space="preserve"><value>No document chosen</value></data>

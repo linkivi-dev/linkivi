@@ -103,7 +103,7 @@ public class GoogleDriveTests(RunningLinkivi linkivi)
 
     private static async Task PickAsync(IPage page, params string[] files)
     {
-        await page.Locator("[data-google-pick]").ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
         var google = page.Locator("dialog.picker-dialog");
         foreach (var file in files)
         {

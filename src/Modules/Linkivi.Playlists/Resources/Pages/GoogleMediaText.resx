@@ -14,7 +14,7 @@
   <data name="Files" xml:space="preserve"><value>Google files</value></data>
   <data name="NoneText" xml:space="preserve"><value>Connect the company’s Google account to see the chosen files here.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No file chosen</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>The files chosen in Google Drive stay here for all your playlists.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>The files chosen in Google stay here for all your playlists.</value></data>
   <data name="EmptyInstalled" xml:space="preserve"><value>To choose here: {0}.</value></data>
   <data name="EmptyMissing" xml:space="preserve"><value>To choose other files, also install: {0}.</value></data>
   <data name="OpenStore" xml:space="preserve"><value>Open the Store</value></data>

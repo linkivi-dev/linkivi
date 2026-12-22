@@ -15,6 +15,9 @@ namespace Linkivi.Playlists.Pages;
 public partial class MediaGooglePage
 {
     private readonly List<GoogleFileKind> kinds = [];
+
+    /// <summary>The kinds whose application is still in the Store; one installed and turned off is not proposed again.</summary>
+    private List<GoogleFileKind> missing = [];
     private GoogleFileList files = new(GoogleReach.Ready, []);
     private List<GoogleFile> shown = [];
     private ILookup<string, ContentUser> uses = Array.Empty<ContentUser>().ToLookup(u => u.Key);
@@ -58,6 +61,9 @@ public partial class MediaGooglePage
 
     [Inject]
     private IInstalledApplications Installed { get; set; } = null!;
+
+    [Inject]
+    private ApplicationSettings Settings { get; set; } = null!;
 
     [Inject]
     private Linkivi.Folders.Contracts.FolderLabels Labels { get; set; } = null!;
@@ -127,6 +133,8 @@ public partial class MediaGooglePage
             return;
         }
 
+        var installed = await Settings.AllAsync();
+        missing = AllKinds.Where(k => !installed.Contains(GoogleWords.ApplicationOf(k))).ToList();
         canva = await Installed.IsOnAsync(Applications.Canva);
         immich = await Installed.IsOnAsync(Applications.Immich);
         files = await Files.ListAsync(kinds);

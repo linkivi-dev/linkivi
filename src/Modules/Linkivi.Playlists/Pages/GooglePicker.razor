@@ -1,5 +1,5 @@
 @* The add window of Google Slides, Google Sheets, Google Docs and Google Drive (applications.md, rules 122, 128, 129 and 130; maquette applications-google, section 4): the files of that application the company already
-   chose, and « Choisir dans Google Drive… », which opens Google's own window (google.js); the files picked there come back through the form
+   chose and, above them, the places to look in Google, which open its own window (GooglePlaces, google.js); the files picked there come back through the form
    « google-picked » and stay for every list. *@
 @using System.Globalization
 @using Linkivi.Google.Contracts
@@ -11,32 +11,39 @@
       <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@W("PickTitle")</h2>
       <a class="modal-close" href="@Close" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
-    <div class="picker-bar">
-      <form class="field search" method="get" action="@Back" role="search">
-        <input type="hidden" name="add" value="@App" />
-        @if (ContentId is { } changing)
+    @if (Files.Reach == GoogleReach.Ready)
+    {
+      <GooglePlaces />
+    }
+    @if (Files.Reach != GoogleReach.Ready || Files.Files.Count > 0)
+    {
+      <div class="picker-bar">
+        @if (Files.Reach == GoogleReach.Ready)
         {
-          <input type="hidden" name="content" value="@changing" />
+          <span class="google-caption">@W("Already")</span>
         }
-        @if (Position is { } at)
+        <form class="field search" method="get" action="@Back" role="search">
+          <input type="hidden" name="add" value="@App" />
+          @if (ContentId is { } changing)
+          {
+            <input type="hidden" name="content" value="@changing" />
+          }
+          @if (Position is { } at)
+          {
+            <input type="hidden" name="at" value="@at" />
+          }
+          <label for="pick-search" class="sr-only">@T["Search"]</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="pick-search" type="search" name="q" value="@Search" placeholder="@W("SearchPlaceholder")" />
+        </form>
+        <span class="spacer"></span>
+        @if (Files.Files.Count > 0)
         {
-          <input type="hidden" name="at" value="@at" />
+          <span class="muted picker-count">@(Shown.Count == 1 ? W("CountOne") : W("CountMany", Shown.Count))</span>
         }
-        <label for="pick-search" class="sr-only">@T["Search"]</label>
-        <Icon Name="search" Class="i-sm" />
-        <input id="pick-search" type="search" name="q" value="@Search" placeholder="@W("SearchPlaceholder")" />
-      </form>
-      <span class="spacer"></span>
-      @if (Files.Files.Count > 0)
-      {
-        <span class="muted picker-count">@(Shown.Count == 1 ? W("CountOne") : W("CountMany", Shown.Count))</span>
-      }
-      @if (Files.Reach == GoogleReach.Ready && Files.Files.Count > 0)
-      {
-        <button class="btn btn-secondary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@T["PickInGoogle"]</button>
-      }
-    </div>
-    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@View" data-types="@(Many ? IGoogleFiles.DriveTypes : null)" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
+      </div>
+    }
+    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-types="@IGoogleFiles.TypesOf([Kind])" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
       <AntiforgeryToken />
       <input type="hidden" name="FileIds" />
     </form>
@@ -69,7 +76,6 @@
       else if (Files.Files.Count == 0)
       {
         <div class="empty" data-google-state="empty"><span class="empty-icon"><AppDot App="@App" /></span><b>@W("EmptyTitle")</b><p>@W("EmptyText")</p>
-          <button class="btn btn-primary" type="button" data-google-pick>@T["PickInGoogle"]</button>
         </div>
       }
       else if (Shown.Count == 0)
@@ -128,9 +134,6 @@
   public GoogleFileKind Kind { get; set; }
 
   private string App => Kind switch { GoogleFileKind.Sheets => Applications.GoogleSheets, GoogleFileKind.Docs => Applications.GoogleDocs, GoogleFileKind.Drive => Applications.GoogleDrive, _ => Applications.GoogleSlides };
-
-  /// <summary>The files Google's window shows (google.js, ViewId).</summary>
-  private string View => Kind switch { GoogleFileKind.Sheets => "SPREADSHEETS", GoogleFileKind.Docs => "DOCUMENTS", GoogleFileKind.Drive => "DOCS", _ => "PRESENTATIONS" };
 
   /// <summary>Several files of Google Drive make one content, in the order they are ticked (rule 130).</summary>
   private bool Many => Kind == GoogleFileKind.Drive;

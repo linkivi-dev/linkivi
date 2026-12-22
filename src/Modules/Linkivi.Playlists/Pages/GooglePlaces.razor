@@ -1,0 +1,61 @@
+@* Where to look in Google (applications.md, rule 122; medias.md, rule 25; maquette applications-google-choisir): recent files, my folders, shared with me,
+   shared drives. Each one opens Google's own window at that place (google.js). As a menu in Médias, as a row at the top of the add window. *@
+@using System.Globalization
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<GoogleMediaText> M
+
+@if (Menu)
+{
+  <details class="dropdown google-places">
+    <summary class="btn btn-primary"><Icon Name="plus" Class="i-sm" />@T["PickInGoogle"]<Icon Name="down" Class="i-sm" /></summary>
+    <div class="menu">
+      @if (Kinds.Count > 1)
+      {
+        <div class="menu-label" id="google-types">@T["WhichFiles"]</div>
+        <div class="chips" role="group" aria-labelledby="google-types">
+          <button class="chip" type="button" aria-pressed="true" data-google-type="@IGoogleFiles.TypesOf(Kinds)">@M["KindAll"]</button>
+          @foreach (var kind in Kinds)
+          {
+            <button class="chip" type="button" aria-pressed="false" data-google-type="@IGoogleFiles.TypesOf([kind])" data-name="@Lower(M["Kind" + kind])">@M["Kind" + kind]</button>
+          }
+        </div>
+      }
+      <div class="menu-label">@T["WhereToLook"]</div>
+      @foreach (var (place, icon) in Places)
+      {
+        <button class="google-place" type="button" data-google-pick="@place.ToLowerInvariant()" data-title="@T["Place" + place]">
+          <span class="google-place-icon"><Icon Name="@icon" Class="i-sm" /></span><span>@T["Place" + place]<small>@T["Place" + place + "Hint"]</small></span>
+        </button>
+      }
+    </div>
+  </details>
+}
+else
+{
+  <div class="google-row" role="group" aria-labelledby="google-where">
+    <span class="google-caption" id="google-where">@T["SearchInGoogle"]</span>
+    @foreach (var (place, icon) in Places)
+    {
+      <button class="google-place" type="button" data-google-pick="@place.ToLowerInvariant()" data-title="@T["Place" + place]" title="@T["Place" + place + "Hint"]">
+        <span class="google-place-icon"><Icon Name="@icon" Class="i-sm" /></span><span>@T["Place" + place]</span>
+      </button>
+    }
+  </div>
+}
+
+@code {
+  /// <summary>The places google.js knows, and their icons.</summary>
+  private static readonly (string Place, string Icon)[] Places = [("Recent", "clock"), ("Mine", "folder"), ("Shared", "users"), ("Drives", "cloud")];
+
+  /// <summary>« Choisir dans Google… » and its menu; otherwise the four places in a row.</summary>
+  [Parameter]
+  public bool Menu { get; set; }
+
+  /// <summary>The kinds of files the menu offers; with only one there is nothing to narrow.</summary>
+  [Parameter]
+  public IReadOnlyList<GoogleFileKind> Kinds { get; set; } = [];
+
+  /// <summary>« Présentations » after a dot in a title: « présentations ».</summary>
+  private static string Lower(string name) => name[..1].ToLower(CultureInfo.CurrentUICulture) + name[1..];
+}
