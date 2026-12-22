@@ -34,18 +34,19 @@ internal sealed class FfmpegVideoConverter(IOptions<MediaOptions> options) : IVi
         ArgumentNullException.ThrowIfNull(probe);
         ArgumentNullException.ThrowIfNull(progress);
         List<string> arguments = ["-y", "-hide_banner", "-nostdin", "-i", source, "-map", "0:v:0", "-map", "0:a:0?"];
-        arguments.AddRange(probe.Ready
-            ? ["-c", "copy"]
-            : ["-vf", Scale, "-fpsmax", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "128k", "-ac", "2"]);
+        arguments.AddRange(probe.KeepsPicture
+            ? ["-c:v", "copy"]
+            : ["-vf", Scale, "-fpsmax", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p"]);
+        arguments.AddRange(probe.KeepsSound
+            ? ["-c:a", "copy"]
+            : ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]);
         arguments.AddRange(["-movflags", "+faststart", "-progress", "pipe:1", "-nostats", target]);
+        var share = new FfmpegProgress(probe.Duration, Math.Min(probe.Rate, 30));
         var (code, _, errors) = await RunAsync(options.Value.Ffmpeg, arguments, line =>
         {
-            if (line.StartsWith("out_time_us=", StringComparison.Ordinal)
-                && long.TryParse(line.AsSpan("out_time_us=".Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out var micro)
-                && probe.Duration > 0)
+            if (share.Read(line) is { } done)
             {
-                progress.Report(Math.Clamp(micro / (probe.Duration * 1_000_000), 0, 1));
+                progress.Report(done);
             }
         }, cancellationToken).ConfigureAwait(false);
         if (code != 0)
@@ -118,14 +119,16 @@ internal sealed class FfmpegVideoConverter(IOptions<MediaOptions> options) : IVi
 
         var rotation = Rotation(picture);
         var (shownWidth, shownHeight) = Math.Abs(rotation) % 180 == 90 ? (height, width) : (width, height);
-        var ready = (Text(format, "format_name") ?? "").Contains("mp4", StringComparison.Ordinal)
+        var rate = Rate(Text(picture, "avg_frame_rate"));
+        var container = Text(format, "format_name") ?? "";
+        var keepsPicture = (container.Contains("mp4", StringComparison.Ordinal) || container.Contains("matroska", StringComparison.Ordinal))
             && Text(picture, "codec_name") == "h264"
-            && Text(picture, "pix_fmt") == "yuv420p"
-            && Rate(Text(picture, "avg_frame_rate")) <= MaxRate
+            && Text(picture, "pix_fmt") is "yuv420p" or "yuvj420p"
+            && rate <= MaxRate
             && rotation == 0
-            && Math.Max(shownWidth, shownHeight) <= 1920 && Math.Min(shownWidth, shownHeight) <= 1080
-            && (audio is null || Text(audio.Value, "codec_name") == "aac");
-        return new VideoProbe(duration.Value, shownWidth, shownHeight, audio is not null, ready);
+            && Math.Max(shownWidth, shownHeight) <= 1920 && Math.Min(shownWidth, shownHeight) <= 1080;
+        var keepsSound = audio is null || Text(audio.Value, "codec_name") == "aac";
+        return new VideoProbe(duration.Value, shownWidth, shownHeight, audio is not null, keepsPicture, keepsSound, rate);
     }
 
     /// <summary>A cover picture stored as a video stream (in MP4 and MKV files) is not the video.</summary>

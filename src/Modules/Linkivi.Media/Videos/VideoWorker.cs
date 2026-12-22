@@ -105,7 +105,7 @@ internal sealed partial class VideoWorker(
         var progress = new SynchronousProgress(share =>
         {
             var percent = (int)(share * 100);
-            if (percent >= saved + 5 && percent < 100)
+            if (percent > saved && percent < 100)
             {
                 saved = percent;
                 SetAsync(id, i => i.SetProperty(m => m.Progress, percent), cancellationToken).GetAwaiter().GetResult();
