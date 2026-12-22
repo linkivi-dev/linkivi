@@ -1,6 +1,7 @@
 using System.Net;
 using Linkivi.Immich;
 using Linkivi.Integration.Tests.Accounts;
+using Linkivi.Integration.Tests.Media;
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
 using Microsoft.AspNetCore.DataProtection;
@@ -108,6 +109,7 @@ public class ImmichMediaTabTests(PostgresFixture postgres)
         var looked = await PageAsync(viewer, path);
         var opened = await PageAsync(owner, path);
         using var copied = await PostAsync(owner, path, "copy-immich");
+        await LibraryCopySteps.EndedAsync(owner);
         var done = await PageAsync(owner, Where(copied));
         var names = await InMediaAsync(host, horizon, db => db.Items.Select(m => m.Name).ToListAsync(Ct));
 
@@ -117,8 +119,8 @@ public class ImmichMediaTabTests(PostgresFixture postgres)
         Assert.Contains("Photo · 4032 × 3024 · paysage", opened, StringComparison.Ordinal);
         Assert.Contains($"{Server}/photos/{FirstPhoto}", opened, StringComparison.Ordinal);
         Assert.Contains("copy-immich", opened, StringComparison.Ordinal);
-        Assert.Equal(path + "&done=copied", Where(copied));
-        Assert.Contains("Copie faite : « IMG_1000.jpg » est dans la médiathèque.", done, StringComparison.Ordinal);
+        Assert.Equal(path, Where(copied));
+        Assert.Contains("Dans la médiathèque", done, StringComparison.Ordinal);
         Assert.Single(names);
         Assert.StartsWith("IMG_1000", names[0], StringComparison.Ordinal);
     }

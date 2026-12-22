@@ -60,12 +60,7 @@
         </div>
         @if (CanEdit)
         {
-          <form class="canva-copy" method="post" @formname="copy-canva" @onsubmit="OnSubmit">
-            <AntiforgeryToken />
-            <b>@T["CopyTitle"]</b>
-            <p class="hint">@T[Design.Kind == CanvaDesignKind.Video ? "CopyTextVideo" : "CopyText"]</p>
-            <button class="btn btn-secondary btn-small" type="submit"><Icon Name="copy" Class="i-sm" />@CopyLabel</button>
-          </form>
+          <LibraryCopyBox Copy="Copy" FormName="copy-canva" Text="@T[Design.Kind == CanvaDesignKind.Video ? "CopyTextVideo" : "CopyText"]" Button="@CopyLabel" OnSubmit="OnSubmit" />
         }
       </div>
       <div class="preview">
@@ -91,6 +86,10 @@
 @code {
   [Parameter, EditorRequired]
   public CanvaDesign Design { get; set; } = null!;
+
+  /// <summary>Its last copy into the library.</summary>
+  [Parameter]
+  public Linkivi.Media.Contracts.LibraryCopyView? Copy { get; set; }
 
   [Parameter]
   public IReadOnlyList<ContentUser> Users { get; set; } = [];

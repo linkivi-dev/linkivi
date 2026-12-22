@@ -19,9 +19,11 @@ public partial class MediaImmichPage
     private ImmichAccountView? server;
     private ImmichItem? opened;
     private string? error;
-    private IReadOnlyList<Linkivi.Media.Contracts.ImportedFile> refused = [];
     private bool canva;
     private bool google;
+
+    /// <summary>The last copy into the library of each file shown (rule 26).</summary>
+    private IReadOnlyDictionary<string, Linkivi.Media.Contracts.LibraryCopyView> copies = new Dictionary<string, Linkivi.Media.Contracts.LibraryCopyView>();
 
     [Inject]
     private IImmichAlbums Albums { get; set; } = null!;
@@ -34,6 +36,9 @@ public partial class MediaImmichPage
 
     [Inject]
     private Linkivi.Playlists.Contracts.IInstalledApplications Installed { get; set; } = null!;
+
+    [Inject]
+    private Linkivi.Media.Contracts.ILibraryCopies Copies { get; set; } = null!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = null!;
@@ -54,10 +59,6 @@ public partial class MediaImmichPage
     [SupplyParameterFromQuery(Name = "open")]
     private string? Open { get; set; }
 
-    /// <summary>« copied » after « Copier dans la médiathèque ».</summary>
-    [SupplyParameterFromQuery(Name = "done")]
-    private string? Done { get; set; }
-
     private ImmichReach Reach => page?.Reach ?? albums.Reach;
 
     private int Shown => Math.Clamp(Count ?? IImmichAlbums.Page, IImmichAlbums.Page, 1000);
@@ -67,8 +68,6 @@ public partial class MediaImmichPage
     private List<ImmichAlbum> ShownAlbums => string.IsNullOrWhiteSpace(Search)
         ? albums.Albums.ToList()
         : albums.Albums.Where(a => a.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
-
-    private string? DoneText => Done == "copied" && opened is not null ? T["Copied", opened.FileName].Value : null;
 
     /// <summary>The tab as it is: the album open with its kind and its count, or the search.</summary>
     private string Here => Album is null ? MediaSources.ImmichPath + (string.IsNullOrWhiteSpace(Search) ? "" : "?q=" + Uri.EscapeDataString(Search)) : AlbumQuery(Kind, Count);
@@ -96,6 +95,7 @@ public partial class MediaImmichPage
         {
             page = await Albums.OpenAsync(album, KindOf, Shown);
             opened = Open is null ? null : page.Items.FirstOrDefault(i => i.Id == Open);
+            copies = await Copies.LastAsync(Linkivi.Media.Contracts.LibraryCopyOrigin.Immich, page.Items.Select(i => i.Id).ToList());
         }
         else
         {
@@ -103,7 +103,7 @@ public partial class MediaImmichPage
         }
     }
 
-    /// <summary>« Copier dans la médiathèque »: the file is copied now, then the viewer says so.</summary>
+    /// <summary>« Copier dans la médiathèque »: in the background; the viewer follows it (rule 26).</summary>
     private async Task CopyAsync()
     {
         if (opened is null || !Access.CanEdit)
@@ -112,19 +112,13 @@ public partial class MediaImmichPage
         }
 
         var copy = await Albums.CopyAsync(opened.Id);
-        if (copy.Media is not null)
+        if (copy is { Reach: ImmichReach.Ready, Gone: false })
         {
-            Navigation.NavigateTo(OpenLink(opened.Id) + "&done=copied");
+            Navigation.NavigateTo(OpenLink(opened.Id));
             return;
         }
 
-        if (copy.OverOffer is { } over)
-        {
-            refused = [over];
-            return;
-        }
-
-        error = copy.Reach == ImmichReach.Ready && copy.Refused ? T["CopyRefused"].Value : T["CopyDown"].Value;
+        error = T[copy.Gone ? "CopyGone" : "CopyDown"].Value;
     }
 
     private string ItemsText(int count) => count == 1 ? T["ItemsOne"] : T["ItemsMany", count];

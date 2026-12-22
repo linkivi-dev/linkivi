@@ -12,7 +12,7 @@ namespace Linkivi.Google;
 /// </summary>
 internal sealed partial class GoogleCopyRun(
     GoogleDbContext db, GoogleSession session, IGoogleFileSource source, IAttachedMedia attached, IImportRules rules, IMediaLibrary library, IEnumerable<IGoogleCopyListener> listeners,
-    TimeProvider clock)
+    LibraryCopyRuns runs, TimeProvider clock)
 {
     public async Task CopyAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -129,7 +129,8 @@ internal sealed partial class GoogleCopyRun(
                 }
 
                 copy.Slides = [.. copy.Slides, media];
-                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                // Noted even when the copy is asked to stop meanwhile, so that what it brought goes with it.
+                await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
             }
 
             return GoogleCopyProblem.None;

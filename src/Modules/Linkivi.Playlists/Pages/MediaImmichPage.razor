@@ -16,15 +16,10 @@
     }
   </div>
   <MediaSources Current="MediaSource.Immich" Canva="canva" Immich Google="google" />
-  @if (DoneText is { } done)
-  {
-    <div class="alert alert-success" role="status" data-immich-done>@done <a href="@MediaSources.LibraryPath">@T["SeeLibrary"]</a></div>
-  }
   @if (error is not null)
   {
     <div class="alert alert-error" role="alert">@error</div>
   }
-  <ImportNoteLine Files="refused" />
   @if (Reach != ImmichReach.Ready)
   {
     <ImmichStates Reach="Reach" CanManage="Access.CanManage" Retry="@Here" />
@@ -59,7 +54,7 @@
         <ul class="media-grid immich-items" aria-label="@T["Items"]">
           @foreach (var item in open.Items)
           {
-            <ImmichItemCard Item="item" Href="@OpenLink(item.Id)" />
+            <ImmichItemCard Item="item" Href="@OpenLink(item.Id)" Copy="@copies.GetValueOrDefault(item.Id)" />
           }
         </ul>
         <div class="immich-more">
@@ -126,6 +121,6 @@
 
 @if (opened is not null && page?.Album is { } of)
 {
-  <ImmichItemViewer Item="opened" Album="of" Server="@(server?.Address ?? "")" Position="@(Index(opened.Id) + 1)" Total="of.Items"
+  <ImmichItemViewer Item="opened" Copy="@copies.GetValueOrDefault(opened.Id)" Album="of" Server="@(server?.Address ?? "")" Position="@(Index(opened.Id) + 1)" Total="of.Items"
                     Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" CanEdit="Access.CanEdit" OnSubmit="CopyAsync" />
 }

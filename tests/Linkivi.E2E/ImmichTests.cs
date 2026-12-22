@@ -90,7 +90,7 @@ public class ImmichTests(RunningLinkivi linkivi)
         await page.GoBackAsync();
         await page.Locator("[data-immich-item]", new() { HasText = "IMG_1000.jpg" }).Locator(".media-open").ClickAsync();
         await viewer.GetByRole(AriaRole.Button, new() { Name = "Copier la photo" }).ClickAsync();
-        await Assertions.Expect(page.Locator("[data-immich-done]")).ToContainTextAsync("Copie faite : « IMG_1000.jpg » est dans la médiathèque.");
+        await Assertions.Expect(viewer.Locator(".canva-copy")).ToContainTextAsync("Dans la médiathèque");
 
         await page.GotoAsync("/media");
         await Assertions.Expect(page.Locator(".media-card", new() { HasText = "IMG_1000" })).ToBeVisibleAsync();

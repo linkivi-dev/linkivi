@@ -33,14 +33,6 @@
   {
     <div class="alert alert-warn" role="status" data-google-refused>@(Refused == 1 ? T["RefusedOne"] : T["RefusedMany", Refused])</div>
   }
-  @if (opened is not null)
-  {
-    <ImportNoteLine Files="ImportNoteLine.Of(copyProblem, opened.Name)" />
-    @if (CopyFailed)
-    {
-      <div class="alert alert-warn" role="status" data-google-copy-failed>@T[copyProblem == GoogleCopyProblem.Refused ? "CopyRefused" : "CopyFailed", opened.Name]</div>
-    }
-  }
   @if (files.Reach == GoogleReach.NoAccount)
   {
     <div class="empty" data-google-state="none"><span class="empty-icon"><Icon Name="lock" /></span><b>@G["NoneTitle"]</b><p>@T["NoneText"]</p>
@@ -97,7 +89,7 @@
       <ul class="media-grid" aria-label="@T["Files"]">
         @foreach (var file in shown)
         {
-          <GoogleFileCard File="file" Href="@Link("open", file.Id)" Users="@uses[file.Id].ToList()" Zone="zone" />
+          <GoogleFileCard File="file" Copy="@copies.GetValueOrDefault(file.Id)" Href="@Link("open", file.Id)" Users="@uses[file.Id].ToList()" Zone="zone" />
         }
       </ul>
     }
@@ -124,7 +116,7 @@
 
 @if (opened is not null)
 {
-  <GoogleFileViewer File="opened" Users="@uses[opened.Id].ToList()" Zone="zone" Position="@(shown.IndexOf(opened) + 1)" Total="shown.Count"
+  <GoogleFileViewer File="opened" Copy="@copies.GetValueOrDefault(opened.Id)" Users="@uses[opened.Id].ToList()" Zone="zone" Position="@(shown.IndexOf(opened) + 1)" Total="shown.Count"
                     Previous="@Neighbour(-1)" Next="@Neighbour(1)" Close="@Here" AddHref="@Link("addto", opened.Id)" CanEdit="Access.CanEdit" OnCopy="CopyAsync" OnRemove="RemoveAsync" />
 }
 @if (adding is not null)

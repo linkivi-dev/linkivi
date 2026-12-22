@@ -1,0 +1,26 @@
+@* On the card of a file of Canva, Google or Immich: copied into the library, being copied, or to copy again (medias.md, rule 26). *@
+@using Linkivi.Media.Contracts
+@inject IStringLocalizer<LibraryCopyText> T
+
+<span data-copy-spot="badge-@ItemId">
+  @if (Copy is { Busy: true })
+  {
+    <span class="copy-badge" data-copy="@Copy.Id" data-copy-step="@Copy.Step">@T["BadgeBusy"]</span>
+  }
+  else if (Copy is { Step: LibraryCopyStep.Done })
+  {
+    <span class="copy-badge is-done"><Icon Name="check" Class="i-sm" />@T["BadgeDone"]</span>
+  }
+  else if (Copy is not null)
+  {
+    <span class="copy-badge is-failed">@T["BadgeFailed"]</span>
+  }
+</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public string ItemId { get; set; } = "";
+
+  [Parameter]
+  public LibraryCopyView? Copy { get; set; }
+}

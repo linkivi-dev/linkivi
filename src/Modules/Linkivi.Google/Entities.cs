@@ -125,6 +125,9 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>« Copier dans la médiathèque » (medias.md, rule 25): ordinary media of the library, rather than those of a content.</summary>
     public bool ToLibrary { get; set; }
 
+    /// <summary>The person closed it in the panel that follows the copies into the library (medias.md, rule 26).</summary>
+    public bool Closed { get; set; }
+
     public GoogleCopyState State { get; set; }
 
     public GoogleCopyProblem Problem { get; set; }

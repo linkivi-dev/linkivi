@@ -23,8 +23,11 @@ public interface IImmichAlbums
     /// <summary>A thumbnail, a preview or the video of an item, to show it; null when the server has no such item or is not reached.</summary>
     Task<ImmichFile?> ShowAsync(string itemId, ImmichShown shown, string? range, CancellationToken cancellationToken = default);
 
-    /// <summary>« Copier dans la médiathèque »: an ordinary media of the library that no longer follows Immich (editors and above).</summary>
-    Task<ImmichCopy> CopyAsync(string itemId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// « Copier dans la médiathèque », in the background: an ordinary media of the library that no longer follows Immich (editors and above).
+    /// <see cref="ILibraryCopies"/> tells how far it is.
+    /// </summary>
+    Task<ImmichLibraryStart> CopyAsync(string itemId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Whether the server was read.</summary>
@@ -73,9 +76,5 @@ public sealed record ImmichFile(Stream Content, string ContentType, long? Length
     public ValueTask DisposeAsync() => Content.DisposeAsync();
 }
 
-/// <summary>The outcome of a copy: the new media, or why there is none.</summary>
-public sealed record ImmichCopy(ImmichReach Reach, Guid? Media, bool Refused = false)
-{
-    /// <summary>The file, when a limit of the offer refused it (medias.md, rules 10 to 10 ter).</summary>
-    public ImportedFile? OverOffer { get; init; }
-}
+/// <summary>Whether a copy into the library started; <paramref name="Gone"/> when Immich no longer has the item.</summary>
+public sealed record ImmichLibraryStart(ImmichReach Reach, bool Gone = false);

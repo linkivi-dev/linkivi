@@ -29,11 +29,11 @@ public partial class MediaGooglePage
 
     private string? error;
     private string? dialogError;
-
-    /// <summary>Why the last « Copier dans la médiathèque » of the file open failed.</summary>
-    private GoogleCopyProblem copyProblem;
     private bool canva;
     private bool immich;
+
+    /// <summary>The last copy into the library of each file shown (rule 26).</summary>
+    private IReadOnlyDictionary<string, Linkivi.Media.Contracts.LibraryCopyView> copies = new Dictionary<string, Linkivi.Media.Contracts.LibraryCopyView>();
 
     [Inject]
     private IGoogleFiles Files { get; set; } = null!;
@@ -69,6 +69,9 @@ public partial class MediaGooglePage
     private Linkivi.Folders.Contracts.FolderLabels Labels { get; set; } = null!;
 
     [Inject]
+    private Linkivi.Media.Contracts.ILibraryCopies Copies { get; set; } = null!;
+
+    [Inject]
     private NavigationManager Navigation { get; set; } = null!;
 
     [CascadingParameter]
@@ -87,7 +90,7 @@ public partial class MediaGooglePage
     [SupplyParameterFromQuery(Name = "addto")]
     private string? AddTo { get; set; }
 
-    /// <summary>« Chosen », « Copying » or « Removed », once done.</summary>
+    /// <summary>« Chosen » or « Removed », once done.</summary>
     [SupplyParameterFromQuery(Name = "done")]
     private string? Done { get; set; }
 
@@ -99,14 +102,10 @@ public partial class MediaGooglePage
 
     private string? DoneText => Done switch
     {
-        "Copying" when opened is not null && copyProblem == GoogleCopyProblem.None => T["Copying", opened.Name].Value,
         "Chosen" => T["Chosen"].Value,
         "Removed" => T["Removed"].Value,
         _ => null,
     };
-
-    /// <summary>A failure that has nothing to do with the offer, whose refusals are explained by <see cref="ImportNoteLine"/>.</summary>
-    private bool CopyFailed => copyProblem != GoogleCopyProblem.None && ImportNoteLine.Of(copyProblem, "").Count == 0;
 
     /// <summary>The tab as it is: the search and the kind.</summary>
     private string Here => MediaSources.GooglePath + Query(Kind);
@@ -142,6 +141,7 @@ public partial class MediaGooglePage
         shown = files.Files.Where(f => (KindOf is not { } kind || f.Kind == kind) && Matches(f)).ToList();
         uses = await Uses.OfGoogleAsync();
         await ReadAskedAsync();
+        copies = await Copies.LastAsync(Linkivi.Media.Contracts.LibraryCopyOrigin.Google, files.Files.Select(f => f.Id).ToList());
     }
 
     /// <summary>The file « open » or « addto » names: every file chosen can be asked for, shown or not.</summary>
@@ -161,7 +161,6 @@ public partial class MediaGooglePage
         if (AddTo is null)
         {
             opened = file;
-            copyProblem = await Files.LastLibraryCopyAsync(file.Id);
         }
         else if (Access.CanEdit)
         {
@@ -193,7 +192,7 @@ public partial class MediaGooglePage
         }.OfType<string>()));
     }
 
-    /// <summary>« Copier dans la médiathèque »: in the background; the viewer says so.</summary>
+    /// <summary>« Copier dans la médiathèque »: in the background; the viewer follows it (rule 26).</summary>
     private async Task CopyAsync()
     {
         if (opened is null || !Access.CanEdit)
@@ -212,7 +211,7 @@ public partial class MediaGooglePage
         }
         else
         {
-            Navigation.NavigateTo(Link("open", opened.Id) + "&done=Copying");
+            Navigation.NavigateTo(Link("open", opened.Id));
         }
     }
 

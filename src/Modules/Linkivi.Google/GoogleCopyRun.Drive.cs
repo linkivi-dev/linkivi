@@ -16,7 +16,7 @@ internal sealed partial class GoogleCopyRun
             throw new GoogleFileTooHeavyException("The PDF is too heavy.");
         }
 
-        var content = await source.ContentAsync(access, file.Id, MaxPdfBytes, cancellationToken).ConfigureAwait(false);
+        var content = await source.ContentAsync(access, file.Id, MaxPdfBytes, null, cancellationToken).ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
             using var kept = new MemoryStream();
@@ -43,21 +43,23 @@ internal sealed partial class GoogleCopyRun
         copy.SlideCount = 1;
         copy.Slides = [];
         var max = await rules.MaxBytesAsync(video, cancellationToken).ConfigureAwait(false);
-        var content = await source.ContentAsync(access, file.Id, max, cancellationToken).ConfigureAwait(false);
+        var content = await source.ContentAsync(access, file.Id, max, runs.ProgressOf(copy.Id), cancellationToken).ConfigureAwait(false);
         var kept = await KeepAsync(copy, content, NameOf(file) + file.Extension, cancellationToken).ConfigureAwait(false);
         if (kept.Id is not { } media)
         {
             return Problem(kept.Refusal);
         }
 
+        // Noted even when the copy is asked to stop meanwhile, so that what it brought goes with it.
+        copy.Slides = [media];
+        await db.SaveChangesAsync(CancellationToken.None).ConfigureAwait(false);
         if (video)
         {
             var known = (await library.FindAsync([media], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(media);
             copy.Seconds = (int)Math.Ceiling(known?.Duration ?? file.Seconds);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        copy.Slides = [media];
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return GoogleCopyProblem.None;
     }
 

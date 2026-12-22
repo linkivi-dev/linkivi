@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Canva.Contracts;
+using Linkivi.Media.Contracts;
 using Linkivi.Modularity;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
@@ -25,7 +26,7 @@ internal sealed class CanvaExportQueue
 /// Exports the designs in the background (applications.md, rule 89; ADR 0036), each in a scope of its own, as the member who asked for it with
 /// the rights they have now (ADR 0017). Exports cut short by a restart start again.
 /// </summary>
-internal sealed partial class CanvaExportWorker(CanvaExportQueue queue, IServiceScopeFactory scopes, ILogger<CanvaExportWorker> logger) : BackgroundService
+internal sealed partial class CanvaExportWorker(CanvaExportQueue queue, IServiceScopeFactory scopes, LibraryCopyRuns runs, ILogger<CanvaExportWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -40,15 +41,38 @@ internal sealed partial class CanvaExportWorker(CanvaExportQueue queue, IService
 
         await foreach (var id in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
         {
+            using var run = runs.Begin(id, stoppingToken);
             try
             {
-                await RunAsync(id, stoppingToken).ConfigureAwait(false);
+                await RunAsync(id, run.Token).ConfigureAwait(false);
+                if (!run.TryEnd())
+                {
+                    await ForgetAsync(id, stoppingToken).ConfigureAwait(false);
+                }
+            }
+            catch (Exception) when (run.Cancelled && !stoppingToken.IsCancellationRequested)
+            {
+                await ForgetAsync(id, stoppingToken).ConfigureAwait(false);
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested)
             {
                 LogFailed(logger, error, id);
                 await GiveUpAsync(id, stoppingToken).ConfigureAwait(false);
             }
+        }
+    }
+
+    /// <summary>« Annuler » (medias.md, rule 26): the copy and what it brought go.</summary>
+    private async Task ForgetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await CanvaLibraryCopies.ForgetAsync(scope.ServiceProvider, id, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested)
+        {
+            LogFailed(logger, error, id);
         }
     }
 

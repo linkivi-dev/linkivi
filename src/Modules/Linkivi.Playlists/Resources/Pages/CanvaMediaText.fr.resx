@@ -30,13 +30,11 @@
   <data name="UsedInNone" xml:space="preserve"><value>Aucune liste</value></data>
   <data name="AddToList" xml:space="preserve"><value>Ajouter à une liste…</value></data>
   <data name="EditInCanva" xml:space="preserve"><value>Modifier dans Canva</value></data>
-  <data name="CopyTitle" xml:space="preserve"><value>Copier dans la médiathèque</value></data>
   <data name="CopyText" xml:space="preserve"><value>Fait une image par page, comme un média importé : la copie prend de la place et ne suit plus Canva.</value></data>
   <data name="CopyTextVideo" xml:space="preserve"><value>Fait une vidéo, comme un média importé : la copie prend de la place et ne suit plus Canva.</value></data>
   <data name="CopyPages" xml:space="preserve"><value>Copier les {0} pages</value></data>
   <data name="CopyPage" xml:space="preserve"><value>Copier la page</value></data>
   <data name="CopyVideo" xml:space="preserve"><value>Copier la vidéo</value></data>
-  <data name="Copying" xml:space="preserve"><value>Copie en cours : « {0} » arrive dans la médiathèque dans un instant.</value></data>
   <data name="PreviewFirst" xml:space="preserve"><value>Première page · {0} pages en tout</value></data>
   <data name="PreviewOne" xml:space="preserve"><value>Le design</value></data>
   <data name="PreviewVideo" xml:space="preserve"><value>Design vidéo : sa première image</value></data>

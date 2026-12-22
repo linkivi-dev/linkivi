@@ -113,9 +113,6 @@ public interface ICanvaDesigns
     /// </summary>
     Task<CanvaExportStart> CopyAsync(string designId, CancellationToken cancellationToken = default);
 
-    /// <summary>Why the last « Copier dans la médiathèque » of a design failed; none when it did not.</summary>
-    Task<CanvaExportProblem> LastCopyAsync(string designId, CancellationToken cancellationToken = default);
-
     /// <summary>
     /// Prepares the export of a design, as Canva gives it now: one video of every page when <paramref name="animated"/> (rule 99), otherwise an
     /// image per page. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added costs no export. Owner, administrators and editors.
