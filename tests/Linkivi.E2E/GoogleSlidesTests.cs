@@ -61,7 +61,7 @@ public class GoogleSlidesTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator("[data-google-state=empty]")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "google-aucune-presentation");
 
-        await page.Locator("[data-google-pick]").ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
         var google = page.Locator("dialog.picker-dialog");
         await google.GetByLabel("Écran d’accueil").CheckAsync();
         await google.GetByLabel("Portes ouvertes 2027").CheckAsync();

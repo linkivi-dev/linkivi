@@ -105,6 +105,29 @@
 .canva-addto { max-width: 560px; }
 .canva-addto .canva-modes { margin-top: 6px; }
 
+/* Where to look in Google: the menu of Médias and the row of the add window (maquette applications-google-choisir). */
+.google-places > .menu { width: 372px; max-width: calc(100vw - 32px); }
+.google-places .chips { display: flex; padding: 4px 10px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.google-places .menu .chip { width: auto; min-height: 28px; height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 13px; }
+.google-places .menu .chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.google-places .menu .chip::after { content: none; }
+.google-place { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 10px 6px 6px; border-radius: var(--r); font: inherit; font-size: 14px; font-weight: 500; color: var(--text); text-align: left; cursor: pointer; }
+.google-place:hover { background: var(--hover); }
+.google-place:disabled { opacity: 0.5; cursor: default; }
+.google-places .menu .google-place { padding: 8px 10px; }
+.google-place small { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.google-place-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
+.google-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+.google-row .google-place { border: 1px solid var(--border); padding-right: 14px; }
+.google-caption { flex-basis: 100%; font-size: 13px; color: var(--text-2); }
+.modal-picker:has(.google-row) .picker-body { max-height: max(200px, calc(100vh - 420px)); }
+@media (max-width: 720px) {
+  .page-head .google-places, .page-head .google-places > .btn { width: 100%; justify-content: center; }
+  .page-head .google-places > .menu { width: 100%; max-width: none; }
+  .google-row { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 16px; }
+  .google-row .google-caption { grid-column: 1 / -1; }
+}
+
 /* The files of a Google Drive content (applications.md, rule 130 ter; maquette applications-google, section 8). */
 .drive-files { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
 .drive-files li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; }

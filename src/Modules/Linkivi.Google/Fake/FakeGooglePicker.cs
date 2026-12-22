@@ -19,7 +19,7 @@ internal static class FakeGooglePicker
             title = t["PickTitle"].Value,
             select = t["PickSelect"].Value,
             cancel = t["PickCancel"].Value,
-            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "documents", GoogleFileKind.Drive => "docs", _ => "presentations" }, type = TypeOf(f.Id, f.Kind) }),
+            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, type = TypeOf(f.Id, f.Kind) }),
         });
         return $"const fake = {data};\n" + Window;
     }
@@ -29,9 +29,11 @@ internal static class FakeGooglePicker
 
     private const string Window = """
         window.gapi = { load: (_, { callback }) => callback() };
-        class DocsView { constructor(view) { this.view = view; } setMimeTypes(types) { this.types = types.split(","); return this; } setIncludeFolders() { return this; } setEnableDrives() { return this; } setMode() { return this; } }
+        class DocsView {
+          setMimeTypes(types) { this.types = types.split(","); return this; } setIncludeFolders(on) { this.folders = on; return this; } setParent(id) { this.parent = id; return this; }
+          setOwnedByMe(on) { this.owned = on; return this; } setEnableDrives(on) { this.drives = on; return this; } setMode(mode) { this.mode = mode; return this; } }
         class PickerBuilder {
-          addView(shown) { this.view = shown.view; this.types = shown.types; return this; } enableFeature() { return this; } setMaxItems() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
+          addView(view) { this.view = view; return this; } setTitle(title) { this.title = title; return this; } setSize() { return this; } enableFeature() { return this; } setMaxItems() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
           setCallback(callback) { this.callback = callback; return this; }
           build() {
             return { setVisible: () => {
@@ -39,9 +41,11 @@ internal static class FakeGooglePicker
               box.className = "picker-dialog";
               box.setAttribute("aria-label", fake.title);
               const heading = document.createElement("h2");
-              heading.textContent = fake.title;
+              heading.textContent = this.title;
+              const { mode, folders = false, parent = "", owned = "", drives = false } = this.view;
+              Object.assign(box.dataset, { mode, folders, parent, owned, drives });
               const list = document.createElement("div");
-              for (const file of fake.files.filter((f) => this.types ? this.types.includes(f.type) : f.view === this.view)) {
+              for (const file of fake.files.filter((f) => this.view.types.includes(f.type))) {
                 const label = document.createElement("label");
                 const tick = document.createElement("input");
                 tick.type = "checkbox";
@@ -65,7 +69,7 @@ internal static class FakeGooglePicker
             } };
           }
         }
-        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets", DOCUMENTS: "documents", DOCS: "docs" }, DocsViewMode: { LIST: "list", GRID: "grid" },
-          Feature: { MULTISELECT_ENABLED: "multiselect", SUPPORT_DRIVES: "drives" }, Action: { PICKED: "picked", CANCEL: "cancel" } } };
+        window.google = { picker: { DocsView, PickerBuilder, ViewId: { DOCS: "docs" }, DocsViewMode: { LIST: "list", GRID: "grid" },
+          Feature: { MULTISELECT_ENABLED: "multiselect", SUPPORT_DRIVES: "drives", NAV_HIDDEN: "nav" }, Action: { PICKED: "picked", CANCEL: "cancel" } } };
         """;
 }

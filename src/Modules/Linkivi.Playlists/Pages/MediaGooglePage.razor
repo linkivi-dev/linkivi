@@ -12,13 +12,13 @@
     <h1>@T["Title"]</h1>
     @if (Access.CanEdit && files.Reach == GoogleReach.Ready)
     {
-      <button class="btn btn-primary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@G["PickInGoogle"]</button>
+      <GooglePlaces Menu Kinds="kinds" />
     }
   </div>
   <MediaSources Current="MediaSource.Google" Canva="canva" Immich="immich" Google />
   @if (Access.CanEdit)
   {
-    <form method="post" @formname="google-picked" @onsubmit="KeepAsync" data-google-picked data-view="DOCS" data-types="@IGoogleFiles.TypesOf(kinds)" data-failed="@G["PickerFailed"]" data-blocked="@G["PickerBlocked"]" hidden>
+    <form method="post" @formname="google-picked" @onsubmit="KeepAsync" data-google-picked data-types="@IGoogleFiles.TypesOf(kinds)" data-failed="@G["PickerFailed"]" data-blocked="@G["PickerBlocked"]" hidden>
       <AntiforgeryToken />
       <input type="hidden" name="FileIds" />
     </form>
@@ -103,7 +103,17 @@
     }
     else if (files.Files.Count == 0)
     {
-      <div class="empty" data-google-state="empty"><span class="empty-icon"><Icon Name="image" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p></div>
+      <div class="empty" data-google-state="empty"><span class="empty-icon"><Icon Name="image" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+        @if (Access.CanEdit && files.Reach == GoogleReach.Ready)
+        {
+          <p>@T["EmptyInstalled", Holds(kinds)]</p>
+          @if (Access.CanManage && missing.Count > 0)
+          {
+            <p class="muted" data-google-missing>@T["EmptyMissing", Holds(missing)]</p>
+            <a class="btn btn-secondary" href="/settings/apps?add=true">@T["OpenStore"]</a>
+          }
+        }
+      </div>
     }
     else
     {

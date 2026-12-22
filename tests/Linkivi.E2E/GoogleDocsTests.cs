@@ -35,7 +35,7 @@ public class GoogleDocsTests(RunningLinkivi linkivi)
 
         await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Google Docs" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-google-state=empty]")).ToContainTextAsync("Aucun document choisi");
-        await page.Locator("[data-google-pick]").ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
         var google = page.Locator("dialog.picker-dialog");
         await google.GetByLabel("Informations internes").CheckAsync();
         await google.GetByLabel("Consignes de visite").CheckAsync();

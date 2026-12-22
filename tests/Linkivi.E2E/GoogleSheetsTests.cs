@@ -33,7 +33,7 @@ public class GoogleSheetsTests(RunningLinkivi linkivi)
 
         await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Google Sheets" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-google-state=empty]")).ToContainTextAsync("Aucune feuille choisie");
-        await page.Locator("[data-google-pick]").ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
         var google = page.Locator("dialog.picker-dialog");
         await google.GetByLabel("Planning des salles").CheckAsync();
         await google.GetByLabel("Chiffres du mois").CheckAsync();

@@ -44,8 +44,30 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
         await page.GotoAsync("/media");
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Origine des médias" }).GetByRole(AriaRole.Link, new() { Name = "Google" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-google-state=empty]")).ToContainTextAsync("Aucun fichier choisi");
-        await page.Locator("[data-google-pick]").ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "medias-google-vide");
         var google = page.Locator("dialog.picker-dialog");
+        await OpenPlaceAsync(page, "Mes dossiers", google, mode: "list", folders: "true", parent: "root", owned: "", drives: "false");
+        await OpenPlaceAsync(page, "Partagés avec moi", google, mode: "grid", folders: "false", parent: "", owned: "false", drives: "false");
+        await OpenPlaceAsync(page, "Drive partagés", google, mode: "list", folders: "true", parent: "", owned: "", drives: "true");
+
+        await page.Locator(".google-places > summary").ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "medias-google-menu");
+        await page.SetViewportSizeAsync(375, 812);
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
+        await RunningLinkivi.CaptureAsync(page, "medias-google-menu-telephone");
+        await page.SetViewportSizeAsync(1440, 900);
+        await page.Locator(".google-places").GetByRole(AriaRole.Button, new() { Name = "Présentations" }).ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
+        await Assertions.Expect(google.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Fichiers récents · présentations");
+        await Assertions.Expect(google.GetByLabel("Écran d’accueil")).ToBeVisibleAsync();
+        await Assertions.Expect(google.GetByLabel("Façade.jpg")).ToHaveCountAsync(0);
+        await google.GetByRole(AriaRole.Button).First.ClickAsync();
+
+        await page.Locator(".google-places > summary").ClickAsync();
+        await page.Locator(".google-places").GetByRole(AriaRole.Button, new() { Name = "Tous" }).ClickAsync();
+        await page.Locator("[data-google-pick=recent]").ClickAsync();
+        await Assertions.Expect(google.GetByRole(AriaRole.Heading)).ToHaveTextAsync("Fichiers récents");
+        await Assertions.Expect(google).ToHaveAttributeAsync("data-folders", "false");
         foreach (var name in new[] { "Écran d’accueil", "Nouveaux collègues", "Façade.jpg", "Visite des locaux.mp4", "Plan d’accès.pdf" })
         {
             await google.GetByLabel(name).CheckAsync();
@@ -102,5 +124,21 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
         }
 
         await Assertions.Expect(page.GetByText("Plan d’accès 2").First).ToBeVisibleAsync();
+    }
+
+    /// <summary>Opens a place from the menu, checks what Google's window was asked, and closes it.</summary>
+    private static async Task OpenPlaceAsync(IPage page, string place, ILocator google, string mode, string folders, string parent, string owned, string drives)
+    {
+        await page.Locator(".google-places > summary").ClickAsync();
+        await page.Locator(".google-places").GetByRole(AriaRole.Button, new() { Name = place }).ClickAsync();
+        await Assertions.Expect(google.GetByRole(AriaRole.Heading)).ToHaveTextAsync(place);
+        await Assertions.Expect(page.Locator(".google-places > .menu")).ToBeHiddenAsync();
+        foreach (var (name, value) in new[] { ("mode", mode), ("folders", folders), ("parent", parent), ("owned", owned), ("drives", drives) })
+        {
+            await Assertions.Expect(google).ToHaveAttributeAsync("data-" + name, value);
+        }
+
+        await google.GetByRole(AriaRole.Button).First.ClickAsync();
+        await Assertions.Expect(google).ToHaveCountAsync(0);
     }
 }

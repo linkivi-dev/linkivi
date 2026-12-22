@@ -15,6 +15,9 @@ namespace Linkivi.Playlists.Pages;
 public partial class MediaGooglePage
 {
     private readonly List<GoogleFileKind> kinds = [];
+
+    /// <summary>The kinds whose application is still in the Store; one installed and turned off is not proposed again.</summary>
+    private List<GoogleFileKind> missing = [];
     private GoogleFileList files = new(GoogleReach.Ready, []);
     private List<GoogleFile> shown = [];
     private ILookup<string, ContentUser> uses = Array.Empty<ContentUser>().ToLookup(u => u.Key);
@@ -22,6 +25,8 @@ public partial class MediaGooglePage
     private TimeZoneInfo zone = TimeZoneInfo.Utc;
     private GoogleFile? opened;
     private GoogleFile? adding;
+    private static readonly GoogleFileKind[] AllKinds = [GoogleFileKind.Slides, GoogleFileKind.Docs, GoogleFileKind.Sheets, GoogleFileKind.Drive];
+
     private string? error;
     private string? dialogError;
 
@@ -56,6 +61,9 @@ public partial class MediaGooglePage
 
     [Inject]
     private IInstalledApplications Installed { get; set; } = null!;
+
+    [Inject]
+    private ApplicationSettings Settings { get; set; } = null!;
 
     [Inject]
     private Linkivi.Folders.Contracts.FolderLabels Labels { get; set; } = null!;
@@ -111,7 +119,7 @@ public partial class MediaGooglePage
             return;
         }
 
-        foreach (var kind in new[] { GoogleFileKind.Slides, GoogleFileKind.Docs, GoogleFileKind.Sheets, GoogleFileKind.Drive })
+        foreach (var kind in AllKinds)
         {
             if (await Installed.IsOnAsync(GoogleWords.ApplicationOf(kind)))
             {
@@ -125,6 +133,8 @@ public partial class MediaGooglePage
             return;
         }
 
+        var installed = await Settings.AllAsync();
+        missing = AllKinds.Where(k => !installed.Contains(GoogleWords.ApplicationOf(k))).ToList();
         canva = await Installed.IsOnAsync(Applications.Canva);
         immich = await Installed.IsOnAsync(Applications.Immich);
         files = await Files.ListAsync(kinds);
@@ -257,6 +267,9 @@ public partial class MediaGooglePage
             _ => G.Of(file.Kind, outcome.ToString()).Value,
         };
     }
+
+    /// <summary>The applications and the files each one shows: « Google Slides (présentations), Google Drive (images, vidéos et PDF) ».</summary>
+    private string Holds(IEnumerable<GoogleFileKind> of) => string.Join(", ", of.Select(k => T["Holds" + k].Value));
 
     private bool Matches(GoogleFile file) => string.IsNullOrWhiteSpace(Search)
         || CultureInfo.CurrentCulture.CompareInfo.IndexOf(file.Name, Search.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;

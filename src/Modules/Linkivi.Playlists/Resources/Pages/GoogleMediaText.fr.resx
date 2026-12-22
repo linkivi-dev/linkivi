@@ -14,7 +14,14 @@
   <data name="Files" xml:space="preserve"><value>Fichiers Google</value></data>
   <data name="NoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour voir ici les fichiers choisis.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>Aucun fichier choisi</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Les fichiers choisis dans Google Drive restent ici pour toutes vos listes.</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Les fichiers choisis dans Google restent ici pour toutes vos listes.</value></data>
+  <data name="EmptyInstalled" xml:space="preserve"><value>À choisir ici : {0}.</value></data>
+  <data name="EmptyMissing" xml:space="preserve"><value>Pour choisir d’autres fichiers, installez aussi : {0}.</value></data>
+  <data name="OpenStore" xml:space="preserve"><value>Ouvrir le Store</value></data>
+  <data name="HoldsSlides" xml:space="preserve"><value>Google Slides (présentations)</value></data>
+  <data name="HoldsDocs" xml:space="preserve"><value>Google Docs (documents)</value></data>
+  <data name="HoldsSheets" xml:space="preserve"><value>Google Sheets (tableaux)</value></data>
+  <data name="HoldsDrive" xml:space="preserve"><value>Google Drive (images, vidéos et PDF)</value></data>
   <data name="KindEmpty" xml:space="preserve"><value>Aucun fichier de ce type.</value></data>
   <data name="ChooseList" xml:space="preserve"><value>Choisissez une liste.</value></data>
   <data name="ListChanged" xml:space="preserve"><value>Cette liste vient de changer. Réessayez.</value></data>
