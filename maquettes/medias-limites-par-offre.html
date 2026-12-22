@@ -1,0 +1,345 @@
+<!--
+  Maquette : limites des vidéos et du stockage selon l'offre (Essai, Essentiel, Pro).
+  Statut : proposée le 2026-12-22. Aucun chiffre ni principe n'est validé ; ne pas coder.
+  Spec touchée si validée : docs/specs/facturation.md (règles 1, 2, 6 ; question ouverte 1), medias.md (question 1, règles 1, 2, 10, 11, 24), accueil.md (règle 7), administration.md (règle 18). Reviendrait sur la décision du 2026-12-12 (aucune limite de quantité).
+  Part de : reglages-offre-achat.html (validée le 2026-12-19) et de la fenêtre d'import codée (ImportDialog.razor).
+  Nouvelles classes : import-files, import-file, limit-card, limit-steps, storage-gauge, limit-table.
+  Prix et entreprises : exemples.
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limites des vidéos par offre</title>
+<meta name="claude:search" content="Maquette de Linkivi : limites de poids et de durée des vidéos et de stockage selon l'offre (Essai, Essentiel, Pro). Fenêtre d'import avec refus avant envoi, jauge à partir de 80 %, choix d'une offre, passage à une offre inférieure, console de réglage, téléphone, et décisions à prendre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Jetons (app.css, thème clair) */
+  :root {
+    --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+    --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+    --border: #e3e8ee; --border-strong: #c5ced9;
+    --primary: #0b1f3a; --primary-text: #ffffff;
+    --accent: #2f6fad; --focus: #3b82c4; --brand: #cc8400;
+    --ok: #1e8e5a; --ok-bg: #e1f0e8; --ok-text: #155a38;
+    --warn: #b7791f; --warn-bg: #fbf0dc; --warn-text: #7a4f12;
+    --danger: #c8372d; --danger-bg: #fbe4e2; --danger-text: #8a231c;
+    --shadow-float: 0 8px 24px rgba(11, 31, 58, 0.12), 0 1px 3px rgba(11, 31, 58, 0.08);
+    --veil: rgba(11, 31, 58, 0.4);
+    --r-sm: 4px; --r: 6px; --r-lg: 10px; --h: 36px; --h-sm: 28px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: var(--text); background: #e4e9ef; }
+
+  /* Planche de maquettes */
+  .sheet-head { padding: 32px 32px 0; max-width: 900px; }
+  .sheet-head h1 { font-size: 26px; font-weight: 500; margin: 0 0 8px; }
+  .sheet-head p { margin: 0; color: var(--text-2); font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: 24px; padding: 24px 32px; align-items: start; }
+  .frame { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; container-type: inline-size; position: relative; }
+  .frame-full { grid-column: 1 / -1; }
+  .frame-phone { width: 375px; max-width: 100%; }
+  .frame-label { font-size: 12px; color: var(--text-2); padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .frame-label b { font-weight: 500; color: var(--text); }
+  .proposal { outline: 1.5px dashed var(--border-strong); outline-offset: 4px; border-radius: var(--r); }
+  .row-of-phones { grid-column: 1 / -1; display: flex; gap: 24px; flex-wrap: wrap; align-items: start; }
+  @media (max-width: 600px) { .board { padding: 16px 8px; } .sheet-head { padding: 24px 16px 0; } .decisions { margin: 8px 8px 32px; padding: 20px; } }
+
+  /* Composants déjà codés (app.css, shell.css) */
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i-sm { width: 16px; height: 16px; }
+  .wordmark { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; color: var(--text); }
+  .wordmark b { font-weight: 500; color: var(--brand); }
+  .muted { color: var(--text-2); font-size: 13px; margin: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .btn-primary { background: var(--primary); color: var(--primary-text); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
+  .btn[disabled] { cursor: default; color: var(--text-3); background: var(--surface-2); border-color: var(--border); }
+  .icon-btn { display: inline-grid; place-items: center; width: var(--h-sm); height: var(--h-sm); border-radius: var(--r); color: var(--text-2); }
+  .icon-btn[aria-disabled="true"] { color: var(--border-strong); }
+  .link { color: var(--accent); text-decoration: none; font-size: 13px; }
+  .alert { font-size: 13px; padding: 12px 14px; border-radius: var(--r); line-height: 1.45; margin: 0; }
+  .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .alert-neutral { background: var(--surface-2); color: var(--text); }
+  .alert .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 24px; font-size: 14px; }
+  .facts dt { color: var(--text-2); } .facts dd { margin: 0; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 520px; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 12px; background: var(--surface); border-right: 1px solid var(--border); }
+  .side-nav .wordmark { padding: 2px 10px 18px; }
+  .nav-group { font-size: 12px; color: var(--text-3); padding: 16px 10px 6px; }
+  .nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 14px; }
+  .nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+  .nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .me { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r); font-size: 13px; }
+  .me .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--focus); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 500; flex: none; }
+  .me .account-name { flex: 1; }
+  .menu { position: absolute; z-index: 20; min-width: 272px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-float); }
+  .menu.up { bottom: calc(100% + 6px); left: 0; }
+  .menu a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: var(--r-sm); font-size: 14px; color: var(--text); text-decoration: none; }
+  .menu .i { color: var(--text-2); }
+  .menu .sep { border-top: 1px solid var(--border); margin: 6px -6px; }
+  .menu .menu-who { padding: 6px 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+  .menu .menu-who b { font-weight: 500; font-size: 14px; }
+  .menu .menu-who span { font-size: 12px; color: var(--text-2); }
+  .page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .page-full h1 { font-size: 26px; font-weight: 500; line-height: 1.2; margin: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tabs a { padding: 10px 0; color: var(--text-2); text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a[aria-current] { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+  .tabs-sep { width: 1px; align-self: center; height: 18px; background: var(--border-strong); flex: none; }
+  .section { display: flex; flex-direction: column; gap: 16px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .list > li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; }
+  .list > li + li { border-top: 1px solid var(--border); }
+  .list .name { flex: 1; min-width: 0; font-weight: 500; } .list .name span { display: block; font-weight: 400; font-size: 13px; color: var(--text-2); }
+  .overlay { position: absolute; inset: 37px 0 0; background: var(--veil); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-float); width: 100%; max-width: 520px; }
+  .modal-head { padding: 18px 16px 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h2 { font-size: 18px; font-weight: 500; margin: 0; }
+  .modal-close { font-size: 22px; color: var(--text-2); width: var(--h); text-align: center; }
+  .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .modal-body p { margin: 0; font-size: 14px; }
+  .modal-foot { padding: 14px 20px 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .top, .tabbar { display: none; }
+
+  /* Pastille d'offre : identique à admin-console-clients.html */
+  .plan { --plan: var(--text-2); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; font-size: 12px; font-weight: 500; white-space: nowrap;
+          color: color-mix(in srgb, var(--plan) 78%, #0b1f3a); background: color-mix(in srgb, var(--plan) 13%, var(--surface)); }
+  .plan .i { width: 14px; height: 14px; stroke: var(--plan); }
+  .plan-free { --plan: #5a6b80; }
+  .plan-essential { --plan: #2f6fad; }
+  .plan-pro { --plan: #7b5cc4; }
+  .plan-onprem { --plan: #3a9399; }
+  .plan-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .plan-option { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); font-size: 12px; color: var(--text-2); position: relative; }
+  .plan-option[aria-checked="true"] { border-color: var(--focus); outline: 1px solid var(--focus); background: var(--selected); }
+
+  /* Nouveaux : page Offre */
+  .plan-lg { height: 36px; padding: 0 16px 0 12px; border-radius: 18px; font-size: 16px; gap: 8px; }
+  .plan-lg .i { width: 18px; height: 18px; }
+  .offer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .offer-head .who { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .offer-head .who p { margin: 0; font-size: 15px; }
+  .offer-head .who p.muted { font-size: 13px; }
+  .offer-head .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .offer-points { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .offer-points li { display: flex; gap: 10px; align-items: flex-start; }
+  .offer-points .i { color: var(--ok); margin-top: 2px; }
+  .soon { font-size: 11px; font-weight: 500; color: var(--text-2); background: var(--surface-2); border-radius: var(--r-sm); padding: 1px 6px; }
+  .owner-note { display: flex; gap: 12px; align-items: center; }
+  .owner-note .i { color: var(--text-2); }
+  /* Nouveaux : bandeau de l'offre (Free, puis suspension), en haut de chaque page */
+  .plan-banner { display: flex; align-items: center; gap: 12px; }
+  .plan-banner > .i { flex: none; }
+  .plan-banner .row-inline { flex: 1; }
+  .plan-banner-last { font-weight: 500; }
+  .plan-banner-suspended { padding: 14px 16px; }
+  .plan-banner-suspended b { font-weight: 500; display: block; }
+  .nav-plan { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-size: 12px; color: var(--text-2); text-decoration: none; border-radius: var(--r); }
+  .is-readonly .list .name { color: var(--text); }
+  /* Nouveaux : écran suspendu (player, fond Nuit) et accès suspendu */
+  .suspended-screen { aspect-ratio: 16 / 9; background: #0b1f3a; color: #e8eef5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; position: relative; border-radius: var(--r); margin: 24px; }
+  .suspended-screen .title { font-size: clamp(18px, 5cqw, 34px); font-weight: 500; }
+  .suspended-screen .sub { font-size: clamp(11px, 2cqw, 15px); color: #9aabbd; }
+  .suspended-screen .mark { position: absolute; bottom: 5%; font-size: clamp(12px, 2.4cqw, 18px); color: #9aabbd; letter-spacing: -0.03em; }
+  .suspended-screen .mark b { color: #f2a81d; font-weight: 500; }
+  .access-card { max-width: 440px; margin: 48px auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .access-card h1 { font-size: 22px; font-weight: 500; margin: 0; }
+  .access-card p { margin: 0; font-size: 14px; }
+
+  /* Téléphone (simulé par requête de conteneur) */
+  @container (max-width: 480px) {
+    .app { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .side-nav { display: none; }
+    .top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 12px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); background: var(--surface); }
+    .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: 11px; color: var(--text-2); text-decoration: none; }
+    .page-full { padding: 20px 16px; gap: 16px; }
+    .page-full h1 { font-size: 22px; }
+    .tabs { gap: 18px; }
+    .section { padding: 16px; }
+    .offer-head .actions, .offer-head .actions .btn { width: 100%; }
+    .plan-banner { align-items: flex-start; }
+    .access-card { margin: 24px 16px; padding: 24px; }
+  }
+
+  .decisions { margin: 8px 32px 48px; max-width: 900px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px 32px; }
+  .decisions h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+  .decisions ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+  .decisions li span { color: var(--text-2); }
+  /* Nouveaux : achat d'une offre */
+  .modal-wide { max-width: 760px; }
+  .billing-toggle { display: inline-flex; padding: 3px; background: var(--surface-2); border-radius: var(--r); gap: 2px; align-self: flex-start; }
+  .billing-toggle span { padding: 4px 12px; font-size: 13px; border-radius: var(--r-sm); color: var(--text-2); }
+  .billing-toggle span[aria-checked="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(11,31,58,.08); }
+  .billing-toggle em { font-style: normal; color: var(--ok-text); font-size: 12px; margin-left: 4px; }
+  .offer-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .offer-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
+  .offer-card[aria-checked="true"] { border-color: var(--focus); outline: 1px solid var(--focus); background: var(--selected); }
+  .offer-card .top-row { display: flex; justify-content: space-between; align-items: center; }
+  .offer-card .current { font-size: 12px; color: var(--text-2); }
+  .offer-price { font-size: 22px; font-weight: 500; } .offer-price small { font-size: 13px; font-weight: 400; color: var(--text-2); }
+  .offer-card .offer-points { border-top: 0; padding: 0; font-size: 13px; gap: 6px; }
+  .offer-summary { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .offer-summary .total { display: flex; justify-content: space-between; font-weight: 500; }
+  .onprem-line { font-size: 13px; color: var(--text-2); display: flex; gap: 8px; align-items: center; }
+  .checkout-sketch { margin: 24px; padding: 24px; border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+  .checkout-sketch h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  .checkout-sketch .field { height: 34px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2); display: flex; align-items: center; padding: 0 10px; color: var(--text-3); font-size: 13px; }
+  .checkout-sketch .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toast { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: var(--r); box-shadow: var(--shadow-float); display: flex; gap: 8px; align-items: center; z-index: 5; white-space: nowrap; }
+  .toast .i { stroke: #7fd1a6; }
+  .alert-danger { background: var(--danger-bg); color: var(--danger-text); }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; flex: none; }
+  .note-inline { font-size: 13px; color: var(--text-2); }
+  .offer-card > .plan, .section > .plan { align-self: flex-start; }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .price-table th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text-2); padding: 0 12px 8px 0; }
+  .price-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  .money { display: inline-flex; align-items: center; height: var(--h); border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+  .money input { font: inherit; font-size: 14px; width: 80px; height: 100%; border: 0; padding: 0 10px; background: transparent; color: var(--text); text-align: right; }
+  .money span { padding: 0 10px; color: var(--text-2); font-size: 13px; background: var(--surface-2); height: 100%; display: flex; align-items: center; border-left: 1px solid var(--border); }
+  .setting-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+  @container (max-width: 480px) {
+    .offer-cards { grid-template-columns: 1fr; }
+    .modal-foot { flex-direction: column-reverse; } .modal-foot .btn { width: 100%; }
+    .checkout-sketch { margin: 16px; padding: 16px; }
+  }
+  /* Thème sombre (app.css, :root[data-theme="dark"]) */
+  .dark {
+    --bg: #081628; --surface: #0f2340; --surface-2: #13294a; --hover: #163052; --selected: #18365e;
+    --text: #e8eef5; --text-2: #9aaabd; --text-3: #6f8199;
+    --border: #1f3657; --border-strong: #2d4a70;
+    --primary: #e8eef5; --primary-text: #0b1f3a;
+    --accent: #6aa8e0; --focus: #6aa8e0; --brand: #f2a81d;
+    --ok: #3cb37a; --ok-bg: #12362a; --ok-text: #8fdcb3;
+    --warn: #e0a243; --warn-bg: #3a2c12; --warn-text: #f1cd8c;
+    --danger: #e5594f; --danger-bg: #3d1a1a; --danger-text: #f4aaa4;
+    --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45); --veil: rgba(0, 0, 0, 0.55);
+    color-scheme: dark; background: #04101f; color: var(--text);
+  }
+  .dark .plan { color: color-mix(in srgb, var(--plan) 45%, #ffffff); background: color-mix(in srgb, var(--plan) 26%, var(--surface)); }
+  .dark .plan-free { --plan: #9aaabd; }
+  .dark .plan-essential { --plan: #6aa8e0; }
+  .dark .plan-pro { --plan: #a58ae6; }
+  .dark .toast { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+  .theme-switch { display: inline-flex; margin-top: 16px; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+  .theme-switch button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--text-2); padding: 6px 14px; border-radius: var(--r-sm); cursor: pointer; }
+  .theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+
+  /* Nouveaux : limites par offre */
+  .frame { display: flex; flex-direction: column; }
+  .overlay { position: relative; inset: auto; flex: 1; }
+  .file-drop { border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); padding: 18px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; background: var(--surface-2); font-size: 14px; }
+  .import-files { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .import-file { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 14px; font-size: 14px; }
+  .import-file + .import-file { border-top: 1px solid var(--border); }
+  .import-file .i { color: var(--text-2); }
+  .import-file b { font-weight: 500; overflow-wrap: anywhere; }
+  .import-file small { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .import-file .why { grid-column: 2 / -1; font-size: 13px; color: var(--danger-text); }
+  .import-file.refused > .i { color: var(--danger); }
+  .limit-card { border: 1px solid var(--border-strong); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .limit-card > b { font-weight: 500; font-size: 15px; }
+  .limit-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .limit-step { padding: 10px 12px; border-radius: var(--r); background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .limit-step.fits { background: var(--ok-bg); }
+  .limit-step strong { font-weight: 500; font-size: 18px; }
+  .limit-step small { font-size: 12px; color: var(--text-2); }
+  .limit-step.fits small { color: var(--ok-text); }
+  .limit-card .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .storage-gauge { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); font-size: 14px; }
+  .storage-gauge .row-inline { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .progress { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+  .progress > span { display: block; height: 100%; background: var(--warn); border-radius: 3px; }
+  .progress.full > span { background: var(--danger); }
+  .limit-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .limit-table th { text-align: left; font-weight: 400; font-size: 13px; color: var(--text-2); padding: 0 12px 10px 0; }
+  .limit-table td { padding: 12px 12px 12px 0; border-top: 1px solid var(--border); }
+  .limit-table td strong { font-weight: 500; }
+  .scroll { overflow-x: auto; }
+  .money input { width: 58px; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .thumbs span { aspect-ratio: 16 / 9; border-radius: var(--r); display: grid; place-items: center; color: #fff; }
+  .thumbs .i { color: #fff; }
+  .modal-foot.split { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .modal-foot .acts { display: flex; gap: 8px; }
+  .sheet-summary { margin: 24px 32px 0; max-width: 1000px; }
+  @media (max-width: 600px) { .sheet-summary { margin: 16px 8px 0; } .sheet-summary .limit-table { min-width: 520px; } }
+  @container (max-width: 480px) { .limit-step .plan { padding: 0 7px; } .limit-step .plan .i { display: none; } .modal-foot .acts { flex-direction: column-reverse; width: 100%; } .limit-step { padding: 10px 8px; } .limit-step strong { font-size: 15px; } .limit-card .btn { width: 100%; } .offer-cards { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1 2.4-.5 4.6-1.9 5.8-3.9"/></symbol>
+  <symbol id="check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M12 12h9"/></symbol>
+  <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/></symbol>
+  <symbol id="log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 12h18M3 8h5M3 16h5M16 8h5M16 16h5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+</svg>
+<header class="sheet-head"><h1>Limites des vidéos par offre</h1><p>Proposition à discuter, rien n’est codé. Chaque offre a trois limites. Quand un fichier dépasse, Linkivi le dit avant l’envoi et montre l’offre qui l’accepte.</p>
+<div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div></header>
+<section class="section sheet-summary"><div class="scroll"><table class="limit-table"><thead><tr><th>Limite</th><th><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span></th><th><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span></th><th><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span></th><th>Aujourd’hui</th></tr></thead><tbody>
+<tr><td>Poids d’une vidéo</td><td><strong>200 Mo</strong></td><td><strong>500 Mo</strong></td><td><strong>2 Go</strong></td><td class="muted">2 Go pour tous</td></tr>
+<tr><td>Durée d’une vidéo</td><td><strong>5 min</strong></td><td><strong>15 min</strong></td><td><strong>60 min</strong></td><td class="muted">2 heures pour tous</td></tr>
+<tr><td>Stockage</td><td><strong>2 Go en tout</strong></td><td><strong>5 Go par écran</strong></td><td><strong>20 Go par écran</strong></td><td class="muted">Sans limite</td></tr></tbody></table></div>
+<p class="muted">Linkivi convertit chaque vidéo en 1080p au plus et ne garde que cette version. Le poids limite porte sur le fichier envoyé ; le stockage compte le fichier gardé, souvent plus léger.</p></section>
+<main class="board">
+<section class="frame" style="min-height:720px"><div class="frame-label"><b>1. Vidéo trop lourde</b> · propriétaire en Essentiel · vérifié dès le choix du fichier, rien n’est envoyé</div><div class="overlay"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a1"><div class="modal-head"><h2 id="a1">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="file-drop"><svg class="i" aria-hidden="true"><use href="#upload"/></svg><span>Déposez vos images et vidéos ici</span><span class="btn btn-secondary btn-small">Choisir des fichiers</span></div><ul class="import-files"><li class="import-file refused"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><b>Visite du siège.mp4</b><small>780 Mo</small><span class="why">Trop lourde : 500 Mo au plus par vidéo avec Essentiel.</span></li><li class="import-file"><svg class="i" aria-hidden="true"><use href="#film"/></svg><b>Accueil.mp4</b><small>140 Mo</small></li><li class="import-file"><svg class="i" aria-hidden="true"><use href="#image"/></svg><b>Façade.jpg</b><small>6 Mo</small></li></ul><div class="limit-card"><b>« Visite du siège » passe avec Pro</b><div class="limit-steps"><div class="limit-step"><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span><strong>200 Mo</strong><small>par vidéo</small></div><div class="limit-step"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span><strong>500 Mo</strong><small>par vidéo</small></div><div class="limit-step fits"><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span><strong>2 Go</strong><small>par vidéo</small></div></div><div class="row-inline"><span class="muted">Ou exportez-la en 1080p : elle sera plus légère.</span><span class="btn btn-secondary">Passer à Pro</span></div></div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary">Importer les 2 autres</span></div></div></div></section>
+<section class="frame" style="min-height:720px"><div class="frame-label"><b>2. Vidéo trop longue</b> · propriétaire en Essai</div><div class="overlay"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a2"><div class="modal-head"><h2 id="a2">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="file-drop"><svg class="i" aria-hidden="true"><use href="#upload"/></svg><span>Déposez vos images et vidéos ici</span><span class="btn btn-secondary btn-small">Choisir des fichiers</span></div><ul class="import-files"><li class="import-file refused"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><b>Présentation.mp4</b><small>150 Mo · 12 min</small><span class="why">Trop longue : 5 minutes au plus par vidéo pendant l’essai.</span></li></ul><div class="limit-card"><b>« Présentation » passe avec Essentiel ou Pro</b><div class="limit-steps"><div class="limit-step"><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span><strong>5 min</strong><small>par vidéo</small></div><div class="limit-step fits"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span><strong>15 min</strong><small>par vidéo</small></div><div class="limit-step fits"><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span><strong>60 min</strong><small>par vidéo</small></div></div><div class="row-inline"><span class="muted">Votre essai continue : rien n’est prélevé avant sa fin.</span><span class="btn btn-secondary">Choisir une offre</span></div></div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary" style="opacity:.45">Importer</span></div></div></div></section>
+<section class="frame" style="min-height:560px"><div class="frame-label"><b>3. Même refus, autre rôle</b> · administrateur ou éditeur : pas de bouton d’achat, seul le propriétaire paie</div><div class="overlay"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a3"><div class="modal-head"><h2 id="a3">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="file-drop"><svg class="i" aria-hidden="true"><use href="#upload"/></svg><span>Déposez vos images et vidéos ici</span><span class="btn btn-secondary btn-small">Choisir des fichiers</span></div><ul class="import-files"><li class="import-file refused"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><b>Visite du siège.mp4</b><small>780 Mo</small><span class="why">Trop lourde : 500 Mo au plus par vidéo avec Essentiel.</span></li><li class="import-file"><svg class="i" aria-hidden="true"><use href="#film"/></svg><b>Accueil.mp4</b><small>140 Mo</small></li><li class="import-file"><svg class="i" aria-hidden="true"><use href="#image"/></svg><b>Façade.jpg</b><small>6 Mo</small></li></ul><div class="alert alert-neutral">Avec Pro, une vidéo peut peser jusqu’à 2 Go. Demandez à Claire Martin, propriétaire du compte.</div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary">Importer les 2 autres</span></div></div></div></section>
+<section class="frame" style="min-height:560px"><div class="frame-label"><b>4. Au-delà de Pro</b> · propriétaire en Pro : rien à vendre, on aide</div><div class="overlay"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a4"><div class="modal-head"><h2 id="a4">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="file-drop"><svg class="i" aria-hidden="true"><use href="#upload"/></svg><span>Déposez vos images et vidéos ici</span><span class="btn btn-secondary btn-small">Choisir des fichiers</span></div><ul class="import-files"><li class="import-file refused"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><b>Film complet.mov</b><small>3,4 Go</small><span class="why">Trop lourde : 2 Go au plus par vidéo.</span></li></ul><div class="alert alert-neutral">Exportez la vidéo en 1080p, ou coupez-la en plusieurs parties. Linkivi affiche les vidéos en 1080p au plus : l’image sera la même à l’écran.</div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary" style="opacity:.45">Importer</span></div></div></div></section>
+<section class="frame frame-full"><div class="frame-label"><b>5. Médias, à partir de 80 %</b> · propriétaire en Essentiel, 3 écrans · en dessous de 80 %, la page est comme aujourd’hui</div><div class="app" style="min-height:0"><nav class="side-nav" aria-label="Menu"><span class="wordmark">linkiv<b>i</b></span><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#home"/></svg>Accueil</a><a class="nav-item" aria-current="page"><svg class="i" aria-hidden="true"><use href="#image"/></svg>Médias</a><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#layout"/></svg>Compositions</a><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#list"/></svg>Listes</a><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#monitor"/></svg>Écrans</a><div class="nav-bottom"><span class="nav-plan"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span></span></div></nav><div class="page-full"><div class="page-head"><h1>Médias</h1><span class="btn btn-primary"><svg class="i i-sm" aria-hidden="true"><use href="#upload"/></svg>Importer</span></div><div class="storage-gauge"><div class="row-inline"><span>Il reste 2,1 Go sur 15 Go</span><span class="btn btn-secondary btn-small">Passer à Pro</span></div><span class="progress" role="img" aria-label="86 % utilisés"><span style="width:86%"></span></span><span class="muted">Avec Pro, vos 3 écrans donnent 60 Go.</span></div><div class="thumbs"><span style="background:linear-gradient(135deg,#1f2a44,#2f6fad)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#0b6b78,#00a3b4)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#7a2e0e,#b45309)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#2b1a5e,#5b3fa8)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#0f4d31,#1e8e5a)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span></div></div></div></section>
+<section class="frame" style="min-height:580px"><div class="frame-label"><b>6. Bibliothèque pleine</b> · les écrans continuent, tout reste modifiable, seuls les ajouts de fichiers sont bloqués</div><div class="overlay"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a6"><div class="modal-head"><h2 id="a6">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="storage-gauge"><div class="row-inline"><span><b style="font-weight:500">Votre bibliothèque est pleine</b></span></div><span class="progress full" role="img" aria-label="100 % utilisés"><span style="width:100%"></span></span><span class="muted">15 Go utilisés sur 15 Go.</span></div><div class="limit-card"><b>Plus de place avec Pro</b><div class="limit-steps"><div class="limit-step"><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span><strong>2 Go</strong><small>en tout</small></div><div class="limit-step"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span><strong>15 Go</strong><small>3 écrans × 5 Go</small></div><div class="limit-step fits"><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span><strong>60 Go</strong><small>3 écrans × 20 Go</small></div></div><div class="row-inline"><span class="muted">Ou <a class="link">supprimez des médias que vous n’utilisez plus</a>.</span><span class="btn btn-secondary">Passer à Pro</span></div></div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary" style="opacity:.45">Importer</span></div></div></div></section>
+<section class="frame" style="min-height:580px"><div class="frame-label"><b>7. Choisir une offre</b> · la fenêtre existante gagne enfin ses points de comparaison · prix d’exemple</div><div class="overlay"><div class="modal modal-wide" role="dialog" aria-labelledby="a7"><div class="modal-head"><h2 id="a7">Choisir une offre</h2><span class="modal-close">×</span></div><div class="modal-body"><div class="billing-toggle"><span aria-checked="true">Par mois</span><span>Par an <em>2 mois offerts</em></span></div><div class="offer-cards"><div class="offer-card" role="radio" aria-checked="false"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span><span class="offer-price">12 CHF <small>HT par écran et par mois</small></span><ul class="offer-points"><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>5 Go de médias par écran</li><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>Vidéos jusqu’à 500 Mo et 15 minutes</li><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>Toutes les fonctions</li></ul></div><div class="offer-card" role="radio" aria-checked="true"><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span><span class="offer-price">20 CHF <small>HT par écran et par mois</small></span><ul class="offer-points"><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>20 Go de médias par écran</li><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>Vidéos jusqu’à 2 Go et 60 minutes</li><li><svg class="i i-sm" aria-hidden="true"><use href="#check"/></svg>Toutes les fonctions</li></ul></div></div><div class="offer-summary"><span class="total"><span>3 écrans × 20 CHF</span><span>60 CHF HT par mois</span></span></div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary">Continuer vers le paiement</span></div></div></div></section>
+<section class="frame" style="min-height:580px"><div class="frame-label"><b>8. Passer à Essentiel avec trop de médias</b> · propriétaire en Pro, 3 écrans · on prévient, on ne bloque pas</div><div class="overlay"><div class="modal" role="dialog" aria-labelledby="a8"><div class="modal-head"><h2 id="a8">Passer à Essentiel</h2><span class="modal-close">×</span></div><div class="modal-body"><p>Le changement aura lieu le 14 janvier, à la fin de la période payée.</p><div class="alert alert-warn"><b style="font-weight:500">Vous utilisez 22 Go, Essentiel en donne 15.</b><br>Rien ne sera supprimé et vos écrans continueront. Vous ne pourrez plus importer tant que vous n’aurez pas libéré 7 Go.</div><p class="muted">Vos vidéos de plus de 500 Mo ou de 15 minutes restent utilisables.</p></div><div class="modal-foot"><span class="btn btn-secondary">Garder Pro</span><span class="btn btn-primary">Passer à Essentiel</span></div></div></div></section>
+<section class="frame frame-full"><div class="frame-label"><b>9. Console › Offres</b> · super-administrateur · bloc ajouté sous les prix</div><div class="app" style="min-height:0"><nav class="side-nav" aria-label="Console"><span class="wordmark">linkiv<b>i</b></span><div class="nav-group">Console</div><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#user"/></svg>Clients</a><a class="nav-item" aria-current="page"><svg class="i" aria-hidden="true"><use href="#card"/></svg>Offres</a><a class="nav-item"><svg class="i" aria-hidden="true"><use href="#apps"/></svg>Intégrations</a></nav><div class="page-full"><h1>Offres</h1><section class="section"><h2 style="margin:0;font-size:16px;font-weight:500">Limites</h2><div class="scroll"><table class="limit-table" style="min-width:560px"><thead><tr><th>Offre</th><th>Poids d’une vidéo</th><th>Durée d’une vidéo</th><th>Stockage</th></tr></thead><tbody><tr><td><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span></td><td><span class="money"><input value="200" aria-label="Poids, Essai"><span>Mo</span></span></td><td><span class="money"><input value="5" aria-label="Durée, Essai"><span>min</span></span></td><td><span class="money"><input value="2" aria-label="Stockage, Essai"><span>Go</span></span> <span class="muted" style="display:inline">en tout</span></td></tr><tr><td><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span></td><td><span class="money"><input value="500" aria-label="Poids, Essentiel"><span>Mo</span></span></td><td><span class="money"><input value="15" aria-label="Durée, Essentiel"><span>min</span></span></td><td><span class="money"><input value="5" aria-label="Stockage, Essentiel"><span>Go</span></span> <span class="muted" style="display:inline">par écran</span></td></tr><tr><td><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span></td><td><span class="money"><input value="2" aria-label="Poids, Pro"><span>Go</span></span></td><td><span class="money"><input value="60" aria-label="Durée, Pro"><span>min</span></span></td><td><span class="money"><input value="20" aria-label="Stockage, Pro"><span>Go</span></span> <span class="muted" style="display:inline">par écran</span></td></tr></tbody></table></div><p class="muted">2 Go et 2 heures au plus, quelle que soit l’offre. Une limite changée vaut tout de suite pour tous les clients ; les médias déjà importés restent. On premise n’a pas de limite d’offre.</p></section><div><span class="btn btn-primary">Enregistrer</span></div></div></div></section>
+<section class="frame"><div class="frame-label"><b>10. Canva et Immich</b> · même règle, au moment de copier</div><div class="page-full"><div class="alert alert-warn">2 éléments copiés sur 3. « Tournage 4K » pèse 780 Mo : 500 Mo au plus par vidéo avec Essentiel. <a class="link">Passer à Pro</a></div><p class="muted">Canva n’annonce pas le poids avant l’export, et Linkivi ne le reçoit pas d’Immich avant la copie : dans ces deux cas, le refus peut arriver pendant la copie. La durée, elle, est connue avant.</p></div></section>
+<div class="row-of-phones"><section class="frame frame-phone" style="min-height:700px"><div class="frame-label"><b>11. Vidéo trop lourde</b> · téléphone</div><div class="overlay" style="align-items:flex-start"><div class="modal" style="max-width:600px" role="dialog" aria-labelledby="a11"><div class="modal-head"><h2 id="a11">Importer des images et des vidéos</h2><span class="modal-close">×</span></div><div class="modal-body"><ul class="import-files"><li class="import-file refused"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><b>IMG_2041.mov</b><small>780 Mo</small><span class="why">Trop lourde : 500 Mo au plus par vidéo avec Essentiel.</span></li></ul><div class="limit-card"><b>Elle passe avec Pro</b><div class="limit-steps"><div class="limit-step"><span class="plan plan-free"><svg class="i" aria-hidden="true"><use href="#leaf"/></svg>Essai</span><strong>200 Mo</strong><small>par vidéo</small></div><div class="limit-step"><span class="plan plan-essential"><svg class="i" aria-hidden="true"><use href="#check-circle"/></svg>Essentiel</span><strong>500 Mo</strong><small>par vidéo</small></div><div class="limit-step fits"><span class="plan plan-pro"><svg class="i" aria-hidden="true"><use href="#star"/></svg>Pro</span><strong>2 Go</strong><small>par vidéo</small></div></div><div class="row-inline"><span class="btn btn-secondary">Passer à Pro</span></div></div></div><div class="modal-foot"><span class="btn btn-secondary">Annuler</span><span class="btn btn-primary" style="opacity:.45">Importer</span></div></div></div></section>
+<section class="frame frame-phone"><div class="frame-label"><b>12. Médias à 86 %</b> · téléphone</div><div class="page-full"><div class="page-head"><h1>Médias</h1><span class="btn btn-primary">Importer</span></div><div class="storage-gauge"><div class="row-inline"><span>Il reste 2,1 Go sur 15 Go</span><span class="btn btn-secondary btn-small">Passer à Pro</span></div><span class="progress" role="img" aria-label="86 % utilisés"><span style="width:86%"></span></span><span class="muted">Avec Pro, vos 3 écrans donnent 60 Go.</span></div><div class="thumbs"><span style="background:linear-gradient(135deg,#1f2a44,#2f6fad)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#0b6b78,#00a3b4)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#7a2e0e,#b45309)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#2b1a5e,#5b3fa8)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span><span style="background:linear-gradient(135deg,#0f4d31,#1e8e5a)"><svg class="i" aria-hidden="true"><use href="#film"/></svg></span></div></div></section>
+</div>
+</main>
+<section class="decisions"><h2>Décisions à prendre</h2><ol><li><b>Chiffres de départ</b> : ceux du tableau, sauf le poids en Essai. <span>Une vidéo 4K de téléphone dépasse 200 Mo en une minute environ. Bloquer dès le premier essai peut faire partir la personne avant qu’elle ait vu ses écrans. Je conseille 500 Mo en Essai, comme Essentiel : la durée et les 2 Go en tout suffisent à limiter.</span></li><li><b>L’Essai garde toutes les fonctions de Pro</b> : avec seulement ces trois limites. Cela remplace ta décision du 12 décembre, « aucune limite de quantité ». <span></span></li><li><b>Ce qui distingue Pro d’Essentiel</b> : ces limites deviennent la différence affichée dans « Choisir une offre » (cadre 7). Cela répond à la question restée ouverte avant de vendre Pro. <span>D’autres fonctions pourront s’y ajouter.</span></li><li><b>Stockage par écran</b> : il suit les écrans connectés, 1 au moins : ajouter un écran donne de la place, en retirer un en enlève. <span>Autre choix : un volume fixe par offre, plus simple à lire mais trop petit pour les grands clients.</span></li><li><b>Ce qui compte dans le stockage</b> : les vidéos converties, les images, les originaux gardés après une retouche et les copies venues de Canva ou d’Immich. Une vidéo en cours de conversion compte pour son poids d’envoi. <span></span></li><li><b>Refus avant l’envoi</b> : poids et durée sont lus dans le navigateur dès le choix du fichier ; les autres fichiers partent quand même. Le serveur vérifie toujours. <span>Pour AVI et MKV, que le navigateur sait rarement lire, la durée n’est vérifiée qu’après l’envoi.</span></li><li><b>Bouton d’offre</b> : pour le propriétaire seulement, puisque lui seul peut acheter. Les autres voient son nom. <span></span></li><li><b>Jauge à partir de 80 %</b> : sur la page Médias seulement, rien en dessous. <span>Pas d’e-mail pour l’instant.</span></li><li><b>Bibliothèque pleine</b> : seuls les nouveaux fichiers sont bloqués. Rien n’est supprimé, les écrans, les listes et la publication continuent. <span></span></li><li><b>Clients existants</b> : mêmes limites dès la mise en ligne, sans toucher à leurs médias. <span>Autre choix : les limites ne valent que pour les nouveaux comptes.</span></li><li><b>Réglage dans la console</b> : les trois limites de chaque offre se changent sans mise à jour du logiciel (cadre 9), effet immédiat pour tous. <span>Une baisse toucherait des clients qui ont déjà payé : à annoncer avant.</span></li><li><b>On premise</b> : pas de limite d’offre, seulement 2 Go et 2 heures par vidéo comme aujourd’hui. <span></span></li></ol></section>
+<script>
+{
+  const set = d => { document.body.classList.toggle('dark', d); document.getElementById('th-light').setAttribute('aria-pressed', !d); document.getElementById('th-dark').setAttribute('aria-pressed', d); };
+  document.getElementById('th-light').addEventListener('click', () => set(false));
+  document.getElementById('th-dark').addEventListener('click', () => set(true));
+  if (document.documentElement.dataset.theme === 'dark' || location.hash === '#sombre') set(true);
+}
+</script>
+</body>
+</html>
