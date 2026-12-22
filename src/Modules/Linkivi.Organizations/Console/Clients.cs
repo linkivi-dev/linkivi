@@ -27,7 +27,11 @@ public sealed record ClientRow(
 public sealed record ClientScreen(string Name, string Zone, string? Device, DateTimeOffset PairedAt, bool Offline);
 
 /// <summary>The page of a client.</summary>
-public sealed record ClientDetails(ClientRow Row, int Members, int Zones, string? SuspensionReason, DateTimeOffset? InvitedAt, IReadOnlyList<ClientScreen> Screens);
+public sealed record ClientDetails(ClientRow Row, int Members, int Zones, string? SuspensionReason, DateTimeOffset? InvitedAt, IReadOnlyList<ClientScreen> Screens,
+    ClientStorage? Storage);
+
+/// <summary>The storage of a client in GB: in its offer, given by the team, bought by card (rule 5 bis).</summary>
+public sealed record ClientStorage(int Included, int Given, int Bought);
 
 /// <summary>What « Nouveau client » asks (administration.md, rule 3); <see cref="FreeEndsOn"/> only for Free.</summary>
 public sealed record NewClient(string? Name, string? OwnerEmail, Plan Plan, DateOnly? FreeEndsOn);
@@ -64,4 +68,7 @@ public enum ClientChange
 
     /// <summary>« Supprimer le client »: the name typed again is not the client's.</summary>
     NameMismatch,
+
+    /// <summary>« Stockage offert » outside 0 to 100 000 GB.</summary>
+    StorageInvalid,
 }

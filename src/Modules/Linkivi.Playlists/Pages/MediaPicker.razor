@@ -54,6 +54,8 @@
       {
         <div class="alert alert-error" role="alert">@Error</div>
       }
+      <ImportNoteLine Files="Refused" />
+      <div class="alert alert-warn" role="alert" data-picker-refused hidden><span></span><a class="link"></a></div>
       @if (Notice is not null)
       {
         <div class="alert alert-info" role="status">@Notice</div>
@@ -127,6 +129,10 @@
   /// <summary>Said after an import, such as « being converted ».</summary>
   [Parameter]
   public string? Notice { get; set; }
+
+  /// <summary>The files the offer refused at the last import.</summary>
+  [Parameter]
+  public IReadOnlyList<ImportedFile> Refused { get; set; } = [];
 
   [Parameter]
   public IReadOnlyList<MediaSummary> Media { get; set; } = [];

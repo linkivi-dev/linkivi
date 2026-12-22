@@ -93,7 +93,7 @@ internal static class CompositionEndpoints
         }).ExcludeFromDescription();
 
         endpoints.MapPost("/compositions/media", async (
-            [FromForm] IFormFileCollection files, IMediaLibrary library, PlaylistAccess access, CancellationToken cancellationToken) =>
+            [FromForm] IFormFileCollection files, IMediaLibrary library, IImportRules rules, PlaylistAccess access, CancellationToken cancellationToken) =>
         {
             if (!access.CanEdit)
             {
@@ -114,6 +114,7 @@ internal static class CompositionEndpoints
                 media = found.Values.Where(m => m.Ready).Select(Media),
                 refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName),
                 converting = found.Values.Where(m => !m.Ready).Select(m => m.Name),
+                note = await rules.ExplainAsync(results, cancellationToken).ConfigureAwait(false),
             });
         })
             .WithMetadata(new RequestSizeLimitAttribute(ImportLimits.MaxRequestBytes))

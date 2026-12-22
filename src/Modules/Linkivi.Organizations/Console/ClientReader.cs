@@ -34,9 +34,13 @@ internal sealed class ClientReader(OrganizationsDbContext db, IAccountDirectory 
         var members = await db.Memberships.IgnoreQueryFilters().CountAsync(m => m.OrganizationId == id, cancellationToken).ConfigureAwait(false);
         var invitedAt = await OwnerInvitations(id).Select(i => (DateTimeOffset?)i.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var bought = await db.Subscriptions.IgnoreQueryFilters().Where(s => s.OrganizationId == id && s.State != Billing.SubscriptionState.Ended)
+            .Select(s => s.StorageGigabytes).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var settings = await db.BillingSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? new Billing.BillingSettings();
         return new ClientDetails(
             row, members, zones.Count, organization.SuspensionReason, invitedAt,
-            [.. screens.Select(s => new ClientScreen(s.Name, zones.GetValueOrDefault(s.ZoneId, defaultZone), s.Device, s.PairedAt, s.Offline))]);
+            [.. screens.Select(s => new ClientScreen(s.Name, zones.GetValueOrDefault(s.ZoneId, defaultZone), s.Device, s.PairedAt, s.Offline))],
+            settings.LimitsOf(organization.Plan) is { } limits ? new ClientStorage(limits.StorageGigabytes, organization.GivenStorageGigabytes, bought) : null);
     }
 
     private async Task<List<ClientRow>> RowsAsync(List<Organization> organizations, IReadOnlyList<CensusScreen> screens, CancellationToken cancellationToken)

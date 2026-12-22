@@ -1,8 +1,12 @@
+using Linkivi.Media.Contracts;
+using Linkivi.Media.Pages;
 using Linkivi.Media.Storage;
+using Linkivi.Organizations.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
 
 namespace Linkivi.Media;
@@ -28,6 +32,28 @@ internal static class MediaEndpoints
                 .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } state
                 ? Results.Json(state)
                 : Results.NotFound());
+        endpoints.MapGet("/media/import-rules", async (MediaAccess access, IOfferLimits offers, IMediaSpace space, ImportRules rules, IStringLocalizer<MediaText> text, CancellationToken cancellationToken) =>
+            access.CanEdit && await offers.CurrentAsync(cancellationToken).ConfigureAwait(false) is { } limits
+                ? Results.Json(await ImportRulesView.OfAsync(limits, space, rules, text, cancellationToken).ConfigureAwait(false))
+                : Results.NotFound());
+        endpoints.MapGet("/media/import-note", async (string name, long size, double seconds, MediaAccess access, ImportRules rules, CancellationToken cancellationToken) =>
+            access.CanEdit && await rules.RefusedAsync(video: true, size, seconds, cancellationToken).ConfigureAwait(false) is { } refusal
+                ? Results.Json(await rules.ExplainAsync([new ImportedFile(name, refusal, null, size, seconds)], cancellationToken).ConfigureAwait(false))
+                : Results.NotFound());
+    }
+
+    /// <summary>What the browser checks before it sends anything (rule 10 bis), with the words it shows; the server decides.</summary>
+    private sealed record ImportRulesView(long VideoBytes, int VideoSeconds, long? Room, string Heavy, string Long, string Full)
+    {
+        public static async Task<ImportRulesView> OfAsync(OfferLimits limits, IMediaSpace space, ImportRules rules, IStringLocalizer<MediaText> text, CancellationToken cancellationToken)
+        {
+            var room = limits.StorageBytes is { } storage ? Math.Max(0, storage - await space.UsedAsync(cancellationToken).ConfigureAwait(false)) : (long?)null;
+            return new ImportRulesView(
+                Math.Min(limits.VideoBytes ?? long.MaxValue, ImportLimits.MaxVideoBytes), Math.Min(limits.VideoSeconds ?? int.MaxValue, ImportLimits.MaxVideoSeconds), room,
+                text["TooHeavy", OfferWording.Why(ImportRefusal.TooHeavyForOffer, limits, text)],
+                text["TooLong", OfferWording.Why(ImportRefusal.TooLongForOffer, limits, text)],
+                await rules.FullAsync(limits, cancellationToken).ConfigureAwait(false));
+        }
     }
 
     private enum Part

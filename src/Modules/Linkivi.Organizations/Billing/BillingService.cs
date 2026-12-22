@@ -1,26 +1,50 @@
 using Linkivi.Accounts.Contracts;
+using Linkivi.Media.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Screens.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Organizations.Billing;
 
-/// <summary>What Réglages › Offre needs to sell and show a subscription (facturation.md, rules 6 to 14).</summary>
-public sealed record BillingView(
-    bool Ready, decimal EssentialPrice, decimal ProPrice, int AnnualFreeMonths, int Screens, SubscriptionView? Subscription);
+/// <summary>
+/// What Réglages › Offre needs to sell and show a subscription (facturation.md, rules 6 to 14 and 19 to 24): the prices and the limits, the storage
+/// used in bytes, and the one the Linkivi team gives.
+/// </summary>
+public sealed record BillingView(bool Ready, OfferTerms Terms, int Screens, SubscriptionView? Subscription, long StorageUsed, int GivenStorageGigabytes)
+{
+    public decimal EssentialPrice => Terms.EssentialPrice;
 
-/// <summary>The card subscription of the organization, for its owner.</summary>
+    public decimal ProPrice => Terms.ProPrice;
+
+    public int AnnualFreeMonths => Terms.AnnualFreeMonths;
+
+    public PlanLimits? LimitsOf(Plan plan) => plan switch
+    {
+        Plan.Free => Terms.Trial,
+        Plan.Essential => Terms.Essential,
+        Plan.Pro => Terms.Pro,
+        _ => null,
+    };
+}
+
+/// <summary>
+/// The card subscription of the organization, for its owner. <paramref name="Share"/>: what one franc per month costs from now to the end of the
+/// period; nothing during the trial.
+/// </summary>
 public sealed record SubscriptionView(
     Plan Plan, BillingPeriod Period, decimal MonthlyPrice, int Screens, decimal Amount, DateTimeOffset? PeriodEnd, bool Trialing, string? Card,
-    SubscriptionState State, DateTimeOffset? CancelsAt, Plan? NextPlan, decimal? NextAmount, decimal UpgradeEstimate)
+    SubscriptionState State, DateTimeOffset? CancelsAt, Plan? NextPlan, decimal? NextAmount, decimal UpgradeEstimate, StorageView Storage, decimal Share)
 {
     public bool Running => State != SubscriptionState.Ended;
 }
 
+/// <summary>The storage bought in addition to the offer, its price per month excluding VAT, and what waits for the end of the period.</summary>
+public sealed record StorageView(int Gigabytes, decimal Price, int? NextGigabytes, decimal NextPrice, bool Sold);
+
 /// <summary>The owner buys, changes, resumes an offer (facturation.md, rules 6 to 14; ADR 0038). Everyone else is refused.</summary>
-internal sealed class BillingService(
+internal sealed partial class BillingService(
     OrganizationsDbContext db, IPaymentProvider provider, BillingCatalog catalog, SubscriptionSync sync, IScreenCount screens,
-    ISignedInPerson person, TimeProvider clock)
+    IMediaSpace space, ISignedInPerson person, TimeProvider clock)
 {
     /// <summary>The trial must last two more days for the first payment to wait for its end (rule 8).</summary>
     public static readonly TimeSpan TrialMargin = TimeSpan.FromDays(2);
@@ -37,9 +61,10 @@ internal sealed class BillingService(
         var settings = await catalog.ReadAsync(cancellationToken).ConfigureAwait(false);
         var count = await ScreensAsync(membership.OrganizationId, cancellationToken).ConfigureAwait(false);
         var subscription = await db.Subscriptions.AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var given = await db.Organizations.Select(o => o.GivenStorageGigabytes).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return new BillingView(
-            await provider.ReadyAsync(cancellationToken).ConfigureAwait(false), settings.EssentialPrice, settings.ProPrice, settings.AnnualFreeMonths, count,
-            subscription is null ? null : View(subscription, settings));
+            await provider.ReadyAsync(cancellationToken).ConfigureAwait(false), settings.Terms, count, subscription is null ? null : View(subscription, settings),
+            await space.UsedAsync(cancellationToken).ConfigureAwait(false), given);
     }
 
     /// <summary>The payment page for a new subscription; null when refused (not the owner, already paying, not for sale).</summary>
@@ -61,7 +86,7 @@ internal sealed class BillingService(
         }
 
         var count = await ScreensAsync(organization.Id, cancellationToken).ConfigureAwait(false);
-        var line = await catalog.LineAsync(plan, settings.PriceOf(plan), period, count, cancellationToken).ConfigureAwait(false);
+        var line = await catalog.LineAsync(new BilledTerms(plan, settings.PriceOf(plan), count, 0, 0), period, cancellationToken).ConfigureAwait(false);
         var trialEnd = organization.Plan == Plan.Free && organization.Suspension == Suspension.None
             && organization.FreeEndsAt is { } end && end - clock.GetUtcNow() > TrialMargin ? end : (DateTimeOffset?)null;
         return await provider.CheckoutAsync(
@@ -87,7 +112,7 @@ internal sealed class BillingService(
         }
 
         var settings = await catalog.ReadAsync(cancellationToken).ConfigureAwait(false);
-        await ChangeAsync(subscription, Plan.Pro, settings.ProPrice, Proration.ChargeNow, cancellationToken).ConfigureAwait(false);
+        await ChangeAsync(subscription, subscription.Billed with { Plan = Plan.Pro, MonthlyPrice = settings.ProPrice }, Proration.ChargeNow, cancellationToken).ConfigureAwait(false);
         (subscription.Plan, subscription.MonthlyPrice) = (Plan.Pro, settings.ProPrice);
         (await db.Organizations.SingleAsync(cancellationToken).ConfigureAwait(false)).Plan = Plan.Pro;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -103,7 +128,7 @@ internal sealed class BillingService(
         }
 
         var settings = await catalog.ReadAsync(cancellationToken).ConfigureAwait(false);
-        await ChangeAsync(subscription, Plan.Essential, settings.EssentialPrice, Proration.None, cancellationToken).ConfigureAwait(false);
+        await ChangeAsync(subscription, subscription.Billed with { Plan = Plan.Essential, MonthlyPrice = settings.EssentialPrice }, Proration.None, cancellationToken).ConfigureAwait(false);
         (subscription.NextPlan, subscription.NextPrice) = (Plan.Essential, settings.EssentialPrice);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
@@ -117,8 +142,8 @@ internal sealed class BillingService(
             return false;
         }
 
-        await ChangeAsync(subscription, subscription.Plan, subscription.MonthlyPrice, Proration.None, cancellationToken).ConfigureAwait(false);
         (subscription.NextPlan, subscription.NextPrice) = (null, null);
+        await ChangeAsync(subscription, subscription.Billed, Proration.None, cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
@@ -144,9 +169,9 @@ internal sealed class BillingService(
     public async Task<bool> PaidAsync(CancellationToken cancellationToken = default) =>
         await db.Subscriptions.AnyAsync(s => s.State != SubscriptionState.Ended, cancellationToken).ConfigureAwait(false);
 
-    private async Task ChangeAsync(Subscription subscription, Plan plan, decimal price, Proration proration, CancellationToken cancellationToken)
+    private async Task ChangeAsync(Subscription subscription, BilledTerms billed, Proration proration, CancellationToken cancellationToken)
     {
-        var line = await catalog.LineAsync(plan, price, subscription.Period, subscription.Screens, cancellationToken).ConfigureAwait(false);
+        var line = await catalog.LineAsync(billed, subscription.Period, cancellationToken).ConfigureAwait(false);
         await provider.ChangeAsync(subscription.ProviderId, line, proration, cancellationToken).ConfigureAwait(false);
     }
 
@@ -158,25 +183,27 @@ internal sealed class BillingService(
 
     private SubscriptionView View(Subscription subscription, BillingSettings settings)
     {
-        var amount = subscription.Amount(settings.AnnualFreeMonths);
-        decimal? next = subscription.NextPrice is { } nextPrice
-            ? Subscription.PeriodPrice(nextPrice, subscription.Period, settings.AnnualFreeMonths) * subscription.Screens
-            : null;
+        var billed = subscription.Billed;
+        var share = Share(subscription, settings);
+        var upgrade = Math.Max(0, Math.Round((settings.ProPrice - subscription.MonthlyPrice) * subscription.Screens * share, 2, MidpointRounding.AwayFromZero));
         return new SubscriptionView(
-            subscription.Plan, subscription.Period, subscription.MonthlyPrice, subscription.Screens, amount, subscription.PeriodEnd, subscription.Trialing,
-            subscription.Card, subscription.State, subscription.CancelsAt, subscription.NextPlan, next, UpgradeEstimate(subscription, settings));
+            subscription.Plan, subscription.Period, subscription.MonthlyPrice, subscription.Screens,
+            subscription.Paid.Amount(subscription.Period, settings.AnnualFreeMonths), subscription.PeriodEnd, subscription.Trialing,
+            subscription.Card, subscription.State, subscription.CancelsAt, subscription.NextPlan,
+            billed == subscription.Paid ? null : billed.Amount(subscription.Period, settings.AnnualFreeMonths), upgrade,
+            new StorageView(
+                subscription.StorageGigabytes, subscription.StoragePrice, subscription.NextStorageGigabytes, billed.StoragePrice, subscription.SellsStorage),
+            share);
     }
 
-    /// <summary>What moving to Pro costs now: the difference for the days left of the period (rule 11), nothing during the trial.</summary>
-    private decimal UpgradeEstimate(Subscription subscription, BillingSettings settings)
+    /// <summary>What one franc per month costs for the days left of the period (rules 11 and 21), nothing during the trial.</summary>
+    private decimal Share(Subscription subscription, BillingSettings settings)
     {
         if (subscription.Trialing || subscription.PeriodStart is not { } start || subscription.PeriodEnd is not { } end || end <= start)
         {
             return 0;
         }
 
-        var left = Math.Clamp((decimal)((end - clock.GetUtcNow()) / (end - start)), 0, 1);
-        var difference = Subscription.PeriodPrice(settings.ProPrice - subscription.MonthlyPrice, subscription.Period, settings.AnnualFreeMonths);
-        return Math.Max(0, Math.Round(difference * subscription.Screens * left, 2, MidpointRounding.AwayFromZero));
+        return Subscription.PeriodPrice(1, subscription.Period, settings.AnnualFreeMonths) * Math.Clamp((decimal)((end - clock.GetUtcNow()) / (end - start)), 0, 1);
     }
 }

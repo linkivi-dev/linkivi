@@ -9,6 +9,9 @@
 @inject IStringLocalizer<MediaText> T
 @inject NavigationManager Navigation
 @inject IGettingStarted Start
+@inject IOfferLimits Offer
+@inject IMediaSpace Space
+@inject IImportRules Rules
 @inject Linkivi.Playlists.Contracts.IInstalledApplications Installed
 
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
@@ -69,7 +72,18 @@
   }
   @if (imported is { Count: > 0 } results && results.Any(r => r.Refusal is null))
   {
-    <ImportResults Results="results" Videos="VideosImported" />
+    <ImportResults Results="results" Videos="VideosImported" Limits="limits" />
+    @if (note is not null)
+    {
+      <div class="alert alert-warn" data-import-note>@note.Text @if (note.Link is { } link)
+        {
+          <a class="link" href="@link">@note.LinkText</a>
+        }</div>
+    }
+  }
+  @if (limits is { StorageBytes: { } storage } && used >= storage * StorageGauge.From)
+  {
+    <StorageGauge Used="used" Limit="storage" Plan="limits.Plan" Buyer="buyer" />
   }
   @if (gone)
   {
@@ -155,7 +169,7 @@
 }
 else if (Import && Access.CanEdit)
 {
-  <ImportDialog Results="imported" Error="@importError" OnSubmit="ImportAsync" />
+  <ImportDialog Results="imported" Limits="limits" Offers="offers" Buyer="buyer" Used="used" Error="@importError" OnSubmit="ImportAsync" />
 }
 else if (target is not null && Retouch is not null && Access.CanEdit && target.CanRetouch)
 {
@@ -243,6 +257,14 @@ else if (target is not null && Delete is not null && Access.CanEdit)
 
   private StartStep? next;
 
+  /// <summary>The limits of the offer and the storage used, for the gauge (rule 10 quater).</summary>
+  private OfferLimits? limits;
+
+  private OfferBuyer buyer = new(false, null, null, null);
+  private IReadOnlyList<OfferLimits> offers = [];
+  private long used;
+  private ImportNote? note;
+
   protected override async Task OnInitializedAsync()
   {
     query = MediaFilters.Query(Navigation.Uri);
@@ -282,6 +304,13 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   {
     page = await Media.ListAsync(Scoped(MediaFilters.Of(query)), Shown);
     users = await Uses.ReadAsync();
+    limits = await Offer.CurrentAsync();
+    used = await Space.UsedAsync();
+    offers = Import ? await Offer.OffersAsync() : [];
+    if (Import || limits?.StorageBytes * StorageGauge.From <= used)
+    {
+      buyer = await Offer.BuyerAsync();
+    }
   }
 
   private string Link(string action, Guid id) => $"/media?{action}={id}" + query.Query;
@@ -321,6 +350,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     {
       Import = false;
       await LoadAsync();
+      note = await Rules.ExplainAsync(imported);
     }
   }
 

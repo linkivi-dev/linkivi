@@ -401,7 +401,7 @@
       event.preventDefault();
       if (event.dataTransfer?.files.length) {
         input.files = event.dataTransfer.files;
-        show();
+        input.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
   }

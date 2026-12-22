@@ -33,6 +33,7 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<OwnershipService>();
         services.AddHostedService<JournalCleanup>();
         services.AddScoped<IOffers, CurrentOffer>();
+        services.AddScoped<IOfferLimits, OfferLimitsReader>();
         services.AddScoped<Offers.OfferReader>();
         services.AddScoped<Console.PlatformAccess>();
         services.AddScoped<Console.ClientReader>();

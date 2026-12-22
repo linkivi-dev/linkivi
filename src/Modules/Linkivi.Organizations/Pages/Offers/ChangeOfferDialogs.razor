@@ -29,6 +29,14 @@ else if (Downgrade && Subscription is { Plan: Plan.Pro, NextPlan: null, CancelsA
 {
   <Dialog Title="@T["DowngradeTitle"]" FormName="billing-downgrade" Submit="@T["DowngradeOn", ShortDay(Subscription.PeriodEnd)]" CloseUrl="/organization/offer" OnSubmit="DowngradeAsync">
     <p>@T["DowngradeWhen", Day(Subscription.PeriodEnd), EssentialAmount]</p>
+    @if (Missing > 0)
+    {
+      <p class="alert alert-warn" data-downgrade-storage>
+        <b>@T["DowngradeOver", OfferWords.Used(Billing.StorageUsed, T), OfferWords.Gb(StorageAfter, T)]</b><br />
+        @T["DowngradeOverText", OfferWords.Used(Missing, T), OfferWords.Gb(ToAdd, T), Money(Billing.Terms.StorageStepPrice * ToAdd / Billing.Terms.StorageStepGigabytes)]
+      </p>
+    }
+    <p class="muted">@T["DowngradeVideos", OfferWords.Weight(Billing.Terms.Essential.VideoMegabytes, T), Billing.Terms.Essential.VideoMinutes]</p>
     <p class="muted">@T["DowngradeNote"]</p>
     @if (failed)
     {
@@ -59,9 +67,18 @@ else if (Downgrade && Subscription is { Plan: Plan.Pro, NextPlan: null, CancelsA
 
   private string EssentialAmount => PeriodAmount(Billing.EssentialPrice);
 
+  /// <summary>What Essential, the storage bought and the storage given hold together, in GB (rule 24).</summary>
+  private int StorageAfter => Billing.Terms.Essential.StorageGigabytes + Billing.GivenStorageGigabytes + (Subscription.Storage.NextGigabytes ?? Subscription.Storage.Gigabytes);
+
+  private long Missing => Billing.StorageUsed - PlanLimits.Bytes(StorageAfter);
+
+  /// <summary>Whole additions of storage that would hold the media.</summary>
+  private int ToAdd => (int)Math.Ceiling((double)Missing / PlanLimits.Bytes(Billing.Terms.StorageStepGigabytes)) * Billing.Terms.StorageStepGigabytes;
+
   private string PeriodAmount(decimal monthly) =>
     T[Subscription.Period == BillingPeriod.Yearly ? "TotalYear" : "TotalMonth",
-      Money(Linkivi.Organizations.Billing.Subscription.PeriodPrice(monthly, Subscription.Period, Billing.AnnualFreeMonths) * Subscription.Screens)];
+      Money(Linkivi.Organizations.Billing.Subscription.PeriodPrice(
+        monthly * Subscription.Screens + Subscription.Storage.NextPrice, Subscription.Period, Billing.AnnualFreeMonths))];
 
   private static string Money(decimal amount) => amount.ToString("N2", CultureInfo.CurrentCulture);
 

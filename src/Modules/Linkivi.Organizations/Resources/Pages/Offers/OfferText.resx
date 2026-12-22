@@ -19,13 +19,11 @@
   <data name="SuspendedTeam" xml:space="preserve"><value>The account is suspended by the Linkivi team: you can look, not change.</value></data>
   <data name="Includes" xml:space="preserve"><value>What it includes</value></data>
   <data name="FreePoint1" xml:space="preserve"><value>Every feature of Pro</value></data>
-  <data name="FreePoint2" xml:space="preserve"><value>Screens, media and playlists without limit</value></data>
+  <data name="FreePoint2" xml:space="preserve"><value>{0} of media, videos up to {1} and {2} minutes</value></data>
   <data name="FreePoint3" xml:space="preserve"><value>Nothing is charged</value></data>
   <data name="ChooseOffer" xml:space="preserve"><value>Choose an offer</value></data>
   <data name="ChangeOffer" xml:space="preserve"><value>Change offer</value></data>
   <data name="AskOwner" xml:space="preserve"><value>To change the offer, contact {0}, the owner.</value></data>
-  <data name="Option_Essential" xml:space="preserve"><value>The essentials, priced per screen</value></data>
-  <data name="Option_Pro" xml:space="preserve"><value>Every feature</value></data>
   <data name="Option_OnPremise" xml:space="preserve"><value>Installed on your servers</value></data>
   <data name="Current" xml:space="preserve"><value>Current</value></data>
   <data name="CardPayment" xml:space="preserve"><value>Card payment</value></data>
@@ -91,4 +89,43 @@
   <data name="SuspendedPayment" xml:space="preserve"><value>Your subscription has ended. The account is suspended: you can look, not change. Your data will be erased on {0}.</value></data>
   <data name="PaymentFailed" xml:space="preserve"><value>The last payment failed. Update the card before {0}, otherwise the account will be suspended.</value></data>
   <data name="UpdateCard" xml:space="preserve"><value>Update the card</value></data>
+  <data name="Mb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Gb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="GbUnit" xml:space="preserve"><value>GB</value></data>
+  <data name="PointStorage" xml:space="preserve"><value>{0} of media</value></data>
+  <data name="PointVideo" xml:space="preserve"><value>Videos up to {0} and {1} minutes</value></data>
+  <data name="PointAll" xml:space="preserve"><value>All features</value></data>
+  <data name="Storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="StorageIncluded" xml:space="preserve"><value>{0} included in {1}</value></data>
+  <data name="StorageWithExtra" xml:space="preserve"><value>{0}: {1} included in {2}, {3} extra</value></data>
+  <data name="StorageFrom" xml:space="preserve"><value>{0} from {1}</value></data>
+  <data name="AddStorage" xml:space="preserve"><value>Add storage</value></data>
+  <data name="ChangeStorage" xml:space="preserve"><value>Change storage</value></data>
+  <data name="StorageSubject" xml:space="preserve"><value>Extra storage for {0}</value></data>
+  <data name="StorageUsed" xml:space="preserve"><value>You use {0} of {1}.</value></data>
+  <data name="IncludedIn" xml:space="preserve"><value>Included in {0}</value></data>
+  <data name="StorageGiven" xml:space="preserve"><value>Given by Linkivi</value></data>
+  <data name="StorageExtra" xml:space="preserve"><value>Extra</value></data>
+  <data name="StoragePrice" xml:space="preserve"><value>{0} CHF per month excl. VAT for {1}</value></data>
+  <data name="StorageLess" xml:space="preserve"><value>Less storage</value></data>
+  <data name="StorageMore" xml:space="preserve"><value>More storage</value></data>
+  <data name="StorageTotal" xml:space="preserve"><value>{0} in all</value></data>
+  <data name="StorageTotalFrom" xml:space="preserve"><value>{0} in all from {1}</value></data>
+  <data name="StorageKeptUntil" xml:space="preserve"><value>You keep {0} until {1}, already paid.</value></data>
+  <data name="StorageToday" xml:space="preserve"><value>Today: about {0} CHF excl. VAT, prorated until {1}.</value></data>
+  <data name="StorageTodayNothing" xml:space="preserve"><value>Your trial goes on: nothing is charged before {0}.</value></data>
+  <data name="StorageCard" xml:space="preserve"><value>Paid with the card {0}.</value></data>
+  <data name="StorageAdd" xml:space="preserve"><value>Add {0}</value></data>
+  <data name="StorageRemove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="StorageKeep" xml:space="preserve"><value>Keep {0}</value></data>
+  <data name="StorageSame" xml:space="preserve"><value>No change</value></data>
+  <data name="StorageSave" xml:space="preserve"><value>Save</value></data>
+  <data name="StorageOrPro" xml:space="preserve"><value>Videos over {0} or {1} minutes?</value></data>
+  <data name="StorageFailed" xml:space="preserve"><value>This change could not be made. Extra storage goes by {0}.</value></data>
+  <data name="Done_StorageAdded" xml:space="preserve"><value>The storage is added.</value></data>
+  <data name="Done_StorageReduced" xml:space="preserve"><value>The storage will be removed at the end of the period.</value></data>
+  <data name="Done_StorageKept" xml:space="preserve"><value>You keep your storage.</value></data>
+  <data name="DowngradeOver" xml:space="preserve"><value>You use {0}, you will have {1}.</value></data>
+  <data name="DowngradeOverText" xml:space="preserve"><value>Nothing will be deleted and your screens will go on. You will not be able to import until you free {0}, or add {1} for {2} CHF per month excl. VAT.</value></data>
+  <data name="DowngradeVideos" xml:space="preserve"><value>Your videos over {0} or {1} minutes stay usable.</value></data>
 </root>

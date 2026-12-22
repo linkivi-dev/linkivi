@@ -1,0 +1,34 @@
+@* Why the offer refused a file, and what the person may do (medias.md, rules 10 bis and 10 ter): « « Tournage 4K » pèse 780 Mo : 500 Mo au plus
+   par vidéo avec Essentiel. Passer à Pro ». Nothing when the offer has nothing to do with it. *@
+@using Linkivi.Media.Contracts
+@inject IImportRules Rules
+
+@if (note is not null)
+{
+  <div class="alert alert-warn" role="status" data-import-note>@Before @note.Text @if (note.Link is { } link)
+    {
+      <a class="link" href="@link">@note.LinkText</a>
+    }</div>
+}
+
+@code {
+  private ImportNote? note;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ImportedFile> Files { get; set; } = [];
+
+  /// <summary>Said first, such as « 2 éléments copiés sur 3. »</summary>
+  [Parameter]
+  public string? Before { get; set; }
+
+  protected override async Task OnParametersSetAsync() => note = Files.Count == 0 ? null : await Rules.ExplainAsync(Files);
+
+  /// <summary>The refusal of a Canva export, for a design that becomes « <paramref name="name"/> ».</summary>
+  public static IReadOnlyList<ImportedFile> Of(Linkivi.Canva.Contracts.CanvaExportProblem? problem, string name) => problem switch
+  {
+    Linkivi.Canva.Contracts.CanvaExportProblem.TooHeavy => [new ImportedFile(name, ImportRefusal.TooHeavyForOffer)],
+    Linkivi.Canva.Contracts.CanvaExportProblem.TooLong => [new ImportedFile(name, ImportRefusal.TooLongForOffer)],
+    Linkivi.Canva.Contracts.CanvaExportProblem.StorageFull => [new ImportedFile(name, ImportRefusal.StorageFull)],
+    _ => [],
+  };
+}

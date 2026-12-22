@@ -35,6 +35,7 @@ internal sealed class SubscriptionSync(OrganizationsDbContext db, TimeProvider c
             }
 
             (subscription.ProviderId, subscription.CustomerId, subscription.NextPlan, subscription.NextPrice) = (snapshot.ProviderId, snapshot.CustomerId, null, null);
+            (subscription.NextStorageGigabytes, subscription.NextStoragePrice) = (null, null);
         }
 
         Copy(subscription, snapshot, now);
@@ -52,8 +53,15 @@ internal sealed class SubscriptionSync(OrganizationsDbContext db, TimeProvider c
 
     private static void Copy(Subscription subscription, SubscriptionSnapshot snapshot, DateTimeOffset now)
     {
-        var waiting = subscription.NextPlan is { } next && snapshot.Plan == next && subscription.Plan != next;
-        if (!waiting)
+        // The provider already bills what waits for the end of the period; a new period means that it has come.
+        var samePeriod = subscription.PeriodEnd is not { } end || snapshot.PeriodEnd is not { } snapshotEnd || snapshotEnd <= end;
+        if (!(samePeriod && subscription.NextStorageGigabytes is { } less && snapshot.StorageGigabytes == less && subscription.StorageGigabytes != less))
+        {
+            (subscription.StorageGigabytes, subscription.StoragePrice) = (snapshot.StorageGigabytes, snapshot.StoragePrice);
+            (subscription.NextStorageGigabytes, subscription.NextStoragePrice) = (null, null);
+        }
+
+        if (!(samePeriod && subscription.NextPlan is { } next && snapshot.Plan == next && subscription.Plan != next))
         {
             (subscription.Plan, subscription.MonthlyPrice, subscription.NextPlan, subscription.NextPrice) = (snapshot.Plan, snapshot.MonthlyPrice, null, null);
         }

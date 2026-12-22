@@ -47,6 +47,10 @@
         <div class="set" data-immich-copy>
           <div class="set-title"><b>@T["FromImmich"]</b></div>
           <p class="hint" data-immich-status>@Status</p>
+          @if (Last is { State: ImmichCopyState.Done, Refused.Count: > 0 } last)
+          {
+            <ImportNoteLine Files="last.Refused" Before="@T["CopiedPartly", last.Done, last.Total]" />
+          }
           @if (Copy is { State: ImmichCopyState.Waiting or ImmichCopyState.Running } copying)
           {
             <progress class="immich-progress" max="@Math.Max(1, Math.Max(copying.Done, copying.Total))" value="@copying.Done" aria-label="@Status"
@@ -185,6 +189,10 @@
   /// <summary>The copy running or failed for this content, if any.</summary>
   [Parameter]
   public ImmichCopyView? Copy { get; set; }
+
+  /// <summary>The copy whose items the content shows, for the files the offer refused.</summary>
+  [Parameter]
+  public ImmichCopyView? Last { get; set; }
 
   [Parameter]
   public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();

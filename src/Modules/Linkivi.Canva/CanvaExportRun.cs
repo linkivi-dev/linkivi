@@ -9,7 +9,7 @@ namespace Linkivi.Canva;
 /// (<see cref="IAttachedMedia"/>), the progress is saved page by page, and the module that keeps the contents is told before the export is marked done, so a page that sees « done » sees the pages too.
 /// </summary>
 internal sealed class CanvaExportRun(
-    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, IAttachedMedia attached, IMediaLibrary library,
+    CanvaDbContext db, CanvaSession session, ICanvaDesignSource source, IAttachedMedia attached, IMediaLibrary library, IImportRules rules,
     IEnumerable<ICanvaExportListener> listeners, CanvaProgress progress, TimeProvider clock)
 {
     /// <summary>How long Canva may take to make the files, and the converter to make a video ready.</summary>
@@ -90,12 +90,18 @@ internal sealed class CanvaExportRun(
                 return CanvaExportProblem.Refused;
             }
 
+            if (await rules.RefusedAsync(export.IsVideo, 0, 0, cancellationToken).ConfigureAwait(false) is { } full)
+            {
+                return Problem(full);
+            }
+
             export.PageCount = job.Files.Count;
             foreach (var file in job.Files.Skip(export.Pages.Count))
             {
-                if (await KeepAsync(export, file, cancellationToken).ConfigureAwait(false) is not { } media)
+                var kept = await KeepAsync(export, file, cancellationToken).ConfigureAwait(false);
+                if (kept.Id is not { } media)
                 {
-                    return CanvaExportProblem.Refused;
+                    return Problem(kept.Refusal);
                 }
 
                 export.Pages = [.. export.Pages, media];
@@ -104,9 +110,9 @@ internal sealed class CanvaExportRun(
 
             return export.IsVideo ? await ReadyAsync(export, cancellationToken).ConfigureAwait(false) : CanvaExportProblem.None;
         }
-        catch (CanvaFileRefusedException)
+        catch (CanvaFileRefusedException refused)
         {
-            return CanvaExportProblem.Refused;
+            return refused.TooHeavy && export.IsVideo ? CanvaExportProblem.TooHeavy : CanvaExportProblem.Refused;
         }
         catch (Exception e) when (e is HttpRequestException or CanvaAccessException or TaskCanceledException or System.Text.Json.JsonException
             && !cancellationToken.IsCancellationRequested)
@@ -119,6 +125,14 @@ internal sealed class CanvaExportRun(
             return CanvaExportProblem.Down;
         }
     }
+
+    private static CanvaExportProblem Problem(ImportRefusal? refusal) => refusal switch
+    {
+        ImportRefusal.TooHeavyForOffer => CanvaExportProblem.TooHeavy,
+        ImportRefusal.TooLongForOffer => CanvaExportProblem.TooLong,
+        ImportRefusal.StorageFull => CanvaExportProblem.StorageFull,
+        _ => CanvaExportProblem.Refused,
+    };
 
     private async Task<CanvaJob> FinishedAsync(string access, string jobId, CancellationToken cancellationToken)
     {
@@ -137,21 +151,20 @@ internal sealed class CanvaExportRun(
 
     /// <summary>
     /// A file of the export as a media kept with the content, or imported into the library for « Copier dans la médiathèque » (medias.md,
-    /// rule 22); null when the media library refuses it.
+    /// rule 22), or why the media library refuses it.
     /// </summary>
-    private async Task<Guid?> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
+    private async Task<ImportedFile> KeepAsync(CanvaExport export, string file, CancellationToken cancellationToken)
     {
         var content = await source.DownloadAsync(
-            file, export.IsVideo ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes, new Reported(share => progress.Downloaded(export.Id, share)), cancellationToken)
+            file, await rules.MaxBytesAsync(export.IsVideo, cancellationToken).ConfigureAwait(false), new Reported(share => progress.Downloaded(export.Id, share)), cancellationToken)
             .ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
             var name = export.IsVideo ? $"{export.Title}.mp4" : export.ToLibrary && export.PageCount == 1 ? $"{export.Title}.png" : $"{export.Title} {export.Pages.Count + 1}.png";
             var upload = new UploadedFile(name, content.Length, () => content);
-            var kept = export.ToLibrary
+            return export.ToLibrary
                 ? (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0]
                 : await attached.AttachAsync(upload, cancellationToken).ConfigureAwait(false);
-            return kept.Id;
         }
     }
 

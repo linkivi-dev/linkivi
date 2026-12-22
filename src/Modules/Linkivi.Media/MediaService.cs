@@ -37,7 +37,7 @@ internal sealed record MediaListing(IReadOnlyList<MediaCard> Cards, int Total, b
 /// <summary>The media library of the current organization (spec medias.md, rules 1 to 11).</summary>
 internal sealed partial class MediaService(
     MediaDbContext db, MediaAccess access, IMediaStorage storage, IEnumerable<IMediaUsage> usages, VideoImporter videos, VideoQueue queue,
-    IActivityJournal journal, TimeProvider clock, ILogger<MediaService> logger)
+    IImportRules rules, IActivityJournal journal, TimeProvider clock, ILogger<MediaService> logger)
 {
     public const int MaxFiles = ImportLimits.MaxFiles;
     public const long MaxBytes = ImportLimits.MaxBytes;
@@ -238,7 +238,7 @@ internal sealed partial class MediaService(
     {
         if (file.Length > ImportLimits.MaxVideoBytes)
         {
-            return new ImportedFile(file.FileName, ImportRefusal.TooHeavy);
+            return new ImportedFile(file.FileName, ImportRefusal.TooHeavy, null, file.Length);
         }
 
         await using var source = file.OpenRead();
@@ -252,6 +252,11 @@ internal sealed partial class MediaService(
         if (file.Length > MaxBytes)
         {
             return new ImportedFile(file.FileName, ImportRefusal.TooHeavy);
+        }
+
+        if (await rules.RefusedAsync(video: false, file.Length, 0, cancellationToken).ConfigureAwait(false) is { } full)
+        {
+            return new ImportedFile(file.FileName, full, null, file.Length);
         }
 
         byte[] content;

@@ -120,7 +120,7 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
 else if (view is not null && Access.CanEdit && (Add || Changed is not null || Appended is not null))
 {
   <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
-               ContentId="(Changed ?? Appended)?.Id" Slide="Changed is { IsSlideshow: true } ? Slide : null" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError"
+               ContentId="(Changed ?? Appended)?.Id" Slide="Changed is { IsSlideshow: true } ? Slide : null" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError" Refused="importRefused"
                OnSubmit="PickAsync" OnImport="ImportAsync" />
 }
 else if (view is not null && Opened is { IsSlideshow: true } slideshow)
@@ -147,7 +147,7 @@ else if (view is not null && Opened is { Canva: { } canva } designed)
 }
 else if (view is not null && Opened is { Immich: { } album } albumContent)
 {
-  <ImmichDialog Content="albumContent" Shown="@(postedImmich ?? album)" Copy="ImmichCopyOf(album)" Errors="contentErrors" Zone="canvaZone" Back="@Back"
+  <ImmichDialog Content="albumContent" Shown="@(postedImmich ?? album)" Copy="ImmichCopyOf(album)" Last="immichCopies.GetValueOrDefault(album.CopyId)" Errors="contentErrors" Zone="canvaZone" Back="@Back"
                 CanEdit="Access.CanEdit" Version="view.Version" Error="@dialogError" OnSubmit="() => SaveImmichAsync(albumContent)" />
 }
 else if (view is not null && Opened is { IsCanva: false } content)

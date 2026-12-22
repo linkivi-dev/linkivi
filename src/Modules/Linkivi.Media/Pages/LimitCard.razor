@@ -1,0 +1,77 @@
+@inject IStringLocalizer<MediaText> T
+
+@* What the person may do about a video too heavy or too long for the offer (medias.md, rule 10 ter; maquette medias-limites-par-offre.html, frames 1
+   to 4): the three offers and the button of the owner, the name of the owner for the others, or advice when no offer takes the video.
+   media.js shows it for the files chosen; without a file, it is hidden. *@
+<div data-advice="@(Heavy ? "heavy" : "long")" data-present="@Limit(Present)" hidden="@(File is null)">
+  <div class="@(Buyer.IsOwner ? "limit-card" : "alert alert-neutral")" data-advice-offers hidden="@(File is not null && fits.Count == 0)">
+    @if (Buyer.IsOwner)
+    {
+      <b data-advice-title data-one="@T["FitsOne", "{0}", "{1}"]" data-two="@T["FitsTwo", "{0}", "{1}", "{2}"]">@Title</b>
+      <div class="limit-steps">
+        @foreach (var offer in Offers)
+        {
+          <div class="limit-step @(fits.Contains(offer) ? "fits" : "")" data-limit="@Limit(offer)" data-above="@(offer.Plan > Present.Plan ? "true" : null)" data-name="@T["Plan_" + offer.Plan]">
+            <OfferPill Plan="offer.Plan" />
+            <strong>@Said(offer)</strong>
+            <small>@T["PerVideo"]</small>
+          </div>
+        }
+      </div>
+      <div class="row-inline">
+        <span class="muted">@T[Present.Plan == Plan.Free ? "TrialGoesOn" : Heavy ? "LighterHint" : "ShorterHint"]</span>
+        @if (Buyer.UpgradeUrl is { } url)
+        {
+          <a class="btn btn-secondary" href="@url">@OfferWording.Action(Heavy ? ImportRefusal.TooHeavyForOffer : ImportRefusal.TooLongForOffer, Present.Plan, T)</a>
+        }
+      </div>
+    }
+    else
+    {
+      @foreach (var offer in Offers.Where(o => o.Plan > Present.Plan))
+      {
+        <span data-limit="@Limit(offer)" data-above="true" data-name="@T["Plan_" + offer.Plan]" hidden="@(fits.FirstOrDefault() != offer)">@T[Heavy ? "CouldWeigh" : "CouldLast", T["Plan_" + offer.Plan].Value, Said(offer)] </span>
+      }
+      @if (Buyer.OwnerName is { } owner)
+      {
+        <span>@T["AskOwner", owner]</span>
+      }
+    }
+  </div>
+  <div class="alert alert-neutral" data-advice-help hidden="@(File is null || fits.Count > 0)">@T["LimitHelp"]</div>
+</div>
+
+@code {
+  private IReadOnlyList<OfferLimits> fits = [];
+
+  /// <summary>The weight, or the length.</summary>
+  [Parameter, EditorRequired]
+  public bool Heavy { get; set; }
+
+  [Parameter, EditorRequired]
+  public OfferLimits Present { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<OfferLimits> Offers { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public OfferBuyer Buyer { get; set; } = null!;
+
+  /// <summary>The first file the server refused for this limit.</summary>
+  [Parameter]
+  public ImportedFile? File { get; set; }
+
+  private string Title => File is null ? "" : fits switch
+  {
+    [var one] => T["FitsOne", MediaService.NameOf(File.FileName), T["Plan_" + one.Plan].Value],
+    [var one, var two, ..] => T["FitsTwo", MediaService.NameOf(File.FileName), T["Plan_" + one.Plan].Value, T["Plan_" + two.Plan].Value],
+    _ => "",
+  };
+
+  protected override void OnParametersSet() =>
+    fits = File is { } file ? [.. Offers.Where(o => o.Plan > Present.Plan && OfferWording.Takes(o, Present, file))] : [];
+
+  private long? Limit(OfferLimits offer) => Heavy ? offer.VideoBytes : offer.VideoSeconds;
+
+  private string Said(OfferLimits offer) => Heavy ? Sizes.Format(offer.VideoBytes ?? 0, T) : OfferWording.Minutes(offer.VideoSeconds ?? 0, T);
+}

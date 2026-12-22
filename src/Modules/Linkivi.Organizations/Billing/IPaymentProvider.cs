@@ -5,13 +5,13 @@ namespace Linkivi.Organizations.Billing;
 /// <summary>How a change of subscription is charged (ADR 0038).</summary>
 internal enum Proration
 {
-    /// <summary>The difference is charged at once (move to Pro).</summary>
+    /// <summary>The difference is charged at once (move to Pro, storage added).</summary>
     ChargeNow,
 
     /// <summary>The difference is added to the next payment (a screen added).</summary>
     NextPayment,
 
-    /// <summary>Nothing for the current period (a screen removed, move to Essential).</summary>
+    /// <summary>Nothing for the current period (a screen or storage removed, move to Essential).</summary>
     None,
 }
 
@@ -26,8 +26,12 @@ internal enum ProviderStatus
     Ended,
 }
 
-/// <summary>A price of a subscription: the offer, its monthly price excluding VAT, how it is paid, and the product at the provider.</summary>
-internal sealed record PriceLine(Plan Plan, decimal MonthlyPrice, BillingPeriod Period, int AnnualFreeMonths, string ProductId, string TaxRateId, int Screens);
+/// <summary>The storage in addition to the offer: one line whatever the additions, with their whole price per month excluding VAT (ADR 0042).</summary>
+internal sealed record StorageLine(int Gigabytes, decimal MonthlyPrice, string ProductId);
+
+/// <summary>What a subscription bills: the offer, its monthly price excluding VAT, how it is paid, the product at the provider, and the storage in addition.</summary>
+internal sealed record PriceLine(
+    Plan Plan, decimal MonthlyPrice, BillingPeriod Period, int AnnualFreeMonths, string ProductId, string TaxRateId, int Screens, StorageLine? Storage = null);
 
 internal sealed record CheckoutRequest(
     Guid OrganizationId, string OwnerEmail, PriceLine Price, DateTimeOffset? TrialEnd, Uri SuccessUrl, Uri CancelUrl);
@@ -35,7 +39,8 @@ internal sealed record CheckoutRequest(
 /// <summary>A subscription as the provider has it.</summary>
 internal sealed record SubscriptionSnapshot(
     string ProviderId, string CustomerId, Guid OrganizationId, Plan Plan, BillingPeriod Period, decimal MonthlyPrice, int Screens,
-    ProviderStatus Status, DateTimeOffset? PeriodStart, DateTimeOffset? PeriodEnd, DateTimeOffset? CancelsAt, string? Card);
+    ProviderStatus Status, DateTimeOffset? PeriodStart, DateTimeOffset? PeriodEnd, DateTimeOffset? CancelsAt, string? Card,
+    int StorageGigabytes = 0, decimal StoragePrice = 0);
 
 /// <summary>Stripe, or the fake of the tests (ADR 0038). Linkivi never sees a card.</summary>
 internal interface IPaymentProvider

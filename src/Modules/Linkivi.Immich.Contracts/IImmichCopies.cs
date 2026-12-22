@@ -1,3 +1,5 @@
+using Linkivi.Media.Contracts;
+
 namespace Linkivi.Immich.Contracts;
 
 /// <summary>
@@ -69,7 +71,11 @@ public sealed record ImmichCopiedItem(string ItemId, Guid MediaId, ImmichItemKin
 
 public sealed record ImmichCopyView(
     Guid Id, string AlbumId, string AlbumName, ImmichCopyState State, int Done, int Total, IReadOnlyList<ImmichCopiedItem> Items,
-    DateTimeOffset? CopiedAt, DateTimeOffset AlbumChangedAt, ImmichCopyProblem Problem);
+    DateTimeOffset? CopiedAt, DateTimeOffset AlbumChangedAt, ImmichCopyProblem Problem)
+{
+    /// <summary>The items a limit of the offer refused (medias.md, rules 10 to 10 ter); the others were copied.</summary>
+    public IReadOnlyList<ImportedFile> Refused { get; init; } = [];
+}
 
 /// <summary>A copy started (<see cref="Id"/>), or the reach or the problem that kept it from starting.</summary>
 public sealed record ImmichCopyStart(ImmichReach Reach, Guid? Id, ImmichAlbum? Album, ImmichCopyProblem Problem = ImmichCopyProblem.None);

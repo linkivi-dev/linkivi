@@ -234,6 +234,7 @@
 .ce-pv .close-pv { position: absolute; top: 16px; right: 16px; z-index: 2; background: rgba(255, 255, 255, .14); color: #fff; border: 0; height: 34px; padding: 0 14px; border-radius: var(--r); font: inherit; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
 .ce-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40; background: var(--primary); color: var(--primary-text); padding: 10px 16px; border-radius: var(--r-lg); box-shadow: var(--shadow-float); font-size: 13.5px; max-width: 640px; }
+.ce-toast a { color: inherit; font-weight: 500; }
 
 /* A computer only (rule 29) */
 .ce-narrow { display: none; }

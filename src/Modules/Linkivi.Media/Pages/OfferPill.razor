@@ -1,0 +1,9 @@
+@inject IStringLocalizer<MediaText> T
+
+@* The pill of an offer, as in Réglages › Offre (offers.css). *@
+<span class="plan @(Plan switch { Plan.Free => "plan-free", Plan.Essential => "plan-essential", _ => "plan-pro" })"><Icon Name="@(Plan switch { Plan.Free => "leaf", Plan.Essential => "check-circle", _ => "star" })" />@T["Plan_" + Plan]</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+}

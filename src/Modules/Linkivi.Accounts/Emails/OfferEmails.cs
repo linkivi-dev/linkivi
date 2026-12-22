@@ -44,7 +44,8 @@ public sealed class OfferEmails(IStringLocalizer<OfferEmails> text, IEmailSender
         SendAsync(account, culture =>
         {
             var day = Day(reminder.ChargedAt, reminder.TimeZone, culture);
-            var screens = Format(culture, reminder.Screens == 1 ? "ScreensOne" : "ScreensMany", reminder.Screens);
+            var screens = Format(culture, reminder.Screens == 1 ? "ScreensOne" : "ScreensMany", reminder.Screens)
+                + (reminder.StorageGigabytes > 0 ? Format(culture, "StorageLine", reminder.StorageGigabytes) : "");
             var card = reminder.Card is { } used ? Format(culture, "CardLine", used) : "";
             return (
                 Format(culture, reminder.FirstPayment ? "FirstPaymentSubject" : "RenewalSubject", day),

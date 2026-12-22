@@ -120,8 +120,8 @@
   <data name="FreeMonths" xml:space="preserve"><value>Months offered for a yearly payment</value></data>
   <data name="Months" xml:space="preserve"><value>months</value></data>
   <data name="YearlyNote" xml:space="preserve"><value>A year costs a month's price times 12 less the months offered. At 0, yearly payment is not offered.</value></data>
-  <data name="PricesInvalid" xml:space="preserve"><value>Prices go from 0.01 to 10,000 CHF, with two decimals at most, and months offered from 0 to 11.</value></data>
-  <data name="PricesSaved" xml:space="preserve"><value>Prices saved.</value></data>
+  <data name="PricesInvalid" xml:space="preserve"><value>Prices go from 0.01 to 10,000 CHF, with two decimals at most, and the months offered from 0 to 11. A video: 2 GB and 120 minutes at most.</value></data>
+  <data name="PricesSaved" xml:space="preserve"><value>Prices and limits saved.</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="State_PaymentEnded" xml:space="preserve"><value>Suspended · subscription ended</value></data>
   <data name="PaymentEndedAlert" xml:space="preserve"><value>Subscription ended on {0}. Data erased on {1} unless an offer is chosen. Changing the offer reactivates the client.</value></data>
@@ -142,4 +142,28 @@
   <data name="DeleteNameMismatch" xml:space="preserve"><value>The name does not match.</value></data>
   <data name="DeleteRefused" xml:space="preserve"><value>This client can no longer be deleted as it stands: reload the page.</value></data>
   <data name="Deleted" xml:space="preserve"><value>Client « {0} » deleted.</value></data>
+  <data name="LimitsTitle" xml:space="preserve"><value>Limits</value></data>
+  <data name="LimitVideo" xml:space="preserve"><value>Weight of a video</value></data>
+  <data name="LimitMinutes" xml:space="preserve"><value>Length of a video</value></data>
+  <data name="LimitStorage" xml:space="preserve"><value>Storage in all</value></data>
+  <data name="LimitUnit" xml:space="preserve"><value>Unit of the weight</value></data>
+  <data name="MbUnit" xml:space="preserve"><value>MB</value></data>
+  <data name="GbUnit" xml:space="preserve"><value>GB</value></data>
+  <data name="MinUnit" xml:space="preserve"><value>min</value></data>
+  <data name="LimitsNote" xml:space="preserve"><value>2 GB and 2 hours at most per video, whatever the offer. A changed limit applies to every client at once; the media already imported stay. On premise has no limit.</value></data>
+  <data name="ExtraStorageTitle" xml:space="preserve"><value>Extra storage</value></data>
+  <data name="StorageStepGives" xml:space="preserve"><value>One addition gives</value></data>
+  <data name="StorageStepFor" xml:space="preserve"><value>for</value></data>
+  <data name="ChfPerMonth" xml:space="preserve"><value>CHF excl. VAT per month</value></data>
+  <data name="ExtraStorageNote" xml:space="preserve"><value>A new price applies to new additions; the running ones keep theirs.</value></data>
+  <data name="Storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="StorageIncluded" xml:space="preserve"><value>{0} GB included</value></data>
+  <data name="StorageGiven" xml:space="preserve"><value>{0} GB given</value></data>
+  <data name="StorageBought" xml:space="preserve"><value>{0} GB bought</value></data>
+  <data name="GiveStorage" xml:space="preserve"><value>Give storage</value></data>
+  <data name="GiveStorageTitle" xml:space="preserve"><value>Storage of {0}</value></data>
+  <data name="GivenStorage" xml:space="preserve"><value>Storage given</value></data>
+  <data name="GiveStorageHint" xml:space="preserve"><value>On top of the {0} GB of its offer, without payment. 0 takes it back.</value></data>
+  <data name="StorageInvalid" xml:space="preserve"><value>A whole number from 0 to 100,000.</value></data>
+  <data name="Done_Storage" xml:space="preserve"><value>Storage given saved.</value></data>
 </root>

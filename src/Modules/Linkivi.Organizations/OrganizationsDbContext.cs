@@ -92,6 +92,12 @@ internal sealed class OrganizationsDbContext(
             settings.Property(b => b.EssentialProductId).HasMaxLength(Subscription.IdMaxLength);
             settings.Property(b => b.ProProductId).HasMaxLength(Subscription.IdMaxLength);
             settings.Property(b => b.ProviderAccount).HasMaxLength(Subscription.IdMaxLength);
+            settings.Property(b => b.StorageProductId).HasMaxLength(Subscription.IdMaxLength);
+            settings.Property(b => b.StorageStepPrice).HasPrecision(10, 2);
+            settings.Ignore(b => b.Terms);
+            settings.ComplexProperty(b => b.Trial);
+            settings.ComplexProperty(b => b.Essential);
+            settings.ComplexProperty(b => b.Pro);
             settings.Property(b => b.TaxRateId).HasMaxLength(Subscription.IdMaxLength);
         });
 
@@ -106,6 +112,10 @@ internal sealed class OrganizationsDbContext(
             subscription.Property(s => s.State).HasConversion<string>().HasMaxLength(16);
             subscription.Property(s => s.MonthlyPrice).HasPrecision(10, 2);
             subscription.Property(s => s.NextPrice).HasPrecision(10, 2);
+            subscription.Property(s => s.StoragePrice).HasPrecision(10, 2);
+            subscription.Property(s => s.NextStoragePrice).HasPrecision(10, 2);
+            subscription.Ignore(s => s.Paid);
+            subscription.Ignore(s => s.Billed);
             subscription.HasOne<Organization>().WithMany().HasForeignKey(s => s.OrganizationId);
             subscription.HasIndex(s => s.OrganizationId).IsUnique();
             subscription.HasIndex(s => s.ProviderId).IsUnique();

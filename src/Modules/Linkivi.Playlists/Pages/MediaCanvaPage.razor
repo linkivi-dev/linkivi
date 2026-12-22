@@ -22,6 +22,10 @@
   {
     <div class="alert alert-error" role="alert">@error</div>
   }
+  @if (opened is not null)
+  {
+    <ImportNoteLine Files="ImportNoteLine.Of(copyProblem, opened.Title)" />
+  }
   <div class="picker-bar canva-media-bar">
     <form class="field search" method="get" action="@MediaSources.CanvaPath" role="search">
       @if (Type is { } kind)

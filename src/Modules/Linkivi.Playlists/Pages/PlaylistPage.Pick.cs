@@ -57,6 +57,9 @@ public partial class PlaylistPage
         await AfterAsync(await Compositions.AddToPlaylistAsync(composition, Id, Position - 1), "?done=Added");
     }
 
+    /// <summary>The files the offer refused at the last import of the add window (medias.md, rule 10 bis).</summary>
+    private IReadOnlyList<ImportedFile> importRefused = [];
+
     /// <summary>A file imported from the add window joins the library and becomes the choice.</summary>
     private async Task ImportAsync()
     {
@@ -69,7 +72,8 @@ public partial class PlaylistPage
 
         var results = await Library.ImportAsync(files.Select(f => new UploadedFile(f.FileName, f.Length, f.OpenReadStream)).ToList());
         var refused = results.Where(r => r.Refusal is not null).Select(r => r.FileName).ToList();
-        dialogError = refused.Count > 0 ? T["ImportRefused", string.Join(", ", refused)].Value : null;
+        importRefused = results.Where(r => r.Refusal is ImportRefusal.TooHeavyForOffer or ImportRefusal.TooLongForOffer or ImportRefusal.StorageFull).ToList();
+        dialogError = refused.Count > importRefused.Count ? T["ImportRefused", string.Join(", ", refused)].Value : null;
         searchCleared = true;
         library = await Library.ListAsync(null, 120, AddType);
         var shown = library.Select(m => m.Id).ToHashSet();

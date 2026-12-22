@@ -1,0 +1,58 @@
+@using System.Globalization
+@inject IStringLocalizer<OfferText> T
+
+@* The « Stockage » line of Réglages › Offre (facturation.md, rules 21 to 23; maquette medias-limites-par-offre.html, frame 8). *@
+<div class="storage-line" data-storage-line>
+  <span>
+    <b>@T["Storage"]</b>
+    <span class="muted">@Text</span>
+    @if (Storage?.NextGigabytes is { } next)
+    {
+      <span class="muted" data-storage-next>@T["StorageFrom", OfferWords.Gb(Included + Given + next, T), Day]</span>
+    }
+  </span>
+  @if (Storage is { Sold: true })
+  {
+    <a class="btn btn-secondary" href="/organization/offer?storage=1">@T[Storage.Gigabytes == 0 ? "AddStorage" : "ChangeStorage"]</a>
+  }
+  else if (Storage is null && ContactEmail is not null)
+  {
+    <a class="btn btn-secondary" href="@($"mailto:{ContactEmail}?subject={Uri.EscapeDataString(T["StorageSubject", OrganizationName])}")"><Icon Name="mail" Class="i-sm" />@T["ContactLinkivi"]</a>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+
+  /// <summary>In GB.</summary>
+  [Parameter, EditorRequired]
+  public int Included { get; set; }
+
+  [Parameter]
+  public int Given { get; set; }
+
+  /// <summary>The storage of the card subscription; null for an offer given by the Linkivi team, which gives the storage too.</summary>
+  [Parameter]
+  public StorageView? Storage { get; set; }
+
+  [Parameter]
+  public DateTimeOffset? PeriodEnd { get; set; }
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public string? ContactEmail { get; set; }
+
+  [Parameter]
+  public string OrganizationName { get; set; } = "";
+
+  private int Extra => Given + (Storage?.Gigabytes ?? 0);
+
+  private string Text => Extra == 0
+    ? T["StorageIncluded", OfferWords.Gb(Included, T), T["Plan_" + Plan].Value]
+    : T["StorageWithExtra", OfferWords.Gb(Included + Extra, T), OfferWords.Gb(Included, T), T["Plan_" + Plan].Value, OfferWords.Gb(Extra, T)];
+
+  private string Day => PeriodEnd is { } end ? TimeZoneInfo.ConvertTime(end, Zone).ToString("M", CultureInfo.CurrentCulture) : "";
+}

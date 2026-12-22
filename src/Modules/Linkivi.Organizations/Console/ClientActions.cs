@@ -181,6 +181,30 @@ internal sealed class ClientActions(
         return ClientChange.Done;
     }
 
+    /// <summary>Storage in addition to the offer, without payment (rule 5 bis), at once; 0 takes it back. Not for On premise, which has no limit.</summary>
+    public async Task<ClientChange> GiveStorageAsync(Guid id, int gigabytes, CancellationToken cancellationToken = default)
+    {
+        access.Demand();
+        if (await ClientAsync(id, cancellationToken).ConfigureAwait(false) is not { } client)
+        {
+            return ClientChange.NotFound;
+        }
+
+        if (client.Plan == Plan.OnPremise)
+        {
+            return ClientChange.NotAllowed;
+        }
+
+        if (gigabytes is < 0 or > Billing.PlanLimits.StorageGigabytesMax)
+        {
+            return ClientChange.StorageInvalid;
+        }
+
+        client.GivenStorageGigabytes = gigabytes;
+        await Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return ClientChange.Done;
+    }
+
     /// <summary>Suspended by the team, with an optional reason only the team sees; nothing is erased (rule 6).</summary>
     public async Task<ClientChange> SuspendAsync(Guid id, string? reason, CancellationToken cancellationToken = default)
     {

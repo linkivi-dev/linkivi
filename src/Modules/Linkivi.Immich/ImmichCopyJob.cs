@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Linkivi.Immich.Contracts;
+using Linkivi.Media.Contracts;
 using Linkivi.Modularity;
 
 namespace Linkivi.Immich;
@@ -40,6 +41,9 @@ internal sealed class ImmichCopyJob : IOrganizationOwned
     /// <summary>The items a content already has, in JSON: still in the album, they are kept and not copied again.</summary>
     public string Kept { get; set; } = "[]";
 
+    /// <summary>The items a limit of the offer refused, in JSON (<see cref="ImportedFile"/>).</summary>
+    public string Refused { get; set; } = "[]";
+
     public DateTimeOffset RequestedAt { get; set; }
 
     /// <summary>The member who asked for it: the copy is made with their rights.</summary>
@@ -51,9 +55,14 @@ internal sealed class ImmichCopyJob : IOrganizationOwned
 
     public static List<ImmichCopiedItem> Read(string json) => JsonSerializer.Deserialize<List<ImmichCopiedItem>>(json, Json) ?? [];
 
+    public static string WriteRefused(IReadOnlyList<ImportedFile> files) => JsonSerializer.Serialize(files, Json);
+
     public ImmichCopyView View()
     {
         var items = Read(Items);
-        return new(Id, AlbumId, AlbumName, State, items.Count, Total, items, CopiedAt, AlbumChangedAt, Problem);
+        return new(Id, AlbumId, AlbumName, State, items.Count, Total, items, CopiedAt, AlbumChangedAt, Problem)
+        {
+            Refused = JsonSerializer.Deserialize<List<ImportedFile>>(Refused, Json) ?? [],
+        };
     }
 }

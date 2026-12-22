@@ -63,6 +63,11 @@ public enum CanvaExportProblem
     Lost,
     Gone,
     Refused,
+
+    /// <summary>Over the weight or the length of a video of the offer, or no storage left (medias.md, rules 10 to 10 ter).</summary>
+    TooHeavy,
+    TooLong,
+    StorageFull,
 }
 
 /// <summary>
@@ -107,6 +112,9 @@ public interface ICanvaDesigns
     /// gives as a video), into the library as an import; the copy no longer follows Canva. Owner, administrators and editors, Canva installed and on.
     /// </summary>
     Task<CanvaExportStart> CopyAsync(string designId, CancellationToken cancellationToken = default);
+
+    /// <summary>Why the last « Copier dans la médiathèque » of a design failed; none when it did not.</summary>
+    Task<CanvaExportProblem> LastCopyAsync(string designId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Prepares the export of a design, as Canva gives it now: one video of every page when <paramref name="animated"/> (rule 99), otherwise an

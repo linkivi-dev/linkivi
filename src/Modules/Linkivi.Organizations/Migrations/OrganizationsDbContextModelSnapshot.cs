@@ -59,6 +59,20 @@ namespace Linkivi.Organizations.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("provider_account");
 
+                    b.Property<string>("StorageProductId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("storage_product_id");
+
+                    b.Property<int>("StorageStepGigabytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("storage_step_gigabytes");
+
+                    b.Property<decimal>("StorageStepPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("storage_step_price");
+
                     b.Property<string>("TaxRateId")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
@@ -67,6 +81,57 @@ namespace Linkivi.Organizations.Migrations
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Essential", "Linkivi.Organizations.Billing.BillingSettings.Essential#PlanLimits", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("StorageGigabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("essential_storage_gigabytes");
+
+                            b1.Property<int>("VideoMegabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("essential_video_megabytes");
+
+                            b1.Property<int>("VideoMinutes")
+                                .HasColumnType("integer")
+                                .HasColumnName("essential_video_minutes");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Pro", "Linkivi.Organizations.Billing.BillingSettings.Pro#PlanLimits", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("StorageGigabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("pro_storage_gigabytes");
+
+                            b1.Property<int>("VideoMegabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("pro_video_megabytes");
+
+                            b1.Property<int>("VideoMinutes")
+                                .HasColumnType("integer")
+                                .HasColumnName("pro_video_minutes");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Trial", "Linkivi.Organizations.Billing.BillingSettings.Trial#PlanLimits", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("StorageGigabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("trial_storage_gigabytes");
+
+                            b1.Property<int>("VideoMegabytes")
+                                .HasColumnType("integer")
+                                .HasColumnName("trial_video_megabytes");
+
+                            b1.Property<int>("VideoMinutes")
+                                .HasColumnType("integer")
+                                .HasColumnName("trial_video_minutes");
+                        });
 
                     b.HasKey("Id")
                         .HasName("pk_billing_settings");
@@ -110,6 +175,15 @@ namespace Linkivi.Organizations.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)")
                         .HasColumnName("next_price");
+
+                    b.Property<int?>("NextStorageGigabytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("next_storage_gigabytes");
+
+                    b.Property<decimal?>("NextStoragePrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("next_storage_price");
 
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
@@ -162,6 +236,15 @@ namespace Linkivi.Organizations.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("state");
+
+                    b.Property<int>("StorageGigabytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("storage_gigabytes");
+
+                    b.Property<decimal>("StoragePrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("storage_price");
 
                     b.Property<bool>("Trialing")
                         .HasColumnType("boolean")
@@ -389,6 +472,10 @@ namespace Linkivi.Organizations.Migrations
                     b.Property<DateTimeOffset?>("FreeEndsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("free_ends_at");
+
+                    b.Property<int>("GivenStorageGigabytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("given_storage_gigabytes");
 
                     b.Property<string>("Language")
                         .IsRequired()

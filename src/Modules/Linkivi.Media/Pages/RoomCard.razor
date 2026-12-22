@@ -1,0 +1,28 @@
+@inject IStringLocalizer<MediaText> T
+
+@* « Faites de la place ou ajoutez-en » (medias.md, rule 10 ter; maquette medias-limites-par-offre.html, frame 6). *@
+<div class="limit-card" data-advice="full" hidden="@(!Shown)">
+  <b>@T["MakeRoom"]</b>
+  <div class="row-inline">
+    <a class="link" href="/media?use=no&sort=size">@T["SeeUnused"]</a>
+    @if (Buyer.StorageUrl is { } url)
+    {
+      <a class="btn btn-secondary" href="@url">@OfferWording.Action(ImportRefusal.StorageFull, Plan, T)</a>
+    }
+    else if (Buyer.OwnerName is { } owner)
+    {
+      <span class="muted">@T["AskOwner", owner]</span>
+    }
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+
+  [Parameter, EditorRequired]
+  public OfferBuyer Buyer { get; set; } = null!;
+
+  [Parameter]
+  public bool Shown { get; set; }
+}

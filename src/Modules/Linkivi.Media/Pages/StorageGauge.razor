@@ -1,0 +1,48 @@
+@using System.Globalization
+@inject IStringLocalizer<MediaText> T
+
+@* The storage left, from 80 % (medias.md, rule 10 quater; maquette medias-limites-par-offre.html, frames 5 and 6). *@
+<div class="storage-gauge" data-storage-gauge="@Percent">
+  <div class="row-inline">
+    <span>@if (Used >= Limit)
+      {
+        <b>@T["LibraryFull"]</b>
+      }
+      else
+      {
+        @T["RoomLeft", Sizes.Format(Limit - Used, T), Sizes.Format(Limit, T)]
+      }</span>
+    @if (Action && Buyer.StorageUrl is { } url)
+    {
+      <a class="btn btn-secondary btn-small" href="@url">@OfferWording.Action(ImportRefusal.StorageFull, Plan, T)</a>
+    }
+  </div>
+  <span class="progress @(Used >= Limit ? "full" : "")" role="img" aria-label="@T["PercentUsed", Percent]"><span style="width:@(Percent)%"></span></span>
+  <span class="muted">@(Used >= Limit ? T["UsedOf", Sizes.Format(Used, T), Sizes.Format(Limit, T)] : T["Used", Sizes.Format(Used, T)])@if (Action && !Buyer.IsOwner && Buyer.OwnerName is { } owner)
+    {
+      @(" " + T["AskOwner", owner])
+    }</span>
+</div>
+
+@code {
+  /// <summary>From how much of the storage the page Médias shows it.</summary>
+  public const double From = 0.8;
+
+  [Parameter, EditorRequired]
+  public long Used { get; set; }
+
+  [Parameter, EditorRequired]
+  public long Limit { get; set; }
+
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+
+  [Parameter, EditorRequired]
+  public OfferBuyer Buyer { get; set; } = null!;
+
+  /// <summary>Whether it says how to get more.</summary>
+  [Parameter]
+  public bool Action { get; set; } = true;
+
+  private int Percent => (int)Math.Clamp(Math.Floor(100d * Used / Math.Max(1, Limit)), 0, 100);
+}

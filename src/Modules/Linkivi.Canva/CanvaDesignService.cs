@@ -61,6 +61,13 @@ internal sealed class CanvaDesignService(
         return start;
     }
 
+    public async Task<CanvaExportProblem> LastCopyAsync(string designId, CancellationToken cancellationToken = default)
+    {
+        DemandMember();
+        return await db.Exports.AsNoTracking().Where(e => e.DesignId == designId && e.ToLibrary).OrderByDescending(e => e.RequestedAt)
+            .Select(e => e.Problem).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public Task<CanvaExportStart> ExportAsync(string designId, bool animated, CancellationToken cancellationToken = default) =>
         PrepareAsync(designId, animated, false, cancellationToken);
 

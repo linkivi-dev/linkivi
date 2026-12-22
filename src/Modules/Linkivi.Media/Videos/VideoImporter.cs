@@ -6,12 +6,17 @@ namespace Linkivi.Media.Videos;
 
 /// <summary>
 /// Takes an imported video (spec medias.md, rule 11): kept in the work folder, read once to refuse
-/// what is not a video or lasts more than two hours, then left to <see cref="VideoWorker"/>.
+/// what is not a video, lasts more than two hours or goes over the offer (rule 10 bis), then left to <see cref="VideoWorker"/>.
 /// </summary>
-internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, TimeProvider clock, ILogger<VideoImporter> logger)
+internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess access, IMediaStorage storage, IVideoConverter converter, VideoQueue queue, IImportRules rules, TimeProvider clock, ILogger<VideoImporter> logger)
 {
     public async Task<ImportedFile> ImportAsync(UploadedFile file, string format, ReadOnlyMemory<byte> head, Stream rest, bool attached, CancellationToken cancellationToken)
     {
+        if (await rules.RefusedAsync(video: true, file.Length, 0, cancellationToken).ConfigureAwait(false) is { } early)
+        {
+            return new ImportedFile(file.FileName, early, null, file.Length);
+        }
+
         var id = Guid.CreateVersion7();
         var (source, _) = VideoQueue.Files(storage.WorkFolder, id);
         try
@@ -45,11 +50,12 @@ internal sealed partial class VideoImporter(MediaDbContext db, MediaAccess acces
             return new ImportedFile(file.FileName, ImportRefusal.VideosUnavailable);
         }
 
-        var refusal = probe is null ? ImportRefusal.Unreadable : probe.Duration > ImportLimits.MaxVideoSeconds ? ImportRefusal.TooLong : (ImportRefusal?)null;
+        var refusal = probe is null ? ImportRefusal.Unreadable : probe.Duration > ImportLimits.MaxVideoSeconds ? ImportRefusal.TooLong
+            : await rules.RefusedAsync(video: true, file.Length, probe.Duration, cancellationToken).ConfigureAwait(false);
         if (refusal is not null || probe is null)
         {
             File.Delete(source);
-            return new ImportedFile(file.FileName, refusal);
+            return new ImportedFile(file.FileName, refusal, null, file.Length, probe?.Duration ?? 0);
         }
 
         db.Items.Add(new MediaItem

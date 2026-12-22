@@ -8,22 +8,52 @@ export function token(): string {
   return document.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]')?.value ?? "";
 }
 
+/** Why the offer refused a file, and the link that helps (medias.md, rules 10 bis and 10 ter). */
+interface ImportNote {
+  text: string;
+  linkText: string | null;
+  link: string | null;
+}
+
+interface CheckedFile {
+  file: File;
+  seconds: number;
+  refusal: string | null;
+}
+
+/** import.js of the back office: the files compared with the offer before they are sent. */
+interface ImportCheck {
+  check(files: File[]): Promise<CheckedFile[]>;
+  note(checked: CheckedFile): Promise<ImportNote | null>;
+}
+
 /** The files join the library and appear first in the tab; a video still converting comes later. */
 export async function importFiles(editor: Editor, files: FileList | null): Promise<void> {
   if (!files || files.length === 0) return;
+  const offer = (window as unknown as { linkiviImport?: ImportCheck }).linkiviImport;
+  const checked = (await offer?.check(Array.from(files))) ?? Array.from(files).map((file) => ({ file, seconds: 0, refusal: null }));
+  const over = checked.find((c) => c.refusal !== null);
+  const early = over && offer ? await offer.note(over) : null;
+  const taken = checked.filter((c) => c.refusal === null);
+  if (early && taken.length === 0) {
+    editor.toast(early.text, early);
+    return;
+  }
   const body = new FormData();
-  Array.from(files).forEach((file) => body.append("files", file));
+  (early ? taken : checked).forEach((c) => body.append("files", c.file));
   editor.toast(t("Importing"));
   try {
     const answer = await fetch("/compositions/media", { method: "POST", body, headers: { RequestVerificationToken: token() }, credentials: "same-origin" });
     if (!answer.ok) throw new Error(String(answer.status));
-    const result = (await answer.json()) as { media: MediaItem[]; refused: string[]; converting: string[] };
+    const result = (await answer.json()) as { media: MediaItem[]; refused: string[]; converting: string[]; note: ImportNote | null };
     editor.media.unshift(...result.media);
+    const note = early ?? result.note;
     const said = [
-      result.refused.length > 0 ? t("ImportRefused", result.refused.join(", ")) : "",
+      note?.text ?? "",
+      note !== null && result.note !== null ? "" : result.refused.length > 0 ? t("ImportRefused", result.refused.join(", ")) : "",
       result.converting.length > 0 ? t("ImportConverting", result.converting.join(", ")) : "",
     ].filter((s) => s !== "");
-    editor.toast(said.length > 0 ? said.join(" ") : t("Imported"));
+    editor.toast(said.length > 0 ? said.join(" ") : t("Imported"), note);
     const first = result.media[0];
     editor.view({ mediaKind: first?.video ? "video" : first ? "image" : editor.ui.mediaKind, mediaSearch: "" });
   } catch {

@@ -71,4 +71,5 @@
   <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="SelectNone" xml:space="preserve"><value>Select none</value></data>
   <data name="CopyEnded" xml:space="preserve"><value>Copy finished: close the window to see the items.</value></data>
+  <data name="CopiedPartly" xml:space="preserve"><value>{0} of {1} items copied.</value></data>
 </root>

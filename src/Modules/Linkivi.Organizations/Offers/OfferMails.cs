@@ -131,13 +131,14 @@ internal static partial class OfferMails
         }
     }
 
-    /// <summary>A move to Essential waiting for the end of the period is what the coming payment pays (rule 11).</summary>
+    /// <summary>A move to Essential or less storage waiting for the end of the period is what the coming payment pays (rules 11 and 22).</summary>
     internal static RenewalReminder Renewal(Subscription subscription, BillingSettings settings, Organization organization, Guid owner)
     {
-        var amount = Subscription.PeriodPrice(subscription.NextPrice ?? subscription.MonthlyPrice, subscription.Period, settings.AnnualFreeMonths) * subscription.Screens;
+        var billed = subscription.Billed;
+        var amount = billed.Amount(subscription.Period, settings.AnnualFreeMonths);
         return new RenewalReminder(
-            owner, organization.Name, subscription.NextPlan ?? subscription.Plan, subscription.Period == BillingPeriod.Yearly, subscription.Screens,
-            amount, BillingSettings.WithVat(amount), subscription.PeriodEnd!.Value, subscription.Trialing, subscription.Card, organization.TimeZone);
+            owner, organization.Name, billed.Plan, subscription.Period == BillingPeriod.Yearly, subscription.Screens,
+            amount, BillingSettings.WithVat(amount), subscription.PeriodEnd!.Value, subscription.Trialing, subscription.Card, organization.TimeZone, billed.StorageGigabytes);
     }
 
     /// <summary>How many of the reminders are due at <paramref name="now"/>: only the last one is sent when several fall due at once.</summary>

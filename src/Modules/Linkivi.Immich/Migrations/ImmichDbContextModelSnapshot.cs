@@ -127,6 +127,11 @@ namespace Linkivi.Immich.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("problem");
 
+                    b.Property<string>("Refused")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("refused");
+
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("requested_at");

@@ -3,8 +3,8 @@
 @inject TimeProvider Clock
 @inject IStringLocalizer<OfferText> T
 
-@* « Choisir une offre » (facturation.md, rules 6 to 8; maquette reglages-offre-achat.html, frames 1 and 10): Essential or Pro, by the month
-   or the year, with the total for the screens connected. The prices shown follow the choice without a script (offers.css). *@
+@* « Choisir une offre » (facturation.md, rules 6 to 8; maquettes reglages-offre-achat.html, frames 1 and 10, and medias-limites-par-offre.html,
+   frame 7): Essential or Pro with what they give, by the month or the year, with the total for the screens connected. The prices shown follow the choice without a script (offers.css). *@
 <div class="overlay">
   <form class="modal modal-wide choose-offer" method="post" role="dialog" aria-modal="true" aria-labelledby="buy-title" @formname="buy-offer" @onsubmit="BuyAsync" data-buy-offer>
     <AntiforgeryToken />
@@ -29,6 +29,12 @@
             <span class="offer-price">
               <span data-monthly>@Money(Price(plan)) CHF <small>@T["PerScreenMonth"]</small></span>
               <span data-yearly>@Money(Yearly(plan)) CHF <small>@T["PerScreenYear"]</small></span>
+            </span>
+            <span class="offer-points" data-offer-points>
+              @foreach (var point in OfferWords.Points(Billing.LimitsOf(plan)!, T))
+              {
+                <span><Icon Name="check" />@point</span>
+              }
             </span>
           </label>
         }
