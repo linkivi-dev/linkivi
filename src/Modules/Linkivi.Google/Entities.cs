@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Linkivi.Google.Contracts;
 using Linkivi.Modularity;
 
@@ -101,7 +102,7 @@ internal sealed class ChosenFile : IOrganizationOwned
 }
 
 /// <summary>
-/// The copy of a presentation asked for by a member (ADR 0043): done in the background by <see cref="GoogleCopyWorker"/>, as that member. Its
+/// The copy of a presentation or of a document asked for by a member (ADR 0043): done in the background by <see cref="GoogleCopyWorker"/>, as that member. Its
 /// slides are media kept with the content, out of the library.
 /// </summary>
 internal sealed class GoogleCopy : IOrganizationOwned
@@ -112,11 +113,13 @@ internal sealed class GoogleCopy : IOrganizationOwned
 
     public string FileId { get; set; } = "";
 
+    public GoogleFileKind Kind { get; set; }
+
     public GoogleCopyState State { get; set; }
 
     public GoogleCopyProblem Problem { get; set; }
 
-    /// <summary>The slides announced when it was asked for, then those of the copy.</summary>
+    /// <summary>The slides announced when it was asked for, then those of the copy; the pages of a document are counted once Google gave them.</summary>
     public int SlideCount { get; set; }
 
     /// <summary>The media of the slides already kept, in order.</summary>
@@ -128,6 +131,9 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>The numbers, from 1, of the slides Google Slides skips.</summary>
     public List<int> Skipped { get; set; } = [];
 
+    /// <summary>The <see cref="PageShape"/> of each page of a document, JSON.</summary>
+    public string Shapes { get; set; } = "[]";
+
     public DateTimeOffset RequestedAt { get; set; }
 
     /// <summary>The member who asked for it: the copy is made with their rights.</summary>
@@ -138,7 +144,12 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>When the file copied was last changed in Google, as Google gave it before the first slide.</summary>
     public DateTimeOffset? FileUpdatedAt { get; set; }
 
-    public GoogleCopyView View() => new(Id, FileId, State, SlideCount, Slides, Skipped, CopiedAt, Problem, FileUpdatedAt) { SlideIds = SlideIds, RequestedAt = RequestedAt };
+    public GoogleCopyView View() => new(Id, FileId, State, SlideCount, Slides, Skipped, CopiedAt, Problem, FileUpdatedAt)
+    {
+        SlideIds = SlideIds,
+        Shapes = JsonSerializer.Deserialize<List<PageShape>>(Shapes) ?? [],
+        RequestedAt = RequestedAt,
+    };
 }
 
 /// <summary>

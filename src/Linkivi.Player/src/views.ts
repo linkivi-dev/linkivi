@@ -11,6 +11,9 @@ import { fontsOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
+import { playOrSkip, release, videoGiveUpMs, videoNudgeMs } from "./video.ts";
+import { drawDocument, type PageSource } from "./document/render.ts";
+import type { DocumentShow } from "./document/pages.ts";
 import { drawTable, type TableShow } from "./sheet/render.ts";
 import { pagesOf, tableRefreshMs, type SheetTable, type SheetTexts } from "./sheet/table.ts";
 import { drawWeatherPage, type WeatherPageShow, type WeatherTexts } from "./weather/page.ts";
@@ -32,43 +35,6 @@ export function wordmark(): HTMLElement {
   return mark;
 }
 
-/**
- * Two image and two video layers for fades without black, each over its backdrop (a blurred copy or a colour,
- * applications.md, rule 5; players.md, rule 17), the neutral screen, the « Offline » badge (rule 10) and the loading
- * note (rule 14); the whole stage turns for a portrait screen (rule 16).
- */
-
-/** How long a video in the back may take to be ready before it is asked to play, then before it is skipped. */
-const videoNudgeMs = 5_000;
-const videoGiveUpMs = 30_000;
-/** How long a ready video may take to start playing before it is skipped. */
-const videoPlayMs = 10_000;
-
-/** Empties a video no longer shown, so it gives back the device's video decoder (a Raspberry Pi has few). */
-function release(video: HTMLVideoElement): void {
-  if (!video.getAttribute("src")) return;
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-}
-
-/** `play()`, or an error when the video does not start in time: its promise may never settle on a busy decoder. */
-async function playOrSkip(video: HTMLVideoElement): Promise<void> {
-  let timer = 0;
-  const late = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => {
-      const error = new Error("The video does not start.");
-      error.name = "EncodingError";
-      reject(error);
-    }, videoPlayMs);
-  });
-  try {
-    await Promise.race([video.play(), late]);
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
-
 /** A layer got ready after the stage was asked for something else: it stays hidden. */
 function overtaken(): Error {
   const error = new Error("Something else was shown meanwhile.");
@@ -76,6 +42,11 @@ function overtaken(): Error {
   return error;
 }
 
+/**
+ * Two image and two video layers for fades without black, each over its backdrop (a blurred copy or a colour,
+ * applications.md, rule 5; players.md, rule 17), the neutral screen, the « Offline » badge (rule 10) and the loading
+ * note (rule 14); the whole stage turns for a portrait screen (rule 16).
+ */
 export class Stage {
   /** Counts what the stage is asked to show: a layer that gets ready late is not shown over what was asked after it. */
   private asked = 0;
@@ -267,6 +238,18 @@ export class Stage {
       });
     }, 1000);
     this.feedTimer = timer;
+  }
+
+  /**
+   * Draws a document (applications.md, rule 129) in a hidden layer, fades it in once its first pages are there, then moves it until its end,
+   * from `elapsed` ms after its start.
+   */
+  async showDocument(show: DocumentShow, totalMs: number, elapsed: number, source: PageSource): Promise<void> {
+    const turn = ++this.asked;
+    const back = this.pages[1 - this.frontPage];
+    if (!(await drawDocument(back, { show, totalMs, elapsedMs: elapsed, source, wanted: () => turn === this.asked }))) throw overtaken();
+    this.frontPage = 1 - this.frontPage;
+    this.reveal(back);
   }
 
   /**

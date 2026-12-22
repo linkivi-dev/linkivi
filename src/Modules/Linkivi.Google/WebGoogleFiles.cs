@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 namespace Linkivi.Google;
 
 /// <summary>
-/// The Drive API (v3), the Slides API (v1) and the Sheets API (v4, <see cref="GoogleSheetFormat"/>) on the web (ADR 0043 and 0044). The image of a slide is limited by Google to 60 a minute per account:
+/// The Drive API (v3), the Slides API (v1) and the Sheets API (v4, <see cref="GoogleSheetFormat"/>) on the web (ADR 0043 to 0045). The image of a slide is limited by Google to 60 a minute per account:
 /// Google asking to slow down is waited for, in the background copy only. Never tried with a real account yet (verifications-reelles.md).
 /// </summary>
 internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
@@ -25,6 +25,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     {
         ["application/vnd.google-apps.presentation"] = GoogleFileKind.Slides,
         ["application/vnd.google-apps.spreadsheet"] = GoogleFileKind.Sheets,
+        ["application/vnd.google-apps.document"] = GoogleFileKind.Docs,
     };
 
     /// <summary>A thumbnail is small: more is not one.</summary>
@@ -57,6 +58,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file)
         {
             return null;
+        }
+
+        if (file.Kind == GoogleFileKind.Docs)
+        {
+            return new GoogleFound(fileId, file.Name, file.Changed, GoogleFileKind.Docs);
         }
 
         if (file.Kind == GoogleFileKind.Sheets)
@@ -119,6 +125,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             : throw new HttpRequestException("Google gave no image for a slide.");
     }
 
+    public async Task<byte[]?> PdfAsync(string access, string fileId, CancellationToken cancellationToken) =>
+        await SendAsync(
+            access, $"{Drive}{Uri.EscapeDataString(fileId)}/export?mimeType=application/pdf", content => content.ReadAsByteArrayAsync(cancellationToken), patient: true, cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken) =>
         await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { Thumbnail: { } thumbnail }
             ? await download.GetAsync(thumbnail, MaxThumbnailBytes, access, cancellationToken).ConfigureAwait(false)
@@ -168,23 +179,36 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             kind);
     }
 
+    private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
+    {
+        var body = await SendAsync(access, address, content => content.ReadAsStringAsync(cancellationToken), patient, cancellationToken).ConfigureAwait(false);
+        if (body is null)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(body);
+        return document.RootElement.Clone();
+    }
+
     /// <summary>
     /// What Google answers; null for a file deleted or not shared with the account. Only a copy in the background is
     /// <paramref name="patient"/> when Google asks to slow down: a page never waits.
     /// </summary>
-    private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
+    private async Task<T?> SendAsync<T>(string access, string address, Func<HttpContent, Task<T>> read, bool patient, CancellationToken cancellationToken)
+        where T : class
     {
         for (var waits = 0; ; waits++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(address));
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
             using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
-            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
-                using var document = JsonDocument.Parse(body);
-                return document.RootElement.Clone();
+                return await read(response.Content).ConfigureAwait(false);
             }
+
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 
             switch (Judge(response.StatusCode, body))
             {
@@ -192,6 +216,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
                     return null;
                 case Refusal.Access:
                     throw new GoogleAccessException("Google no longer takes this access token.");
+                case Refusal.TooBig:
+                    throw new GoogleFileRefusedException("Google does not convert a document this heavy.");
                 case Refusal.Slow when patient && waits < MaxWaits:
                     await Task.Delay(response.Headers.RetryAfter?.Delta is { } asked && asked < LongestWait ? asked : Wait, cancellationToken).ConfigureAwait(false);
                     break;
@@ -212,6 +238,9 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         /// <summary>Too many calls: Google takes them again a little later.</summary>
         Slow,
 
+        /// <summary>A document over the 10 MB Google converts.</summary>
+        TooBig,
+
         /// <summary>Google down, or Linkivi's registration at Google incomplete (an API not turned on).</summary>
         Down,
     }
@@ -222,6 +251,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         HttpStatusCode.Unauthorized => Refusal.Access,
         HttpStatusCode.TooManyRequests => Refusal.Slow,
         HttpStatusCode.Forbidden when body.Contains("ateLimitExceeded", StringComparison.Ordinal) => Refusal.Slow,
+        HttpStatusCode.Forbidden when body.Contains("exportSizeLimitExceeded", StringComparison.Ordinal) => Refusal.TooBig,
         HttpStatusCode.Forbidden when body.Contains("appNotAuthorizedToFile", StringComparison.Ordinal)
             || body.Contains("insufficientFilePermissions", StringComparison.Ordinal) => Refusal.Gone,
         _ => Refusal.Down,

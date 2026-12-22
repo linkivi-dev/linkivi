@@ -1,0 +1,8 @@
+/* Google Docs en plein écran (applications.md, règle 129 ; maquettes/applications-google.html, partie 6). */
+.document { position: absolute; inset: 0; overflow: hidden; }
+.document-strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.document-page { position: relative; overflow: hidden; background: #fff; }
+.document-page img { position: absolute; max-width: none; }
+.document-view { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.document-view.is-on { opacity: 1; }
+.document-view .document-page { position: absolute; box-shadow: 0 .4vmin 2.4vmin rgba(0, 0, 0, .28); }

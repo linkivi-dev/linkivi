@@ -1,0 +1,227 @@
+@* The window of a Google Docs content (applications.md, rules 129 to 129 quater; maquette applications-google, section 6): on the left the
+   document, « Depuis Google », the name, how the pages are shown, the period; on the right the document as the screens draw it, by the
+   composer bundle (documentPreview.ts), which follows the fields. *@
+@using System.Text.Json
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<PlaylistText> W
+
+<div class="overlay">
+  <form class="modal modal-preview rss-window docs-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="google-content" @onsubmit="OnSubmit"
+        data-google-window data-layout="@Shown.Layout" data-total-template="@T["TotalSlides", "{0}", "{1}"]">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.GoogleDocs" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body settings">
+        <fieldset class="rss-fields" disabled="@(!CanEdit)">
+          <legend class="sr-only">@T["Settings"]</legend>
+          <div class="set">
+            <div class="set-title"><b>@T["File"]</b></div>
+            <div class="media-pick">
+              <span class="media-pick-thumb">@if (Shown.Pages is [var first, ..])
+                {
+                  <img src="/media/@first/thumbnail" alt="" />
+                }
+                else
+                {
+                  <AppDot App="@Applications.GoogleDocs" />
+                }</span>
+              <span>
+                <b>@Shown.Title</b>@if (Shown.Pages.Count > 0)
+                {
+                  <small>@(Shown.Count == 1 ? T["DocsMetaOne", T[Shape]] : T["DocsMeta", Shown.Count, T[Shape]])</small>
+                }
+                <span class="row-actions">
+                  @if (CanEdit)
+                  {
+                    <a class="btn btn-secondary btn-small" href="@Back?add=@Applications.GoogleDocs&content=@Content.Id">@T["ChangeFile"]</a>
+                  }
+                  <a class="btn btn-ghost btn-small" href="@IGoogleFiles.OpenAddress(Shown.FileId, GoogleFileKind.Docs)" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["Open"]</a>
+                </span>
+              </span>
+            </div>
+            @if (State.Check is { Gone: true })
+            {
+              <p class="alert alert-warn" data-google-gone>@T["GoneText"]</p>
+            }
+          </div>
+          <GoogleCopyField Settings="Shown" State="State" Zone="Zone" CanEdit="CanEdit" CanManage="CanManage" Error="@Error" />
+          <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+            <label class="field-label" for="content-name">@W["NameInPlaylist"]</label>
+            <input id="content-name" name="Name" value="@Shown.Name" placeholder="@Shown.Title" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+            @if (Errors.ContainsKey("Name"))
+            {
+              <span class="error">@W["NameTooLong", ContentSettings.NameMaxLength]</span>
+            }
+          </div>
+          <div class="set field">
+            <SegmentedChoice Name="Layout" Legend="@T["DocsLayout"]" LegendClass="field-label" Value="@Shown.Layout" Options="@Choices("DocsLayout_", GoogleDocsSettings.Scroll, GoogleDocsSettings.Two, GoogleDocsSettings.One)" />
+            @foreach (var shown in new[] { GoogleDocsSettings.Scroll, GoogleDocsSettings.Two, GoogleDocsSettings.One })
+            {
+              <span class="hint when-@shown">@T["DocsLayoutHint_" + shown]</span>
+            }
+          </div>
+          <div class="set field when-scroll @(Errors.ContainsKey("Total") ? "invalid" : "")">
+            <SegmentedChoice Name="Speed" Legend="@T["DocsSpeed"]" LegendClass="field-label" Value="@Shown.Speed" Options="@Choices("DocsSpeed_", GoogleDocsSettings.Slow, GoogleDocsSettings.Normal, GoogleDocsSettings.Fast)" />
+            <div class="total"><span>@T["DocsSpeedTotal"]</span><b data-document-speed>@Durations.Clock((Shown with { Layout = GoogleDocsSettings.Scroll }).TotalSeconds)</b></div>
+            @if (Errors.ContainsKey("Total"))
+            {
+              <span class="error">@T["DocsScrollTooLong"]</span>
+            }
+          </div>
+          <div class="set field when-pages @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+            <label class="field-label when-one" for="doc-seconds">@T["SecondsPerPage"]</label>
+            <label class="field-label when-two" for="doc-seconds">@T["DocsSecondsTwo"]</label>
+            <Stepper Id="doc-seconds" Name="Seconds" Value="@DurationText.Format(Shown.SecondsPerPage)" Kind="duration" Min="@Applications.MinSeconds"
+                     Max="@Applications.MaxSeconds" Step="5" MinusLabel="@W["DurationLess"]" PlusLabel="@W["DurationMore"]" />
+            @if (Errors.ContainsKey("Seconds"))
+            {
+              <span class="error">@W["DurationInvalid"]</span>
+            }
+            @if (Errors.ContainsKey("Total"))
+            {
+              <span class="error">@T["DocsTooLong"]</span>
+            }
+            <div class="total"><span data-document-each>@T["TotalSlides", Shown.Views, DurationText.Format(Shown.SecondsPerPage)]</span><b data-document-total>@Durations.Clock(Shown.Views * Shown.SecondsPerPage)</b></div>
+          </div>
+          <div class="set line">
+            <label class="switch"><span>@T["DocsTrim"]</span><input class="sr-only" type="checkbox" name="Trim" value="on" checked="@Shown.Trim" /><span class="track" aria-hidden="true"></span></label>
+            <span class="hint">@T["DocsTrimHint"]</span>
+          </div>
+          <div class="set field">
+            <SegmentedChoice Name="Surround" Legend="@T["DocsSurround"]" LegendClass="field-label" Value="@Shown.Surround"
+                             Options="@([(GoogleDocsSettings.Dark, W["LookDark"].Value), (GoogleDocsSettings.Light, W["LookLight"].Value), (GoogleDocsSettings.Color, W["LookColor"].Value)])" />
+          </div>
+          <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
+                        To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
+        </fieldset>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@(W["Preview"] + " ")@foreach (var shown in new[] { GoogleDocsSettings.Scroll, GoogleDocsSettings.Two, GoogleDocsSettings.One })
+            {
+              <span class="muted when-@shown">· @T["DocsLayout_" + shown].Value.ToLowerInvariant()</span>
+            }</h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@W["PreviewFormat"]</legend>
+              @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@format" Class="i-sm" />@W[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        @if (Shown.Pages.Count > 0)
+        {
+          <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-document-preview></div>
+          <p class="hint">@T["DocsPreviewHint"]</p>
+          <script type="application/json" data-document-data>@((MarkupString)Data())</script>
+        }
+        else
+        {
+          <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")"><span class="canva-stage-wait"><AppDot App="@Applications.GoogleDocs" />@T["DocsNoPagesYet"]</span></div>
+        }
+      </div>
+    </div>
+    @if (!CanEdit)
+    {
+      <div class="modal-foot"><span class="muted">@W["ReadOnlyNote"]</span><a class="btn btn-secondary" href="@Back">@T["Close"]</a></div>
+    }
+    else
+    {
+      <div class="modal-foot split">
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove" formnovalidate><Icon Name="trash" Class="i-sm" />@W["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@W["Save"]</button>
+        </span>
+      </div>
+    }
+  </form>
+</div>
+
+@code {
+  private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  /// <summary>The settings shown: those saved, or those posted when a setting was refused.</summary>
+  [Parameter, EditorRequired]
+  public GoogleDocsSettings Shown { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>Its copies, what Google said of the document lately, and whether the account answers.</summary>
+  [Parameter, EditorRequired]
+  public GoogleState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  /// <summary>Why « Mettre à jour depuis Google » was refused, under « Depuis Google ».</summary>
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>« A4 portrait », or the shape alone for another size of paper.</summary>
+  private string Shape
+  {
+    get
+    {
+      var ratio = Shown.Shapes is [var first, ..] ? first.Ratio : 1;
+      return Math.Abs(ratio - 1.4142) < 0.01 ? "DocsA4Portrait" : Math.Abs(ratio - (1 / 1.4142)) < 0.01 ? "DocsA4Landscape" : ratio > 1 ? "ShapePortrait" : "ShapeLandscape";
+    }
+  }
+
+  private (string Value, string Label)[] Choices(string prefix, params string[] values) => [.. values.Select(v => (v, T[prefix + v].Value))];
+
+  /// <summary>The pages and the times of each choice, as the player gets them; « &lt; » escaped so that the script cannot be closed.</summary>
+  private string Data()
+  {
+    var pages = new Dictionary<string, object>();
+    var seconds = new Dictionary<string, int>();
+    foreach (var trim in new[] { false, true })
+    {
+      var suffix = trim ? "-trim" : "";
+      var scroll = Shown with { Trim = trim, Layout = GoogleDocsSettings.Scroll };
+      pages["scroll" + suffix] = PagesOf(scroll);
+      pages["whole" + suffix] = PagesOf(scroll with { Layout = GoogleDocsSettings.One });
+      foreach (var speed in new[] { GoogleDocsSettings.Slow, GoogleDocsSettings.Normal, GoogleDocsSettings.Fast })
+      {
+        seconds[speed + suffix] = (scroll with { Speed = speed }).TotalSeconds;
+      }
+    }
+
+    var backgrounds = new[] { GoogleDocsSettings.Dark, GoogleDocsSettings.Light, GoogleDocsSettings.Color }.ToDictionary(s => s, s => (Shown with { Surround = s }).SurroundColor);
+    return JsonSerializer.Serialize(new { pages, seconds, backgrounds }, Json).Replace("<", "\\u003c", StringComparison.Ordinal);
+  }
+
+  private static object PagesOf(GoogleDocsSettings settings) =>
+    settings.Shown.Select(p => new { url = $"/media/{p.MediaId}", p.Ratio, p.Left, p.Top, p.Right, p.Bottom }).ToList();
+}

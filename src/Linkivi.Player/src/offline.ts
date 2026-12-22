@@ -46,7 +46,7 @@ export function weathersOf(item: { weather?: { url: string } | null; composition
   }
 }
 
-/** The files a content needs: its image or video, or every media of a composition (compositions.md, rule 27). */
-export function filesOf(item: { url: string; composition?: string | null; media?: readonly string[] | null }): string[] {
-  return item.composition ? [...(item.media ?? [])] : item.url ? [item.url] : [];
+/** The files a content needs: its image or video, every media of a composition (compositions.md, rule 27) or every page of a document (applications.md, rule 129). */
+export function filesOf(item: { url: string; media?: readonly string[] | null }): string[] {
+  return item.media ? [...item.media] : item.url ? [item.url] : [];
 }

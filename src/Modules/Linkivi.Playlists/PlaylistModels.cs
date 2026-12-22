@@ -57,6 +57,9 @@ public sealed record ContentView(
     /// <summary>A presentation of the company's Google account (applications.md, rules 120 to 130).</summary>
     public bool IsGoogleSlides => Application == Applications.GoogleSlides;
 
+    /// <summary>A document of the company's Google account (applications.md, rule 129).</summary>
+    public bool IsGoogleDocs => Application == Applications.GoogleDocs;
+
     public bool IsGoogleSheets => Application == Applications.GoogleSheets;
 
     /// <summary>An album of the company's Immich server (applications.md, rules 108 to 117).</summary>
@@ -81,6 +84,12 @@ public sealed record ContentView(
 
     /// <summary>The settings of a Google Slides content; null for another content.</summary>
     public GoogleSlidesSettings? GoogleSlides { get; init; }
+
+    /// <summary>The settings of a Google Docs content; null for another content.</summary>
+    public GoogleDocsSettings? GoogleDocs { get; init; }
+
+    /// <summary>What a Google Slides and a Google Docs content share: the file and its copies; null for another content.</summary>
+    public GooglePagesSettings? GooglePages => (GooglePagesSettings?)GoogleSlides ?? GoogleDocs;
 
     /// <summary>The file, the cells and the look of a Google Sheets content; null for another application.</summary>
     public GoogleSheetsSettings? GoogleSheets { get; init; }

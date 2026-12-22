@@ -54,6 +54,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     /// <summary>A Google Sheets content: the cells and how they are drawn (applications.md, rule 128); null otherwise.</summary>
     public TableShow? Table { get; init; }
 
+    /// <summary>A Google Docs content: its pages and how they are shown (applications.md, rule 129); null otherwise.</summary>
+    public DocumentShow? Document { get; init; }
+
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
 
@@ -94,6 +97,19 @@ public sealed record WeatherShow(
 /// </summary>
 public sealed record TableShow(
     string FileId, int Tab, string? Range, string Title, bool Header, int RowsPerPage, int SecondsPerPage, bool Time, string Look);
+
+/// <summary>
+/// How a Google Docs content shows its document (applications.md, rule 129): <paramref name="Layout"/> « scroll » (from the start to the end,
+/// once, while the content lasts), « two » or « one » page at a time, each for <paramref name="SecondsPerView"/>; <paramref name="Background"/>
+/// (« #RRGGBB ») around the pages.
+/// </summary>
+public sealed record DocumentShow(IReadOnlyList<DocumentPage> Pages, string Layout, int SecondsPerView, string Background);
+
+/// <summary>
+/// A page of a document: its image, its height for a width of 1, and the part of it that is shown, in shares of the page (0, 0, 1 and 1 for
+/// the whole page).
+/// </summary>
+public sealed record DocumentPage(Guid MediaId, double Ratio, double Left, double Top, double Right, double Bottom);
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>
 public sealed record PublishedPlaylist(Guid Id, string Name, int Revision, IReadOnlyList<PublishedContent> Contents);

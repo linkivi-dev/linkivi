@@ -1,6 +1,6 @@
 @* The coloured round mark of an application of the Store, with its letters or its icon (charte, « Icônes d'applications »). *@
 
-<span class="app-dot @Class @(Item.Installed is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.Immich ? "is-brand" : "")" style="background:@Item.Color" aria-hidden="true">@if (Item.Installed == Applications.Canva)
+<span class="app-dot @Class @(Item.Installed is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.Immich ? "is-brand" : "")" style="background:@Item.Color" aria-hidden="true">@if (Item.Installed == Applications.Canva)
   {
     <CanvaLogo />
   }
@@ -11,6 +11,10 @@
   else if (Item.Installed == Applications.GoogleSheets)
   {
     <GoogleSheetsLogo />
+  }
+  else if (Item.Installed == Applications.GoogleDocs)
+  {
+    <GoogleDocsLogo />
   }
   else if (Item.Installed == Applications.Immich)
   {

@@ -26,7 +26,7 @@ internal static class GoogleSteps
         response.Headers.Location is { IsAbsoluteUri: true } absolute ? absolute.PathAndQuery : response.Headers.Location?.OriginalString ?? "";
 
     public static Task<HttpResponseMessage> InstallAsync(HttpClient client, string app = "google-slides") =>
-        PostAsync(client, $"/settings/apps?add=true&app={(app == "google-sheets" ? "GoogleSheets" : "GoogleSlides")}", "install-app", ("app", app));
+        PostAsync(client, $"/settings/apps?add=true&app={app switch { "google-sheets" => "GoogleSheets", "google-docs" => "GoogleDocs", _ => "GoogleSlides" }}", "install-app", ("app", app));
 
     /// <summary>« Continuer avec Google » up to the fake Google page: the address of « Autoriser » (« allow »), of the box left empty (« untick ») or of « Refuser » (« refuse »).</summary>
     public static async Task<string> StartAsync(HttpClient client, string answer = "allow")

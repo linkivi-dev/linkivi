@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// The Canva and Google Slides contents not on the screens yet (applications.md, rules 102 and 123): their first export or copy waits or runs.
+/// The Canva, Google Slides and Google Docs contents not on the screens yet (applications.md, rules 102, 123 and 129): their first export or copy waits or runs.
 /// A first copy asked again counts too. An update keeps the pages shown, and a failure is told in the list, so neither counts.
 /// </summary>
 internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns designs, IGoogleFiles files) : IPreparingContents
@@ -20,10 +20,10 @@ internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns des
         }
 
         var items = await db.Items.AsNoTracking()
-            .Where(i => playlistIds.Contains(i.PlaylistId) && (i.Application == Applications.Canva || i.Application == Applications.GoogleSlides))
+            .Where(i => playlistIds.Contains(i.PlaylistId) && (i.Application == Applications.Canva || i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs))
             .Select(i => new { i.PlaylistId, i.Application, i.Settings }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var canva = items.Select(i => (i.PlaylistId, Settings: Applications.ReadCanva(i.Application, i.Settings)!)).Where(x => x.Settings is { ExportedAt: null }).ToList();
-        var google = items.Select(i => (i.PlaylistId, Settings: Applications.ReadGoogleSlides(i.Application, i.Settings)!)).Where(x => x.Settings is { CopiedAt: null }).ToList();
+        var google = items.Select(i => (i.PlaylistId, Settings: Applications.ReadGooglePages(i.Application, i.Settings)!)).Where(x => x.Settings is { CopiedAt: null }).ToList();
         var running = new List<(Guid PlaylistId, string Name)>();
         if (canva.Count > 0)
         {

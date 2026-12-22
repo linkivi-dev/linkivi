@@ -37,6 +37,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
         [Applications.Canva] = IIntegrations.Canva,
         [Applications.GoogleSlides] = IIntegrations.Google,
         [Applications.GoogleSheets] = IIntegrations.Google,
+        [Applications.GoogleDocs] = IIntegrations.Google,
     };
 
     /// <summary>
@@ -64,7 +65,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
 
     /// <summary>The applications installed and uninstalled in the Store only (rule 17 ter; ADR 0031).</summary>
-    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.Immich];
+    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.Immich];
 
     /// <summary>The standard applications, then those the organization installed.</summary>
     public async Task<IReadOnlyList<string>> AllAsync(CancellationToken cancellationToken = default)
@@ -100,7 +101,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
 
     /// <summary>
     /// The applications whose contents leave the screens at « Publier » while they are off or uninstalled (applications.md, rules 57 and 63):
-    /// Flux RSS turned off, Météo, Canva, Google Slides, Google Sheets and Immich not installed or turned off.
+    /// Flux RSS turned off, Météo, Canva, Google Slides, Google Sheets, Google Docs and Immich not installed or turned off.
     /// </summary>
     public static async Task<IReadOnlySet<string>> LeavingAsync(PlaylistsDbContext db, CancellationToken cancellationToken = default)
     {
@@ -110,7 +111,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     }
 
     /// <summary>The applications whose contents and elements leave the screens with them (rule 57, an exception to rule 17).</summary>
-    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.Immich];
+    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.Immich];
 
     /// <summary>
     /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once; what it had brought to the

@@ -37,6 +37,9 @@ internal interface IGoogleFileSource
     /// <summary>A slide as an image, never over <paramref name="maxBytes"/> (<see cref="GoogleFileRefusedException"/>).</summary>
     Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken);
 
+    /// <summary>A document as a PDF; null when it is gone; one Google does not convert throws <see cref="GoogleFileRefusedException"/>.</summary>
+    Task<byte[]?> PdfAsync(string access, string fileId, CancellationToken cancellationToken);
+
     /// <summary>
     /// The cells of a tab, or of a range of it, never over <paramref name="limit"/>, without the rows and the columns hidden in Google; null
     /// when the file is gone.
@@ -47,7 +50,7 @@ internal interface IGoogleFileSource
     Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken);
 }
 
-/// <summary>A file as Google gives it: the slides and the shape of a presentation, or the tabs of a spreadsheet.</summary>
+/// <summary>A file as Google gives it: the slides and the shape of a presentation, or the tabs of a spreadsheet; the pages of a document are only in its PDF.</summary>
 internal sealed record GoogleFound(string Id, string Name, DateTimeOffset? UpdatedAt, GoogleFileKind Kind)
 {
     public int Width { get; init; }

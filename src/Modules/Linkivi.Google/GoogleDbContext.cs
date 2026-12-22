@@ -61,6 +61,8 @@ internal sealed class GoogleDbContext(DbContextOptions<GoogleDbContext> options,
             copy.Property(c => c.FileId).HasMaxLength(GoogleAccount.IdMaxLength);
             copy.Property(c => c.State).HasConversion<string>().HasMaxLength(16);
             copy.Property(c => c.Problem).HasConversion<string>().HasMaxLength(16);
+            copy.Property(c => c.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(GoogleFileKind.Slides);
+            copy.Property(c => c.Shapes).HasColumnType("jsonb").HasDefaultValueSql("'[]'");
             copy.HasIndex(c => c.State);
         });
     }

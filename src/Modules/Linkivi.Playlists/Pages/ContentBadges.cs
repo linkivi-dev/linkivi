@@ -12,7 +12,7 @@ internal static class ContentBadges
             return content.AlsoIn.Count == 0 ? [] : [text["AlsoIn", string.Join(", ", content.AlsoIn)]];
         }
 
-        if (content.IsCanva || content.IsGoogleSlides || content.IsGoogleSheets)
+        if (content.IsCanva || content.GooglePages is not null || content.IsGoogleSheets)
         {
             return [];
         }

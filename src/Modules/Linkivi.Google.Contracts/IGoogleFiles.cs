@@ -9,11 +9,12 @@ public enum GoogleReach
     Down,
 }
 
-/// <summary>The Google application a file belongs to: a presentation or a spreadsheet.</summary>
+/// <summary>The Google application a file belongs to: a presentation, a spreadsheet or a document.</summary>
 public enum GoogleFileKind
 {
     Slides,
     Sheets,
+    Docs,
 }
 
 /// <summary>A tab of a spreadsheet, by Google's stable id: it is found again once renamed.</summary>
@@ -22,7 +23,7 @@ public sealed record GoogleTab(int Id, string Name);
 /// <summary>
 /// A file the company chose in Google's window (applications.md, rule 122): <paramref name="Slides"/> counts every slide,
 /// <paramref name="Skipped"/> those Google Slides skips; <paramref name="Width"/> and <paramref name="Height"/> give its shape only. A
-/// spreadsheet has <see cref="Tabs"/> instead (rule 128).
+/// spreadsheet has <see cref="Tabs"/> instead (rule 128); the pages of a document are known once it is copied (rule 129).
 /// </summary>
 public sealed record GoogleFile(string Id, string Name, int Slides, int Skipped, int Width, int Height, DateTimeOffset? UpdatedAt)
 {
@@ -69,8 +70,8 @@ public enum GoogleCopyProblem
 }
 
 /// <summary>
-/// The copy of a presentation in the background (applications.md, rule 123): an image per slide, in order, kept with the content, never in the
-/// library; <paramref name="Skipped"/> gives the numbers, from 1, of the slides Google Slides skips.
+/// The copy of a presentation or of a document in the background (applications.md, rules 123 and 129): an image per slide or per page, in order,
+/// kept with the content, never in the library; the pages of a document are not counted before Google gave them (0); <paramref name="Skipped"/> gives the numbers, from 1, of the slides Google Slides skips.
 /// </summary>
 public sealed record GoogleCopyView(
     Guid Id, string FileId, GoogleCopyState State, int SlideCount, IReadOnlyList<Guid> Slides, IReadOnlyList<int> Skipped, DateTimeOffset? CopiedAt,
@@ -79,8 +80,17 @@ public sealed record GoogleCopyView(
     /// <summary>Google's stable ids of the slides, in order: a slide chosen is found again once the presentation is reordered.</summary>
     public IReadOnlyList<string> SlideIds { get; init; } = [];
 
+    /// <summary>The shape of each page of a document, in order; empty for a presentation.</summary>
+    public IReadOnlyList<PageShape> Shapes { get; init; } = [];
+
     public DateTimeOffset RequestedAt { get; init; }
 }
+
+/// <summary>
+/// The shape of a page of a document: its height for a width of 1, and where its text and its pictures are, in shares of the page, so that its
+/// white margins can be cut without touching the image; <paramref name="Blank"/> when nothing is written on it.
+/// </summary>
+public sealed record PageShape(double Ratio, double Left, double Top, double Right, double Bottom, bool Blank = false);
 
 /// <summary>A file as Google gives it now: when it was last changed, or deleted or no longer shared with the account.</summary>
 public sealed record GoogleFileCheck(string FileId, DateTimeOffset? UpdatedAt, bool Gone);
@@ -99,11 +109,11 @@ public interface IGoogleFiles
 
     const string CopiesPath = "/google/copies";
 
-    /// <summary>At most 100 slides, as a slideshow.</summary>
+    /// <summary>At most 100 slides or pages, as a slideshow.</summary>
     const int MaxSlides = 100;
 
     static string OpenAddress(string fileId, GoogleFileKind kind = GoogleFileKind.Slides) =>
-        $"https://docs.google.com/{(kind == GoogleFileKind.Sheets ? "spreadsheets" : "presentation")}/d/{Uri.EscapeDataString(fileId)}/edit";
+        $"https://docs.google.com/{kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "document", _ => "presentation" }}/d/{Uri.EscapeDataString(fileId)}/edit";
 
     /// <summary>The files of this kind chosen, the last one first. Every member.</summary>
     Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default);

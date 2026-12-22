@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// A copy is done (applications.md, rules 123 and 124; ADR 0043): its slides join every content of the company that waits for it, a first copy
+/// A copy is done (applications.md, rules 123, 124 and 129; ADR 0043): its slides or its pages join every content of the company that waits for it, a first copy
 /// or an update, and their playlists wait for « Publier »; the slides an update replaced are then deleted once nothing uses them. A failed copy
 /// changes nothing: the window of the content tells it.
 /// </summary>
@@ -38,22 +38,35 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     }
 
     /// <summary>The settings of a content once <paramref name="done"/> gives its slides; a slide chosen that left the presentation leaves the choice.</summary>
-    public static GoogleSlidesSettings Joined(GoogleSlidesSettings settings, GoogleCopyView done)
+    public static GooglePagesSettings Joined(GooglePagesSettings settings, GoogleCopyView done)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(done);
-        var chosen = settings.Chosen.Select(n => NumberIn(done, settings, n)).OfType<int>().Order().ToList();
-        var all = settings.AllPages || chosen.Count == 0;
-        return settings with
+        settings = settings with
         {
             CopyId = done.Id,
             UpdateId = settings.UpdateId == done.Id ? null : settings.UpdateId,
             Pages = done.Slides,
             PageCount = done.SlideCount,
-            SlideIds = done.SlideIds,
-            Skipped = done.Skipped,
             CopiedAt = done.CopiedAt,
             FileUpdatedAt = done.FileUpdatedAt,
+        };
+        return settings switch
+        {
+            GoogleSlidesSettings slides => Joined(slides, done),
+            GoogleDocsSettings document when done.Shapes is [var first, ..] => document with { Shapes = done.Shapes, Width = 1000, Height = (int)Math.Round(1000 * first.Ratio) },
+            _ => settings,
+        };
+    }
+
+    private static GoogleSlidesSettings Joined(GoogleSlidesSettings settings, GoogleCopyView done)
+    {
+        var chosen = settings.Chosen.Select(n => NumberIn(done, settings, n)).OfType<int>().Order().ToList();
+        var all = settings.AllPages || chosen.Count == 0;
+        return settings with
+        {
+            SlideIds = done.SlideIds,
+            Skipped = done.Skipped,
             AllPages = all,
             Chosen = all ? [] : chosen,
         };
@@ -74,7 +87,7 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     /// Whether an update can take the place of the slides shown: no slide left to pass, or over 60 minutes, and the version before keeps
     /// playing (rule 122); the row then says why.
     /// </summary>
-    public static GoogleAddOutcome? Unfit(GoogleSlidesSettings settings, GoogleCopyView done)
+    public static GoogleAddOutcome? Unfit(GooglePagesSettings settings, GoogleCopyView done)
     {
         var joined = Joined(settings, done);
         return joined.PlayedCount == 0 ? GoogleAddOutcome.NoSlide : joined.TotalSeconds > Applications.MaxSeconds ? GoogleAddOutcome.TooLong : null;
@@ -95,8 +108,8 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     /// <summary>Whether contents took the slides, so that slides no content uses any more may go.</summary>
     private async Task<bool> JoinAsync(GoogleCopyView done, CancellationToken cancellationToken)
     {
-        var waiting = (await db.Items.Where(i => i.Application == Applications.GoogleSlides).ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Select(i => (Item: i, Settings: Applications.ReadGoogleSlides(i.Application, i.Settings)!))
+        var waiting = (await db.Items.Where(i => i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs).ToListAsync(cancellationToken).ConfigureAwait(false))
+            .Select(i => (Item: i, Settings: Applications.ReadGooglePages(i.Application, i.Settings)!))
             .Where(x => (x.Settings.CopyId == done.Id && x.Settings.CopiedAt is null) || (x.Settings.UpdateId == done.Id && Unfit(x.Settings, done) is null))
             .ToList();
         if (waiting.Count == 0)

@@ -66,6 +66,11 @@
 
 /* Google Sheets : la même fenêtre que Flux RSS (applications.md, règle 128). */
 .sheets-window:not(:has([name="Cells"][value="range"]:checked)) .when-range { display: none; }
+.docs-window:not([data-layout="scroll"]) .when-scroll, .docs-window:not([data-layout="two"]) .when-two, .docs-window:not([data-layout="one"]) .when-one, .docs-window[data-layout="scroll"] .when-pages { display: none; }
+.docs-window .preview .hint { margin: 0; font-size: 12px; color: var(--text-2); }
+.docs-window .set.line > label.switch:first-child { width: auto; flex: 1; justify-content: space-between; font-size: 13px; color: var(--text); }
+.docs-window .media-pick-thumb { display: grid; place-items: center; overflow: hidden; }
+.docs-window .preview-stage { cursor: pointer; }
 .sheets-window .preview { overflow-y: auto; }
 .sheets-window .preview .hint { margin: 0; font-size: 12px; color: var(--text-2); }
 .sheets-window [hidden] { display: none; }

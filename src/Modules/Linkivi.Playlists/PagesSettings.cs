@@ -2,7 +2,7 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// What a content made of pages taken elsewhere keeps, whatever the pages come from: a Canva design (applications.md, rules 88 to 93) or a
-/// Google Slides presentation (rules 122 to 127). The pages are written once the export or the copy is done; until then the content waits,
+/// Google Slides presentation or a Google Docs document (rules 122 to 127 and 129). The pages are written once the export or the copy is done; until then the content waits,
 /// out of the screens.
 /// </summary>
 public abstract record PagesSettings

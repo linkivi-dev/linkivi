@@ -19,7 +19,7 @@ internal static class FakeGooglePicker
             title = t["PickTitle"].Value,
             select = t["PickSelect"].Value,
             cancel = t["PickCancel"].Value,
-            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind == GoogleFileKind.Sheets ? "spreadsheets" : "presentations" }),
+            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "documents", _ => "presentations" } }),
         });
         return $"const fake = {data};\n" + Window;
     }
@@ -62,7 +62,7 @@ internal static class FakeGooglePicker
             } };
           }
         }
-        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets" }, DocsViewMode: { LIST: "list", GRID: "grid" },
+        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets", DOCUMENTS: "documents" }, DocsViewMode: { LIST: "list", GRID: "grid" },
           Feature: { MULTISELECT_ENABLED: "multiselect", SUPPORT_DRIVES: "drives" }, Action: { PICKED: "picked", CANCEL: "cancel" } } };
         """;
 }

@@ -112,7 +112,7 @@ else if (view is not null && Access.CanEdit && GoogleWords.KindOf(AddApp) is { }
 {
   <GooglePicker Kind="googleKind" Back="@Back" Version="view.Version" Files="googleFiles" Uses="googleUses" Search="@Search" Position="Position" Formats="PreviewFormat.Of(view.Screens)" Zone="canvaZone"
                 DefaultSeconds="defaultSeconds" CanManage="Access.CanManage" Error="@dialogError" Refused="GoogleRefused" OnSubmit="PickGoogleAsync" OnPicked="KeepGoogleAsync"
-                ContentId="@(Opened?.Application == AddApp ? Opened?.Id : null)" Chosen="@(Form("FileId") ?? GoogleFileId ?? Opened?.GoogleSlides?.FileId ?? Opened?.GoogleSheets?.FileId)" />
+                ContentId="@(Opened?.Application == AddApp ? Opened?.Id : null)" Chosen="@(Form("FileId") ?? GoogleFileId ?? Opened?.GooglePages?.FileId ?? Opened?.GoogleSheets?.FileId)" />
 }
 else if (view is not null && Access.CanEdit && AddApp == Applications.Immich)
 {
@@ -154,9 +154,15 @@ else if (view is not null && Opened is { Canva: { } canva } designed)
 }
 else if (view is not null && Opened is { GoogleSlides: { } google } presented)
 {
-  <GoogleDialog Content="presented" Shown="@(postedGoogle ?? google)" Errors="contentErrors" State="GoogleState.Of(google, googleCopies, googleChecks)" Zone="canvaZone"
+  <GoogleDialog Content="presented" Shown="@(postedGoogle as GoogleSlidesSettings ?? google)" Errors="contentErrors" State="GoogleState.Of(google, googleCopies, googleChecks)" Zone="canvaZone"
                 Back="@Back" CanEdit="Access.CanEdit" CanManage="Access.CanManage" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Error="@dialogError"
                 OnSubmit="() => SaveGoogleAsync(presented)" />
+}
+else if (view is not null && Opened is { GoogleDocs: { } document } documentContent)
+{
+  <DocsDialog Content="documentContent" Shown="@(postedGoogle as GoogleDocsSettings ?? document)" Errors="contentErrors" State="GoogleState.Of(document, googleCopies, googleChecks)" Zone="canvaZone"
+              Back="@Back" CanEdit="Access.CanEdit" CanManage="Access.CanManage" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Error="@dialogError"
+              OnSubmit="() => SaveGoogleAsync(documentContent)" />
 }
 else if (view is not null && Opened is { GoogleSheets: { } } tableContent && sheet is { } shownSheet)
 {

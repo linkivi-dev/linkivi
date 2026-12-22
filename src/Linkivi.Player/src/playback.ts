@@ -12,6 +12,7 @@ import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import { clipAt, momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
+import { firstPages } from "./document/pages.ts";
 import { pagesOf, tableOf } from "./sheet/table.ts";
 import { forecastOf, type Forecast } from "./weather/forecast.ts";
 
@@ -225,6 +226,13 @@ export class Playback {
     if (item.table) {
       return this.showTable(item.table, since, ticket);
     }
+    if (item.document) {
+      for (const page of firstPages(item.document)) await this.source(page.url);
+      this.onTime(ticket);
+      const elapsed = since === null ? 0 : this.clock() - since;
+      await this.stage.showDocument(item.document, item.durationSeconds * 1000, elapsed, (url) => this.quietly(url));
+      return undefined;
+    }
     if (item.composition) {
       const page = JSON.parse(item.composition) as Page;
       const sources = new Map<string, string>();
@@ -405,16 +413,30 @@ export class Playback {
 
   /** The file of the next entry of a synchronized loop, fetched without a note so that it is ready at its time. */
   private prefetch(item: PlayerState["images"][number]): void {
-    if (item.feed || item.weather || item.table || item.composition || item.scene || this.sources.has(item.url)) return;
+    if (item.feed || item.weather || item.table || item.composition || item.scene) return;
+    const url = item.document ? item.document.pages[0]?.url : item.url;
+    if (!url || this.sources.has(url)) return;
     const bridge = nativeBridge();
     if (bridge) {
-      bridge.file(item.url);
+      bridge.file(url);
       return;
     }
-    void (async () => {
-      const blob = await kept(item.url, (share) => download(this.token, item.url, share));
-      if (!this.sources.has(item.url)) this.sources.set(item.url, URL.createObjectURL(blob));
-    })().catch(() => undefined);
+    void this.quietly(url).catch(() => undefined);
+  }
+
+  /** A file fetched without a note: nobody waits for it. */
+  private async quietly(url: string): Promise<string> {
+    const ready = this.sources.get(url);
+    if (ready !== undefined) return ready;
+    const bridge = nativeBridge();
+    const found = bridge
+      ? await keptByShell(bridge, url, () => undefined, (ms) => new Promise((done) => window.setTimeout(done, ms)))
+      : await kept(url, (share) => download(this.token, url, share));
+    const known = this.sources.get(url);
+    if (known !== undefined) return known;
+    const source = typeof found === "string" ? found : URL.createObjectURL(found);
+    this.sources.set(url, source);
+    return source;
   }
 
   private async source(url: string): Promise<string> {

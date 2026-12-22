@@ -1,4 +1,4 @@
-@* The add window of Google Slides and Google Sheets (applications.md, rules 122 and 128; maquette applications-google, section 4): the files of that application the company already
+@* The add window of Google Slides, Google Sheets and Google Docs (applications.md, rules 122, 128 and 129; maquette applications-google, section 4): the files of that application the company already
    chose, and « Choisir dans Google Drive… », which opens Google's own window (google.js); the files picked there come back through the form
    « google-picked » and stay for every list. *@
 @using System.Globalization
@@ -36,7 +36,7 @@
         <button class="btn btn-secondary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@T["PickInGoogle"]</button>
       }
     </div>
-    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@(Kind == GoogleFileKind.Sheets ? "SPREADSHEETS" : "PRESENTATIONS")" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
+    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@View" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
       <AntiforgeryToken />
       <input type="hidden" name="FileIds" />
     </form>
@@ -82,7 +82,7 @@
           @foreach (var file in Shown)
           {
             var warn = Warning(file);
-            var refusal = Kind == GoogleFileKind.Sheets ? (file.Tabs.Count == 0 ? GoogleAddOutcome.NoTab : (GoogleAddOutcome?)null) : GoogleSlidesEditor.Refusal(file, DefaultSeconds);
+            var refusal = Kind == GoogleFileKind.Sheets ? (file.Tabs.Count == 0 ? GoogleAddOutcome.NoTab : (GoogleAddOutcome?)null) : GooglePagesEditor.Refusal(file, DefaultSeconds);
             <li>
               <label class="tile" data-name="@file.Name" data-note="@(refusal is { } why ? T[why.ToString()] : Note(file))" data-warn="@(warn is null ? null : T[warn].Value)">
                 <input class="sr-only" type="radio" name="FileId" value="@file.Id" aria-label="@file.Name" checked="@(file.Id == Chosen)" />
@@ -123,11 +123,14 @@
   [Parameter, EditorRequired]
   public GoogleFileList Files { get; set; } = new(GoogleReach.Ready, []);
 
-  /// <summary>The application: Google Slides, or Google Sheets.</summary>
+  /// <summary>The application: Google Slides, Google Sheets or Google Docs.</summary>
   [Parameter]
   public GoogleFileKind Kind { get; set; }
 
-  private string App => Kind == GoogleFileKind.Sheets ? Applications.GoogleSheets : Applications.GoogleSlides;
+  private string App => Kind switch { GoogleFileKind.Sheets => Applications.GoogleSheets, GoogleFileKind.Docs => Applications.GoogleDocs, _ => Applications.GoogleSlides };
+
+  /// <summary>The files Google's window shows (google.js, ViewId).</summary>
+  private string View => Kind switch { GoogleFileKind.Sheets => "SPREADSHEETS", GoogleFileKind.Docs => "DOCUMENTS", _ => "PRESENTATIONS" };
 
   private LocalizedString W(string key, params object[] args) => T.Of(Kind, key, args);
 
@@ -200,6 +203,12 @@
 
   private string Meta(GoogleFile file)
   {
+    if (Kind == GoogleFileKind.Docs)
+    {
+      // Google does not say how many pages a document has.
+      return file.UpdatedAt is { } changed ? T["DocsMetaChanged", TimeZoneInfo.ConvertTime(changed, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)] : "";
+    }
+
     var slides = Kind == GoogleFileKind.Sheets
       ? file.Tabs.Count == 1 ? T["TabsOne"] : T["TabsMany", file.Tabs.Count]
       : file.Slides == 1 ? T["SlidesOne"] : T["SlidesMany", file.Slides];
@@ -208,8 +217,8 @@
       : slides;
   }
 
-  private string Note(GoogleFile file) => Kind == GoogleFileKind.Sheets
-    ? T["SheetsNote"]
+  private string Note(GoogleFile file) => Kind != GoogleFileKind.Slides
+    ? T[Kind + "Note"]
     : file.Shown == 1
     ? T["NoteOne", Linkivi.Ui.DurationText.Format(DefaultSeconds)]
     : T["NoteMany", file.Shown, DefaultSeconds, Durations.Clock(file.Shown * DefaultSeconds)];

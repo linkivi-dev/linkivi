@@ -9,7 +9,7 @@
   {
     var content = View.Contents[index];
     var position = index;
-    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-starts="@content.StartsAt" data-canva-export="@Preparing(content)" data-canva-from="@(content.IsGoogleSlides ? Linkivi.Google.Contracts.IGoogleFiles.CopiesPath : null)">
+    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-starts="@content.StartsAt" data-canva-export="@Preparing(content)" data-canva-from="@(content.GooglePages is not null ? Linkivi.Google.Contracts.IGoogleFiles.CopiesPath : null)">
       @if (CanEdit)
       {
         <button class="grip" type="button" aria-label="@T["MoveHandle", content.Name]" aria-describedby="move-help" hidden><Icon Name="grip" Class="i-sm" /></button>
@@ -31,7 +31,7 @@
       {
         <span class="content-thumb weather-row-thumb" aria-hidden="true"><Icon Name="cloud-sun" /></span>
       }
-      else if ((content.IsCanva || content.IsGoogleSlides) && content.MediaId is null && Preparing(content) is not null)
+      else if ((content.IsCanva || content.GooglePages is not null) && content.MediaId is null && Preparing(content) is not null)
       {
         <span class="content-thumb canva-row-thumb canva-prep-row" aria-hidden="true" data-canva-waiting><span class="spinner"></span></span>
       }
@@ -43,7 +43,7 @@
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true" data-immich-waiting><AppDot App="@Applications.Immich" /></span>
       }
-      else if ((content.IsCanva || content.IsGoogleSlides) && content.MediaId is null)
+      else if ((content.IsCanva || content.GooglePages is not null) && content.MediaId is null)
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@content.Application" /></span>
       }
@@ -99,7 +99,7 @@
             {
               <span class="badge" data-canva-progress data-template="@CanvaText[progress.Key, "{0}", "{1}"]">@CanvaText[progress.Key, progress.Page, progress.Total]</span>
             }
-          }@if (content.GoogleSlides is { } slides)
+          }@if (content.GooglePages is { } slides)
           {
             @foreach (var (badge, warn) in GoogleBadges.Of(slides, GoogleOf(slides), GoogleText, T))
             {
@@ -107,7 +107,7 @@
             }
             @if (GoogleBadges.Progress(slides, GoogleOf(slides)) is { } step)
             {
-              <span class="badge" data-canva-progress data-template="@GoogleText[step.Key, "{0}", "{1}"]">@GoogleText[step.Key, step.Slide, step.Total]</span>
+              <span class="badge" data-canva-progress data-template="@GoogleText.Of(GoogleBadges.KindOf(slides), step.Key, "{0}", "{1}")">@GoogleBadges.Step(step, slides, GoogleText)</span>
             }
           }@if (content.GoogleSheets is { } sheet)
           {
@@ -135,7 +135,7 @@
           }</small></a>
       }
       <span class="content-time">
-        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva && !content.IsGoogleSlides && !content.IsGoogleSheets && !content.IsImmich)
+        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva && content.GooglePages is null && !content.IsGoogleSheets && !content.IsImmich)
         {
           <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
                    Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"
@@ -153,7 +153,7 @@
         {
           <small>@when</small>
         }
-        @if (content.GoogleSlides is { } copied && GoogleBadges.When(copied, GoogleOf(copied), CanvaZone, GoogleText) is { } taken)
+        @if (content.GooglePages is { } copied && GoogleBadges.When(copied, GoogleOf(copied), CanvaZone, GoogleText) is { } taken)
         {
           <small>@taken</small>
         }
@@ -236,7 +236,7 @@
   [Parameter]
   public IReadOnlyDictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView> CanvaExports { get; set; } = new Dictionary<Guid, Linkivi.Canva.Contracts.CanvaExportView>();
 
-  /// <summary>The copies of the Google Slides contents of the list, and what Google says of their presentations (ADR 0043).</summary>
+  /// <summary>The copies of the Google Slides and Google Docs contents of the list, and what Google says of their files (ADR 0043).</summary>
   [Parameter]
   public IReadOnlyDictionary<Guid, Linkivi.Google.Contracts.GoogleCopyView> GoogleCopies { get; set; } = new Dictionary<Guid, Linkivi.Google.Contracts.GoogleCopyView>();
 
@@ -247,7 +247,7 @@
   [Parameter]
   public IReadOnlyDictionary<string, Linkivi.Google.Contracts.SheetProblem> SheetProblems { get; set; } = new Dictionary<string, Linkivi.Google.Contracts.SheetProblem>();
 
-  private GoogleState GoogleOf(GoogleSlidesSettings slides) => GoogleState.Of(slides, GoogleCopies, GoogleChecks);
+  private GoogleState GoogleOf(GooglePagesSettings slides) => GoogleState.Of(slides, GoogleCopies, GoogleChecks);
 
   /// <summary>The copies of the « Album Immich » contents of the list (ADR 0039).</summary>
   [Parameter]
@@ -264,7 +264,7 @@
   /// <summary>The export or the copy of a content still being prepared, first one or update, followed by the page (canva.js); null otherwise.</summary>
   private string? Preparing(ContentView content) =>
     content.Canva is { } canva ? CanvaOf(canva).Running(canva)?.Id.ToString()
-    : content.GoogleSlides is { } slides ? GoogleOf(slides).Running(slides)?.Id.ToString()
+    : content.GooglePages is { } slides ? GoogleOf(slides).Running(slides)?.Id.ToString()
     : null;
 
   private CanvaState CanvaOf(CanvaSettings canva) => CanvaState.Of(canva, CanvaExports, CanvaChecks);

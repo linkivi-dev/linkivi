@@ -1,4 +1,4 @@
-@* « Depuis Google » in the window of a Google Slides content (applications.md, rules 124 and 125; maquette applications-google, section 5): when
+@* « Depuis Google » in the window of a Google Slides or Google Docs content (applications.md, rules 124 and 125; maquette applications-google, section 5): when
    the slides were taken, « Modifié dans Google » once the presentation changed since, « Mettre à jour depuis Google » and its progress, or why
    it cannot run. *@
 @using System.Globalization
@@ -9,14 +9,14 @@
   <div class="set-title"><b>@T["FromGoogle"]</b></div>
   @if (GoogleBadges.Progress(Settings, State) is { } progress)
   {
-    <div class="export-line" data-canva-export="@State.Running(Settings)!.Id" data-canva-from="@IGoogleFiles.CopiesPath" data-ended="@T["UpdateEnded"]">
-      <b data-canva-progress data-template="@T[progress.Key, "{0}", "{1}"]">@T[progress.Key, progress.Slide, progress.Total]</b>
+    <div class="export-line" data-canva-export="@State.Running(Settings)!.Id" data-canva-from="@IGoogleFiles.CopiesPath" data-ended="@W("UpdateEnded")">
+      <b data-canva-progress data-template="@W(progress.Key, "{0}", "{1}")">@GoogleBadges.Step(progress, Settings, T)</b>
       @if (When is { } at)
       {
         <span>@at</span>
       }
     </div>
-    <span class="progress" aria-hidden="true"><span style="width:@((100 * (progress.Slide - 1) / progress.Total).ToString(CultureInfo.InvariantCulture))%"></span></span>
+    <span class="progress" aria-hidden="true"><span style="width:@((100 * Math.Max(0, progress.Slide - 1) / Math.Max(1, progress.Total)).ToString(CultureInfo.InvariantCulture))%"></span></span>
     <span class="hint">@T["UpdatingHint"]</span>
   }
   else
@@ -25,12 +25,12 @@
     {
       <div class="export-line"><span>@at</span>@if (State.Changed(Settings) && State.Check?.UpdatedAt is { } changed)
         {
-          <span class="tag tag-warn" data-google-changed>@T["ChangedOn", TimeZoneInfo.ConvertTime(changed, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)]</span>
+          <span class="tag tag-warn" data-google-changed>@W("ChangedOn", TimeZoneInfo.ConvertTime(changed, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture))</span>
         }</div>
     }
     @if (State.Failed(Settings) is { } problem)
     {
-      <div class="alert alert-error" role="alert"><div class="row-inline"><span>@T[Settings.UpdateId is not null ? "UpdateFailed" : "CopyFailed", T["Problem" + problem]]</span>
+      <div class="alert alert-error" role="alert"><div class="row-inline"><span>@W(Settings.UpdateId is not null ? "UpdateFailed" : "CopyFailed", W("Problem" + problem))</span>
         @if (CanEdit && State.Reach == GoogleReach.Ready && State.Check is not { Gone: true })
         {
           <button class="btn btn-secondary btn-small" type="submit" name="act" value="update">@T["Retry"]</button>
@@ -39,12 +39,12 @@
     }
     @if (State.Unfit(Settings) is { } unfit)
     {
-      <div class="alert alert-warn" role="status" data-google-unfit>@T["Unfit" + unfit]</div>
+      <div class="alert alert-warn" role="status" data-google-unfit>@W("Unfit" + unfit)</div>
     }
     @if (State.Reach is GoogleReach.Lost or GoogleReach.NoAccount)
     {
       var lost = State.Reach == GoogleReach.Lost;
-      <div class="alert alert-warn" data-google-lost><div class="row-inline"><span>@T[lost ? "LostUpdate" : "NoAccountUpdate"]</span>
+      <div class="alert alert-warn" data-google-lost><div class="row-inline"><span>@W(lost ? "LostUpdate" : "NoAccountUpdate")</span>
         @if (CanManage)
         {
           <a class="btn btn-secondary btn-small" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google")">@T[lost ? "Reconnect" : "Connect"]</a>
@@ -67,8 +67,10 @@
 </div>
 
 @code {
+  private LocalizedString W(string key, params object[] args) => T.Of(GoogleBadges.KindOf(Settings), key, args);
+
   [Parameter, EditorRequired]
-  public GoogleSlidesSettings Settings { get; set; } = null!;
+  public GooglePagesSettings Settings { get; set; } = null!;
 
   [Parameter, EditorRequired]
   public GoogleState State { get; set; } = null!;

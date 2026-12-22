@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Google;
 
 /// <summary>
-/// One copy, in the scope of the member who asked for it (ADR 0043): each slide becomes a media kept with the content
+/// One copy, in the scope of the member who asked for it (ADR 0043): each slide, or each page of a document, becomes a media kept with the content
 /// (<see cref="IAttachedMedia"/>), the progress is saved slide by slide, and the module that keeps the contents is told before the copy is marked
 /// done, so a page that sees « done » sees the slides too.
 /// </summary>
@@ -70,7 +70,14 @@ internal sealed class GoogleCopyRun(
                 return GoogleCopyProblem.Gone;
             }
 
-            if (file.Slides.Count is 0 or > IGoogleFiles.MaxSlides)
+            var pdf = copy.Kind == GoogleFileKind.Docs ? await source.PdfAsync(access, copy.FileId, cancellationToken).ConfigureAwait(false) : null;
+            if (copy.Kind == GoogleFileKind.Docs && pdf is null)
+            {
+                return GoogleCopyProblem.Gone;
+            }
+
+            var count = pdf is null ? file.Slides.Count : PdfPages.Count(pdf);
+            if (count is 0 or > IGoogleFiles.MaxSlides)
             {
                 return GoogleCopyProblem.Refused;
             }
@@ -81,13 +88,33 @@ internal sealed class GoogleCopyRun(
             }
 
             copy.FileUpdatedAt = file.UpdatedAt;
-            copy.SlideCount = file.Slides.Count;
+            copy.SlideCount = count;
             copy.Skipped = file.Slides.Select((s, i) => (s.Skipped, Number: i + 1)).Where(s => s.Skipped).Select(s => s.Number).ToList();
             copy.SlideIds = file.Slides.Select(s => s.Id).ToList();
             copy.Slides = [];
-            foreach (var slide in file.Slides)
+            if (pdf is not null)
             {
-                var kept = await KeepAsync(file, slide, copy.Slides.Count + 1, access, cancellationToken).ConfigureAwait(false);
+                // The page tells how many pages the document has as soon as they are counted.
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            var shapes = new List<PageShape>();
+            for (var number = 1; number <= count; number++)
+            {
+                Stream image;
+                if (pdf is null)
+                {
+                    var max = await rules.MaxBytesAsync(false, cancellationToken).ConfigureAwait(false);
+                    image = await source.SlideAsync(access, file.Id, file.Slides[number - 1].Id, max, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    (image, var shape) = PdfPages.Draw(pdf, number);
+                    shapes.Add(shape);
+                    copy.Shapes = JsonSerializer.Serialize(shapes);
+                }
+
+                var kept = await KeepAsync(image, $"{file.Name} {number}.png", cancellationToken).ConfigureAwait(false);
                 if (kept.Id is not { } media)
                 {
                     return kept.Refusal == ImportRefusal.StorageFull ? GoogleCopyProblem.StorageFull : GoogleCopyProblem.Refused;
@@ -115,13 +142,11 @@ internal sealed class GoogleCopyRun(
         }
     }
 
-    private async Task<ImportedFile> KeepAsync(GoogleFound file, GoogleSlide slide, int number, string access, CancellationToken cancellationToken)
+    private async Task<ImportedFile> KeepAsync(Stream content, string name, CancellationToken cancellationToken)
     {
-        var max = await rules.MaxBytesAsync(false, cancellationToken).ConfigureAwait(false);
-        var content = await source.SlideAsync(access, file.Id, slide.Id, max, cancellationToken).ConfigureAwait(false);
         await using (content.ConfigureAwait(false))
         {
-            return await attached.AttachAsync(new UploadedFile($"{file.Name} {number}.png", content.Length, () => content), cancellationToken).ConfigureAwait(false);
+            return await attached.AttachAsync(new UploadedFile(name, content.Length, () => content), cancellationToken).ConfigureAwait(false);
         }
     }
 
