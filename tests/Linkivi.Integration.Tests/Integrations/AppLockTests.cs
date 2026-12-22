@@ -24,7 +24,7 @@ public class AppLockTests(PostgresFixture postgres)
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
         var owner = await host.SignedInClientAsync(Owner);
 
-        var store = await PageAsync(owner, "/settings/apps?add=true&cat=GroupDocuments");
+        var store = await PageAsync(owner, "/settings/apps?add=true&cat=GroupDocuments&app=Canva");
         using var install = await InstallAsync(owner);
         var settings = await PageAsync(owner, "/settings/apps");
         using var connect = await owner.GetAsync(new Uri("/canva/connect", UriKind.Relative), Token);

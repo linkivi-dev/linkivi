@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Maquette : Store d'applications, cartes carrées à l'image d'un magasin d'applications (remplacera applications-catalogue.html une fois validée).
-  Statut : proposée le 2026-12-22. Décisions en bas de la page.
+  Maquette : Store d'applications, cartes carrées à l'image d'un magasin d'applications (remplace applications-catalogue.html).
+  Statut : validée le 2026-12-22, décisions telles que recommandées, sauf « À la une » : une application pas encore installée, tirée au hasard à chaque ouverture du Store.
   Classes reprises de store.css (store, store-rail, store-cat, store-grid, store-card, store-feature, store-sheet, pv-*) ; nouvelles : store-art, app-tile, store-page.
 -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -92,8 +92,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 
 /* Featured */
-.store-features{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
-.store-feature{position:relative;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) var(--mix,34%),var(--surface));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:24px;padding:28px;min-height:272px}
+.store-features{display:grid;grid-template-columns:minmax(0,1fr)}.store-feature .id{display:flex;align-items:center;gap:16px}
+.store-feature{position:relative;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--c) 26%,var(--surface));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:center;gap:32px;padding:28px 32px;min-height:272px}
 .store-feature div.tx{display:grid;gap:10px;justify-items:start}
 .store-feature small{font-size:13px}
 .store-feature h3{font-size:26px;line-height:1.1}.store-feature h3 button{font-size:inherit;line-height:1.15;white-space:normal;overflow:visible}
@@ -101,9 +101,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .store-feature .btn{position:relative;z-index:1;margin-top:4px}
 .tv{position:relative;aspect-ratio:16/9;background:#000;border:5px solid light-dark(#11161d,#3a4d66);border-radius:8px;overflow:hidden;box-shadow:0 14px 30px rgba(11,31,58,.28)}
 .tv.v{aspect-ratio:9/16}
-.store-duo{display:grid;gap:16px}
-.store-duo .store-feature{min-height:0;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px;--mix:18%}
-.store-duo h3{font-size:17px}.store-duo p{font-size:13px;color:var(--text-2)}.store-duo .tx{gap:4px!important}
 
 /* Application page */
 .store-page{display:grid;gap:28px}
@@ -126,7 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);box-shadow:0 10px 30px rgba(11,31,58,.22);border-radius:var(--r-lg);padding:12px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:5;font-size:14px}.toast .i{color:var(--ok-text)}
 
 @container win (max-width:900px){
- .store-features{grid-template-columns:minmax(0,1fr)}.store-duo{grid-template-columns:1fr 1fr}.shots,.shots .tv{height:250px}.shots .pv{zoom:1.6}
+ .store-feature{grid-template-columns:1fr 1fr}.shots,.shots .tv{height:250px}.shots .pv{zoom:1.6}
 }
 @container win (max-width:720px){
  .modal-head{grid-template-columns:minmax(0,1fr) auto;padding:10px 8px 12px 16px;gap:8px}.search{grid-row:2;grid-column:1/-1;max-width:none;padding-right:8px}.search .i{left:12px}
@@ -143,7 +140,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 @container win (max-width:520px){
  .store-feature{grid-template-columns:minmax(0,1fr);padding:20px}.store-feature .tv{order:-1}
- .store-duo{display:none}
  .pg-head{gap:16px}.pg-head .app-tile{--s:80px}.pg-head>div.tx{flex-basis:180px}.pg-head h3{font-size:22px}.pg-act,.pg-act .btn{width:100%}
  .facts{grid-template-columns:1fr 1fr}.shots,.shots .tv{height:190px}.shots .pv{zoom:1.2}
 }
@@ -294,13 +290,13 @@ button{font:inherit;color:inherit;cursor:pointer}
  <div class="dark-col"><h2>Thème sombre, page d'une application</h2><div class="win dark" id="sombre"></div></div>
 </section>
 <section class="demo"><h2>Les états d'une carte</h2><ul class="states" id="etats"></ul></section>
-<section class="demo"><h2>Décisions à prendre</h2><ol class="dec">
-<li><div><b>Style de carte : A, icône, ou B, aperçu à l'écran ?</b><span>Recommandé : A. On reconnaît l'application d'un coup d'œil, comme dans un store ; l'aperçu passe en grand sur sa page.</span></div></li>
-<li><div><b>Icônes carrées aux coins arrondis dans le Store ?</b><span>Recommandé : oui, dans le Store seulement. Les pastilles rondes restent dans les listes et les réglages. La charte est complétée.</span></div></li>
-<li><div><b>Une page complète par application, à la place du panneau de droite ?</b><span>Recommandé : oui. Grande icône, « Installer », aperçus paysage et portrait, puis les applications de la même rubrique.</span></div></li>
-<li><div><b>« À la une » : trois applications à installer ?</b><span>Recommandé : oui, choisies par Linkivi à chaque nouveauté. Aujourd'hui, c'est « Page web », qui n'est pas encore disponible.</span></div></li>
-<li><div><b>« Toutes » rangée en « À installer », « Déjà installées », « Bientôt » ?</b><span>Recommandé : oui. On voit d'abord ce qu'on peut ajouter. Les rubriques (Médias, Documents…) restent à gauche.</span></div></li>
-<li><div><b>Où sert une application installée : seulement sur sa page ?</b><span>Recommandé : oui. « 14 contenus · 4 listes » quitte la carte, qui dit juste « Installée ».</span></div></li>
+<section class="demo"><h2>Décisions prises le 22 décembre 2026</h2><ol class="dec">
+<li><div><b>Style de carte : A, icône</b><span> On reconnaît l'application d'un coup d'œil, comme dans un store ; l'aperçu passe en grand sur sa page.</span></div></li>
+<li><div><b>Icônes carrées aux coins arrondis dans le Store</b><span>Dans le Store seulement. Les pastilles rondes restent dans les listes et les réglages. La charte est complétée.</span></div></li>
+<li><div><b>Une page complète par application, à la place du panneau de droite</b><span>Grande icône, « Installer », aperçus paysage et portrait, puis les applications de la même rubrique.</span></div></li>
+<li><div><b>« À la une » : une application pas encore installée, au hasard</b><span>Elle change à chaque ouverture du Store. Ici, le bouton × de la fenêtre rouvre le Store.</span></div></li>
+<li><div><b>« Toutes » rangée en « À installer », « Déjà installées », « Bientôt »</b><span>On voit d'abord ce qu'on peut ajouter. Les rubriques (Médias, Documents…) restent à gauche.</span></div></li>
+<li><div><b>Où sert une application installée : seulement sur sa page</b><span>« 14 contenus · 4 listes » quitte la carte, qui dit juste « Installée ».</span></div></li>
 </ol></section>
 </main>
 <script>
@@ -342,11 +338,11 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const stores=[];
 class Store{
  constructor(id,open){this.el=document.getElementById(id);this.id=id;this.cat='all';this.open=open;this.q='';
-  this.el.innerHTML=`<div class="store-modal"><div class="modal-head"><h2>Store</h2><div class="search">${I('search','i-sm')}<input type="search" id="q-${id}" placeholder="Rechercher une application" aria-label="Rechercher une application"></div><button class="icon-btn" aria-label="Fermer">${I('x')}</button></div><div class="store"><nav class="store-rail" aria-label="Rubriques"></nav><div class="store-main" tabindex="-1"></div></div></div><div class="toast" role="status" hidden></div>`;
+  this.el.innerHTML=`<div class="store-modal"><div class="modal-head"><h2>Store</h2><div class="search">${I('search','i-sm')}<input type="search" id="q-${id}" placeholder="Rechercher une application" aria-label="Rechercher une application"></div><button class="icon-btn" aria-label="Fermer" data-reopen>${I('x')}</button></div><div class="store"><nav class="store-rail" aria-label="Rubriques"></nav><div class="store-main" tabindex="-1"></div></div></div><div class="toast" role="status" hidden></div>`;
   this.rail=this.el.querySelector('.store-rail');this.main=this.el.querySelector('.store-main');this.toast=this.el.querySelector('.toast');
   this.el.querySelector('input').addEventListener('input',e=>{this.q=e.target.value.trim();this.open=null;this.top()});
   this.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-   if(d.get)this.install(by(d.get));else if(d.open){this.open=d.open;this.top()}else if(d.cat){this.cat=d.cat;this.open=null;this.clear();this.top()}else if('back'in d){this.open=null;this.top()}
+   if(d.get)this.install(by(d.get));else if(d.open){this.open=d.open;this.top()}else if(d.cat){this.cat=d.cat;this.open=null;this.clear();this.top()}else if('reopen'in d){this.top1=null;this.open=null;this.cat='all';this.clear();this.top()}else if('back'in d){this.open=null;this.top()}
    else if(d.rm){by(d.rm).st='get';all();this.say(`${by(d.rm).name} est désinstallée. Dans le produit, une confirmation la précède.`)}});
   stores.push(this);this.top()}
  clear(){this.q='';this.el.querySelector('input').value=''}
@@ -362,8 +358,8 @@ class Store{
   if(this.cat==='in')return this.group('Installées',A.filter(a=>a.st==='in'));
   if(this.cat!=='all'){const l=A.filter(a=>a.g===this.cat);return this.group(G[this.cat][0],l.filter(on))+this.group(l.some(on)?'Bientôt':`${G[this.cat][0]} · bientôt`,l.filter(a=>!on(a)))}
   return this.feat()+this.group('À installer',A.filter(a=>on(a)&&!this.had.has(a.k)))+this.group('Déjà installées',A.filter(a=>this.had.has(a.k)))+this.group('Bientôt',A.filter(a=>!on(a)))}
- feat(){const f=by('slides'),s=(a,t)=>`<article class="store-feature" style="--c:${a.c}">${tile(a)}<div class="tx"><h3><button class="store-name" data-open="${a.k}">${a.name}</button></h3><p>${t}</p></div></article>`;
-  return `<section class="store-features" aria-label="À la une"><article class="store-feature" style="--c:${f.c}"><div class="tx"><small>À la une</small><h3><button class="store-name" data-open="slides">Vos présentations Google Slides, en grand</button></h3><p>Corrigées dans Google, reprises toutes seules.</p>${big(f)}</div><div class="tv">${pv('slide')}</div></article><div class="store-duo">${s(by('sheets'),'Des chiffres toujours à jour, lisibles de loin.')}${s(by('immich'),'Vos albums photo, depuis votre serveur.')}</div></section>`}
+ feat(){const l=A.filter(a=>a.st==='get'||a.st==='busy');let f=this.top1&&by(this.top1);if(!f||f.st==='in'){const o=l.length>1?l.filter(a=>a.k!==this.last):l;f=o[Math.floor(Math.random()*o.length)];if(!f)return '';this.top1=this.last=f.k}
+  return `<section class="store-features" aria-label="À la une"><article class="store-feature" style="--c:${f.c}"><div class="tx"><small>À la une</small><div class="id">${tile(f)}<h3><button class="store-name" data-open="${f.k}">${f.name}</button></h3></div><p>${f.sub}</p>${big(f)}</div><div class="tv">${pv(f.p)}</div></article></section>`}
  find(){const n=norm(this.q),l=A.filter(a=>norm([a.name,a.sub,a.long,G[a.g][0]].join(' ')).includes(n));const r=document.createElement('b');r.textContent=`Aucune application pour « ${this.q} »`;
   return l.length?this.group(l.length>1?`${l.length} applications`:'1 application',l):`<div class="store-empty">${I('search')}${r.outerHTML}<span>Essayez un autre mot, ou parcourez les rubriques.</span><button class="btn" data-cat="all">Voir toutes les applications</button></div>`}
  page(a){const back=this.q?'Résultats':this.cat==='all'?'Toutes':this.cat==='in'?'Installées':G[this.cat][0],same=A.filter(x=>x.g===a.g&&x.k!==a.k).slice(0,5);

@@ -349,16 +349,8 @@
   document.querySelectorAll("[data-app-filter]").forEach((input) => {
     input.addEventListener("input", () => {
       const text = input.value.trim().toLocaleLowerCase();
-      document.querySelectorAll(".app-item, .cat-tile").forEach((item) => {
+      document.querySelectorAll(".app-item").forEach((item) => {
         item.hidden = text !== "" && !item.textContent.toLocaleLowerCase().includes(text);
-      });
-      document.querySelectorAll(".cat-group").forEach((group) => {
-        group.hidden = !group.querySelector(".cat-tile:not([hidden])");
-      });
-      // The Store: the featured application steps aside while searching, and a search without result offers the widgets.
-      document.querySelectorAll(".store-feature").forEach((feature) => { feature.hidden = text !== ""; });
-      document.querySelectorAll("[data-store-empty]").forEach((empty) => {
-        empty.hidden = !!document.querySelector(".cat-tile:not([hidden])");
       });
     });
   });

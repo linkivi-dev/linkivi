@@ -23,7 +23,7 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
         foreach (var app in new[] { "GoogleDrive", "GoogleSlides" })
         {
             await page.GotoAsync($"/settings/apps?add=true&app={app}");
-            await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+            await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
             if (app == "GoogleDrive")
             {
                 await dialog.GetByRole(AriaRole.Link, new() { Name = "Continuer avec Google" }).ClickAsync();
@@ -32,7 +32,7 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
             }
             else
             {
-                await Assertions.Expect(dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" })).ToHaveCountAsync(0);
+                await Assertions.Expect(dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" })).ToHaveCountAsync(0);
             }
         }
 

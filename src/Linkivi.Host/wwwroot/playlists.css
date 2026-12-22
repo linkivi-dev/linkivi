@@ -158,19 +158,6 @@ body.dragging-app, body.dragging-app * { cursor: grabbing !important; user-selec
 .app-switch[aria-checked="true"] .track { background: var(--primary); }
 .app-switch[aria-checked="true"] .track::after { left: 18px; background: var(--primary-text); }
 .app-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 999px; }
-.dot-letters { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; }
-.cat-group { display: flex; flex-direction: column; gap: 16px; }
-.cat-group[hidden] { display: none; }
-.cat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.cat-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px 12px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.cat-tile[hidden] { display: none; }
-.cat-tile > .tag, .cat-tile > .btn { grid-column: 2; justify-self: start; }
-.cat-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cat-text b { font-weight: 500; }
-.cat-text small { font-size: 13px; color: var(--text-2); }
-.cat-tile.is-soon .app-dot { filter: grayscale(1); opacity: 0.5; }
-.cat-tile.is-soon .cat-text b { color: var(--text-2); }
-.cat-search { max-width: 360px; }
 @media (max-width: 700px) {
   .app-row { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 12px 14px; }
   .app-row-use { grid-column: 2; grid-row: 2; }

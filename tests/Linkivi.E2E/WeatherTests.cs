@@ -32,8 +32,8 @@ public class WeatherTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".page-full")).Not.ToContainTextAsync("Météo");
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Météo" }).ClickAsync();
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Météo" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Météo » est installée.");
 
         await page.GotoAsync("/settings/widgets");
@@ -89,8 +89,8 @@ public class WeatherTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Météo" }).ClickAsync();
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Météo" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Météo » est installée.");
         await page.GotoAsync("/playlists?new=true");
         await dialog.GetByLabel("Nom").FillAsync("Accueil");

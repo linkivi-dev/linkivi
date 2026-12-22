@@ -21,9 +21,9 @@ public class ImmichTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
         await dialog.Locator(".store-cat", new() { HasText = "Médias" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Immich" }).ClickAsync();
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Immich" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(page, "immich-store");
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
 
         var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre serveur Immich" });
         await connect.GetByLabel("Adresse du serveur").FillAsync("https://photos.horizon-sa.ch");
@@ -56,7 +56,7 @@ public class ImmichTests(RunningLinkivi linkivi)
         await page.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/settings/apps?add=true&app=Immich");
-        await page.GetByRole(AriaRole.Dialog).Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre serveur Immich" });
         await connect.GetByLabel("Adresse du serveur").FillAsync("https://photos.horizon-sa.ch");
         await connect.GetByLabel("Clé d’API").FillAsync("cle-de-demonstration");
@@ -92,7 +92,7 @@ public class ImmichTests(RunningLinkivi linkivi)
         await page.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/settings/apps?add=true&app=Immich");
-        await page.GetByRole(AriaRole.Dialog).Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Dialog).Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre serveur Immich" });
         await connect.GetByLabel("Adresse du serveur").FillAsync("https://photos.horizon-sa.ch");
         await connect.GetByLabel("Clé d’API").FillAsync("cle-de-demonstration");

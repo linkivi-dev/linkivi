@@ -1,0 +1,112 @@
+@* The page of an application in the Store (rule 18): its mark, what can be done, what a screen shows of it, landscape and portrait, its facts,
+   its settings, then the other applications of its rubric (ChildContent). *@
+@inject IStringLocalizer<PlaylistText> T
+
+<article class="store-page is-@State.ToString().ToLowerInvariant()" style="--app:@Item.Tint" aria-labelledby="store-page-title">
+  <a class="store-back" href="@Close"><Icon Name="chevron-left" Class="i-sm" />@CloseText</a>
+  <header class="store-page-head">
+    <StoreTile Item="Item" />
+    <div class="store-page-id">
+      <h3 id="store-page-title">@T["Cat" + Item.Key]</h3>
+      <p>@T["Cat" + Item.Key + "Hint"]</p>
+      @if (Use is not null && State is StoreState.Installed or StoreState.Unavailable)
+      {
+        <p class="store-use"><Icon Name="list" Class="i-sm" />@Use</p>
+      }
+    </div>
+    <div class="store-page-act">
+      @if (State == StoreState.Available && CanInstall)
+      {
+        <button class="btn btn-primary" type="submit" name="app" value="@Item.Installed" data-busy="@T["Installing"]"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
+      }
+      else
+      {
+        <StoreStatus State="State" />
+      }
+      @if (State == StoreState.Installed && Manage is not null)
+      {
+        <a class="btn btn-secondary" href="@Manage"><Icon Name="sliders" Class="i-sm" />@T["ManageInSettings"]</a>
+      }
+      @if (State is StoreState.Installed or StoreState.Unavailable && Uninstall is not null && CanInstall)
+      {
+        <a class="btn btn-danger-outline" href="@Uninstall"><Icon Name="trash" Class="i-sm" />@T["Uninstall"]</a>
+      }
+    </div>
+  </header>
+  @if (Note is not null)
+  {
+    <p class="store-note"><Icon Name="info" Class="i-sm" />@T[Note]</p>
+  }
+  <div class="store-shots" tabindex="0" role="group" aria-label="@T["StoreShots"]">
+    <span class="store-shot"><StorePreview Kind="@Item.Preview" /></span>
+    <span class="store-shot is-portrait"><StorePreview Kind="@Item.Preview" /></span>
+  </div>
+  @if (Item.Hints.Count > 0)
+  {
+    <ul class="store-facts">
+      @foreach (var (icon, text) in Item.Hints)
+      {
+        <li><Icon Name="@icon" /><span>@T[Catalogue.FactOf(icon)]</span><b>@T[text]</b></li>
+      }
+    </ul>
+  }
+  <div class="store-about">
+    <div>
+      <h4>@T[State == StoreState.Soon ? "SheetWillShow" : "SheetShows"]</h4>
+      <p>@T["Cat" + Item.Key + "Long"]</p>
+    </div>
+    @if (Item.Settings.Count > 0)
+    {
+      <div>
+        <h4>@T["SheetSettings"]</h4>
+        <ul class="store-settings">
+          @foreach (var setting in Item.Settings)
+          {
+            <li>@T["Set" + setting]</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+  @ChildContent
+</article>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public StoreState State { get; set; }
+
+  /// <summary>« Dans 14 contenus · 4 listes ».</summary>
+  [Parameter]
+  public string? Use { get; set; }
+
+  [Parameter]
+  public bool CanInstall { get; set; }
+
+  /// <summary>Back to the rubric it was opened from, and its name.</summary>
+  [Parameter, EditorRequired]
+  public string Close { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string CloseText { get; set; } = "";
+
+  [Parameter]
+  public string? Manage { get; set; }
+
+  /// <summary>Where « Désinstaller » asks first, for an application installed from the Store (rule 63).</summary>
+  [Parameter]
+  public string? Uninstall { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+
+  private string? Note => State switch
+  {
+    StoreState.Soon => "SoonShort",
+    StoreState.Locked => "StoreLockedHint",
+    StoreState.Unavailable => "AppUnavailableHint",
+    _ => null,
+  };
+}

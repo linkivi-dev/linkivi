@@ -10,8 +10,8 @@ internal static class CanvaJourneys
         var dialog = page.GetByRole(AriaRole.Dialog);
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Canva" }).ClickAsync();
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Canva" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre compte Canva" }).GetByRole(AriaRole.Link, new() { Name = "Se connecter à Canva" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Autoriser" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté.");
