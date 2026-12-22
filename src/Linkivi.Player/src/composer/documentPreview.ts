@@ -12,6 +12,9 @@ interface DocumentData {
   backgrounds: Record<string, string>;
 }
 
+/** The fields that change the drawing. */
+const drawn = ["Layout", "Speed", "Seconds", "Trim", "Surround"];
+
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 const fill = (template: string | undefined, ...values: (string | number)[]) => values.reduce<string>((text, value, i) => text.replace(`{${i}}`, String(value)), template ?? "");
@@ -36,7 +39,6 @@ function wire(form: HTMLFormElement, stage: HTMLElement): void {
     const each = Math.max(1, secondsOf(value("Seconds")) || 20);
     const views = Math.ceil(pages.length / (layout === "two" ? 2 : 1));
     const total = layout === "scroll" ? data.seconds[value("Speed") + trim] : views * each;
-    form.dataset.layout = layout;
     form.querySelector("[data-document-speed]")!.textContent = clock(data.seconds[value("Speed") + trim]);
     form.querySelector("[data-document-each]")!.textContent = fill(form.dataset.totalTemplate, views, value("Seconds"));
     form.querySelector("[data-document-total]")!.textContent = clock(views * each);
@@ -44,20 +46,30 @@ function wire(form: HTMLFormElement, stage: HTMLElement): void {
     began = performance.now();
     const show = { pages, layout, secondsPerView: each, background: data.backgrounds[value("Surround")] ?? data.backgrounds.dark };
     try {
-      const drawn = await drawDocument(stage, { show, totalMs: total * 1000, elapsedMs: elapsed, source: (url) => Promise.resolve(url), wanted: () => mine === turn });
-      if (drawn) again = window.setTimeout(() => { elapsed = 0; void draw(); }, total * 1000 - elapsed);
+      const shown = await drawDocument(stage, { show, totalMs: total * 1000, elapsedMs: elapsed, source: (url) => Promise.resolve(url), wanted: () => mine === turn });
+      if (shown) again = window.setTimeout(() => { elapsed = 0; void draw(); }, total * 1000 - elapsed);
     } catch {
       // A page that cannot be read: the preview keeps what it shows, and the next change draws again.
     }
   };
 
-  form.addEventListener("input", () => { elapsed = 0; void draw(); });
-  stage.addEventListener("click", () => {
+  form.addEventListener("input", (event) => {
+    if (!drawn.includes((event.target as HTMLInputElement).name)) return;
+    elapsed = 0;
+    void draw();
+  });
+  const advance = () => {
     const layout = value("Layout");
     elapsed += performance.now() - began;
     const each = Math.max(1, secondsOf(value("Seconds")) || 20) * 1000;
     elapsed = layout === "scroll" ? elapsed + 8000 : (Math.floor(elapsed / each) + 1) * each;
     void draw();
+  };
+  stage.addEventListener("click", advance);
+  stage.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    advance();
   });
   let size = "";
   new ResizeObserver(() => {

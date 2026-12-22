@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { firstPages, placesOf, shownRatio, stillMs, viewsOf, type DocumentPage, type DocumentShow } from "../src/document/pages.ts";
+import { firstPages, loadingOrder, placesOf, shownRatio, viewsOf, type DocumentPage, type DocumentShow } from "../src/document/pages.ts";
 import { filesOf } from "../src/offline.ts";
 
 const page = (url: string, part: Partial<DocumentPage> = {}): DocumentPage => ({ url, ratio: 1.4, left: 0, top: 0, right: 1, bottom: 1, ...part });
@@ -40,9 +40,10 @@ test("a last page alone stands in the middle, at the size of the others", () => 
   assert.ok(Math.abs(alone.left + alone.width / 2 - 960) < 1e-6);
 });
 
-test("a short document stays still for less than three seconds", () => {
-  assert.equal(stillMs(75_000), 3000);
-  assert.equal(stillMs(10_000), 1500);
+test("a document joined on its way loads the pages on the screen first", () => {
+  assert.deepEqual(loadingOrder(5, 0), [0, 1, 2, 3, 4]);
+  assert.deepEqual(loadingOrder(5, 0.6), [2, 3, 4, 0, 1]);
+  assert.deepEqual(loadingOrder(1, 0.9), [0]);
 });
 
 test("every page of a document is kept to play without network", () => {

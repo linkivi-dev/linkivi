@@ -55,6 +55,22 @@ public class GoogleDocsRulesTests
     }
 
     [Fact]
+    public void A_document_only_lasts_too_long_once_its_pages_are_known()
+    {
+        var full = Document([.. Enumerable.Repeat(Whole, 100)]);
+
+        Assert.False(full.TooLong);
+        Assert.True(full.With(s => s with { Speed = GoogleDocsSettings.Slow }).TooLong);
+        Assert.False(full.With(s => s with { Speed = GoogleDocsSettings.Slow, Pages = [], PageCount = 1 }).TooLong);
+    }
+
+    [Theory]
+    [InlineData("exportSizeLimitExceeded")]
+    [InlineData("cannotDownloadFile")]
+    public void A_document_Google_does_not_give_is_refused_not_taken_for_a_breakdown(string reason) =>
+        Assert.Equal(WebGoogleFiles.Refusal.NotGiven, WebGoogleFiles.Judge(System.Net.HttpStatusCode.Forbidden, $"{{\"reason\":\"{reason}\"}}"));
+
+    [Fact]
     public void A_document_of_blank_pages_only_still_shows_them() =>
         Assert.Equal(2, Document(Whole with { Blank = true }, Whole with { Blank = true }).Shown.Count);
 

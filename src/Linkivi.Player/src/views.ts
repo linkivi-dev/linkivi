@@ -445,7 +445,8 @@ export class Stage {
    * (the new one pushes the old one to the left).
    */
   private reveal(layer: HTMLElement | null, transition?: string | null): void {
-    if (!layer || !this.pages.includes(layer)) window.clearInterval(this.feedTimer);
+    // Whatever was moving on its own stops drawing in a layer that may show something else; the one that comes in starts its own after.
+    window.clearInterval(this.feedTimer);
     const layers = [...this.images, ...this.videos, ...this.pages];
     const mode = transition === "slide" || transition === "none" || transition === "fade-black" ? transition : "fade";
     this.stage.dataset.transition = mode;

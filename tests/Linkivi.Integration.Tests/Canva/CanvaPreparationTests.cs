@@ -49,7 +49,7 @@ public class CanvaPreparationTests(PostgresFixture postgres)
         Assert.Contains("data-canva-prepare=", preparing, StringComparison.Ordinal);
         Assert.Contains("1 contenu en préparation.", list, StringComparison.Ordinal);
         Assert.Contains("data-canva-waiting", list, StringComparison.Ordinal);
-        Assert.Contains("Un design Canva n’est pas encore prêt", warned, StringComparison.Ordinal);
+        Assert.Contains("Un contenu n’est pas encore prêt", warned, StringComparison.Ordinal);
         Assert.Contains("« Accueil — semaine 50 » (liste « Bienvenue ») est encore en préparation.", warned, StringComparison.Ordinal);
         Assert.Contains("Publier sans lui", warned, StringComparison.Ordinal);
         Assert.Empty(notSent.Images);

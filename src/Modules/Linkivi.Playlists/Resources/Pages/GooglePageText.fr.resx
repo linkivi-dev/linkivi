@@ -273,4 +273,7 @@
   <data name="DocsTooLong" xml:space="preserve"><value>Ce document durerait plus de 60 minutes. Raccourcissez la durée par page.</value></data>
   <data name="DocsScrollTooLong" xml:space="preserve"><value>Ce document défilerait pendant plus de 60 minutes. Choisissez une vitesse plus rapide.</value></data>
   <data name="DocsPreviewHint" xml:space="preserve"><value>Un clic sur l’aperçu avance dans le document.</value></data>
+  <data name="DocsNextPage" xml:space="preserve"><value>Avancer dans le document</value></data>
+  <data name="BadgeUnfitAllTooLong" xml:space="preserve"><value>Dure plus de 60 minutes</value></data>
+  <data name="DocsUnfitAllTooLong" xml:space="preserve"><value>Ce document dure plus de 60 minutes : il ne passe pas sur les écrans. Raccourcissez la durée par page ou accélérez le défilement, puis enregistrez.</value></data>
 </root>

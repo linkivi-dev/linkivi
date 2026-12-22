@@ -60,9 +60,13 @@ export function placesOf(ratios: readonly number[], perView: number, width: numb
   });
 }
 
-/** How long a scrolling document stays still at its start, and as long at its end. */
-export function stillMs(totalMs: number): number {
-  return Math.min(3000, totalMs * 0.15);
+/** How long a scrolling document stays still at its start, and as long at its end; it lasts 10 seconds at least. */
+export const stillMs = 3000;
+
+/** The order the pages of a scrolling document come in: from the one on the screen to the last, then those before it. */
+export function loadingOrder(count: number, share: number): number[] {
+  const from = Math.max(0, Math.min(count - 1, Math.floor(share * count) - 1));
+  return Array.from({ length: count }, (_, index) => (from + index) % count);
 }
 
 /** The pages the screen shows at once when the content starts: they are ready before it comes in, the others follow. */

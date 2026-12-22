@@ -8,7 +8,7 @@
 
 <div class="overlay">
   <form class="modal modal-preview rss-window docs-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="google-content" @onsubmit="OnSubmit"
-        data-google-window data-layout="@Shown.Layout" data-total-template="@T["TotalSlides", "{0}", "{1}"]">
+        data-google-window data-total-template="@T["TotalSlides", "{0}", "{1}"]">
     <AntiforgeryToken />
     <input type="hidden" name="Input.Version" value="@Version" />
     <div class="modal-head">
@@ -120,7 +120,7 @@
         </div>
         @if (Shown.Pages.Count > 0)
         {
-          <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-document-preview></div>
+          <div class="preview-stage rss-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-document-preview role="button" tabindex="0" aria-label="@T["DocsNextPage"]"></div>
           <p class="hint">@T["DocsPreviewHint"]</p>
           <script type="application/json" data-document-data>@((MarkupString)Data())</script>
         }

@@ -30,9 +30,13 @@ public sealed record GoogleState(GoogleCopyView? First, GoogleCopyView? Update, 
     public GoogleCopyProblem? Failed(GooglePagesSettings slides) =>
         Followed(slides) is { State: GoogleCopyState.Failed, Problem: var problem } && problem != GoogleCopyProblem.None ? problem : null;
 
-    /// <summary>« NoSlide » or « TooLong »: the new version of the presentation cannot pass as the content is set, the one before keeps playing; null otherwise.</summary>
+    /// <summary>
+    /// « NoSlide » or « TooLong »: the new version of the file cannot pass as the content is set, the one before keeps playing; « AllTooLong »: the
+    /// document itself lasts too long and stays out of the screens; null otherwise.
+    /// </summary>
     internal string? Unfit(GooglePagesSettings slides) =>
-        slides.UpdateId is not null && Update is { State: GoogleCopyState.Done } copy ? GoogleJoin.Unfit(slides, copy)?.ToString() : null;
+        slides.UpdateId is not null && Update is { State: GoogleCopyState.Done } copy ? GoogleJoin.Unfit(slides, copy)?.ToString()
+        : slides is GoogleDocsSettings { TooLong: true } ? "AllTooLong" : null;
 
     /// <summary>The presentation changed in Google after its slides were taken.</summary>
     public bool Changed(GooglePagesSettings slides) =>

@@ -1,6 +1,6 @@
 // A Google Docs content drawn full screen (applications.md, rule 129; ADR 0045; maquettes/applications-google.html, section 6): the same
 // drawing in the player and in the back-office's preview.
-import { firstPages, placesOf, shownRatio, stillMs, viewsOf, type DocumentPage, type DocumentShow } from "./pages.ts";
+import { firstPages, loadingOrder, placesOf, shownRatio, stillMs, viewsOf, type DocumentPage, type DocumentShow } from "./pages.ts";
 
 export interface DocumentDrawing {
   show: DocumentShow;
@@ -69,7 +69,7 @@ export async function drawDocument(box: HTMLElement, drawing: DocumentDrawing): 
     if (travel <= 0) {
       strip.style.top = `${-travel / 2}px`;
     } else {
-      const still = stillMs(drawing.totalMs) / drawing.totalMs;
+      const still = stillMs / drawing.totalMs;
       const from = "translate3d(0, 0, 0)";
       const to = `translate3d(0, ${-travel}px, 0)`;
       const moving = strip.animate(
@@ -80,7 +80,9 @@ export async function drawDocument(box: HTMLElement, drawing: DocumentDrawing): 
     }
     images.slice(0, ready.length).forEach((image, index) => (image.src = ready[index]));
     void (async () => {
-      for (let index = ready.length; index < images.length && root.isConnected; index++) {
+      for (const index of loadingOrder(images.length, drawing.elapsedMs / drawing.totalMs)) {
+        if (index < ready.length) continue;
+        if (!root.isConnected) return;
         await put(images[index], show.pages[index].url).catch(() => undefined);
       }
     })();

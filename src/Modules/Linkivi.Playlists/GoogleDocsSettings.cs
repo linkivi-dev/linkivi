@@ -71,6 +71,10 @@ public sealed record GoogleDocsSettings : GooglePagesSettings
     [JsonIgnore]
     public override int TotalSeconds => Layout == Scroll ? ScrollSeconds : Views * SecondsPerPage;
 
+    /// <summary>Its pages, only counted once they are there, last more than 60 minutes: it stays out of the screens (rule 129 quater).</summary>
+    [JsonIgnore]
+    public bool TooLong => Pages.Count > 0 && TotalSeconds > Applications.MaxSeconds;
+
     /// <summary>The pages that pass, each with the part of it that is shown.</summary>
     [JsonIgnore]
     public IReadOnlyList<DocumentPage> Shown

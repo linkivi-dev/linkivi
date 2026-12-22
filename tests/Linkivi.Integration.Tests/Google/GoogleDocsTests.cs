@@ -3,6 +3,7 @@ using Linkivi.Google;
 using Linkivi.Google.Contracts;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Playlists;
+using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Google.GoogleSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 using static Linkivi.Integration.Tests.Playlists.PlaylistSteps;
@@ -36,7 +37,7 @@ public class GoogleDocsTests(PostgresFixture postgres)
         Assert.Contains("3 pages · A4 portrait", window, StringComparison.Ordinal);
         Assert.Contains("Repris de Google le ", window, StringComparison.Ordinal);
         Assert.Equal($"/playlists/{list}?done=Saved", Where(saved));
-        Assert.Equal(("two", 30, true, "light", "Semaine 52", 60), (settings.Layout, settings.SecondsPerPage, settings.Trim, settings.Surround, settings.NameShown, settings.TotalSeconds));
+        Assert.Equal(("two", 30, false, "light", "Semaine 52", 60), (settings.Layout, settings.SecondsPerPage, settings.Trim, settings.Surround, settings.NameShown, settings.TotalSeconds));
         Assert.Contains("Deux pages", page, StringComparison.Ordinal);
         Assert.Contains("3 pages", page, StringComparison.Ordinal);
     }
@@ -136,6 +137,27 @@ public class GoogleDocsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_document_that_turns_out_to_last_more_than_an_hour_stays_out_of_the_screens_until_it_is_shorter()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list, content) = await PlacedAsync(host, "doc-news");
+        var tooLong = Applications.Write(await DocumentAsync(host, horizon, list) with { Layout = "one", SecondsPerPage = 1800 });
+        await InPlaylistsAsync(host, horizon, db => db.Items.ExecuteUpdateAsync(s => s.SetProperty(i => i.Settings, tooLong), Ct));
+
+        var page = await PageAsync(owner, $"/playlists/{list}");
+        var window = await PageAsync(owner, $"/playlists/{list}?content={content}");
+        var player = await PlayerAsync(host, owner, horizon, list);
+        var before = (await StateAsync(player)).Images;
+        using var saved = await SaveAsync(host, owner, horizon, list, content, ("Layout", "one"));
+        using var published = await PublishScreensAsync(owner);
+
+        Assert.Contains("Dure plus de 60 minutes", page, StringComparison.Ordinal);
+        Assert.Contains("il ne passe pas sur les écrans", window, StringComparison.Ordinal);
+        Assert.Empty(before);
+        Assert.Single((await StateAsync(player)).Images);
+    }
+
+    [Fact]
     public async Task A_failed_update_leaves_the_pages_that_play()
     {
         await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
@@ -209,7 +231,7 @@ public class GoogleDocsTests(PostgresFixture postgres)
     private static async Task<HttpResponseMessage> SaveAsync(AccountsHost host, HttpClient client, Guid organization, Guid list, Guid content, params (string Key, string Value)[] changed)
     {
         (string Key, string Value)[] all = [("Layout", "scroll"), ("Speed", "normal"), ("Seconds", "0:20"), ("Trim", "on"), ("Surround", "dark")];
-        return await WindowAsync(client, list, content, await VersionAsync(host, organization, list), [.. all.Where(f => changed.All(c => c.Key != f.Key)), .. changed]);
+        return await WindowAsync(client, list, content, await VersionAsync(host, organization, list), [.. all.Where(f => changed.All(c => c.Key != f.Key)), .. changed.Where(c => c.Value.Length > 0)]);
     }
 
     private static async Task<string> TextAsync(HttpResponseMessage response) => WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Ct));

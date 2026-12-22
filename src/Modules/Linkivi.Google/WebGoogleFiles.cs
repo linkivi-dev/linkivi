@@ -37,7 +37,13 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
 
     private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
 
+    /// <summary>Google converts a document while Linkivi waits, and gives 10 MB at most.</summary>
+    private static readonly TimeSpan ExportTimeout = TimeSpan.FromMinutes(3);
+
+    private const long MaxExportBytes = 20 * 1024 * 1024;
+
     private readonly HttpClient client;
+    private readonly HttpClient exports;
     private readonly GoogleFileDownload download = new();
     private readonly ILogger<WebGoogleFiles> logger;
 
@@ -47,6 +53,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
         {
             Timeout = TimeSpan.FromSeconds(Math.Max(1, options.Value.TimeoutSeconds)),
+        };
+        exports = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+        {
+            Timeout = ExportTimeout,
+            MaxResponseContentBufferSize = MaxExportBytes,
         };
     }
 
@@ -125,10 +136,19 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             : throw new HttpRequestException("Google gave no image for a slide.");
     }
 
-    public async Task<byte[]?> PdfAsync(string access, string fileId, CancellationToken cancellationToken) =>
-        await SendAsync(
-            access, $"{Drive}{Uri.EscapeDataString(fileId)}/export?mimeType=application/pdf", content => content.ReadAsByteArrayAsync(cancellationToken), patient: true, cancellationToken)
-            .ConfigureAwait(false);
+    public async Task<byte[]?> PdfAsync(string access, string fileId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await SendAsync(
+                exports, access, $"{Drive}{Uri.EscapeDataString(fileId)}/export?mimeType=application/pdf", content => content.ReadAsByteArrayAsync(cancellationToken), patient: true,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (HttpRequestException error) when (error.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded)
+        {
+            throw new GoogleFileRefusedException("The document is too heavy.");
+        }
+    }
 
     public async Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken) =>
         await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { Thumbnail: { } thumbnail }
@@ -138,6 +158,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     public void Dispose()
     {
         client.Dispose();
+        exports.Dispose();
         download.Dispose();
     }
 
@@ -181,7 +202,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
 
     private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
     {
-        var body = await SendAsync(access, address, content => content.ReadAsStringAsync(cancellationToken), patient, cancellationToken).ConfigureAwait(false);
+        var body = await SendAsync(client, access, address, content => content.ReadAsStringAsync(cancellationToken), patient, cancellationToken).ConfigureAwait(false);
         if (body is null)
         {
             return null;
@@ -195,14 +216,15 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     /// What Google answers; null for a file deleted or not shared with the account. Only a copy in the background is
     /// <paramref name="patient"/> when Google asks to slow down: a page never waits.
     /// </summary>
-    private async Task<T?> SendAsync<T>(string access, string address, Func<HttpContent, Task<T>> read, bool patient, CancellationToken cancellationToken)
+    private async Task<T?> SendAsync<T>(
+        HttpClient sender, string access, string address, Func<HttpContent, Task<T>> read, bool patient, CancellationToken cancellationToken)
         where T : class
     {
         for (var waits = 0; ; waits++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(address));
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
-            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            using var response = await sender.SendAsync(request, cancellationToken).ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
                 return await read(response.Content).ConfigureAwait(false);
@@ -216,8 +238,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
                     return null;
                 case Refusal.Access:
                     throw new GoogleAccessException("Google no longer takes this access token.");
-                case Refusal.TooBig:
-                    throw new GoogleFileRefusedException("Google does not convert a document this heavy.");
+                case Refusal.NotGiven:
+                    throw new GoogleFileRefusedException("Google does not give this document: too heavy, or its owner forbids it.");
                 case Refusal.Slow when patient && waits < MaxWaits:
                     await Task.Delay(response.Headers.RetryAfter?.Delta is { } asked && asked < LongestWait ? asked : Wait, cancellationToken).ConfigureAwait(false);
                     break;
@@ -238,8 +260,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         /// <summary>Too many calls: Google takes them again a little later.</summary>
         Slow,
 
-        /// <summary>A document over the 10 MB Google converts.</summary>
-        TooBig,
+        /// <summary>A document over the 10 MB Google converts, or whose owner forbids to download it.</summary>
+        NotGiven,
 
         /// <summary>Google down, or Linkivi's registration at Google incomplete (an API not turned on).</summary>
         Down,
@@ -251,7 +273,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         HttpStatusCode.Unauthorized => Refusal.Access,
         HttpStatusCode.TooManyRequests => Refusal.Slow,
         HttpStatusCode.Forbidden when body.Contains("ateLimitExceeded", StringComparison.Ordinal) => Refusal.Slow,
-        HttpStatusCode.Forbidden when body.Contains("exportSizeLimitExceeded", StringComparison.Ordinal) => Refusal.TooBig,
+        HttpStatusCode.Forbidden when body.Contains("exportSizeLimitExceeded", StringComparison.Ordinal)
+            || body.Contains("cannotExportFile", StringComparison.Ordinal) || body.Contains("cannotDownloadFile", StringComparison.Ordinal) => Refusal.NotGiven,
         HttpStatusCode.Forbidden when body.Contains("appNotAuthorizedToFile", StringComparison.Ordinal)
             || body.Contains("insufficientFilePermissions", StringComparison.Ordinal) => Refusal.Gone,
         _ => Refusal.Down,

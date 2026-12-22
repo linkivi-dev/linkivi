@@ -329,10 +329,10 @@
   <data name="ZoneMoved" xml:space="preserve"><value>“{0}” is now in zone “{1}”.</value></data>
   <data name="ZoneLostOne" xml:space="preserve"><value>1 person limited to “{1}” no longer sees it.</value></data>
   <data name="ZoneLostMany" xml:space="preserve"><value>{0} people limited to “{1}” no longer see it.</value></data>
-  <data name="PreparingTitleOne" xml:space="preserve"><value>A Canva design is not ready yet</value></data>
-  <data name="PreparingTitleMany" xml:space="preserve"><value>Some Canva designs are not ready yet</value></data>
+  <data name="PreparingTitleOne" xml:space="preserve"><value>A content is not ready yet</value></data>
+  <data name="PreparingTitleMany" xml:space="preserve"><value>Some contents are not ready yet</value></data>
   <data name="PreparingOne" xml:space="preserve"><value>“{0}” (list “{1}”) is still being prepared. If you publish now, it will not be on the screens.</value></data>
-  <data name="PreparingMany" xml:space="preserve"><value>These designs are still being prepared. If you publish now, they will not be on the screens:</value></data>
+  <data name="PreparingMany" xml:space="preserve"><value>These contents are still being prepared. If you publish now, they will not be on the screens:</value></data>
   <data name="PreparingItem" xml:space="preserve"><value>“{0}” (list “{1}”)</value></data>
   <data name="PreparingAfter" xml:space="preserve"><value>Once ready, the screen will show “To publish” again.</value></data>
   <data name="PublishWithoutOne" xml:space="preserve"><value>Publish without it</value></data>
