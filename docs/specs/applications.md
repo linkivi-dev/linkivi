@@ -31,7 +31,7 @@ Afficher autre chose que des médias (heure, météo, vidéo YouTube, flux, page
 | Versions d'applications, instances épinglées sur une version | abandonner | Hors V1. |
 | Logos officiels des fournisseurs | garder |  |
 | Canva | simplifier | Après la V1 : un design Canva dans une liste (règles 85 à 97). |
-| Drives, PDF, présentations | abandonner | Hors V1, voir `connexions.md` et `medias.md`. |
+| Drives, PDF, présentations | simplifier | Après la V1 : fichiers Google choisis un par un (règles 120 à 130) ; Microsoft et PDF plus tard. |
 | Immich | simplifier | Après la V1 : un album Immich dans une liste (règles 103 à 119). |
 | Facebook, Instagram, LinkedIn, Microsoft Teams | abandonner | Hors V1 ; API soumises à approbation, jetons courts, jamais essayées en vrai. |
 | Célébrations et nouveaux arrivants | abandonner | Hors V1. |
@@ -203,6 +203,21 @@ Toutes les options sont visibles : pas de mode Expert dans ces fenêtres (rappel
 118. **Désinstaller** : comme Canva (règle 95) ; le serveur est déconnecté, ses contenus quittent les écrans au prochain « Publier ».
 119. **Livraison en 3 PR** : (1) Store, connexion avec « Tester », Réglages, interrupteur ; (2) onglet Médias, visionneuse, copie dans la médiathèque ; (3) contenu Album Immich, copie, mise à jour à la demande et automatique, player.
 
+### Google Slides, Sheets, Docs et Drive (maquette `applications-google.html`, validée le 2026-12-22 avec les 13 recommandations ; ADR 0043)
+Construites dans cet ordre : **Google Slides avec le compte Google** (règles 120 à 127, codées), Google Sheets, Google Docs, Google Drive (règles 128 à 130, à coder).
+
+120. **Quatre applications séparées**, rubrique **Documents** du Store, dans **toutes les offres**, à installer (règle 17 ter), chacune avec son logo officiel. Verrouillées tant que Google n'est pas branché dans la console avec « Applications » (règle 98).
+121. **Un compte Google par entreprise**, partagé par les quatre applications (`connexions.md`, règles 16 à 19). « Connecter votre compte Google » s'ouvre juste après « Installer ». Réglages › Applications montre sous Google Slides le compte (adresse, nombre de fichiers choisis, connecté le … par …) et « Mise à jour automatique ». Propriétaire et administrateurs gèrent le compte ; éditeurs choisissent, ajoutent et mettent à jour ; lecteurs voient.
+122. **Choisir une présentation** : la fenêtre d'ajout montre les présentations déjà choisies par l'entreprise (vignette, nombre de diapositives, date de modification, « Dans N listes »), avec une recherche. **« Choisir dans Google Drive… »** ouvre la fenêtre de Google, où l'on coche une ou plusieurs présentations : elles restent ensuite proposées pour toutes les listes. Linkivi ne voit que ces fichiers. Une présentation d'un autre format que les écrans porte « Pas au format des écrans », jamais refusée. De 1 à 100 diapositives et 60 minutes au plus ; au-delà, refusé.
+123. **Ce qui est diffusé** : une image par diapositive. Les animations, vidéos et transitions de la présentation ne passent pas. Les images sont préparées en arrière-plan (« Préparation · diapositive 3 sur 6 » dans la ligne) et gardées avec le contenu, hors de la médiathèque : l'écran passe hors ligne et ne demande rien à Google. « Publier » prévient d'une présentation en première préparation, comme pour Canva (règle 102).
+124. **Mise à jour automatique** : comme Canva (règle 101). Une présentation modifiée dans Google est reprise toute seule, au plus tard 10 minutes après ; les réglages du contenu sont gardés, la liste passe « À publier », **les écrans ne se republient jamais seuls**. Un seul interrupteur pour toute l'entreprise, activé à l'installation. « Mettre à jour depuis Google », dans la fenêtre du contenu, le fait sans attendre ; interrupteur coupé, la ligne dit « Modifiée dans Google ».
+125. **Présentation supprimée** dans Google Drive, ou retirée à Linkivi : les diapositives déjà reprises passent toujours, la ligne dit « Supprimée de Google Drive », « Changer… » en choisit une autre ; jamais retirée seule d'une liste.
+126. **Diapositives** : « Toutes » suit la présentation (une diapositive ajoutée arrive à la mise à jour) sans celles marquées « ignorées » dans Google Slides ; « Choisies » garde les diapositives cochées, une ignorée peut être cochée. Une diapositive choisie qui n'existe plus quitte le choix ; si aucune ne reste, « Toutes ».
+127. **Fenêtre du contenu** : présentation (« Changer… », « Ouvrir » dans Google), « Depuis Google », nom dans la liste, diapositives, durée par diapositive (10 s par défaut) avec le total, transition, période, cadrage. Aperçu et bande des diapositives à droite.
+128. **Google Sheets** (à coder) : un onglet ou une plage devient un tableau redessiné par Linkivi, « Sombre » par défaut, « Clair », « Couleur » ou « Comme la feuille » ; pas de graphiques. Les valeurs relues toutes les 10 minutes arrivent aux écrans **sans « Publier »**, comme un flux RSS ; un changement de réglage attend « Publier ».
+129. **Google Docs** (à coder) : « Défilement » par défaut, « Deux pages » ou « Une page » (par défaut sur un écran portrait). Mis à jour comme Google Slides.
+130. **Google Drive** (à coder) : images, vidéos et PDF choisis un par un. Mis à jour comme Google Slides. Un dossier suivi viendra plus tard, si Google le permet par écrit. Un seul onglet **« Google »** dans Médias pour les quatre applications (à coder).
+
 ## Parcours
 ### P1 — Régler une image
 Éditeur : liste « Bienvenue » → + de l'application Image → choisir « Façade » → Ajouter → ouvrir « Façade » → Remplir l'écran, zoom avant, période du 1er au 31 décembre → Enregistrer → la ligne montre « Remplir », « Zoom avant » et la période.
@@ -231,7 +246,11 @@ Propriétaire : Store → Météo → Installer. Éditeur : + de l'application M
 ### P9 — Connecter Immich
 Propriétaire : Store → Médias → Immich → Installer → « Connecter votre serveur Immich » → adresse « https://photos.horizon-sa.ch » et la clé → Tester → « Connexion réussie · Affichage Horizon · Immich 4.0 · 6 albums » → Connecter → Réglages › Applications : « Serveur Immich connecté », le serveur sous la ligne Immich et « Mise à jour automatique » activée → Déconnecter → confirmer → « Aucun serveur Immich connecté ».
 
+### P10 — Ajouter une présentation Google Slides
+Propriétaire : Store → Documents → Google Slides → Installer → « Connecter votre compte Google » → Continuer avec Google → choisir le compte, cocher l'accès aux fichiers, autoriser → « Le compte Google … est connecté. » Éditeur : liste « Bienvenue » → Ajouter : Google Slides → « Choisir dans Google Drive… » → cocher « Écran d'accueil » → « 5 diapositives · 10 s chacune · 0:50 » → Ajouter à la liste → la ligne dit « Reprise de Google le … » → ouvrir le contenu → « Choisies » → cocher la diapositive 5 → Enregistrer → 1:00.
+
 ## Cas limites et erreurs
+- Google Slides : aucune présentation choisie, plus de 100 diapositives ou de 60 minutes, présentation supprimée, Google qui ne répond pas, compte à reconnecter : refusé dans la fenêtre, rien n'est ajouté. Fenêtre de Google bloquée par le navigateur ou fichier illisible : dit dans la fenêtre d'ajout. Reprise échouée : l'ancienne version continue de passer, la ligne dit pourquoi, « Mettre à jour depuis Google » recommence.
 - Durée d'image hors limites, extrait vide ou inversé, durée de vidéo calculée au-delà de 60 min, date de fin avant la date de début, date mal écrite, couleur mal écrite, nom trop long : refusé sous le champ, rien n'est enregistré.
 - Vidéo encore en conversion : visible mais pas proposée dans la fenêtre de choix.
 - Diaporama : aucun média gardé, plus de 100 médias, durée totale au-delà de 60 min, extrait invalide : refusé sous la liste ou dans la fenêtre d'ajout, rien n'est enregistré. Un média supprimé de la médiathèque ne peut pas l'être tant qu'un diaporama l'utilise.
@@ -256,6 +275,7 @@ Propriétaire : Store → Médias → Immich → Installer → « Connecter votr
 - Canva, dossiers (règle 100) : les tuiles de dossier ne montrent ni le nombre de designs ni les vignettes empilées (Canva ne les donne qu’en lisant chaque dossier) ; elles disent « Dossier Canva ». Un dossier sans design affiche « Aucun design dans ce dossier : ouvrez un de ses dossiers. ».
 - Canva, mise à jour automatique (règle 101) : Linkivi regarde toutes les minutes, et un design est relu au plus toutes les 10 minutes ; une liste ouverte juste avant la modification peut donc attendre un peu plus de 10 minutes.
 - Immich, contenu « Album Immich » (règles 108 à 117) : pas de fenêtre « Préparation » ; la fenêtre du contenu s’ouvre tout de suite et la ligne dit où en est la copie (« Copie · 3 sur 8 », recharger la page pour suivre). Les photos sont copiées à la taille donnée par Immich (pas de réduction à 3840 px) ; la durée d’une vidéo est celle qu’Immich donne, sans attendre la conversion. Mise à jour automatique désactivée : la ligne ne dit pas « N nouveaux dans Immich ». Comme pour Canva, Linkivi regarde toutes les minutes et relit un album au plus toutes les 10 minutes.
+- Google Slides (règles 120 à 127) : pas de fenêtre « Préparation », l'avancement se lit dans la ligne ; images de 1600 px de large (le plus grand que Google donne) ; l'onglet « Google » de Médias, avec « Retirer de Linkivi », viendra dans une livraison suivante ; Google Docs reste « Bientôt » dans le Store, Google Sheets et Google Drive n'y sont pas encore.
 
 ## Droits
 Propriétaire, Administrateur et Éditeur : créent et configurent des contenus d'applications. Lecteur : voit seulement. Seuls Propriétaire et Administrateur gèrent les comptes connectés, qui relèvent des réglages.
@@ -275,3 +295,4 @@ Dépend de : `medias`, `connexions` (pour les applications à compte). Expose : 
 - Immich : un vrai serveur Immich 3 et un Immich 4 publiés en https ; clé aux seuls droits de lecture ; album de photos HEIC et de vidéos 4K sur un vrai écran hors ligne
 - QR code et compte à rebours : le QR code d’un widget S se scanne à 2 m sur un vrai téléviseur ; le compte à rebours compte réseau coupé et se masque après la date
 - Diaporamas : sur un vrai téléviseur et sur Android TV, les transitions « Glisser » et « Fondu au noir » sont fluides ; un diaporama de dix vidéos s'enchaîne sans noir long ni saccade (lecture matérielle) ; hors ligne, toutes les images et vidéos du diaporama sont déjà sur l'appareil
+- Google Slides : un vrai compte Google (voir `docs/verifications-reelles.md`)
