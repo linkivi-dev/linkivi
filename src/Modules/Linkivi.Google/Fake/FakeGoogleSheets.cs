@@ -40,6 +40,7 @@ internal sealed class FakeGoogleSheets
 
     private readonly ConcurrentDictionary<(string File, int Tab, int Row, int Column), string> changed = new();
     private readonly ConcurrentDictionary<(string File, int Tab), bool> deleted = new();
+    private readonly ConcurrentDictionary<(string File, int Tab), string> renamed = new();
 
     /// <summary>The times the cells were read, for the tests.</summary>
     public int Reads { get; private set; }
@@ -53,15 +54,17 @@ internal sealed class FakeGoogleSheets
 
     public void DeleteTab(string fileId, int tab) => deleted[(fileId, tab)] = true;
 
+    public void RenameTab(string fileId, int tab, string name) => renamed[(fileId, tab)] = name;
+
     public IReadOnlyList<GoogleTab> Tabs(string fileId) =>
-        Array.Find(Sheets, s => s.Id == fileId)!.Tabs.Where(t => !deleted.ContainsKey((fileId, t.Id))).Select(t => new GoogleTab(t.Id, t.Name)).ToList();
+        Array.Find(Sheets, s => s.Id == fileId)!.Tabs.Where(t => !deleted.ContainsKey((fileId, t.Id))).Select(t => new GoogleTab(t.Id, renamed.GetValueOrDefault((fileId, t.Id), t.Name))).ToList();
 
     public GoogleCells Cells(string fileId, int tab, CellRange? range, CellLimit limit)
     {
         Reads++;
         if (Tabs(fileId).All(t => t.Id != tab))
         {
-            return new GoogleCells([], GoneTab: true);
+            return new GoogleCells([], NameOf(fileId)!, Tabs(fileId), GoneTab: true);
         }
 
         var rows = Array.Find(Array.Find(Sheets, s => s.Id == fileId)!.Tabs, t => t.Id == tab)!.Rows;
@@ -70,7 +73,7 @@ internal sealed class FakeGoogleSheets
         var width = Math.Min(limit.Columns, range is null ? limit.Columns : range.LastColumn - left + 1);
         return new GoogleCells(rows.Select((cells, row) => (cells, row)).Skip(top).Take(height)
             .Select(r => (IReadOnlyList<GoogleCell>)r.cells.Select((text, column) => Cell(changed.GetValueOrDefault((fileId, tab, r.row, column), text), r.row))
-                .Skip(left).Take(width).ToList()).ToList());
+                .Skip(left).Take(width).ToList()).ToList(), NameOf(fileId)!, Tabs(fileId));
     }
 
     public static byte[] Thumbnail(string name)

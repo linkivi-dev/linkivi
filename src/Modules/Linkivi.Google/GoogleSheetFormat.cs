@@ -12,7 +12,14 @@ internal static class GoogleSheetFormat
 {
     public const string TabFields = "sheets.properties(sheetId,title,hidden,sheetType,gridProperties(rowCount,columnCount))";
 
-    public const string CellFields = "sheets.data(rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter),"
+    private const string Lines = "rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter)";
+
+    public const string HiddenFields = "sheets.data(" + Lines + ")";
+
+    /// <summary>How far the rows and the columns to show are looked for in a tab that hides some.</summary>
+    public static readonly CellLimit Searched = new(2000, 100);
+
+    public const string CellFields = "sheets.data(" + Lines + ","
         + "rowData.values(formattedValue,effectiveValue(numberValue),effectiveFormat(backgroundColor,backgroundColorStyle,horizontalAlignment,"
         + "textFormat(bold,foregroundColor,foregroundColorStyle))))";
 
@@ -49,18 +56,38 @@ internal static class GoogleSheetFormat
         return $"'{tab.Tab.Name.Replace("'", "''", StringComparison.Ordinal)}'!{inside.Text}";
     }
 
-    /// <summary>The cells as Google shows them, without the rows and the columns hidden or filtered out.</summary>
-    public static IReadOnlyList<IReadOnlyList<GoogleCell>> ReadCells(JsonElement sheet)
+    /// <summary>Some rows or columns read are hidden or filtered out.</summary>
+    public static bool Hides(JsonElement sheet) => Data(sheet) is { } data && (Hidden(data, "rowMetadata").Count > 0 || Hidden(data, "columnMetadata").Count > 0);
+
+    /// <summary>How many rows and columns to ask for so that <paramref name="limit"/> of them show, from what <see cref="HiddenFields"/> gave.</summary>
+    public static CellLimit? Reach(JsonElement sheet, CellLimit limit)
     {
-        if (List(sheet, "sheets").SelectMany(s => List(s, "data")).Cast<JsonElement?>().FirstOrDefault() is not { } data)
+        if (Data(sheet) is not { } data)
+        {
+            return null;
+        }
+
+        int Of(string name, int wanted)
+        {
+            var hidden = Hidden(data, name);
+            return Enumerable.Range(0, List(data, name).Count).Where(i => !hidden.Contains(i)).Take(wanted).LastOrDefault() + 1;
+        }
+
+        return new CellLimit(Math.Max(limit.Rows, Of("rowMetadata", limit.Rows)), Math.Max(limit.Columns, Of("columnMetadata", limit.Columns)));
+    }
+
+    /// <summary>The cells as Google shows them, without the rows and the columns hidden or filtered out, never over <paramref name="limit"/>.</summary>
+    public static IReadOnlyList<IReadOnlyList<GoogleCell>> ReadCells(JsonElement sheet, CellLimit limit)
+    {
+        if (Data(sheet) is not { } data)
         {
             return [];
         }
 
         var hiddenRows = Hidden(data, "rowMetadata");
         var hiddenColumns = Hidden(data, "columnMetadata");
-        return List(data, "rowData").Select((row, index) => (row, index)).Where(r => !hiddenRows.Contains(r.index))
-            .Select(r => (IReadOnlyList<GoogleCell>)List(r.row, "values").Select((cell, column) => (cell, column)).Where(c => !hiddenColumns.Contains(c.column))
+        return List(data, "rowData").Select((row, index) => (row, index)).Where(r => !hiddenRows.Contains(r.index)).Take(limit.Rows)
+            .Select(r => (IReadOnlyList<GoogleCell>)List(r.row, "values").Select((cell, column) => (cell, column)).Where(c => !hiddenColumns.Contains(c.column)).Take(limit.Columns)
                 .Select(c => Cell(c.cell)).ToList())
             .ToList();
     }
@@ -89,6 +116,8 @@ internal static class GoogleSheetFormat
         int Part(string part) => Child(color, part) is { } value && value.TryGetDouble(out var share) ? (int)Math.Round(Math.Clamp(share, 0, 1) * 255) : 0;
         return string.Create(CultureInfo.InvariantCulture, $"#{Part("red"):X2}{Part("green"):X2}{Part("blue"):X2}");
     }
+
+    private static JsonElement? Data(JsonElement sheet) => List(sheet, "sheets").SelectMany(s => List(s, "data")).Cast<JsonElement?>().FirstOrDefault();
 
     private static HashSet<int> Hidden(JsonElement data, string name) =>
         List(data, name).Select((line, index) => (line, index)).Where(l => True(l.line, "hiddenByUser") || True(l.line, "hiddenByFilter")).Select(l => l.index).ToHashSet();

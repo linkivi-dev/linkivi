@@ -31,7 +31,9 @@ public partial class PlaylistPage
 
         if (Opened?.GoogleSheets is { } open)
         {
-            sheet = new SheetWindow(open, await GoogleTables.FindAsync(open.FileId), await GoogleTables.ReadAsync(open.FileId, open.Tab, open.Range, recent: true));
+            // The table first: reading it also brings the tabs of the file up to date.
+            var table = await GoogleTables.ReadAsync(open.FileId, open.Tab, open.Range, recent: true);
+            sheet = new SheetWindow(open, await GoogleTables.FindAsync(open.FileId), table);
         }
 
         sheetProblems = await GoogleTables.ProblemsAsync(sheets.Select(s => s.Key));
@@ -76,7 +78,8 @@ public partial class PlaylistPage
         if (errors.Count > 0)
         {
             contentErrors = errors;
-            sheet = sheet! with { Settings = settings };
+            var table = errors.ContainsKey("Range") ? sheet!.Table : await GoogleTables.ReadAsync(settings.FileId, settings.Tab, settings.Range, recent: true);
+            sheet = sheet! with { Settings = settings, Table = table };
             return;
         }
 

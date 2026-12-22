@@ -111,6 +111,65 @@ public class GoogleSheetsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task The_last_values_stay_while_Google_does_not_answer_and_once_the_file_is_deleted()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list, _) = await PlacedAsync(host);
+        var player = await PlayerAsync(host, owner, horizon, list);
+        var url = (await ShownAsync(player)).Url;
+        var google = host.Service<FakeGoogleFiles>();
+
+        google.Down = true;
+        await LaterReadAsync(host, horizon);
+        var down = await ValuesAsync(player, url);
+        var downPage = await PageAsync(owner, $"/playlists/{list}");
+        google.Down = false;
+        google.Delete("fake-rooms");
+        await LaterReadAsync(host, horizon);
+        var deleted = await ValuesAsync(player, url);
+        var deletedPage = await PageAsync(owner, $"/playlists/{list}");
+
+        Assert.Equal((8, 8), (down.Rows.Count, deleted.Rows.Count));
+        Assert.Contains("Google n’a pas répondu", downPage, StringComparison.Ordinal);
+        Assert.Contains("Supprimée de Google Drive", deletedPage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Screens_that_ask_together_read_the_sheet_once_and_the_window_follows_its_tabs()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list, content) = await PlacedAsync(host);
+        var player = await PlayerAsync(host, owner, horizon, list);
+        var url = (await ShownAsync(player)).Url;
+        var google = host.Service<FakeGoogleFiles>().Sheets;
+        await LaterReadAsync(host, horizon);
+        var before = google.Reads;
+
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => ValuesAsync(player, url)));
+        var reads = google.Reads - before;
+        google.RenameTab("fake-rooms", 11, "Mercredi");
+        await LaterReadAsync(host, horizon);
+        var window = await PageAsync(owner, $"/playlists/{list}?content={content}");
+
+        Assert.Equal(1, reads);
+        Assert.Contains("Mercredi", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("Demain", window, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Another_file_that_would_last_more_than_an_hour_with_the_settings_is_refused()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list, content) = await PlacedAsync(host);
+        using var saved = await SaveAsync(host, owner, horizon, list, content, ("Tab", "11"), ("Rows", "3"), ("Seconds", "30:00"));
+
+        using var refused = await AddAsync(owner, list, await VersionAsync(host, horizon, list), "fake-rooms", $"&content={content}", Sheets);
+
+        Assert.Contains("Ce tableau durerait plus de 60 minutes.", await TextAsync(refused), StringComparison.Ordinal);
+        Assert.Equal(11, (await TableAsync(host, horizon, list)).Tab);
+    }
+
+    [Fact]
     public async Task A_screen_reads_the_tables_it_shows_and_a_company_the_files_it_chose_nothing_else()
     {
         await using var host = GoogleHost(await postgres.CreateDatabaseAsync());

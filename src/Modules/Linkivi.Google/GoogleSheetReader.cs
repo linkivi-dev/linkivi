@@ -40,7 +40,8 @@ internal sealed class GoogleSheetReader(
 
     public async Task<SheetTable?> ReadAsync(string fileId, int tab, string? range, bool recent = false, CancellationToken cancellationToken = default)
     {
-        if (organization.OrganizationId is not { } current || !await db.Files.AnyAsync(f => f.FileId == fileId && f.Kind == GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false))
+        if (organization.OrganizationId is not { } current
+            || await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind == GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false) is not { } file)
         {
             return null;
         }
@@ -63,15 +64,30 @@ internal sealed class GoogleSheetReader(
 
             if (table is null)
             {
+                if (!file.TabIds.Contains(tab))
+                {
+                    return null;
+                }
+
                 table = new ReadTable { Key = key, FileId = fileId };
                 db.Tables.Add(table);
             }
 
-            await AskAsync(table, tab, range is null ? null : CellRange.Parse(range), cancellationToken).ConfigureAwait(false);
+            await AskAsync(file, table, tab, range is null ? null : CellRange.Parse(range), cancellationToken).ConfigureAwait(false);
             table.AttemptedAt = clock.GetUtcNow();
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Forgotten by another reading meanwhile: these values show, the next reading keeps them.
+                return View(table);
+            }
+
+            // Values Google no longer gives are the last ones there are: they stay.
             var old = clock.GetUtcNow() - Forgotten;
-            await db.Tables.Where(t => t.AttemptedAt < old).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Tables.Where(t => t.AttemptedAt < old && t.Problem == SheetProblem.None && t.AttemptedAt > DateTimeOffset.UnixEpoch).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             return View(table);
         }
         finally
@@ -93,7 +109,7 @@ internal sealed class GoogleSheetReader(
         (await db.Files.AsNoTracking().SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind == GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false))?.View();
 
     /// <summary>Asks Google for the cells: one more try with a new access token when Google refuses the one kept.</summary>
-    private async Task AskAsync(ReadTable table, int tab, CellRange? range, CancellationToken cancellationToken)
+    private async Task AskAsync(ChosenFile file, ReadTable table, int tab, CellRange? range, CancellationToken cancellationToken)
     {
         for (var attempt = 1; ; attempt++)
         {
@@ -108,9 +124,13 @@ internal sealed class GoogleSheetReader(
             {
                 if (await source.CellsAsync(access, table.FileId, tab, range, Limit, cancellationToken).ConfigureAwait(false) is not { } cells)
                 {
-                    table.Problem = SheetProblem.Gone;
+                    (file.Gone, table.Problem) = (true, SheetProblem.Gone);
+                    return;
                 }
-                else if (cells.GoneTab)
+
+                file.Gone = false;
+                file.Take(cells.Tabs);
+                if (cells.GoneTab)
                 {
                     table.Problem = SheetProblem.TabGone;
                 }

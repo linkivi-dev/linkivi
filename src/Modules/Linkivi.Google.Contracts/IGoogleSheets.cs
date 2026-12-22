@@ -15,7 +15,7 @@ public interface IGoogleSheets
 
     const int MaxColumns = 20;
 
-    /// <summary>Where the windows read a table before it is saved (« file », « tab », « range »); members only.</summary>
+    /// <summary>Where the windows read a table before it is saved (« file », « tab », « range »); editors only.</summary>
     const string TablePath = "/google/sheets/table";
 
     /// <summary>The name of a table in the addresses of the player: it tells nothing of the file.</summary>

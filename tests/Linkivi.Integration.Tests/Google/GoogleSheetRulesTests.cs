@@ -58,11 +58,25 @@ public class GoogleSheetRulesTests
               {"values":[{"formattedValue":"Siège"},{},{"formattedValue":"1 240","effectiveValue":{"numberValue":1240}}]}]}]}]}
             """);
 
-        var rows = GoogleSheetFormat.ReadCells(sheet.RootElement);
+        var rows = GoogleSheetFormat.ReadCells(sheet.RootElement, Limit);
 
         Assert.Equal([new GoogleCell("Site", "#008000", "#FFFFFF", Bold: true), new GoogleCell("Total")], rows[0]);
         Assert.Equal([new GoogleCell("Siège"), new GoogleCell("1 240", Align: "right")], rows[1]);
         Assert.Equal(2, rows.Count);
+    }
+
+    [Fact]
+    public void Rows_filtered_out_do_not_take_the_place_of_the_rows_to_show()
+    {
+        using var lines = JsonDocument.Parse("""
+            {"sheets":[{"data":[{"rowMetadata":[{},{"hiddenByFilter":true},{"hiddenByFilter":true},{},{},{}],"columnMetadata":[{},{}]}]}]}
+            """);
+        using var plain = JsonDocument.Parse("""{"sheets":[{"data":[{"rowMetadata":[{},{}],"columnMetadata":[{}]}]}]}""");
+
+        Assert.True(GoogleSheetFormat.Hides(lines.RootElement));
+        Assert.False(GoogleSheetFormat.Hides(plain.RootElement));
+        Assert.Equal(new CellLimit(5, 2), GoogleSheetFormat.Reach(lines.RootElement, new CellLimit(3, 2)));
+        Assert.Equal(new CellLimit(200, 20), GoogleSheetFormat.Reach(plain.RootElement, Limit));
     }
 
     [Fact]

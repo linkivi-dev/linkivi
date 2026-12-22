@@ -33,6 +33,7 @@ internal sealed class GoogleSheetsEditor(PlaylistsDbContext db, ApplicationSetti
 
         GoogleSheetsSettings Of(GoogleSheetsSettings settings) => settings with { FileId = file.Id, Title = file.Name, Tab = tab.Id, TabName = tab.Name, Range = null };
         var filled = await FilledAsync(Of(new GoogleSheetsSettings()), cancellationToken).ConfigureAwait(false);
+        var tooLong = false;
         var added = contentId ?? Guid.CreateVersion7();
         var outcome = await changes.ApplyAsync(id, version, (playlist, items) =>
         {
@@ -43,7 +44,14 @@ internal sealed class GoogleSheetsEditor(PlaylistsDbContext db, ApplicationSetti
                     return Task.FromResult(PlaylistOutcome.NotFound);
                 }
 
-                Keep(kept, Of(settings) with { Filled = filled ?? 0 });
+                var changed = Of(settings) with { Filled = filled ?? 0 };
+                if (changed.TotalSeconds > Applications.MaxSeconds)
+                {
+                    tooLong = true;
+                    return Task.FromResult(PlaylistOutcome.NotFound);
+                }
+
+                Keep(kept, changed);
                 return Task.FromResult(PlaylistOutcome.Done);
             }
 
@@ -53,7 +61,7 @@ internal sealed class GoogleSheetsEditor(PlaylistsDbContext db, ApplicationSetti
             items.Insert(Math.Clamp(position ?? items.Count, 0, items.Count), item);
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
-        return (outcome switch { PlaylistOutcome.Done => GoogleAddOutcome.Done, PlaylistOutcome.NotFound => GoogleAddOutcome.NotFound, _ => GoogleAddOutcome.Changed }, added);
+        return (outcome switch { _ when tooLong => GoogleAddOutcome.TooLong, PlaylistOutcome.Done => GoogleAddOutcome.Done, PlaylistOutcome.NotFound => GoogleAddOutcome.NotFound, _ => GoogleAddOutcome.Changed }, added);
     }
 
     public Task<PlaylistOutcome> SaveAsync(Guid id, Guid contentId, uint version, GoogleSheetsSettings settings, CancellationToken cancellationToken = default) =>

@@ -47,7 +47,7 @@ internal static class GoogleFileEndpoints
         {
             http.Response.Headers.CacheControl = "no-store";
             var cells = string.IsNullOrWhiteSpace(range) ? null : CellRange.Parse(range);
-            if (person.Organization is null || (cells is null && !string.IsNullOrWhiteSpace(range)))
+            if (person.Organization?.CanEdit != true || (cells is null && !string.IsNullOrWhiteSpace(range)))
             {
                 return Results.NotFound();
             }

@@ -39,7 +39,7 @@ internal interface IGoogleFileSource
 
     /// <summary>
     /// The cells of a tab, or of a range of it, never over <paramref name="limit"/>, without the rows and the columns hidden in Google; null
-    /// when the file or the tab is gone.
+    /// when the file is gone.
     /// </summary>
     Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken);
 
@@ -62,8 +62,8 @@ internal sealed record GoogleFound(string Id, string Name, DateTimeOffset? Updat
 /// <summary>The most cells read at once.</summary>
 internal sealed record CellLimit(int Rows, int Columns);
 
-/// <summary>The rows as Google shows them; <paramref name="GoneTab"/> when the file is there without this tab.</summary>
-internal sealed record GoogleCells(IReadOnlyList<IReadOnlyList<GoogleCell>> Rows, bool GoneTab = false);
+/// <summary>The rows as Google shows them; <paramref name="GoneTab"/> when the file is there without this tab; its name and its tabs as they are now.</summary>
+internal sealed record GoogleCells(IReadOnlyList<IReadOnlyList<GoogleCell>> Rows, string Name, IReadOnlyList<GoogleTab> Tabs, bool GoneTab = false);
 
 internal sealed record GoogleSlide(string Id, bool Skipped);
 

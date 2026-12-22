@@ -32,11 +32,14 @@ function showOf(form: HTMLFormElement, title: string): TableShow {
   };
 }
 
+/** A range as the server takes it (CellRange): « A1:E20 », « B2 » or « A:C ». */
+const rangePattern = /^(\$?[a-z]{1,3}\$?[1-9]\d{0,5}(:\$?[a-z]{1,3}\$?[1-9]\d{0,5})?|\$?[a-z]{1,3}:\$?[a-z]{1,3})$/i;
+
 /** The address of the table the fields ask for; null while the range is not written. */
 function asked(form: HTMLFormElement): string | null {
   const field = (name: string) => (form.elements.namedItem(name) as RadioNodeList | HTMLInputElement | null)?.value ?? "";
   const range = field("Cells") === "range" ? field("Range").trim() : "";
-  if (field("Cells") === "range" && !/^\$?[a-z]{1,3}\$?\d*(:\$?[a-z]{1,3}\$?\d*)?$/i.test(range)) return null;
+  if (field("Cells") === "range" && !rangePattern.test(range)) return null;
   return `${form.dataset.table}?${new URLSearchParams({ file: form.dataset.file ?? "", tab: field("Tab"), range }).toString()}`;
 }
 
@@ -81,7 +84,8 @@ function wire(form: HTMLFormElement, stage: HTMLElement): void {
     address = wanted;
     try {
       const response = await fetch(wanted, { cache: "no-store" });
-      if (wanted !== address || !response.ok) return;
+      if (wanted !== address) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const answer = (await response.json()) as Read;
       if (wanted !== address) return;
       table = answer;

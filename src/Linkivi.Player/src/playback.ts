@@ -388,6 +388,8 @@ export class Playback {
   /** Stops for good, the files it read leaving the memory: a part of a scene that ends. */
   dispose(): void {
     this.stop();
+    this.showing++;
+    this.stage.rest();
     this.sources.forEach((source) => {
       if (source.startsWith("blob:")) URL.revokeObjectURL(source);
     });

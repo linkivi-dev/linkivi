@@ -444,6 +444,9 @@ export class Stage {
     this.reveal(null);
   }
 
+  /** What it shows no longer moves on: the stage of a part that ends. */
+  rest = (): void => window.clearInterval(this.feedTimer);
+
   /** Standby (ecrans.md, rule 44): black, no note, the videos stop. */
   blank(): void {
     this.asked++;

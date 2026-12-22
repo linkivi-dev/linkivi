@@ -84,9 +84,19 @@ internal sealed class ChosenFile : IOrganizationOwned
     public void Take(GoogleFound read)
     {
         Name = read.Name.Length > NameMaxLength ? read.Name[..NameMaxLength] : read.Name;
-        (Kind, TabIds, TabNames) = (read.Kind, read.Tabs.Select(t => t.Id).ToList(), read.Tabs.Select(t => t.Name).ToList());
+        Kind = read.Kind;
+        Take(read.Tabs);
         (Slides, Skipped) = (read.Slides.Count, read.Slides.Count(s => s.Skipped));
         (Width, Height, UpdatedAt, Gone) = (read.Width, read.Height, read.UpdatedAt, false);
+    }
+
+    /// <summary>The tabs as they are now; nothing changes when they are the same.</summary>
+    public void Take(IReadOnlyList<GoogleTab> tabs)
+    {
+        if (!tabs.Select(t => (t.Id, t.Name)).SequenceEqual(TabIds.Zip(TabNames)))
+        {
+            (TabIds, TabNames) = (tabs.Select(t => t.Id).ToList(), tabs.Select(t => t.Name).ToList());
+        }
     }
 }
 

@@ -77,23 +77,36 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
 
     public async Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken)
     {
-        if (await TabsAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } tabs)
+        // Google Sheets still gives the cells of a file in the bin: Drive says whether it is there.
+        if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file
+            || await TabsAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } tabs)
         {
             return null;
         }
 
+        GoogleCells Of(IReadOnlyList<IReadOnlyList<GoogleCell>> rows, bool gone = false) => new(rows, file.Name, tabs.Select(t => t.Tab).ToList(), gone);
         if (tabs.FirstOrDefault(t => t.Tab.Id == tab) is not { } found)
         {
-            return new GoogleCells([], GoneTab: true);
+            return Of([], gone: true);
         }
 
-        if (GoogleSheetFormat.Asked(found, range, limit) is not { } asked)
+        async Task<JsonElement?> Ask(CellLimit size, string fields) => GoogleSheetFormat.Asked(found, range, size) is { } asked
+            ? await GetAsync(access, $"{Sheets}{Uri.EscapeDataString(fileId)}?ranges={Uri.EscapeDataString(asked)}&fields={Uri.EscapeDataString(fields)}", cancellationToken).ConfigureAwait(false)
+            : null;
+        if (await Ask(limit, GoogleSheetFormat.CellFields).ConfigureAwait(false) is not { } sheet)
         {
-            return new GoogleCells([]);
+            return Of([]);
         }
 
-        var address = $"{Sheets}{Uri.EscapeDataString(fileId)}?ranges={Uri.EscapeDataString(asked)}&fields={Uri.EscapeDataString(GoogleSheetFormat.CellFields)}";
-        return await GetAsync(access, address, cancellationToken).ConfigureAwait(false) is { } sheet ? new GoogleCells(GoogleSheetFormat.ReadCells(sheet)) : null;
+        // Rows filtered out took the place of rows to show: the cells are asked again, as far as needed to fill the limit.
+        if (GoogleSheetFormat.Hides(sheet) && await Ask(GoogleSheetFormat.Searched, GoogleSheetFormat.HiddenFields).ConfigureAwait(false) is { } lines
+            && GoogleSheetFormat.Reach(lines, limit) is { } reach && (reach.Rows > limit.Rows || reach.Columns > limit.Columns)
+            && await Ask(reach, GoogleSheetFormat.CellFields).ConfigureAwait(false) is { } further)
+        {
+            sheet = further;
+        }
+
+        return Of(GoogleSheetFormat.ReadCells(sheet, limit));
     }
 
     public async Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
