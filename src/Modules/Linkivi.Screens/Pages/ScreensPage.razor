@@ -88,7 +88,7 @@
 {
   <PreparingDialog Contents="preparing" />
 }
-else if (ConnectOpen && CanConnect)
+else if (ConnectOpen && CanConnect && loaded)
 {
   <ConnectDialog Choices="choices" Options="connectOptions" Code="@ConnectCode" Name="@ConnectName" ZoneId="ConnectZone" PlaylistId="@(Form("Input.PlaylistId") is null ? KeptPlaylist : PostedPlaylist)"
                  Shape="ConnectShape" CodeError="@codeError" NameError="@nameError" Alert="@dialogError" OnSubmit="ConnectAsync" />
@@ -159,6 +159,9 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
   private string? nameError;
   private string? dialogError;
 
+  /// <summary>The window that connects a screen waits for it: it reads the same database contexts as this page, one query at a time.</summary>
+  private bool loaded;
+
   private bool CanConnect => Access.CanEdit && choices.Zones.Count > 0;
 
   private Guid? PostedZone => Guid.TryParse(Form("Input.ZoneId"), out var id) ? id : null;
@@ -202,6 +205,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
       error = selected is null ? T["Gone"].Value : null;
       await ReadWidgetsAsync();
     }
+
+    loaded = true;
   }
 
   private string? Form(string key) => Http?.Request.HasFormContentType == true && Http.Request.Form.TryGetValue(key, out var value) ? value.ToString() : null;

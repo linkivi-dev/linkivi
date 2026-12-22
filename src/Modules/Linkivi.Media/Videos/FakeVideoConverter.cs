@@ -25,7 +25,8 @@ internal sealed class FakeVideoConverter : IVideoConverter
             (int)(Value(text, "width") ?? 1920),
             (int)(Value(text, "height") ?? 1080),
             Value(text, "sound") != 0,
-            Value(text, "ready") == 1);
+            KeepsPicture: false,
+            KeepsSound: false);
     }
 
     public async Task ConvertAsync(string source, string target, VideoProbe probe, IProgress<double> progress, CancellationToken cancellationToken)
