@@ -9,25 +9,41 @@ public enum GoogleReach
     Down,
 }
 
+/// <summary>The Google application a file belongs to: a presentation or a spreadsheet.</summary>
+public enum GoogleFileKind
+{
+    Slides,
+    Sheets,
+}
+
+/// <summary>A tab of a spreadsheet, by Google's stable id: it is found again once renamed.</summary>
+public sealed record GoogleTab(int Id, string Name);
+
 /// <summary>
-/// A presentation the company chose in Google's window (applications.md, rule 122): <paramref name="Slides"/> counts every slide,
-/// <paramref name="Skipped"/> those Google Slides skips; <paramref name="Width"/> and <paramref name="Height"/> give its shape only.
+/// A file the company chose in Google's window (applications.md, rule 122): <paramref name="Slides"/> counts every slide,
+/// <paramref name="Skipped"/> those Google Slides skips; <paramref name="Width"/> and <paramref name="Height"/> give its shape only. A
+/// spreadsheet has <see cref="Tabs"/> instead (rule 128).
 /// </summary>
 public sealed record GoogleFile(string Id, string Name, int Slides, int Skipped, int Width, int Height, DateTimeOffset? UpdatedAt)
 {
+    public GoogleFileKind Kind { get; init; }
+
+    /// <summary>The tabs of a spreadsheet that hold cells, in order, without the hidden ones.</summary>
+    public IReadOnlyList<GoogleTab> Tabs { get; init; } = [];
+
     /// <summary>The slides that pass unless others are chosen.</summary>
     public int Shown => Slides - Skipped;
 
     /// <summary>Its thumbnail, read from Google by Linkivi.</summary>
     public string Thumbnail => $"/google/files/{Uri.EscapeDataString(Id)}/thumbnail";
 
-    public string OpenAddress => IGoogleFiles.OpenAddress(Id);
+    public string OpenAddress => IGoogleFiles.OpenAddress(Id, Kind);
 }
 
 /// <summary>The files chosen, the last chosen first; also given when Google cannot be read.</summary>
 public sealed record GoogleFileList(GoogleReach Reach, IReadOnlyList<GoogleFile> Files);
 
-/// <summary>What the return of Google's window kept: the ids kept, and how many files could not be read as a presentation.</summary>
+/// <summary>What the return of Google's window kept: the ids kept, and how many files could not be read as a file of the application.</summary>
 public sealed record GoogleChosen(GoogleReach Reach, IReadOnlyList<string> Kept, int Refused);
 
 public enum GoogleCopyState
@@ -86,13 +102,14 @@ public interface IGoogleFiles
     /// <summary>At most 100 slides, as a slideshow.</summary>
     const int MaxSlides = 100;
 
-    static string OpenAddress(string fileId) => $"https://docs.google.com/presentation/d/{Uri.EscapeDataString(fileId)}/edit";
+    static string OpenAddress(string fileId, GoogleFileKind kind = GoogleFileKind.Slides) =>
+        $"https://docs.google.com/{(kind == GoogleFileKind.Sheets ? "spreadsheets" : "presentation")}/d/{Uri.EscapeDataString(fileId)}/edit";
 
-    /// <summary>The files chosen, the last one first. Every member.</summary>
-    Task<GoogleFileList> ListAsync(CancellationToken cancellationToken = default);
+    /// <summary>The files of this kind chosen, the last one first. Every member.</summary>
+    Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default);
 
-    /// <summary>Keeps the files picked in Google's window, once Google gives them to Linkivi. Owner, administrators and editors.</summary>
-    Task<GoogleChosen> KeepAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+    /// <summary>Keeps the files of this kind picked in Google's window, once Google gives them to Linkivi. Owner, administrators and editors.</summary>
+    Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added

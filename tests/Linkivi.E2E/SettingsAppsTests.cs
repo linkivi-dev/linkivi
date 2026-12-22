@@ -75,7 +75,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.Locator(".store-feature")).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.Locator("[data-app-filter]").FillAsync("google");
-        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(2);
+        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(3);
         await Assertions.Expect(page.Locator(".store-feature")).ToBeHiddenAsync();
         await page.Locator("[data-app-filter]").FillAsync("horloge murale");
         await Assertions.Expect(page.Locator("[data-store-empty]")).ToBeVisibleAsync();

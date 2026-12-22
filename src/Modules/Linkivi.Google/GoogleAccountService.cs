@@ -69,6 +69,9 @@ internal sealed partial class GoogleAccountService(
             return false;
         }
 
+        // The tables an account to reconnect left without news are read again at once.
+        await db.Tables.Where(t => t.Problem == SheetProblem.Account)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.Problem, SheetProblem.None).SetProperty(t => t.AttemptedAt, DateTimeOffset.UnixEpoch), cancellationToken).ConfigureAwait(false);
         if (previous is not null && before is not null && before != account.Subject)
         {
             await RevokeAsync(previous, before, cancellationToken).ConfigureAwait(false);

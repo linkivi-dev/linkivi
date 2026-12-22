@@ -57,6 +57,8 @@ public sealed record ContentView(
     /// <summary>A presentation of the company's Google account (applications.md, rules 120 to 130).</summary>
     public bool IsGoogleSlides => Application == Applications.GoogleSlides;
 
+    public bool IsGoogleSheets => Application == Applications.GoogleSheets;
+
     /// <summary>An album of the company's Immich server (applications.md, rules 108 to 117).</summary>
     public bool IsImmich => Application == Applications.Immich;
 
@@ -79,6 +81,9 @@ public sealed record ContentView(
 
     /// <summary>The settings of a Google Slides content; null for another content.</summary>
     public GoogleSlidesSettings? GoogleSlides { get; init; }
+
+    /// <summary>The file, the cells and the look of a Google Sheets content; null for another application.</summary>
+    public GoogleSheetsSettings? GoogleSheets { get; init; }
 
     /// <summary>The settings of an « Album Immich » content; null for another content.</summary>
     public ImmichSettings? Immich { get; init; }

@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Google;
 
 /// <summary>
-/// The presentations the company chose and their copies (applications.md, rules 122 to 124; ADR 0043): every member sees them, the owner, the
-/// administrators and the editors choose and copy them, while Google Slides is installed and on.
+/// The files the company chose and the copies of its presentations (applications.md, rules 122 to 124 and 128; ADR 0043): every member sees them, the owner, the
+/// administrators and the editors choose and copy them, while the Google application of the file is installed and on.
 /// </summary>
 internal sealed class GoogleFileService(
     GoogleDbContext db, GoogleSession session, IGoogleFileSource source, GoogleCopyQueue queue, GoogleFileChecker checker, ISignedInPerson person,
@@ -17,29 +17,29 @@ internal sealed class GoogleFileService(
     /// <summary>The files kept in one go: what a person ticks in Google's window, never a flood of ids.</summary>
     private const int MaxChosen = 50;
 
-    public async Task<GoogleFileList> ListAsync(CancellationToken cancellationToken = default)
+    public async Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default)
     {
         DemandMember();
-        var ids = await db.Files.Where(f => !f.Gone).OrderBy(f => f.CheckedAt).Select(f => f.FileId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ids = await db.Files.Where(f => !f.Gone && f.Kind == kind).OrderBy(f => f.CheckedAt).Select(f => f.FileId).ToListAsync(cancellationToken).ConfigureAwait(false);
         var reach = ids.Count > 0
             ? (await checker.CheckAsync(ids, cancellationToken).ConfigureAwait(false)).Reach
             : (await session.AccessAsync(cancellationToken).ConfigureAwait(false)).Reach;
-        var files = await db.Files.AsNoTracking().Where(f => !f.Gone).OrderByDescending(f => f.ChosenAt).ThenBy(f => f.Name)
+        var files = await db.Files.AsNoTracking().Where(f => !f.Gone && f.Kind == kind).OrderByDescending(f => f.ChosenAt).ThenBy(f => f.Name)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return new GoogleFileList(reach, files.Select(f => f.View()).ToList());
     }
 
-    public async Task<GoogleChosen> KeepAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
+    public async Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(cancellationToken).ConfigureAwait(false);
+        await DemandEditAsync(GoogleApplications.Of(kind), cancellationToken).ConfigureAwait(false);
         var wanted = fileIds.Where(id => id.Length is > 0 and <= GoogleAccount.IdMaxLength).Distinct().Take(MaxChosen).ToList();
         return await WithAccessAsync(
             async access =>
             {
-                var read = new List<GooglePresentation>();
+                var read = new List<GoogleFound>();
                 foreach (var id in wanted)
                 {
-                    if (await source.FindAsync(access, id, cancellationToken).ConfigureAwait(false) is { } found)
+                    if (await source.FindAsync(access, id, cancellationToken).ConfigureAwait(false) is { } found && found.Kind == kind)
                     {
                         read.Add(found);
                     }
@@ -64,8 +64,8 @@ internal sealed class GoogleFileService(
 
     public async Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(cancellationToken).ConfigureAwait(false);
-        if (await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId, cancellationToken).ConfigureAwait(false) is not { } file)
+        await DemandEditAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false);
+        if (await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind == GoogleFileKind.Slides, cancellationToken).ConfigureAwait(false) is not { } file)
         {
             return new GoogleCopyStart(GoogleReach.Ready, null, Guid.Empty);
         }
@@ -101,7 +101,7 @@ internal sealed class GoogleFileService(
 
     public async Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(cancellationToken).ConfigureAwait(false);
+        await DemandEditAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false);
         if (keep)
         {
             queue.Enqueue(copyId);
@@ -125,7 +125,7 @@ internal sealed class GoogleFileService(
     /// <summary>The access token Google's window needs to show the files of the company's account (ADR 0043); null when Google cannot be read.</summary>
     public async Task<(GoogleReach Reach, string? Access)> PickerAccessAsync(CancellationToken cancellationToken)
     {
-        await DemandEditAsync(cancellationToken).ConfigureAwait(false);
+        await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
         return await session.AccessAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -138,20 +138,20 @@ internal sealed class GoogleFileService(
             : null;
     }
 
-    private async Task KeepAsync(List<GooglePresentation> read, CancellationToken cancellationToken)
+    private async Task KeepAsync(List<GoogleFound> read, CancellationToken cancellationToken)
     {
         var ids = read.Select(p => p.Id).ToList();
         var known = await db.Files.Where(f => ids.Contains(f.FileId)).ToDictionaryAsync(f => f.FileId, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow();
-        foreach (var presentation in read)
+        foreach (var found in read)
         {
-            if (!known.TryGetValue(presentation.Id, out var file))
+            if (!known.TryGetValue(found.Id, out var file))
             {
-                file = new ChosenFile { FileId = presentation.Id };
+                file = new ChosenFile { FileId = found.Id };
                 db.Files.Add(file);
             }
 
-            file.Take(presentation);
+            file.Take(found);
             (file.ChosenAt, file.CheckedAt) = (now, now);
         }
 
@@ -193,16 +193,19 @@ internal sealed class GoogleFileService(
         }
     }
 
-    private async Task DemandEditAsync(CancellationToken cancellationToken)
+    /// <summary>For editors and above, while <paramref name="application"/>, or any Google application when null, is installed and on.</summary>
+    private async Task DemandEditAsync(string? application, CancellationToken cancellationToken)
     {
         if (person.Organization?.CanEdit != true || person.Account is null)
         {
             throw new UnauthorizedAccessException("Viewers do not add Google files.");
         }
 
-        if (!await applications.IsOnAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false))
+        if (application is null
+            ? !await applications.AnyGoogleOnAsync(cancellationToken).ConfigureAwait(false)
+            : !await applications.IsOnAsync(application, cancellationToken).ConfigureAwait(false))
         {
-            throw new UnauthorizedAccessException("Google Slides is not installed and on for this company.");
+            throw new UnauthorizedAccessException("This Google application is not installed and on for this company.");
         }
     }
 }

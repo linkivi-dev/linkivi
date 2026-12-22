@@ -47,7 +47,7 @@
       <div class="alert alert-warn" data-google-lost><div class="row-inline"><span>@T[lost ? "LostUpdate" : "NoAccountUpdate"]</span>
         @if (CanManage)
         {
-          <a class="btn btn-secondary btn-small" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google-slides")">@T[lost ? "Reconnect" : "Connect"]</a>
+          <a class="btn btn-secondary btn-small" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google")">@T[lost ? "Reconnect" : "Connect"]</a>
         }
         else
         {

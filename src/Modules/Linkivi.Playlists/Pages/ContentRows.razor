@@ -35,6 +35,10 @@
       {
         <span class="content-thumb canva-row-thumb canva-prep-row" aria-hidden="true" data-canva-waiting><span class="spinner"></span></span>
       }
+      else if (content.IsGoogleSheets)
+      {
+        <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@Applications.GoogleSheets" /></span>
+      }
       else if (content.IsImmich && content.MediaId is null)
       {
         <span class="content-thumb canva-row-thumb" aria-hidden="true" data-immich-waiting><AppDot App="@Applications.Immich" /></span>
@@ -105,6 +109,12 @@
             {
               <span class="badge" data-canva-progress data-template="@GoogleText[step.Key, "{0}", "{1}"]">@GoogleText[step.Key, step.Slide, step.Total]</span>
             }
+          }@if (content.GoogleSheets is { } sheet)
+          {
+            @foreach (var (badge, warn) in SheetsBadges.Of(sheet, SheetProblems, GoogleText, T))
+            {
+              <span class="badge@(warn ? " badge-warn" : "")">@badge</span>
+            }
           }@if (content.Immich is { } album)
           {
             <span class="badge" data-immich-items>@ImmichText["BadgeItems", album.Played.Count]</span>
@@ -125,7 +135,7 @@
           }</small></a>
       }
       <span class="content-time">
-        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva && !content.IsGoogleSlides && !content.IsImmich)
+        @if (CanEdit && !content.IsVideo && !content.IsSlideshow && !content.IsRss && !content.IsCanva && !content.IsGoogleSlides && !content.IsGoogleSheets && !content.IsImmich)
         {
           <Stepper Id="@($"duration-{content.Id}")" Name="Duration" Value="@DurationText.Format(content.DurationSeconds)" Kind="duration"
                    Min="@Applications.MinSeconds" Max="@Applications.MaxSeconds" Step="5" Form="@($"row-{content.Id}")"
@@ -232,6 +242,10 @@
 
   [Parameter]
   public Linkivi.Google.Contracts.GoogleFileChecks GoogleChecks { get; set; } = new(Linkivi.Google.Contracts.GoogleReach.Ready, new Dictionary<string, Linkivi.Google.Contracts.GoogleFileCheck>());
+
+  /// <summary>Why the values of some tables are not read any more, by key (applications.md, rule 128).</summary>
+  [Parameter]
+  public IReadOnlyDictionary<string, Linkivi.Google.Contracts.SheetProblem> SheetProblems { get; set; } = new Dictionary<string, Linkivi.Google.Contracts.SheetProblem>();
 
   private GoogleState GoogleOf(GoogleSlidesSettings slides) => GoogleState.Of(slides, GoogleCopies, GoogleChecks);
 

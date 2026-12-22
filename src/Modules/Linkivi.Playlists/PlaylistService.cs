@@ -62,6 +62,7 @@ internal sealed class PlaylistService(
             var weather = Applications.ReadWeather(item.Application, item.Settings);
             var canva = Applications.ReadCanva(item.Application, item.Settings);
             var google = Applications.ReadGoogleSlides(item.Application, item.Settings);
+            var sheet = Applications.ReadGoogleSheets(item.Application, item.Settings);
             var album = Applications.ReadImmich(item.Application, item.Settings);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
@@ -71,7 +72,7 @@ internal sealed class PlaylistService(
             var scene = SceneContents.SceneOf(item.Application, item.Settings) is { } sid ? scenes.GetValueOrDefault(sid) : null;
             var page = composition is null ? null : Applications.ReadDocument(composition.Document);
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? canva?.NameShown ?? google?.NameShown ?? album?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? canva?.NameShown ?? google?.NameShown ?? sheet?.NameShown ?? album?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName,
                 image?.Width ?? page?.W ?? canva?.Width ?? google?.Width ?? 0, image?.Height ?? page?.H ?? canva?.Height ?? google?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
@@ -83,6 +84,7 @@ internal sealed class PlaylistService(
                 Weather = weather,
                 Canva = canva,
                 GoogleSlides = google,
+                GoogleSheets = sheet,
                 Immich = album,
                 Clips = slides is null ? [] : slides.Media.Where(m => media.ContainsKey(m.MediaId))
                     .Select(m => new SlideClip(m, media[m.MediaId].Name, media[m.MediaId].Width, media[m.MediaId].Height, Applications.LengthOf(media[m.MediaId].Duration))).ToList(),

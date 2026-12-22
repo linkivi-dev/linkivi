@@ -284,6 +284,7 @@
 .screen-slide-page { position: absolute; inset: 0; display: block; overflow: hidden; }
 .screen-slide-feed { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; }
 .screen-slide-feed .i { width: 32px; height: 32px; color: #f2a81d; }
+.screen-slide-feed .brand-logo { width: 32px; height: 32px; }
 .screen-slide-feed small { color: #9fb0c3; }
 
 /* « Retourner l'image » (ecrans.md, rule 16 bis): two choices that add up; the preview of the Réglages tab flips at once, without script. */

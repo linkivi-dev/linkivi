@@ -1,3 +1,4 @@
+using Linkivi.Google.Contracts;
 using Linkivi.Modularity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,8 @@ internal sealed class GoogleDbContext(DbContextOptions<GoogleDbContext> options,
     public DbSet<ChosenFile> Files => Set<ChosenFile>();
 
     public DbSet<GoogleCopy> Copies => Set<GoogleCopy>();
+
+    public DbSet<ReadTable> Tables => Set<ReadTable>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
@@ -38,6 +41,18 @@ internal sealed class GoogleDbContext(DbContextOptions<GoogleDbContext> options,
             file.HasKey(f => new { f.OrganizationId, f.FileId });
             file.Property(f => f.FileId).HasMaxLength(GoogleAccount.IdMaxLength);
             file.Property(f => f.Name).HasMaxLength(ChosenFile.NameMaxLength);
+            file.Property(f => f.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(GoogleFileKind.Slides);
+            file.Property(f => f.TabIds).HasDefaultValueSql("'{}'");
+            file.Property(f => f.TabNames).HasDefaultValueSql("'{}'");
+        });
+        modelBuilder.Entity<ReadTable>(table =>
+        {
+            table.ToTable("tables");
+            table.HasKey(t => new { t.OrganizationId, t.Key });
+            table.Property(t => t.Key).HasMaxLength(ReadTable.KeyLength);
+            table.Property(t => t.FileId).HasMaxLength(GoogleAccount.IdMaxLength);
+            table.Property(t => t.Cells).HasColumnType("jsonb");
+            table.Property(t => t.Problem).HasConversion<string>().HasMaxLength(16);
         });
         modelBuilder.Entity<GoogleCopy>(copy =>
         {

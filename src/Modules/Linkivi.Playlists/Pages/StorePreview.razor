@@ -36,6 +36,12 @@
     case "pv-slide":
       <i class="t"></i><i class="bars"><i style="height:40%"></i><i style="height:62%"></i><i style="height:54%"></i><i style="height:88%"></i></i><i class="kpi"></i>
       break;
+    case "pv-sheet":
+      @for (var row = 0; row < 5; row++)
+      {
+        <i class="line @(row == 0 ? "head" : "")"><i></i><i></i><i></i></i>
+      }
+      break;
     case "pv-web":
       <i class="nav"></i><i class="hero"><i></i><i></i></i><i class="cards"><i></i><i></i><i></i></i>
       break;

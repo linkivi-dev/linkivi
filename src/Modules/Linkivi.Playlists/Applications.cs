@@ -39,6 +39,9 @@ internal static class Applications
     /// <summary>The presentations of the company's Google account (applications.md, rules 120 to 130), installed from the Store.</summary>
     public const string GoogleSlides = Contracts.IInstalledApplications.GoogleSlides;
 
+    /// <summary>The tables of the spreadsheets of the company's Google account (applications.md, rule 128), installed from the Store.</summary>
+    public const string GoogleSheets = Contracts.IInstalledApplications.GoogleSheets;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -100,18 +103,25 @@ internal static class Applications
 
     public static string Write(GoogleSlidesSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of a Google Sheets content; null for another application.</summary>
+    public static GoogleSheetsSettings? ReadGoogleSheets(string application, string settings) =>
+        application == GoogleSheets ? JsonSerializer.Deserialize<GoogleSheetsSettings>(settings, Json) : null;
+
+    public static string Write(GoogleSheetsSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The settings of an « Album Immich » content; null for another application.</summary>
     public static ImmichSettings? ReadImmich(string application, string settings) =>
         application == Immich ? JsonSerializer.Deserialize<ImmichSettings>(settings, Json) : null;
 
     public static string Write(ImmichSettings settings) => JsonSerializer.Serialize(settings, Json);
 
-    /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS and of Météo; null for a composition.</summary>
+    /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS, of Météo and of Google Sheets; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
         : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
         : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
         : ReadGoogleSlides(application, settings) is { } google ? (google.From, google.To, google.NameShown)
+        : ReadGoogleSheets(application, settings) is { } sheet ? (sheet.From, sheet.To, sheet.NameShown)
         : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null

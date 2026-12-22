@@ -38,8 +38,8 @@ internal sealed class GooglePreference : IOrganizationOwned
 }
 
 /// <summary>
-/// A presentation chosen in Google's window (applications.md, rule 122), with what Google said of it the last time it was asked, at most
-/// every 10 minutes: its name, its slides, when it was last changed, or that it is gone.
+/// A file chosen in Google's window (applications.md, rules 122 and 128), with what Google said of it the last time it was asked, at most
+/// every 10 minutes: its name, its slides or its tabs, when it was last changed, or that it is gone.
 /// </summary>
 internal sealed class ChosenFile : IOrganizationOwned
 {
@@ -50,6 +50,13 @@ internal sealed class ChosenFile : IOrganizationOwned
     public string FileId { get; set; } = "";
 
     public string Name { get; set; } = "";
+
+    public GoogleFileKind Kind { get; set; }
+
+    /// <summary>The ids of the tabs of a spreadsheet, in order, beside <see cref="TabNames"/>.</summary>
+    public List<int> TabIds { get; set; } = [];
+
+    public List<string> TabNames { get; set; } = [];
 
     public int Slides { get; set; }
 
@@ -68,13 +75,28 @@ internal sealed class ChosenFile : IOrganizationOwned
 
     public DateTimeOffset CheckedAt { get; set; }
 
-    public GoogleFile View() => new(FileId, Name, Slides, Skipped, Width, Height, UpdatedAt);
+    public GoogleFile View() => new(FileId, Name, Slides, Skipped, Width, Height, UpdatedAt)
+    {
+        Kind = Kind,
+        Tabs = TabIds.Zip(TabNames, (id, name) => new GoogleTab(id, name)).ToList(),
+    };
 
-    public void Take(GooglePresentation read)
+    public void Take(GoogleFound read)
     {
         Name = read.Name.Length > NameMaxLength ? read.Name[..NameMaxLength] : read.Name;
+        Kind = read.Kind;
+        Take(read.Tabs);
         (Slides, Skipped) = (read.Slides.Count, read.Slides.Count(s => s.Skipped));
         (Width, Height, UpdatedAt, Gone) = (read.Width, read.Height, read.UpdatedAt, false);
+    }
+
+    /// <summary>The tabs as they are now; nothing changes when they are the same.</summary>
+    public void Take(IReadOnlyList<GoogleTab> tabs)
+    {
+        if (!tabs.Select(t => (t.Id, t.Name)).SequenceEqual(TabIds.Zip(TabNames)))
+        {
+            (TabIds, TabNames) = (tabs.Select(t => t.Id).ToList(), tabs.Select(t => t.Name).ToList());
+        }
     }
 }
 
@@ -117,4 +139,32 @@ internal sealed class GoogleCopy : IOrganizationOwned
     public DateTimeOffset? FileUpdatedAt { get; set; }
 
     public GoogleCopyView View() => new(Id, FileId, State, SlideCount, Slides, Skipped, CopiedAt, Problem, FileUpdatedAt) { SlideIds = SlideIds, RequestedAt = RequestedAt };
+}
+
+/// <summary>
+/// The cells of a tab or of a range of a spreadsheet, as they were last read (applications.md, rule 128; ADR 0044): kept so that the screens
+/// still show them when Google does not answer, the account is to reconnect or the file is gone.
+/// </summary>
+internal sealed class ReadTable : IOrganizationOwned
+{
+    public const int KeyLength = 32;
+
+    public const int RangeMaxLength = 20;
+
+    public Guid OrganizationId { get; set; }
+
+    /// <summary><see cref="IGoogleSheets.KeyOf"/> of the file, the tab and the range.</summary>
+    public string Key { get; set; } = "";
+
+    public string FileId { get; set; } = "";
+
+    /// <summary>The rows, JSON; empty while Google never gave any.</summary>
+    public string Cells { get; set; } = "[]";
+
+    public DateTimeOffset? ReadAt { get; set; }
+
+    public DateTimeOffset AttemptedAt { get; set; }
+
+    /// <summary>Why the last try gave nothing new.</summary>
+    public SheetProblem Problem { get; set; }
 }

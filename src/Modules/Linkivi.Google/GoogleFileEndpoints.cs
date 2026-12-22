@@ -9,7 +9,7 @@ using Microsoft.Extensions.Localization;
 namespace Linkivi.Google;
 
 /// <summary>
-/// What the pages ask about the Google files (ADR 0043): what Google's window needs, the thumbnail of a file chosen, the progress of a copy;
+/// What the pages ask about the Google files (ADR 0043): what Google's window needs, the thumbnail of a file chosen, a table before it is saved, the progress of a copy;
 /// and, with « Google:Source » = « Fake », a window that stands for Google's.
 /// </summary>
 internal static class GoogleFileEndpoints
@@ -42,6 +42,19 @@ internal static class GoogleFileEndpoints
             http.Response.Headers.CacheControl = "private, max-age=600";
             http.Response.Headers.XContentTypeOptions = "nosniff";
             return Results.Stream(image, "image/png");
+        });
+        endpoints.MapGet(IGoogleSheets.TablePath, async (string file, int tab, string? range, HttpContext http, ISignedInPerson person, IGoogleSheets sheets, CancellationToken cancellationToken) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            var cells = string.IsNullOrWhiteSpace(range) ? null : CellRange.Parse(range);
+            if (person.Organization?.CanEdit != true || (cells is null && !string.IsNullOrWhiteSpace(range)))
+            {
+                return Results.NotFound();
+            }
+
+            return await sheets.ReadAsync(file, tab, cells?.Text, recent: true, cancellationToken).ConfigureAwait(false) is { } table
+                ? Results.Json(new { problem = table.Problem.ToString(), table.ReadAt, table.Rows })
+                : Results.NotFound();
         });
         endpoints.MapGet(IGoogleFiles.CopiesPath + "/{id:guid}", async (Guid id, IGoogleFiles files, CancellationToken cancellationToken) =>
             (await files.FindCopiesAsync([id], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(id) is { } copy

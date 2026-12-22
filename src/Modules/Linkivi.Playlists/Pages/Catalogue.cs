@@ -88,6 +88,11 @@ internal static class Catalogue
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["GoogleFile", "GoogleSlides", "SlideDuration", "Transition", "Period", "Framing", "ContentName"],
             },
+            new("GoogleSheets", "layout", "#34A853", "pv-sheet", Installed: Playlists.Applications.GoogleSheets)
+            {
+                Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintTen")],
+                Settings = ["SheetCells", "SheetLook", "SheetRows", "SheetDuration", "SheetTime", "Period", "ContentName"],
+            },
         ]),
         new("GroupWeb", "globe",
         [

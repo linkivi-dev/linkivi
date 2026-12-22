@@ -31,6 +31,9 @@ public class MediaLimitTests(PostgresFixture postgres)
         var both = await TextAsync(await ImportAsync(owner, ("Visite.mp4", FakeVideo("duration=600")), ("Façade.png", Png(64, 40))));
         var limit = await TextAsync(await ImportAsync(owner, ("Accueil.mp4", FakeVideo("duration=300.8"))));
         var names = await InMediaAsync(host, horizon, db => db.Items.Select(i => i.Name).Order().ToListAsync(Ct));
+        // The accepted video uses the work folder until it is converted; only the refused ones must leave nothing there.
+        var accepted = await InMediaAsync(host, horizon, db => db.Items.Where(i => i.Name == "Accueil").Select(i => i.Id).SingleAsync(Ct));
+        await ConvertedAsync(host, horizon, accepted);
 
         Assert.Contains("Trop longue : 5 minutes au plus par vidéo pendant l'essai.", alone, StringComparison.Ordinal);
         Assert.Contains("« Visite » passe avec Essentiel ou Pro", alone, StringComparison.Ordinal);

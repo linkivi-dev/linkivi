@@ -44,13 +44,13 @@ public partial class PlaylistPage
         }
     }
 
-    /// <summary>The presentations the company chose, when the add window of Google Slides is open.</summary>
+    /// <summary>The presentations the company chose, when the add window of Google Slides or Google Sheets is open.</summary>
     private async Task ReadGoogleFilesAsync()
     {
-        if (AddApp == Applications.GoogleSlides && enabledApps.Contains(Applications.GoogleSlides))
+        if (GoogleWords.KindOf(AddApp) is { } kind && enabledApps.Contains(AddApp!))
         {
-            googleFiles = await GoogleFiles.ListAsync();
-            googleUses = await GoogleContents.UsesAsync();
+            googleFiles = await GoogleFiles.ListAsync(kind);
+            googleUses = kind == GoogleFileKind.Sheets ? await SheetContents.UsesAsync() : await GoogleContents.UsesAsync();
             await ReadZoneAsync();
         }
     }
@@ -61,14 +61,19 @@ public partial class PlaylistPage
     /// <summary>The files picked in Google's window join those of the company; the add window comes back with the first one ticked (rule 122).</summary>
     private async Task KeepGoogleAsync()
     {
-        var chosen = await GoogleFiles.KeepAsync((Form("FileIds") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+        if (GoogleWords.KindOf(AddApp) is not { } kind)
+        {
+            return;
+        }
+
+        var chosen = await GoogleFiles.KeepAsync(kind, (Form("FileIds") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries));
         if (chosen.Reach == GoogleReach.Down)
         {
             dialogError = GoogleText["PickDown"].Value;
             return;
         }
 
-        Navigation.NavigateTo($"{Back}?add={Applications.GoogleSlides}" + (Content is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
+        Navigation.NavigateTo($"{Back}?add={AddApp}" + (Content is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
             + (chosen.Kept is [var first, ..] ? $"&file={Uri.EscapeDataString(first)}" : "") + (chosen.Refused > 0 ? $"&refused={chosen.Refused}" : ""));
     }
 
@@ -78,7 +83,13 @@ public partial class PlaylistPage
         var chosen = Form("FileId");
         if (string.IsNullOrWhiteSpace(chosen))
         {
-            dialogError = GoogleText["NothingChosen"].Value;
+            dialogError = GoogleText.Of(GoogleWords.KindOf(AddApp) ?? GoogleFileKind.Slides, "NothingChosen").Value;
+            return;
+        }
+
+        if (AddApp == Applications.GoogleSheets)
+        {
+            await AddSheetAsync(chosen);
             return;
         }
 
@@ -124,7 +135,7 @@ public partial class PlaylistPage
     }
 
     /// <summary>Back to the list once done; what Google refused is told in the window, with the words of <paramref name="act"/> when Google does not answer.</summary>
-    private async Task AfterGoogleAsync(GoogleAddOutcome outcome, string query, string act)
+    private async Task AfterGoogleAsync(GoogleAddOutcome outcome, string query, string act, GoogleFileKind kind = GoogleFileKind.Slides)
     {
         switch (outcome)
         {
@@ -135,7 +146,7 @@ public partial class PlaylistPage
                 dialogError = GoogleText[act + "Unreachable"].Value;
                 break;
             default:
-                dialogError = GoogleText[outcome.ToString()].Value;
+                dialogError = GoogleText.Of(kind, outcome.ToString()).Value;
                 break;
         }
     }

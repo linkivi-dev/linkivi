@@ -1,4 +1,4 @@
-// « Choisir dans Google Drive… » (applications.md, rule 122; ADR 0043): opens Google's own window with the company's account; the ids of the
+// « Choisir dans Google Drive… » (applications.md, rules 122 and 128; ADR 0043): opens Google's own window with the company's account; the ids of the
 // files picked are posted back to the page, which reads them from Google.
 {
   const form = document.querySelector("[data-google-picked]");
@@ -27,7 +27,7 @@
     const show = ({ token, project }) => {
       const { picker } = window.google;
       const view = (drives) => {
-        const made = new picker.DocsView(picker.ViewId.PRESENTATIONS).setIncludeFolders(true).setMode(picker.DocsViewMode.LIST);
+        const made = new picker.DocsView(picker.ViewId[form.dataset.view]).setIncludeFolders(true).setMode(picker.DocsViewMode.LIST);
         return drives ? made.setEnableDrives(true) : made;
       };
       new picker.PickerBuilder()
@@ -68,7 +68,7 @@
     }));
   }
 
-  // The foot repeats what the presentation chosen becomes and, for another shape than the screens, the warning.
+  // The foot repeats what the file chosen becomes and, for another shape than the screens, the warning.
   const picker = document.querySelector("[data-google-picker]");
   if (picker) {
     const note = document.querySelector("[data-google-note]");

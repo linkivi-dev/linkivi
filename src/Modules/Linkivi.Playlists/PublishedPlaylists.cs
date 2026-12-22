@@ -93,6 +93,15 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return Slides(Applications.ImageSlides, google.AsSlideshow(), index);
         }
 
+        if (Applications.ReadGoogleSheets(item.Application, item.Settings) is { } sheet)
+        {
+            return [new PublishedContent(item.Application, sheet.TotalSeconds, null, ContentLook.Default with { From = sheet.From, To = sheet.To })
+            {
+                Table = new TableShow(
+                    sheet.FileId, sheet.Tab, sheet.Range, sheet.NameShown, sheet.Header, sheet.RowsPerPage, sheet.SecondsPerPage, sheet.ShowTime, sheet.Look),
+            }];
+        }
+
         if (Applications.ReadImmich(item.Application, item.Settings) is { } album)
         {
             return Album(album, index);

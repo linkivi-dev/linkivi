@@ -201,6 +201,11 @@ internal sealed class PlayerService(
             .Concat(SceneRules.Read(screen.PublishedScenes).SelectMany(s => s.Fixed ?? []).SelectMany(f => f?.Page is { } page ? PlayerPages.Weathers(page) : []))
             .Contains(key);
 
+    /// <summary>The table of a Google Sheets content the screen shows, by its key (applications.md, rule 128); null for any other.</summary>
+    public async Task<TableShow?> TableOfAsync(Screen screen, string key, CancellationToken cancellationToken = default) =>
+        (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values
+            .SelectMany(p => p.Contents).Select(c => c.Table).OfType<TableShow>().FirstOrDefault(t => PlayerTableService.KeyOf(t) == key);
+
     /// <summary>The address of a feed the screen shows by its key: a content or a composition element of its playlists, or its published feed widget.</summary>
     private async Task<string?> FeedOfAsync(Screen screen, string key, CancellationToken cancellationToken)
     {
@@ -239,7 +244,8 @@ internal sealed class PlayerService(
             .Where(c => (c.Application is PublishedContent.Image or PublishedContent.Video && c.MediaId is not null)
                 || (c.Application == PublishedContent.Composition && c.Page is not null)
                 || (c.Application == PublishedContent.Rss && c.Feed is not null)
-                || c.Weather is not null)
+                || c.Weather is not null
+                || c.Table is not null)
             .Select(c => c.Application == PublishedContent.Composition
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl, FeedUrl), Media: c.Media.Select(MediaUrl).ToList())
                 : c.Weather is { } weather
@@ -248,6 +254,12 @@ internal sealed class PlayerService(
                     Weather = new PlayerWeatherShow(
                         WidgetRules.WeatherUrl(WeatherPoint.KeyOf(weather.Latitude, weather.Longitude)), weather.Place, weather.Presentation, weather.Wind,
                         weather.Rain, weather.Humidity, weather.Time, weather.Unit, weather.Look),
+                }
+                : c.Table is { } table
+                ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To)
+                {
+                    Table = new PlayerTableShow(
+                        PlayerTableService.Url(PlayerTableService.KeyOf(table)), table.Title, table.Header, table.RowsPerPage, table.SecondsPerPage, table.Time, table.Look),
                 }
                 : c.Feed is { } feed
                 ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(

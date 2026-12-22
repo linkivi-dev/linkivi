@@ -75,9 +75,9 @@ internal static class ProviderCatalog
         new("google", "Google", Protocol.OpenIdConnect, "https://oauth2.googleapis.com/token", SignIn: true, AppNames: "Slides, Docs, Sheets, Drive",
             "Google Cloud Console", "https://console.cloud.google.com/apis/credentials")
         {
-            Applications = [Playlists.Contracts.IInstalledApplications.GoogleSlides],
+            Applications = Playlists.Contracts.IInstalledApplications.GoogleApplications,
             AppsCallbackPath = "/google/callback",
-            AppsApis = "Google Drive API, Google Slides API, Google Picker API",
+            AppsApis = "Google Drive API, Google Slides API, Google Sheets API, Google Picker API",
         },
         new("linkedin", "LinkedIn", Protocol.OpenIdConnect, "https://www.linkedin.com/oauth/v2/accessToken", SignIn: true, AppNames: null,
             "LinkedIn Developers", "https://www.linkedin.com/developers/apps"),

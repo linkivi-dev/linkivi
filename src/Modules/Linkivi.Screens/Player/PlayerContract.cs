@@ -120,6 +120,8 @@ public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 /// know scenes skips it.
 /// A Météo content (applications.md, rules 71 to 75) has an empty <paramref name="Url"/> and its <see cref="Weather"/>; a player that does
 /// not know it skips it.
+/// A Google Sheets content (applications.md, rule 128) has an empty <paramref name="Url"/> and its <see cref="Table"/>; a player that does
+/// not know it skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
@@ -131,7 +133,28 @@ public sealed record PlayerImage(
 
     /// <summary>A Météo content: where to ask the forecast of its place and how to show it.</summary>
     public PlayerWeatherShow? Weather { get; init; }
+
+    /// <summary>A Google Sheets content: where to ask the values of its table and how to draw it.</summary>
+    public PlayerTableShow? Table { get; init; }
 }
+
+/// <summary>
+/// How a Google Sheets content shows its table (applications.md, rule 128): the values are at <paramref name="Url"/>, with the token, asked
+/// again without « Publier »; <paramref name="Title"/> above; the first row gives the titles of the columns with <paramref name="Header"/>;
+/// pages of <paramref name="RowsPerPage"/> rows, titles not counted and repeated, each for <paramref name="SecondsPerPage"/>; the time of the
+/// reading shown or not; <paramref name="Look"/> « dark », « light », « color » or « sheet » (the colours of the cells). No row to show: the
+/// content is skipped.
+/// </summary>
+public sealed record PlayerTableShow(string Url, string Title, bool Header, int RowsPerPage, int SecondsPerPage, bool Time, string Look);
+
+/// <summary>The values of a table, titles included, and when they were read.</summary>
+public sealed record PlayerTable(DateTimeOffset ReadAt, IReadOnlyList<IReadOnlyList<PlayerCell>> Rows);
+
+/// <summary>
+/// A cell: its text as shown in the sheet, its background and its ink (« #RRGGBB », null for none), bold or not, and
+/// <paramref name="Align"/> « center » or « right », null for the left.
+/// </summary>
+public sealed record PlayerCell(string Text, string? Back, string? Ink, bool Bold, string? Align);
 
 /// <summary>
 /// How a Météo content shows the weather (applications.md, rules 72 to 75): <paramref name="Url"/> gives the forecast of the place, with the

@@ -39,7 +39,7 @@ internal static partial class GoogleEndpoints
         GoogleConnection connection, IIntegrations integrations, CancellationToken cancellationToken)
     {
         if (person.Organization is not { CanManage: true } member
-            || !await applications.IsOnAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false))
+            || !await applications.AnyGoogleOnAsync(cancellationToken).ConfigureAwait(false))
         {
             return Results.Redirect(Settings);
         }

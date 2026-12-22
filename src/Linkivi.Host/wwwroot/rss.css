@@ -63,3 +63,11 @@
 .rss-window .set.line > .row-inline { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .rss-window .set.line > .row-inline .stepper { margin-left: 0; flex: none; }
 .rss-window .set.line > .row-inline .muted { font-size: 13px; }
+
+/* Google Sheets : la même fenêtre que Flux RSS (applications.md, règle 128). */
+.sheets-window:not(:has([name="Cells"][value="range"]:checked)) .when-range { display: none; }
+.sheets-window .preview { overflow-y: auto; }
+.sheets-window .preview .hint { margin: 0; font-size: 12px; color: var(--text-2); }
+.sheets-window [hidden] { display: none; }
+.sheets-window .set.line > label.switch:first-child { width: auto; flex: 1; justify-content: space-between; font-size: 13px; color: var(--text); }
+.sheets-window .media-pick-thumb { display: grid; place-items: center; }

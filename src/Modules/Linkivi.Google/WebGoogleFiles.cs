@@ -2,13 +2,14 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Linkivi.Google.Contracts;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Linkivi.Google;
 
 /// <summary>
-/// The Drive API (v3) and the Slides API (v1) on the web (ADR 0043). The image of a slide is limited by Google to 60 a minute per account:
+/// The Drive API (v3), the Slides API (v1) and the Sheets API (v4, <see cref="GoogleSheetFormat"/>) on the web (ADR 0043 and 0044). The image of a slide is limited by Google to 60 a minute per account:
 /// Google asking to slow down is waited for, in the background copy only. Never tried with a real account yet (verifications-reelles.md).
 /// </summary>
 internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
@@ -17,7 +18,14 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
 
     private const string Slides = "https://slides.googleapis.com/v1/presentations/";
 
-    private const string Presentation = "application/vnd.google-apps.presentation";
+    private const string Sheets = "https://sheets.googleapis.com/v4/spreadsheets/";
+
+    /// <summary>The kinds of files Linkivi reads, by Google's own type.</summary>
+    private static readonly Dictionary<string, GoogleFileKind> Kinds = new()
+    {
+        ["application/vnd.google-apps.presentation"] = GoogleFileKind.Slides,
+        ["application/vnd.google-apps.spreadsheet"] = GoogleFileKind.Sheets,
+    };
 
     /// <summary>A thumbnail is small: more is not one.</summary>
     private const long MaxThumbnailBytes = 5 * 1024 * 1024;
@@ -44,16 +52,61 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     public async Task<DateTimeOffset?> ChangedAsync(string access, string fileId, CancellationToken cancellationToken) =>
         await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { } file ? file.Changed : null;
 
-    public async Task<GooglePresentation?> FindAsync(string access, string fileId, CancellationToken cancellationToken)
+    public async Task<GoogleFound?> FindAsync(string access, string fileId, CancellationToken cancellationToken)
     {
-        if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file
-            || await GetAsync(access, $"{Slides}{Uri.EscapeDataString(fileId)}?fields=pageSize,slides(objectId,slideProperties(isSkipped))", cancellationToken)
+        if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file)
+        {
+            return null;
+        }
+
+        if (file.Kind == GoogleFileKind.Sheets)
+        {
+            return await TabsAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { } tabs
+                ? new GoogleFound(fileId, file.Name, file.Changed, GoogleFileKind.Sheets) { Tabs = tabs.Select(t => t.Tab).ToList() }
+                : null;
+        }
+
+        if (await GetAsync(access, $"{Slides}{Uri.EscapeDataString(fileId)}?fields=pageSize,slides(objectId,slideProperties(isSkipped))", cancellationToken)
                 .ConfigureAwait(false) is not { } deck)
         {
             return null;
         }
 
         return ReadDeck(fileId, file.Name, file.Changed, deck);
+    }
+
+    public async Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken)
+    {
+        // Google Sheets still gives the cells of a file in the bin: Drive says whether it is there.
+        if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file
+            || await TabsAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } tabs)
+        {
+            return null;
+        }
+
+        GoogleCells Of(IReadOnlyList<IReadOnlyList<GoogleCell>> rows, bool gone = false) => new(rows, file.Name, tabs.Select(t => t.Tab).ToList(), gone);
+        if (tabs.FirstOrDefault(t => t.Tab.Id == tab) is not { } found)
+        {
+            return Of([], gone: true);
+        }
+
+        async Task<JsonElement?> Ask(CellLimit size, string fields) => GoogleSheetFormat.Asked(found, range, size) is { } asked
+            ? await GetAsync(access, $"{Sheets}{Uri.EscapeDataString(fileId)}?ranges={Uri.EscapeDataString(asked)}&fields={Uri.EscapeDataString(fields)}", cancellationToken).ConfigureAwait(false)
+            : null;
+        if (await Ask(limit, GoogleSheetFormat.CellFields).ConfigureAwait(false) is not { } sheet)
+        {
+            return Of([]);
+        }
+
+        // Rows filtered out took the place of rows to show: the cells are asked again, as far as needed to fill the limit.
+        if (GoogleSheetFormat.Hides(sheet) && await Ask(GoogleSheetFormat.Searched, GoogleSheetFormat.HiddenFields).ConfigureAwait(false) is { } lines
+            && GoogleSheetFormat.Reach(lines, limit) is { } reach && (reach.Rows > limit.Rows || reach.Columns > limit.Columns)
+            && await Ask(reach, GoogleSheetFormat.CellFields).ConfigureAwait(false) is { } further)
+        {
+            sheet = further;
+        }
+
+        return Of(GoogleSheetFormat.ReadCells(sheet, limit));
     }
 
     public async Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
@@ -78,7 +131,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     }
 
     /// <summary>The slides of a presentation as the Slides API gives them; its size is in EMU, of which only the shape is kept (1920 wide).</summary>
-    internal static GooglePresentation ReadDeck(string fileId, string name, DateTimeOffset? changed, JsonElement deck)
+    internal static GoogleFound ReadDeck(string fileId, string name, DateTimeOffset? changed, JsonElement deck)
     {
         var slides = deck.TryGetProperty("slides", out var pages) && pages.ValueKind == JsonValueKind.Array
             ? pages.EnumerateArray().Where(p => Text(p, "objectId") is not null).Select(p => new GoogleSlide(
@@ -86,21 +139,33 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
                 p.TryGetProperty("slideProperties", out var properties) && properties.TryGetProperty("isSkipped", out var skipped) && skipped.ValueKind == JsonValueKind.True)).ToList()
             : [];
         var (width, height) = deck.TryGetProperty("pageSize", out var size) ? (Magnitude(size, "width"), Magnitude(size, "height")) : (0, 0);
-        return new GooglePresentation(fileId, name, changed, 1920, width > 0 && height > 0 ? (int)Math.Round(1920 * height / width) : 1080, slides);
+        return new GoogleFound(fileId, name, changed, GoogleFileKind.Slides)
+        {
+            Width = 1920,
+            Height = width > 0 && height > 0 ? (int)Math.Round(1920 * height / width) : 1080,
+            Slides = slides,
+        };
     }
 
-    private async Task<(string Name, DateTimeOffset? Changed, string? Thumbnail)?> MetadataAsync(string access, string fileId, CancellationToken cancellationToken)
+    /// <summary>The tabs that hold cells, the hidden ones left out; null when the file is gone.</summary>
+    private async Task<IReadOnlyList<SheetTab>?> TabsAsync(string access, string fileId, CancellationToken cancellationToken) =>
+        await GetAsync(access, $"{Sheets}{Uri.EscapeDataString(fileId)}?fields={Uri.EscapeDataString(GoogleSheetFormat.TabFields)}", cancellationToken).ConfigureAwait(false) is { } sheet
+            ? GoogleSheetFormat.ReadTabs(sheet)
+            : null;
+
+    private async Task<(string Name, DateTimeOffset? Changed, string? Thumbnail, GoogleFileKind Kind)?> MetadataAsync(string access, string fileId, CancellationToken cancellationToken)
     {
         var address = $"{Drive}{Uri.EscapeDataString(fileId)}?supportsAllDrives=true&fields=name,mimeType,trashed,modifiedTime,thumbnailLink";
         if (await GetAsync(access, address, cancellationToken).ConfigureAwait(false) is not { } file
-            || Text(file, "mimeType") != Presentation || (file.TryGetProperty("trashed", out var trashed) && trashed.ValueKind == JsonValueKind.True))
+            || !Kinds.TryGetValue(Text(file, "mimeType") ?? "", out var kind) || (file.TryGetProperty("trashed", out var trashed) && trashed.ValueKind == JsonValueKind.True))
         {
             return null;
         }
 
-        return (Text(file, "name") ?? "Google Slides",
+        return (Text(file, "name") ?? "Google",
             DateTimeOffset.TryParse(Text(file, "modifiedTime"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) ? at.ToUniversalTime() : DateTimeOffset.UnixEpoch,
-            Text(file, "thumbnailLink"));
+            Text(file, "thumbnailLink"),
+            kind);
     }
 
     /// <summary>
