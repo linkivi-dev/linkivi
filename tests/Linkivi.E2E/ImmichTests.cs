@@ -78,6 +78,17 @@ public class ImmichTests(RunningLinkivi linkivi)
         await Assertions.Expect(viewer).ToContainTextAsync("1 sur 24");
         await Assertions.Expect(viewer.Locator("[data-immich-type]")).ToHaveTextAsync("Photo · 4032 × 3024 · paysage");
         await RunningLinkivi.CaptureAsync(page, "immich-visionneuse");
+        // A photo taken upright, larger than the preview area, is seen whole (rule 13 bis).
+        await page.GotoAsync(page.Url[..page.Url.IndexOf("&open=", StringComparison.Ordinal)]);
+        await page.Locator("[data-immich-item]", new() { HasText = "IMG_1004.jpg" }).Locator(".media-open").ClickAsync();
+        var picture = page.Locator("[data-viewer-stage] img");
+        await Assertions.Expect(picture).ToHaveJSPropertyAsync("complete", true);
+        var whole = await picture.EvaluateAsync<bool>(
+            "i => { const a = i.getBoundingClientRect(), s = i.closest('[data-viewer-main]').getBoundingClientRect(); return i.naturalHeight > s.height && a.height <= s.height + 1 && a.width <= s.width + 1; }");
+        Assert.True(whole, "The photo goes past its preview area.");
+        await RunningLinkivi.CaptureAsync(page, "immich-visionneuse-portrait");
+        await page.GoBackAsync();
+        await page.Locator("[data-immich-item]", new() { HasText = "IMG_1000.jpg" }).Locator(".media-open").ClickAsync();
         await viewer.GetByRole(AriaRole.Button, new() { Name = "Copier la photo" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-immich-done]")).ToContainTextAsync("Copie faite : « IMG_1000.jpg » est dans la médiathèque.");
 

@@ -43,7 +43,7 @@
         <div class="viewer-top muted"><span>@T["PreviewFrom"]</span><span>@T["Keys"]</span></div>
         <div class="viewer-main" data-viewer-main>
           @Arrow(Previous, "prev", "chevron-left", T["Previous"])
-          <div class="preview-stage viewer-stage @(Item.Height > Item.Width ? "is-portrait" : "")" data-viewer-stage>
+          <div class="preview-stage viewer-stage @(Item.Height > Item.Width ? "is-portrait" : "")" style="@StageShape.Style(Item.Width, Item.Height)" data-viewer-stage>
             @if (Video)
             {
               <video src="@ImmichItemCard.Video(Item.Id)" poster="@ImmichItemCard.Preview(Item.Id)" controls preload="metadata" playsinline></video>

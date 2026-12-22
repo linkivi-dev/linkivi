@@ -78,7 +78,7 @@
         </div>
         <div class="viewer-main" data-viewer-main>
           @Arrow(Previous, "prev", "chevron-left", T["Previous"])
-          <div class="preview-stage viewer-stage @(File.Height > File.Width ? "is-portrait" : "")" data-viewer-stage>
+          <div class="preview-stage viewer-stage @(File.Height > File.Width ? "is-portrait" : "")" style="@StageShape.Style(File.Width, File.Height)" data-viewer-stage>
             <img src="@File.Preview" alt="@File.Name" />
           </div>
           @Arrow(Next, "next", "chevron-right", T["Next"])

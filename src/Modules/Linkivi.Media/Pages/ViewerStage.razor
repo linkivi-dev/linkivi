@@ -55,9 +55,7 @@
   public Func<Guid, string> Href { get; set; } = null!;
 
   /// <summary>The media's own proportions: the stage takes them and fits in the preview area, whose size never changes.</summary>
-  private string Shape => Media.Width > 0 && Media.Height > 0
-    ? FormattableString.Invariant($"--ar: {Media.Width} / {Media.Height}; --arn: {(double)Media.Width / Media.Height:0.#####};")
-    : "";
+  private string Shape => StageShape.Style(Media.Width, Media.Height);
 
     private RenderFragment Arrow(Guid? to, string side, string icon, string label) => to is { } id
     ? @<a class="viewer-arrow @side" href="@Href(id)" aria-label="@label" data-viewer="@side"><Icon Name="@icon" /></a>

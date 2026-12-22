@@ -75,7 +75,7 @@
         </div>
         <div class="viewer-main" data-viewer-main>
           @Arrow(Previous, "prev", "chevron-left", T["Previous"])
-          <div class="preview-stage viewer-stage @(Design.Height > Design.Width ? "is-portrait" : "")" data-viewer-stage>
+          <div class="preview-stage viewer-stage @(Design.Height > Design.Width ? "is-portrait" : "")" style="@StageShape.Style(Design.Width, Design.Height)" data-viewer-stage>
             @if (Design.Thumbnail is { } thumbnail)
             {
               <img src="@thumbnail" alt="@Design.Title" referrerpolicy="no-referrer" />
