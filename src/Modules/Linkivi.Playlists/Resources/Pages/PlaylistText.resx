@@ -310,7 +310,7 @@
   <data name="CatLinkedInLong" xml:space="preserve"><value>The latest posts of a company page, with their picture.</value></data>
   <data name="CatInstagramLong" xml:space="preserve"><value>The latest photos of an account, as a grid or one by one.</value></data>
   <data name="CatGoogleDocsLong" xml:space="preserve"><value>A Google document, page by page. Changed in Google, it changes on the screens without publishing again.</value></data>
-  <data name="CatGoogleSlidesLong" xml:space="preserve"><value>A Google Slides presentation, slide by slide. Changed in Google, it changes on the screens without publishing again.</value></data>
+  <data name="CatGoogleSlidesLong" xml:space="preserve"><value>Your Google Slides presentations on your screens. Each slide becomes an image: animations, videos and transitions are not kept. A slide corrected in Google is taken again on its own; it then waits to be published.</value></data>
   <data name="CatWebPageLong" xml:space="preserve"><value>A page of a website or a dashboard, refreshed regularly.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>A YouTube video or playlist.</value></data>
   <data name="CatRssLong" xml:space="preserve"><value>The headlines of a news site or of your intranet, large or as a scrolling band. They update by themselves; the latest ones stay if the network drops.</value></data>
@@ -582,4 +582,11 @@
   <data name="HintAuto" xml:space="preserve"><value>Updated automatically</value></data>
   <data name="SetImmichAlbum" xml:space="preserve"><value>Album</value></data>
   <data name="SetImmichItems" xml:space="preserve"><value>Photos and videos</value></data>
+  <data name="AppGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
+  <data name="AppGoogleSlidesHint" xml:space="preserve"><value>Your Google presentations</value></data>
+  <data name="AppGoogleSlidesAbout" xml:space="preserve"><value>Your Google Slides presentations, an image per slide.</value></data>
+  <data name="AppGoogleSlidesNew" xml:space="preserve"><value>New Google presentation</value></data>
+  <data name="SetGoogleFile" xml:space="preserve"><value>Presentation</value></data>
+  <data name="SetGoogleSlides" xml:space="preserve"><value>Slides shown</value></data>
+  <data name="SetSlideDuration" xml:space="preserve"><value>Duration per slide</value></data>
 </root>

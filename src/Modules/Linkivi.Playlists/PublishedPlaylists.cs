@@ -88,6 +88,11 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return Slides(canva.SlidesApplication, canva.AsSlideshow(), index);
         }
 
+        if (Applications.ReadGoogleSlides(item.Application, item.Settings) is { } google)
+        {
+            return Slides(Applications.ImageSlides, google.AsSlideshow(), index);
+        }
+
         if (Applications.ReadImmich(item.Application, item.Settings) is { } album)
         {
             return Album(album, index);

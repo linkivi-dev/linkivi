@@ -18,5 +18,8 @@ public interface IInstalledApplications
     /// <summary>The Immich application, installed from the Store (applications.md, rules 103 to 119).</summary>
     const string Immich = "immich";
 
+    /// <summary>The Google Slides application, installed from the Store (applications.md, rules 120 to 130).</summary>
+    const string GoogleSlides = "google-slides";
+
     Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default);
 }

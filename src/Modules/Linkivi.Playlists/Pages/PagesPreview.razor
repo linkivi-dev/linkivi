@@ -1,11 +1,11 @@
-@* The preview of a Canva content and the strip of its pages (applications.md, rules 90 and 91): a click shows a page, its tick says whether it
-   passes; the order is Canva's. A video design shows its first image, without strip. *@
-@inject IStringLocalizer<CanvaPageText> T
+@* The preview of a content made of pages, a Canva design or a Google Slides presentation, and the strip of its pages (applications.md,
+   rules 90, 91 and 126): a click shows a page, its tick says whether it passes; the order is the original's. A video design shows its first
+   image, without strip. The words come from the text class of each application. *@
 @inject IStringLocalizer<PlaylistText> W
 
 <div class="preview">
   <div class="preview-toolbar">
-    <h3>@(W["Preview"] + " ")@if (!Settings.IsVideo && Settings.Pages.Count > 0)
+    <h3>@(W["Preview"] + " ")@if (!Video && Settings.Pages.Count > 0)
       {
         <span class="muted" data-stage-label>@T["StageLabel", 1, Settings.Pages.Count]</span>
       }</h3>
@@ -25,16 +25,16 @@
        data-motion="none" style="--look-color:@(Settings.BackgroundColor ?? ContentSettings.Swatches[1]);--look-x:50%;--look-y:50%" data-canva-stage>
     @if (Settings.Pages is [var first, ..])
     {
-      var source = Settings.IsVideo ? $"/media/{first}/thumbnail" : $"/media/{first}";
+      var source = Video ? $"/media/{first}/thumbnail" : $"/media/{first}";
       <img class="look-backdrop" src="@source" alt="" aria-hidden="true" />
       <img class="look-media" src="@source" alt="" />
     }
     else
     {
-      <span class="canva-stage-wait"><AppDot App="@Applications.Canva" />@T["NoPagesYet"]</span>
+      <span class="canva-stage-wait"><AppDot App="@App" />@T["NoPagesYet"]</span>
     }
   </div>
-  @if (!Settings.IsVideo && Settings.Pages.Count > 0)
+  @if (!Video && Settings.Pages.Count > 0)
   {
     <div class="slide-strip">
       <ol class="slide-chips" data-canva-pages>
@@ -42,8 +42,9 @@
         {
           var number = i + 1;
           var id = Settings.Pages[i].ToString("D");
-          var passes = Settings.AllPages || Settings.Chosen.Contains(number);
-          <li class="slide-chip @(i == 0 ? "on" : "") @(passes ? "" : "is-out")" data-n="@number">
+          var passes = Settings.Passes(number);
+          var skipped = Skipped.Contains(number);
+          <li class="slide-chip @(i == 0 ? "on" : "") @(passes ? "" : "is-out")" data-n="@number" data-skipped="@(skipped ? "true" : null)" title="@(skipped ? T["SkippedSlide"].Value : null)">
             <button type="button" data-go="/media/@id" aria-label="@T["SeePage", number]">
               <span class="slide-chip-art"><img src="/media/@id/thumbnail" alt="" loading="lazy" draggable="false" /><span class="slide-chip-rank">@number</span></span>
               <span class="slide-chip-foot"><span>@T["PageNumber", number]</span></span>
@@ -60,7 +61,22 @@
 
 @code {
   [Parameter, EditorRequired]
-  public CanvaSettings Settings { get; set; } = null!;
+  public PagesSettings Settings { get; set; } = null!;
+
+  /// <summary>The application, for its mark while the pages are not there.</summary>
+  [Parameter, EditorRequired]
+  public string App { get; set; } = "";
+
+  /// <summary>StageLabel, NoPagesYet, SeePage, PageNumber, PagePasses, StripHint and SkippedSlide in the words of the application.</summary>
+  [Parameter, EditorRequired]
+  public IStringLocalizer T { get; set; } = null!;
+
+  [Parameter]
+  public bool Video { get; set; }
+
+  /// <summary>The pages the original skips: « Toutes » leaves them out.</summary>
+  [Parameter]
+  public IReadOnlyList<int> Skipped { get; set; } = [];
 
   [Parameter]
   public PreviewFormats Formats { get; set; }

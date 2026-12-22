@@ -1,0 +1,142 @@
+using Linkivi.Google.Contracts;
+using Microsoft.AspNetCore.Components;
+
+namespace Linkivi.Playlists.Pages;
+
+/// <summary>The add window of Google Slides and the Google Slides contents of the list (applications.md, rules 122 to 127; ADR 0043).</summary>
+public partial class PlaylistPage
+{
+    private GoogleFileList googleFiles = new(GoogleReach.Ready, []);
+
+    private IReadOnlyDictionary<string, int> googleUses = new Dictionary<string, int>();
+
+    /// <summary>The copies of the Google Slides contents of the list, for their progress and their problems.</summary>
+    private IReadOnlyDictionary<Guid, GoogleCopyView> googleCopies = new Dictionary<Guid, GoogleCopyView>();
+
+    /// <summary>Whether the presentations of the list changed or left Google, and whether the account can be read.</summary>
+    private GoogleFileChecks googleChecks = new(GoogleReach.Ready, new Dictionary<string, GoogleFileCheck>());
+
+    /// <summary>The settings posted in the window of a Google Slides content, when one was refused.</summary>
+    private GoogleSlidesSettings? postedGoogle;
+
+    [Inject]
+    private IGoogleFiles GoogleFiles { get; set; } = null!;
+
+    [Inject]
+    private GoogleSlidesEditor GoogleContents { get; set; } = null!;
+
+    /// <summary>The presentation just picked in Google's window, ticked in the add window.</summary>
+    [SupplyParameterFromQuery(Name = "file")]
+    private string? GoogleFileId { get; set; }
+
+    /// <summary>How many files picked in Google's window could not be read.</summary>
+    [SupplyParameterFromQuery(Name = "refused")]
+    private int GoogleRefused { get; set; }
+
+    private async Task ReadGoogleCopiesAsync()
+    {
+        var slides = view?.Contents.Select(c => c.GoogleSlides).OfType<GoogleSlidesSettings>().ToList() ?? [];
+        if (slides.Count > 0)
+        {
+            googleCopies = await GoogleFiles.FindCopiesAsync(slides.Select(s => s.CopyId).Concat(slides.Select(s => s.UpdateId).OfType<Guid>()));
+            googleChecks = await GoogleFiles.CheckAsync(slides.Select(s => s.FileId));
+            await ReadZoneAsync();
+        }
+    }
+
+    /// <summary>The presentations the company chose, when the add window of Google Slides is open.</summary>
+    private async Task ReadGoogleFilesAsync()
+    {
+        if (AddApp == Applications.GoogleSlides && enabledApps.Contains(Applications.GoogleSlides))
+        {
+            googleFiles = await GoogleFiles.ListAsync();
+            googleUses = await GoogleContents.UsesAsync();
+            await ReadZoneAsync();
+        }
+    }
+
+    private async Task ReadZoneAsync() =>
+        canvaZone = (await Organizations.CurrentAsync())?.TimeZone is { } zoneId && TimeZoneInfo.TryFindSystemTimeZoneById(zoneId, out var found) ? found : TimeZoneInfo.Utc;
+
+    /// <summary>The files picked in Google's window join those of the company; the add window comes back with the first one ticked (rule 122).</summary>
+    private async Task KeepGoogleAsync()
+    {
+        var chosen = await GoogleFiles.KeepAsync((Form("FileIds") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+        if (chosen.Reach == GoogleReach.Down)
+        {
+            dialogError = GoogleText["PickDown"].Value;
+            return;
+        }
+
+        Navigation.NavigateTo($"{Back}?add={Applications.GoogleSlides}" + (Content is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
+            + (chosen.Kept is [var first, ..] ? $"&file={Uri.EscapeDataString(first)}" : "") + (chosen.Refused > 0 ? $"&refused={chosen.Refused}" : ""));
+    }
+
+    /// <summary>« Ajouter à la liste » or « Utiliser cette présentation »: refused under the window when nothing is chosen or Google refuses.</summary>
+    private async Task PickGoogleAsync()
+    {
+        var chosen = Form("FileId");
+        if (string.IsNullOrWhiteSpace(chosen))
+        {
+            dialogError = GoogleText["NothingChosen"].Value;
+            return;
+        }
+
+        var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.IsGoogleSlides) == true ? Content : null;
+        await AfterGoogleAsync(await GoogleContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing), changing is null ? "?done=Added" : "?done=Saved", "");
+    }
+
+    /// <summary>
+    /// The window of a Google Slides content: « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Google », which keeps the
+    /// settings first. A refused setting is told under its field and nothing is saved.
+    /// </summary>
+    private async Task SaveGoogleAsync(ContentView content)
+    {
+        var act = Form("act");
+        if (act == "remove")
+        {
+            var removed = await Editor.RemoveAsync(Id, content.Id, PostedVersion);
+            if (removed == PlaylistOutcome.Done)
+            {
+                await GoogleContents.TidyAsync();
+            }
+
+            await AfterAsync(removed, "");
+            return;
+        }
+
+        var read = GoogleSlidesForm.Read(Form, Many, content.GoogleSlides!);
+        if (read.Errors.Count > 0)
+        {
+            contentErrors = read.Errors;
+            postedGoogle = read.Settings;
+            return;
+        }
+
+        if (act != "update")
+        {
+            await AfterAsync(await GoogleContents.SaveAsync(Id, content.Id, PostedVersion, read.Settings), "?done=Saved");
+            return;
+        }
+
+        postedGoogle = read.Settings;
+        await AfterGoogleAsync(await GoogleContents.UpdateAsync(Id, content.Id, PostedVersion, read.Settings), $"?content={content.Id}", "Update");
+    }
+
+    /// <summary>Back to the list once done; what Google refused is told in the window, with the words of <paramref name="act"/> when Google does not answer.</summary>
+    private async Task AfterGoogleAsync(GoogleAddOutcome outcome, string query, string act)
+    {
+        switch (outcome)
+        {
+            case GoogleAddOutcome.Done or GoogleAddOutcome.NotFound or GoogleAddOutcome.Changed:
+                await AfterAsync(outcome switch { GoogleAddOutcome.Done => PlaylistOutcome.Done, GoogleAddOutcome.NotFound => PlaylistOutcome.NotFound, _ => PlaylistOutcome.Changed }, query);
+                break;
+            case GoogleAddOutcome.Unreachable:
+                dialogError = GoogleText[act + "Unreachable"].Value;
+                break;
+            default:
+                dialogError = GoogleText[outcome.ToString()].Value;
+                break;
+        }
+    }
+}

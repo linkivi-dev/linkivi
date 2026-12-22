@@ -36,6 +36,9 @@ internal static class Applications
     /// <summary>The albums of the company's Immich server (applications.md, rules 103 to 119), installed from the Store.</summary>
     public const string Immich = Contracts.IInstalledApplications.Immich;
 
+    /// <summary>The presentations of the company's Google account (applications.md, rules 120 to 130), installed from the Store.</summary>
+    public const string GoogleSlides = Contracts.IInstalledApplications.GoogleSlides;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -60,9 +63,10 @@ internal static class Applications
     public static ContentSettings? Read(string application, string settings) =>
         application is Image or Video ? JsonSerializer.Deserialize<ContentSettings>(settings, Json) : null;
 
-    /// <summary>The media an Image or Video content shows, or the first of a slideshow or of a Canva design (its thumbnail); null for another application.</summary>
+    /// <summary>The media an Image or Video content shows, or the first of a slideshow, of a Canva design or of a presentation (its thumbnail); null for another application.</summary>
     public static Guid? MediaOf(string application, string settings) =>
         application == Canva ? ReadCanva(application, settings) is { Played: [var page, ..] } ? page : null
+        : application == GoogleSlides ? ReadGoogleSlides(application, settings) is { Played: [var slide, ..] } ? slide : null
         : application == Immich ? ReadImmich(application, settings) is { Played: [var item, ..] } ? item.MediaId : null
         : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
@@ -90,6 +94,12 @@ internal static class Applications
 
     public static string Write(CanvaSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of a Google Slides content; null for another application.</summary>
+    public static GoogleSlidesSettings? ReadGoogleSlides(string application, string settings) =>
+        application == GoogleSlides ? JsonSerializer.Deserialize<GoogleSlidesSettings>(settings, Json) : null;
+
+    public static string Write(GoogleSlidesSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The settings of an « Album Immich » content; null for another application.</summary>
     public static ImmichSettings? ReadImmich(string application, string settings) =>
         application == Immich ? JsonSerializer.Deserialize<ImmichSettings>(settings, Json) : null;
@@ -101,6 +111,7 @@ internal static class Applications
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
         : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
         : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
+        : ReadGoogleSlides(application, settings) is { } google ? (google.From, google.To, google.NameShown)
         : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
@@ -125,6 +136,8 @@ internal static class Applications
             ? ReadComposition(application, settings)?.Doc.Media() ?? []
             : application == Canva
                 ? ReadCanva(application, settings)?.Pages ?? []
+            : application == GoogleSlides
+                ? ReadGoogleSlides(application, settings)?.Pages ?? []
             : application == Immich
                 ? ReadImmich(application, settings)?.Items.Select(i => i.MediaId) ?? []
             : IsSlideshow(application)

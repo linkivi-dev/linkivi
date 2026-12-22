@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PickTitle" xml:space="preserve"><value>Choisir une présentation Google Slides</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Rechercher une présentation</value></data>
+  <data name="CountOne" xml:space="preserve"><value>1 présentation</value></data>
+  <data name="CountMany" xml:space="preserve"><value>{0} présentations</value></data>
+  <data name="PickInGoogle" xml:space="preserve"><value>Choisir dans Google Drive…</value></data>
+  <data name="PickerFailed" xml:space="preserve"><value>La fenêtre de Google ne s’ouvre pas. Réessayez dans un moment.</value></data>
+  <data name="PickerBlocked" xml:space="preserve"><value>Google ne répond pas, ou le navigateur bloque sa fenêtre. Autorisez apis.google.com, puis réessayez.</value></data>
+  <data name="PickDown" xml:space="preserve"><value>Google ne répond pas. Les fichiers choisis n’ont pas été gardés ; réessayez dans un moment.</value></data>
+  <data name="RefusedOne" xml:space="preserve"><value>1 fichier n’a pas pu être lu : seules les présentations Google Slides sont acceptées.</value></data>
+  <data name="RefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas pu être lus : seules les présentations Google Slides sont acceptées.</value></data>
+  <data name="Files" xml:space="preserve"><value>Présentations choisies</value></data>
+  <data name="DownText" xml:space="preserve"><value>Google ne répond pas. Les contenus déjà dans vos listes continuent de passer.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Compte Google à reconnecter</value></data>
+  <data name="LostText" xml:space="preserve"><value>Google n’accepte plus l’accès de Linkivi. Les contenus déjà placés continuent de passer.</value></data>
+  <data name="LostAsk" xml:space="preserve"><value>Demandez à un administrateur de reconnecter le compte Google.</value></data>
+  <data name="Reconnect" xml:space="preserve"><value>Reconnecter</value></data>
+  <data name="NoneTitle" xml:space="preserve"><value>Aucun compte Google connecté</value></data>
+  <data name="NoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour choisir une présentation.</value></data>
+  <data name="NoneRow" xml:space="preserve"><value>Sans compte, on ne peut pas choisir de fichiers.</value></data>
+  <data name="NoneLocked" xml:space="preserve"><value>Google est indisponible pour le moment.</value></data>
+  <data name="NoneAsk" xml:space="preserve"><value>Demandez à un administrateur de connecter le compte Google.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter Google</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucune présentation choisie</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Choisissez vos présentations dans Google Drive. Elles resteront ici pour toutes vos listes.</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucune présentation ne correspond à « {0} ».</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>Dans aucune liste</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>Dans 1 liste</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>Dans {0} listes</value></data>
+  <data name="NotScreenFormat" xml:space="preserve"><value>Pas au format des écrans</value></data>
+  <data name="WarnPortrait" xml:space="preserve"><value>Présentation en portrait : montrée en entier sur les écrans en paysage.</value></data>
+  <data name="WarnLandscape" xml:space="preserve"><value>Présentation en paysage : montrée en entier sur les écrans en portrait.</value></data>
+  <data name="StillHint" xml:space="preserve"><value>Chaque diapositive devient une image : les animations, les vidéos et les transitions de la présentation ne passent pas.</value></data>
+  <data name="ChosenNone" xml:space="preserve"><value>Aucune présentation choisie</value></data>
+  <data name="AddedAtEnd" xml:space="preserve"><value>Ajoutée à la fin de la liste ; ses diapositives sont préparées en arrière-plan.</value></data>
+  <data name="AddedAt" xml:space="preserve"><value>Ajoutée en position {0} ; ses diapositives sont préparées en arrière-plan.</value></data>
+  <data name="ReplacesFile" xml:space="preserve"><value>Remplace la présentation du contenu ; ses réglages restent.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter à la liste</value></data>
+  <data name="UseFile" xml:space="preserve"><value>Utiliser cette présentation</value></data>
+  <data name="SlidesOne" xml:space="preserve"><value>1 diapositive</value></data>
+  <data name="SlidesMany" xml:space="preserve"><value>{0} diapositives</value></data>
+  <data name="MetaChanged" xml:space="preserve"><value>{0} · modifiée le {1}</value></data>
+  <data name="NoteOne" xml:space="preserve"><value>1 diapositive · {0}</value></data>
+  <data name="NoteMany" xml:space="preserve"><value>{0} diapositives · {1} s chacune · {2}</value></data>
+  <data name="NothingChosen" xml:space="preserve"><value>Choisissez une présentation.</value></data>
+  <data name="Gone" xml:space="preserve"><value>Cette présentation a été supprimée de Google Drive, ou n’est plus partagée avec le compte de l’entreprise.</value></data>
+  <data name="Lost" xml:space="preserve"><value>Compte Google à reconnecter : rien n’a changé.</value></data>
+  <data name="NoSlide" xml:space="preserve"><value>Cette présentation n’a aucune diapositive à montrer.</value></data>
+  <data name="TooMany" xml:space="preserve"><value>Cette présentation a plus de 100 diapositives : un contenu en diffuse 100 au plus.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Cette présentation durerait plus de 60 minutes.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Google ne répond pas. Rien n’a été ajouté ; réessayez dans un moment.</value></data>
+  <data name="UpdateUnreachable" xml:space="preserve"><value>Google ne répond pas. Rien n’a changé ; réessayez dans un moment.</value></data>
+  <data name="BadgeOneSlide" xml:space="preserve"><value>1 diapositive</value></data>
+  <data name="BadgeSlides" xml:space="preserve"><value>{0} diapositives</value></data>
+  <data name="BadgeEach" xml:space="preserve"><value>{0} s chacune</value></data>
+  <data name="BadgePreparing" xml:space="preserve"><value>Préparation · diapositive {0} sur {1}</value></data>
+  <data name="UpdatingSlide" xml:space="preserve"><value>Mise à jour · diapositive {0} sur {1}</value></data>
+  <data name="BadgeChanged" xml:space="preserve"><value>Modifiée dans Google</value></data>
+  <data name="ProblemDown" xml:space="preserve"><value>Google n’a pas répondu</value></data>
+  <data name="ProblemLost" xml:space="preserve"><value>Compte Google à reconnecter</value></data>
+  <data name="ProblemGone" xml:space="preserve"><value>Supprimée de Google Drive</value></data>
+  <data name="ProblemRefused" xml:space="preserve"><value>Google a refusé de donner une diapositive</value></data>
+  <data name="ProblemStorageFull" xml:space="preserve"><value>Plus assez de place dans la médiathèque</value></data>
+  <data name="Taken" xml:space="preserve"><value>Reprise de Google le {0}</value></data>
+  <data name="AutoUpdated" xml:space="preserve"><value>Mise à jour automatiquement le {0}</value></data>
+  <data name="Running" xml:space="preserve"><value>En cours</value></data>
+  <data name="ShortFormat" xml:space="preserve"><value>d MMM</value></data>
+  <data name="LongFormat" xml:space="preserve"><value>d MMM 'à' H 'h' mm</value></data>
+  <data name="FromGoogle" xml:space="preserve"><value>Depuis Google</value></data>
+  <data name="ChangedOn" xml:space="preserve"><value>Modifiée dans Google le {0}</value></data>
+  <data name="UpdatingHint" xml:space="preserve"><value>Vous pouvez fermer la fenêtre. Jusqu’à la fin, les écrans gardent la version d’avant.</value></data>
+  <data name="UpdateEnded" xml:space="preserve"><value>C’est fini : fermez la fenêtre pour voir les diapositives.</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>La mise à jour n’a pas abouti : {0}. Les diapositives actuelles continuent de passer.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>La préparation n’a pas abouti : {0}.</value></data>
+  <data name="LostUpdate" xml:space="preserve"><value>Compte Google à reconnecter : la mise à jour attend. Les diapositives actuelles continuent de passer.</value></data>
+  <data name="NoAccountUpdate" xml:space="preserve"><value>Aucun compte Google n’est connecté : la mise à jour attend.</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour depuis Google</value></data>
+  <data name="UpdateHint" xml:space="preserve"><value>Sans attendre la mise à jour automatique. Les écrans suivent au prochain « Publier ».</value></data>
+  <data name="Settings" xml:space="preserve"><value>Réglages</value></data>
+  <data name="File" xml:space="preserve"><value>Fichier</value></data>
+  <data name="ChangeFile" xml:space="preserve"><value>Changer…</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="GoneText" xml:space="preserve"><value>Ce fichier a été supprimé de Google Drive, ou n’est plus partagé avec ce compte. La dernière version reprise continue de passer.</value></data>
+  <data name="Meta" xml:space="preserve"><value>{0} diapositives · {1}</value></data>
+  <data name="MetaOne" xml:space="preserve"><value>1 diapositive · {0}</value></data>
+  <data name="ShapeWide" xml:space="preserve"><value>16:9</value></data>
+  <data name="ShapeClassic" xml:space="preserve"><value>4:3</value></data>
+  <data name="ShapeLandscape" xml:space="preserve"><value>paysage</value></data>
+  <data name="ShapePortrait" xml:space="preserve"><value>portrait</value></data>
+  <data name="ShapeSquare" xml:space="preserve"><value>carrée</value></data>
+  <data name="Slides" xml:space="preserve"><value>Diapositives</value></data>
+  <data name="SlidesOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="AllSlides" xml:space="preserve"><value>Toutes</value></data>
+  <data name="SomeSlides" xml:space="preserve"><value>Choisies</value></data>
+  <data name="SlidesHint" xml:space="preserve"><value>« Toutes » suit la présentation : une diapositive ajoutée dans Google arrive toute seule, une diapositive ignorée dans Google Slides ne passe pas.</value></data>
+  <data name="NoSlideChosen" xml:space="preserve"><value>Choisissez au moins une diapositive.</value></data>
+  <data name="SecondsPerSlide" xml:space="preserve"><value>Durée par diapositive</value></data>
+  <data name="TotalSlides" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>· {0} sur {1}</value></data>
+  <data name="NoPagesYet" xml:space="preserve"><value>Les diapositives arrivent dès que la préparation est finie.</value></data>
+  <data name="SeePage" xml:space="preserve"><value>Voir la diapositive {0}</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Diapo {0}</value></data>
+  <data name="PagePasses" xml:space="preserve"><value>Diffuser la diapositive {0}</value></data>
+  <data name="SkippedSlide" xml:space="preserve"><value>Diapositive ignorée dans Google Slides</value></data>
+  <data name="StripHint" xml:space="preserve"><value>Un clic sur une diapositive la montre ; sa coche dit si elle passe.</value></data>
+  <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Il reste à publier.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu.</value></data>
+  <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Google refuse l’accès. Les écrans gardent les dernières versions.</value></data>
+  <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec les diapositives déjà reprises.</value></data>
+  <data name="Managed" xml:space="preserve"><value>Compte Google · géré par les administrateurs</value></data>
+  <data name="ConnectedBy" xml:space="preserve"><value>Compte Google · {0} · connecté le {1} par {2}</value></data>
+  <data name="ConnectedOn" xml:space="preserve"><value>Compte Google · {0} · connecté le {1}</value></data>
+  <data name="FilesNone" xml:space="preserve"><value>aucun fichier choisi</value></data>
+  <data name="FilesOne" xml:space="preserve"><value>1 fichier choisi</value></data>
+  <data name="FilesMany" xml:space="preserve"><value>{0} fichiers choisis</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="DisconnectTitle" xml:space="preserve"><value>Déconnecter le compte Google ?</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>Les présentations déjà placées continuent de passer, avec les diapositives déjà reprises. Elles ne se mettent plus à jour.</value></data>
+  <data name="DisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, il faudra peut-être choisir de nouveau les fichiers.</value></data>
+  <data name="DoneConnected" xml:space="preserve"><value>Le compte Google {0} est connecté.</value></data>
+  <data name="DoneDisconnected" xml:space="preserve"><value>Le compte Google est déconnecté.</value></data>
+  <data name="UninstallUsed" xml:space="preserve"><value>Google Slides est utilisée par {0} dans {1} : ces contenus quittent les écrans au prochain « Publier ».</value></data>
+  <data name="UninstallDisconnects" xml:space="preserve"><value>Le compte Google est aussi déconnecté.</value></data>
+  <data name="ConnectTitle" xml:space="preserve"><value>Connecter votre compte Google</value></data>
+  <data name="ConnectText" xml:space="preserve"><value>Ce compte servira aux applications Google de Linkivi pour toute l’entreprise {0}.</value></data>
+  <data name="Can" xml:space="preserve"><value>Linkivi pourra</value></data>
+  <data name="Can1" xml:space="preserve"><value>Lire les fichiers que vous choisissez</value></data>
+  <data name="Can2" xml:space="preserve"><value>Voir quand ils changent</value></data>
+  <data name="Never" xml:space="preserve"><value>Linkivi ne fera jamais</value></data>
+  <data name="Never1" xml:space="preserve"><value>Voir vos autres fichiers</value></data>
+  <data name="Never2" xml:space="preserve"><value>Modifier, partager ou supprimer un fichier</value></data>
+  <data name="ConnectTip" xml:space="preserve"><value>Conseil : un compte de l’entreprise (par exemple « affichage@… ») plutôt qu’un compte personnel. Si une personne part, les écrans ne perdent pas leurs fichiers.</value></data>
+  <data name="ConnectRefused" xml:space="preserve"><value>Accès refusé dans Google. Rien n’a été enregistré.</value></data>
+  <data name="ConnectUnticked" xml:space="preserve"><value>La case d’accès aux fichiers n’a pas été cochée dans Google. Recommencez et cochez-la.</value></data>
+  <data name="ConnectBlocked" xml:space="preserve"><value>Votre organisation Google bloque les applications externes. Son administrateur doit autoriser Linkivi.</value></data>
+  <data name="ConnectFailed" xml:space="preserve"><value>Google ne répond pas. Réessayez dans un moment.</value></data>
+  <data name="ConnectUnavailable" xml:space="preserve"><value>Google n’est pas encore branché sur ce serveur.</value></data>
+  <data name="Later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continuer avec Google</value></data>
+  <data name="Again" xml:space="preserve"><value>Recommencer</value></data>
+</root>

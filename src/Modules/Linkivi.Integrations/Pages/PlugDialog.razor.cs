@@ -35,6 +35,7 @@ public sealed partial class PlugDialog
     private string? pending;
     private bool storedOnly;
     private string callback = "";
+    private string? appsCallback;
 
     private ProviderLine Line => Details.Line;
 
@@ -61,7 +62,9 @@ public sealed partial class PlugDialog
     protected override void OnInitialized()
     {
         var request = Http?.Request;
-        callback = Details is null || request is null ? "" : Settings.Callback(Provider, $"{request.Scheme}://{request.Host}{request.PathBase}");
+        var origin = request is null ? "" : $"{request.Scheme}://{request.Host}{request.PathBase}";
+        callback = Details is null || request is null ? "" : Settings.Callback(Provider, origin);
+        appsCallback = Details is null || request is null ? null : Settings.AppsCallback(Provider, origin);
         values ??= PlugValues.Of(Line);
     }
 

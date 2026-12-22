@@ -41,7 +41,12 @@ internal sealed class ServerSettings(IConfiguration configuration)
     public string Callback(ShippedProvider provider, string origin) =>
         configuration[$"{Section(provider.Key)}:RedirectUri"] is { Length: > 0 } configured
             ? configured
-            : (configuration["Platform:PublicUrl"] is { Length: > 0 } publicUrl ? publicUrl : origin).TrimEnd('/') + provider.Callback;
+            : Public(origin) + provider.Callback;
+
+    /// <summary>The second address to declare, for the applications of a provider that also signs in (Google); null when it has none.</summary>
+    public string? AppsCallback(ShippedProvider provider, string origin) => provider.AppsCallbackPath is { } path ? Public(origin) + path : null;
+
+    private string Public(string origin) => (configuration["Platform:PublicUrl"] is { Length: > 0 } publicUrl ? publicUrl : origin).TrimEnd('/');
 
     private const string StripeKey = "stripe";
 

@@ -1,0 +1,86 @@
+@* « Depuis Google » in the window of a Google Slides content (applications.md, rules 124 and 125; maquette applications-google, section 5): when
+   the slides were taken, « Modifié dans Google » once the presentation changed since, « Mettre à jour depuis Google » and its progress, or why
+   it cannot run. *@
+@using System.Globalization
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+
+<div class="set export" data-google-copy-field>
+  <div class="set-title"><b>@T["FromGoogle"]</b></div>
+  @if (GoogleBadges.Progress(Settings, State) is { } progress)
+  {
+    <div class="export-line" data-canva-export="@State.Running(Settings)!.Id" data-canva-from="@IGoogleFiles.CopiesPath" data-ended="@T["UpdateEnded"]">
+      <b data-canva-progress data-template="@T[progress.Key, "{0}", "{1}"]">@T[progress.Key, progress.Slide, progress.Total]</b>
+      @if (When is { } at)
+      {
+        <span>@at</span>
+      }
+    </div>
+    <span class="progress" aria-hidden="true"><span style="width:@((100 * (progress.Slide - 1) / progress.Total).ToString(CultureInfo.InvariantCulture))%"></span></span>
+    <span class="hint">@T["UpdatingHint"]</span>
+  }
+  else
+  {
+    @if (When is { } at)
+    {
+      <div class="export-line"><span>@at</span>@if (State.Changed(Settings) && State.Check?.UpdatedAt is { } changed)
+        {
+          <span class="tag tag-warn" data-google-changed>@T["ChangedOn", TimeZoneInfo.ConvertTime(changed, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)]</span>
+        }</div>
+    }
+    @if (State.Failed(Settings) is { } problem)
+    {
+      <div class="alert alert-error" role="alert"><div class="row-inline"><span>@T[Settings.UpdateId is not null ? "UpdateFailed" : "CopyFailed", T["Problem" + problem]]</span>
+        @if (CanEdit && State.Reach == GoogleReach.Ready && State.Check is not { Gone: true })
+        {
+          <button class="btn btn-secondary btn-small" type="submit" name="act" value="update">@T["Retry"]</button>
+        }</div></div>
+      <ImportNoteLine Files="ImportNoteLine.Of(problem, Settings.NameShown)" />
+    }
+    @if (State.Reach is GoogleReach.Lost or GoogleReach.NoAccount)
+    {
+      var lost = State.Reach == GoogleReach.Lost;
+      <div class="alert alert-warn" data-google-lost><div class="row-inline"><span>@T[lost ? "LostUpdate" : "NoAccountUpdate"]</span>
+        @if (CanManage)
+        {
+          <a class="btn btn-secondary btn-small" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google-slides")">@T[lost ? "Reconnect" : "Connect"]</a>
+        }
+        else
+        {
+          <span class="muted">@T[lost ? "LostAsk" : "NoneAsk"]</span>
+        }</div></div>
+    }
+    else if (CanEdit && State.Check is not { Gone: true } && State.Failed(Settings) is null)
+    {
+      <button class="btn btn-secondary" type="submit" name="act" value="update" data-google-update>@T["Update"]</button>
+      <span class="hint">@T["UpdateHint"]</span>
+    }
+  }
+  @if (Error is { } error)
+  {
+    <span class="error" role="alert">@error</span>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public GoogleSlidesSettings Settings { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public GoogleState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  /// <summary>« Repris de Google le 21 déc. à 16 h 05 », or « Mis à jour automatiquement le … »; null before the first copy.</summary>
+  private string? When => Settings.CopiedAt is null ? null : GoogleBadges.When(Settings, State, Zone, T, "LongFormat");
+}

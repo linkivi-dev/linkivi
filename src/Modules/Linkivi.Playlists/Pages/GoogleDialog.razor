@@ -1,0 +1,155 @@
+@* The window of a Google Slides content (applications.md, rules 124 to 127; maquette applications-google, section 5): on the left the
+   presentation, « Depuis Google », the name, the slides, their duration, the transition, the period and the framing; on the right the preview
+   and the strip of the slides, whose ticks say which slides pass. canva.js follows the strip, the ticks and the totals. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<PlaylistText> W
+
+<div class="overlay">
+  <form class="modal modal-preview content-window slideshow-window canva-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title"
+        @formname="google-content" @onsubmit="OnSubmit" data-canva-window data-google-window data-pages-template="@T["SlidesOf", "{0}", "{1}"]" data-total-template="@T["TotalSlides", "{0}", "{1}"]"
+        data-stage-template="@T["StageLabel", "{0}", "{1}"]">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.GoogleSlides" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <fieldset class="modal-body settings" disabled="@(!CanEdit)">
+        <legend class="sr-only">@T["Settings"]</legend>
+        <div class="set">
+          <div class="set-title"><b>@T["File"]</b></div>
+          <div class="media-pick">
+            <span class="media-pick-thumb">@if (Shown.Played is [var first, ..])
+              {
+                <img src="/media/@first/thumbnail" alt="" />
+              }
+              else
+              {
+                <AppDot App="@Applications.GoogleSlides" />
+              }</span>
+            <span>
+              <b>@Shown.Title</b><small>@(Shown.Count == 1 ? T["MetaOne", T[Shape]] : T["Meta", Shown.Count, T[Shape]])</small>
+              <span class="row-actions">
+                @if (CanEdit)
+                {
+                  <a class="btn btn-secondary btn-small" href="@Back?add=@Applications.GoogleSlides&content=@Content.Id">@T["ChangeFile"]</a>
+                }
+                <a class="btn btn-ghost btn-small" href="@IGoogleFiles.OpenAddress(Shown.FileId)" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" />@T["Open"]</a>
+              </span>
+            </span>
+          </div>
+          @if (State.Check is { Gone: true })
+          {
+            <p class="alert alert-warn" data-google-gone>@T["GoneText"]</p>
+          }
+        </div>
+        <GoogleCopyField Settings="Shown" State="State" Zone="Zone" CanEdit="CanEdit" CanManage="CanManage" Error="@Error" />
+        <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label class="field-label" for="content-name">@W["NameInPlaylist"]</label>
+          <input id="content-name" name="Name" value="@Shown.Name" placeholder="@Shown.Title" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@W["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <div class="set @(Errors.ContainsKey("Pages") ? "invalid" : "")">
+          <div class="set-title"><b>@T["Slides"]</b><span class="muted" data-pages-count>@T["SlidesOf", Shown.PlayedCount, Shown.Count]</span></div>
+          <SegmentedChoice Name="Pages" Legend="@T["Slides"]" LegendClass="sr-only" Value="@(Shown.AllPages ? "all" : "some")"
+                           Options="@([("all", T["AllSlides"].Value), ("some", T["SomeSlides"].Value)])" />
+          @if (Errors.ContainsKey("Pages"))
+          {
+            <span class="error">@T["NoSlideChosen"]</span>
+          }
+          <span class="hint">@T["SlidesHint"]</span>
+        </div>
+        <div class="set field @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+          <div class="set-title"><label for="google-seconds"><b>@T["SecondsPerSlide"]</b></label></div>
+          <Stepper Id="google-seconds" Name="Seconds" Value="@Linkivi.Ui.DurationText.Format(Shown.SecondsPerPage)" Kind="duration" Min="@Applications.MinSeconds"
+                   Max="@Applications.MaxSeconds" Step="5" MinusLabel="@W["DurationLess"]" PlusLabel="@W["DurationMore"]" />
+          @if (Errors.ContainsKey("Seconds"))
+          {
+            <span class="error">@W["DurationInvalid"]</span>
+          }
+          @if (Errors.ContainsKey("Total"))
+          {
+            <span class="error">@T["TooLong"]</span>
+          }
+          <div class="total"><span data-total-label>@T["TotalSlides", Shown.PlayedCount, Linkivi.Ui.DurationText.Format(Shown.SecondsPerPage)]</span><b data-total>@Durations.Clock(Shown.TotalSeconds)</b></div>
+        </div>
+        <div class="set">
+          <div class="set-title"><b>@W["SlidesTransition"]</b></div>
+          <SegmentedChoice Name="Transition" Legend="@W["SlidesTransition"]" LegendClass="sr-only" Value="@Shown.Transition"
+                           Options="@([(SlideshowSettings.Fade, W["TransitionFade"].Value), (SlideshowSettings.Slide, W["TransitionSlide"].Value), (SlideshowSettings.NoTransition, W["TransitionNone"].Value)])" />
+        </div>
+        <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
+                      To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
+        <FitFields Values="Framing" Errors="Errors" />
+      </fieldset>
+      <PagesPreview App="@Applications.GoogleSlides" T="T" Settings="Shown" Skipped="Shown.Skipped" Formats="Formats" CanEdit="CanEdit" />
+    </div>
+    <div class="modal-foot split">
+      @if (CanEdit)
+      {
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove"><Icon Name="trash" Class="i-sm" />@W["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@W["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@W["Save"]</button>
+        </span>
+      }
+      else
+      {
+        <span></span>
+        <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  /// <summary>The settings shown: those saved, or those posted when a setting was refused.</summary>
+  [Parameter, EditorRequired]
+  public GoogleSlidesSettings Shown { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>Its copies, what Google said of the presentation lately, and whether the account answers.</summary>
+  [Parameter, EditorRequired]
+  public GoogleState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  /// <summary>Why « Mettre à jour depuis Google » was refused, under « Depuis Google ».</summary>
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private string Shape => GooglePicker.ShapeKey(Shown.Width, Shown.Height);
+
+  /// <summary>The framing fields as <see cref="FitFields"/> reads them.</summary>
+  private ContentValues Framing => new(
+    "", Shown.Fit, Shown.BackgroundShown, Shown.BackgroundColor ?? ContentSettings.Swatches[1], 50, 50, ContentSettings.NoMotion, "", "", "1", false, 100, false, "", "", "");
+}

@@ -147,6 +147,7 @@ public partial class PlaylistPage
         }
 
         await ReadCanvaExportsAsync();
+        await ReadGoogleCopiesAsync();
         await ReadImmichCopiesAsync();
         if (view is null || !Access.CanEdit)
         {
@@ -176,6 +177,7 @@ public partial class PlaylistPage
         }
 
         await ReadCanvaDesignsAsync();
+        await ReadGoogleFilesAsync();
         await ReadImmichAlbumsAsync();
 
         if (AddApp == Applications.Composition)
@@ -186,7 +188,7 @@ public partial class PlaylistPage
         {
             sceneChoices = await SceneContents.ListAsync();
         }
-        else if (AddApp is not (Applications.Rss or Applications.Weather or Applications.Canva or Applications.Immich) && (Add || Changed is not null || Appended is not null))
+        else if (AddApp is not (Applications.Rss or Applications.Weather or Applications.Canva or Applications.GoogleSlides or Applications.Immich) && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Changed is { IsSlideshow: true } ? Slide : Changed?.MediaId;
@@ -218,7 +220,7 @@ public partial class PlaylistPage
     /// <summary>The duration of an image changed in its row (rule 2); null when it is refused, the reason at the top.</summary>
     private async Task<PlaylistOutcome?> DurationAsync(Guid contentId)
     {
-        if (view?.Contents.FirstOrDefault(c => c.Id == contentId) is not { IsVideo: false, IsSlideshow: false, IsRss: false, IsCanva: false, IsImmich: false } content)
+        if (view?.Contents.FirstOrDefault(c => c.Id == contentId) is not { IsVideo: false, IsSlideshow: false, IsRss: false, IsCanva: false, IsGoogleSlides: false, IsImmich: false } content)
         {
             return PlaylistOutcome.NotFound;
         }

@@ -2,6 +2,7 @@ using Linkivi.Accounts;
 using Linkivi.Canva;
 using Linkivi.Feeds;
 using Linkivi.Folders;
+using Linkivi.Google;
 using Linkivi.Immich;
 using Linkivi.Integrations;
 using Linkivi.Media;
@@ -28,6 +29,7 @@ internal static class ModuleCatalog
         new IntegrationsModule(),
         new CanvaModule(),
         new ImmichModule(),
+        new GoogleModule(),
         new OrganizationsModule(),
         new MediaModule(),
         new PlaylistModule(),

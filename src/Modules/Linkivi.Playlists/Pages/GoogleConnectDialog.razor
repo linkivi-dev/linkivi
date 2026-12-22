@@ -1,0 +1,55 @@
+@* « Connecter votre compte Google » (applications.md, rule 121; maquette applications-google, section 2): opened right after « Installer », from
+   Réglages › Applications, and again when Google refused, when the box of the files was left empty or when the company's Google blocks
+   Linkivi. « Continuer avec Google » leaves for Google. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+    <div class="modal-head">
+      <h2 id="connect-title" class="with-dot"><ProviderLogo Key="google" />@T["ConnectTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      @if (Problem is { } problem)
+      {
+        <p class="alert alert-error" role="alert" data-google-problem="@problem">@T["Connect" + problem]</p>
+      }
+      <p>@T["ConnectText", Organization]</p>
+      <div>
+        <p class="can-title">@T["Can"]</p>
+        <ul class="can-list">
+          <li><Icon Name="check" Class="i-sm" />@T["Can1"]</li>
+          <li><Icon Name="check" Class="i-sm" />@T["Can2"]</li>
+        </ul>
+      </div>
+      <div>
+        <p class="can-title">@T["Never"]</p>
+        <ul class="can-list never">
+          <li><Icon Name="ban" Class="i-sm" />@T["Never1"]</li>
+          <li><Icon Name="ban" Class="i-sm" />@T["Never2"]</li>
+        </ul>
+      </div>
+      <p class="muted">@T["ConnectTip"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Later"]</a>
+      @if (Problem != "Unavailable")
+      {
+        <a class="btn btn-primary" href="@IGoogleAccount.ConnectPath">@T[Problem is null ? "Continue" : "Again"]</a>
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Organization { get; set; } = "";
+
+  /// <summary>« Refused », « Unticked », « Blocked », « Failed » or « Unavailable » after a try; null before.</summary>
+  [Parameter]
+  public string? Problem { get; set; }
+}
