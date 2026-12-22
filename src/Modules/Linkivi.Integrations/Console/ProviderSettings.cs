@@ -157,6 +157,9 @@ internal sealed class ProviderSettings(
     /// <summary>The return address to declare in the provider's portal (rule 11).</summary>
     public string Callback(ShippedProvider provider, string origin) => server.Callback(provider, origin);
 
+    /// <summary>The return address of the applications, when it is another one (Google); null otherwise.</summary>
+    public string? AppsCallback(ShippedProvider provider, string origin) => server.AppsCallback(provider, origin);
+
     /// <summary>A secret typed then tested, kept in the page for « Enregistrer » without showing it again.</summary>
     public string Seal(string secret) => pending.Protect(secret, PendingLife);
 

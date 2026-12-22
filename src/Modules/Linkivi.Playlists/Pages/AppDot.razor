@@ -1,7 +1,11 @@
-@* The coloured round mark of an application (charte, « Icônes d'applications »): Canva and Immich show their own logo, the others their icon. *@
+@* The coloured round mark of an application (charte, « Icônes d'applications »): Canva, Google Slides and Immich show their own logo, the others their icon. *@
 <span class="@Classes" aria-hidden="true">@if (App == Applications.Canva)
   {
     <CanvaLogo />
+  }
+  else if (App == Applications.GoogleSlides)
+  {
+    <GoogleSlidesLogo />
   }
   else if (App == Applications.Immich)
   {
@@ -20,5 +24,5 @@
   [Parameter]
   public bool Small { get; set; }
 
-  private string Classes => $"app-dot app-{App}" + (App is Applications.Canva or Applications.Immich ? " is-brand" : "") + (Small ? " sm" : "");
+  private string Classes => $"app-dot app-{App}" + (App is Applications.Canva or Applications.GoogleSlides or Applications.Immich ? " is-brand" : "") + (Small ? " sm" : "");
 }

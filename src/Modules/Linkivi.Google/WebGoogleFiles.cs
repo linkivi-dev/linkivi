@@ -1,0 +1,174 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Linkivi.Google;
+
+/// <summary>
+/// The Drive API (v3) and the Slides API (v1) on the web (ADR 0043). The image of a slide is limited by Google to 60 a minute per account:
+/// Google asking to slow down is waited for, in the background copy only. Never tried with a real account yet (verifications-reelles.md).
+/// </summary>
+internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
+{
+    private const string Drive = "https://www.googleapis.com/drive/v3/files/";
+
+    private const string Slides = "https://slides.googleapis.com/v1/presentations/";
+
+    private const string Presentation = "application/vnd.google-apps.presentation";
+
+    /// <summary>A thumbnail is small: more is not one.</summary>
+    private const long MaxThumbnailBytes = 5 * 1024 * 1024;
+
+    private const int MaxWaits = 6;
+
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
+
+    private readonly HttpClient client;
+    private readonly GoogleFileDownload download = new();
+    private readonly ILogger<WebGoogleFiles> logger;
+
+    public WebGoogleFiles(IOptions<GoogleOptions> options, ILogger<WebGoogleFiles> logger)
+    {
+        this.logger = logger;
+        client = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+        {
+            Timeout = TimeSpan.FromSeconds(Math.Max(1, options.Value.TimeoutSeconds)),
+        };
+    }
+
+    public async Task<DateTimeOffset?> ChangedAsync(string access, string fileId, CancellationToken cancellationToken) =>
+        await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { } file ? file.Changed : null;
+
+    public async Task<GooglePresentation?> FindAsync(string access, string fileId, CancellationToken cancellationToken)
+    {
+        if (await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is not { } file
+            || await GetAsync(access, $"{Slides}{Uri.EscapeDataString(fileId)}?fields=pageSize,slides(objectId,slideProperties(isSkipped))", cancellationToken)
+                .ConfigureAwait(false) is not { } deck)
+        {
+            return null;
+        }
+
+        return ReadDeck(fileId, file.Name, file.Changed, deck);
+    }
+
+    public async Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
+    {
+        var address = $"{Slides}{Uri.EscapeDataString(fileId)}/pages/{Uri.EscapeDataString(slideId)}/thumbnail"
+            + "?thumbnailProperties.mimeType=PNG&thumbnailProperties.thumbnailSize=LARGE";
+        var image = await GetAsync(access, address, cancellationToken, patient: true).ConfigureAwait(false);
+        return Text(image, "contentUrl") is { } content
+            ? await download.GetAsync(content, maxBytes, null, cancellationToken).ConfigureAwait(false)
+            : throw new HttpRequestException("Google gave no image for a slide.");
+    }
+
+    public async Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken) =>
+        await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { Thumbnail: { } thumbnail }
+            ? await download.GetAsync(thumbnail, MaxThumbnailBytes, access, cancellationToken).ConfigureAwait(false)
+            : null;
+
+    public void Dispose()
+    {
+        client.Dispose();
+        download.Dispose();
+    }
+
+    /// <summary>The slides of a presentation as the Slides API gives them; its size is in EMU, of which only the shape is kept (1920 wide).</summary>
+    internal static GooglePresentation ReadDeck(string fileId, string name, DateTimeOffset? changed, JsonElement deck)
+    {
+        var slides = deck.TryGetProperty("slides", out var pages) && pages.ValueKind == JsonValueKind.Array
+            ? pages.EnumerateArray().Where(p => Text(p, "objectId") is not null).Select(p => new GoogleSlide(
+                Text(p, "objectId")!,
+                p.TryGetProperty("slideProperties", out var properties) && properties.TryGetProperty("isSkipped", out var skipped) && skipped.ValueKind == JsonValueKind.True)).ToList()
+            : [];
+        var (width, height) = deck.TryGetProperty("pageSize", out var size) ? (Magnitude(size, "width"), Magnitude(size, "height")) : (0, 0);
+        return new GooglePresentation(fileId, name, changed, 1920, width > 0 && height > 0 ? (int)Math.Round(1920 * height / width) : 1080, slides);
+    }
+
+    private async Task<(string Name, DateTimeOffset? Changed, string? Thumbnail)?> MetadataAsync(string access, string fileId, CancellationToken cancellationToken)
+    {
+        var address = $"{Drive}{Uri.EscapeDataString(fileId)}?supportsAllDrives=true&fields=name,mimeType,trashed,modifiedTime,thumbnailLink";
+        if (await GetAsync(access, address, cancellationToken).ConfigureAwait(false) is not { } file
+            || Text(file, "mimeType") != Presentation || (file.TryGetProperty("trashed", out var trashed) && trashed.ValueKind == JsonValueKind.True))
+        {
+            return null;
+        }
+
+        return (Text(file, "name") ?? "Google Slides",
+            DateTimeOffset.TryParse(Text(file, "modifiedTime"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) ? at.ToUniversalTime() : DateTimeOffset.UnixEpoch,
+            Text(file, "thumbnailLink"));
+    }
+
+    /// <summary>
+    /// What Google answers; null for a file deleted or not shared with the account. Only a copy in the background is
+    /// <paramref name="patient"/> when Google asks to slow down: a page never waits.
+    /// </summary>
+    private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
+    {
+        for (var waits = 0; ; waits++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(address));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access);
+            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+            {
+                using var document = JsonDocument.Parse(body);
+                return document.RootElement.Clone();
+            }
+
+            switch (Judge(response.StatusCode, body))
+            {
+                case Refusal.Gone:
+                    return null;
+                case Refusal.Access:
+                    throw new GoogleAccessException("Google no longer takes this access token.");
+                case Refusal.Slow when patient && waits < MaxWaits:
+                    await Task.Delay(response.Headers.RetryAfter?.Delta is { } asked && asked < LongestWait ? asked : Wait, cancellationToken).ConfigureAwait(false);
+                    break;
+                default:
+                    LogRefused(logger, request.RequestUri!.Host, (int)response.StatusCode, body.Length > 500 ? body[..500] : body);
+                    throw new HttpRequestException($"Google answered with HTTP {(int)response.StatusCode}.");
+            }
+        }
+    }
+
+    internal enum Refusal
+    {
+        /// <summary>The file is deleted, or not chosen for Linkivi with this account.</summary>
+        Gone,
+
+        Access,
+
+        /// <summary>Too many calls: Google takes them again a little later.</summary>
+        Slow,
+
+        /// <summary>Google down, or Linkivi's registration at Google incomplete (an API not turned on).</summary>
+        Down,
+    }
+
+    internal static Refusal Judge(HttpStatusCode status, string body) => status switch
+    {
+        HttpStatusCode.NotFound => Refusal.Gone,
+        HttpStatusCode.Unauthorized => Refusal.Access,
+        HttpStatusCode.TooManyRequests => Refusal.Slow,
+        HttpStatusCode.Forbidden when body.Contains("ateLimitExceeded", StringComparison.Ordinal) => Refusal.Slow,
+        HttpStatusCode.Forbidden when body.Contains("appNotAuthorizedToFile", StringComparison.Ordinal)
+            || body.Contains("insufficientFilePermissions", StringComparison.Ordinal) => Refusal.Gone,
+        _ => Refusal.Down,
+    };
+
+    private static double Magnitude(JsonElement size, string name) =>
+        size.TryGetProperty(name, out var dimension) && dimension.TryGetProperty("magnitude", out var magnitude) && magnitude.TryGetDouble(out var value) ? value : 0;
+
+    private static string? Text(JsonElement? element, string name) =>
+        element is { ValueKind: JsonValueKind.Object } found && found.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+        && value.GetString() is { Length: > 0 } text ? text : null;
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Host} refused a call with HTTP {Status}: {Body}")]
+    private static partial void LogRefused(ILogger logger, string host, int status, string body);
+}

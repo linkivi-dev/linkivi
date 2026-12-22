@@ -140,6 +140,8 @@
   <data name="CopyAddress" xml:space="preserve"><value>Copier l’adresse</value></data>
   <data name="Copied" xml:space="preserve"><value>Adresse copiée</value></data>
   <data name="Act_ScreenDeviceReplaced" xml:space="preserve"><value>a remplacé l'appareil de {0}</value></data>
+  <data name="GoogleLost" xml:space="preserve"><value>Compte Google à reconnecter</value></data>
+  <data name="GoogleLostText" xml:space="preserve"><value>Google n’accepte plus l’accès ; les diapositives déjà reprises continuent de passer.</value></data>
   <data name="CanvaLost" xml:space="preserve"><value>Compte Canva à reconnecter</value></data>
   <data name="CanvaLostText" xml:space="preserve"><value>Canva n’accepte plus l’accès ; les pages déjà exportées continuent de passer.</value></data>
   <data name="CanvaReconnect" xml:space="preserve"><value>Reconnecter</value></data>

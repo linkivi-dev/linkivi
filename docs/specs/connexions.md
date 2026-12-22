@@ -48,6 +48,12 @@ Canva est le premier ; PowerPoint, Excel, OneDrive (compte Microsoft), Google Sl
 14. **Connecter, changer la clé, déconnecter** : propriétaire et administrateurs, dans Réglages › Applications. Changer la clé ou l'adresse remplace le serveur ; déconnecter n'efface rien d'autre. Désinstaller Immich déconnecte aussi le serveur.
 15. **Serveur perdu** : une clé refusée par Immich (supprimée, expirée) rend le serveur « À reconnecter » (Réglages, « À faire » de l'Accueil, lignes et fenêtres des contenus) ; les écrans continuent. Un serveur seulement injoignable n'est pas « à reconnecter » : seules la lecture et la mise à jour échouent, avec « Réessayer ».
 
+### Compte Google (maquette `applications-google.html`, validée le 2026-12-22 ; ADR 0043)
+16. **Un compte Google par entreprise**, partagé par Google Slides, Sheets, Docs et Drive. Un compte de l'entreprise est conseillé plutôt qu'un compte personnel. Linkivi lit **seulement les fichiers choisis** dans la fenêtre de Google, jamais les autres, et n'en modifie, partage ni supprime aucun.
+17. **Connecter** : propriétaire et administrateurs, par la page de Google. Accès refusé, case d'accès aux fichiers non cochée, compte bloqué par l'administrateur Google de l'entreprise ou Google qui ne répond pas : la fenêtre le dit, propose de recommencer, et rien n'est enregistré. L'accès est gardé chiffré et jamais envoyé aux écrans ; la fenêtre de Google reçoit, dans le navigateur d'un éditeur, un accès d'une heure au plus aux seuls fichiers choisis.
+18. **Déconnecter** retire l'accès chez Google ; les présentations placées continuent de passer sans se mettre à jour. Désinstaller la dernière application Google déconnecte aussi le compte. Avec un autre compte, il faut parfois choisir de nouveau les fichiers.
+19. **Compte perdu** (accès retiré chez Google, mot de passe changé) : « À reconnecter » dans Réglages, dans « À faire » de l'Accueil pour le propriétaire et les administrateurs, et dans les fenêtres. Les écrans continuent.
+
 ## Parcours
 ### P1 — Connecter le compte Canva
 Propriétaire : Réglages › Applications → Ajouter une application → Documents → Canva → Installer → « Connecter votre compte Canva » → Se connecter à Canva → Canva : Autoriser → retour dans Réglages : « Le compte Canva « Horizon SA · Communication » est connecté. », le compte sous la ligne Canva → Déconnecter → confirmer → « Aucun compte Canva connecté ».
@@ -76,4 +82,5 @@ Dépend de : `organisations`. Expose : comptes et fichiers synchronisés à `med
 ## Vérifications réelles
 - Chaque connecteur avec un vrai compte, avant sa mise en vente
 - Canva : intégration validée par Canva avant la mise en vente
+- Google : un vrai compte Google, gratuit et professionnel (`verifications-reelles.md`)
 - Immich : un vrai serveur Immich 3 et un Immich 4, publiés en https, avec une clé aux seuls droits de lecture

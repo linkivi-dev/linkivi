@@ -8,7 +8,9 @@
 @inject NavigationManager Navigation
 @inject Linkivi.Canva.Contracts.ICanvaAccount CanvaAccounts
 @inject Linkivi.Immich.Contracts.IImmichAccount ImmichServers
+@inject Linkivi.Google.Contracts.IGoogleAccount GoogleAccounts
 @inject IStringLocalizer<ImmichText> I
+@inject IStringLocalizer<GooglePageText> G
 @inject Linkivi.Organizations.Contracts.IOrganizationDirectory Organizations
 
 <PageTitle>@T["AppsTitle"] · Linkivi</PageTitle>
@@ -29,6 +31,14 @@
   @if (Canva is { } outcome && outcome.Done is { } canvaDone)
   {
     <div class="alert alert-success" role="status">@T[canvaDone, canvaAccount?.DisplayName ?? ""]</div>
+  }
+  @if (GoogleAnswer == "connected" && googleAccount is not null)
+  {
+    <div class="alert alert-success" role="status">@G["DoneConnected", googleAccount.Email]</div>
+  }
+  else if (GoogleAnswer == "disconnected")
+  {
+    <div class="alert alert-success" role="status">@G["DoneDisconnected"]</div>
   }
   @if (ImmichAnswer == "connected" && immichAccount is not null)
   {
@@ -70,6 +80,10 @@
             <CanvaAccountRow Account="canvaAccount" CanManage="Access.CanManage" Zone="zone" Locked="locked.Contains(Applications.Canva)" />
             <CanvaAutoUpdateRow On="canvaAuto" CanManage="Access.CanManage" Locked="locked.Contains(Applications.Canva)" />
           }
+          else if (app.Application == Applications.GoogleSlides)
+          {
+            <GoogleRows Account="googleAccount" Auto="googleAuto" CanManage="Access.CanManage" Zone="zone" Locked="locked.Contains(Applications.GoogleSlides)" />
+          }
           else if (app.Application == Applications.Immich)
           {
             <ImmichRows Account="immichAccount" Auto="immichAuto" CanManage="Access.CanManage" Zone="zone" />
@@ -102,9 +116,17 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
         {
           <p data-uninstall-used>@T["CanvaUninstallUsed", Contents(used.Contents), Lists(used.Playlists)]</p>
         }
+        else if (removed == Applications.GoogleSlides && apps.FirstOrDefault(a => a.Application == removed) is { Contents: > 0 } slides)
+        {
+          <p data-uninstall-used>@G["UninstallUsed", Contents(slides.Contents), Lists(slides.Playlists)]</p>
+        }
         <p class="muted">@T["UninstallKeeps"]@if (removed == Applications.Canva && canvaAccount is not null)
           {
             @(" " + T["CanvaUninstallDisconnects"])
+          }
+          else if (removed == Applications.GoogleSlides && googleAccount is not null)
+          {
+            @(" " + G["UninstallDisconnects"])
           }
           else if (removed == Applications.Immich && immichAccount is not null)
           {
@@ -121,6 +143,14 @@ else if (Access.CanManage && Uninstall is { } removed && removable.Contains(remo
 else if (Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva) && Canva?.Problem is var problem && (Connect == Applications.Canva || problem is not null))
 {
   <CanvaConnectDialog Back="@Path" Organization="@(Person.Organization?.OrganizationName ?? "")" Problem="@problem" />
+}
+else if (Access.CanManage && removable.Contains(Applications.GoogleSlides) && !locked.Contains(Applications.GoogleSlides) && (Connect == Applications.GoogleSlides || GoogleProblem is not null))
+{
+  <GoogleConnectDialog Back="@Path" Organization="@(Person.Organization?.OrganizationName ?? "")" Problem="@GoogleProblem" />
+}
+else if (Access.CanManage && Disconnect == Applications.GoogleSlides && googleAccount is not null && !locked.Contains(Applications.GoogleSlides))
+{
+  <GoogleDisconnectDialog Back="@Path" OnDisconnect="DisconnectGoogleAsync" />
 }
 else if (Access.CanManage && removable.Contains(Applications.Immich) && Connect == Applications.Immich)
 {
@@ -188,6 +218,10 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   [SupplyParameterFromQuery(Name = "canva")]
   private string? CanvaAnswer { get; set; }
 
+  /// <summary>What Google answered (<see cref="Linkivi.Google.Contracts.IGoogleAccount.ConnectPath"/>), or « disconnected ».</summary>
+  [SupplyParameterFromQuery(Name = "google")]
+  private string? GoogleAnswer { get; set; }
+
   /// <summary>« connected » or « disconnected », after the Immich windows.</summary>
   [SupplyParameterFromQuery(Name = "immich")]
   private string? ImmichAnswer { get; set; }
@@ -203,6 +237,8 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private IReadOnlySet<string> locked = new HashSet<string>();
   private Linkivi.Canva.Contracts.CanvaAccountView? canvaAccount;
   private bool canvaAuto;
+  private Linkivi.Google.Contracts.GoogleAccountView? googleAccount;
+  private bool googleAuto;
   private Linkivi.Immich.Contracts.ImmichAccountView? immichAccount;
   private bool immichAuto;
   private TimeZoneInfo zone = TimeZoneInfo.Utc;
@@ -224,14 +260,18 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     {
       canvaAccount = await CanvaAccounts.GetAsync();
       canvaAuto = await CanvaAccounts.AutoUpdateAsync();
-      zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
+    }
+    if (removable.Contains(Applications.GoogleSlides))
+    {
+      googleAccount = await GoogleAccounts.GetAsync();
+      googleAuto = await GoogleAccounts.AutoUpdateAsync();
     }
     if (removable.Contains(Applications.Immich))
     {
       immichAccount = await ImmichServers.GetAsync();
       immichAuto = await ImmichServers.AutoUpdateAsync();
-      zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
     }
+    zone = (await Organizations.CurrentAsync())?.TimeZone is { } id && TimeZoneInfo.TryFindSystemTimeZoneById(id, out var found) ? found : TimeZoneInfo.Utc;
     notInstalled = ApplicationSettings.ToInstall.Where(a => !removable.Contains(a)).ToHashSet();
   }
 
@@ -241,6 +281,13 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     if (Form("canva-auto") is "on" or "off" && Access.CanManage && removable.Contains(Applications.Canva) && !locked.Contains(Applications.Canva))
     {
       await CanvaAccounts.SetAutoUpdateAsync(Form("canva-auto") == "on");
+      Navigation.NavigateTo(Path);
+      return;
+    }
+
+    if (Form("google-auto") is "on" or "off" && Access.CanManage && removable.Contains(Applications.GoogleSlides) && !locked.Contains(Applications.GoogleSlides))
+    {
+      await GoogleAccounts.SetAutoUpdateAsync(Form("google-auto") == "on");
       Navigation.NavigateTo(Path);
       return;
     }
@@ -306,7 +353,12 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       }
     }
 
-    if (app == Applications.Canva && await CanvaAccounts.GetAsync() is null)
+    if (app == Applications.GoogleSlides)
+    {
+      await GoogleAccounts.SetAutoUpdateAsync(true);
+    }
+
+    if ((app == Applications.Canva && await CanvaAccounts.GetAsync() is null) || (app == Applications.GoogleSlides && await GoogleAccounts.GetAsync() is null))
     {
       Navigation.NavigateTo($"{Path}?done=install&app={app}&connect={app}");
       return;
@@ -324,6 +376,11 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
       if (app == Applications.Canva && !locked.Contains(app))
       {
         await CanvaAccounts.DisconnectAsync();
+      }
+
+      if (app == Applications.GoogleSlides && !locked.Contains(app))
+      {
+        await GoogleAccounts.DisconnectAsync();
       }
 
       if (app == Applications.Immich)
@@ -355,6 +412,27 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
     {
       await CanvaAccounts.DisconnectAsync();
       Navigation.NavigateTo($"{Path}?canva=disconnected");
+    }
+  }
+
+  /// <summary>Google's answer as a problem the connect window shows (connexions.md, « Compte Google »).</summary>
+  private string? GoogleProblem => GoogleAnswer switch
+  {
+    "refused" => "Refused",
+    "unticked" => "Unticked",
+    "blocked" => "Blocked",
+    "failed" => "Failed",
+    "unavailable" => "Unavailable",
+    _ => null,
+  };
+
+  /// <summary>« Déconnecter », confirmed (connexions.md, « Compte Google »).</summary>
+  private async Task DisconnectGoogleAsync()
+  {
+    if (Access.CanManage && !locked.Contains(Applications.GoogleSlides))
+    {
+      await GoogleAccounts.DisconnectAsync();
+      Navigation.NavigateTo($"{Path}?google=disconnected");
     }
   }
 

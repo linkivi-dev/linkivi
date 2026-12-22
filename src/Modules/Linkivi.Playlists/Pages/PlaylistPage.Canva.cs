@@ -31,9 +31,10 @@ public partial class PlaylistPage
 
     private ContentView? Preparing => view?.Contents.FirstOrDefault(c => c.Id == Prepare && c.IsCanva);
 
-    /// <summary>The Canva contents of the list whose first export is not done yet (rule 102): they are not on the screens.</summary>
-    private int FirstPreparations => view?.Contents.Count(c => c.Canva is { ExportedAt: null } canva
-        && CanvaState.Of(canva, canvaExports, canvaChecks).Running(canva) is not null) ?? 0;
+    /// <summary>The Canva and Google Slides contents of the list whose first pages are not there yet (rules 102 and 123): they are not on the screens.</summary>
+    private int FirstPreparations => view?.Contents.Count(c =>
+        (c.Canva is { ExportedAt: null } canva && CanvaState.Of(canva, canvaExports, canvaChecks).Running(canva) is not null)
+        || (c.GoogleSlides is { CopiedAt: null } google && GoogleState.Of(google, googleCopies, googleChecks).Running(google) is not null)) ?? 0;
 
     /// <summary>In the add window of Canva: « presentation », « video » or « other ».</summary>
     [SupplyParameterFromQuery(Name = "type")]
@@ -47,7 +48,7 @@ public partial class PlaylistPage
         {
             canvaExports = await CanvaDesigns.FindExportsAsync(canva.Select(c => c.ExportId).Concat(canva.Select(c => c.UpdateId).OfType<Guid>()));
             canvaChecks = await CanvaDesigns.CheckAsync(canva.Select(c => c.DesignId));
-            canvaZone = (await Organizations.CurrentAsync())?.TimeZone is { } zoneId && TimeZoneInfo.TryFindSystemTimeZoneById(zoneId, out var found) ? found : TimeZoneInfo.Utc;
+            await ReadZoneAsync();
         }
     }
 

@@ -310,7 +310,7 @@
   <data name="CatLinkedInLong" xml:space="preserve"><value>Les dernières publications d’une page d’entreprise, avec leur image.</value></data>
   <data name="CatInstagramLong" xml:space="preserve"><value>Les dernières photos d’un compte, en grille ou une à une.</value></data>
   <data name="CatGoogleDocsLong" xml:space="preserve"><value>Un document Google, page par page. Modifié dans Google, il change sur les écrans sans rien republier.</value></data>
-  <data name="CatGoogleSlidesLong" xml:space="preserve"><value>Une présentation Google Slides, diapositive par diapositive. Modifiée dans Google, elle change sur les écrans sans rien republier.</value></data>
+  <data name="CatGoogleSlidesLong" xml:space="preserve"><value>Vos présentations Google Slides sur vos écrans. Chaque diapositive devient une image : les animations, les vidéos et les transitions ne passent pas. Une diapositive corrigée dans Google est reprise toute seule ; il reste à publier.</value></data>
   <data name="CatWebPageLong" xml:space="preserve"><value>Une page d’un site ou un tableau de bord, rafraîchie régulièrement.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>Une vidéo ou une playlist YouTube.</value></data>
   <data name="CatRssLong" xml:space="preserve"><value>Les titres d’un site d’actualités ou de votre intranet, en grand ou en bandeau défilant. Ils se mettent à jour seuls ; les derniers restent si le réseau tombe.</value></data>
@@ -582,4 +582,11 @@
   <data name="HintAuto" xml:space="preserve"><value>Mise à jour automatique</value></data>
   <data name="SetImmichAlbum" xml:space="preserve"><value>Album</value></data>
   <data name="SetImmichItems" xml:space="preserve"><value>Photos et vidéos</value></data>
+  <data name="AppGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
+  <data name="AppGoogleSlidesHint" xml:space="preserve"><value>Vos présentations Google</value></data>
+  <data name="AppGoogleSlidesAbout" xml:space="preserve"><value>Vos présentations Google Slides, une image par diapositive.</value></data>
+  <data name="AppGoogleSlidesNew" xml:space="preserve"><value>Nouvelle présentation Google</value></data>
+  <data name="SetGoogleFile" xml:space="preserve"><value>Présentation</value></data>
+  <data name="SetGoogleSlides" xml:space="preserve"><value>Diapositives diffusées</value></data>
+  <data name="SetSlideDuration" xml:space="preserve"><value>Durée par diapositive</value></data>
 </root>

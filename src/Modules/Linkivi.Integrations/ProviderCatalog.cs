@@ -37,6 +37,12 @@ public sealed record ShippedProvider(
 {
     public IReadOnlyList<string> Applications { get; init; } = [];
 
+    /// <summary>Where the browser comes back for the applications, when the sign-in uses <see cref="Callback"/>.</summary>
+    public string? AppsCallbackPath { get; init; }
+
+    /// <summary>What to turn on in the provider's portal for the applications.</summary>
+    public string? AppsApis { get; init; }
+
     public bool Apps => AppNames is not null;
 
     /// <summary>Where the provider sends the browser back, to declare in its portal.</summary>
@@ -67,7 +73,12 @@ internal static class ProviderCatalog
         new("gitlab", "GitLab", Protocol.OpenIdConnect, "https://gitlab.com/oauth/token", SignIn: true, AppNames: null,
             "GitLab › Applications", "https://gitlab.com/-/user_settings/applications"),
         new("google", "Google", Protocol.OpenIdConnect, "https://oauth2.googleapis.com/token", SignIn: true, AppNames: "Slides, Docs, Sheets, Drive",
-            "Google Cloud Console", "https://console.cloud.google.com/apis/credentials"),
+            "Google Cloud Console", "https://console.cloud.google.com/apis/credentials")
+        {
+            Applications = [Playlists.Contracts.IInstalledApplications.GoogleSlides],
+            AppsCallbackPath = "/google/callback",
+            AppsApis = "Google Drive API, Google Slides API, Google Picker API",
+        },
         new("linkedin", "LinkedIn", Protocol.OpenIdConnect, "https://www.linkedin.com/oauth/v2/accessToken", SignIn: true, AppNames: null,
             "LinkedIn Developers", "https://www.linkedin.com/developers/apps"),
         new("microsoft", "Microsoft", Protocol.OpenIdConnect, "https://login.microsoftonline.com/common/oauth2/v2.0/token", SignIn: true,

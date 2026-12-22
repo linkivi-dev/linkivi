@@ -31,4 +31,8 @@
     Linkivi.Canva.Contracts.CanvaExportProblem.StorageFull => [new ImportedFile(name, ImportRefusal.StorageFull)],
     _ => [],
   };
+
+  /// <summary>The refusal of a copy from Google, for a presentation that becomes « <paramref name="name"/> ».</summary>
+  public static IReadOnlyList<ImportedFile> Of(Linkivi.Google.Contracts.GoogleCopyProblem? problem, string name) =>
+    problem == Linkivi.Google.Contracts.GoogleCopyProblem.StorageFull ? [new ImportedFile(name, ImportRefusal.StorageFull)] : [];
 }

@@ -108,7 +108,7 @@
                       To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
         <FitFields Values="Framing" Errors="Errors" Video="Shown.IsVideo" />
       </fieldset>
-      <CanvaPagesPreview Settings="Shown" Formats="Formats" CanEdit="CanEdit" />
+      <PagesPreview App="@Applications.Canva" T="T" Video="Shown.IsVideo" Settings="Shown" Formats="Formats" CanEdit="CanEdit" />
     </div>
     <div class="modal-foot split">
       @if (CanEdit)
@@ -170,7 +170,7 @@
 
   private static string Mode(CanvaSettings settings) => settings.AnimatedShown ? CanvaForm.Animate : CanvaForm.Still;
 
-  private int Count => Shown.Pages.Count > 0 ? Shown.Pages.Count : Shown.PageCount;
+  private int Count => Shown.Count;
 
   private string Meta => Shown.IsVideo
     ? T["MetaVideo", Durations.Clock(Shown.VideoSeconds)]

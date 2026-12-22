@@ -36,6 +36,7 @@ La première page après la connexion répond à deux questions : « est-ce que 
    - chaque vidéo dont la conversion a échoué, jusqu'à ce que le média soit supprimé, bouton « Voir le média » (décision 7) ;
    - chaque publication programmée, en bleu : « 3 écrans seront publiés mercredi 24 décembre à 08:00 », les écrans et l'auteur, bouton « Modifier » (`ecrans.md`, règle 29) ;
    - le compte Canva à reconnecter (propriétaire et administrateurs seulement) : « Compte Canva à reconnecter », bouton « Reconnecter » (`applications.md`, règle 92) ;
+   - le compte Google à reconnecter (propriétaire et administrateurs seulement) : « Compte Google à reconnecter », bouton « Reconnecter » (`connexions.md`, règle 19) ;
    - chaque contenu dont la période de diffusion se termine dans les 7 prochains jours (« s'arrête ce soir », « s'arrête demain », « s'arrête dans 3 jours »), puis ceux arrêtés depuis 7 jours au plus (« s'est arrêté hier », « s'est arrêté il y a 3 jours »), avec la liste qui les contient, bouton « Ouvrir la liste » (décision 6).
 9. Quand rien n'est à faire, une carte verte « Tout tourne » remplace la liste : « Les 12 écrans répondent et montrent la dernière version. Rien ne s'arrête dans les 7 prochains jours. »
 

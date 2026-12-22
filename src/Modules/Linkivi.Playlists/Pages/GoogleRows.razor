@@ -1,0 +1,80 @@
+@* The Google account and « Mise à jour automatique », under the Google applications in Réglages › Applications (applications.md, rules 121 and
+   124; connexions.md, « Compte Google »; maquette applications-google, section 3): the owner and the administrators connect and disconnect,
+   the others see. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<PlaylistText> P
+
+<li class="app-account @(Locked ? "is-locked" : "")" data-google-account>
+  @if (Account is { } account)
+  {
+    <span class="account-avatar" aria-hidden="true">@char.ToUpperInvariant(account.Email[0])</span>
+    <span class="account-text"><b>@account.Email</b><small>@(Locked ? T["KeptLocked"] : Detail(account))</small>@if (account.Lost && !Locked)
+      {
+        <small class="account-lost" data-google-lost>@T["AccountLost"]</small>
+      }</span>
+    @if (CanManage && !Locked)
+    {
+      <span class="row-actions">
+        @if (account.Lost)
+        {
+          <a class="btn btn-primary btn-small" href="@IGoogleAccount.ConnectPath">@T["Reconnect"]</a>
+        }
+        <a class="btn btn-ghost btn-small" href="/settings/apps?disconnect=google-slides">@T["Disconnect"]</a>
+      </span>
+    }
+  }
+  else
+  {
+    <span class="account-avatar" aria-hidden="true"><Icon Name="lock" Class="i-sm" /></span>
+    <span class="account-text"><b>@T["NoneTitle"]</b><small>@T[Locked ? "NoneLocked" : "NoneRow"]</small></span>
+    @if (CanManage && !Locked)
+    {
+      <span class="row-actions"><a class="btn btn-secondary btn-small" href="/settings/apps?connect=google-slides">@T["Connect"]</a></span>
+    }
+  }
+</li>
+<li class="app-account @(Locked ? "is-locked" : "")" data-google-auto="@(Auto ? "on" : "off")">
+  <span class="account-avatar" aria-hidden="true"><Icon Name="refresh" Class="i-sm" /></span>
+  <span class="account-text"><b>@T["AutoTitle"]</b><small>@T[Auto ? "AutoOn" : "AutoOff"]</small></span>
+  @if (CanManage && !Locked)
+  {
+    <button class="app-switch" type="submit" role="switch" name="google-auto" value="@(Auto ? "off" : "on")" aria-checked="@(Auto ? "true" : "false")"
+            aria-label="@T["AutoTitle"]"><span class="track" aria-hidden="true"></span></button>
+  }
+  else
+  {
+    <span class="tag @(Auto ? "tag-ok" : "")">@P[Auto ? "AppEnabled" : "AppDisabled"]</span>
+  }
+</li>
+
+@code {
+  [Parameter]
+  public GoogleAccountView? Account { get; set; }
+
+  [Parameter]
+  public bool Auto { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>Google is unplugged in the console: the account is kept, without buttons (applications.md, rule 98).</summary>
+  [Parameter]
+  public bool Locked { get; set; }
+
+  /// <summary>The company's time zone: the day is the one it saw.</summary>
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  private string Detail(GoogleAccountView account)
+  {
+    if (!CanManage)
+    {
+      return T["Managed"];
+    }
+
+    var files = account.Files switch { 0 => T["FilesNone"], 1 => T["FilesOne"], var n => T["FilesMany", n] };
+    var day = TimeZoneInfo.ConvertTime(account.ConnectedAt, Zone).ToString(T["ShortFormat"].Value, System.Globalization.CultureInfo.CurrentCulture);
+    return account.ConnectedBy.Length > 0 ? T["ConnectedBy", files, day, account.ConnectedBy] : T["ConnectedOn", files, day];
+  }
+}

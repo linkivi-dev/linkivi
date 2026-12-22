@@ -1,4 +1,4 @@
-// Canva in the playlists (applications.md, rules 88 to 93 and 99).
+// Canva and Google Slides in the playlists (applications.md, rules 88 to 93, 99 and 123 to 126): the same rows and the same window of pages.
 {
   // Add window: the foot repeats what the design chosen becomes, a video when « Animé » is picked, and, for another shape than the
   // screens, the warning. « Type de contenu » waits for a design; a design Canva gives as a video can only be « Animé » (rule 99).
@@ -55,7 +55,7 @@
     window.linkiviCanvaExports = window.setInterval(async () => {
       for (const row of rows) {
         try {
-          const response = await fetch(`/canva/exports/${row.dataset.canvaExport}`, { cache: "no-store" });
+          const response = await fetch(`${row.dataset.canvaFrom ?? "/canva/exports"}/${row.dataset.canvaExport}`, { cache: "no-store" });
           if (!response.ok) continue;
           const { state, done, total } = await response.json();
           if (state === "done" || state === "failed") {
@@ -78,7 +78,7 @@
   }
 }
 
-// Window of a Canva content (rules 90 and 91): a click on a page shows it; its tick says whether it passes, and the count, the total and
+// Window of a Canva or Google Slides content (rules 90, 91 and 126): a click on a page shows it; its tick says whether it passes, and the count, the total and
 // « Toutes les pages » / « Pages choisies » follow. Without script, the form posts the choice and the ticks as they are.
 {
   const form = document.querySelector("[data-canva-window]");
@@ -94,11 +94,15 @@
       return seconds === undefined ? minutes : minutes * 60 + seconds;
     };
 
+    // A slide Google Slides skips: « Toutes » leaves it out, a tick puts it back.
+    const skipped = (chip) => chip.dataset.skipped === "true";
+
     const update = () => {
       const kept = ticks.filter((tick) => tick.checked).length;
       chips.forEach((chip, i) => chip.classList.toggle("is-out", !ticks[i].checked));
       form.querySelector("[data-pages-count]").textContent = fill(form.dataset.pagesTemplate, kept, chips.length);
-      const all = form.querySelector(`[name=Pages][value="${kept === chips.length ? "all" : "some"}"]`);
+      const everything = ticks.every((tick, i) => tick.checked !== skipped(chips[i]));
+      const all = form.querySelector(`[name=Pages][value="${everything ? "all" : "some"}"]`);
       if (all) all.checked = true;
       const seconds = secondsOf();
       form.querySelector("[data-total-label]").textContent = fill(form.dataset.totalTemplate, kept, form.querySelector("[name=Seconds]")?.value ?? "");
@@ -114,7 +118,7 @@
       if (label) label.textContent = fill(form.dataset.stageTemplate, go.closest(".slide-chip").dataset.n, chips.length);
     });
     form.addEventListener("change", (event) => {
-      if (event.target.name === "Pages" && event.target.value === "all") ticks.forEach((tick) => { tick.checked = true; });
+      if (event.target.name === "Pages" && event.target.value === "all") ticks.forEach((tick, i) => { tick.checked = !skipped(chips[i]); });
       if (["Page", "Pages", "Seconds"].includes(event.target.name)) update();
     });
     form.addEventListener("input", (event) => { if (event.target.name === "Seconds") update(); });

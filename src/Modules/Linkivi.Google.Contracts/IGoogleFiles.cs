@@ -1,0 +1,126 @@
+namespace Linkivi.Google.Contracts;
+
+/// <summary>Whether Google could be read: no account connected, the account to reconnect, or Google not answering.</summary>
+public enum GoogleReach
+{
+    Ready,
+    NoAccount,
+    Lost,
+    Down,
+}
+
+/// <summary>
+/// A presentation the company chose in Google's window (applications.md, rule 122): <paramref name="Slides"/> counts every slide,
+/// <paramref name="Skipped"/> those Google Slides skips; <paramref name="Width"/> and <paramref name="Height"/> give its shape only.
+/// </summary>
+public sealed record GoogleFile(string Id, string Name, int Slides, int Skipped, int Width, int Height, DateTimeOffset? UpdatedAt)
+{
+    /// <summary>The slides that pass unless others are chosen.</summary>
+    public int Shown => Slides - Skipped;
+
+    /// <summary>Its thumbnail, read from Google by Linkivi.</summary>
+    public string Thumbnail => $"/google/files/{Uri.EscapeDataString(Id)}/thumbnail";
+
+    public string OpenAddress => IGoogleFiles.OpenAddress(Id);
+}
+
+/// <summary>The files chosen, the last chosen first; also given when Google cannot be read.</summary>
+public sealed record GoogleFileList(GoogleReach Reach, IReadOnlyList<GoogleFile> Files);
+
+/// <summary>What the return of Google's window kept: the ids kept, and how many files could not be read as a presentation.</summary>
+public sealed record GoogleChosen(GoogleReach Reach, IReadOnlyList<string> Kept, int Refused);
+
+public enum GoogleCopyState
+{
+    Waiting,
+    Running,
+    Done,
+    Failed,
+}
+
+/// <summary>
+/// Why a copy failed: Google not answering, the account to reconnect, the file deleted or no longer shared, a file refused (too many slides),
+/// or no storage left (medias.md, rule 10 ter).
+/// </summary>
+public enum GoogleCopyProblem
+{
+    None,
+    Down,
+    Lost,
+    Gone,
+    Refused,
+    StorageFull,
+}
+
+/// <summary>
+/// The copy of a presentation in the background (applications.md, rule 123): an image per slide, in order, kept with the content, never in the
+/// library; <paramref name="Skipped"/> gives the numbers, from 1, of the slides Google Slides skips.
+/// </summary>
+public sealed record GoogleCopyView(
+    Guid Id, string FileId, GoogleCopyState State, int SlideCount, IReadOnlyList<Guid> Slides, IReadOnlyList<int> Skipped, DateTimeOffset? CopiedAt,
+    GoogleCopyProblem Problem, DateTimeOffset? FileUpdatedAt = null)
+{
+    /// <summary>Google's stable ids of the slides, in order: a slide chosen is found again once the presentation is reordered.</summary>
+    public IReadOnlyList<string> SlideIds { get; init; } = [];
+
+    public DateTimeOffset RequestedAt { get; init; }
+}
+
+/// <summary>A file as Google gives it now: when it was last changed, or deleted or no longer shared with the account.</summary>
+public sealed record GoogleFileCheck(string FileId, DateTimeOffset? UpdatedAt, bool Gone);
+
+/// <summary>What Google says of some files, read at most every 10 minutes; the files never chosen are missing.</summary>
+public sealed record GoogleFileChecks(GoogleReach Reach, IReadOnlyDictionary<string, GoogleFileCheck> Files);
+
+/// <summary>A copy asked for: the file as Google gives it now (null when it is gone), and the copy prepared.</summary>
+public sealed record GoogleCopyStart(GoogleReach Reach, GoogleFile? File, Guid CopyId);
+
+/// <summary>The files the current organization chose in its Google account, and their copies (applications.md, rules 120 to 130; ADR 0043).</summary>
+public interface IGoogleFiles
+{
+    /// <summary>What the page asks before it opens Google's window: owner, administrators and editors only.</summary>
+    const string PickerPath = "/google/picker";
+
+    const string CopiesPath = "/google/copies";
+
+    /// <summary>At most 100 slides, as a slideshow.</summary>
+    const int MaxSlides = 100;
+
+    static string OpenAddress(string fileId) => $"https://docs.google.com/presentation/d/{Uri.EscapeDataString(fileId)}/edit";
+
+    /// <summary>The files chosen, the last one first. Every member.</summary>
+    Task<GoogleFileList> ListAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Keeps the files picked in Google's window, once Google gives them to Linkivi. Owner, administrators and editors.</summary>
+    Task<GoogleChosen> KeepAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added
+    /// costs no copy. Owner, administrators and editors.
+    /// </summary>
+    Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default);
+
+    /// <summary>Runs a prepared copy in the background (<paramref name="keep"/>), or drops it; <see cref="IGoogleCopyListener"/> hears when it is done.</summary>
+    Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default);
+
+    /// <summary>Whether these files changed or are gone since they were copied; every member.</summary>
+    Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Those of these copies that belong to the current organization.</summary>
+    Task<IReadOnlyDictionary<Guid, GoogleCopyView>> FindCopiesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Implemented by the module that keeps the contents (the playlists): « Mise à jour automatique » (applications.md, rule 124), every minute,
+/// as the member who connected the account, while the company has it on.
+/// </summary>
+public interface IGoogleFollower
+{
+    Task FollowAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>Implemented by the module that keeps the contents: told once a copy is done or has failed, as the member who asked for it.</summary>
+public interface IGoogleCopyListener
+{
+    Task CopiedAsync(GoogleCopyView done, CancellationToken cancellationToken = default);
+}

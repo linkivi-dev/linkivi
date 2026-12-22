@@ -9,6 +9,11 @@
     <ol class="help-steps">
       <li>@((MarkupString)T[Provider.IsApple ? "HelpAppleCreate" : "HelpCreate", Encode(Provider.Portal)].Value)</li>
       <li>@T["HelpCallback"]<Address Callback="@Callback" /></li>
+      @if (AppsCallback is { } apps)
+      {
+        <li>@T["HelpAppsCallback"]<Address Callback="@apps" /></li>
+        <li>@T["HelpAppsApis", Provider.AppsApis ?? ""]</li>
+      }
       <li>@T[Provider.IsApple ? "HelpAppleKey" : "HelpSecret"]</li>
     </ol>
     <a class="link" href="@Provider.PortalAddress" target="_blank" rel="noopener noreferrer"><Icon Name="link" Class="i-sm" /> @T["Open", Provider.Portal]</a>
@@ -17,6 +22,12 @@
   {
     <h3>@T["Callback"]</h3>
     <Address Callback="@Callback" />
+    @if (AppsCallback is { } apps)
+    {
+      <p class="muted">@T["AppsCallback"]</p>
+      <Address Callback="@apps" />
+      <p class="muted">@T["HelpAppsApis", Provider.AppsApis ?? ""]</p>
+    }
     @if (Details.Line.State == ProviderState.Server)
     {
       <p class="muted">@T["ServerNote"]</p>
@@ -41,6 +52,10 @@
 
   [Parameter, EditorRequired]
   public string Callback { get; set; } = "";
+
+  /// <summary>The second return address, for the applications of a provider that also signs in (Google); null when it has none.</summary>
+  [Parameter]
+  public string? AppsCallback { get; set; }
 
   private ShippedProvider Provider => Details.Line.Provider;
 

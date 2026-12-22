@@ -1,0 +1,28 @@
+@* « Déconnecter le compte Google ? » (connexions.md, « Compte Google »): nothing is lost, so the button is not red. *@
+@inject IStringLocalizer<GooglePageText> T
+
+<div class="overlay">
+  <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="disconnect-title" @formname="google-disconnect" @onsubmit="OnDisconnect">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="disconnect-title">@T["DisconnectTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <p>@T["DisconnectText"]</p>
+      <p class="muted">@T["DisconnectMore"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit">@T["Disconnect"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnDisconnect { get; set; }
+}

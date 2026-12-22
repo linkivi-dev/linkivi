@@ -166,4 +166,7 @@
   <data name="UnplugStripe" xml:space="preserve"><value>La clé quitte Linkivi et le webhook est retiré chez Stripe. Chez les clients, « Choisir une offre » revient à « Contacter Linkivi ».</value></data>
   <data name="UnplugStripeBlocked" xml:space="preserve"><value>{0} paient par carte. Sans Stripe, Linkivi ne suivrait plus leurs paiements. Résiliez leurs abonnements d'abord.</value></data>
   <data name="Done_stripe" xml:space="preserve"><value>Stripe est branché. Les clients peuvent payer leur offre par carte.</value></data>
+  <data name="HelpAppsCallback" xml:space="preserve"><value>Pour les applications de Linkivi, ajoutez aussi cette adresse de retour :</value></data>
+  <data name="HelpAppsApis" xml:space="preserve"><value>Pour les applications de Linkivi, activez ces API dans le même projet : {0}.</value></data>
+  <data name="AppsCallback" xml:space="preserve"><value>Pour les applications de Linkivi</value></data>
 </root>
