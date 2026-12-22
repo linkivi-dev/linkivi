@@ -21,10 +21,10 @@ public class CanvaTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
         await dialog.Locator(".store-cat", new() { HasText = "Documents" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Canva" }).ClickAsync();
-        await Assertions.Expect(dialog.Locator(".store-sheet")).ToContainTextAsync("Compte Canva");
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Canva" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".store-page")).ToContainTextAsync("Compte Canva");
         await RunningLinkivi.CaptureAsync(page, "canva-store");
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
 
         var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre compte Canva" });
         await Assertions.Expect(connect).ToContainTextAsync("Linkivi ne pourra jamais");

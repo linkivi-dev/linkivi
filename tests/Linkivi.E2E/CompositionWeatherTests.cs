@@ -25,8 +25,8 @@ public class CompositionWeatherTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Météo" }).ClickAsync();
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Météo" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("« Météo » est installée.");
 
         await CompositionTests.NewPlaylistAsync(page, "Accueil");

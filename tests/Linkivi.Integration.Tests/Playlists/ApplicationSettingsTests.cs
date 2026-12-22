@@ -136,9 +136,9 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         using var installed = await PostAsync(owner, "/settings/apps?add=true&app=Video", "install-app", ("app", "video"));
 
         Assert.Contains("Flux RSS", web, StringComparison.Ordinal);
-        Assert.DoesNotContain("LinkedIn", web, StringComparison.Ordinal);
+        Assert.DoesNotContain("LinkedIn", web[..web.IndexOf("<template", StringComparison.Ordinal)], StringComparison.Ordinal);
         Assert.DoesNotContain("store-feature", web, StringComparison.Ordinal);
-        Assert.Contains("store-sheet", web, StringComparison.Ordinal);
+        Assert.Contains("store-page", web, StringComparison.Ordinal);
         Assert.Contains("Installer", sheet, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=on&app=video", installed.Headers.Location?.PathAndQuery);
         Assert.Equal(0, await DisabledCountAsync(host, horizon));
@@ -160,6 +160,35 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         Assert.DoesNotContain(">Installer<", sheet, StringComparison.Ordinal);
         Assert.Equal(1, await DisabledCountAsync(host, horizon));
     }
+
+    [Fact]
+    public async Task The_store_features_another_application_to_install_at_each_opening_and_keeps_it_inside()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+
+        // Canva and Google are not plugged: only Immich and Météo can be installed.
+        var first = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+        var inside = Featured(await PageAsync(owner, $"/settings/apps?add=true&top={first}"));
+        var second = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+        var third = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+        using var weather = await PostAsync(owner, "/settings/apps?add=true&app=Weather", "install-app", ("app", "weather"));
+        var left = Featured(await PageAsync(owner, "/settings/apps?add=true&top=Weather"));
+        var again = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+        using var immich = await PostAsync(owner, "/settings/apps?add=true&app=Immich", "install-app", ("app", "immich"));
+        var none = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+
+        Assert.Equal(["Immich", "Weather"], new[] { first, second }.Order());
+        Assert.Equal(first, inside);
+        Assert.Equal(first, third);
+        Assert.Equal("Immich", left);
+        Assert.Equal("Immich", again);
+        Assert.Null(none);
+    }
+
+    private static string? Featured(string page) =>
+        System.Text.RegularExpressions.Regex.Match(page, "data-featured=\"([^\"]+)\"") is { Success: true } match ? match.Groups[1].Value : null;
 
     private static Task<int> DisabledCountAsync(AccountsHost host, Guid organization) =>
         InPlaylistsAsync(host, organization, db => db.DisabledApplications.CountAsync(TestContext.Current.CancellationToken));

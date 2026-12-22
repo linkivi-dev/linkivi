@@ -1,0 +1,40 @@
+@* The square mark of an application in the Store (charte, « Icônes d'applications »): its logo on white, its letters or its icon on its colour. *@
+
+<span class="app-tile @(Logo ? "is-logo" : "") @(Item.Installed == Applications.Canva ? "is-canva" : "")" aria-hidden="true">@switch (Item.Installed)
+  {
+    case Applications.Canva:
+      <CanvaLogo />
+      break;
+    case Applications.GoogleSlides:
+      <GoogleSlidesLogo />
+      break;
+    case Applications.GoogleSheets:
+      <GoogleSheetsLogo />
+      break;
+    case Applications.GoogleDocs:
+      <GoogleDocsLogo />
+      break;
+    case Applications.GoogleDrive:
+      <GoogleDriveLogo />
+      break;
+    case Applications.Immich:
+      <ImmichLogo />
+      break;
+    default:
+      @if (Item.Letters is { } letters)
+      {
+        <b>@letters</b>
+      }
+      else
+      {
+        <Icon Name="@Item.Icon" />
+      }
+      break;
+  }</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public CatalogueItem Item { get; set; } = null!;
+
+  private bool Logo => Item.Installed is Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich;
+}

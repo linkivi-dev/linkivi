@@ -20,7 +20,6 @@ public class IntegrationTests(RunningLinkivi linkivi)
         await owner.GotoAsync("/settings/apps?add=true&cat=GroupDocuments");
         var canva = owner.Locator(".store-card", new() { HasText = "Canva" });
         await Assertions.Expect(canva).ToContainTextAsync("Pas encore disponible");
-        await Assertions.Expect(canva).ToContainTextAsync("Bientôt proposée sur votre espace");
         await Assertions.Expect(canva.GetByRole(AriaRole.Button, new() { Name = "Installer" })).ToHaveCountAsync(0);
         await RunningLinkivi.CaptureAsync(owner, "integrations-store-verrouille");
 
@@ -46,7 +45,6 @@ public class IntegrationTests(RunningLinkivi linkivi)
         await Assertions.Expect(team.Locator("[data-provider='canva'] [data-provider-state]")).ToHaveTextAsync("Branché");
 
         await owner.ReloadAsync();
-        await Assertions.Expect(canva).ToContainTextAsync("Disponible");
         await canva.GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await Assertions.Expect(owner.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre compte Canva" })).ToBeVisibleAsync();
     }
@@ -59,7 +57,7 @@ public class IntegrationTests(RunningLinkivi linkivi)
         await owner.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, owner, AccountJourneys.NewEmail());
         await owner.GotoAsync("/settings/apps?add=true&app=Canva");
-        await owner.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await owner.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await owner.GotoAsync("/playlists?new=true");
         await owner.GetByRole(AriaRole.Dialog).GetByLabel("Nom").FillAsync("Accueil");
         await owner.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();

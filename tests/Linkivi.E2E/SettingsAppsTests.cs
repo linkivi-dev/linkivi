@@ -57,29 +57,40 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
         var store = page.GetByRole(AriaRole.Dialog);
         await Assertions.Expect(store.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToContainTextAsync("Store");
-        var tiles = page.Locator(".cat-tile");
+        var tiles = page.Locator(".store-card");
         await Assertions.Expect(tiles.Filter(new() { HasText = "LinkedIn" })).ToContainTextAsync("Bientôt");
         await Assertions.Expect(tiles.Filter(new() { HasText = "Vidéo" }).First).ToContainTextAsync("Installée");
-        await Assertions.Expect(page.Locator(".store-feature")).ToContainTextAsync("Page web");
+        var featured = page.Locator(".store-feature");
+        await Assertions.Expect(featured).ToContainTextAsync("À la une");
+        await Assertions.Expect(featured.GetByRole(AriaRole.Button)).ToContainTextAsync("Installer");
+        var first = await featured.GetAttributeAsync("data-featured");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
         await Assertions.Expect(tiles).ToHaveCountAsync(4);
-        await store.Locator(".store-name", new() { HasText = "Flux RSS" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".store-sheet")).ToContainTextAsync("Installée");
+        await store.Locator(".store-card .store-name", new() { HasText = "Flux RSS" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".store-page")).ToContainTextAsync("Installée");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-fiche");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Toutes" }).ClickAsync();
-        await Assertions.Expect(page.Locator(".store-feature")).ToBeVisibleAsync();
+        await Assertions.Expect(featured).ToHaveAttributeAsync("data-featured", first!);
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        await page.Locator("[data-app-filter]").FillAsync("google");
-        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(3);
-        await Assertions.Expect(page.Locator(".store-feature")).ToBeHiddenAsync();
-        await page.Locator("[data-app-filter]").FillAsync("horloge murale");
+        await page.Locator("[data-store-search]").FillAsync("google");
+        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(4);
+        await Assertions.Expect(featured).ToBeHiddenAsync();
+        await store.GetByRole(AriaRole.Link, new() { Name = "Médias" }).ClickAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await page.Locator("[data-store-search]").FillAsync("meteo");
+        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(1);
+        await page.Locator("[data-store-search]").FillAsync("horloge murale");
         await Assertions.Expect(page.Locator("[data-store-empty]")).ToBeVisibleAsync();
-        await Assertions.Expect(store.GetByRole(AriaRole.Link, new() { Name = "Widgets" })).ToHaveCountAsync(0);
+        await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-vide");
+        await store.GetByRole(AriaRole.Link, new() { Name = "Voir toutes les applications" }).ClickAsync();
+        await store.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
+        await Assertions.Expect(featured).Not.ToHaveAttributeAsync("data-featured", first!);
 
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.Locator("[data-group=on] .widget-rows-empty")).ToBeVisibleAsync();
@@ -93,5 +104,9 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/apps?add=true");
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-telephone");
+        await page.SetViewportSizeAsync(1440, 900);
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await page.GotoAsync("/settings/apps?add=true");
+        await RunningLinkivi.CaptureAsync(page, "reglages-catalogue-sombre");
     }
 }

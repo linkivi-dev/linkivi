@@ -238,7 +238,7 @@
   <data name="DisableButton" xml:space="preserve"><value>Désactiver</value></data>
   <data name="DoneEnabled" xml:space="preserve"><value>« {0} » est activée.</value></data>
   <data name="DoneDisabled" xml:space="preserve"><value>« {0} » est désactivée.</value></data>
-  <data name="SearchCatalogueApps" xml:space="preserve"><value>Rechercher une app</value></data>
+  <data name="SearchCatalogueApps" xml:space="preserve"><value>Rechercher une application</value></data>
   <data name="GroupSocial" xml:space="preserve"><value>Réseaux sociaux</value></data>
   <data name="GroupDocuments" xml:space="preserve"><value>Documents</value></data>
   <data name="GroupWeb" xml:space="preserve"><value>Web et infos</value></data>
@@ -273,25 +273,22 @@
   <data name="StoreRubricsTitle" xml:space="preserve"><value>Rubriques</value></data>
   <data name="StoreAll" xml:space="preserve"><value>Toutes</value></data>
   <data name="StoreInstalled" xml:space="preserve"><value>Installées</value></data>
-  <data name="StoreNothing" xml:space="preserve"><value>Aucun résultat pour cette recherche</value></data>
-  <data name="StoreNote" xml:space="preserve"><value>« Bientôt » : prévue, pas encore disponible. Installer l’active pour toute l’entreprise.</value></data>
+  <data name="StoreNothing" xml:space="preserve"><value>Aucune application trouvée</value></data>
   <data name="StoreAvailable" xml:space="preserve"><value>Disponible</value></data>
   <data name="Install" xml:space="preserve"><value>Installer</value></data>
   <data name="Featured" xml:space="preserve"><value>À la une</value></data>
-  <data name="FeaturedSoon" xml:space="preserve"><value>Bientôt dans Linkivi</value></data>
   <data name="SheetShows" xml:space="preserve"><value>Ce qu’elle affiche</value></data>
   <data name="SheetWillShow" xml:space="preserve"><value>Ce qu’elle affichera</value></data>
   <data name="SheetSettings" xml:space="preserve"><value>Réglages</value></data>
   <data name="ManageInSettings" xml:space="preserve"><value>Gérer dans Réglages</value></data>
   <data name="SoonShort" xml:space="preserve"><value>Prévue, pas encore disponible.</value></data>
-  <data name="StoreCount" xml:space="preserve"><value>{0} applications · {1}</value></data>
-  <data name="HintOffline" xml:space="preserve"><value>Hors ligne</value></data>
-  <data name="HintSound" xml:space="preserve"><value>Son</value></data>
+  <data name="HintOffline" xml:space="preserve"><value>Continue sans Internet</value></data>
+  <data name="HintSound" xml:space="preserve"><value>Avec ou sans</value></data>
   <data name="HintShapes" xml:space="preserve"><value>Paysage et portrait</value></data>
   <data name="HintAddress" xml:space="preserve"><value>Une adresse</value></data>
-  <data name="HintHourly" xml:space="preserve"><value>Mise à jour 1 h</value></data>
-  <data name="HintLive" xml:space="preserve"><value>Toujours à jour</value></data>
-  <data name="HintQuarter" xml:space="preserve"><value>Mise à jour 15 min</value></data>
+  <data name="HintHourly" xml:space="preserve"><value>Toutes les heures</value></data>
+  <data name="HintLive" xml:space="preserve"><value>En continu</value></data>
+  <data name="HintQuarter" xml:space="preserve"><value>Toutes les 15 minutes</value></data>
   <data name="HintLinkedIn" xml:space="preserve"><value>Compte LinkedIn</value></data>
   <data name="HintInstagram" xml:space="preserve"><value>Compte Instagram</value></data>
   <data name="HintGoogle" xml:space="preserve"><value>Compte Google</value></data>
@@ -465,7 +462,7 @@
   <data name="CatWeather" xml:space="preserve"><value>Météo</value></data>
   <data name="CatWeatherHint" xml:space="preserve"><value>La météo d’un lieu, maintenant et les jours suivants.</value></data>
   <data name="CatWeatherLong" xml:space="preserve"><value>La température et le ciel d’un lieu, en widget dans un coin ou un bandeau de vos écrans, ou en pleine page dans vos listes, avec les jours suivants si vous le voulez. Elle se met à jour seule et reste affichée si le réseau tombe. Données MET Norway, lieux © OpenStreetMap.</value></data>
-  <data name="HintHalfHour" xml:space="preserve"><value>Mise à jour 30 min</value></data>
+  <data name="HintHalfHour" xml:space="preserve"><value>Toutes les 30 minutes</value></data>
   <data name="SetWeatherPlace" xml:space="preserve"><value>Lieu, cherché par son nom</value></data>
   <data name="SetWeatherShow" xml:space="preserve"><value>Maintenant, ou maintenant et 3 jours</value></data>
   <data name="SetWeatherUnit" xml:space="preserve"><value>°C · km/h ou °F · mph</value></data>
@@ -515,7 +512,6 @@
   <data name="CatCanvaHint" xml:space="preserve"><value>Vos designs Canva sur les écrans, page par page.</value></data>
   <data name="CatCanvaLong" xml:space="preserve"><value>Un design de votre compte Canva : présentation, affiche, publication ou vidéo. Chaque page devient une image, montrée à la suite comme un diaporama ; un design vidéo passe comme une vidéo. Modifié dans Canva, il se met à jour en un clic.</value></data>
   <data name="HintCanva" xml:space="preserve"><value>Compte Canva</value></data>
-  <data name="HintOnDemand" xml:space="preserve"><value>Mise à jour à la demande</value></data>
   <data name="SetCanvaDesign" xml:space="preserve"><value>Design</value></data>
   <data name="SetCanvaPages" xml:space="preserve"><value>Pages diffusées</value></data>
   <data name="SetPageDuration" xml:space="preserve"><value>Durée par page</value></data>
@@ -579,7 +575,7 @@
   <data name="CatImmichHint" xml:space="preserve"><value>Les albums de votre serveur Immich sur vos écrans.</value></data>
   <data name="CatImmichLong" xml:space="preserve"><value>Un album de votre serveur Immich, photos et vidéos, montré comme un diaporama. Les photos sont copiées sur Linkivi : les écrans les passent même sans Internet. Quand l’album change dans Immich, il se met à jour tout seul. Il faut un serveur Immich 3 ou 4, joignable depuis Internet en https, et une clé d’API.</value></data>
   <data name="HintImmich" xml:space="preserve"><value>Serveur Immich</value></data>
-  <data name="HintAuto" xml:space="preserve"><value>Mise à jour automatique</value></data>
+  <data name="HintAuto" xml:space="preserve"><value>Automatique</value></data>
   <data name="SetImmichAlbum" xml:space="preserve"><value>Album</value></data>
   <data name="SetImmichItems" xml:space="preserve"><value>Photos et vidéos</value></data>
   <data name="AppGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
@@ -592,7 +588,7 @@
   <data name="CatGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
   <data name="CatGoogleSheetsHint" xml:space="preserve"><value>Un tableau lisible, toujours à jour.</value></data>
   <data name="CatGoogleSheetsLong" xml:space="preserve"><value>Un onglet de vos feuilles Google Sheets, redessiné en tableau lisible de loin. Les nouvelles valeurs arrivent seules sur les écrans, sans rien publier. Les graphiques ne sont pas repris.</value></data>
-  <data name="HintTen" xml:space="preserve"><value>Relu toutes les 10 minutes</value></data>
+  <data name="HintTen" xml:space="preserve"><value>Toutes les 10 minutes</value></data>
   <data name="AppGoogleSheets" xml:space="preserve"><value>Google Sheets</value></data>
   <data name="AppGoogleSheetsHint" xml:space="preserve"><value>Vos tableaux Google</value></data>
   <data name="AppGoogleSheetsAbout" xml:space="preserve"><value>Vos tableaux Google Sheets, toujours à jour.</value></data>
@@ -619,4 +615,38 @@
   <data name="AppGoogleDriveAbout" xml:space="preserve"><value>Les images, vidéos et PDF de votre Google Drive.</value></data>
   <data name="AppGoogleDriveNew" xml:space="preserve"><value>Nouveaux fichiers Google Drive</value></data>
   <data name="SetDriveFiles" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="InstallApp" xml:space="preserve"><value>Installer {0}</value></data>
+  <data name="Installing" xml:space="preserve"><value>Installation…</value></data>
+  <data name="StoreToInstall" xml:space="preserve"><value>À installer</value></data>
+  <data name="StoreAlready" xml:space="preserve"><value>Déjà installées</value></data>
+  <data name="StoreRubricSoon" xml:space="preserve"><value>{0} · bientôt</value></data>
+  <data name="StoreSameRubric" xml:space="preserve"><value>Dans la même rubrique</value></data>
+  <data name="StoreMore" xml:space="preserve"><value>Tout voir</value></data>
+  <data name="StoreResults" xml:space="preserve"><value>Résultats</value></data>
+  <data name="StoreNothingHint" xml:space="preserve"><value>Essayez un autre mot, ou parcourez les rubriques.</value></data>
+  <data name="StoreSeeAll" xml:space="preserve"><value>Voir toutes les applications</value></data>
+  <data name="StoreShots" xml:space="preserve"><value>Aperçus à l’écran, en paysage et en portrait</value></data>
+  <data name="FactOffline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="FactSound" xml:space="preserve"><value>Son</value></data>
+  <data name="FactShapes" xml:space="preserve"><value>Formats</value></data>
+  <data name="FactGive" xml:space="preserve"><value>À fournir</value></data>
+  <data name="FactConnect" xml:space="preserve"><value>À connecter</value></data>
+  <data name="FactUpdate" xml:space="preserve"><value>Mise à jour</value></data>
+  <data name="CatImageSub" xml:space="preserve"><value>Photos et affiches</value></data>
+  <data name="CatVideoSub" xml:space="preserve"><value>Vidéo ou extrait</value></data>
+  <data name="CatImageSlidesSub" xml:space="preserve"><value>Images à la suite</value></data>
+  <data name="CatVideoSlidesSub" xml:space="preserve"><value>Vidéos à la suite</value></data>
+  <data name="CatImmichSub" xml:space="preserve"><value>Albums photo</value></data>
+  <data name="CatCompositionSub" xml:space="preserve"><value>Affiches faites ici</value></data>
+  <data name="CatLinkedInSub" xml:space="preserve"><value>Publications</value></data>
+  <data name="CatInstagramSub" xml:space="preserve"><value>Photos d’un compte</value></data>
+  <data name="CatCanvaSub" xml:space="preserve"><value>Vos designs</value></data>
+  <data name="CatGoogleSlidesSub" xml:space="preserve"><value>Présentations</value></data>
+  <data name="CatGoogleSheetsSub" xml:space="preserve"><value>Tableaux</value></data>
+  <data name="CatGoogleDocsSub" xml:space="preserve"><value>Documents</value></data>
+  <data name="CatGoogleDriveSub" xml:space="preserve"><value>Images, vidéos et PDF</value></data>
+  <data name="CatWebPageSub" xml:space="preserve"><value>Un site en direct</value></data>
+  <data name="CatYouTubeSub" xml:space="preserve"><value>Vidéos en ligne</value></data>
+  <data name="CatRssSub" xml:space="preserve"><value>Titres d’actualité</value></data>
+  <data name="CatWeatherSub" xml:space="preserve"><value>Temps et prévisions</value></data>
 </root>

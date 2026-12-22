@@ -18,10 +18,10 @@ public class GoogleSlidesTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/apps");
         await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter une application" }).ClickAsync();
         await dialog.Locator(".store-cat", new() { HasText = "Documents" }).ClickAsync();
-        await dialog.Locator(".store-name", new() { HasText = "Google Slides" }).ClickAsync();
-        await Assertions.Expect(dialog.Locator(".store-sheet")).ToContainTextAsync("Compte Google");
+        await dialog.Locator(".store-card .store-name", new() { HasText = "Google Slides" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".store-page")).ToContainTextAsync("Compte Google");
         await RunningLinkivi.CaptureAsync(page, "google-slides-store");
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
 
         var connect = page.GetByRole(AriaRole.Dialog, new() { Name = "Connecter votre compte Google" });
         await Assertions.Expect(connect).ToContainTextAsync("Voir vos autres fichiers");
@@ -50,7 +50,7 @@ public class GoogleSlidesTests(RunningLinkivi linkivi)
         var page = await StartAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
         await page.GotoAsync("/settings/apps?add=true&app=GoogleSlides");
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Continuer avec Google" }).ClickAsync();
         await page.Locator("#fake-allow").ClickAsync();
         await page.GotoAsync("/playlists");

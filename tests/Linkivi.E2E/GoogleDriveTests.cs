@@ -22,9 +22,9 @@ public class GoogleDriveTests(RunningLinkivi linkivi)
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         var dialog = page.GetByRole(AriaRole.Dialog);
         await page.GotoAsync("/settings/apps?add=true&app=GoogleDrive");
-        await Assertions.Expect(dialog.Locator(".store-sheet")).ToContainTextAsync("Compte Google");
+        await Assertions.Expect(dialog.Locator(".store-page")).ToContainTextAsync("Compte Google");
         await RunningLinkivi.CaptureAsync(page, "drive-store");
-        await dialog.Locator(".store-sheet").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
+        await dialog.Locator(".store-page-head").GetByRole(AriaRole.Button, new() { Name = "Installer" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Continuer avec Google" }).ClickAsync();
         await page.Locator("#fake-allow").ClickAsync();
         await Assertions.Expect(page.Locator("[data-google-account]")).ToContainTextAsync("affichage@horizon-sa.example");

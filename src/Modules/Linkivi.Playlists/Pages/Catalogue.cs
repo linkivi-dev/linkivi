@@ -1,7 +1,7 @@
 namespace Linkivi.Playlists.Pages;
 
 /// <summary>
-/// A tile of the Store: its text keys (Cat{Key}, Cat{Key}Hint, Cat{Key}Long), its icon and colour (charte, « Icônes d'applications »),
+/// A tile of the Store: its text keys (Cat{Key}, Cat{Key}Sub, Cat{Key}Hint, Cat{Key}Long), its icon and colour (charte, « Icônes d'applications »),
 /// the miniature of what it shows (<see cref="Preview"/>, a class of store.css), its short hints and the settings it offers.
 /// </summary>
 public sealed record CatalogueItem(string Key, string Icon, string Color, string Preview, string? Letters = null, string? Installed = null)
@@ -9,7 +9,10 @@ public sealed record CatalogueItem(string Key, string Icon, string Color, string
     /// <summary>Icon and text key of each hint (« Hors ligne », « Compte Google »…).</summary>
     public IReadOnlyList<(string Icon, string Text)> Hints { get; init; } = [];
 
-    /// <summary>Text keys of the settings it offers, shown on its sheet.</summary>
+    /// <summary>The colour behind its mark in the Store; its own unless its logo stands on white.</summary>
+    public string Tint { get; init; } = Color;
+
+    /// <summary>Text keys of the settings it offers, shown on its page.</summary>
     public IReadOnlyList<string> Settings { get; init; } = [];
 }
 
@@ -34,8 +37,16 @@ internal static class Catalogue
     public static string? KeyOf(string application) =>
         Applications.SelectMany(g => g.Items).FirstOrDefault(i => i.Installed == application)?.Key;
 
-    /// <summary>The application at the top of « Toutes » (decision 3), changed with each novelty.</summary>
-    public const string Featured = "WebPage";
+    /// <summary>What a hint is about, by its icon: the text key above it on the application's page.</summary>
+    public static string FactOf(string icon) => icon switch
+    {
+        "wifi-off" => "FactOffline",
+        "volume" => "FactSound",
+        "portrait" => "FactShapes",
+        "link" => "FactGive",
+        "lock" => "FactConnect",
+        _ => "FactUpdate",
+    };
 
     public static readonly IReadOnlyList<CatalogueGroup> Applications =
     [
@@ -49,16 +60,17 @@ internal static class Catalogue
             {
                 Hints = [Offline, Sound], Settings = ["Sound", "Clip", "Plays", "Period", "Framing", "ContentName"],
             },
-            new("ImageSlides", "image", "#F0A92E", "pv-stack", Installed: Playlists.Applications.ImageSlides)
+            new("ImageSlides", "images", "#F0A92E", "pv-stack", Installed: Playlists.Applications.ImageSlides)
             {
                 Hints = [Offline, Shapes], Settings = ["Duration", "Order", "Transition", "Motion", "Framing", "Period", "ContentName"],
             },
-            new("VideoSlides", "play", "#7B5CC4", "pv-film", Installed: Playlists.Applications.VideoSlides)
+            new("VideoSlides", "videos", "#7B5CC4", "pv-film", Installed: Playlists.Applications.VideoSlides)
             {
                 Hints = [Offline, Sound], Settings = ["Order", "Transition", "Sound", "Clip", "Framing", "Period", "ContentName"],
             },
             new("Immich", "image", "#FFFFFF", "pv-immich", Installed: Playlists.Applications.Immich)
             {
+                Tint = "#4250AF",
                 Hints = [("lock", "HintImmich"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["ImmichAlbum", "ImmichItems", "Order", "Duration", "Sound", "Transition", "Period", "Framing", "ContentName"],
             },
@@ -79,7 +91,7 @@ internal static class Catalogue
         [
             new("Canva", "image", "#00A3B4", "pv-canva", Installed: Playlists.Applications.Canva)
             {
-                Hints = [("lock", "HintCanva"), Offline, ("rotate-cw", "HintOnDemand")],
+                Hints = [("lock", "HintCanva"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["CanvaDesign", "CanvaPages", "PageDuration", "Transition", "Period", "Framing", "ContentName"],
             },
             new("GoogleSlides", "landscape", "#F4B400", "pv-slide", Installed: Playlists.Applications.GoogleSlides)
@@ -99,6 +111,7 @@ internal static class Catalogue
             },
             new("GoogleDrive", "folder", "#FFFFFF", "pv-drive", Installed: Playlists.Applications.GoogleDrive)
             {
+                Tint = "#188038",
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["DriveFiles", "Order", "Duration", "Sound", "Transition", "Period", "Framing", "ContentName"],
             },
@@ -106,7 +119,7 @@ internal static class Catalogue
         new("GroupWeb", "globe",
         [
             new("WebPage", "globe", "#3A9399", "pv-web") { Hints = [Address, Live] },
-            new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address, Sound] },
+            new("YouTube", "play", "#E3261D", "pv-yt") { Hints = [Address] },
             new("Rss", "rss", "#F2541B", "pv-rss", Installed: Playlists.Applications.Rss) { Hints = [Address, ("rotate-cw", "HintQuarter")] },
             new("Weather", "cloud-sun", "#3D63F2", "pv-weather", Installed: Playlists.Applications.Weather)
             {
