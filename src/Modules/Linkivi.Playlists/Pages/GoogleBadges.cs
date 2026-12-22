@@ -30,6 +30,10 @@ public sealed record GoogleState(GoogleCopyView? First, GoogleCopyView? Update, 
     public GoogleCopyProblem? Failed(GoogleSlidesSettings slides) =>
         Followed(slides) is { State: GoogleCopyState.Failed, Problem: var problem } && problem != GoogleCopyProblem.None ? problem : null;
 
+    /// <summary>« NoSlide » or « TooLong »: the new version of the presentation cannot pass as the content is set, the one before keeps playing; null otherwise.</summary>
+    internal string? Unfit(GoogleSlidesSettings slides) =>
+        slides.UpdateId is not null && Update is { State: GoogleCopyState.Done } copy ? GoogleJoin.Unfit(slides, copy)?.ToString() : null;
+
     /// <summary>The presentation changed in Google after its slides were taken.</summary>
     public bool Changed(GoogleSlidesSettings slides) =>
         Check is { Gone: false, UpdatedAt: { } updated } && slides.FileUpdatedAt is { } copied && updated > copied;
@@ -68,6 +72,10 @@ internal static class GoogleBadges
         else if (state.Failed(slides) is { } problem)
         {
             badges.Add((text["Problem" + problem], true));
+        }
+        else if (state.Unfit(slides) is { } unfit)
+        {
+            badges.Add((text["BadgeUnfit" + unfit], true));
         }
         else if (state.Running(slides) is null && state.Changed(slides))
         {

@@ -9,7 +9,7 @@ namespace Linkivi.Google;
 
 /// <summary>
 /// The Drive API (v3) and the Slides API (v1) on the web (ADR 0043). The image of a slide is limited by Google to 60 a minute per account:
-/// Google asking to slow down is waited for. Never tried with a real account yet (verifications-reelles.md).
+/// Google asking to slow down is waited for, in the background copy only. Never tried with a real account yet (verifications-reelles.md).
 /// </summary>
 internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
 {
@@ -25,6 +25,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     private const int MaxWaits = 6;
 
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
 
     private readonly HttpClient client;
     private readonly GoogleFileDownload download = new();
@@ -58,7 +60,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
     {
         var address = $"{Slides}{Uri.EscapeDataString(fileId)}/pages/{Uri.EscapeDataString(slideId)}/thumbnail"
             + "?thumbnailProperties.mimeType=PNG&thumbnailProperties.thumbnailSize=LARGE";
-        var image = await GetAsync(access, address, cancellationToken).ConfigureAwait(false);
+        var image = await GetAsync(access, address, cancellationToken, patient: true).ConfigureAwait(false);
         return Text(image, "contentUrl") is { } content
             ? await download.GetAsync(content, maxBytes, null, cancellationToken).ConfigureAwait(false)
             : throw new HttpRequestException("Google gave no image for a slide.");
@@ -101,8 +103,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             Text(file, "thumbnailLink"));
     }
 
-    /// <summary>What Google answers; null for a file deleted or not shared with the account.</summary>
-    private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken)
+    /// <summary>
+    /// What Google answers; null for a file deleted or not shared with the account. Only a copy in the background is
+    /// <paramref name="patient"/> when Google asks to slow down: a page never waits.
+    /// </summary>
+    private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
     {
         for (var waits = 0; ; waits++)
         {
@@ -122,8 +127,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
                     return null;
                 case Refusal.Access:
                     throw new GoogleAccessException("Google no longer takes this access token.");
-                case Refusal.Slow when waits < MaxWaits:
-                    await Task.Delay(response.Headers.RetryAfter?.Delta ?? Wait, cancellationToken).ConfigureAwait(false);
+                case Refusal.Slow when patient && waits < MaxWaits:
+                    await Task.Delay(response.Headers.RetryAfter?.Delta is { } asked && asked < LongestWait ? asked : Wait, cancellationToken).ConfigureAwait(false);
                     break;
                 default:
                     LogRefused(logger, request.RequestUri!.Host, (int)response.StatusCode, body.Length > 500 ? body[..500] : body);

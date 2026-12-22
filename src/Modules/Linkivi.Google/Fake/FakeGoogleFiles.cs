@@ -23,6 +23,7 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
 
     private readonly ConcurrentDictionary<string, DateTimeOffset> changed = new();
     private readonly ConcurrentDictionary<string, bool> deleted = new();
+    private readonly ConcurrentDictionary<string, bool> shorter = new();
 
     /// <summary>Google does not answer.</summary>
     public bool Down { get; set; }
@@ -30,10 +31,16 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
     /// <summary>Google gives no image of the slides.</summary>
     public bool RefusesSlides { get; set; }
 
+    /// <summary>Google stops answering at this slide.</summary>
+    public int? DownAtSlide { get; set; }
+
     public static IEnumerable<(string Id, string Name)> All => Decks.Select(d => (d.Id, d.Name));
 
     /// <summary>A file changed in Google at <paramref name="at"/>.</summary>
     public void Change(string fileId, DateTimeOffset at) => changed[fileId] = at;
+
+    /// <summary>The first slide of a file taken out in Google, at <paramref name="at"/>: the others keep their ids.</summary>
+    public void RemoveFirstSlide(string fileId, DateTimeOffset at) => (shorter[fileId], changed[fileId]) = (true, at);
 
     public void Delete(string fileId) => deleted[fileId] = true;
 
@@ -48,13 +55,18 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
         Answer();
         return Task.FromResult(Find(fileId) is { } deck
             ? new GooglePresentation(deck.Id, deck.Name, At(fileId), deck.Portrait ? 1080 : 1920, deck.Portrait ? 1920 : 1080,
-                deck.Titles.Select((_, i) => new GoogleSlide($"slide-{i + 1}", i + 1 == deck.Skipped)).ToList())
+                deck.Titles.Select((_, i) => new GoogleSlide($"slide-{i + 1}", i + 1 == deck.Skipped)).Skip(shorter.ContainsKey(fileId) ? 1 : 0).ToList())
             : null);
     }
 
     public Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
     {
         Answer();
+        if (slideId == $"slide-{DownAtSlide}")
+        {
+            throw new HttpRequestException("The fake Google is down.");
+        }
+
         return RefusesSlides || Find(fileId) is not { } deck
             ? throw new GoogleFileRefusedException("The fake Google gives no image.")
             : Task.FromResult<Stream>(new MemoryStream(deck.Draw(int.Parse(slideId["slide-".Length..], System.Globalization.CultureInfo.InvariantCulture), 1f)));

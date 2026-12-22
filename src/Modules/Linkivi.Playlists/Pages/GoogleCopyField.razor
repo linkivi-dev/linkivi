@@ -37,6 +37,10 @@
         }</div></div>
       <ImportNoteLine Files="ImportNoteLine.Of(problem, Settings.NameShown)" />
     }
+    @if (State.Unfit(Settings) is { } unfit)
+    {
+      <div class="alert alert-warn" role="status" data-google-unfit>@T["Unfit" + unfit]</div>
+    }
     @if (State.Reach is GoogleReach.Lost or GoogleReach.NoAccount)
     {
       var lost = State.Reach == GoogleReach.Lost;

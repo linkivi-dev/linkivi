@@ -117,13 +117,17 @@ internal sealed class GoogleSlidesEditor(
             .GroupBy(i => Applications.ReadGoogleSlides(i.Application, i.Settings)!.FileId)
             .ToDictionary(g => g.Key, g => g.Select(i => i.PlaylistId).Distinct().Count());
 
-    /// <summary>From 1 to 100 slides, 60 minutes at most: the presentation as Google announces it, before its copy.</summary>
-    public static GoogleAddOutcome? Refusal(GoogleFile file, int seconds)
+    /// <summary>
+    /// From 1 to 100 slides, 60 minutes at most: the presentation as Google announces it, before its copy; <paramref name="chosen"/> is how many
+    /// slides pass when they are chosen one by one.
+    /// </summary>
+    public static GoogleAddOutcome? Refusal(GoogleFile file, int seconds, int? chosen = null)
     {
         ArgumentNullException.ThrowIfNull(file);
-        return file.Shown == 0 ? GoogleAddOutcome.NoSlide
+        var played = Math.Min(chosen ?? file.Shown, file.Slides);
+        return played == 0 ? GoogleAddOutcome.NoSlide
             : file.Slides > IGoogleFiles.MaxSlides ? GoogleAddOutcome.TooMany
-            : file.Shown * seconds > Applications.MaxSeconds ? GoogleAddOutcome.TooLong
+            : played * seconds > Applications.MaxSeconds ? GoogleAddOutcome.TooLong
             : null;
     }
 
@@ -165,7 +169,7 @@ internal sealed class GoogleSlidesEditor(
                 return Task.FromResult(PlaylistOutcome.NotFound);
             }
 
-            refused = Refusal(file, settings.SecondsPerPage);
+            refused = Refusal(file, settings.SecondsPerPage, settings.AllPages ? null : settings.Chosen.Count);
             return Task.FromResult(refused is null ? PlaylistOutcome.Done : PlaylistOutcome.TooLong);
         }, touchesDraft, cancellationToken).ConfigureAwait(false);
         await files.StartAsync(start.CopyId, keep: outcome == PlaylistOutcome.Done, cancellationToken).ConfigureAwait(false);

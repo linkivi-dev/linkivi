@@ -58,7 +58,13 @@ public enum GoogleCopyProblem
 /// </summary>
 public sealed record GoogleCopyView(
     Guid Id, string FileId, GoogleCopyState State, int SlideCount, IReadOnlyList<Guid> Slides, IReadOnlyList<int> Skipped, DateTimeOffset? CopiedAt,
-    GoogleCopyProblem Problem, DateTimeOffset? FileUpdatedAt = null);
+    GoogleCopyProblem Problem, DateTimeOffset? FileUpdatedAt = null)
+{
+    /// <summary>Google's stable ids of the slides, in order: a slide chosen is found again once the presentation is reordered.</summary>
+    public IReadOnlyList<string> SlideIds { get; init; } = [];
+
+    public DateTimeOffset RequestedAt { get; init; }
+}
 
 /// <summary>A file as Google gives it now: when it was last changed, or deleted or no longer shared with the account.</summary>
 public sealed record GoogleFileCheck(string FileId, DateTimeOffset? UpdatedAt, bool Gone);

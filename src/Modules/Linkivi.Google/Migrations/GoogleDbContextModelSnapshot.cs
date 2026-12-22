@@ -167,6 +167,11 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("slide_count");
 
+                    b.PrimitiveCollection<List<string>>("SlideIds")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("slide_ids");
+
                     b.PrimitiveCollection<List<Guid>>("Slides")
                         .IsRequired()
                         .HasColumnType("uuid[]")

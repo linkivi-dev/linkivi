@@ -7,7 +7,7 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// The Canva and Google Slides contents not on the screens yet (applications.md, rules 102 and 123): their first export or copy waits or runs.
-/// An update keeps the pages shown, and a failure is told in the list, so neither counts.
+/// A first copy asked again counts too. An update keeps the pages shown, and a failure is told in the list, so neither counts.
 /// </summary>
 internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns designs, IGoogleFiles files) : IPreparingContents
 {
@@ -27,15 +27,15 @@ internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns des
         var running = new List<(Guid PlaylistId, string Name)>();
         if (canva.Count > 0)
         {
-            var exports = await designs.FindExportsAsync(canva.Select(x => x.Settings.ExportId), cancellationToken).ConfigureAwait(false);
-            running.AddRange(canva.Where(x => exports.GetValueOrDefault(x.Settings.ExportId) is { State: CanvaExportState.Waiting or CanvaExportState.Running })
+            var exports = await designs.FindExportsAsync(canva.Select(x => x.Settings.UpdateId ?? x.Settings.ExportId), cancellationToken).ConfigureAwait(false);
+            running.AddRange(canva.Where(x => exports.GetValueOrDefault(x.Settings.UpdateId ?? x.Settings.ExportId) is { State: CanvaExportState.Waiting or CanvaExportState.Running })
                 .Select(x => (x.PlaylistId, x.Settings.NameShown)));
         }
 
         if (google.Count > 0)
         {
-            var copies = await files.FindCopiesAsync(google.Select(x => x.Settings.CopyId), cancellationToken).ConfigureAwait(false);
-            running.AddRange(google.Where(x => copies.GetValueOrDefault(x.Settings.CopyId) is { State: GoogleCopyState.Waiting or GoogleCopyState.Running })
+            var copies = await files.FindCopiesAsync(google.Select(x => x.Settings.UpdateId ?? x.Settings.CopyId), cancellationToken).ConfigureAwait(false);
+            running.AddRange(google.Where(x => copies.GetValueOrDefault(x.Settings.UpdateId ?? x.Settings.CopyId) is { State: GoogleCopyState.Waiting or GoogleCopyState.Running })
                 .Select(x => (x.PlaylistId, x.Settings.NameShown)));
         }
 

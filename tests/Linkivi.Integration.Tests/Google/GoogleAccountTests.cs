@@ -140,6 +140,29 @@ public class GoogleAccountTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task The_same_Google_account_connected_again_or_used_by_another_company_is_not_revoked()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        await host.VerifiedAccountAsync(Other, "Atlas");
+        var (owner, lea) = (await host.SignedInClientAsync(Owner), await host.SignedInClientAsync(Other));
+        foreach (var client in new[] { owner, lea })
+        {
+            using var _ = await InstallAsync(client);
+            using var __ = await ConnectAsync(client);
+        }
+
+        using var again = await ConnectAsync(owner);
+        using var left = await PostAsync(owner, "/settings/apps?disconnect=google-slides", "google-disconnect");
+        var shared = host.Service<FakeGoogleProvider>().Revoked.Count;
+        host.Service<FakeGoogleProvider>().Email = "ecrans@atlas.example";
+        using var another = await ConnectAsync(lea);
+
+        Assert.Equal("/settings/apps?google=connected", Where(again));
+        Assert.Equal((0, 1), (shared, host.Service<FakeGoogleProvider>().Revoked.Count));
+    }
+
+    [Fact]
     public async Task Another_company_sees_neither_the_account_nor_the_files_nor_the_copies()
     {
         await using var host = GoogleHost(await postgres.CreateDatabaseAsync());

@@ -9,11 +9,14 @@ namespace Linkivi.Playlists;
 /// lists then wait for « Publier ». A content already updating, or whose update failed for another reason than Google not answering, is left
 /// alone: its window tells why.
 /// </summary>
-internal sealed class GoogleFollow(PlaylistsDbContext db, IGoogleFiles files) : IGoogleFollower
+internal sealed class GoogleFollow(PlaylistsDbContext db, IGoogleFiles files, TimeProvider clock) : IGoogleFollower
 {
+    /// <summary>A copy that failed because Google did not answer is tried again on its own after this long, not every minute.</summary>
+    public static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(30);
+
     public async Task FollowAsync(CancellationToken cancellationToken = default)
     {
-        var contents = (await db.Items.Where(i => i.Application == Applications.GoogleSlides).ToListAsync(cancellationToken).ConfigureAwait(false))
+        var contents = (await db.Items.AsNoTracking().Where(i => i.Application == Applications.GoogleSlides).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Select(i => (Item: i, Settings: Applications.ReadGoogleSlides(i.Application, i.Settings)!))
             .Where(x => x.Settings is { CopiedAt: not null, FileUpdatedAt: not null })
             .ToList();
@@ -24,7 +27,7 @@ internal sealed class GoogleFollow(PlaylistsDbContext db, IGoogleFiles files) : 
 
         var updates = await files.FindCopiesAsync(contents.Select(x => x.Settings.UpdateId).OfType<Guid>(), cancellationToken).ConfigureAwait(false);
         var free = contents.Where(x => x.Settings.UpdateId is not { } update || !updates.TryGetValue(update, out var copy)
-            || copy is { State: GoogleCopyState.Failed, Problem: GoogleCopyProblem.Down }).ToList();
+            || (copy is { State: GoogleCopyState.Failed, Problem: GoogleCopyProblem.Down } && copy.RequestedAt + RetryAfter <= clock.GetUtcNow())).ToList();
         var checks = await files.CheckAsync(free.Select(x => x.Settings.FileId), cancellationToken).ConfigureAwait(false);
         if (checks.Reach != GoogleReach.Ready)
         {
@@ -46,13 +49,45 @@ internal sealed class GoogleFollow(PlaylistsDbContext db, IGoogleFiles files) : 
                 continue;
             }
 
-            foreach (var (item, settings) in group)
+            var waiting = await WaitAsync(group.ToDictionary(x => x.Item.Id, x => x.Settings), start.CopyId, cancellationToken).ConfigureAwait(false);
+            await files.StartAsync(start.CopyId, keep: waiting, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// The contents wait for the copy, read again after Google answered: a setting saved meanwhile stays, and a content whose presentation or
+    /// update changed is left alone. Their list is touched too, so that a change saved at the very same moment is never written over.
+    /// </summary>
+    private async Task<bool> WaitAsync(Dictionary<Guid, GoogleSlidesSettings> read, Guid copy, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            db.ChangeTracker.Clear();
+            var ids = read.Keys.ToList();
+            var playlists = await db.Playlists.Where(p => db.Items.Any(i => i.PlaylistId == p.Id && ids.Contains(i.Id))).ToDictionaryAsync(p => p.Id, cancellationToken)
+                .ConfigureAwait(false);
+            var waiting = false;
+            foreach (var item in await db.Items.Where(i => ids.Contains(i.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
             {
-                item.Settings = Applications.Write(settings with { UpdateId = start.CopyId, AutoCopyId = start.CopyId });
+                if (Applications.ReadGoogleSlides(item.Application, item.Settings) is not { } now || now.FileId != read[item.Id].FileId || now.UpdateId != read[item.Id].UpdateId
+                    || !playlists.TryGetValue(item.PlaylistId, out var playlist))
+                {
+                    continue;
+                }
+
+                item.Settings = Applications.Write(now with { UpdateId = copy, AutoCopyId = copy });
+                db.Entry(playlist).Property(p => p.DraftRevision).IsModified = true;
+                waiting = true;
             }
 
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            await files.StartAsync(start.CopyId, keep: true, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                return waiting;
+            }
+            catch (DbUpdateConcurrencyException) when (attempt < 5)
+            {
+            }
         }
     }
 }

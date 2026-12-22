@@ -14,6 +14,9 @@ public sealed record GoogleSlidesSettings : PagesSettings
     /// <summary>The numbers, from 1, of the slides Google Slides skips: « Toutes » leaves them out, a tick puts one back (rule 126).</summary>
     public IReadOnlyList<int> Skipped { get; init; } = [];
 
+    /// <summary>Google's stable ids of the slides shown, in order: a slide chosen stays chosen once the presentation is reordered (rule 126).</summary>
+    public IReadOnlyList<string> SlideIds { get; init; } = [];
+
     public DateTimeOffset? CopiedAt { get; init; }
 
     /// <summary>When the presentation copied was last changed in Google: a later change says « Modifié dans Google ».</summary>

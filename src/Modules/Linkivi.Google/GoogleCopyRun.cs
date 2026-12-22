@@ -44,8 +44,14 @@ internal sealed class GoogleCopyRun(
             return;
         }
 
-        (copy.State, copy.Problem) = (GoogleCopyState.Failed, problem);
+        var partial = copy.Slides.Count > 0;
+        (copy.State, copy.Problem, copy.Slides) = (GoogleCopyState.Failed, problem, []);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (partial)
+        {
+            await TidyAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         await TellAsync(copy, cancellationToken).ConfigureAwait(false);
     }
 
@@ -77,6 +83,7 @@ internal sealed class GoogleCopyRun(
             copy.FileUpdatedAt = file.UpdatedAt;
             copy.SlideCount = file.Slides.Count;
             copy.Skipped = file.Slides.Select((s, i) => (s.Skipped, Number: i + 1)).Where(s => s.Skipped).Select(s => s.Number).ToList();
+            copy.SlideIds = file.Slides.Select(s => s.Id).ToList();
             copy.Slides = [];
             foreach (var slide in file.Slides)
             {
@@ -115,6 +122,18 @@ internal sealed class GoogleCopyRun(
         await using (content.ConfigureAwait(false))
         {
             return await attached.AttachAsync(new UploadedFile($"{file.Name} {number}.png", content.Length, () => content), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The slides of copies that failed go, so that failing again and again never fills the storage; the member may have lost the right.</summary>
+    private async Task TidyAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await attached.ForgetUnusedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (UnauthorizedAccessException)
+        {
         }
     }
 

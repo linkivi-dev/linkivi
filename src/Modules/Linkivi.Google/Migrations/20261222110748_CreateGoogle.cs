@@ -45,6 +45,7 @@ namespace Linkivi.Google.Migrations
                     problem = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     slide_count = table.Column<int>(type: "integer", nullable: false),
                     slides = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                    slide_ids = table.Column<List<string>>(type: "text[]", nullable: false),
                     skipped = table.Column<List<int>>(type: "integer[]", nullable: false),
                     requested_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     requested_by = table.Column<Guid>(type: "uuid", nullable: false),

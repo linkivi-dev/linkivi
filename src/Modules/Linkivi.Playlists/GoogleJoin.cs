@@ -42,7 +42,7 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(done);
-        var chosen = settings.Chosen.Where(n => n <= done.Slides.Count).ToList();
+        var chosen = settings.Chosen.Select(n => NumberIn(done, settings, n)).OfType<int>().Order().ToList();
         var all = settings.AllPages || chosen.Count == 0;
         return settings with
         {
@@ -50,12 +50,34 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
             UpdateId = settings.UpdateId == done.Id ? null : settings.UpdateId,
             Pages = done.Slides,
             PageCount = done.SlideCount,
+            SlideIds = done.SlideIds,
             Skipped = done.Skipped,
             CopiedAt = done.CopiedAt,
             FileUpdatedAt = done.FileUpdatedAt,
             AllPages = all,
             Chosen = all ? [] : chosen,
         };
+    }
+
+    /// <summary>Where the slide <paramref name="number"/> of the content is in the new copy, found by Google's id; null when it left the presentation.</summary>
+    private static int? NumberIn(GoogleCopyView done, GoogleSlidesSettings settings, int number)
+    {
+        if (settings.SlideIds.Count == 0 || done.SlideIds.Count == 0)
+        {
+            return number <= done.Slides.Count ? number : null;
+        }
+
+        return number <= settings.SlideIds.Count && done.SlideIds.ToList().IndexOf(settings.SlideIds[number - 1]) is >= 0 and var index ? index + 1 : null;
+    }
+
+    /// <summary>
+    /// Whether an update can take the place of the slides shown: no slide left to pass, or over 60 minutes, and the version before keeps
+    /// playing (rule 122); the row then says why.
+    /// </summary>
+    public static GoogleAddOutcome? Unfit(GoogleSlidesSettings settings, GoogleCopyView done)
+    {
+        var joined = Joined(settings, done);
+        return joined.PlayedCount == 0 ? GoogleAddOutcome.NoSlide : joined.TotalSeconds > Applications.MaxSeconds ? GoogleAddOutcome.TooLong : null;
     }
 
     /// <summary>The slides no content uses any more go; secondary, it never fails the copy (the member who asked may have lost the right).</summary>
@@ -75,7 +97,7 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     {
         var waiting = (await db.Items.Where(i => i.Application == Applications.GoogleSlides).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Select(i => (Item: i, Settings: Applications.ReadGoogleSlides(i.Application, i.Settings)!))
-            .Where(x => (x.Settings.CopyId == done.Id && x.Settings.CopiedAt is null) || x.Settings.UpdateId == done.Id)
+            .Where(x => (x.Settings.CopyId == done.Id && x.Settings.CopiedAt is null) || (x.Settings.UpdateId == done.Id && Unfit(x.Settings, done) is null))
             .ToList();
         if (waiting.Count == 0)
         {

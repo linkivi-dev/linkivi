@@ -45,7 +45,17 @@ internal sealed class GoogleFileService(
                     }
                 }
 
-                await KeepAsync(read, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    await KeepAsync(read, cancellationToken).ConfigureAwait(false);
+                }
+                catch (DbUpdateException)
+                {
+                    // Another editor kept the same file at the same moment: it is known now.
+                    db.ChangeTracker.Clear();
+                    await KeepAsync(read, cancellationToken).ConfigureAwait(false);
+                }
+
                 return new GoogleChosen(GoogleReach.Ready, read.Select(p => p.Id).ToList(), wanted.Count - read.Count);
             },
             reach => new GoogleChosen(reach, [], 0),

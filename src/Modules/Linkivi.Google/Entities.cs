@@ -100,6 +100,9 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>The media of the slides already kept, in order.</summary>
     public List<Guid> Slides { get; set; } = [];
 
+    /// <summary>Google's stable ids of the slides, in the same order: they find a slide again once the presentation is reordered.</summary>
+    public List<string> SlideIds { get; set; } = [];
+
     /// <summary>The numbers, from 1, of the slides Google Slides skips.</summary>
     public List<int> Skipped { get; set; } = [];
 
@@ -113,5 +116,5 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>When the file copied was last changed in Google, as Google gave it before the first slide.</summary>
     public DateTimeOffset? FileUpdatedAt { get; set; }
 
-    public GoogleCopyView View() => new(Id, FileId, State, SlideCount, Slides, Skipped, CopiedAt, Problem, FileUpdatedAt);
+    public GoogleCopyView View() => new(Id, FileId, State, SlideCount, Slides, Skipped, CopiedAt, Problem, FileUpdatedAt) { SlideIds = SlideIds, RequestedAt = RequestedAt };
 }

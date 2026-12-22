@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Linkivi.Google.Migrations
 {
     [DbContext(typeof(GoogleDbContext))]
-    [Migration("20261222104407_CreateGoogle")]
+    [Migration("20261222110748_CreateGoogle")]
     partial class CreateGoogle
     {
         /// <inheritdoc />
@@ -169,6 +169,11 @@ namespace Linkivi.Google.Migrations
                     b.Property<int>("SlideCount")
                         .HasColumnType("integer")
                         .HasColumnName("slide_count");
+
+                    b.PrimitiveCollection<List<string>>("SlideIds")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("slide_ids");
 
                     b.PrimitiveCollection<List<Guid>>("Slides")
                         .IsRequired()

@@ -1,5 +1,7 @@
 using Linkivi.Google;
 using Linkivi.Google.Contracts;
+using Linkivi.Playlists;
+using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Google.GoogleSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 using static Linkivi.Integration.Tests.Playlists.PlaylistSteps;
@@ -80,6 +82,71 @@ public class GoogleFollowTests(PostgresFixture postgres)
         Assert.DoesNotContain("data-google-update", window, StringComparison.Ordinal);
         Assert.Contains("Aucune présentation choisie", add, StringComparison.Ordinal);
         Assert.All(await FinishedAsync(host, horizon), c => Assert.Equal(GoogleCopyState.Done, c.State));
+    }
+
+    [Fact]
+    public async Task A_slide_chosen_stays_chosen_when_another_leaves_the_presentation()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list) = await PlacedAsync(host);
+        var (content, _) = await ContentAsync(host, horizon, list);
+        using var saved = await WindowAsync(owner, list, content, await VersionAsync(host, horizon, list), ("Pages", "some"), ("Page", "1"), ("Page", "3"), ("Seconds", "0:10"));
+        host.Service<FakeGoogleFiles>().RemoveFirstSlide("fake-home", FakeGoogleFiles.Changed.AddDays(3));
+
+        await FollowAsync(host, horizon);
+        await FinishedAsync(host, horizon);
+        var (_, settings) = await ContentAsync(host, horizon, list);
+
+        Assert.Equal((5, 10), (settings.Pages.Count, settings.TotalSeconds));
+        Assert.Equal([2], settings.Chosen);
+        Assert.Equal([4], settings.Skipped);
+    }
+
+    [Fact]
+    public async Task Google_down_during_an_update_leaves_no_slide_behind_and_is_tried_again_half_an_hour_later()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (_, horizon, list) = await PlacedAsync(host);
+        var files = host.Service<FakeGoogleFiles>();
+        files.Change("fake-home", FakeGoogleFiles.Changed.AddDays(3));
+        files.DownAtSlide = 3;
+
+        await FollowAsync(host, horizon);
+        var failed = (await FinishedAsync(host, horizon))[^1];
+        files.DownAtSlide = null;
+        await FollowAsync(host, horizon);
+        var soon = (await FinishedAsync(host, horizon)).Count;
+        await InGoogleAsync(host, horizon, db => db.Copies.ExecuteUpdateAsync(s => s.SetProperty(c => c.RequestedAt, c => c.RequestedAt.AddMinutes(-31)), TestContext.Current.CancellationToken));
+        await FollowAsync(host, horizon);
+        var copies = await FinishedAsync(host, horizon);
+        var (_, settings) = await ContentAsync(host, horizon, list);
+
+        Assert.Equal((GoogleCopyState.Failed, GoogleCopyProblem.Down, 0), (failed.State, failed.Problem, failed.Slides.Count));
+        Assert.Equal((2, 3), (soon, copies.Count));
+        Assert.Equal((null, FakeGoogleFiles.Changed.AddDays(3)), (settings.UpdateId, settings.FileUpdatedAt));
+    }
+
+    [Fact]
+    public async Task A_new_version_over_60_minutes_does_not_take_the_place_of_the_one_playing()
+    {
+        await using var host = GoogleHost(await postgres.CreateDatabaseAsync());
+        var (owner, horizon, list) = await PlacedAsync(host);
+        var (content, before) = await ContentAsync(host, horizon, list);
+        await InPlaylistsAsync(host, horizon, async db =>
+        {
+            var item = await db.Items.SingleAsync(TestContext.Current.CancellationToken);
+            item.Settings = Applications.Write(before with { SecondsPerPage = 3000 });
+            return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        host.Service<FakeGoogleFiles>().Change("fake-home", FakeGoogleFiles.Changed.AddDays(3));
+
+        await FollowAsync(host, horizon);
+        await FinishedAsync(host, horizon);
+        var (_, settings) = await ContentAsync(host, horizon, list);
+
+        Assert.Equal(before.Pages, settings.Pages);
+        Assert.Contains("Dure plus de 60 minutes", await PageAsync(owner, $"/playlists/{list}"), StringComparison.Ordinal);
+        Assert.Contains("La version d’avant continue de passer.", await PageAsync(owner, $"/playlists/{list}?content={content}"), StringComparison.Ordinal);
     }
 
     private static async Task<(HttpClient Owner, Guid Horizon, Guid List)> PlacedAsync(Accounts.AccountsHost host)

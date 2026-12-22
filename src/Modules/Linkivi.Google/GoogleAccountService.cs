@@ -34,7 +34,7 @@ internal sealed partial class GoogleAccountService(
     }
 
     /// <summary>
-    /// Keeps the account Google gave, in place of any other: a second connection replaces the first, whose access is revoked. False when
+    /// Keeps the account Google gave, in place of any other: another Google account replaces the first, whose access is revoked. False when
     /// another connection of the same company was saved at the same moment (two answers from Google): nothing is changed.
     /// </summary>
     public async Task<bool> SaveAsync(GoogleGrant grant, CancellationToken cancellationToken = default)
@@ -42,7 +42,7 @@ internal sealed partial class GoogleAccountService(
         ArgumentNullException.ThrowIfNull(grant);
         DemandManage();
         var account = await db.Accounts.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        var previous = account?.RefreshToken;
+        var (previous, before) = (account?.RefreshToken, account?.Subject);
         if (account is null)
         {
             account = new GoogleAccount();
@@ -69,9 +69,9 @@ internal sealed partial class GoogleAccountService(
             return false;
         }
 
-        if (previous is not null)
+        if (previous is not null && before is not null && before != account.Subject)
         {
-            await RevokeAsync(previous, cancellationToken).ConfigureAwait(false);
+            await RevokeAsync(previous, before, cancellationToken).ConfigureAwait(false);
         }
 
         return true;
@@ -87,7 +87,7 @@ internal sealed partial class GoogleAccountService(
 
         db.Accounts.Remove(account);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await RevokeAsync(account.RefreshToken, cancellationToken).ConfigureAwait(false);
+        await RevokeAsync(account.RefreshToken, account.Subject, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<bool> AutoUpdateAsync(CancellationToken cancellationToken = default) =>
@@ -119,9 +119,17 @@ internal sealed partial class GoogleAccountService(
     private Task<int> AskAgainAsync(CancellationToken cancellationToken) =>
         db.Files.ExecuteUpdateAsync(f => f.SetProperty(x => x.CheckedAt, DateTimeOffset.UnixEpoch), cancellationToken);
 
-    /// <summary>Asks Google to forget an access Linkivi no longer keeps; a failure only leaves a line in the log.</summary>
-    private async Task RevokeAsync(string protectedToken, CancellationToken cancellationToken)
+    /// <summary>
+    /// Asks Google to forget an access Linkivi no longer keeps; a failure only leaves a line in the log. Google forgets every access of that
+    /// Google account at once, so nothing is asked while another company uses the same one.
+    /// </summary>
+    private async Task RevokeAsync(string protectedToken, string subject, CancellationToken cancellationToken)
     {
+        if (await db.Accounts.IgnoreQueryFilters().AnyAsync(a => a.Subject == subject, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
         try
         {
             await provider.RevokeAsync(tokens.Unprotect(protectedToken), cancellationToken).ConfigureAwait(false);

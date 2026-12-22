@@ -3,6 +3,7 @@ using Linkivi.Modularity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Linkivi.Google;
@@ -41,6 +42,8 @@ public sealed class GoogleModule : IModule
                 services.AddSingleton<IGoogleProvider, WebGoogleProvider>();
                 services.AddSingleton<IGoogleFileSource, WebGoogleFiles>();
                 break;
+            case "Fake" when string.Equals(configuration[HostDefaults.EnvironmentKey], Environments.Production, StringComparison.OrdinalIgnoreCase):
+                throw new InvalidOperationException("Google:Source 'Fake' connects any account: it is refused in Production.");
             case "Fake":
                 fake = true;
                 services.AddSingleton<FakeGoogleProvider>();

@@ -6,6 +6,8 @@ using Linkivi.Google.Contracts;
 using Linkivi.Integrations.Contracts;
 using Linkivi.Playlists;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -72,6 +74,26 @@ public class GoogleRulesTests
     [InlineData("not-a-number", "")]
     public void The_project_of_Google_window_comes_from_the_client_id(string clientId, string project) =>
         Assert.Equal(project, GoogleFileEndpoints.Project(clientId));
+
+    [Fact]
+    public void The_fake_Google_is_refused_in_Production()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection([new("environment", "Production"), new("Google:Source", "Fake")]).Build();
+
+        var error = Assert.Throws<InvalidOperationException>(() => new GoogleModule().AddServices(new ServiceCollection(), configuration));
+
+        Assert.Contains("refused in Production", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_update_counts_the_slides_chosen_not_the_whole_presentation()
+    {
+        var file = new GoogleFile("f", "Accueil", 90, 0, 1920, 1080, null);
+        var skipped = file with { Slides = 3, Skipped = 3 };
+
+        Assert.Equal((GoogleAddOutcome.TooLong, null), (GoogleSlidesEditor.Refusal(file, 60), GoogleSlidesEditor.Refusal(file, 60, 5)));
+        Assert.Equal((GoogleAddOutcome.NoSlide, null), (GoogleSlidesEditor.Refusal(skipped, 10), GoogleSlidesEditor.Refusal(skipped, 10, 1)));
+    }
 
     [Fact]
     public void All_follows_the_presentation_without_the_skipped_slides_and_a_tick_puts_one_back()

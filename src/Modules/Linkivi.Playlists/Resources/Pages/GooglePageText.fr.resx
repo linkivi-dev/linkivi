@@ -148,4 +148,8 @@
   <data name="Later" xml:space="preserve"><value>Plus tard</value></data>
   <data name="Continue" xml:space="preserve"><value>Continuer avec Google</value></data>
   <data name="Again" xml:space="preserve"><value>Recommencer</value></data>
+  <data name="BadgeUnfitNoSlide" xml:space="preserve"><value>Aucune diapositive à montrer</value></data>
+  <data name="BadgeUnfitTooLong" xml:space="preserve"><value>Dure plus de 60 minutes</value></data>
+  <data name="UnfitNoSlide" xml:space="preserve"><value>Toutes les diapositives de la nouvelle version sont ignorées dans Google Slides. La version d’avant continue de passer.</value></data>
+  <data name="UnfitTooLong" xml:space="preserve"><value>La nouvelle version de la présentation dure plus de 60 minutes. La version d’avant continue de passer. Raccourcissez la durée par diapositive, enregistrez, puis mettez à jour.</value></data>
 </root>
