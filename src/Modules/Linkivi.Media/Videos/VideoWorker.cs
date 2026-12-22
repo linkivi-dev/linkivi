@@ -29,7 +29,7 @@ internal sealed partial class VideoWorker(
             LogResumeFailed(error);
         }
 
-        await foreach (var id in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+        await foreach (var id in queue.NextAsync(stoppingToken).ConfigureAwait(false))
         {
             using var run = queue.Start(id, stoppingToken);
             try
@@ -38,7 +38,7 @@ internal sealed partial class VideoWorker(
             }
             catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
             {
-                await StoppedAsync(id, queue.Asked ?? VideoStop.Deleted).ConfigureAwait(false);
+                await StoppedAsync(id, queue.Asked).ConfigureAwait(false);
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
@@ -48,7 +48,7 @@ internal sealed partial class VideoWorker(
             finally
             {
                 var again = queue.Asked == VideoStop.Relaunched && !stoppingToken.IsCancellationRequested;
-                queue.Finish(id);
+                queue.Finish();
                 if (again)
                 {
                     queue.Enqueue(id);
@@ -57,7 +57,7 @@ internal sealed partial class VideoWorker(
         }
     }
 
-    private async Task StoppedAsync(Guid id, VideoStop why)
+    private async Task StoppedAsync(Guid id, VideoStop? why)
     {
         switch (why)
         {
@@ -72,8 +72,12 @@ internal sealed partial class VideoWorker(
                 LogStuck(id);
                 await FailAsync(id, VideoFailure.Stuck).ConfigureAwait(false);
                 break;
-            default:
+            case VideoStop.Deleted:
                 VideoQueue.Clean(storage.WorkFolder, id);
+                break;
+            default:
+                // Nobody asked: a time limit inside the conversion.
+                await FailAsync(id, VideoFailure.Broken).ConfigureAwait(false);
                 break;
         }
     }
@@ -171,30 +175,36 @@ internal sealed partial class VideoWorker(
 
         queue.Advance();
         await storage.MoveInAsync(StorageKeys.File(organization, id, ".mp4"), target, cancellationToken).ConfigureAwait(false);
-        File.Delete(source);
-        var updated = await SetAsync(
+        var updated = !queue.Complete() ? 0 : await SetAsync(
             id,
             i => i.SetProperty(m => m.State, MediaState.Ready).SetProperty(m => m.Progress, 100)
                 .SetProperty(m => m.Width, result.Width).SetProperty(m => m.Height, result.Height)
                 .SetProperty(m => m.Duration, result.Duration).SetProperty(m => m.HasSound, result.HasSound)
                 .SetProperty(m => m.Size, size),
-            CancellationToken.None).ConfigureAwait(false);
+            CancellationToken.None,
+            MediaState.Converting).ConfigureAwait(false);
         if (updated == 0)
         {
+            // Deleted or cancelled at the last moment.
             await storage.DeleteAsync(StorageKeys.File(organization, id, ".mp4"), CancellationToken.None).ConfigureAwait(false);
             await storage.DeleteAsync(StorageKeys.Thumbnail(organization, id), CancellationToken.None).ConfigureAwait(false);
             await storage.DeleteAsync(StorageKeys.Film(organization, id), CancellationToken.None).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            return;
         }
+
+        File.Delete(source);
     }
 
     private async Task<int> SetAsync(
         Guid id,
         Action<Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder<MediaItem>> setters,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        MediaState? only = null)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
-        return await db.Items.IgnoreQueryFilters().Where(i => i.Id == id).ExecuteUpdateAsync(setters, cancellationToken).ConfigureAwait(false);
+        return await db.Items.IgnoreQueryFilters().Where(i => i.Id == id && (only == null || i.State == only)).ExecuteUpdateAsync(setters, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reports on the converter's own thread, in order (Progress&lt;T&gt; would post them later).</summary>

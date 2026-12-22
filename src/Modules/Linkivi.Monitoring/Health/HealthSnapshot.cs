@@ -87,9 +87,7 @@ internal static class HealthRules
             UnitState.Stopped => HealthLevel.Problem,
             _ => HealthLevel.Unknown,
         },
-        HealthKey.Certificates => now.Server.Certificates is { Count: > 0 } all
-            ? Below(all.Min(c => c.EndsAt) - now.At, CertificateWatch, CertificateProblem)
-            : HealthLevel.Unknown,
+        HealthKey.Certificates => Certificates(now),
         HealthKey.Disk => now.Server.Disk is { } disk ? Above(disk.Percent, DiskWatch, DiskProblem) : HealthLevel.Unknown,
         HealthKey.Memory => now.Server.Memory is { } memory ? Above(memory.Percent, MemoryWatch, int.MaxValue) : HealthLevel.Unknown,
         HealthKey.Processor => now.Server.Processor is { } processor ? Above(processor, ProcessorWatch, int.MaxValue) : HealthLevel.Unknown,
@@ -145,6 +143,15 @@ internal static class HealthRules
         var length = last.Day.DayNumber - first.Day.DayNumber;
         var grown = last.Used - first.Used;
         return length < 7 || grown <= 0 ? null : (int)Math.Min(int.MaxValue, free / ((double)grown / length));
+    }
+
+    /// <summary>One address without a certificate while another has one is down; without any, nothing could be read.</summary>
+    private static HealthLevel Certificates(HealthSnapshot now)
+    {
+        var all = now.Server.Certificates;
+        return all.All(c => c.EndsAt is null) ? HealthLevel.Unknown
+            : all.Any(c => c.EndsAt is null) ? HealthLevel.Problem
+            : Below(all.Min(c => c.EndsAt!.Value) - now.At, CertificateWatch, CertificateProblem);
     }
 
     private static HealthLevel Above(int value, int watch, int problem) =>

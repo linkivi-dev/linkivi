@@ -54,3 +54,24 @@ internal static class AlertRules
             : null;
     }
 }
+
+/// <summary>When the database refuses to write, what was told is not kept: at most one round of alerts leaves a day.</summary>
+internal sealed class UnsavedAlerts
+{
+    private readonly Lock gate = new();
+    private DateTimeOffset? told;
+
+    public bool MayTell(DateTimeOffset now)
+    {
+        lock (gate)
+        {
+            if (told is { } last && now - last < AlertRules.RemindAfter)
+            {
+                return false;
+            }
+
+            told = now;
+            return true;
+        }
+    }
+}

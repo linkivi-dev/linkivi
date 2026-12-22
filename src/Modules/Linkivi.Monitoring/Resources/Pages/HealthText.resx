@@ -215,4 +215,5 @@ Server health: {2}</value></data>
   <data name="MailTest" xml:space="preserve"><value>The alerts of Linkivi arrive at this address.
 
 Server health: {0}</value></data>
+  <data name="Point_CertificateNone" xml:space="preserve"><value>{0} no longer presents a certificate</value></data>
 </root>

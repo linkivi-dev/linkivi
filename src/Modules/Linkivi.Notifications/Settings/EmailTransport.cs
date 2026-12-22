@@ -64,7 +64,7 @@ internal sealed class MailKitTransport : IEmailTransport
             }
 
             await work(client, cancellationToken).ConfigureAwait(false);
-            await client.DisconnectAsync(quit: true, cancellationToken).ConfigureAwait(false);
+            await GoodbyeAsync(client, cancellationToken).ConfigureAwait(false);
         }
         catch (AuthenticationException refused)
         {
@@ -81,6 +81,19 @@ internal sealed class MailKitTransport : IEmailTransport
         catch (Exception other) when (other is ProtocolException or NotSupportedException or ParseException)
         {
             throw new SmtpFailedException(SmtpFailure.Other, other);
+        }
+    }
+
+    /// <summary>The work is done: a server that hangs up first is no failure, or the e-mail would leave twice.</summary>
+    private static async Task GoodbyeAsync(SmtpClient client, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await client.DisconnectAsync(quit: true, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is IOException or SocketException or TimeoutException or ProtocolException)
+        {
+            // Hung up already.
         }
     }
 }

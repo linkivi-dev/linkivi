@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Monitoring.Data;
 using Linkivi.Monitoring.Health;
@@ -5,6 +6,7 @@ using Linkivi.Notifications.Contracts;
 using Linkivi.Ui;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Monitoring.Alerts;
 
@@ -12,7 +14,8 @@ namespace Linkivi.Monitoring.Alerts;
 public sealed record AlertSettings(string Recipients, IReadOnlySet<AlertKind> Muted);
 
 /// <summary>Follows each problem from its start to its end, and tells the team by e-mail (administration.md, rule 32).</summary>
-internal sealed class AlertService(MonitoringDbContext db, IEmailSender emails, AlertWriter writer, IAccountDirectory accounts, IConfiguration configuration, TimeProvider clock)
+internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender emails, AlertWriter writer, IAccountDirectory accounts, IConfiguration configuration, TimeProvider clock,
+    UnsavedAlerts unsaved, ILogger<AlertService> logger)
 {
     private static readonly TimeSpan Remembered = TimeSpan.FromDays(90);
 
@@ -41,7 +44,7 @@ internal sealed class AlertService(MonitoringDbContext db, IEmailSender emails, 
             else if (level == HealthLevel.Good && problem is not null && now - problem.SeenAt >= AlertRules.OverAfter)
             {
                 problem.ResolvedAt = now;
-                if (problem.MailedAt is not null)
+                if (problem.MailedAt is not null && AlertRules.KindOf(key) is { } told && !muted.Contains(told))
                 {
                     var lasted = problem.SeenAt - problem.StartedAt;
                     mails.Add(w => w.Resolved(key, lasted));
@@ -49,9 +52,21 @@ internal sealed class AlertService(MonitoringDbContext db, IEmailSender emails, 
             }
         }
 
-        var forgotten = now - Remembered;
-        await db.Problems.Where(p => p.ResolvedAt < forgotten).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var forgotten = now - Remembered;
+            await db.Problems.Where(p => p.ResolvedAt < forgotten).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is DbUpdateException or DbException)
+        {
+            LogNotKept(error);
+            if (mails.Count > 0 && !unsaved.MayTell(now))
+            {
+                return;
+            }
+        }
+
         await SendAsync(mails, null, cancellationToken).ConfigureAwait(false);
     }
 
@@ -103,6 +118,9 @@ internal sealed class AlertService(MonitoringDbContext db, IEmailSender emails, 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The problems of the server could not be kept in the database.")]
+    private partial void LogNotKept(Exception error);
 
     private async Task<WatchSettings> RowAsync(CancellationToken cancellationToken) =>
         await db.Settings.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? db.Settings.Add(new WatchSettings()).Entity;

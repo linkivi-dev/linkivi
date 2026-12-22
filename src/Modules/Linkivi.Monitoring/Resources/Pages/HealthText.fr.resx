@@ -215,4 +215,5 @@
   <data name="MailTest" xml:space="preserve"><value>Les alertes de Linkivi arrivent bien à cette adresse.
 
 État du serveur : {0}</value></data>
+  <data name="Point_CertificateNone" xml:space="preserve"><value>{0} ne présente plus de certificat</value></data>
 </root>

@@ -98,13 +98,17 @@ public class HealthPageTests(PostgresFixture postgres)
         await PostAsync(team, Page, "health", ("Do", "check"));
 
         var cleaned = await PostAsync(team, $"{Page}?clean=1", "health-clean");
+        var token = await AccountsHost.FormTokenAsync(team, Page);
+        using var late = new FormUrlEncodedContent([new("_handler", "health-cancel"), new("__RequestVerificationToken", token)]);
         var cancelled = await PostAsync(team, $"{Page}?cancel={id}", "health-cancel");
+        var tooLate = await team.PostAsync(new Uri($"{Page}?cancel={id}", UriKind.Relative), late, TestContext.Current.CancellationToken);
         var tomorrow = await TextAsync(await PostAsync(team, $"{Page}?copy=1", "health-copy", ("CopiedOn", "2999-01-01")));
         var page = await PageAsync(team, Page);
 
         Assert.Equal($"{Page}?done=cleaned", cleaned.Headers.Location?.PathAndQuery);
         Assert.False(File.Exists(forgotten));
         Assert.Equal($"{Page}?done=cancelled", cancelled.Headers.Location?.PathAndQuery);
+        Assert.Equal($"{Page}?done=cancel-late", tooLate.Headers.Location?.PathAndQuery);
         Assert.Contains("Choisissez aujourd'hui ou un jour passé.", tomorrow, StringComparison.Ordinal);
         Assert.Contains("data-conversion=\"Failed\"", page, StringComparison.Ordinal);
         Assert.Contains("Annulée ici.", page, StringComparison.Ordinal);
@@ -150,6 +154,33 @@ public class HealthPageTests(PostgresFixture postgres)
         Assert.Equal($"{Page}?done=alerts", saved.Headers.Location?.PathAndQuery);
         Assert.Equal((3, 2), (Sent(Team), Sent("garde@linkivi.test")));
         Assert.Equal("[Linkivi] Problème : adresses HTTPS", host.Outbox.LastTo("garde@linkivi.test")?.Subject);
+    }
+
+    [Fact]
+    public async Task A_database_that_refuses_to_write_does_not_stop_the_page_nor_the_alert()
+    {
+        var database = await postgres.CreateDatabaseAsync();
+        await using var host = TeamHost(database);
+        var team = await host.SignedInClientAsync(Team);
+        var fake = host.Service<FakeServerProbe>();
+        fake.Reading = fake.Reading with { Disk = new DiskReading(100, 0) };
+        await using (var connection = new Npgsql.NpgsqlConnection(database))
+        {
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
+            await using var refuse = new Npgsql.NpgsqlCommand(
+                """
+                CREATE FUNCTION monitoring.refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'No space left on device'; END $$;
+                CREATE TRIGGER refuse BEFORE INSERT ON monitoring.disk_days FOR EACH ROW EXECUTE FUNCTION monitoring.refuse();
+                CREATE TRIGGER refuse BEFORE INSERT ON monitoring.problems FOR EACH ROW EXECUTE FUNCTION monitoring.refuse();
+                """, connection);
+            await refuse.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        }
+
+        var page = await PageAsync(team, Page);
+        await host.Service<HealthChecker>().CheckAsync(fresh: false, TestContext.Current.CancellationToken);
+
+        Assert.Contains("Le disque est plein à 100 %", page, StringComparison.Ordinal);
+        Assert.Single(host.Outbox.Sent, m => m.To == Team && m.Subject == "[Linkivi] Problème : disque");
     }
 
     private static async Task ReportAsync(AccountsHost host, HealthSnapshot snapshot)

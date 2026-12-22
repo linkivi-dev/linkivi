@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Diagnostics;
 using Linkivi.Media.Contracts;
 using Linkivi.Monitoring.Alerts;
@@ -18,7 +19,7 @@ namespace Linkivi.Monitoring.Health;
 /// One check: reads the server, the database and the conversions, keeps the day's disk, then hands the problems to <see cref="AlertService"/>.
 /// The last one is kept in memory for the page, the menu and « /health/server ».
 /// </summary>
-internal sealed class HealthChecker(IServiceScopeFactory scopes, IServerProbe probe, NpgsqlDataSource database, TimeProvider clock) : IConsoleProblems, IDisposable
+internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServerProbe probe, NpgsqlDataSource database, TimeProvider clock, ILogger<HealthChecker> logger) : IConsoleProblems, IDisposable
 {
     /// <summary>Without a check for this long, the watch itself no longer works.</summary>
     public static readonly TimeSpan SilentAfter = TimeSpan.FromMinutes(10);
@@ -49,7 +50,17 @@ internal sealed class HealthChecker(IServiceScopeFactory scopes, IServerProbe pr
             var clients = await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>()
                 .NamesAsync([.. conversions.Videos.Select(v => v.OrganizationId).Distinct()], cancellationToken).ConfigureAwait(false);
             var copied = await db.Settings.Select(s => s.CopiedOn).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            var full = server.Disk is { } disk ? await DaysToFullAsync(db, disk, cancellationToken).ConfigureAwait(false) : null;
+            int? full = null;
+            try
+            {
+                full = server.Disk is { } disk ? await DaysToFullAsync(db, disk, cancellationToken).ConfigureAwait(false) : null;
+            }
+            catch (Exception error) when (error is DbUpdateException or DbException)
+            {
+                // A full disk refuses to write: it is the very time to go on and tell it.
+                LogNotKept(error);
+            }
+
             var snapshot = new HealthSnapshot(
                 clock.GetUtcNow(), server, await DatabaseAsync(cancellationToken).ConfigureAwait(false), conversions, clients, copied, full);
             Last = snapshot;
@@ -63,6 +74,9 @@ internal sealed class HealthChecker(IServiceScopeFactory scopes, IServerProbe pr
     }
 
     public void Dispose() => one.Dispose();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The disk of the day could not be kept.")]
+    private partial void LogNotKept(Exception error);
 
     private async Task<int?> DaysToFullAsync(MonitoringDbContext db, DiskReading disk, CancellationToken cancellationToken)
     {

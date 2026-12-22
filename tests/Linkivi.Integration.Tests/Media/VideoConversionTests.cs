@@ -114,6 +114,47 @@ public class VideoConversionTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_waiting_video_cancelled_then_started_again_goes_to_the_end_of_the_line()
+    {
+        var queue = new VideoQueue(TimeProvider.System);
+        var (first, second) = (Guid.NewGuid(), Guid.NewGuid());
+        queue.Enqueue(first);
+        queue.Enqueue(second);
+        queue.Leave(first);
+        queue.Enqueue(first);
+        var order = new List<Guid>();
+
+        await foreach (var id in queue.NextAsync(TestContext.Current.CancellationToken))
+        {
+            order.Add(id);
+            if (order.Count == 2)
+            {
+                break;
+            }
+        }
+
+        Assert.Equal([second, first], order);
+        Assert.Null(queue.WaitingSince(first));
+    }
+
+    [Fact]
+    public void A_conversion_that_succeeded_can_no_longer_be_stopped_and_a_stopped_one_does_not_succeed()
+    {
+        var queue = new VideoQueue(TimeProvider.System);
+        var id = Guid.NewGuid();
+        using var first = queue.Start(id, TestContext.Current.CancellationToken);
+
+        Assert.True(queue.Complete());
+        Assert.False(queue.Stop(id, VideoStop.Cancelled));
+
+        queue.Finish();
+        using var second = queue.Start(id, TestContext.Current.CancellationToken);
+
+        Assert.True(queue.Stop(id, VideoStop.Cancelled));
+        Assert.False(queue.Complete());
+    }
+
+    [Fact]
     public async Task The_sources_of_an_erased_client_go_at_once()
     {
         await using var host = Host(await postgres.CreateDatabaseAsync(), new MovedClock());

@@ -33,6 +33,16 @@ public class HealthRuleTests
             Certificates = [new("app.linkivi.test", Now.AddDays(80)), new("admin.linkivi.test", Now.AddDays(days))],
         })));
 
+    [Fact]
+    public void An_address_that_lost_its_certificate_is_red_but_nothing_read_at_all_is_not_measured()
+    {
+        HealthLevel Of(params CertificateReading[] read) => HealthRules.Level(HealthKey.Certificates, Snapshot(new ServerReading { Certificates = read }));
+
+        Assert.Equal(HealthLevel.Problem, Of(new("app.linkivi.test", null), new("admin.linkivi.test", Now.AddDays(80))));
+        Assert.Equal(HealthLevel.Unknown, Of(new CertificateReading("app.linkivi.test", null)));
+        Assert.Equal(HealthLevel.Unknown, Of());
+    }
+
     [Theory]
     [InlineData("Running", 25, true, "Good")]
     [InlineData("Running", 25, false, "Good")]
@@ -161,9 +171,9 @@ public class HealthRuleTests
     [Fact]
     public void The_certificates_read_are_those_of_the_public_address()
     {
-        Assert.Equal(["app.linkivi.test", "admin.linkivi.test", "player.linkivi.test"], CertificateReader.Hosts(null, "https://app.linkivi.test"));
-        Assert.Equal(["ecrans.horizon.test"], CertificateReader.Hosts("", "https://ecrans.horizon.test/"));
-        Assert.Equal(["a.test", "b.test"], CertificateReader.Hosts("a.test, b.test", "https://app.linkivi.test"));
+        Assert.Equal(["app.linkivi.test", "admin.linkivi.test", "player.linkivi.test"], CertificateReader.Hosts(null, "https://app.linkivi.test").Select(h => h.Host));
+        Assert.Equal(["ecrans.horizon.test"], CertificateReader.Hosts("", "https://ecrans.horizon.test/").Select(h => h.Host));
+        Assert.Equal(["a.test", "b.test"], CertificateReader.Hosts("a.test, b.test", "https://app.linkivi.test").Select(h => h.Host));
         Assert.Empty(CertificateReader.Hosts(null, "http://localhost:5100"));
     }
 

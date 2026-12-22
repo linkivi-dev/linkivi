@@ -32,7 +32,8 @@ public sealed record BackupSuccess(DateTimeOffset At, long Bytes, int Kept, long
 
 public sealed record BackupTry(DateTimeOffset At, bool Succeeded);
 
-public sealed record CertificateReading(string Host, DateTimeOffset EndsAt);
+/// <summary><paramref name="EndsAt"/> is null when the address presented no certificate for its name.</summary>
+public sealed record CertificateReading(string Host, DateTimeOffset? EndsAt);
 
 /// <summary>The machine Linkivi runs on; what could not be read is null, or <see cref="UnitState.Unknown"/>.</summary>
 public sealed record ServerReading

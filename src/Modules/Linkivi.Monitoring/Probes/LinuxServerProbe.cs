@@ -22,7 +22,7 @@ internal sealed class LinuxServerProbe(IOptions<MonitoringOptions> options, Cert
         if (fresh || now >= ends.Until)
         {
             var read = await certificates.ReadAsync(cancellationToken).ConfigureAwait(false);
-            ends = (read, now + (read.Count > 0 ? CertificatesLife : RetryAfter));
+            ends = (read, now + (read.Count > 0 && read.All(c => c.EndsAt is not null) ? CertificatesLife : RetryAfter));
         }
 
         var reading = new ServerReading
@@ -70,7 +70,7 @@ internal sealed class LinuxServerProbe(IOptions<MonitoringOptions> options, Cert
     private static async Task<UpdatesReading?> UpdatesAsync(CancellationToken cancellationToken)
     {
         // Without the lock, an ordinary account may ask; nothing is installed.
-        var text = await RunAsync("apt-get", ["--simulate", "-o", "Debug::NoLocking=true", "upgrade"], cancellationToken).ConfigureAwait(false);
+        var text = await RunAsync("apt-get", ["--simulate", "-o", "Debug::NoLocking=true", "--with-new-pkgs", "upgrade"], cancellationToken).ConfigureAwait(false);
         if (text is null)
         {
             return null;

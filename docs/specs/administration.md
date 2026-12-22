@@ -95,7 +95,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     - **Le mot de passe ne se relit jamais** : chiffré en base, le champ reste vide avec « Enregistré : laissez vide pour le garder ». La page dit « Enregistré le … par … ».
     - **En secours** (comme la règle 16), `Email__Smtp__Host` posé sur le serveur l'emporte, avec `Email__Smtp__*` et `Email__From` : la page l'affiche « Réglé sur le serveur », les champs sont grisés et seul l'e-mail de test reste possible.
     - `Email__Provider` vaut `Smtp` par défaut ; `Fake` (tests, démo, développement) garde les e-mails sans les envoyer : la page le signale en orange et l'e-mail de test dit « gardé sur le serveur, pas envoyé ».
-    - Sans aucun réglage, la page le dit (« Aucun e-mail ne part encore ») ; les e-mails demandés entre-temps sont perdus (journal du serveur).
+    - Sans aucun réglage, la page le dit (« Aucun e-mail ne part encore ») ; les e-mails demandés entre-temps sont perdus (journal du serveur). Quand le serveur d'envoi est injoignable, un e-mail repart après 1, 5, 15 puis 60 minutes, sauf si Linkivi redémarre entre-temps.
 22. **Langue de la console** : une liste « Langue » en bas du menu de la console (English, Français). Le choix vaut tout de suite et est gardé sur le compte du super-administrateur, comme dans Mon compte.
 23. **Supprimer le client** : bouton rouge sur la fiche d'un client. La fenêtre dit ce qui est effacé (comptes des membres, écrans, médias, listes, compositions, scènes, réglages), que c'est définitif, et demande de taper le nom du client ; le bouton rouge « Supprimer le client » efface tout de suite, comme la suppression 30 jours après la fin de l'essai (`facturation.md`, règle 4). Retour à la liste avec « Client « … » supprimé. ». Refusé pour un client qui paie par carte (le bouton n'apparaît pas et la fiche dit que l'abonnement doit d'abord prendre fin) et pour le client dont le compte du super-administrateur est membre.
 
@@ -123,7 +123,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     - disque : orange à 80 %, rouge à 90 %, avec une prévision (« Plein dans environ 5 mois ») tirée d'une mesure par jour sur 30 jours, dès une semaine de mesures en hausse ;
     - sauvegarde de la nuit : rouge après 26 heures sans réussite, si la tâche est désactivée ou jamais installée ; orange si son script est l'ancien, qui ne dit rien ;
     - copie sur le PC, notée à la main (« Noter une copie ») : orange après 8 jours, ou si aucune n'est notée ;
-    - certificats : orange à moins de 14 jours de la fin, rouge à moins de 5 ;
+    - certificats : orange à moins de 14 jours de la fin, rouge à moins de 5, ou si l'adresse principale n'en présente plus ;
     - mémoire : orange à 90 % ; processeur : orange quand le travail en attente dépasse deux fois sa capacité pendant 15 minutes ;
     - mises à jour de Debian : orange si l'une concerne la sécurité ou si un redémarrage est nécessaire ;
     - Caddy arrêté : rouge.

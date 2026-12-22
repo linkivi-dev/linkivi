@@ -22,8 +22,10 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
                     ? t["Point_Backup_Old", Length(now.At - success.At)]
                     : t["Point_Backup_" + finding];
             case HealthKey.Certificates:
-                var first = now.Server.Certificates.MinBy(c => c.EndsAt)!;
-                return first.EndsAt <= now.At ? t["Point_CertificateOver", first.Host] : t["Point_Certificate", first.Host, Length(first.EndsAt - now.At)];
+                var first = now.Server.Certificates.OrderBy(c => c.EndsAt ?? DateTimeOffset.MinValue).First();
+                return first.EndsAt is not { } end ? t["Point_CertificateNone", first.Host]
+                    : end <= now.At ? t["Point_CertificateOver", first.Host]
+                    : t["Point_Certificate", first.Host, Length(end - now.At)];
             case HealthKey.Disk:
                 return t["Point_Disk", now.Server.Disk!.Percent];
             case HealthKey.Memory:

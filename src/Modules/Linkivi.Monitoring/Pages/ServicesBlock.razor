@@ -27,9 +27,9 @@
   [Parameter, EditorRequired]
   public DateTimeOffset StartedAt { get; set; }
 
-  private string CertificatesText => Now.Server.Certificates.MinBy(c => c.EndsAt) is { } first
-      ? T["CertificatesText", string.Join(", ", Now.Server.Certificates.Select(c => c.Host)), HealthWords.Day(first.EndsAt)]
-      : T["Unread"];
+  private string CertificatesText => level == HealthLevel.Unknown ? T["Unread"]
+      : Now.Server.Certificates.FirstOrDefault(c => c.EndsAt is null) is { } none ? T["Point_CertificateNone", none.Host]
+      : T["CertificatesText", string.Join(", ", Now.Server.Certificates.Select(c => c.Host)), HealthWords.Day(Now.Server.Certificates.Min(c => c.EndsAt!.Value))];
 
   protected override void OnParametersSet() => level = HealthRules.Level(HealthKey.Certificates, Now);
 

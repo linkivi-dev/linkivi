@@ -9,7 +9,7 @@ namespace Linkivi.Monitoring.Probes;
 
 /// <summary>
 /// The end of the certificates of Linkivi's own addresses (administration.md, rule 28). Asked to Caddy on this machine, or to the address
-/// itself. With an address « app.… », « admin.… » and « player.… » are read too when they answer.
+/// itself. With an address « app.… », « admin.… » and « player.… » are read too when they answer; the others are expected to.
 /// </summary>
 internal sealed class CertificateReader(IOptions<MonitoringOptions> options, IConfiguration configuration)
 {
@@ -18,24 +18,24 @@ internal sealed class CertificateReader(IOptions<MonitoringOptions> options, ICo
     public async Task<IReadOnlyList<CertificateReading>> ReadAsync(CancellationToken cancellationToken)
     {
         var found = new List<CertificateReading>();
-        foreach (var host in Hosts(options.Value.CertificateHosts, configuration["Platform:PublicUrl"]))
+        foreach (var (host, optional) in Hosts(options.Value.CertificateHosts, configuration["Platform:PublicUrl"]))
         {
             var end = await EndAsync("127.0.0.1", host, cancellationToken).ConfigureAwait(false)
                 ?? await EndAsync(host, host, cancellationToken).ConfigureAwait(false);
-            if (end is { } at)
+            if (end is not null || !optional)
             {
-                found.Add(new CertificateReading(host, at));
+                found.Add(new CertificateReading(host, end));
             }
         }
 
         return found;
     }
 
-    public static IReadOnlyList<string> Hosts(string? chosen, string? publicUrl)
+    public static IReadOnlyList<(string Host, bool Optional)> Hosts(string? chosen, string? publicUrl)
     {
         if (!string.IsNullOrWhiteSpace(chosen))
         {
-            return chosen.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return [.. chosen.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(h => (h, false))];
         }
 
         if (!Uri.TryCreate(publicUrl, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps)
@@ -44,8 +44,8 @@ internal sealed class CertificateReader(IOptions<MonitoringOptions> options, ICo
         }
 
         return address.Host.StartsWith("app.", StringComparison.Ordinal)
-            ? [address.Host, "admin." + address.Host[4..], "player." + address.Host[4..]]
-            : [address.Host];
+            ? [(address.Host, false), ("admin." + address.Host[4..], true), ("player." + address.Host[4..], true)]
+            : [(address.Host, false)];
     }
 
     private static async Task<DateTimeOffset?> EndAsync(string machine, string host, CancellationToken cancellationToken)

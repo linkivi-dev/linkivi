@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 
 namespace Linkivi.Media.Videos;
@@ -25,14 +26,12 @@ internal sealed record RunningVideo(Guid Id, DateTimeOffset StartedAt, DateTimeO
 /// <summary>The videos waiting for their conversion, one at a time (ADR 0012); a deleted video stops its own.</summary>
 internal sealed class VideoQueue(TimeProvider clock)
 {
-    private readonly Channel<Guid> waiting = Channel.CreateUnbounded<Guid>();
-    private readonly ConcurrentDictionary<Guid, DateTimeOffset> since = new();
+    private readonly Channel<Place> line = Channel.CreateUnbounded<Place>();
+    private readonly ConcurrentDictionary<Guid, Place> waiting = new();
     private readonly Lock gate = new();
     private RunningVideo? running;
     private CancellationTokenSource? stopping;
     private VideoStop? asked;
-
-    public ChannelReader<Guid> Reader => waiting.Reader;
 
     public RunningVideo? Running
     {
@@ -47,12 +46,28 @@ internal sealed class VideoQueue(TimeProvider clock)
 
     public void Enqueue(Guid mediaId)
     {
-        since[mediaId] = clock.GetUtcNow();
-        waiting.Writer.TryWrite(mediaId);
+        var place = new Place(mediaId, clock.GetUtcNow());
+        waiting[mediaId] = place;
+        line.Writer.TryWrite(place);
     }
 
+    /// <summary>The videos to convert, in turn; a place given up, or taken again further back, is skipped.</summary>
+    public async IAsyncEnumerable<Guid> NextAsync([EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await foreach (var place in line.Reader.ReadAllAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (waiting.TryRemove(new KeyValuePair<Guid, Place>(place.Id, place)))
+            {
+                yield return place.Id;
+            }
+        }
+    }
+
+    /// <summary>« Annuler » a waiting video: it gives up its place.</summary>
+    public void Leave(Guid mediaId) => waiting.TryRemove(mediaId, out _);
+
     /// <summary>Since when the video waits; null when this server never queued it.</summary>
-    public DateTimeOffset? WaitingSince(Guid mediaId) => since.TryGetValue(mediaId, out var at) ? at : null;
+    public DateTimeOffset? WaitingSince(Guid mediaId) => waiting.TryGetValue(mediaId, out var place) ? place.Since : null;
 
     /// <summary>The token of a conversion that starts; <see cref="Stop"/> stops it.</summary>
     public CancellationTokenSource Start(Guid mediaId, CancellationToken stoppingToken)
@@ -78,15 +93,28 @@ internal sealed class VideoQueue(TimeProvider clock)
         }
     }
 
-    public void Finish(Guid mediaId)
+    /// <summary>The conversion succeeded and may no longer be stopped; false when it just was.</summary>
+    public bool Complete()
+    {
+        lock (gate)
+        {
+            if (asked is not null)
+            {
+                return false;
+            }
+
+            stopping = null;
+            return true;
+        }
+    }
+
+    public void Finish()
     {
         lock (gate)
         {
             running = null;
             stopping = null;
         }
-
-        since.TryRemove(mediaId, out _);
     }
 
     /// <summary>Why the conversion under way was stopped, if it was.</summary>
@@ -140,5 +168,13 @@ internal sealed class VideoQueue(TimeProvider clock)
         var (source, target) = Files(workFolder, mediaId);
         File.Delete(source);
         File.Delete(target);
+    }
+
+    /// <summary>A place in the line; compared by reference, so that a video has one only.</summary>
+    private sealed class Place(Guid id, DateTimeOffset since)
+    {
+        public Guid Id { get; } = id;
+
+        public DateTimeOffset Since { get; } = since;
     }
 }

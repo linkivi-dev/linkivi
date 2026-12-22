@@ -1,4 +1,5 @@
 @page "/console/health"
+@using Microsoft.AspNetCore.Http
 @layout ConsoleLayout
 @attribute [Authorize(Policy = AccessPolicies.Platform)]
 @inject HealthChecker Checker
@@ -37,11 +38,11 @@
       </div>
     </div>
   </form>
-  @if (n.Conversions.Videos.FirstOrDefault(v => v.Id == Cancel && v.State != ConversionState.Failed) is { } video)
+  @if (Cancel is { } id && (Posted || VideoOf(n, id) is not null))
   {
-    <CancelDialog Now="n" Video="video" />
+    <CancelDialog Now="n" Id="id" Video="VideoOf(n, id)" />
   }
-  else if (Clean == 1 && n.Conversions.ForgottenFiles > 0)
+  else if (Clean == 1 && (Posted || n.Conversions.ForgottenFiles > 0))
   {
     <CleanDialog Now="n" />
   }
@@ -62,6 +63,12 @@
   private HealthSnapshot? now;
   private DateTimeOffset? lastEnd;
   private AlertSettings? settings;
+
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  /// <summary>A window sent is shown even when there is nothing left to do, or its form would not be found.</summary>
+  private bool Posted => Http is not null && HttpMethods.IsPost(Http.Request.Method);
 
   [SupplyParameterFromForm(FormName = "health")]
   private string? Do { get; set; }
@@ -100,6 +107,9 @@
     await Checker.CheckAsync(fresh: Do == "check");
     Navigation.NavigateTo(Link("done=" + done));
   }
+
+  private static VideoConversion? VideoOf(HealthSnapshot now, Guid id) =>
+    now.Conversions.Videos.FirstOrDefault(v => v.Id == id && v.State != ConversionState.Failed);
 
   internal static string Link(string query) => $"{ConsoleLayout.HealthPath}?{query}";
 }

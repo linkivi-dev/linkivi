@@ -55,10 +55,18 @@ internal sealed class VideoConversions(MediaDbContext db, VideoQueue queue, Work
         }
 
         var now = clock.GetUtcNow();
-        return await db.Items.IgnoreQueryFilters().Where(i => i.Id == id && i.State == MediaState.Converting)
+        var cancelled = await db.Items.IgnoreQueryFilters().Where(i => i.Id == id && i.State == MediaState.Converting)
             .ExecuteUpdateAsync(
                 i => i.SetProperty(m => m.State, MediaState.Failed).SetProperty(m => m.Failure, VideoFailure.Cancelled).SetProperty(m => m.FailedAt, now),
                 cancellationToken).ConfigureAwait(false) > 0;
+        if (cancelled)
+        {
+            // Its turn may have come meanwhile.
+            queue.Leave(id);
+            queue.Stop(id, VideoStop.Cancelled);
+        }
+
+        return cancelled;
     }
 
     public Task<long> CleanAsync(CancellationToken cancellationToken = default) => files.CleanAsync(WorkFiles.Settling, cancellationToken);
