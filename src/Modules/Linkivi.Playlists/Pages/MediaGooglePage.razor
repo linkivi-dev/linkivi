@@ -103,7 +103,17 @@
     }
     else if (files.Files.Count == 0)
     {
-      <div class="empty" data-google-state="empty"><span class="empty-icon"><Icon Name="image" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p></div>
+      <div class="empty" data-google-state="empty"><span class="empty-icon"><Icon Name="image" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+        <p>@T["EmptyInstalled", Holds(kinds)]</p>
+        @if (AllKinds.Except(kinds).ToList() is { Count: > 0 } missing)
+        {
+          <p class="muted" data-google-missing>@T["EmptyMissing", Holds(missing)]</p>
+          @if (Access.CanManage)
+          {
+            <a class="btn btn-secondary" href="/settings/apps?add=true">@T["OpenStore"]</a>
+          }
+        }
+      </div>
     }
     else
     {

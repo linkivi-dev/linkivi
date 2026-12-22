@@ -15,6 +15,13 @@
   <data name="NoneText" xml:space="preserve"><value>Connect the company’s Google account to see the chosen files here.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No file chosen</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The files chosen in Google Drive stay here for all your playlists.</value></data>
+  <data name="EmptyInstalled" xml:space="preserve"><value>To choose here: {0}.</value></data>
+  <data name="EmptyMissing" xml:space="preserve"><value>To choose other files, also install: {0}.</value></data>
+  <data name="OpenStore" xml:space="preserve"><value>Open the Store</value></data>
+  <data name="HoldsSlides" xml:space="preserve"><value>Google Slides (presentations)</value></data>
+  <data name="HoldsDocs" xml:space="preserve"><value>Google Docs (documents)</value></data>
+  <data name="HoldsSheets" xml:space="preserve"><value>Google Sheets (tables)</value></data>
+  <data name="HoldsDrive" xml:space="preserve"><value>Google Drive (images, videos and PDF)</value></data>
   <data name="KindEmpty" xml:space="preserve"><value>No file of this type.</value></data>
   <data name="ChooseList" xml:space="preserve"><value>Choose a playlist.</value></data>
   <data name="ListChanged" xml:space="preserve"><value>This playlist has just changed. Try again.</value></data>

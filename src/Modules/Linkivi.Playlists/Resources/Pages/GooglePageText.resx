@@ -9,7 +9,7 @@
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search for a presentation</value></data>
   <data name="CountOne" xml:space="preserve"><value>1 presentation</value></data>
   <data name="CountMany" xml:space="preserve"><value>{0} presentations</value></data>
-  <data name="PickInGoogle" xml:space="preserve"><value>Choose in Google Drive…</value></data>
+  <data name="PickInGoogle" xml:space="preserve"><value>Choose in Google…</value></data>
   <data name="PickerFailed" xml:space="preserve"><value>Google’s window does not open. Try again in a moment.</value></data>
   <data name="PickerBlocked" xml:space="preserve"><value>Google does not answer, or the browser blocks its window. Allow apis.google.com, then try again.</value></data>
   <data name="PickDown" xml:space="preserve"><value>Google does not answer. The files chosen were not kept; try again in a moment.</value></data>

@@ -22,6 +22,8 @@ public partial class MediaGooglePage
     private TimeZoneInfo zone = TimeZoneInfo.Utc;
     private GoogleFile? opened;
     private GoogleFile? adding;
+    private static readonly GoogleFileKind[] AllKinds = [GoogleFileKind.Slides, GoogleFileKind.Docs, GoogleFileKind.Sheets, GoogleFileKind.Drive];
+
     private string? error;
     private string? dialogError;
 
@@ -111,7 +113,7 @@ public partial class MediaGooglePage
             return;
         }
 
-        foreach (var kind in new[] { GoogleFileKind.Slides, GoogleFileKind.Docs, GoogleFileKind.Sheets, GoogleFileKind.Drive })
+        foreach (var kind in AllKinds)
         {
             if (await Installed.IsOnAsync(GoogleWords.ApplicationOf(kind)))
             {
@@ -257,6 +259,9 @@ public partial class MediaGooglePage
             _ => G.Of(file.Kind, outcome.ToString()).Value,
         };
     }
+
+    /// <summary>The applications and the files each one shows: « Google Slides (présentations), Google Drive (images, vidéos et PDF) ».</summary>
+    private string Holds(IEnumerable<GoogleFileKind> of) => string.Join(", ", of.Select(k => T["Holds" + k].Value));
 
     private bool Matches(GoogleFile file) => string.IsNullOrWhiteSpace(Search)
         || CultureInfo.CurrentCulture.CompareInfo.IndexOf(file.Name, Search.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;

@@ -44,6 +44,7 @@ public class GoogleMediaTabTests(RunningLinkivi linkivi)
         await page.GotoAsync("/media");
         await page.GetByRole(AriaRole.Navigation, new() { Name = "Origine des médias" }).GetByRole(AriaRole.Link, new() { Name = "Google" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-google-state=empty]")).ToContainTextAsync("Aucun fichier choisi");
+        await RunningLinkivi.CaptureAsync(page, "medias-google-vide");
         await page.Locator("[data-google-pick]").ClickAsync();
         var google = page.Locator("dialog.picker-dialog");
         foreach (var name in new[] { "Écran d’accueil", "Nouveaux collègues", "Façade.jpg", "Visite des locaux.mp4", "Plan d’accès.pdf" })

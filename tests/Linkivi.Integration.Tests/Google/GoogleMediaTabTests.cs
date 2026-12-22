@@ -34,12 +34,15 @@ public class GoogleMediaTabTests(PostgresFixture postgres)
         await ReadyForAsync(owner);
 
         // A table is not taken while Google Sheets is not installed.
+        var empty = await PageAsync(owner, Tab);
         using var picked = await PickInTabAsync(owner, [.. Files, "fake-rooms"]);
         var all = await PageAsync(owner, Where(picked));
         var decks = await PageAsync(owner, $"{Tab}?kind=slides");
         var search = await PageAsync(owner, $"{Tab}?q=facade");
         var media = await InMediaAsync(host, horizon, db => db.Items.IgnoreQueryFilters().CountAsync(Ct));
 
+        Assert.Contains("À choisir ici : Google Slides (présentations), Google Drive (images, vidéos et PDF).", empty, StringComparison.Ordinal);
+        Assert.Contains("installez aussi : Google Docs (documents), Google Sheets (tableaux).", empty, StringComparison.Ordinal);
         Assert.DoesNotContain("media-sources", before, StringComparison.Ordinal);
         Assert.Equal("/media", Where(away));
         Assert.Equal($"{Tab}?done=Chosen&refused=1", Where(picked));

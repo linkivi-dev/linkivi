@@ -9,7 +9,7 @@
   <data name="SearchPlaceholder" xml:space="preserve"><value>Rechercher une présentation</value></data>
   <data name="CountOne" xml:space="preserve"><value>1 présentation</value></data>
   <data name="CountMany" xml:space="preserve"><value>{0} présentations</value></data>
-  <data name="PickInGoogle" xml:space="preserve"><value>Choisir dans Google Drive…</value></data>
+  <data name="PickInGoogle" xml:space="preserve"><value>Choisir dans Google…</value></data>
   <data name="PickerFailed" xml:space="preserve"><value>La fenêtre de Google ne s’ouvre pas. Réessayez dans un moment.</value></data>
   <data name="PickerBlocked" xml:space="preserve"><value>Google ne répond pas, ou le navigateur bloque sa fenêtre. Autorisez apis.google.com, puis réessayez.</value></data>
   <data name="PickDown" xml:space="preserve"><value>Google ne répond pas. Les fichiers choisis n’ont pas été gardés ; réessayez dans un moment.</value></data>
