@@ -28,7 +28,7 @@
     <div class="alert alert-success" role="status">@done</div>
   }
   @* In a block of its own: a message straight in the page pops up at once, and google.js fills this one later. *@
-  <div><div class="alert alert-error" role="alert" data-google-error hidden="@(error is null)">@error</div></div>
+  <div class="google-error"><div class="alert alert-error" role="alert" data-google-error hidden="@(error is null)">@error</div></div>
   @if (Refused > 0)
   {
     <div class="alert alert-warn" role="status" data-google-refused>@(Refused == 1 ? T["RefusedOne"] : T["RefusedMany", Refused])</div>
