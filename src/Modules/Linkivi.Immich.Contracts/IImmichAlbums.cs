@@ -1,3 +1,5 @@
+using Linkivi.Media.Contracts;
+
 namespace Linkivi.Immich.Contracts;
 
 /// <summary>
@@ -72,4 +74,8 @@ public sealed record ImmichFile(Stream Content, string ContentType, long? Length
 }
 
 /// <summary>The outcome of a copy: the new media, or why there is none.</summary>
-public sealed record ImmichCopy(ImmichReach Reach, Guid? Media, bool Refused = false);
+public sealed record ImmichCopy(ImmichReach Reach, Guid? Media, bool Refused = false)
+{
+    /// <summary>The file, when a limit of the offer refused it (medias.md, rules 10 to 10 ter).</summary>
+    public ImportedFile? OverOffer { get; init; }
+}

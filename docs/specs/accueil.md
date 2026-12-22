@@ -24,7 +24,7 @@ La première page après la connexion répond à deux questions : « est-ce que 
 4. **Écrans en ligne** : « X sur Y », avec une jauge. Un écran est en ligne s'il a donné signe de vie depuis moins de 90 secondes, qu'il montre déjà la dernière version ou qu'il soit en train de la charger (même règle que la page Écrans).
 5. **Hors ligne** : le nombre d'écrans hors ligne, en rouge s'il y en a. Dessous : le nom de l'écran et depuis quand, ou les noms s'il y en a plusieurs ; « Tous les écrans répondent » en vert sinon.
 6. **À publier** : le nombre d'écrans qui portent « À publier » ou sont programmés, en orange s'il y en a, avec leurs noms (ou « programmés le 24 déc. à 08:00 ») et le bouton orange « Publier » à deux niveaux tant qu'un écran attend sans être programmé ; « Les écrans montrent la dernière version » en vert sinon. « Publier » fait exactement ce que fait le bouton de la page Écrans et y mène, avec son message de confirmation (décision 8). Le bouton n'apparaît pas pour un Lecteur.
-7. **Espace des médias** : la place occupée par les fichiers des médias (versions retouchées et originaux gardés compris), et dessous « 148 médias · 112 images, 36 vidéos ». Aucune limite n'est affichée tant qu'il n'y a pas de quota (décision 11).
+7. **Espace des médias** : la place occupée par les fichiers des médias (versions retouchées et originaux gardés compris), et dessous « 148 médias · 112 images, 36 vidéos ». La limite de l'offre n'est pas affichée ici : la jauge est sur la page Médias (`medias.md`, règle 10 quater).
 
 7 bis. **Économie d'énergie** : le nombre d'écrans en veille en ce moment (`ecrans.md`, règle 45) et « en veille jusqu'à demain 06:30 » ; « Aucun écran en veille » sinon. Un écran en veille ne compte ni en ligne ni hors ligne. Écart à la maquette `ecrans-veille.html` : l'« Espace des médias » reste, ce chiffre s'ajoute en cinquième.
 
@@ -86,7 +86,6 @@ Après un import et la création d'une liste, l'activité récente montre « a i
 
 ## Hors périmètre
 - Vraie capture de ce que montre l'écran (demande un changement des players).
-- Quota d'espace et alerte de dépassement.
 - Filtrer ou rechercher dans l'activité depuis l'accueil.
 - Notifications par e-mail de ce qui est à faire.
 

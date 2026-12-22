@@ -418,8 +418,23 @@
         picker.requestSubmit();
       });
     });
-    document.querySelector("[data-picker-import]")?.addEventListener("change", (event) => {
-      if (event.target.files.length) event.target.form.submit();
+    // A video over the offer is not sent (medias.md, rule 10 bis): the window says why and what the person may do.
+    document.querySelector("[data-picker-import]")?.addEventListener("change", async ({ target }) => {
+      if (!target.files.length) return;
+      const refused = (await window.linkiviImport.check(target.files)).find((c) => c.refusal !== null);
+      const note = refused ? await window.linkiviImport.note(refused) : null;
+      if (!note) {
+        target.form.submit();
+        return;
+      }
+      const box = document.querySelector("[data-picker-refused]");
+      box.querySelector("span").textContent = `${note.text} `;
+      const link = box.querySelector("a");
+      link.hidden = !note.link;
+      link.textContent = note.linkText ?? "";
+      if (note.link) link.href = note.link;
+      box.hidden = false;
+      target.value = "";
     });
     if (boxes.length) renderMany();
     else render();

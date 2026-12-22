@@ -10,7 +10,7 @@ namespace Linkivi.Immich;
 /// Immich's large picture, the videos as sent to Immich (converted like an import), kept with the content; the items a content already has
 /// are kept. The contents waiting for it are told at the end.
 /// </summary>
-internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, ImmichKey access, IAttachedMedia attached, IServiceProvider services, TimeProvider clock)
+internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, ImmichKey access, IAttachedMedia attached, IImportRules rules, IServiceProvider services, TimeProvider clock)
 {
     public async Task CopyAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -39,6 +39,7 @@ internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, Im
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         var kept = ImmichCopyJob.Read(copy.Kept).ToDictionary(k => k.ItemId);
         var copied = new List<ImmichCopiedItem>();
+        var refused = new List<ImportedFile>();
         foreach (var item in items)
         {
             if (kept.TryGetValue(item.Id, out var already))
@@ -47,7 +48,7 @@ internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, Im
             }
             else
             {
-                var (hearing, media) = await KeepAsync(address, key, item, cancellationToken).ConfigureAwait(false);
+                var (hearing, file) = await KeepAsync(address, key, item, cancellationToken).ConfigureAwait(false);
                 if (hearing is Hearing.Down or Hearing.Refused)
                 {
                     await access.HeardAsync(hearing, cancellationToken).ConfigureAwait(false);
@@ -55,7 +56,13 @@ internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, Im
                     return;
                 }
 
-                if (media is { } keptMedia)
+                if (file is not null && ImmichCopier.IsOfOffer(file))
+                {
+                    refused.Add(file);
+                    copy.Refused = ImmichCopyJob.WriteRefused(refused);
+                }
+
+                if (file?.Id is { } keptMedia)
                 {
                     copied.Add(new ImmichCopiedItem(item.Id, keptMedia, item.Kind, (int)Math.Ceiling(item.Duration.TotalSeconds), item.TakenAt));
                 }
@@ -87,8 +94,8 @@ internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, Im
         _ => ImmichCopyProblem.Unreachable,
     };
 
-    /// <summary>One item kept with the content; no media when Immich no longer has it or it is too heavy.</summary>
-    private async Task<(Hearing Hearing, Guid? Media)> KeepAsync(Uri address, string key, ImmichItem item, CancellationToken cancellationToken)
+    /// <summary>One item kept with the content; no file when Immich no longer has it, no media in it when it was refused.</summary>
+    private async Task<(Hearing Hearing, ImportedFile? File)> KeepAsync(Uri address, string key, ImmichItem item, CancellationToken cancellationToken)
     {
         var video = item.Kind == ImmichItemKind.Video;
         var file = await server.FileAsync(address, key, Guid.Parse(item.Id), video ? ImmichWanted.Original : ImmichWanted.Full, null, cancellationToken)
@@ -102,9 +109,9 @@ internal sealed class ImmichCopyRun(ImmichDbContext db, IImmichServer server, Im
         {
             await using (content.ConfigureAwait(false))
             {
-                var kept = await ImmichCopier.KeepAsync(upload => attached.AttachAsync(upload, cancellationToken), item, content, video, cancellationToken)
+                var kept = await ImmichCopier.KeepAsync(rules, upload => attached.AttachAsync(upload, cancellationToken), item, content, video, cancellationToken)
                     .ConfigureAwait(false);
-                return (Hearing.Ok, kept?.Id);
+                return (Hearing.Ok, kept);
             }
         }
         catch (Exception error) when (ImmichHttp.Failed(error) && !cancellationToken.IsCancellationRequested)

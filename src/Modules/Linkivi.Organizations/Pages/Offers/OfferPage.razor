@@ -10,7 +10,8 @@
 @inject IConfiguration Configuration
 @inject IStringLocalizer<OfferText> T
 
-@* Réglages › Offre (facturation.md, rules 2 to 4 ter and 6 to 14; maquettes reglages-offre.html, reglages-offre-achat.html): every member sees
+@* Réglages › Offre (facturation.md, rules 2 to 4 ter, 6 to 14 and 19 to 24; maquettes reglages-offre.html,
+   reglages-offre-achat.html, medias-limites-par-offre.html): every member sees
    the offer, the owner buys and manages it. *@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 @if (Waiting)
@@ -36,6 +37,8 @@
       @if (subscription is not null && !offer.Suspended)
       {
         <SubscriptionSection Subscription="subscription" Zone="v.Zone" />
+        <StorageLine Plan="subscription.Plan" Included="@(billing!.LimitsOf(subscription.Plan)?.StorageGigabytes ?? 0)" Given="billing.GivenStorageGigabytes"
+                     Storage="subscription.Storage" PeriodEnd="subscription.PeriodEnd" Zone="v.Zone" />
       }
       else
       {
@@ -80,10 +83,17 @@
         {
           <ul class="offer-points" aria-label="@T["Includes"]">
             <li><Icon Name="check" />@T["FreePoint1"]</li>
-            <li><Icon Name="check" />@T["FreePoint2"]</li>
+            @if (billing?.LimitsOf(Plan.Free) is { } trial)
+            {
+              <li data-trial-limits><Icon Name="check" />@T["FreePoint2", OfferWords.Gb(trial.StorageGigabytes + billing.GivenStorageGigabytes, T), OfferWords.Weight(trial.VideoMegabytes, T), trial.VideoMinutes]</li>
+            }
             <li><Icon Name="check" />@T["FreePoint3"]</li>
           </ul>
           <p class="muted">@T["FreeThen"]</p>
+        }
+        else if (v.IsOwner && !offer.Suspended && billing?.LimitsOf(offer.Plan) is { } limits)
+        {
+          <StorageLine Plan="offer.Plan" Included="limits.StorageGigabytes" Given="billing.GivenStorageGigabytes" ContactEmail="@v.ContactEmail" OrganizationName="@v.OrganizationName" />
         }
       }
       @if (!v.IsOwner && v.OwnerName is { } owner)
@@ -101,11 +111,15 @@
         }
         else
         {
-          <ChooseOfferDialog View="v" />
+          <ChooseOfferDialog View="v" Billing="b" />
         }
       }
       else if (subscription is not null && !offer.Suspended)
       {
+        @if (StorageQuery == 1 && subscription.Storage.Sold)
+        {
+          <StorageDialog Subscription="subscription" Billing="b" Zone="v.Zone" />
+        }
         <ChangeOfferDialogs Subscription="subscription" Billing="b" Zone="v.Zone" Upgrade="UpgradeQuery == 1" Downgrade="DowngradeQuery == 1" />
       }
     }
@@ -129,6 +143,9 @@
   [SupplyParameterFromQuery(Name = "downgrade")]
   private int? DowngradeQuery { get; set; }
 
+  [SupplyParameterFromQuery(Name = "storage")]
+  private int? StorageQuery { get; set; }
+
   [SupplyParameterFromQuery(Name = "card")]
   private int? CardQuery { get; set; }
 
@@ -142,7 +159,7 @@
 
   private string? Message => PaidQuery == 1 && billing?.Subscription is { Running: true } paid
     ? T["Done_Paid", T["Plan_" + paid.Plan].Value].Value
-    : Done is "Upgraded" or "Downgraded" or "Kept" or "Resumed" ? T["Done_" + Done].Value : null;
+    : Done is "Upgraded" or "Downgraded" or "Kept" or "Resumed" or "StorageAdded" or "StorageReduced" or "StorageKept" ? T["Done_" + Done].Value : null;
 
   protected override async Task OnInitializedAsync()
   {

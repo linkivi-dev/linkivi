@@ -16,6 +16,8 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
     private const string OrganizationKey = "organization_id";
     private const string PlanKey = "plan";
     private const string MonthlyPriceKey = "monthly_price";
+    private const string StorageKey = "storage_gb";
+    private const string StoragePriceKey = "storage_price";
 
     private PaymentKeys? keys;
     private bool read;
@@ -69,7 +71,7 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
                     {
                         Currency = Currency,
                         Product = price.ProductId,
-                        UnitAmount = Centimes(price),
+                        UnitAmount = Centimes(price.MonthlyPrice, price),
                         Recurring = new SessionLineItemPriceDataRecurringOptions { Interval = Interval(price.Period) },
                     },
                 },
@@ -106,7 +108,7 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
             || !subscription.Metadata.TryGetValue(PlanKey, out var planName) || !Enum.TryParse<Plan>(planName, out var plan)
             || !subscription.Metadata.TryGetValue(MonthlyPriceKey, out var monthly)
             || !decimal.TryParse(monthly, NumberStyles.Number, CultureInfo.InvariantCulture, out var monthlyPrice)
-            || subscription.Items.Data is not [var item, ..])
+            || PlanItem(subscription) is not { } item)
         {
             return null;
         }
@@ -120,7 +122,10 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
             monthlyPrice, (int)item.Quantity, Status(subscription.Status),
             At(item.CurrentPeriodStart), At(item.CurrentPeriodEnd),
             subscription.CancelAtPeriodEnd ? At(item.CurrentPeriodEnd) : subscription.CancelAt is { } cancelAt ? At(cancelAt) : null,
-            card);
+            card,
+            subscription.Metadata.TryGetValue(StorageKey, out var storage) && int.TryParse(storage, NumberStyles.None, CultureInfo.InvariantCulture, out var gigabytes) ? gigabytes : 0,
+            subscription.Metadata.TryGetValue(StoragePriceKey, out var storageMonthly)
+                && decimal.TryParse(storageMonthly, NumberStyles.Number, CultureInfo.InvariantCulture, out var storagePrice) ? storagePrice : 0);
     }
 
     public async Task ChangeAsync(string providerId, PriceLine price, Proration proration, CancellationToken cancellationToken = default)
@@ -129,6 +134,7 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
         var service = new SubscriptionService(await ClientAsync(cancellationToken).ConfigureAwait(false));
         var subscription = await service.GetAsync(providerId, cancellationToken: cancellationToken).ConfigureAwait(false);
         var organizationId = Guid.Parse(subscription.Metadata[OrganizationKey]);
+        var items = Items(subscription, price);
         await service.UpdateAsync(providerId, new SubscriptionUpdateOptions
         {
             ProrationBehavior = proration switch
@@ -138,24 +144,61 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
                 _ => "none",
             },
             Metadata = Metadata(organizationId, price),
-            Items =
-            [
-                new SubscriptionItemOptions
-                {
-                    Id = subscription.Items.Data[0].Id,
-                    Quantity = price.Screens,
-                    TaxRates = [price.TaxRateId],
-                    PriceData = new SubscriptionItemPriceDataOptions
-                    {
-                        Currency = Currency,
-                        Product = price.ProductId,
-                        UnitAmount = Centimes(price),
-                        Recurring = new SubscriptionItemPriceDataRecurringOptions { Interval = Interval(price.Period) },
-                    },
-                },
-            ],
+            Items = items.Count > 0 ? items : null,
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// The lines that change (ADR 0042): the screens, and the storage in addition as one line, removed when none is left. A line that stays the same is
+    /// left out, or Stripe would write a credit and a charge for it.
+    /// </summary>
+    internal static List<SubscriptionItemOptions> Items(Stripe.Subscription subscription, PriceLine price)
+    {
+        var plan = PlanItem(subscription);
+        var storage = subscription.Items.Data.FirstOrDefault(i => i.Metadata?.ContainsKey(StorageKey) == true);
+        var items = new List<SubscriptionItemOptions>();
+        if (Item(plan, price.ProductId, price.Screens, Centimes(price.MonthlyPrice, price), price) is { } screens)
+        {
+            items.Add(screens);
+        }
+
+        if (price.Storage is { } extra)
+        {
+            if (Item(storage, extra.ProductId, 1, Centimes(extra.MonthlyPrice, price), price) is { } line)
+            {
+                line.Metadata = new Dictionary<string, string>(StringComparer.Ordinal) { [StorageKey] = extra.Gigabytes.ToString(CultureInfo.InvariantCulture) };
+                items.Add(line);
+            }
+        }
+        else if (storage is not null)
+        {
+            items.Add(new SubscriptionItemOptions { Id = storage.Id, Deleted = true });
+        }
+
+        return items;
+    }
+
+    private static SubscriptionItemOptions? Item(SubscriptionItem? present, string product, long quantity, long amount, PriceLine price) =>
+        present is { Price: { } known } && present.Quantity == quantity && known.UnitAmount == amount && known.ProductId == product
+            && known.Recurring?.Interval == Interval(price.Period)
+            ? null
+            : new SubscriptionItemOptions
+            {
+                Id = present?.Id,
+                Quantity = quantity,
+                TaxRates = [price.TaxRateId],
+                PriceData = new SubscriptionItemPriceDataOptions
+                {
+                    Currency = Currency,
+                    Product = product,
+                    UnitAmount = amount,
+                    Recurring = new SubscriptionItemPriceDataRecurringOptions { Interval = Interval(price.Period) },
+                },
+            };
+
+    /// <summary>The line of the screens: the one that is not the storage.</summary>
+    private static SubscriptionItem? PlanItem(Stripe.Subscription subscription) =>
+        subscription.Items.Data.FirstOrDefault(i => i.Metadata?.ContainsKey(StorageKey) != true);
 
     public async Task ResumeAsync(string providerId, CancellationToken cancellationToken = default) =>
         await new SubscriptionService(await ClientAsync(cancellationToken).ConfigureAwait(false))
@@ -186,8 +229,8 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
         };
     }
 
-    private static long Centimes(PriceLine price) =>
-        (long)Math.Round(Subscription.PeriodPrice(price.MonthlyPrice, price.Period, price.AnnualFreeMonths) * 100, MidpointRounding.AwayFromZero);
+    private static long Centimes(decimal monthly, PriceLine price) =>
+        (long)Math.Round(Subscription.PeriodPrice(monthly, price.Period, price.AnnualFreeMonths) * 100, MidpointRounding.AwayFromZero);
 
     private static string Interval(BillingPeriod period) => period == BillingPeriod.Yearly ? "year" : "month";
 
@@ -196,6 +239,8 @@ internal sealed class StripePaymentProvider(IPaymentKeys payment) : IPaymentProv
         [OrganizationKey] = organizationId.ToString(),
         [PlanKey] = price.Plan.ToString(),
         [MonthlyPriceKey] = price.MonthlyPrice.ToString(CultureInfo.InvariantCulture),
+        [StorageKey] = (price.Storage?.Gigabytes ?? 0).ToString(CultureInfo.InvariantCulture),
+        [StoragePriceKey] = (price.Storage?.MonthlyPrice ?? 0).ToString(CultureInfo.InvariantCulture),
     };
 
     private static ProviderStatus Status(string status) => status switch

@@ -13,11 +13,12 @@ public sealed record TrialEndingReminder(Guid OwnerId, string OrganizationName, 
 
 /// <summary>
 /// The card will be charged soon (facturation.md, rule 18): the offer and the amount of the coming payment, excluding then including VAT,
-/// for <paramref name="Screens"/> screens; <paramref name="Card"/> as « Visa •••• 4242 » when known.
+/// for <paramref name="Screens"/> screens; <paramref name="Card"/> as « Visa •••• 4242 » when known;
+/// <paramref name="StorageGigabytes"/> is the storage in addition to the offer.
 /// </summary>
 public sealed record RenewalReminder(
     Guid OwnerId, string OrganizationName, Plan Plan, bool Yearly, int Screens, decimal Amount, decimal AmountWithVat,
-    DateTimeOffset ChargedAt, bool FirstPayment, string? Card, string TimeZone);
+    DateTimeOffset ChargedAt, bool FirstPayment, string? Card, string TimeZone, int StorageGigabytes = 0);
 
 /// <summary>The e-mails about the offer, written by the Accounts module in the owner's language.</summary>
 public interface IOfferMailer

@@ -1,3 +1,5 @@
+using Linkivi.Organizations.Contracts;
+using Linkivi.Organizations.Billing;
 using Linkivi.Immich;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Modularity;
@@ -5,6 +7,7 @@ using Linkivi.Playlists;
 using Linkivi.Playlists.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using static Linkivi.Integration.Tests.Organizations.OfferLimitSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 using static Linkivi.Integration.Tests.Playlists.PlaylistSteps;
 
@@ -50,6 +53,27 @@ public class ImmichContentTests(PostgresFixture postgres)
         Assert.Equal(2, draft.Count(c => c.Application == PublishedContent.Video));
         Assert.All(draft.Where(c => c.Application == PublishedContent.Image), c => Assert.Equal(10, c.DurationSeconds));
         Assert.Equal(settings.Items.Select(i => (Guid?)i.MediaId), draft.Select(c => c.MediaId));
+    }
+
+    [Fact]
+    public async Task The_videos_too_long_for_the_offer_are_left_out_and_the_window_says_so()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        await OnPlanAsync(host, horizon, Plan.Essential);
+        await LimitsAsync(host, horizon, essential: new PlanLimits(500, 0, 20));
+        var owner = await host.SignedInClientAsync(Owner);
+        await ReadyAsync(owner);
+        var id = await CreateAsync(owner, "Accueil");
+
+        using var _ = await AddAlbumAsync(owner, id, await VersionAsync(host, horizon, id), Teams);
+        var settings = await CopiedAsync(host, horizon, id);
+        var window = await PageAsync(owner, $"/playlists/{id}?content={Assert.Single(await ItemsAsync(host, horizon, id)).Id}");
+
+        Assert.Equal((6, 0), (settings.Photos, settings.Videos));
+        Assert.Contains("6 éléments copiés sur 8.", window, StringComparison.Ordinal);
+        Assert.Contains("dure 0:12", window, StringComparison.Ordinal);
+        Assert.Contains("Passer à Pro", window, StringComparison.Ordinal);
     }
 
     [Fact]

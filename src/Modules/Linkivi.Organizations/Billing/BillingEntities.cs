@@ -36,6 +36,9 @@ internal sealed class BillingSettings
 
     public const int FreeMonthsMax = 11;
 
+    /// <summary>The largest addition of storage, in GB.</summary>
+    public const int StorageStepMax = 10_000;
+
     public int Id { get; set; } = SingleId;
 
     /// <summary>CHF per screen and per month, excluding VAT.</summary>
@@ -46,9 +49,23 @@ internal sealed class BillingSettings
     /// <summary>The months a year paid at once does not cost; 0 offers no yearly payment.</summary>
     public int AnnualFreeMonths { get; set; } = 2;
 
+    /// <summary>The limits of the offers (rule 19).</summary>
+    public PlanLimits Trial { get; set; } = new(500, 5, 2);
+
+    public PlanLimits Essential { get; set; } = new(500, 15, 20);
+
+    public PlanLimits Pro { get; set; } = new(2048, 60, 100);
+
+    /// <summary>What one addition of storage gives (rule 20), and its price in CHF per month, excluding VAT.</summary>
+    public int StorageStepGigabytes { get; set; } = 50;
+
+    public decimal StorageStepPrice { get; set; } = 10m;
+
     public string? EssentialProductId { get; set; }
 
     public string? ProProductId { get; set; }
+
+    public string? StorageProductId { get; set; }
 
     public string? TaxRateId { get; set; }
 
@@ -64,7 +81,29 @@ internal sealed class BillingSettings
         _ => throw new ArgumentOutOfRangeException(nameof(plan), plan, "Only Essential and Pro are sold online."),
     };
 
+    public OfferTerms Terms => new(EssentialPrice, ProPrice, AnnualFreeMonths, Trial, Essential, Pro, StorageStepGigabytes, StorageStepPrice);
+
+    /// <summary>Null for On premise, which has no limit.</summary>
+    public PlanLimits? LimitsOf(Plan plan) => plan switch
+    {
+        Plan.Free => Trial,
+        Plan.Essential => Essential,
+        Plan.Pro => Pro,
+        _ => null,
+    };
+
     public static decimal WithVat(decimal price) => Math.Round(price * (100 + VatPercent) / 100, 2, MidpointRounding.AwayFromZero);
+}
+
+/// <summary>
+/// What a subscription is billed for, whatever the period: the offer and its price per screen, the screens, and the storage in addition with its
+/// whole price per month (ADR 0042).
+/// </summary>
+internal sealed record BilledTerms(Plan Plan, decimal MonthlyPrice, int Screens, int StorageGigabytes, decimal StoragePrice)
+{
+    /// <summary>The amount per period, excluding VAT.</summary>
+    public decimal Amount(BillingPeriod period, int annualFreeMonths) =>
+        Subscription.PeriodPrice(MonthlyPrice, period, annualFreeMonths) * Screens + Subscription.PeriodPrice(StoragePrice, period, annualFreeMonths);
 }
 
 /// <summary>The card subscription of an organization (ADR 0038), copied from Stripe at each of its notices.</summary>
@@ -112,6 +151,16 @@ internal sealed class Subscription : IOrganizationOwned
 
     public decimal? NextPrice { get; set; }
 
+    /// <summary>The storage bought in addition to the offer (rule 20), and its whole price per month, excluding VAT.</summary>
+    public int StorageGigabytes { get; set; }
+
+    public decimal StoragePrice { get; set; }
+
+    /// <summary>Less storage, waiting for the end of the period (rule 22), and its price.</summary>
+    public int? NextStorageGigabytes { get; set; }
+
+    public decimal? NextStoragePrice { get; set; }
+
     /// <summary>The payment date the renewal reminders were sent for, and how many (facturation.md, rule 18): a new period starts again.</summary>
     public DateTimeOffset? RenewalRemindedEnd { get; set; }
 
@@ -119,8 +168,22 @@ internal sealed class Subscription : IOrganizationOwned
 
     public DateTimeOffset UpdatedAt { get; set; }
 
-    /// <summary>What the subscription costs per period, excluding VAT.</summary>
-    public decimal Amount(int annualFreeMonths) => PeriodPrice(MonthlyPrice, Period, annualFreeMonths) * Screens;
+    /// <summary>What was paid for the running period.</summary>
+    public BilledTerms Paid => new(Plan, MonthlyPrice, Screens, StorageGigabytes, StoragePrice);
+
+    /// <summary>What the next payment pays, the changes waiting for it included: what the provider is told (ADR 0042).</summary>
+    public BilledTerms Billed =>
+        new(NextPlan ?? Plan, NextPrice ?? MonthlyPrice, Screens, NextStorageGigabytes ?? StorageGigabytes, NextStoragePrice ?? StoragePrice);
+
+    /// <summary>Storage is sold on a subscription in order (rule 23): neither cancelled nor unpaid.</summary>
+    public bool SellsStorage => State == SubscriptionState.Active && CancelsAt is null;
+
+    /// <summary>The changes waiting for the end of the period happen (rules 11 and 22).</summary>
+    public void Turn()
+    {
+        (Plan, MonthlyPrice, _, StorageGigabytes, StoragePrice) = Billed;
+        (NextPlan, NextPrice, NextStorageGigabytes, NextStoragePrice) = (null, null, null, null);
+    }
 
     /// <summary>A year costs 12 months less the months offered.</summary>
     public static decimal PeriodPrice(decimal monthly, BillingPeriod period, int annualFreeMonths) =>

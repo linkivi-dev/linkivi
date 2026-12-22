@@ -20,6 +20,9 @@ public partial class MediaCanvaPage
     private CanvaDesign? opened;
     private CanvaDesign? adding;
     private string? error;
+
+    /// <summary>Why the last « Copier dans la médiathèque » of the design open failed.</summary>
+    private CanvaExportProblem copyProblem;
     private string? dialogError;
     private bool immich;
 
@@ -110,6 +113,7 @@ public partial class MediaCanvaPage
             }
 
             opened = AddTo is null ? found : null;
+            copyProblem = opened is null ? CanvaExportProblem.None : await Canva.LastCopyAsync(opened.Id);
             adding = AddTo is not null && Access.CanEdit ? found : null;
             if (adding is not null)
             {

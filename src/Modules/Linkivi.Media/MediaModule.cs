@@ -43,7 +43,10 @@ public sealed class MediaModule : IModule
         services.AddScoped<MediaService>();
         services.AddScoped<MediaRetouch>();
         services.AddScoped<MediaUses>();
+        services.AddScoped<ImportRules>();
+        services.AddScoped<Linkivi.Media.Contracts.IImportRules>(services => services.GetRequiredService<ImportRules>());
         services.AddScoped<IMediaOverview, MediaOverviewReader>();
+        services.AddScoped<Linkivi.Media.Contracts.IMediaSpace, MediaSpace>();
         switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
         {
             case "Ffmpeg":

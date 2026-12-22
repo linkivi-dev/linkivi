@@ -206,11 +206,13 @@ export class Editor {
   }
 
   /** A short message at the top, gone after a few seconds. */
-  toast(message: string): void {
+  /** A message that goes away; with a link, it stays longer. */
+  toast(message: string, more?: { linkText: string | null; link: string | null } | null): void {
     document.querySelector(".ce-toast")?.remove();
     const node = h("div", { class: "ce-toast", role: "status" }, message);
+    if (more?.link) node.append(" ", h("a", { href: more.link }, more.linkText ?? ""));
     document.body.append(node);
     window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => node.remove(), 4000);
+    this.toastTimer = window.setTimeout(() => node.remove(), more ? 12000 : 4000);
   }
 }

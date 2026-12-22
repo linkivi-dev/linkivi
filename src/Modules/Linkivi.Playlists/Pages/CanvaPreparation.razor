@@ -30,7 +30,7 @@
       else if (Failed is { } problem)
       {
         <div class="canva-prep-thumb" aria-hidden="true"><AppDot App="@Applications.Canva" /></div>
-        <div><p class="alert alert-error" role="alert">@T["ExportFailed", T["Problem" + problem]]</p></div>
+        <div><p class="alert alert-error" role="alert">@T["ExportFailed", T["Problem" + problem]]</p><ImportNoteLine Files="ImportNoteLine.Of(problem, Canva.NameShown)" /></div>
       }
       else
       {

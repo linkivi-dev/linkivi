@@ -3,7 +3,10 @@ using System.Net;
 namespace Linkivi.Canva;
 
 /// <summary>A file Canva gives that Linkivi does not take: from another host than Canva, not in https, or heavier than a media may be.</summary>
-internal sealed class CanvaFileRefusedException(string message) : Exception(message);
+internal sealed class CanvaFileRefusedException(string message, bool tooHeavy = false) : Exception(message)
+{
+    public bool TooHeavy => tooHeavy;
+}
 
 /// <summary>
 /// Downloads a file of an export (ADR 0036) into a temporary file: from a Canva host in https only, each redirection checked the same way
@@ -58,7 +61,7 @@ internal sealed class CanvaFileDownload(HttpMessageHandler handler) : IDisposabl
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength > maxBytes)
             {
-                throw new CanvaFileRefusedException("The file of the export is heavier than a media may be.");
+                throw new CanvaFileRefusedException("The file of the export is heavier than a media may be.", tooHeavy: true);
             }
 
             return await KeepAsync(response.Content, maxBytes, progress, cancellationToken).ConfigureAwait(false);
@@ -82,7 +85,7 @@ internal sealed class CanvaFileDownload(HttpMessageHandler handler) : IDisposabl
                 {
                     if (file.Length + read > maxBytes)
                     {
-                        throw new CanvaFileRefusedException("The file of the export is heavier than a media may be.");
+                        throw new CanvaFileRefusedException("The file of the export is heavier than a media may be.", tooHeavy: true);
                     }
 
                     await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);

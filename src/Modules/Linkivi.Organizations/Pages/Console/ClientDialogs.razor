@@ -3,7 +3,8 @@
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
 
-@* The windows of a client's page (administration.md, rules 4 to 6; maquette, frames 10 to 12): « Prolonger Free », « Changer d'offre », « Suspendre », « Supprimer le client » (rule 23). *@
+@* The windows of a client's page (administration.md, rules 4 to 6; maquette, frames 10 to 12): « Prolonger Free », « Changer d'offre », « Suspendre », « Supprimer le client » (rule 23),
+   « Stockage offert » (rule 5 bis). *@
 @if (Extend == 1 && Client.Row.Offer.Plan == Plan.Free && Client.Row.State != ClientState.SuspendedByTeam)
 {
   var ended = Client.Row.State == ClientState.FreeEnded;
@@ -45,6 +46,20 @@ else if (PlanQuery == 1 && Client.Row.State != ClientState.SuspendedByTeam && !C
       {
         @(" ")@T["PlanReactivates"]
       }</p>
+  </Dialog>
+}
+else if (StorageQuery == 1 && Client.Storage is { } storage)
+{
+  <Dialog Title="@T["GiveStorageTitle", Client.Row.Name]" FormName="give-storage" Submit="@T["Save"]" CloseUrl="@Back" OnSubmit="GiveStorageAsync">
+    <div class="field @(storageError ? "invalid" : "")">
+      <label for="given-storage">@T["GivenStorage"]</label>
+      <span class="money @(storageError ? "invalid" : "")"><input id="given-storage" name="Given" inputmode="numeric" value="@(Given ?? storage.Given.ToString(System.Globalization.CultureInfo.InvariantCulture))" /><span>@T["GbUnit"]</span></span>
+      @if (storageError)
+      {
+        <span class="error">@T["StorageInvalid"]</span>
+      }
+      <span class="hint">@T["GiveStorageHint", storage.Included]</span>
+    </div>
   </Dialog>
 }
 else if (Suspend == 1 && Client.Row.State is ClientState.Active or ClientState.Invited)
@@ -91,7 +106,7 @@ else if (Delete == 1 && !Client.Row.PaidByCard)
 
 @code {
   /// <summary>What « Done » may say after a change, on the client's page.</summary>
-  public static readonly IReadOnlySet<string> Messages = new HashSet<string>(StringComparer.Ordinal) { "Resent", "Extended", "Plan", "Suspended", "Reactivated" };
+  public static readonly IReadOnlySet<string> Messages = new HashSet<string>(StringComparer.Ordinal) { "Resent", "Extended", "Plan", "Suspended", "Reactivated", "Storage" };
 
   private static readonly int[] QuickDays = [7, 14, 30];
 
@@ -120,6 +135,14 @@ else if (Delete == 1 && !Client.Row.PaidByCard)
   private string? ConfirmName { get; set; }
 
   private bool nameError;
+
+  [SupplyParameterFromQuery(Name = "storage")]
+  private int? StorageQuery { get; set; }
+
+  [SupplyParameterFromForm(FormName = "give-storage")]
+  private string? Given { get; set; }
+
+  private bool storageError;
 
   [SupplyParameterFromForm(FormName = "extend-free")]
   private DateOnly? LastDay { get; set; }
@@ -154,6 +177,16 @@ else if (Delete == 1 && !Client.Row.PaidByCard)
 
   private async Task ChangePlanAsync() =>
     await FinishAsync(Chosen is { } plan ? await Actions.ChangePlanAsync(Client.Row.Id, plan) : ClientChange.NotAllowed, "Plan");
+
+  private async Task GiveStorageAsync()
+  {
+    var change = LimitsRow.Whole(Given ?? "", 0) is { } gigabytes ? await Actions.GiveStorageAsync(Client.Row.Id, gigabytes) : ClientChange.StorageInvalid;
+    storageError = change == ClientChange.StorageInvalid;
+    if (!storageError)
+    {
+      await FinishAsync(change, "Storage");
+    }
+  }
 
   private async Task SuspendAsync() => await FinishAsync(await Actions.SuspendAsync(Client.Row.Id, Reason), "Suspended");
 

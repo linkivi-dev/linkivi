@@ -18,6 +18,7 @@ public partial class MediaImmichPage
     private ImmichAccountView? server;
     private ImmichItem? opened;
     private string? error;
+    private IReadOnlyList<Linkivi.Media.Contracts.ImportedFile> refused = [];
     private bool canva;
 
     [Inject]
@@ -111,6 +112,12 @@ public partial class MediaImmichPage
         if (copy.Media is not null)
         {
             Navigation.NavigateTo(OpenLink(opened.Id) + "&done=copied");
+            return;
+        }
+
+        if (copy.OverOffer is { } over)
+        {
+            refused = [over];
             return;
         }
 

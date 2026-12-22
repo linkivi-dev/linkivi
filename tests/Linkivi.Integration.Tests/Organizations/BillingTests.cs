@@ -194,7 +194,7 @@ public class BillingTests(PostgresFixture postgres)
         var client2 = await PageAsync(team, $"/console/clients/{horizon}");
 
         Assert.Contains("role=\"alert\"", invalid, StringComparison.Ordinal);
-        Assert.Contains("Prices saved.", saved, StringComparison.Ordinal);
+        Assert.Contains("Prices and limits saved.", saved, StringComparison.Ordinal);
         Assert.NotEqual(HttpStatusCode.OK, refused.StatusCode);
         Assert.Contains("data-amount", choose, StringComparison.Ordinal);
         Assert.Contains("15,50 CHF", leaChoose, StringComparison.Ordinal);

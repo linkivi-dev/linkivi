@@ -14,7 +14,14 @@
         {
           <div class="plan-option">
             <PlanPill Plan="plan" />
-            <span>@T["Option_" + plan]</span>
+            @if (Billing.LimitsOf(plan) is { } limits)
+            {
+              <span>@string.Join(" · ", OfferWords.Points(limits, T))</span>
+            }
+            else
+            {
+              <span>@T["Option_" + plan]</span>
+            }
             @if (plan == View.Offer.Plan)
             {
               <span class="current">@T["Current"]</span>
@@ -39,6 +46,9 @@
 
   [Parameter, EditorRequired]
   public OfferView View { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public BillingView Billing { get; set; } = default!;
 
   private string Mailto => $"mailto:{View.ContactEmail}?subject={Uri.EscapeDataString(T["ContactSubject", View.OrganizationName])}";
 }

@@ -35,6 +35,7 @@
         {
           <button class="btn btn-secondary btn-small" type="submit" name="act" value="update">@T["Retry"]</button>
         }</div></div>
+      <ImportNoteLine Files="ImportNoteLine.Of(problem, Settings.NameShown)" />
     }
     @if (Reach is CanvaReach.Lost or CanvaReach.NoAccount)
     {

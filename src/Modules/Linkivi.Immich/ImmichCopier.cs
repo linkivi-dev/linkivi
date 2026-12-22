@@ -5,17 +5,18 @@ namespace Linkivi.Immich;
 
 /// <summary>
 /// « Copier dans la médiathèque » (medias.md, rule 24): the file is kept on the disk while it arrives, cut beyond the size of a media (25 MB a
-/// photo, 2 GB a video), then imported as if the person had sent it.
+/// photo, the limit of the offer for a video), then imported as if the person had sent it.
 /// </summary>
 internal static class ImmichCopier
 {
-    public static async Task<ImmichCopy> ImportAsync(IMediaLibrary library, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
+    public static async Task<ImmichCopy> ImportAsync(
+        IMediaLibrary library, IImportRules rules, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
     {
         try
         {
-            var kept = await KeepAsync(async upload => (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0], item, file, video, cancellationToken)
+            var kept = await KeepAsync(rules, async upload => (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0], item, file, video, cancellationToken)
                 .ConfigureAwait(false);
-            return new ImmichCopy(ImmichReach.Ready, kept?.Id, Refused: kept?.Id is null);
+            return new ImmichCopy(ImmichReach.Ready, kept.Id, Refused: kept.Id is null) { OverOffer = IsOfOffer(kept) ? kept : null };
         }
         catch (Exception error) when (ImmichHttp.Failed(error) && !cancellationToken.IsCancellationRequested)
         {
@@ -23,11 +24,18 @@ internal static class ImmichCopier
         }
     }
 
-    /// <summary>The file written on the disk while it arrives, then given to <paramref name="keep"/>; null when it is too heavy. Network errors pass.</summary>
-    public static async Task<ImportedFile?> KeepAsync(
-        Func<UploadedFile, Task<ImportedFile>> keep, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
+    /// <summary>The file written on the disk while it arrives, then given to <paramref name="keep"/>; what the offer refuses is not read whole. Network errors pass.</summary>
+    public static async Task<ImportedFile> KeepAsync(
+        IImportRules rules, Func<UploadedFile, Task<ImportedFile>> keep, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
     {
-        var max = video ? ImportLimits.MaxVideoBytes : ImportLimits.MaxBytes;
+        var name = Name(item, file.ContentType, video);
+        var seconds = item.Duration.TotalSeconds;
+        if (await rules.RefusedAsync(video, file.Length ?? 0, seconds, cancellationToken).ConfigureAwait(false) is { } early)
+        {
+            return new ImportedFile(name, early, null, file.Length ?? 0, seconds);
+        }
+
+        var max = await rules.MaxBytesAsync(video, cancellationToken).ConfigureAwait(false);
         var path = Path.GetTempFileName();
         try
         {
@@ -41,20 +49,22 @@ internal static class ImmichCopier
                     length += read;
                     if (length > max)
                     {
-                        return null;
+                        return new ImportedFile(name, video && max < ImportLimits.MaxVideoBytes ? ImportRefusal.TooHeavyForOffer : ImportRefusal.TooHeavy);
                     }
 
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                 }
             }
 
-            return await keep(new UploadedFile(Name(item, file.ContentType, video), length, () => File.OpenRead(path))).ConfigureAwait(false);
+            return await keep(new UploadedFile(name, length, () => File.OpenRead(path))).ConfigureAwait(false);
         }
         finally
         {
             File.Delete(path);
         }
     }
+
+    public static bool IsOfOffer(ImportedFile file) => file.Refusal is ImportRefusal.TooHeavyForOffer or ImportRefusal.TooLongForOffer or ImportRefusal.StorageFull;
 
     /// <summary>The name of the file in Immich; for a photo, the extension of the picture Immich gave (« IMG_1003.HEIC » becomes « IMG_1003.jpg »).</summary>
     public static string Name(ImmichItem item, string contentType, bool video)

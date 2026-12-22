@@ -27,6 +27,9 @@ internal sealed class Organization
     /// <summary>The offer (facturation.md, rule 1); the accounts made before the offers stayed in Essential.</summary>
     public Plan Plan { get; set; }
 
+    /// <summary>Storage the Linkivi team gives in addition to the offer, without payment (administration.md, rule 5 bis).</summary>
+    public int GivenStorageGigabytes { get; set; }
+
     /// <summary>The end of Free (facturation.md, rule 2); null for a paid offer.</summary>
     public DateTimeOffset? FreeEndsAt { get; set; }
 

@@ -48,4 +48,5 @@ Carte : {0}</value></data>
   <data name="Plan_Essential" xml:space="preserve"><value>Essentiel</value></data>
   <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
   <data name="Plan_OnPremise" xml:space="preserve"><value>On premise</value></data>
+  <data name="StorageLine" xml:space="preserve"><value> et {0} Go de stockage en plus</value></data>
 </root>

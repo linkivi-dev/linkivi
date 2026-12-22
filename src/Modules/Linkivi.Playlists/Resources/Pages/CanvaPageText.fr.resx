@@ -157,4 +157,7 @@
   <data name="PrepConvertShare" xml:space="preserve"><value>Conversion pour les écrans · {0} %</value></data>
   <data name="PrepDownload" xml:space="preserve"><value>Téléchargement depuis Canva…</value></data>
   <data name="PrepDownloadShare" xml:space="preserve"><value>Téléchargement depuis Canva · {0} %</value></data>
+  <data name="ProblemTooHeavy" xml:space="preserve"><value>Vidéo trop lourde pour votre offre</value></data>
+  <data name="ProblemTooLong" xml:space="preserve"><value>Vidéo trop longue pour votre offre</value></data>
+  <data name="ProblemStorageFull" xml:space="preserve"><value>Plus assez de place dans la médiathèque</value></data>
 </root>

@@ -10,6 +10,11 @@ public enum ImportRefusal
     StorageFailed,
     TooLong,
     VideosUnavailable,
+
+    /// <summary>Over the weight or the length of a video the offer accepts, or no storage left (rules 10 to 10 ter).</summary>
+    TooHeavyForOffer,
+    TooLongForOffer,
+    StorageFull,
 }
 
 /// <summary>What one import takes.</summary>
@@ -33,5 +38,8 @@ public static class ImportLimits
 /// <summary>A file sent by the person, read once by the import.</summary>
 public sealed record UploadedFile(string FileName, long Length, Func<Stream> OpenRead);
 
-/// <summary>The outcome for one file: the new media, or the reason it was refused.</summary>
-public sealed record ImportedFile(string FileName, ImportRefusal? Refusal, Guid? Id = null);
+/// <summary>
+/// The outcome for one file: the new media, or the reason it was refused. For a limit of the offer, <paramref name="Size"/> in bytes and
+/// <paramref name="Seconds"/> say how far it is; 0 when not known.
+/// </summary>
+public sealed record ImportedFile(string FileName, ImportRefusal? Refusal, Guid? Id = null, long Size = 0, double Seconds = 0);

@@ -22,7 +22,7 @@
   <data name="ChooseFiles" xml:space="preserve"><value>Choose at least one file.</value></data>
   <data name="TooManyFiles" xml:space="preserve"><value>{0} files at most per import.</value></data>
   <data name="ChooseUpTo" xml:space="preserve"><value>Up to {0} files at a time.</value></data>
-  <data name="ImportHint" xml:space="preserve"><value>Images: JPEG, PNG, GIF, WebP, 25 MB at most. Videos: MP4, MOV, WebM, AVI, MKV, M4V, 2 GB and 2 hours at most; Linkivi converts them so that they play on every screen. You can close this window: the conversion goes on.</value></data>
+  <data name="ImportHint" xml:space="preserve"><value>Images: JPEG, PNG, GIF, WebP, 25 MB at most. Videos: MP4, MOV, WebM, AVI, MKV, M4V, {0} and {1} at most; Linkivi converts them so that they play on every screen. You can close this window: the conversion goes on.</value></data>
   <data name="Imported" xml:space="preserve"><value>Imported</value></data>
   <data name="ImportedOne" xml:space="preserve"><value>1 file imported.</value></data>
   <data name="ImportedMany" xml:space="preserve"><value>{0} files imported.</value></data>
@@ -156,4 +156,44 @@
   <data name="UsageScreensOne" xml:space="preserve"><value>on 1 screen</value></data>
   <data name="UsageScreensMany" xml:space="preserve"><value>on {0} screens</value></data>
   <data name="UsageMore" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Plan_Free" xml:space="preserve"><value>Trial</value></data>
+  <data name="Plan_Essential" xml:space="preserve"><value>Essential</value></data>
+  <data name="Plan_Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="AtMost" xml:space="preserve"><value>{0} at most per video{1}.</value></data>
+  <data name="DuringTrial" xml:space="preserve"><value> during the trial</value></data>
+  <data name="WithEssential" xml:space="preserve"><value> with Essential</value></data>
+  <data name="TooHeavy" xml:space="preserve"><value>Too heavy: {0}</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Too long: {0}</value></data>
+  <data name="NoRoom" xml:space="preserve"><value>Not enough room: {0} left.</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Hours" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="RefusalTooHeavyForOffer" xml:space="preserve"><value>Video too heavy for your offer</value></data>
+  <data name="RefusalTooLongForOffer" xml:space="preserve"><value>Video too long for your offer</value></data>
+  <data name="RefusalStorageFull" xml:space="preserve"><value>Not enough room</value></data>
+  <data name="NoteFull" xml:space="preserve"><value>Your library is full: no file can be added.</value></data>
+  <data name="NoteHeavy" xml:space="preserve"><value>“{0}” weighs {1}: {2}</value></data>
+  <data name="NoteLong" xml:space="preserve"><value>“{0}” lasts {1}: {2}</value></data>
+  <data name="NoteOther" xml:space="preserve"><value>“{0}”: {1}</value></data>
+  <data name="AskOwner" xml:space="preserve"><value>Ask {0}, the owner of the account.</value></data>
+  <data name="LimitHelp" xml:space="preserve"><value>Export the video in 1080p, or cut it into several parts. Linkivi shows videos in 1080p at most: the picture will be the same on the screen.</value></data>
+  <data name="ChooseOffer" xml:space="preserve"><value>Choose an offer</value></data>
+  <data name="MoveToPro" xml:space="preserve"><value>Move to Pro</value></data>
+  <data name="AddStorage" xml:space="preserve"><value>Add storage</value></data>
+  <data name="PerVideo" xml:space="preserve"><value>per video</value></data>
+  <data name="FitsOne" xml:space="preserve"><value>“{0}” fits with {1}</value></data>
+  <data name="FitsTwo" xml:space="preserve"><value>“{0}” fits with {1} or {2}</value></data>
+  <data name="TrialGoesOn" xml:space="preserve"><value>Your trial goes on: nothing is charged before its end.</value></data>
+  <data name="LighterHint" xml:space="preserve"><value>Or export it in 1080p: it will be lighter.</value></data>
+  <data name="ShorterHint" xml:space="preserve"><value>Or cut it into several parts.</value></data>
+  <data name="CouldWeigh" xml:space="preserve"><value>With {0}, a video can weigh up to {1}.</value></data>
+  <data name="CouldLast" xml:space="preserve"><value>With {0}, a video can last up to {1}.</value></data>
+  <data name="LibraryFull" xml:space="preserve"><value>Your library is full</value></data>
+  <data name="RoomLeft" xml:space="preserve"><value>{0} left of {1}</value></data>
+  <data name="PercentUsed" xml:space="preserve"><value>{0}% used</value></data>
+  <data name="Used" xml:space="preserve"><value>{0} used.</value></data>
+  <data name="UsedOf" xml:space="preserve"><value>{0} used of {1}.</value></data>
+  <data name="MakeRoom" xml:space="preserve"><value>Free some room or add more</value></data>
+  <data name="SeeUnused" xml:space="preserve"><value>See the unused media</value></data>
+  <data name="ImportOther" xml:space="preserve"><value>Import the other one</value></data>
+  <data name="ImportOthers" xml:space="preserve"><value>Import the {0} others</value></data>
 </root>

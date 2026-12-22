@@ -74,3 +74,19 @@
 .offer-prices { display: flex; flex-direction: column; gap: 24px; }
 .offer-prices .section h2 { margin: 0; font-size: 16px; font-weight: 500; }
 @media (max-width: 720px) { .offer-cards { grid-template-columns: 1fr; } }
+
+/* Limits per offer and extra storage (facturation.md, rules 19 to 24; maquette medias-limites-par-offre.html). */
+.offer-card .offer-points { margin: 0; padding: 12px 0 0; width: 100%; font-size: 13px; }
+.offer-card .offer-points > span { display: flex; gap: 10px; align-items: flex-start; }
+.offer-card .offer-points .i { flex: none; margin-top: 1px; }
+.storage-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; }
+.storage-line b { font-weight: 500; display: block; }
+.storage-line .muted { display: block; font-size: 13px; }
+.modal-storage { max-width: 600px; }
+.storage-row { justify-content: space-between; }
+.storage-row .muted { font-size: 13px; }
+.storage-row .stepper-value { width: 72px; }
+.limit-table { min-width: 620px; }
+.limit-value { display: inline-flex; gap: 6px; align-items: center; }
+.table-scroll { overflow-x: auto; }
+.price-table + .muted, .table-scroll + .muted { margin-top: 12px; }

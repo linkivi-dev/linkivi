@@ -94,6 +94,11 @@
         }
         <dt>@T["Screens"]</dt>
         <dd>@ScreensFact(row)</dd>
+        @if (client.Storage is { } storage)
+        {
+          <dt>@T["Storage"]</dt>
+          <dd data-client-storage>@StorageFact(storage) · <a class="link" href="@Here("storage=1")">@T["GiveStorage"]</a></dd>
+        }
         <dt>@T["Created_On"]</dt>
         <dd>@ClientWords.LongDay(row.CreatedAt, row.TimeZone)</dd>
       </dl>
@@ -155,6 +160,13 @@
     { Offer.Suspended: true } => T["ScreensSuspended", row.Screens],
     _ => T["ScreensFacts", row.Screens, client!.Zones, row.Screens - row.Offline, row.Offline],
   };
+
+  private string StorageFact(ClientStorage storage) => string.Join(", ", new[]
+  {
+    T["StorageIncluded", storage.Included].Value,
+    storage.Given > 0 ? T["StorageGiven", storage.Given].Value : null,
+    storage.Bought > 0 ? T["StorageBought", storage.Bought].Value : null,
+  }.OfType<string>());
 
   private async Task ResendAsync() => Finish(await Actions.ResendAsync(Id), "Resent");
 

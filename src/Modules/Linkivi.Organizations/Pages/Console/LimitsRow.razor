@@ -1,0 +1,71 @@
+@using System.Globalization
+@inject IStringLocalizer<ConsoleText> T
+
+@* The limits of one offer in Console › Offres (administration.md, rule 18): weight and length of a video, storage of the account. *@
+<tr data-limits="@Plan">
+  <td><PlanPill Plan="Plan" /></td>
+  <td>
+    <span class="limit-value">
+      <span class="money @Css"><input name="@(Prefix).Video" inputmode="numeric" value="@(Input?.Video ?? Text(InGigabytes ? Limits.VideoMegabytes / 1024 : Limits.VideoMegabytes))" aria-label="@(T["LimitVideo"]), @Plan" /></span>
+      <select class="compact" name="@(Prefix).Unit" aria-label="@(T["LimitUnit"]), @Plan">
+        <option value="mb" selected="@(!InGigabytes)">@T["MbUnit"]</option>
+        <option value="gb" selected="@InGigabytes">@T["GbUnit"]</option>
+      </select>
+    </span>
+  </td>
+  <td><span class="money @Css"><input name="@(Prefix).Minutes" inputmode="numeric" value="@(Input?.Minutes ?? Text(Limits.VideoMinutes))" aria-label="@(T["LimitMinutes"]), @Plan" /><span>@T["MinUnit"]</span></span></td>
+  <td><span class="money @Css"><input name="@(Prefix).Storage" inputmode="numeric" value="@(Input?.Storage ?? Text(Limits.StorageGigabytes))" aria-label="@(T["LimitStorage"]), @Plan" /><span>@T["GbUnit"]</span></span></td>
+</tr>
+
+@code {
+  [Parameter, EditorRequired]
+  public Plan Plan { get; set; }
+
+  /// <summary>Where the fields go in the form of the page: « Input.Trial ».</summary>
+  [Parameter, EditorRequired]
+  public string Prefix { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public PlanLimits Limits { get; set; } = null!;
+
+  [Parameter]
+  public LimitsForm? Input { get; set; }
+
+  [Parameter]
+  public bool Invalid { get; set; }
+
+  private string Css => Invalid ? "invalid" : "";
+
+  private bool InGigabytes => Input?.Unit is { } unit ? unit == "gb" : Limits.VideoMegabytes % 1024 == 0;
+
+  private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+  /// <summary>What was typed, a field not sent keeping its value; null when it is not a whole number.</summary>
+  public static PlanLimits? Read(LimitsForm? form, PlanLimits present)
+  {
+    ArgumentNullException.ThrowIfNull(present);
+    if (form is null)
+    {
+      return present;
+    }
+
+    return Whole(form.Video, present.VideoMegabytes) is { } video and <= PlanLimits.VideoMegabytesMax
+      && Whole(form.Minutes, present.VideoMinutes) is { } minutes && Whole(form.Storage, present.StorageGigabytes) is { } storage
+      ? new PlanLimits(form.Video is not null && form.Unit == "gb" ? video * 1024 : video, minutes, storage)
+      : null;
+  }
+
+  public static int? Whole(string? text, int present) =>
+    text is null ? present : int.TryParse(text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+  public sealed class LimitsForm
+  {
+    public string? Video { get; set; }
+
+    public string? Unit { get; set; }
+
+    public string? Minutes { get; set; }
+
+    public string? Storage { get; set; }
+  }
+}

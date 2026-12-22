@@ -131,7 +131,6 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }
 
-
     /// <summary>Puts the company of this account in Free, ending in <paramref name="left"/>, or suspended at its end when <paramref name="left"/> is not positive (facturation.md, rules 2 and 4).</summary>
     public async Task GiveFreeAsync(string email, TimeSpan left)
     {
@@ -149,6 +148,22 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         command.Parameters.AddWithValue("email", email);
         Assert.Equal(1, await command.ExecuteNonQueryAsync());
     }
+    /// <summary>The library of the company of this account as if its first media had this weight.</summary>
+    public async Task FillLibraryAsync(string email, long bytes)
+    {
+        await using var connection = new Npgsql.NpgsqlConnection(postgres.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new Npgsql.NpgsqlCommand(
+            """
+            UPDATE media.items SET size = @bytes WHERE id = (
+              SELECT i.id FROM media.items i JOIN organizations.memberships m ON m.organization_id = i.organization_id
+              JOIN accounts."AspNetUsers" u ON u.id = m.account_id WHERE u.normalized_email = upper(@email) ORDER BY i.created_at LIMIT 1)
+            """, connection);
+        command.Parameters.AddWithValue("bytes", bytes);
+        command.Parameters.AddWithValue("email", email);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
+    }
+
     public static Task CaptureAsync(IPage page, string name) =>
         page.ScreenshotAsync(new() { Path = Path.Combine(CapturesFolder, name + ".png"), FullPage = true });
 

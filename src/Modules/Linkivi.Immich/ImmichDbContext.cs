@@ -42,6 +42,7 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
             copy.Property(c => c.Problem).HasConversion<string>().HasMaxLength(16);
             copy.Property(c => c.Items).HasColumnType("jsonb");
             copy.Property(c => c.Kept).HasColumnType("jsonb");
+            copy.Property(c => c.Refused).HasColumnType("jsonb");
             copy.HasIndex(c => new { c.OrganizationId, c.State });
         });
     }

@@ -15,7 +15,7 @@
     <ul class="import-results">
       @foreach (var result in Results)
       {
-        <li><span class="file">@result.FileName</span><span class="@(result.Refusal is null ? "ok" : "ko")">@(result.Refusal is { } refusal ? T["Refusal" + refusal] : T["Imported"])</span></li>
+        <li><span class="file">@result.FileName</span><span class="@(result.Refusal is null ? "ok" : "ko")">@(result.Refusal is { } refusal ? Why(refusal) : T["Imported"])</span></li>
       }
     </ul>
   }
@@ -28,6 +28,17 @@
   /// <summary>Some of the files taken are videos, now converted in the background.</summary>
   [Parameter]
   public bool Videos { get; set; }
+
+  /// <summary>The limits of the offer, for the reasons that name them.</summary>
+  [Parameter]
+  public OfferLimits? Limits { get; set; }
+
+  private string Why(ImportRefusal refusal) => (refusal, Limits) switch
+  {
+    (ImportRefusal.TooHeavyForOffer, { } limits) => T["TooHeavy", OfferWording.Why(refusal, limits, T)],
+    (ImportRefusal.TooLongForOffer, { } limits) => T["TooLong", OfferWording.Why(refusal, limits, T)],
+    _ => T["Refusal" + refusal],
+  };
 
   private string Summary(int taken, int refused) => (taken, refused) switch
   {

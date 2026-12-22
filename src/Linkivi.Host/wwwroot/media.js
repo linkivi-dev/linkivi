@@ -48,7 +48,13 @@
         form.querySelectorAll("button[type=submit]").forEach((button) => { button.disabled = false; });
       });
       request.open("POST", form.action || window.location.href);
-      request.send(new FormData(form));
+      // Only the files the offer accepts (import.js).
+      const body = new FormData(form);
+      if (form.linkiviFiles) {
+        body.delete("files");
+        form.linkiviFiles.forEach((file) => body.append("files", file));
+      }
+      request.send(body);
     });
   });
 

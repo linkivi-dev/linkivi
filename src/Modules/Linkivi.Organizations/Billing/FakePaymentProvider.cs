@@ -68,7 +68,14 @@ internal sealed class FakePaymentProvider(TimeProvider clock) : IPaymentProvider
     {
         ArgumentNullException.ThrowIfNull(price);
         Changes.Enqueue((providerId, price, proration));
-        Update(providerId, s => s with { Plan = price.Plan, MonthlyPrice = price.MonthlyPrice, Screens = price.Screens });
+        Update(providerId, s => s with
+        {
+            Plan = price.Plan,
+            MonthlyPrice = price.MonthlyPrice,
+            Screens = price.Screens,
+            StorageGigabytes = price.Storage?.Gigabytes ?? 0,
+            StoragePrice = price.Storage?.MonthlyPrice ?? 0
+        });
         return Task.CompletedTask;
     }
 

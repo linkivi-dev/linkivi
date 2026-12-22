@@ -1,0 +1,107 @@
+@using System.Globalization
+@inject BillingService Service
+@inject NavigationManager Navigation
+@inject IStringLocalizer<OfferText> T
+
+@* « Stockage » (facturation.md, rules 20 to 22; maquette medias-limites-par-offre.html, frames 9 and 10): more at once, less at the end of the
+   period. offers.js follows the number chosen; the server decides. *@
+<div class="overlay">
+  <form class="modal modal-storage" method="post" role="dialog" aria-modal="true" aria-labelledby="storage-title" @formname="billing-storage" @onsubmit="SaveAsync"
+        data-storage data-present="@Storage.Gigabytes" data-waiting="@Storage.NextGigabytes" data-base="@Base" data-price="@Raw(Storage.Price)"
+        data-step="@Terms.StorageStepGigabytes" data-step-price="@Raw(Terms.StorageStepPrice)" data-period="@Raw(PerPeriod)" data-share="@Raw(Subscription.Share)"
+        data-gb="@T["Gb", "{0}"]" data-total="@T["StorageTotal", "{0}"]" data-total-from="@T["StorageTotalFrom", "{0}", Day]"
+        data-amount="@T[Yearly ? "TotalYear" : "TotalMonth", "{0}"]" data-today="@Today("{0}")" data-keep-until="@T["StorageKeptUntil", OfferWords.Gb(Base + Storage.Gigabytes, T), Day]"
+        data-add="@T["StorageAdd", "{0}"]" data-remove="@T["StorageRemove", "{0}"]" data-keep="@T["StorageKeep", "{0}"]" data-same="@T["StorageSame"]">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="storage-title">@T["Storage"]</h2>
+      <a class="modal-close" href="/organization/offer" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <p>@T["StorageUsed", OfferWords.Used(Billing.StorageUsed, T), OfferWords.Gb(Base + Storage.Gigabytes, T)]</p>
+      <div class="setting-row storage-row"><span>@T["IncludedIn", T["Plan_" + Subscription.Plan].Value]</span><span>@OfferWords.Gb(Included, T)</span></div>
+      @if (Billing.GivenStorageGigabytes > 0)
+      {
+        <div class="setting-row storage-row"><span>@T["StorageGiven"]</span><span>@OfferWords.Gb(Billing.GivenStorageGigabytes, T)</span></div>
+      }
+      <div class="setting-row storage-row">
+        <label for="storage-extra">@T["StorageExtra"]<br /><span class="muted">@T["StoragePrice", OfferWords.Money(Terms.StorageStepPrice), OfferWords.Gb(Terms.StorageStepGigabytes, T)]</span></label>
+        <Stepper Id="storage-extra" Name="Input.Gigabytes" Value="@Chosen.ToString(CultureInfo.InvariantCulture)" Min="0" Max="@PlanLimits.StorageGigabytesMax" Step="@Terms.StorageStepGigabytes"
+                 Unit="@T["GbUnit"]" MinusLabel="@T["StorageLess"]" PlusLabel="@T["StorageMore"]" />
+      </div>
+      <div class="offer-summary" aria-live="polite">
+        <span class="total"><span data-storage-total></span><span data-storage-amount></span></span>
+        <span class="note-inline" data-storage-note></span>
+        <noscript><span class="note-inline">@Today(OfferWords.Money(Terms.StorageStepPrice * Subscription.Share))</span></noscript>
+      </div>
+      @if (Subscription.Plan == Plan.Essential && Billing.LimitsOf(Plan.Essential) is { } limits)
+      {
+        <p class="muted">@T["StorageOrPro", OfferWords.Weight(limits.VideoMegabytes, T), limits.VideoMinutes] <a class="link" href="/organization/offer?upgrade=1">@T["MoveToPro"]</a></p>
+      }
+      @if (failed)
+      {
+        <p class="alert alert-error" role="alert">@T["StorageFailed", OfferWords.Gb(Terms.StorageStepGigabytes, T)]</p>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="/organization/offer">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" data-storage-submit>@T["StorageSave"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  private bool failed;
+
+  [Parameter, EditorRequired]
+  public SubscriptionView Subscription { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public BillingView Billing { get; set; } = default!;
+
+  [Parameter, EditorRequired]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [SupplyParameterFromForm(FormName = "billing-storage")]
+  private StorageForm? Input { get; set; }
+
+  private StorageView Storage => Subscription.Storage;
+
+  private OfferTerms Terms => Billing.Terms;
+
+  private int Included => Billing.LimitsOf(Subscription.Plan)?.StorageGigabytes ?? 0;
+
+  /// <summary>What does not change here: the offer and what the Linkivi team gives.</summary>
+  private int Base => Included + Billing.GivenStorageGigabytes;
+
+  /// <summary>The first addition is ready to buy; afterwards, the window opens on the present storage, or the reduction that waits.</summary>
+  private int Chosen => Input?.Gigabytes ?? Storage.NextGigabytes ?? (Storage.Gigabytes == 0 ? Terms.StorageStepGigabytes : Storage.Gigabytes);
+
+  private bool Yearly => Subscription.Period == BillingPeriod.Yearly;
+
+  private decimal PerPeriod => Linkivi.Organizations.Billing.Subscription.PeriodPrice(1, Subscription.Period, Billing.AnnualFreeMonths);
+
+  private string Day => Subscription.PeriodEnd is { } end ? TimeZoneInfo.ConvertTime(end, Zone).ToString("M", CultureInfo.CurrentCulture) : "";
+
+  private string Today(string amount) =>
+    (Subscription.Trialing ? T["StorageTodayNothing", Day].Value : T["StorageToday", amount, Day].Value) + (Subscription.Card is { } card ? " " + T["StorageCard", card] : "");
+
+  private static string Raw(decimal value) => value.ToString(CultureInfo.InvariantCulture);
+
+  private async Task SaveAsync()
+  {
+    var change = Input?.Gigabytes is { } gigabytes ? await Service.SetStorageAsync(gigabytes) : StorageChange.Refused;
+    if (change != StorageChange.Refused)
+    {
+      Navigation.NavigateTo("/organization/offer?done=Storage" + change);
+      return;
+    }
+
+    failed = true;
+  }
+
+  public sealed class StorageForm
+  {
+    public int? Gigabytes { get; set; }
+  }
+}

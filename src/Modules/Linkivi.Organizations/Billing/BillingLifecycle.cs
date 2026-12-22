@@ -7,8 +7,8 @@ namespace Linkivi.Organizations.Billing;
 
 /// <summary>
 /// What happens with time to the card subscriptions (ADR 0038; facturation.md, rules 11 to 13), run with the offers every five minutes:
-/// a refused payment left 14 days suspends the company, a move to Essential happens at the end of the period, and the screens billed
-/// follow the screens connected.
+/// a refused payment left 14 days suspends the company, a move to Essential or less storage happens at the end of the period, and the screens
+/// billed follow the screens connected.
 /// </summary>
 internal static class BillingLifecycle
 {
@@ -42,12 +42,11 @@ internal static class BillingLifecycle
     private static async Task MoveDownAsync(OrganizationsDbContext db, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var due = await db.Subscriptions.IgnoreQueryFilters()
-            .Where(s => s.NextPlan != null && s.PeriodEnd <= now && s.State != SubscriptionState.Ended)
+            .Where(s => (s.NextPlan != null || s.NextStorageGigabytes != null) && s.PeriodEnd <= now && s.State != SubscriptionState.Ended)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         foreach (var subscription in due)
         {
-            (subscription.Plan, subscription.MonthlyPrice) = (subscription.NextPlan!.Value, subscription.NextPrice ?? subscription.MonthlyPrice);
-            (subscription.NextPlan, subscription.NextPrice) = (null, null);
+            subscription.Turn();
             await db.Organizations.IgnoreQueryFilters().Where(o => o.Id == subscription.OrganizationId)
                 .ExecuteUpdateAsync(o => o.SetProperty(x => x.Plan, subscription.Plan), cancellationToken).ConfigureAwait(false);
         }
@@ -76,8 +75,7 @@ internal static class BillingLifecycle
                 continue;
             }
 
-            var (plan, price) = (subscription.NextPlan ?? subscription.Plan, subscription.NextPrice ?? subscription.MonthlyPrice);
-            var line = await catalog.LineAsync(plan, price, subscription.Period, screens, cancellationToken).ConfigureAwait(false);
+            var line = await catalog.LineAsync(subscription.Billed with { Screens = screens }, subscription.Period, cancellationToken).ConfigureAwait(false);
             await provider.ChangeAsync(subscription.ProviderId, line, screens > subscription.Screens ? Proration.NextPayment : Proration.None, cancellationToken)
                 .ConfigureAwait(false);
             subscription.Screens = screens;

@@ -8,7 +8,7 @@ namespace Linkivi.Immich;
 /// The albums of the organization's Immich server (medias.md, rule 24; ADR 0039): every member browses them, editors and above copy an item
 /// into the library. A key refused marks the server « À reconnecter » until it is connected again.
 /// </summary>
-internal sealed class ImmichAlbumService(ISignedInPerson person, IImmichServer server, ImmichKey access, IMediaLibrary library) : IImmichAlbums
+internal sealed class ImmichAlbumService(ISignedInPerson person, IImmichServer server, ImmichKey access, IMediaLibrary library, IImportRules rules) : IImmichAlbums
 {
     public async Task<ImmichAlbumList> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -91,7 +91,7 @@ internal sealed class ImmichAlbumService(ISignedInPerson person, IImmichServer s
 
         await using (content.ConfigureAwait(false))
         {
-            return await ImmichCopier.ImportAsync(library, found, content, video, cancellationToken).ConfigureAwait(false);
+            return await ImmichCopier.ImportAsync(library, rules, found, content, video, cancellationToken).ConfigureAwait(false);
         }
     }
 }

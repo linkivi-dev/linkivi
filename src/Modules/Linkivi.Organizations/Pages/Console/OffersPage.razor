@@ -6,7 +6,8 @@
 @inject Linkivi.Integrations.Contracts.IPaymentKeys PaymentKeys
 @inject IStringLocalizer<ConsoleText> T
 
-@* Console › Offres (administration.md, rule 18; maquette reglages-offre-achat.html, frame 12): prices excluding VAT, months offered per year. *@
+@* Console › Offres (administration.md, rule 18; maquettes reglages-offre-achat.html and medias-limites-par-offre.html, frames 12): prices excluding VAT,
+   months offered per year, limits of the offers, storage in addition. *@
 <PageTitle>@T["Offers"] · Linkivi</PageTitle>
 
 <div class="page-full">
@@ -34,12 +35,12 @@
           <tbody>
             <tr>
               <td><PlanPill Plan="Plan.Essential" /></td>
-              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-essential" name="Input.Essential" inputmode="decimal" value="@(Input!.Essential ?? Money(v.EssentialPrice))" aria-label="@T["PriceOf", Plan.Essential]" /><span>CHF</span></span></td>
+              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-essential" name="Input.Essential" inputmode="decimal" value="@(Input!.Essential ?? Money(v.Terms.EssentialPrice))" aria-label="@T["PriceOf", Plan.Essential]" /><span>CHF</span></span></td>
               <td>@v.EssentialSubscriptions</td>
             </tr>
             <tr>
               <td><PlanPill Plan="Plan.Pro" /></td>
-              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-pro" name="Input.Pro" inputmode="decimal" value="@(Input.Pro ?? Money(v.ProPrice))" aria-label="@T["PriceOf", Plan.Pro]" /><span>CHF</span></span></td>
+              <td><span class="money @(invalid ? "invalid" : "")"><input id="price-pro" name="Input.Pro" inputmode="decimal" value="@(Input.Pro ?? Money(v.Terms.ProPrice))" aria-label="@T["PriceOf", Plan.Pro]" /><span>CHF</span></span></td>
               <td>@v.ProSubscriptions</td>
             </tr>
           </tbody>
@@ -50,9 +51,33 @@
         <h2>@T["YearlyTitle"]</h2>
         <div class="setting-row">
           <label for="free-months">@T["FreeMonths"]</label>
-          <span class="money @(invalid ? "invalid" : "")"><input id="free-months" name="Input.FreeMonths" inputmode="numeric" value="@(Input.FreeMonths ?? v.AnnualFreeMonths.ToString(CultureInfo.InvariantCulture))" /><span>@T["Months"]</span></span>
+          <span class="money @(invalid ? "invalid" : "")"><input id="free-months" name="Input.FreeMonths" inputmode="numeric" value="@(Input.FreeMonths ?? v.Terms.AnnualFreeMonths.ToString(CultureInfo.InvariantCulture))" /><span>@T["Months"]</span></span>
         </div>
         <p class="muted">@T["YearlyNote"]</p>
+      </section>
+      <section class="section" data-offer-limits>
+        <h2>@T["LimitsTitle"]</h2>
+        <div class="table-scroll">
+          <table class="price-table limit-table">
+            <thead><tr><th>@T["Offer"]</th><th>@T["LimitVideo"]</th><th>@T["LimitMinutes"]</th><th>@T["LimitStorage"]</th></tr></thead>
+            <tbody>
+              <LimitsRow Plan="Plan.Free" Prefix="Input.Trial" Limits="v.Terms.Trial" Input="Input.Trial" Invalid="invalid" />
+              <LimitsRow Plan="Plan.Essential" Prefix="Input.EssentialLimits" Limits="v.Terms.Essential" Input="Input.EssentialLimits" Invalid="invalid" />
+              <LimitsRow Plan="Plan.Pro" Prefix="Input.ProLimits" Limits="v.Terms.Pro" Input="Input.ProLimits" Invalid="invalid" />
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">@T["LimitsNote"]</p>
+      </section>
+      <section class="section">
+        <h2>@T["ExtraStorageTitle"]</h2>
+        <div class="setting-row">
+          <label for="storage-step">@T["StorageStepGives"]</label>
+          <span class="money @(invalid ? "invalid" : "")"><input id="storage-step" name="Input.StorageStep" inputmode="numeric" value="@(Input.StorageStep ?? v.Terms.StorageStepGigabytes.ToString(CultureInfo.InvariantCulture))" /><span>@T["GbUnit"]</span></span>
+          <label for="storage-price">@T["StorageStepFor"]</label>
+          <span class="money @(invalid ? "invalid" : "")"><input id="storage-price" name="Input.StoragePrice" inputmode="decimal" value="@(Input.StoragePrice ?? Money(v.Terms.StorageStepPrice))" /><span>@T["ChfPerMonth"]</span></span>
+        </div>
+        <p class="muted">@T["ExtraStorageNote"]</p>
       </section>
       @if (invalid)
       {
@@ -79,11 +104,16 @@
     payment = await PaymentKeys.GetAsync(CancellationToken.None);
   }
 
+  /// <summary>A field that was not sent keeps its value.</summary>
   private async Task SaveAsync()
   {
-    invalid = !(Parse(Input!.Essential) is { } essential && Parse(Input.Pro) is { } pro
-      && int.TryParse(Input.FreeMonths, NumberStyles.Integer, CultureInfo.InvariantCulture, out var months)
-      && await Prices.SaveAsync(essential, pro, months));
+    var now = view!.Terms;
+    invalid = !(Parse(Input!.Essential, now.EssentialPrice) is { } essential && Parse(Input.Pro, now.ProPrice) is { } pro
+      && LimitsRow.Whole(Input.FreeMonths, now.AnnualFreeMonths) is { } months
+      && LimitsRow.Read(Input.Trial, now.Trial) is { } trialLimits && LimitsRow.Read(Input.EssentialLimits, now.Essential) is { } essentialLimits
+      && LimitsRow.Read(Input.ProLimits, now.Pro) is { } proLimits
+      && LimitsRow.Whole(Input.StorageStep, now.StorageStepGigabytes) is { } step && Parse(Input.StoragePrice, now.StorageStepPrice) is { } stepPrice
+      && await Prices.SaveAsync(new OfferTerms(essential, pro, months, trialLimits, essentialLimits, proLimits, step, stepPrice)));
     saved = !invalid;
     if (saved)
     {
@@ -93,8 +123,8 @@
   }
 
   /// <summary>« 12.50 » or « 12,50 ».</summary>
-  private static decimal? Parse(string? text) =>
-    decimal.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : null;
+  private static decimal? Parse(string? text, decimal present) =>
+    text is null ? present : decimal.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : null;
 
   private static string Money(decimal price) => price.ToString("0.00", CultureInfo.CurrentCulture);
 
@@ -105,5 +135,15 @@
     public string? Pro { get; set; }
 
     public string? FreeMonths { get; set; }
+
+    public LimitsRow.LimitsForm? Trial { get; set; }
+
+    public LimitsRow.LimitsForm? EssentialLimits { get; set; }
+
+    public LimitsRow.LimitsForm? ProLimits { get; set; }
+
+    public string? StorageStep { get; set; }
+
+    public string? StoragePrice { get; set; }
   }
 }
