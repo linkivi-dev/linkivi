@@ -11,18 +11,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Google;
 
-/// <summary>The copies waiting, done one at a time.</summary>
+/// <summary>
+/// The copies waiting, done one at a time: those of Google Drive in a line of their own, so that a heavy video never holds up the presentations
+/// and the documents.
+/// </summary>
 internal sealed class GoogleCopyQueue
 {
-    private readonly Channel<Guid> waiting = Channel.CreateUnbounded<Guid>();
+    private readonly Channel<Guid> pages = Channel.CreateUnbounded<Guid>();
+    private readonly Channel<Guid> drive = Channel.CreateUnbounded<Guid>();
 
-    public ChannelReader<Guid> Reader => waiting.Reader;
+    public IReadOnlyList<ChannelReader<Guid>> Lines => [pages.Reader, drive.Reader];
 
-    public void Enqueue(Guid copyId) => waiting.Writer.TryWrite(copyId);
+    public void Enqueue(Guid copyId, GoogleFileKind kind) => (kind == GoogleFileKind.Drive ? drive : pages).Writer.TryWrite(copyId);
 }
 
 /// <summary>
-/// Copies the presentations and the documents in the background (applications.md, rules 123 and 129; ADR 0043), each in a scope of its own, as the member who asked for it with
+/// Copies the presentations, the documents and the files of Google Drive in the background (applications.md, rules 123, 129 and 130; ADR 0043), each in a scope of its own, as the member who asked for it with
 /// the rights they have now (ADR 0017). Copies cut short by a restart start again.
 /// </summary>
 internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceScopeFactory scopes, ILogger<GoogleCopyWorker> logger) : BackgroundService
@@ -38,7 +42,12 @@ internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceSc
             LogResumeFailed(logger, error);
         }
 
-        await foreach (var id in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+        await Task.WhenAll(queue.Lines.Select(line => FollowAsync(line, stoppingToken))).ConfigureAwait(false);
+    }
+
+    private async Task FollowAsync(ChannelReader<Guid> line, CancellationToken stoppingToken)
+    {
+        await foreach (var id in line.ReadAllAsync(stoppingToken).ConfigureAwait(false))
         {
             try
             {
@@ -57,8 +66,8 @@ internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceSc
         await using var scope = scopes.CreateAsyncScope();
         var waiting = await scope.ServiceProvider.GetRequiredService<GoogleDbContext>().Copies.IgnoreQueryFilters()
             .Where(e => e.State == GoogleCopyState.Waiting || e.State == GoogleCopyState.Running)
-            .OrderBy(e => e.RequestedAt).Select(e => e.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
-        waiting.ForEach(queue.Enqueue);
+            .OrderBy(e => e.RequestedAt).Select(e => new { e.Id, e.Kind }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        waiting.ForEach(e => queue.Enqueue(e.Id, e.Kind));
     }
 
     private async Task RunAsync(Guid id, CancellationToken cancellationToken)

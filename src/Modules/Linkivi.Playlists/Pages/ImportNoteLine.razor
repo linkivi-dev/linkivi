@@ -32,7 +32,12 @@
     _ => [],
   };
 
-  /// <summary>The refusal of a copy from Google, for a presentation that becomes « <paramref name="name"/> ».</summary>
-  public static IReadOnlyList<ImportedFile> Of(Linkivi.Google.Contracts.GoogleCopyProblem? problem, string name) =>
-    problem == Linkivi.Google.Contracts.GoogleCopyProblem.StorageFull ? [new ImportedFile(name, ImportRefusal.StorageFull)] : [];
+  /// <summary>The refusal of a copy from Google, for a file that becomes « <paramref name="name"/> ».</summary>
+  public static IReadOnlyList<ImportedFile> Of(Linkivi.Google.Contracts.GoogleCopyProblem? problem, string name) => problem switch
+  {
+    Linkivi.Google.Contracts.GoogleCopyProblem.TooHeavy => [new ImportedFile(name, ImportRefusal.TooHeavyForOffer)],
+    Linkivi.Google.Contracts.GoogleCopyProblem.TooLong => [new ImportedFile(name, ImportRefusal.TooLongForOffer)],
+    Linkivi.Google.Contracts.GoogleCopyProblem.StorageFull => [new ImportedFile(name, ImportRefusal.StorageFull)],
+    _ => [],
+  };
 }

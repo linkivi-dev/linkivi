@@ -5,7 +5,7 @@ using SkiaSharp;
 namespace Linkivi.Google;
 
 /// <summary>
-/// The files of the fake Google Drive, its spreadsheets in <see cref="Sheets"/> and its documents in <see cref="Docs"/>; its presentations are those of the maquette (applications-google.html), with neutral names: their slides are drawn on
+/// The files of the fake Google Drive, its spreadsheets in <see cref="Sheets"/> its documents in <see cref="Docs"/> and its images, videos and PDFs in <see cref="Drive"/>; its presentations are those of the maquette (applications-google.html), with neutral names: their slides are drawn on
 /// demand. The tests change, delete or break them.
 /// </summary>
 internal sealed class FakeGoogleFiles : IGoogleFileSource
@@ -30,6 +30,8 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
 
     public FakeGoogleDocs Docs { get; } = new();
 
+    public FakeGoogleDrive Drive { get; } = new();
+
     /// <summary>Google does not answer.</summary>
     public bool Down { get; set; }
 
@@ -41,7 +43,8 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
 
     public static IEnumerable<(string Id, string Name, GoogleFileKind Kind)> All =>
         Decks.Select(d => (d.Id, d.Name, GoogleFileKind.Slides)).Concat(FakeGoogleSheets.All.Select(s => (s.Id, s.Name, GoogleFileKind.Sheets)))
-            .Concat(FakeGoogleDocs.All.Select(d => (d.Id, d.Name, GoogleFileKind.Docs)));
+            .Concat(FakeGoogleDocs.All.Select(d => (d.Id, d.Name, GoogleFileKind.Docs)))
+            .Concat(FakeGoogleDrive.All.Select(f => (f.Id, f.Name, GoogleFileKind.Drive)));
 
     /// <summary>A file changed in Google at <paramref name="at"/>.</summary>
     public void Change(string fileId, DateTimeOffset at) => changed[fileId] = at;
@@ -54,7 +57,7 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
     public Task<DateTimeOffset?> ChangedAsync(string access, string fileId, CancellationToken cancellationToken)
     {
         Answer();
-        return Task.FromResult(Find(fileId) is null && Sheet(fileId) is null && Doc(fileId) is null ? (DateTimeOffset?)null : At(fileId));
+        return Task.FromResult(Find(fileId) is null && Sheet(fileId) is null && Doc(fileId) is null && Kept(fileId) is null ? (DateTimeOffset?)null : At(fileId));
     }
 
     public Task<GoogleFound?> FindAsync(string access, string fileId, CancellationToken cancellationToken)
@@ -69,7 +72,8 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
             }
             : Sheet(fileId) is { } sheet
                 ? new GoogleFound(fileId, sheet, At(fileId), GoogleFileKind.Sheets) { Tabs = Sheets.Tabs(fileId) }
-                : Doc(fileId) is { } doc ? new GoogleFound(fileId, doc, At(fileId), GoogleFileKind.Docs) : null);
+                : Doc(fileId) is { } doc ? new GoogleFound(fileId, doc, At(fileId), GoogleFileKind.Docs)
+                : Kept(fileId)?.Found(At(fileId)));
     }
 
     public Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken)
@@ -82,6 +86,19 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
     {
         Answer();
         return Task.FromResult(Doc(fileId) is null ? null : Docs.Pdf(fileId));
+    }
+
+    public Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken)
+    {
+        Answer();
+        if (Drive.Cut.ContainsKey(fileId))
+        {
+            throw new IOException("The fake Google stops in the middle of this file.");
+        }
+
+        return Kept(fileId) is { } file && !Drive.Refused.ContainsKey(fileId)
+            ? Task.FromResult(Drive.Content(file))
+            : throw new GoogleFileRefusedException("The fake Google does not give this file.");
     }
 
     public Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
@@ -102,7 +119,8 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
         Answer();
         return Task.FromResult<Stream?>(Find(fileId) is { } deck ? new MemoryStream(deck.Draw(1, 0.2f))
             : Sheet(fileId) is { } sheet ? new MemoryStream(FakeGoogleSheets.Thumbnail(sheet))
-            : Doc(fileId) is { } doc ? new MemoryStream(FakeGoogleDocs.Thumbnail(doc)) : null);
+            : Doc(fileId) is { } doc ? new MemoryStream(FakeGoogleDocs.Thumbnail(doc))
+            : Kept(fileId) is { } file ? new MemoryStream(file.Thumbnail()) : null);
     }
 
     private FakeDeck? Find(string fileId) => deleted.ContainsKey(fileId) ? null : Array.Find(Decks, d => d.Id == fileId);
@@ -111,6 +129,8 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
     private string? Sheet(string fileId) => deleted.ContainsKey(fileId) ? null : FakeGoogleSheets.NameOf(fileId);
 
     private string? Doc(string fileId) => deleted.ContainsKey(fileId) ? null : FakeGoogleDocs.NameOf(fileId);
+
+    private FakeDriveFile? Kept(string fileId) => deleted.ContainsKey(fileId) ? null : FakeGoogleDrive.Find(fileId);
 
     private DateTimeOffset At(string fileId) => changed.TryGetValue(fileId, out var at) ? at : Changed;
 

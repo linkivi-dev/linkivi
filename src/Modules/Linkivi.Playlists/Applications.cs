@@ -45,6 +45,9 @@ internal static class Applications
     /// <summary>The documents of the company's Google account (applications.md, rule 129), installed from the Store.</summary>
     public const string GoogleDocs = Contracts.IInstalledApplications.GoogleDocs;
 
+    /// <summary>The images, videos and PDFs of the company's Google account (applications.md, rule 130), installed from the Store.</summary>
+    public const string GoogleDrive = Contracts.IInstalledApplications.GoogleDrive;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -74,6 +77,7 @@ internal static class Applications
         application == Canva ? ReadCanva(application, settings) is { Played: [var page, ..] } ? page : null
         : IsGooglePages(application) ? ReadGooglePages(application, settings) is { Played: [var slide, ..] } ? slide : null
         : application == Immich ? ReadImmich(application, settings) is { Played: [var item, ..] } ? item.MediaId : null
+        : application == GoogleDrive ? ReadGoogleDrive(application, settings) is { Played: [var picture, ..] } ? picture.MediaId : null
         : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
     /// <summary>The settings of a slideshow content; null for another application.</summary>
@@ -123,6 +127,12 @@ internal static class Applications
 
     public static string Write(GoogleSheetsSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of a Google Drive content; null for another application.</summary>
+    public static GoogleDriveSettings? ReadGoogleDrive(string application, string settings) =>
+        application == GoogleDrive ? JsonSerializer.Deserialize<GoogleDriveSettings>(settings, Json) : null;
+
+    public static string Write(GoogleDriveSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The settings of an « Album Immich » content; null for another application.</summary>
     public static ImmichSettings? ReadImmich(string application, string settings) =>
         application == Immich ? JsonSerializer.Deserialize<ImmichSettings>(settings, Json) : null;
@@ -136,6 +146,7 @@ internal static class Applications
         : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
         : ReadGooglePages(application, settings) is { } google ? (google.From, google.To, google.NameShown)
         : ReadGoogleSheets(application, settings) is { } sheet ? (sheet.From, sheet.To, sheet.NameShown)
+        : ReadGoogleDrive(application, settings) is { } drive ? (drive.From, drive.To, drive.NameShown)
         : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
@@ -162,6 +173,8 @@ internal static class Applications
                 ? ReadCanva(application, settings)?.Pages ?? []
             : IsGooglePages(application)
                 ? ReadGooglePages(application, settings)?.Pages ?? []
+            : application == GoogleDrive
+                ? ReadGoogleDrive(application, settings)?.Files.SelectMany(f => f.Pages) ?? []
             : application == Immich
                 ? ReadImmich(application, settings)?.Items.Select(i => i.MediaId) ?? []
             : IsSlideshow(application)

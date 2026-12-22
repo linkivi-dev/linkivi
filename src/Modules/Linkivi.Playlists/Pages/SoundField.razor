@@ -1,7 +1,7 @@
 @* The sound of a video: off, or a volume from 1 to 100 % of the device's (applications.md, rules 7 and 41). *@
 @inject IStringLocalizer<PlaylistText> T
 <div class="set">
-  <label class="switch" for="@SwitchId"><span>@T["Sound"]@Mark</span><input id="@SwitchId" class="sr-only" type="checkbox" name="@("Sound" + Suffix)" value="on" checked="@On" /><span class="track" aria-hidden="true"></span></label>
+  <label class="switch" for="@SwitchId"><span>@(Label ?? T["Sound"])@Mark</span><input id="@SwitchId" class="sr-only" type="checkbox" name="@("Sound" + Suffix)" value="on" checked="@On" /><span class="track" aria-hidden="true"></span></label>
   <div class="volume when-sound">
     <Icon Name="volume" Class="i-sm" />
     <label class="sr-only" for="@Id">@T["Volume"]</label>
@@ -23,6 +23,10 @@
   /// <summary>« .{id} » for a video of a slideshow; empty otherwise.</summary>
   [Parameter]
   public string Suffix { get; set; } = "";
+
+  /// <summary>Instead of « Son ».</summary>
+  [Parameter]
+  public string? Label { get; set; }
 
   [Parameter]
   public bool Hint { get; set; }

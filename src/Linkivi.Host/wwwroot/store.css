@@ -144,6 +144,14 @@
 .pv-doc .page i { position: static; height: 3px; background: #c4c7cc; border-radius: 2px; margin-top: 6px; }
 .pv-doc .page i.t { height: 6px; width: 70%; background: #1a73e8; margin: 0 0 4px; }
 .pv-doc .page i.s { width: 55%; }
+.pv-drive { background: #101826; }
+.pv-drive > i { top: 14%; bottom: 14%; border-radius: 3px; overflow: hidden; }
+.pv-drive .p1 { left: 5%; width: 42%; background: linear-gradient(160deg, #8ecae6, #219ebc 55%, #2a6f3e 56%, #1b4332); }
+.pv-drive .p2 { left: 50%; width: 24%; background: linear-gradient(135deg, #6d597a, #355070); }
+.pv-drive .p2 .play { top: 50%; width: 62%; }
+.pv-drive .p3 { left: 77%; right: 5%; background: #fff; padding: 5% 3%; }
+.pv-drive .p3 i { position: static; display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: #c4c7cc; }
+.pv-drive .p3 i.s { width: 55%; }
 .pv-sheet { background: #0b1f3a; }
 .pv-sheet .line { position: static; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 6%; margin: 0 9%; height: 17%; align-items: center; border-bottom: 1px solid #27405f; }
 .pv-sheet .line:first-child { margin-top: 5%; }

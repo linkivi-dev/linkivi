@@ -370,7 +370,8 @@
     const radios = Array.from(picker.querySelectorAll(".tile input[type=radio]"));
     const boxes = Array.from(picker.querySelectorAll("input[type=checkbox]"));
     const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-    // Several media (slideshows): the order of the clicks is the order posted, and numbers the tiles (applications.md, rule 34).
+    const posted = boxes[0]?.name;
+    // Several media (slideshows) or files of Google Drive: the order of the clicks is the order posted, and numbers the tiles (applications.md, rule 34).
     const order = [];
     const renderMany = () => {
       picker.querySelectorAll("input[data-order]").forEach((input) => input.remove());
@@ -378,7 +379,7 @@
         box.closest(".tile").querySelector(".check").dataset.n = String(index + 1);
         const hidden = document.createElement("input");
         hidden.type = "hidden";
-        hidden.name = "MediaId";
+        hidden.name = posted;
         hidden.value = box.value;
         hidden.dataset.order = "";
         picker.append(hidden);

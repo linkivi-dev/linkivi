@@ -56,14 +56,24 @@ internal static class GoogleFileEndpoints
                 ? Results.Json(new { problem = table.Problem.ToString(), table.ReadAt, table.Rows })
                 : Results.NotFound();
         });
-        endpoints.MapGet(IGoogleFiles.CopiesPath + "/{id:guid}", async (Guid id, IGoogleFiles files, CancellationToken cancellationToken) =>
-            (await files.FindCopiesAsync([id], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(id) is { } copy
-                ? Results.Json(new { state = copy.State.ToString().ToLowerInvariant(), done = copy.Slides.Count, total = copy.SlideCount })
-                : Results.NotFound());
+        endpoints.MapGet(IGoogleFiles.CopiesPath + "/{ids}", async (string ids, IGoogleFiles files, CancellationToken cancellationToken) => Progress((await files.FindCopiesAsync(
+            ids.Split(',').Take(IGoogleFiles.MaxSlides).Select(id => Guid.TryParse(id, out var copy) ? copy : Guid.Empty), cancellationToken).ConfigureAwait(false)).Values.ToList()));
         if (fake)
         {
             endpoints.MapGet(FakeGooglePicker.Path, (IStringLocalizer<GoogleText> t) => Results.Content(FakeGooglePicker.Script(t), "text/javascript; charset=utf-8"));
         }
+    }
+
+    /// <summary>The slides of a copy, or, for the files of a Google Drive content followed together, how many are finished.</summary>
+    private static IResult Progress(List<GoogleCopyView> copies)
+    {
+        if (copies is [var one])
+        {
+            return Results.Json(new { state = one.State.ToString().ToLowerInvariant(), done = one.Slides.Count, total = one.SlideCount });
+        }
+
+        var ended = copies.Count(c => c.State is GoogleCopyState.Done or GoogleCopyState.Failed);
+        return copies.Count == 0 ? Results.NotFound() : Results.Json(new { state = ended == copies.Count ? "done" : "running", done = ended, total = copies.Count });
     }
 
     /// <summary>The number of Linkivi's Google Cloud project, which begins its client id: Google's window gives Linkivi the files picked with it.</summary>

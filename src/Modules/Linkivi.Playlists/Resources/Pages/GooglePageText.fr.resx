@@ -113,8 +113,8 @@
   <data name="SkippedSlide" xml:space="preserve"><value>Diapositive ignorée dans Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>Un clic sur une diapositive la montre ; sa coche dit si elle passe.</value></data>
   <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides et Google Docs attendent ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides ou Google Docs. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides, Google Docs et Google Drive attendent ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides, Google Docs ou Google Drive. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
   <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Google refuse l’accès. Les écrans gardent les dernières versions.</value></data>
   <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec ce qui a déjà été repris.</value></data>
   <data name="Managed" xml:space="preserve"><value>Compte Google · géré par les administrateurs</value></data>
@@ -125,7 +125,7 @@
   <data name="FilesMany" xml:space="preserve"><value>{0} fichiers choisis</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="DisconnectTitle" xml:space="preserve"><value>Déconnecter le compte Google ?</value></data>
-  <data name="DisconnectText" xml:space="preserve"><value>Les contenus déjà placés continuent de passer, avec les diapositives, les pages et les valeurs déjà reprises. Ils ne se mettent plus à jour.</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>Les contenus déjà placés continuent de passer, avec ce qui a déjà été repris. Ils ne se mettent plus à jour.</value></data>
   <data name="DisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, il faudra peut-être choisir de nouveau les fichiers.</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>Le compte Google {0} est connecté.</value></data>
   <data name="DoneDisconnected" xml:space="preserve"><value>Le compte Google est déconnecté.</value></data>
@@ -276,4 +276,70 @@
   <data name="DocsNextPage" xml:space="preserve"><value>Avancer dans le document</value></data>
   <data name="BadgeUnfitAllTooLong" xml:space="preserve"><value>Dure plus de 60 minutes</value></data>
   <data name="DocsUnfitAllTooLong" xml:space="preserve"><value>Ce document dure plus de 60 minutes : il ne passe pas sur les écrans. Raccourcissez la durée par page ou accélérez le défilement, puis enregistrez.</value></data>
+  <data name="DrivePickTitle" xml:space="preserve"><value>Choisir des fichiers Google Drive</value></data>
+  <data name="DriveSearchPlaceholder" xml:space="preserve"><value>Rechercher un fichier</value></data>
+  <data name="DriveCountOne" xml:space="preserve"><value>1 fichier</value></data>
+  <data name="DriveCountMany" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="DriveRefusedOne" xml:space="preserve"><value>1 fichier n’a pas pu être lu : images, vidéos et PDF seulement.</value></data>
+  <data name="DriveRefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas été pris : images, vidéos et PDF seulement, 100 à la fois.</value></data>
+  <data name="DriveFiles" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="DriveNoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour choisir des fichiers.</value></data>
+  <data name="DriveEmptyTitle" xml:space="preserve"><value>Aucun fichier choisi</value></data>
+  <data name="DriveEmptyText" xml:space="preserve"><value>Choisissez des images, des vidéos et des PDF dans Google Drive. Ils resteront ici pour toutes vos listes.</value></data>
+  <data name="DriveNoMatch" xml:space="preserve"><value>Aucun fichier ne correspond à « {0} ».</value></data>
+  <data name="DriveAllThere" xml:space="preserve"><value>Tous les fichiers choisis sont déjà dans ce contenu.</value></data>
+  <data name="DriveStillHint" xml:space="preserve"><value>Les fichiers cochés passent l’un après l’autre, dans un seul contenu. Un PDF donne une image par page.</value></data>
+  <data name="DriveChosenNone" xml:space="preserve"><value>Aucun fichier choisi</value></data>
+  <data name="DriveChosen" xml:space="preserve"><value>Fichiers choisis : {0}</value></data>
+  <data name="DriveAddedAtEnd" xml:space="preserve"><value>Ajoutés à la fin de la liste, dans un seul contenu.</value></data>
+  <data name="DriveAddedAt" xml:space="preserve"><value>Ajoutés en position {0}, dans un seul contenu.</value></data>
+  <data name="DriveReplacesFile" xml:space="preserve"><value>Ajoutés après les fichiers du contenu.</value></data>
+  <data name="DriveUseFile" xml:space="preserve"><value>Ajouter ces fichiers</value></data>
+  <data name="DriveNothingChosen" xml:space="preserve"><value>Choisissez au moins un fichier.</value></data>
+  <data name="DriveGone" xml:space="preserve"><value>Ces fichiers ont été supprimés de Google Drive, ou ne sont plus partagés avec le compte de l’entreprise.</value></data>
+  <data name="DriveTooMany" xml:space="preserve"><value>Un contenu passe au plus 100 images, vidéos et pages.</value></data>
+  <data name="DriveTooLong" xml:space="preserve"><value>Ce contenu passerait plus de 100 images, vidéos et pages, ou durerait plus de 60 minutes.</value></data>
+  <data name="DriveFormImage" xml:space="preserve"><value>Image</value></data>
+  <data name="DriveFormVideo" xml:space="preserve"><value>Vidéo</value></data>
+  <data name="DriveFormPdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="DriveVideoOf" xml:space="preserve"><value>Vidéo · {0}</value></data>
+  <data name="DrivePdfOne" xml:space="preserve"><value>PDF · 1 page</value></data>
+  <data name="DrivePdfMany" xml:space="preserve"><value>PDF · {0} pages</value></data>
+  <data name="DriveFilesOne" xml:space="preserve"><value>1 fichier</value></data>
+  <data name="DriveFilesMany" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="DriveBadgeEach" xml:space="preserve"><value>{0} s chacun</value></data>
+  <data name="DriveBadgePreparing" xml:space="preserve"><value>Préparation · fichier {0} sur {1}</value></data>
+  <data name="DriveUpdatingSlide" xml:space="preserve"><value>Mise à jour · fichier {0} sur {1}</value></data>
+  <data name="DriveBadgeChanged" xml:space="preserve"><value>Modifié dans Google</value></data>
+  <data name="DriveBadgeGoneOne" xml:space="preserve"><value>1 fichier supprimé de Google Drive</value></data>
+  <data name="DriveBadgeGoneMany" xml:space="preserve"><value>{0} fichiers supprimés de Google Drive</value></data>
+  <data name="DriveBadgeFailedOne" xml:space="preserve"><value>1 fichier n’a pas pu être repris</value></data>
+  <data name="DriveBadgeFailedMany" xml:space="preserve"><value>{0} fichiers n’ont pas pu être repris</value></data>
+  <data name="DriveBadgeTooMuch" xml:space="preserve"><value>Plus de 100 images ou de 60 minutes</value></data>
+  <data name="DriveBadgeUnfit" xml:space="preserve"><value>Nouvelle version trop longue</value></data>
+  <data name="DriveTooMuch" xml:space="preserve"><value>Ce contenu a plus de 100 images, vidéos et pages, ou dure plus de 60 minutes : il ne passe pas sur les écrans. Décochez des fichiers ou raccourcissez la durée, puis enregistrez.</value></data>
+  <data name="DriveUnfit" xml:space="preserve"><value>Avec les nouveaux fichiers, ce contenu aurait plus de 100 images, vidéos et pages, ou durerait plus de 60 minutes. La version d’avant continue de passer. Décochez des fichiers ou raccourcissez la durée, enregistrez, puis mettez à jour.</value></data>
+  <data name="DriveNotTaken" xml:space="preserve"><value>Des fichiers n’ont pas pu être repris ; ce qu’ils montraient avant continue de passer.</value></data>
+  <data name="DriveProblemRefused" xml:space="preserve"><value>Google ne donne pas ce fichier, ou Linkivi ne sait pas le lire (100 pages et 50 Mo au plus pour un PDF)</value></data>
+  <data name="DriveProblemTooHeavy" xml:space="preserve"><value>trop lourd pour votre offre</value></data>
+  <data name="DriveProblemTooLong" xml:space="preserve"><value>trop longue pour votre offre</value></data>
+  <data name="DriveTaken" xml:space="preserve"><value>Repris de Google le {0}</value></data>
+  <data name="DriveAutoUpdated" xml:space="preserve"><value>Mis à jour automatiquement le {0}</value></data>
+  <data name="DriveUpdateEnded" xml:space="preserve"><value>C’est fini : fermez la fenêtre pour voir les fichiers.</value></data>
+  <data name="DriveLostUpdate" xml:space="preserve"><value>Compte Google à reconnecter : la mise à jour attend. Les fichiers actuels continuent de passer.</value></data>
+  <data name="DriveUpToDate" xml:space="preserve"><value>Aucun fichier n’a changé dans Google Drive.</value></data>
+  <data name="DriveGoneShort" xml:space="preserve"><value>Supprimé de Google Drive</value></data>
+  <data name="DriveFailedShort" xml:space="preserve"><value>Non repris</value></data>
+  <data name="DriveGoneText" xml:space="preserve"><value>Ce fichier a été supprimé de Google Drive, ou n’est plus partagé avec ce compte. La dernière version reprise continue de passer.</value></data>
+  <data name="DriveNoFile" xml:space="preserve"><value>Gardez au moins un fichier coché.</value></data>
+  <data name="DriveAddMore" xml:space="preserve"><value>Ajouter depuis Google Drive…</value></data>
+  <data name="DriveOpen" xml:space="preserve"><value>Ouvrir {0} dans Google Drive</value></data>
+  <data name="DriveRemove" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="DrivePasses" xml:space="preserve"><value>Diffuser {0}</value></data>
+  <data name="DriveSeconds" xml:space="preserve"><value>Durée par image ou page</value></data>
+  <data name="DrivePlusOne" xml:space="preserve"><value> + 1 vidéo</value></data>
+  <data name="DrivePlusMany" xml:space="preserve"><value> + {0} vidéos</value></data>
+  <data name="DriveSound" xml:space="preserve"><value>Son des vidéos</value></data>
+  <data name="DriveNoPagesYet" xml:space="preserve"><value>Les fichiers arrivent dès que la préparation est finie.</value></data>
+  <data name="DriveStripHint" xml:space="preserve"><value>On glisse une vignette pour changer l’ordre ; sa coche dit si elle passe. Un PDF donne une image par page. 100 images, vidéos et pages, et 60 minutes au plus.</value></data>
 </root>

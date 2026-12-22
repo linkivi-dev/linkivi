@@ -113,8 +113,8 @@
   <data name="SkippedSlide" xml:space="preserve"><value>Slide skipped in Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>A click on a slide shows it; its tick says whether it plays.</value></data>
   <data name="AutoTitle" xml:space="preserve"><value>Automatic update</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>A file changed in Google is taken again within 10 minutes. Google Slides and Google Docs then wait for “Publish”; Google Sheets tables reach the screens directly.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Google” in each Google Slides or Google Docs content. Google Sheets tables still reach the screens on their own.</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>A file changed in Google is taken again within 10 minutes. Google Slides, Google Docs and Google Drive then wait for “Publish”; Google Sheets tables reach the screens directly.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Google” in each Google Slides, Google Docs or Google Drive content. Google Sheets tables still reach the screens on their own.</value></data>
   <data name="AccountLost" xml:space="preserve"><value>To reconnect: Google refuses the access. The screens keep the last versions.</value></data>
   <data name="KeptLocked" xml:space="preserve"><value>Kept; it comes back as soon as Google is available again. The contents play with what was already taken.</value></data>
   <data name="Managed" xml:space="preserve"><value>Google account · managed by the administrators</value></data>
@@ -276,4 +276,70 @@
   <data name="DocsNextPage" xml:space="preserve"><value>Move on in the document</value></data>
   <data name="BadgeUnfitAllTooLong" xml:space="preserve"><value>Longer than 60 minutes</value></data>
   <data name="DocsUnfitAllTooLong" xml:space="preserve"><value>This document lasts more than 60 minutes: it does not play on the screens. Shorten the duration per page or scroll faster, then save.</value></data>
+  <data name="DrivePickTitle" xml:space="preserve"><value>Choose files from Google Drive</value></data>
+  <data name="DriveSearchPlaceholder" xml:space="preserve"><value>Search for a file</value></data>
+  <data name="DriveCountOne" xml:space="preserve"><value>1 file</value></data>
+  <data name="DriveCountMany" xml:space="preserve"><value>{0} files</value></data>
+  <data name="DriveRefusedOne" xml:space="preserve"><value>1 file could not be read: images, videos and PDFs only.</value></data>
+  <data name="DriveRefusedMany" xml:space="preserve"><value>{0} files were not taken: images, videos and PDFs only, 100 at a time.</value></data>
+  <data name="DriveFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="DriveNoneText" xml:space="preserve"><value>Connect the company’s Google account to choose files.</value></data>
+  <data name="DriveEmptyTitle" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="DriveEmptyText" xml:space="preserve"><value>Choose images, videos and PDFs in Google Drive. They will stay here for all your playlists.</value></data>
+  <data name="DriveNoMatch" xml:space="preserve"><value>No file matches “{0}”.</value></data>
+  <data name="DriveAllThere" xml:space="preserve"><value>All the files chosen are already in this content.</value></data>
+  <data name="DriveStillHint" xml:space="preserve"><value>The files ticked play one after the other, in one content. A PDF gives one image per page.</value></data>
+  <data name="DriveChosenNone" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="DriveChosen" xml:space="preserve"><value>Files chosen: {0}</value></data>
+  <data name="DriveAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist, in one content.</value></data>
+  <data name="DriveAddedAt" xml:space="preserve"><value>Added at position {0}, in one content.</value></data>
+  <data name="DriveReplacesFile" xml:space="preserve"><value>Added after the files of the content.</value></data>
+  <data name="DriveUseFile" xml:space="preserve"><value>Add these files</value></data>
+  <data name="DriveNothingChosen" xml:space="preserve"><value>Choose at least one file.</value></data>
+  <data name="DriveGone" xml:space="preserve"><value>These files were deleted from Google Drive, or are no longer shared with the company’s account.</value></data>
+  <data name="DriveTooMany" xml:space="preserve"><value>A content plays at most 100 images, videos and pages.</value></data>
+  <data name="DriveTooLong" xml:space="preserve"><value>This content would play more than 100 images, videos and pages, or last more than 60 minutes.</value></data>
+  <data name="DriveFormImage" xml:space="preserve"><value>Image</value></data>
+  <data name="DriveFormVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="DriveFormPdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="DriveVideoOf" xml:space="preserve"><value>Video · {0}</value></data>
+  <data name="DrivePdfOne" xml:space="preserve"><value>PDF · 1 page</value></data>
+  <data name="DrivePdfMany" xml:space="preserve"><value>PDF · {0} pages</value></data>
+  <data name="DriveFilesOne" xml:space="preserve"><value>1 file</value></data>
+  <data name="DriveFilesMany" xml:space="preserve"><value>{0} files</value></data>
+  <data name="DriveBadgeEach" xml:space="preserve"><value>{0} s each</value></data>
+  <data name="DriveBadgePreparing" xml:space="preserve"><value>Preparing · file {0} of {1}</value></data>
+  <data name="DriveUpdatingSlide" xml:space="preserve"><value>Updating · file {0} of {1}</value></data>
+  <data name="DriveBadgeChanged" xml:space="preserve"><value>Changed in Google</value></data>
+  <data name="DriveBadgeGoneOne" xml:space="preserve"><value>1 file deleted from Google Drive</value></data>
+  <data name="DriveBadgeGoneMany" xml:space="preserve"><value>{0} files deleted from Google Drive</value></data>
+  <data name="DriveBadgeFailedOne" xml:space="preserve"><value>1 file could not be taken</value></data>
+  <data name="DriveBadgeFailedMany" xml:space="preserve"><value>{0} files could not be taken</value></data>
+  <data name="DriveBadgeTooMuch" xml:space="preserve"><value>More than 100 images or 60 minutes</value></data>
+  <data name="DriveBadgeUnfit" xml:space="preserve"><value>New version too long</value></data>
+  <data name="DriveTooMuch" xml:space="preserve"><value>This content has more than 100 images, videos and pages, or lasts more than 60 minutes: it does not play on the screens. Untick files or shorten the duration, then save.</value></data>
+  <data name="DriveUnfit" xml:space="preserve"><value>With the new files, this content would have more than 100 images, videos and pages, or last more than 60 minutes. The version before keeps playing. Untick files or shorten the duration, save, then update.</value></data>
+  <data name="DriveNotTaken" xml:space="preserve"><value>Some files could not be taken; what they showed before keeps playing.</value></data>
+  <data name="DriveProblemRefused" xml:space="preserve"><value>Google does not give this file, or Linkivi cannot read it (100 pages and 50 MB at most for a PDF)</value></data>
+  <data name="DriveProblemTooHeavy" xml:space="preserve"><value>too heavy for your plan</value></data>
+  <data name="DriveProblemTooLong" xml:space="preserve"><value>too long for your plan</value></data>
+  <data name="DriveTaken" xml:space="preserve"><value>Taken from Google on {0}</value></data>
+  <data name="DriveAutoUpdated" xml:space="preserve"><value>Updated automatically on {0}</value></data>
+  <data name="DriveUpdateEnded" xml:space="preserve"><value>Done: close the window to see the files.</value></data>
+  <data name="DriveLostUpdate" xml:space="preserve"><value>Google account to reconnect: the update waits. The current files keep playing.</value></data>
+  <data name="DriveUpToDate" xml:space="preserve"><value>No file has changed in Google Drive.</value></data>
+  <data name="DriveGoneShort" xml:space="preserve"><value>Deleted from Google Drive</value></data>
+  <data name="DriveFailedShort" xml:space="preserve"><value>Not taken</value></data>
+  <data name="DriveGoneText" xml:space="preserve"><value>This file was deleted from Google Drive, or is no longer shared with this account. The last version taken keeps playing.</value></data>
+  <data name="DriveNoFile" xml:space="preserve"><value>Keep at least one file ticked.</value></data>
+  <data name="DriveAddMore" xml:space="preserve"><value>Add from Google Drive…</value></data>
+  <data name="DriveOpen" xml:space="preserve"><value>Open {0} in Google Drive</value></data>
+  <data name="DriveRemove" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="DrivePasses" xml:space="preserve"><value>Show {0}</value></data>
+  <data name="DriveSeconds" xml:space="preserve"><value>Duration per image or page</value></data>
+  <data name="DrivePlusOne" xml:space="preserve"><value> + 1 video</value></data>
+  <data name="DrivePlusMany" xml:space="preserve"><value> + {0} videos</value></data>
+  <data name="DriveSound" xml:space="preserve"><value>Sound of the videos</value></data>
+  <data name="DriveNoPagesYet" xml:space="preserve"><value>The files arrive as soon as they are ready.</value></data>
+  <data name="DriveStripHint" xml:space="preserve"><value>Drag a thumbnail to change the order; its tick says whether it plays. A PDF gives one image per page. 100 images, videos and pages and 60 minutes at most.</value></data>
 </root>

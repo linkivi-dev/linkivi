@@ -25,7 +25,7 @@ public partial class PlaylistPage
     [Inject]
     private GooglePagesEditor GoogleContents { get; set; } = null!;
 
-    /// <summary>The presentation just picked in Google's window, ticked in the add window.</summary>
+    /// <summary>The file just picked in Google's window, ticked in the add window; several ids with « , » between them for Google Drive.</summary>
     [SupplyParameterFromQuery(Name = "file")]
     private string? GoogleFileId { get; set; }
 
@@ -36,10 +36,11 @@ public partial class PlaylistPage
     private async Task ReadGoogleCopiesAsync()
     {
         var slides = view?.Contents.Select(c => c.GooglePages).OfType<GooglePagesSettings>().ToList() ?? [];
-        if (slides.Count > 0)
+        var drive = view?.Contents.SelectMany(c => c.GoogleDrive?.Files ?? []).ToList() ?? [];
+        if (slides.Count > 0 || drive.Count > 0)
         {
-            googleCopies = await GoogleFiles.FindCopiesAsync(slides.Select(s => s.CopyId).Concat(slides.Select(s => s.UpdateId).OfType<Guid>()));
-            googleChecks = await GoogleFiles.CheckAsync(slides.Select(s => s.FileId));
+            googleCopies = await GoogleFiles.FindCopiesAsync(slides.Select(s => s.CopyId).Concat(slides.Select(s => s.UpdateId).Concat(drive.Select(f => f.Awaited)).OfType<Guid>()));
+            googleChecks = await GoogleFiles.CheckAsync(slides.Select(s => s.FileId).Concat(drive.Select(f => f.FileId)));
             await ReadZoneAsync();
         }
     }
@@ -50,7 +51,7 @@ public partial class PlaylistPage
         if (GoogleWords.KindOf(AddApp) is { } kind && enabledApps.Contains(AddApp!))
         {
             googleFiles = await GoogleFiles.ListAsync(kind);
-            googleUses = kind == GoogleFileKind.Sheets ? await SheetContents.UsesAsync() : await GoogleContents.UsesAsync(AddApp!);
+            googleUses = kind == GoogleFileKind.Sheets ? await SheetContents.UsesAsync() : kind == GoogleFileKind.Drive ? await DriveContents.UsesAsync() : await GoogleContents.UsesAsync(AddApp!);
             await ReadZoneAsync();
         }
     }
@@ -58,7 +59,7 @@ public partial class PlaylistPage
     private async Task ReadZoneAsync() =>
         canvaZone = (await Organizations.CurrentAsync())?.TimeZone is { } zoneId && TimeZoneInfo.TryFindSystemTimeZoneById(zoneId, out var found) ? found : TimeZoneInfo.Utc;
 
-    /// <summary>The files picked in Google's window join those of the company; the add window comes back with the first one ticked (rule 122).</summary>
+    /// <summary>The files picked in Google's window join those of the company; the add window comes back with the first one ticked (rule 122), or with all of them for Google Drive (rule 130).</summary>
     private async Task KeepGoogleAsync()
     {
         if (GoogleWords.KindOf(AddApp) is not { } kind)
@@ -74,12 +75,18 @@ public partial class PlaylistPage
         }
 
         Navigation.NavigateTo($"{Back}?add={AddApp}" + (Content is { } changing ? $"&content={changing}" : "") + (Position is { } at ? $"&at={at}" : "")
-            + (chosen.Kept is [var first, ..] ? $"&file={Uri.EscapeDataString(first)}" : "") + (chosen.Refused > 0 ? $"&refused={chosen.Refused}" : ""));
+            + (chosen.Kept is [var first, ..] ? $"&file={Uri.EscapeDataString(kind == GoogleFileKind.Drive ? string.Join(',', chosen.Kept) : first)}" : "") + (chosen.Refused > 0 ? $"&refused={chosen.Refused}" : ""));
     }
 
     /// <summary>« Ajouter à la liste » or « Utiliser cette présentation »: refused under the window when nothing is chosen or Google refuses.</summary>
     private async Task PickGoogleAsync()
     {
+        if (AddApp == Applications.GoogleDrive)
+        {
+            await PickDriveAsync();
+            return;
+        }
+
         var chosen = Form("FileId");
         if (string.IsNullOrWhiteSpace(chosen))
         {

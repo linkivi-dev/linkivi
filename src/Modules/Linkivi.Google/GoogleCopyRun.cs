@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Google;
 
 /// <summary>
-/// One copy, in the scope of the member who asked for it (ADR 0043): each slide, or each page of a document, becomes a media kept with the content
+/// One copy, in the scope of the member who asked for it (ADR 0043): each slide, each page of a document, or a file of Google Drive, becomes a media kept with the content
 /// (<see cref="IAttachedMedia"/>), the progress is saved slide by slide, and the module that keeps the contents is told before the copy is marked
 /// done, so a page that sees « done » sees the slides too.
 /// </summary>
-internal sealed class GoogleCopyRun(
-    GoogleDbContext db, GoogleSession session, IGoogleFileSource source, IAttachedMedia attached, IImportRules rules, IEnumerable<IGoogleCopyListener> listeners,
+internal sealed partial class GoogleCopyRun(
+    GoogleDbContext db, GoogleSession session, IGoogleFileSource source, IAttachedMedia attached, IImportRules rules, IMediaLibrary library, IEnumerable<IGoogleCopyListener> listeners,
     TimeProvider clock)
 {
     public async Task CopyAsync(Guid id, CancellationToken cancellationToken)
@@ -70,7 +70,13 @@ internal sealed class GoogleCopyRun(
                 return GoogleCopyProblem.Gone;
             }
 
-            var pdf = copy.Kind == GoogleFileKind.Docs ? await source.PdfAsync(access, copy.FileId, cancellationToken).ConfigureAwait(false) : null;
+            if (file.Form is DriveForm.Image or DriveForm.Video)
+            {
+                return await KeepMediaAsync(copy, file, access, cancellationToken).ConfigureAwait(false);
+            }
+
+            var pdf = file.Form == DriveForm.Pdf ? await ReadPdfAsync(file, access, cancellationToken).ConfigureAwait(false)
+                : copy.Kind == GoogleFileKind.Docs ? await source.PdfAsync(access, copy.FileId, cancellationToken).ConfigureAwait(false) : null;
             if (copy.Kind == GoogleFileKind.Docs && pdf is null)
             {
                 return GoogleCopyProblem.Gone;
@@ -117,7 +123,7 @@ internal sealed class GoogleCopyRun(
                 var kept = await KeepAsync(image, $"{file.Name} {number}.png", cancellationToken).ConfigureAwait(false);
                 if (kept.Id is not { } media)
                 {
-                    return kept.Refusal == ImportRefusal.StorageFull ? GoogleCopyProblem.StorageFull : GoogleCopyProblem.Refused;
+                    return Problem(kept.Refusal);
                 }
 
                 copy.Slides = [.. copy.Slides, media];
@@ -126,11 +132,15 @@ internal sealed class GoogleCopyRun(
 
             return GoogleCopyProblem.None;
         }
+        catch (GoogleFileTooHeavyException) when (copy.Kind == GoogleFileKind.Drive)
+        {
+            return GoogleCopyProblem.TooHeavy;
+        }
         catch (GoogleFileRefusedException)
         {
             return GoogleCopyProblem.Refused;
         }
-        catch (Exception e) when (e is HttpRequestException or GoogleAccessException or TaskCanceledException or JsonException
+        catch (Exception e) when (e is HttpRequestException or IOException or GoogleAccessException or TaskCanceledException or JsonException
             && !cancellationToken.IsCancellationRequested)
         {
             if (e is GoogleAccessException)

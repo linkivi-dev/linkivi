@@ -18,6 +18,7 @@ internal static class GoogleWords
         Applications.GoogleSlides => GoogleFileKind.Slides,
         Applications.GoogleSheets => GoogleFileKind.Sheets,
         Applications.GoogleDocs => GoogleFileKind.Docs,
+        Applications.GoogleDrive => GoogleFileKind.Drive,
         _ => null,
     };
 

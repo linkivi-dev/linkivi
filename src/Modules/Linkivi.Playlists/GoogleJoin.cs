@@ -108,6 +108,9 @@ internal sealed class GoogleJoin(PlaylistsDbContext db, PlaylistChanges changes,
     /// <summary>Whether contents took the slides, so that slides no content uses any more may go.</summary>
     private async Task<bool> JoinAsync(GoogleCopyView done, CancellationToken cancellationToken)
     {
+        // The lists first: a window saved while the contents are read is then a conflict, never written over.
+        await db.Playlists.Where(p => db.Items.Any(i => i.PlaylistId == p.Id && (i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs)))
+            .LoadAsync(cancellationToken).ConfigureAwait(false);
         var waiting = (await db.Items.Where(i => i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Select(i => (Item: i, Settings: Applications.ReadGooglePages(i.Application, i.Settings)!))
             .Where(x => (x.Settings.CopyId == done.Id && x.Settings.CopiedAt is null) || (x.Settings.UpdateId == done.Id && Unfit(x.Settings, done) is null))

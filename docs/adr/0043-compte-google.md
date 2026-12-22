@@ -29,4 +29,5 @@ Quatre applications (Google Slides, Sheets, Docs, Drive) montreront des fichiers
 - Chez Google, l'application de Linkivi doit déclarer la deuxième adresse de retour et activer trois API (Google Drive, Google Slides, Google Picker). Une clé Google **déjà branchée** pour la connexion des personnes propose tout de suite Google Slides dans le Store : faire ces réglages d'abord, ou couper « Applications » pour Google dans la console.
 - Les animations, vidéos et transitions d'une présentation ne passent pas.
 - Un dossier Drive suivi n'est pas possible avec cet accès (choisir un dossier ne donne pas ses fichiers) : à revoir après une réponse écrite de Google.
+- **Google Drive** (4e livraison) suit la même copie : chaque fichier choisi a la sienne, téléchargée telle quelle (`alt=media`), puis importée comme un média du contenu ; un PDF passe par PDFtoImage (ADR 0045). Le player reçoit des images et des vidéos ordinaires : son contrat ne change pas.
 - Jamais essayé avec un vrai compte Google (`verifications-reelles.md`).

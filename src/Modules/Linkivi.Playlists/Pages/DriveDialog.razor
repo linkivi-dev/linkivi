@@ -1,0 +1,242 @@
+@* The window of a Google Drive content (applications.md, rules 130 to 130 quater; maquette applications-google, section 8): on the left the files, « Depuis
+   Google », the name, the order, the durations, the sound, the transition, the period and the framing; on the right the preview and one
+   thumbnail per file, dragged to change the order and ticked to pass. drive.js follows the files, the ticks and the total. *@
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+@inject IStringLocalizer<PlaylistText> W
+
+<div class="overlay">
+  <form class="modal modal-preview content-window slideshow-window canva-window drive-window" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title"
+        @formname="google-content" @onsubmit="OnSubmit" data-drive-window data-one="@T["DriveFilesOne"]" data-many="@T["DriveFilesMany", "{0}"]"
+        data-total-template="@T["TotalSlides", "{0}", "{1}"]" data-video-one="@T["DrivePlusOne"]" data-video-many="@T["DrivePlusMany", "{0}"]" data-stage-template="@T["StageLabel", "{0}", "{1}"]">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.GoogleDrive" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <fieldset class="modal-body settings" disabled="@(!CanEdit)">
+        <legend class="sr-only">@T["Settings"]</legend>
+        <div class="set @(Errors.ContainsKey("Files") ? "invalid" : "")">
+          <div class="set-title"><b>@T["DriveFiles"]</b><span class="muted" data-drive-count>@DriveWords.Files(Shown.Files.Count, T)</span></div>
+          @if (Errors.ContainsKey("Files"))
+          {
+            <span class="error">@T["DriveNoFile"]</span>
+          }
+          <ul class="drive-files" data-drive-files>
+            @foreach (var file in Shown.Files)
+            {
+              <li data-file="@file.FileId">
+                <span class="drive-thumb">@if (file.Pages is [var first, ..])
+                  {
+                    <img src="/media/@first/thumbnail" alt="" loading="lazy" />
+                  }
+                  else
+                  {
+                    <AppDot App="@Applications.GoogleDrive" Small />
+                  }</span>
+                <span class="drive-file"><b title="@file.Name">@file.Name</b><small>@DriveWords.Kind(file, T)@if (State.Gone(file))
+                  {
+                    <span class="tag tag-warn" data-drive-gone>@T["DriveGoneShort"]</span>
+                  }
+                  else if (State.Failed(file) is not null)
+                  {
+                    <span class="tag tag-warn">@T["DriveFailedShort"]</span>
+                  }</small></span>
+                <span class="row-actions">
+                  <a class="btn btn-ghost btn-small btn-icon" href="@IGoogleFiles.OpenAddress(file.FileId, GoogleFileKind.Drive)" target="_blank" rel="noopener noreferrer" aria-label="@T["DriveOpen", file.Name]" title="@T["Open"]"><Icon Name="external" Class="i-sm" /></a>
+                  @if (CanEdit)
+                  {
+                    <button class="btn btn-ghost btn-small btn-icon" type="button" data-drive-remove aria-label="@T["DriveRemove", file.Name]" title="@W["Remove"]"><Icon Name="x" Class="i-sm" /></button>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+          @if (Shown.Files.Any(State.Gone))
+          {
+            <p class="alert alert-warn" data-google-gone>@T["DriveGoneText"]</p>
+          }
+          @if (CanEdit && Shown.Files.Count < GoogleDriveSettings.MaxFiles)
+          {
+            <button class="btn btn-secondary btn-small" type="submit" name="act" value="addmore"><Icon Name="plus" Class="i-sm" />@T["DriveAddMore"]</button>
+          }
+        </div>
+        <DriveCopyField State="State" Zone="Zone" CanEdit="CanEdit" CanManage="CanManage" UpToDate="UpToDate" Error="@Error" />
+        <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label class="field-label" for="content-name">@W["NameInPlaylist"]</label>
+          <input id="content-name" name="Name" value="@Shown.Name" placeholder="@Shown.Title" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@W["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <div class="set">
+          <div class="set-title"><b>@W["SlidesOrder"]</b></div>
+          <SegmentedChoice Name="Order" Legend="@W["SlidesOrder"]" LegendClass="sr-only" Value="@Shown.Order"
+                           Options="@([(SlideshowSettings.Sequence, W["SlidesOrderSequence"].Value), (SlideshowSettings.Random, W["SlidesOrderRandom"].Value)])" />
+        </div>
+        <div class="set field @(Errors.ContainsKey("Seconds") || Errors.ContainsKey("Total") ? "invalid" : "")">
+          <div class="set-title"><label for="drive-seconds"><b>@T["DriveSeconds"]</b></label></div>
+          <Stepper Id="drive-seconds" Name="Seconds" Value="@Linkivi.Ui.DurationText.Format(Shown.SecondsPerImage)" Kind="duration" Min="@Applications.MinSeconds"
+                   Max="@Applications.MaxSeconds" Step="5" MinusLabel="@W["DurationLess"]" PlusLabel="@W["DurationMore"]" />
+          @if (Errors.ContainsKey("Seconds"))
+          {
+            <span class="error">@W["DurationInvalid"]</span>
+          }
+          @if (Errors.ContainsKey("Total"))
+          {
+            <span class="error">@T["DriveTooLong"]</span>
+          }
+          <div class="total"><span data-total-label>@Total</span><b data-total>@Durations.Clock(Shown.TotalSeconds)</b></div>
+        </div>
+        <SoundField Label="@T["DriveSound"]" On="@(Shown.Volume > 0)" Volume="@(Shown.Volume > 0 ? Shown.Volume : 100)" />
+        <div class="set">
+          <div class="set-title"><b>@W["SlidesTransition"]</b></div>
+          <SegmentedChoice Name="Transition" Legend="@W["SlidesTransition"]" LegendClass="sr-only" Value="@Shown.Transition"
+                           Options="@([(SlideshowSettings.Fade, W["TransitionFade"].Value), (SlideshowSettings.Slide, W["TransitionSlide"].Value), (SlideshowSettings.NoTransition, W["TransitionNone"].Value)])" />
+        </div>
+        <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
+                      To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
+        <FitFields Values="Framing" Errors="Errors" />
+      </fieldset>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@(W["Preview"] + " ")<span class="muted" data-stage-label>@T["StageLabel", 1, Shown.Files.Count]</span></h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@W["PreviewFormat"]</legend>
+              @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@format" Class="i-sm" />@W[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-look-stage data-fit="@Shown.Fit" data-background="@Shown.BackgroundShown"
+             data-motion="none" style="--look-color:@(Shown.BackgroundColor ?? ContentSettings.Swatches[1]);--look-x:50%;--look-y:50%" data-drive-stage>
+          @if (Shown.Files.FirstOrDefault(f => f.Pages.Count > 0) is { } visible)
+          {
+            <img class="look-backdrop" src="@Picture(visible)" alt="" aria-hidden="true" />
+            <img class="look-media" src="@Picture(visible)" alt="" />
+          }
+          else
+          {
+            <span class="canva-stage-wait"><AppDot App="@Applications.GoogleDrive" />@T["DriveNoPagesYet"]</span>
+          }
+        </div>
+        <div class="slide-strip">
+          <ol class="slide-chips" data-drive-strip>
+            @for (var i = 0; i < Shown.Files.Count; i++)
+            {
+              var file = Shown.Files[i];
+              <li class="slide-chip @(i == 0 ? "on" : "") @(file.Out ? "is-out" : "")" data-file="@file.FileId" data-video="@(file.Form == DriveForm.Video ? "true" : null)"
+                  data-pages="@Math.Max(1, file.Pages.Count)" data-seconds="@file.LastsFor(0)" draggable="@(CanEdit ? "true" : null)">
+                <input type="hidden" name="File" value="@file.FileId" />
+                <button type="button" data-go="@(file.Pages.Count > 0 ? Picture(file) : null)" aria-label="@file.Name">
+                  <span class="slide-chip-art">@if (file.Pages is [var first, ..])
+                    {
+                      <img src="/media/@first/thumbnail" alt="" loading="lazy" draggable="false" />
+                    }
+                    else
+                    {
+                      <AppDot App="@Applications.GoogleDrive" Small />
+                    }<span class="slide-chip-rank">@(i + 1)</span>@if (file.Form == DriveForm.Video)
+                    {
+                      <span class="play-badge" aria-hidden="true"><Icon Name="play" Class="i-sm" /></span>
+                    }</span>
+                  <span class="slide-chip-foot"><span class="slide-chip-name">@file.Name</span></span>
+                </button>
+                <label class="page-tick"><input type="checkbox" name="Passes" value="@file.FileId" checked="@(!file.Out)" disabled="@(!CanEdit)" />
+                  <span class="sr-only">@T["DrivePasses", file.Name]</span></label>
+              </li>
+            }
+          </ol>
+        </div>
+        <p class="hint slide-strip-hint">@T["DriveStripHint"]</p>
+      </div>
+    </div>
+    <div class="modal-foot split">
+      @if (CanEdit)
+      {
+        <button class="btn btn-danger-outline" type="submit" name="act" value="remove"><Icon Name="trash" Class="i-sm" />@W["RemoveFromPlaylist"]</button>
+        <span class="row-actions">
+          <a class="btn btn-secondary" href="@Back">@W["Cancel"]</a>
+          <button class="btn btn-primary" type="submit" name="act" value="save">@W["Save"]</button>
+        </span>
+      }
+      else
+      {
+        <span></span>
+        <a class="btn btn-secondary" href="@Back">@T["Close"]</a>
+      }
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  /// <summary>The settings shown: those saved, or those posted when a setting was refused.</summary>
+  [Parameter, EditorRequired]
+  public GoogleDriveSettings Shown { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  /// <summary>Its copies, and what Google said of its files lately.</summary>
+  [Parameter, EditorRequired]
+  public DriveState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  /// <summary>« Mettre à jour depuis Google » just found that no file changed.</summary>
+  [Parameter]
+  public bool UpToDate { get; set; }
+
+  /// <summary>Why « Mettre à jour depuis Google » was refused, under « Depuis Google ».</summary>
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>« 6 × 0:10 + 1 vidéo ».</summary>
+  private string Total
+  {
+    get
+    {
+      var passing = Shown.Files.Where(f => !f.Out).ToList();
+      var videos = passing.Count(f => f.Form == DriveForm.Video);
+      var images = T["TotalSlides", passing.Where(f => f.Form != DriveForm.Video).Sum(f => Math.Max(1, f.Pages.Count)), Linkivi.Ui.DurationText.Format(Shown.SecondsPerImage)];
+      return images + (videos switch { 0 => "", 1 => T["DrivePlusOne"], _ => T["DrivePlusMany", videos] });
+    }
+  }
+
+  /// <summary>A video shows its first image, a PDF its first page.</summary>
+  private static string Picture(GoogleDriveFile file) => $"/media/{file.Pages[0]}" + (file.Form == DriveForm.Video ? "/thumbnail" : "");
+
+  /// <summary>The framing fields as <see cref="FitFields"/> reads them.</summary>
+  private ContentValues Framing => new(
+    "", Shown.Fit, Shown.BackgroundShown, Shown.BackgroundColor ?? ContentSettings.Swatches[1], 50, 50, ContentSettings.NoMotion, "", "", "1", false, 100, false, "", "", "");
+}

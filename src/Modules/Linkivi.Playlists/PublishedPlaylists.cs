@@ -114,7 +114,19 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
 
         if (Applications.ReadImmich(item.Application, item.Settings) is { } album)
         {
-            return Album(album, index);
+            return Mixed(
+                album.Played.Select(i => (i.MediaId, i.Video, i.Seconds)).ToList(), album.SecondsPerPhoto,
+                new ContentLook(album.Fit, ColorOf(album.BackgroundShown, album.BackgroundColor), 50, 50, ContentSettings.NoMotion, 0, null, album.Volume, album.From, album.To),
+                album.Transition, album.Order, index);
+        }
+
+        if (Applications.ReadGoogleDrive(item.Application, item.Settings) is { } drive)
+        {
+            // Out of the screens once its copies turn out to make too many pictures, or to last too long.
+            return drive.TooMuch ? [] : Mixed(
+                drive.Played.Select(p => (p.MediaId, p.Video, p.Seconds)).ToList(), drive.SecondsPerImage,
+                new ContentLook(drive.Fit, ColorOf(drive.BackgroundShown, drive.BackgroundColor), 50, 50, ContentSettings.NoMotion, 0, null, drive.Volume, drive.From, drive.To),
+                drive.Transition, drive.Order, index);
         }
 
         return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
@@ -146,23 +158,22 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
     }
 
     /// <summary>
-    /// One content per item of an « Album Immich », photos and videos mixed, framed as set; each photo for its duration, each video whole and
-    /// once (applications.md, rules 109 and 110).
+    /// One content per picture of an « Album Immich » or of a Google Drive content, images and videos mixed, framed as set; each image for its
+    /// duration, each video whole and once (applications.md, rules 109, 110 and 130 ter).
     /// </summary>
-    private static IEnumerable<PublishedContent> Album(ImmichSettings album, int index)
-    {
-        var background = album.BackgroundShown == ContentSettings.Color ? album.BackgroundColor ?? ContentSettings.Black : album.BackgroundShown;
-        var played = album.Played;
-        return played.Select(shown => new PublishedContent(
+    private static IEnumerable<PublishedContent> Mixed(
+        List<(Guid MediaId, bool Video, int Seconds)> played, int secondsPerImage, ContentLook look, string transition, string order, int index) =>
+        played.Select(shown => new PublishedContent(
             shown.Video ? PublishedContent.Video : PublishedContent.Image,
-            shown.Video ? Math.Max(Applications.MinSeconds, shown.Seconds) : album.SecondsPerPhoto,
+            shown.Video ? Math.Max(Applications.MinSeconds, shown.Seconds) : secondsPerImage,
             shown.MediaId,
-            new ContentLook(album.Fit, background, 50, 50, ContentSettings.NoMotion, 0, null, shown.Video ? album.Volume : 0, album.From, album.To))
+            shown.Video ? look : look with { Volume = 0 })
         {
-            Transition = album.Transition,
-            Shuffle = album.Order == SlideshowSettings.Random && played.Count > 1 ? $"slideshow-{index}" : null,
+            Transition = transition,
+            Shuffle = order == SlideshowSettings.Random && played.Count > 1 ? $"slideshow-{index}" : null,
         });
-    }
+
+    private static string ColorOf(string background, string? color) => background == ContentSettings.Color ? color ?? ContentSettings.Black : background;
 
     private static ContentLook LookOf(PublishedItem item)
     {

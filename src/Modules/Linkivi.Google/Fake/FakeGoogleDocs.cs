@@ -52,14 +52,19 @@ internal sealed class FakeGoogleDocs
         }
 
         var doc = Array.Find(Docs, d => d.Id == fileId)!;
-        var count = pages.TryGetValue(fileId, out var changed) ? changed : doc.Pages;
+        return Write(doc.Name, pages.TryGetValue(fileId, out var changed) ? changed : doc.Pages, doc.Landscape);
+    }
+
+    /// <summary>A PDF of this many pages.</summary>
+    public static byte[] Write(string name, int count, bool landscape)
+    {
         using var file = new MemoryStream();
         using (var pdf = SKDocument.CreatePdf(file))
         {
-            var (width, height) = doc.Landscape ? (PageHeight, PageWidth) : (PageWidth, PageHeight);
+            var (width, height) = landscape ? (PageHeight, PageWidth) : (PageWidth, PageHeight);
             for (var page = 1; page <= count; page++)
             {
-                Draw(pdf.BeginPage(width, height), width, doc.Name, page, last: page == count && count > 1);
+                Draw(pdf.BeginPage(width, height), width, name, page, last: page == count && count > 1);
                 pdf.EndPage();
             }
 

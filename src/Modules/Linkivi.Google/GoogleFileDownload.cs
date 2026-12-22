@@ -3,28 +3,37 @@ using System.Net.Http.Headers;
 
 namespace Linkivi.Google;
 
-/// <summary>An image Google gives that Linkivi does not take: from another host than Google, not in https, or heavier than a media may be.</summary>
-internal sealed class GoogleFileRefusedException(string message) : Exception(message);
+/// <summary>A file Google gives that Linkivi does not take: from another host than Google, not in https, or heavier than a media may be.</summary>
+internal class GoogleFileRefusedException(string message) : Exception(message);
+
+/// <summary>The file is heavier than a media of its kind may be.</summary>
+internal sealed class GoogleFileTooHeavyException(string message) : GoogleFileRefusedException(message);
+
+/// <summary>Google asks to slow down: it takes the calls again a little later.</summary>
+internal sealed class GoogleSlowException(TimeSpan? after) : HttpRequestException("Google asks to slow down.")
+{
+    public TimeSpan? After { get; } = after;
+}
 
 /// <summary>
-/// Downloads the image of a slide (ADR 0043) into a temporary file: from a Google host in https only, each redirection checked the same way
+/// Downloads the image of a slide or a file of Google Drive (ADR 0043) into a temporary file: from a Google host in https only, each redirection checked the same way
 /// (never followed on its own), and never more than the media library takes for a file of that kind.
 /// </summary>
-internal sealed class GoogleFileDownload(HttpMessageHandler handler) : IDisposable
+internal sealed class GoogleFileDownload(HttpMessageHandler handler, TimeSpan silence) : IDisposable
 {
     private const int MaxRedirections = 5;
 
     private readonly HttpClient client = new(handler) { Timeout = TimeSpan.FromMinutes(10) };
 
     public GoogleFileDownload()
-        : this(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+        : this(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) }, TimeSpan.FromMinutes(1))
     {
     }
 
-    /// <summary>The hosts of the images of Google Slides and Drive: googleusercontent.com, google.com and their subdomains.</summary>
+    /// <summary>The hosts of the images of Google Slides and of the files of Drive: googleusercontent.com, google.com, their subdomains and the one of the Drive API.</summary>
     public static bool Allowed(Uri address) => address.Scheme == Uri.UriSchemeHttps && address.IsDefaultPort && Hosts.Any(h => IsUnder(address.Host, h));
 
-    private static readonly string[] Hosts = ["googleusercontent.com", "google.com"];
+    private static readonly string[] Hosts = ["googleusercontent.com", "google.com", "www.googleapis.com"];
 
     private static bool IsUnder(string host, string domain) =>
         host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
@@ -63,10 +72,20 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler) : IDisposab
                 continue;
             }
 
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw WebGoogleFiles.Judge(response.StatusCode, await BodyAsync(response.Content, cancellationToken).ConfigureAwait(false)) switch
+                {
+                    WebGoogleFiles.Refusal.Access when access is not null => new GoogleAccessException("Google no longer takes this access token."),
+                    WebGoogleFiles.Refusal.NotGiven => new GoogleFileRefusedException("Google does not give this file."),
+                    WebGoogleFiles.Refusal.Slow => new GoogleSlowException(response.Headers.RetryAfter?.Delta),
+                    _ => new HttpRequestException($"Google answered with HTTP {(int)response.StatusCode}.", null, response.StatusCode),
+                };
+            }
+
             if (response.Content.Headers.ContentLength > maxBytes)
             {
-                throw new GoogleFileRefusedException("The image is heavier than a media may be.");
+                throw new GoogleFileTooHeavyException("The file is heavier than a media may be.");
             }
 
             return await KeepAsync(response.Content, maxBytes, cancellationToken).ConfigureAwait(false);
@@ -75,8 +94,23 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler) : IDisposab
 
     public void Dispose() => client.Dispose();
 
-    /// <summary>The content in a temporary file deleted once closed, cut short as soon as it is heavier than <paramref name="maxBytes"/>.</summary>
-    private static async Task<Stream> KeepAsync(HttpContent content, long maxBytes, CancellationToken cancellationToken)
+    /// <summary>The start of what Google says of a refusal, which gives its reason.</summary>
+    private static async Task<string> BodyAsync(HttpContent content, CancellationToken cancellationToken)
+    {
+        var source = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        await using (source.ConfigureAwait(false))
+        {
+            var start = new byte[4096];
+            var read = await source.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+            return System.Text.Encoding.UTF8.GetString(start, 0, read);
+        }
+    }
+
+    /// <summary>
+    /// The content in a temporary file deleted once closed, cut short as soon as it is heavier than <paramref name="maxBytes"/>, or when Google
+    /// gives nothing more for a while: a silent connection never holds up the copies that wait.
+    /// </summary>
+    private async Task<Stream> KeepAsync(HttpContent content, long maxBytes, CancellationToken cancellationToken)
     {
         var file = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
         try
@@ -86,11 +120,11 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler) : IDisposab
             {
                 var buffer = new byte[81920];
                 int read;
-                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                while ((read = await ReadAsync(source, buffer, cancellationToken).ConfigureAwait(false)) > 0)
                 {
                     if (file.Length + read > maxBytes)
                     {
-                        throw new GoogleFileRefusedException("The image is heavier than a media may be.");
+                        throw new GoogleFileTooHeavyException("The file is heavier than a media may be.");
                     }
 
                     await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
@@ -104,6 +138,20 @@ internal sealed class GoogleFileDownload(HttpMessageHandler handler) : IDisposab
         {
             await file.DisposeAsync().ConfigureAwait(false);
             throw;
+        }
+    }
+
+    private async Task<int> ReadAsync(Stream source, Memory<byte> buffer, CancellationToken cancellationToken)
+    {
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        waiting.CancelAfter(silence);
+        try
+        {
+            return await source.ReadAsync(buffer, waiting.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new HttpRequestException("Google stopped in the middle of a file.");
         }
     }
 }

@@ -9,12 +9,21 @@ public enum GoogleReach
     Down,
 }
 
-/// <summary>The Google application a file belongs to: a presentation, a spreadsheet or a document.</summary>
+/// <summary>The Google application a file belongs to: a presentation, a spreadsheet, a document, or a file kept in Google Drive.</summary>
 public enum GoogleFileKind
 {
     Slides,
     Sheets,
     Docs,
+    Drive,
+}
+
+/// <summary>What a file of Google Drive is (applications.md, rule 130).</summary>
+public enum DriveForm
+{
+    Image,
+    Video,
+    Pdf,
 }
 
 /// <summary>A tab of a spreadsheet, by Google's stable id: it is found again once renamed.</summary>
@@ -31,6 +40,9 @@ public sealed record GoogleFile(string Id, string Name, int Slides, int Skipped,
 
     /// <summary>The tabs of a spreadsheet that hold cells, in order, without the hidden ones.</summary>
     public IReadOnlyList<GoogleTab> Tabs { get; init; } = [];
+
+    /// <summary>What a file of Google Drive is; null for the other applications.</summary>
+    public DriveForm? Form { get; init; }
 
     /// <summary>The slides that pass unless others are chosen.</summary>
     public int Shown => Slides - Skipped;
@@ -67,6 +79,10 @@ public enum GoogleCopyProblem
     Gone,
     Refused,
     StorageFull,
+
+    /// <summary>A video of Google Drive heavier or longer than the offer takes (medias.md, rule 10 bis).</summary>
+    TooHeavy,
+    TooLong,
 }
 
 /// <summary>
@@ -82,6 +98,9 @@ public sealed record GoogleCopyView(
 
     /// <summary>The shape of each page of a document, in order; empty for a presentation.</summary>
     public IReadOnlyList<PageShape> Shapes { get; init; } = [];
+
+    /// <summary>The length of a video of Google Drive, to the second above; 0 for the rest.</summary>
+    public int Seconds { get; init; }
 
     public DateTimeOffset RequestedAt { get; init; }
 }
@@ -109,11 +128,18 @@ public interface IGoogleFiles
 
     const string CopiesPath = "/google/copies";
 
+    /// <summary>The types of files Google's window shows for Google Drive (rule 130): images, videos and PDFs.</summary>
+    const string DriveTypes = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/x-m4v,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,video/avi,application/pdf";
+
     /// <summary>At most 100 slides or pages, as a slideshow.</summary>
     const int MaxSlides = 100;
 
-    static string OpenAddress(string fileId, GoogleFileKind kind = GoogleFileKind.Slides) =>
-        $"https://docs.google.com/{kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "document", _ => "presentation" }}/d/{Uri.EscapeDataString(fileId)}/edit";
+    /// <summary>How long the media of a file of Google Drive wait, once copied, for a content to take them; they are deleted a little later.</summary>
+    static readonly TimeSpan KeptFor = TimeSpan.FromHours(23);
+
+    static string OpenAddress(string fileId, GoogleFileKind kind = GoogleFileKind.Slides) => kind == GoogleFileKind.Drive
+        ? $"https://drive.google.com/file/d/{Uri.EscapeDataString(fileId)}/view"
+        : $"https://docs.google.com/{kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "document", _ => "presentation" }}/d/{Uri.EscapeDataString(fileId)}/edit";
 
     /// <summary>The files of this kind chosen, the last one first. Every member.</summary>
     Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default);
@@ -122,16 +148,27 @@ public interface IGoogleFiles
     Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync"/>, so a content refused or not added
+    /// Prepares the copy of a file, as Google gives it now. Nothing runs until <see cref="StartAsync(Guid, bool, CancellationToken)"/>, so a content refused or not added
     /// costs no copy. Owner, administrators and editors.
     /// </summary>
     Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default);
 
-    /// <summary>Runs a prepared copy in the background (<paramref name="keep"/>), or drops it; <see cref="IGoogleCopyListener"/> hears when it is done.</summary>
-    Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Prepares the copy of several files of Google Drive, as Google last described them: nothing is asked to Google, the copy itself finds what
+    /// changed. The files not chosen, or gone, are left out. Owner, administrators and editors.
+    /// </summary>
+    Task<IReadOnlyList<GoogleCopyStart>> CopyManyAsync(IReadOnlyCollection<string> fileIds, CancellationToken cancellationToken = default);
 
-    /// <summary>Whether these files changed or are gone since they were copied; every member.</summary>
-    Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default);
+    /// <summary>Runs a prepared copy in the background (<paramref name="keep"/>), or drops it; <see cref="IGoogleCopyListener"/> hears when it is done.</summary>
+    Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default) => StartAsync([copyId], keep, cancellationToken);
+
+    Task StartAsync(IReadOnlyCollection<Guid> copyIds, bool keep, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether these files changed or are gone since they were copied; every member. <paramref name="now"/> asks Google again, whenever they were
+    /// read last.
+    /// </summary>
+    Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, bool now = false, CancellationToken cancellationToken = default);
 
     /// <summary>Those of these copies that belong to the current organization.</summary>
     Task<IReadOnlyDictionary<Guid, GoogleCopyView>> FindCopiesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);

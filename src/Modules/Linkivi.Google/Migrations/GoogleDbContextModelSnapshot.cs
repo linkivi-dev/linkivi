@@ -43,6 +43,11 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("chosen_at");
 
+                    b.Property<string>("Form")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("form");
+
                     b.Property<bool>("Gone")
                         .HasColumnType("boolean")
                         .HasColumnName("gone");
@@ -187,6 +192,10 @@ namespace Linkivi.Google.Migrations
                     b.Property<Guid>("RequestedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("requested_by");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("seconds");
 
                     b.Property<string>("Shapes")
                         .IsRequired()
