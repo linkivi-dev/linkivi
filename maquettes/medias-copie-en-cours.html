@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!--
+  Maquette : informer pendant « Copier dans la médiathèque » (Immich, Google, Canva).
+  Statut : proposée le 2026-12-22. Décisions à prendre en bas de page.
+  Spec : docs/specs/medias.md, règles 11 et 22 à 25. Composants repris : viewer, canva-copy, progress, media-busy, alert. Nouveau : copy-tray (MainLayout).
+-->
+<html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Copie vers la médiathèque (maquette)</title>
+<meta name="claude:search" content="Maquette cliquable de Linkivi : ce que voit la personne après « Copier dans la médiathèque » pour une vidéo, une photo, une présentation Google ou un design Canva. Avancement dans la fenêtre, suivi en bas à droite sur toutes les pages, carte dans la médiathèque, fin, échecs, téléphone et décisions à prendre." />
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7fa, #081628); --surface: light-dark(#ffffff, #0f2340); --surface-2: light-dark(#eef2f7, #13294a);
+  --text: light-dark(#0b1f3a, #e8eef5); --text-2: light-dark(#5a6b80, #9aaabd);
+  --border: light-dark(#e3e8ee, #1f3657); --border-strong: light-dark(#c5ced9, #2d4a70);
+  --primary: light-dark(#0b1f3a, #e8eef5); --primary-text: light-dark(#ffffff, #0b1f3a);
+  --accent: light-dark(#2f6fad, #6aa8e0); --brand: light-dark(#cc8400, #f2a81d);
+  --ok-bg: light-dark(#e1f0e8, #123d2b); --ok-text: light-dark(#155a38, #8fd3b0);
+  --danger-bg: light-dark(#fbe4e2, #3f1a18); --danger-text: light-dark(#8a231c, #f2a49d);
+  --veil: light-dark(rgba(11,31,58,.45), rgba(3,10,20,.7)); --float: 0 8px 24px rgba(11,31,58,.22);
+  --r: 6px; --r-lg: 10px;
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--text); background: var(--bg); overflow-x: clip; }
+main { max-width: 1400px; margin: 0 auto; padding: 28px 32px 56px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; }
+main > section { margin-top: 44px; }
+main > section > h2 { font-size: 19px; margin: 0 0 4px; }
+.lead { color: var(--text-2); font-size: 15px; max-width: 900px; margin: 0 0 16px; }
+button, a { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i-sm { width: 16px; height: 16px; }
+.muted, .hint { color: var(--text-2); } .hint { font-size: 13px; margin: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--border-strong); background: var(--surface); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.btn-small { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.btn-ghost { border-color: transparent; background: none; color: var(--accent); padding: 0 6px; }
+.icon-btn { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: var(--r); background: none; color: inherit; flex: none; }
+.icon-btn:hover { background: var(--surface-2); }
+
+/* Controls of the mockup, not of the product */
+.mk { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 14px; }
+.mk div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--surface); }
+.chip[aria-pressed=true], .chip.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+/* App frame */
+.app { position: relative; display: grid; grid-template-columns: 216px 1fr; height: 760px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); }
+.nav { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 12px; }
+.logo { font-weight: 600; font-size: 21px; padding: 0 10px 14px; } .logo b { color: var(--brand); }
+.nav small { display: block; padding: 14px 10px 4px; color: var(--text-2); }
+.nav span { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--r); }
+.nav button { display: flex; width: 100%; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; color: var(--text-2); text-align: left; }
+.nav button[aria-current] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.page { padding: 24px 28px; overflow: auto; }
+.page h3 { font-size: 26px; margin: 0 0 12px; }
+.sources { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.sources button { height: 42px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); font-weight: 500; white-space: nowrap; }
+.sources button[aria-current] { color: var(--text); border-bottom-color: var(--text); }
+.media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.media-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.media-card.new { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.media-open { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.thumb-wrap { position: relative; display: block; aspect-ratio: 16/10; background: #000; }
+.thumb-wrap svg.pic, .preview-stage svg.pic { width: 100%; height: 100%; display: block; }
+.media-name { display: block; padding: 10px 12px 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-meta { display: block; padding: 0 12px 12px; font-size: 13px; color: var(--text-2); }
+.copy-badge { position: absolute; left: 8px; top: 8px; display: inline-flex; gap: 6px; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; background: rgba(6,16,30,.78); color: #fff; }
+.copy-badge.ok { background: #1a7048; } .copy-badge.ko { background: #a52c23; }
+.media-busy { aspect-ratio: 16/10; background: var(--surface-2); display: grid; place-items: center; padding: 14px; }
+.busy-label { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 220px; font-size: 13px; color: var(--text-2); text-align: center; }
+.progress { display: block; width: 100%; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-2) 22%, var(--surface)); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s; }
+.spinner { display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Viewer */
+.overlay { position: absolute; inset: 0; background: var(--veil); display: grid; place-items: center; padding: 28px; z-index: 5; }
+.modal { width: 100%; max-width: 1120px; height: 100%; max-height: 660px; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--float); display: flex; flex-direction: column; overflow: hidden; }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.modal-head h4 { margin: 0; font-size: 18px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 350px 1fr; }
+.modal-body { padding: 20px; overflow: auto; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 20px; }
+.facts { margin: 0; display: grid; grid-template-columns: 64px 1fr; gap: 4px 10px; } .facts dt { color: var(--text-2); } .facts dd { margin: 0; }
+.preview { background: var(--surface-2); padding: 20px; display: grid; place-items: center; }
+.preview-stage { width: 100%; max-width: 720px; aspect-ratio: 16/9; border-radius: var(--r); overflow: hidden; background: #000; }
+
+/* The box of the copy, in each state */
+.canva-copy { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.canva-copy .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.canva-copy .title { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.canva-copy .pct { margin-left: auto; font-variant-numeric: tabular-nums; }
+.canva-copy[data-state=busy] { border-color: var(--accent); }
+.canva-copy[data-state=done] { background: var(--ok-bg); border-color: transparent; color: var(--ok-text); }
+.canva-copy[data-state=failed] { background: var(--danger-bg); border-color: transparent; color: var(--danger-text); }
+.canva-copy[data-state=done] .hint, .canva-copy[data-state=failed] .hint { color: inherit; }
+.canva-copy .btn { color: var(--text); } .canva-copy .btn-ghost { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The copies under way, on every page */
+.copy-tray { position: absolute; right: 20px; bottom: 20px; width: min(380px, calc(100% - 40px)); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--float); z-index: 3; overflow: hidden; }
+.copy-tray header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; font-weight: 600; } .copy-tray header b { flex: 1; font-weight: 600; }
+.copy-tray ul { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow: auto; }
+.copy-tray li { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 8px 10px 14px; border-top: 1px solid var(--border); }
+.copy-tray .th { width: 56px; aspect-ratio: 16/10; border-radius: 4px; overflow: hidden; } .copy-tray .th svg { width: 100%; height: 100%; display: block; }
+.copy-tray .nm { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.copy-tray .st { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+.copy-tray .st.ok { color: var(--ok-text); margin: 0; } .copy-tray .st.ko { color: var(--danger-text); margin: 0; }
+
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; align-items: start; }
+.states h3 { font-size: 14px; margin: 0 0 8px; }
+.path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; }
+.path li { border-top: 2px solid var(--text); padding: 12px 0 18px; } .path b { display: block; margin-bottom: 2px; font-size: 15px; } .path span { color: var(--text-2); }
+
+.phones { display: flex; flex-wrap: wrap; gap: 28px; }
+.phone { position: relative; width: 340px; max-width: 100%; height: 620px; border: 1px solid var(--border-strong); border-radius: 28px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+.phone .page { flex: 1; padding: 20px 14px; overflow: hidden; } .phone .media-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone .modal { border-radius: 0; max-height: none; flex: 1; box-shadow: none; } .phone .modal-body { border: 0; gap: 14px; padding: 16px; } .phone .preview-stage { flex: none; }
+.phone .copy-tray { position: static; width: auto; margin: 0 10px 10px; flex: none; }
+.phone .tabbar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; font-size: 12px; padding: 8px 0 14px; background: var(--surface); border-top: 1px solid var(--border); color: var(--text-2); }
+.tabbar span { display: grid; justify-items: center; gap: 2px; } .tabbar .on { color: var(--text); font-weight: 600; }
+figure { margin: 0; } figcaption { margin-top: 8px; color: var(--text-2); max-width: 340px; }
+
+.decisions { max-width: 960px; padding-left: 22px; margin: 0; font-size: 15px; } .decisions li { margin-bottom: 14px; } .decisions span { display: block; color: var(--text-2); font-size: 14px; } .rec { color: var(--ok-text) !important; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  main { padding: 20px 16px 40px; }
+  .app { grid-template-columns: 1fr; height: 720px; } .app > .nav { display: none; } .page { padding: 18px 14px; }
+  .overlay { padding: 0; } .app .modal { max-height: none; border-radius: 0; } .modal-split { grid-template-columns: 1fr; overflow: auto; display: flex; flex-direction: column; }
+  .modal-body { border: 0; order: 2; overflow: visible; } .preview { padding: 0; } .chip, .btn-small { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } .progress > span { transition: none; } }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M14 12h7"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 18h.01"/></symbol>
+</defs></svg>
+
+<main>
+<h1>Copie vers la médiathèque</h1>
+<p class="lead">Dès le clic, on voit que la copie avance. On peut fermer la fenêtre et continuer à travailler : un suivi reste en bas à droite, puis dit quand le média est prêt ou pourquoi il a échoué.</p>
+
+<section aria-labelledby="t1" style="margin-top:24px">
+  <h2 id="t1">1. Essayer le flux</h2>
+  <p class="lead">Cliquez sur « Copier », puis fermez la fenêtre et changez de page pendant la copie. Les durées sont raccourcies et les données sont des exemples.</p>
+  <div class="mk"><div id="mk-item"><span class="muted">À copier :</span></div><div id="mk-end"><span class="muted">Résultat :</span></div></div>
+  <div class="app" id="app"></div>
+  <p class="sr" id="live" role="status" style="position:absolute;left:-9999px"></p>
+</section>
+
+<section aria-labelledby="t2">
+  <h2 id="t2">2. Ce que dit l’avancement selon le document</h2>
+  <p class="lead">Le même cadre partout, avec les mots qui correspondent à ce qui se passe vraiment.</p>
+  <ul class="path">
+    <li><b>Vidéo</b><span>« Copie… 38 % », puis « Conversion… 64 % ». Elle est annoncée prête une fois convertie.</span></li>
+    <li><b>Photo, image</b><span>« Copie… », le plus souvent moins d’une seconde, puis directement « Dans la médiathèque ».</span></li>
+    <li><b>Présentation, document, PDF</b><span>« Page 5 sur 12 ». Une image par page arrive dans la médiathèque.</span></li>
+    <li><b>Design Canva</b><span>« Canva prépare les pages… » sans pourcentage, car Canva n’en donne pas, puis « Page 2 sur 3 ».</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="t3">
+  <h2 id="t3">3. Tous les états du cadre</h2>
+  <p class="lead">Ce cadre remplace, au même endroit de la fenêtre, le bouton « Copier ».</p>
+  <div class="states" id="states"></div>
+</section>
+
+<section aria-labelledby="t4">
+  <h2 id="t4">4. Sur téléphone</h2>
+  <p class="lead">Mêmes informations ; le suivi se pose au-dessus de la barre d’onglets.</p>
+  <div class="phones" id="phones"></div>
+</section>
+
+<section aria-labelledby="t5">
+  <h2 id="t5">5. Décisions à prendre</h2>
+  <p class="lead">Répondez « ok » pour prendre toutes les recommandations, ou donnez les numéros à changer.</p>
+  <ol class="decisions">
+    <li><b>Où montrer l’avancement ?</b><span class="rec">Recommandé : dans la fenêtre, à la place du bouton, puis dans un suivi en bas à droite une fois la fenêtre fermée.</span><span>Autre choix : la fenêtre seulement, sans suivi ailleurs.</span></li>
+    <li><b>Le suivi reste-t-il sur toutes les pages ?</b><span class="rec">Recommandé : oui (Listes, Écrans…), jusqu’à ce qu’on le ferme.</span><span>Autre choix : seulement sur la page Médias.</span></li>
+    <li><b>Quand annoncer qu’une vidéo est prête ?</b><span class="rec">Recommandé : après la conversion, quand on peut vraiment la mettre dans une liste.</span><span>Autre choix : dès la fin de la copie, avec la conversion visible sur sa carte.</span></li>
+    <li><b>La carte apparaît-elle tout de suite dans la médiathèque ?</b><span class="rec">Recommandé : oui, avec son avancement, comme une vidéo importée aujourd’hui.</span></li>
+    <li><b>Peut-on annuler une copie ?</b><span class="rec">Recommandé : oui, tant que la conversion n’a pas commencé. Rien n’est gardé.</span></li>
+    <li><b>Dire qu’un fichier a déjà été copié ?</b><span class="rec">Recommandé : oui, « Dans la médiathèque » avec « Voir le média » ; « Copier à nouveau » reste possible.</span></li>
+    <li><b>Qui voit le suivi ?</b><span class="rec">Recommandé : seulement la personne qui a lancé la copie. Les autres voient la carte dans la médiathèque.</span></li>
+  </ol>
+</section>
+</main>
+
+<script>
+{
+const ic = (n, s) => `<svg class="i ${s ? 'i-sm' : ''}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const pics = {
+  hall: '<rect width="160" height="100" fill="#cfe0ee"/><path d="M0 70h160v30H0z" fill="#a98f74"/><path d="M12 14h40v56H12zM60 14h40v56H60zM108 14h40v56h-40z" fill="#f3f8fc"/><path d="M12 48l14-12 12 10 14-8v32H12zM60 44l18 8 22-14v32H60zM108 50l16-14 24 14v20h-40z" fill="#6f9c86"/><path d="M50 66h62v18H50z" fill="#0b1f3a"/><path d="M46 62h70v5H46z" fill="#e2b04a"/><circle cx="80" cy="50" r="6" fill="#d9a382"/><path d="M70 62c0-9 20-9 20 0z" fill="#2f6fad"/>',
+  plant: '<rect width="160" height="100" fill="#f2dfc4"/><path d="M0 76h160v24H0z" fill="#c08a5b"/><circle cx="122" cy="26" r="13" fill="#fff4d6"/><path d="M62 58h36l-6 28H68z" fill="#fff"/><path d="M80 60C52 52 50 30 54 20c18 6 26 20 26 40zM80 60c0-26 12-38 32-40 0 22-12 36-32 40zM80 60c-8-18-6-36 2-50 10 14 8 34-2 50z" fill="#3e7f5b"/>',
+  deck: '<rect width="160" height="100" fill="#12385f"/><path d="M0 0h58v100H0z" fill="#e2b04a"/><circle cx="29" cy="50" r="17" fill="#12385f"/><path d="M72 28h70v9H72zM72 43h48v9H72z" fill="#fff"/><path d="M72 64h60v4H72zM72 73h44v4H72z" fill="#8fb4d8"/>',
+  hours: '<rect width="160" height="100" fill="#f5c9bd"/><circle cx="46" cy="50" r="28" fill="#fff"/><path d="M46 32v18l12 8" stroke="#8c2f3f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M88 28h56v9H88zM88 43h40v9H88z" fill="#8c2f3f"/><path d="M88 63h50v5H88zM88 73h36v5H88z" fill="#c4697a"/>',
+  city: '<rect width="160" height="100" fill="#f0b88a"/><path d="M0 100V56h20V38h22v24h16V24h26v40h18V44h24v18h14V50h20v50z" fill="#2b3f63"/><circle cx="118" cy="24" r="10" fill="#fff0cf"/>'
+};
+const pic = k => `<svg class="pic" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${pics[k]}</svg>`;
+const items = {
+  video: { src: 'Immich', name: 'Visite du siège.mp4', type: 'Vidéo · 0:42 · 3840 × 2160', pic: 'hall', label: 'Vidéo', btn: 'Copier la vidéo', text: 'Fait un média ordinaire de cette vidéo : il ne suit plus Immich.', it: 'la vidéo', mb: '186 Mo' },
+  photo: { src: 'Immich', name: 'Accueil du matin.jpg', type: 'Photo · 4032 × 3024', pic: 'plant', label: 'Photo', btn: 'Copier la photo', text: 'Fait un média ordinaire de cette photo : il ne suit plus Immich.' },
+  slides: { src: 'Google', name: 'Présentation Horizon SA', type: 'Google Slides · 12 diapositives', pic: 'deck', label: 'Présentation Google', btn: 'Copier les 12 pages', text: 'Fait une image par page : la copie prend de la place et ne suit plus Google.', pages: 12 },
+  canva: { src: 'Canva', name: 'Nouveaux horaires', type: 'Design · 3 pages', pic: 'hours', label: 'Design Canva', btn: 'Copier les 3 pages', text: 'Fait une image par page : la copie prend de la place et ne suit plus Canva.', pages: 3 }
+};
+const ends = { ok: 'Tout va bien', down: 'La source ne répond plus', heavy: 'Vidéo trop lourde pour l’offre' };
+let page = 'media', tab = 'Immich', open = 'video', end = 'ok', copies = {}, small = false;
+
+const busy = c => c.step === 'prepare' || c.step === 'copy' || c.step === 'convert';
+const pageOf = (it, c) => Math.min(it.pages, Math.floor(c.pct / 100 * it.pages) + 1);
+const word = (it, c) => c.step === 'prepare' ? 'Canva prépare les pages…' : c.step === 'convert' ? 'Conversion…' : it.pages ? `Page ${pageOf(it, c)} sur ${it.pages}` : 'Copie…';
+const made = it => it.pages ? `${it.pages} images dans la médiathèque` : 'Dans la médiathèque';
+const why = (it, c) => c.why === 'heavy' ? 'Trop lourde : 1,2 Go, 500 Mo au plus par vidéo avec Essentiel. Rien n’a été copié.'
+  : it.pages && c.kept ? `${it.src} ne répond plus. Les ${c.kept} premières pages sont dans la médiathèque.` : `${it.src} ne répond plus. Rien n’a été copié.`;
+const bar = (k, c) => `<span class="progress" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100"${c.step === 'prepare' ? '' : ` aria-valuenow="${Math.round(c.pct)}"`}><span data-bar="${k}" style="width:${c.step === 'prepare' ? 0 : c.pct}%"></span></span>`;
+const again = (it, c) => c.why === 'heavy' ? 'Voir les offres' : it.pages && c.kept ? 'Reprendre' : 'Réessayer';
+
+function box(k, c) {
+  const it = items[k];
+  if (!c) return `<div class="canva-copy"><span class="title">Copier dans la médiathèque</span><p class="hint">${it.text}</p><div class="row"><button class="btn btn-small" data-do="copy" data-k="${k}">${ic('copy', 1)}${it.btn}</button></div></div>`;
+  if (busy(c)) return `<div class="canva-copy" data-state="busy"><span class="title"><span class="spinner"></span><span data-word="${k}">${word(it, c)}</span><span class="pct" data-pct="${k}">${c.step === 'prepare' ? '' : Math.round(c.pct) + ' %'}</span></span>${bar(k, c)}<p class="hint">Vous pouvez fermer cette fenêtre, la copie continue.</p>${c.step === 'convert' ? '' : `<div class="row"><button class="btn btn-small" data-do="cancel" data-k="${k}">Annuler</button></div>`}</div>`;
+  if (c.step === 'done') return `<div class="canva-copy" data-state="done"><span class="title">${ic('check')}${made(it)}</span><p class="hint">${it.pages ? 'Prêtes' : 'Prête'} pour vos listes et compositions.</p><div class="row"><button class="btn btn-small" data-do="see" data-k="${k}">${it.pages ? 'Voir les images' : 'Voir le média'}</button><button class="btn btn-small btn-ghost" data-do="copy" data-k="${k}">Copier à nouveau</button></div></div>`;
+  return `<div class="canva-copy" data-state="failed"><span class="title">${ic('alert')}${c.kept ? 'Copie interrompue' : 'Copie impossible'}</span><p class="hint">${why(it, c)}</p><div class="row"><button class="btn btn-small" data-do="${c.why === 'heavy' ? 'none' : 'copy'}" data-k="${k}">${again(it, c)}</button></div></div>`;
+}
+
+function tray(list) {
+  const n = list.filter(([, c]) => busy(c)).length, ko = list.filter(([, c]) => c.step === 'failed').length;
+  if (!list.length) return '';
+  const title = n ? (n === 1 ? '1 copie en cours' : `${n} copies en cours`) : ko ? (ko === 1 ? '1 copie n’a pas abouti' : `${ko} copies n’ont pas abouti`) : list.length === 1 ? 'Copie terminée' : 'Copies terminées';
+  const rows = list.map(([k, c]) => {
+    const it = items[k];
+    const st = busy(c) ? `<span class="st"><span data-word="${k}">${word(it, c)}</span> <span data-pct="${k}">${c.step === 'prepare' || it.pages ? '' : Math.round(c.pct) + ' %'}</span></span>${bar(k, c)}`
+      : c.step === 'done' ? `<span class="st ok">${made(it)}</span>` : `<span class="st ko">${why(it, c)}</span>`;
+    const act = busy(c) ? (c.step === 'convert' ? '' : `<button class="icon-btn" data-do="cancel" data-k="${k}" aria-label="Annuler la copie de ${it.name}" title="Annuler">${ic('x', 1)}</button>`)
+      : c.step === 'done' ? `<button class="btn btn-small btn-ghost" data-do="see" data-k="${k}">Voir</button>` : `<button class="btn btn-small btn-ghost" data-do="${c.why === 'heavy' ? 'none' : 'copy'}" data-k="${k}">${again(it, c)}</button>`;
+    return `<li><span class="th">${pic(it.pic)}</span><span><span class="nm">${it.name}</span>${st}</span>${act}</li>`;
+  }).join('');
+  return `<aside class="copy-tray" aria-label="Copies vers la médiathèque"><header><b>${title}</b>${n ? `<button class="btn btn-small btn-ghost" data-do="fold">${small ? 'Afficher' : 'Réduire'}</button>` : `<button class="icon-btn" data-do="clear" aria-label="Fermer le suivi">${ic('x', 1)}</button>`}</header>${small && n ? '' : `<ul>${rows}</ul>`}</aside>`;
+}
+
+const plain = (p, name, meta) => `<li class="media-card"><span class="thumb-wrap">${pic(p)}</span><span class="media-name">${name}</span><span class="media-meta">${meta}</span></li>`;
+function libCards(cs) {
+  return Object.entries(cs).filter(([, c]) => c.step !== 'failed' || c.kept).reverse().map(([k, c]) => {
+    const it = items[k];
+    if (busy(c)) return `<li class="media-card new"><span class="media-busy"><span class="busy-label"><span><span data-word="${k}">${word(it, c)}</span> <span data-pct="${k}">${c.step === 'prepare' || it.pages ? '' : Math.round(c.pct) + ' %'}</span></span>${bar(k, c)}</span></span><span class="media-name">${it.name}</span><span class="media-meta">Copie depuis ${it.src}</span></li>`;
+    const n = it.pages ? Math.min(c.kept || it.pages, 3) : 1;
+    return Array.from({ length: n }, (_, i) => `<li class="media-card ${c.fresh ? 'new' : ''}"><span class="thumb-wrap">${pic(it.pic)}</span><span class="media-name">${it.pages ? `${it.name} ${i + 1}` : it.name}</span><span class="media-meta">${it.pages ? '1920 × 1080' : it.mb || '3,1 Mo'}</span></li>`).join('');
+  }).join('') + plain('city', 'Vue du quartier.jpg', '2400 × 1500 · 2,4 Mo') + plain('plant', 'Plante du hall.jpg', '1920 × 1200 · 1,1 Mo');
+}
+function badge(k) {
+  const c = copies[k];
+  return !c ? '' : busy(c) ? `<span class="copy-badge">Copie en cours</span>` : c.step === 'done' ? `<span class="copy-badge ok">${ic('check', 1)}Copié</span>` : `<span class="copy-badge ko">Copie à reprendre</span>`;
+}
+function pageHtml() {
+  if (page === 'lists') return `<h3>Listes</h3><ul class="media-grid">${plain('city', 'Écran du hall', '6 contenus · sur 2 écrans')}${plain('deck', 'Salle de réunion', '4 contenus · sur 1 écran')}</ul>`;
+  if (page === 'screens') return `<h3>Écrans</h3><ul class="media-grid">${plain('hall', 'Accueil', 'En ligne')}${plain('hours', 'Étage 2', 'En ligne')}</ul>`;
+  const tabs = ['Médiathèque', 'Canva', 'Immich', 'Google'].map(t => `<button data-do="tab" data-k="${t}" ${t === tab ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const cards = tab === 'Médiathèque' ? libCards(copies) : Object.entries(items).filter(([, it]) => it.src === tab).map(([k, it]) =>
+    `<li class="media-card"><button class="media-open" data-do="open" data-k="${k}"><span class="thumb-wrap">${pic(it.pic)}${badge(k)}</span><span class="media-name">${it.name}</span><span class="media-meta">${it.type}</span></button></li>`).join('');
+  return `<h3>Médias</h3><div class="sources">${tabs}</div><ul class="media-grid">${cards}</ul>`;
+}
+const viewer = (k, c) => { const it = items[k]; return `<div class="modal" role="dialog" aria-label="${it.name}"><div class="modal-head"><h4>${it.name}</h4><button class="icon-btn" data-do="close" aria-label="Fermer">${ic('x')}</button></div><div class="modal-split"><div class="modal-body"><dl class="facts"><dt>Type</dt><dd>${it.type}</dd><dt>Source</dt><dd>${it.src}</dd></dl><span class="btn">${ic('external', 1)}Ouvrir dans ${it.src}</span>${box(k, c)}</div><div class="preview"><div class="preview-stage">${pic(it.pic)}</div></div></div></div>`; };
+const navs = [['', 'home', 'Accueil'], ['Contenu'], ['media', 'image', 'Médias'], ['', 'grid', 'Compositions'], ['lists', 'list', 'Listes'], ['', 'layout', 'Scènes'], ['Diffusion'], ['screens', 'monitor', 'Écrans'], ['', 'clock', 'Programmation']];
+const app = document.getElementById('app');
+function render() {
+  const f = document.activeElement, had = f && app.contains(f) ? [f.dataset.do, f.dataset.k] : null;
+  app.innerHTML = `<nav class="nav" aria-label="Menu"><div class="logo">linkiv<b>i</b></div>${navs.map(([k, i, l]) => !i ? `<small>${k}</small>` : k ? `<button data-do="nav" data-k="${k}" ${k === page ? 'aria-current="page"' : ''}>${ic(i)}${l}</button>` : `<span class="muted">${ic(i)}${l}</span>`).join('')}</nav>
+  <div class="page">${pageHtml()}</div>${open ? `<div class="overlay">${viewer(open, copies[open])}</div>` : tray(Object.entries(copies).filter(([, c]) => !c.closed))}`;
+  if (had) { const same = [...app.querySelectorAll('[data-do]')].find(e => e.dataset.do === had[0] && e.dataset.k === had[1]); (same || app.querySelector('.canva-copy button, .modal .icon-btn') || { focus() {} }).focus({ preventScroll: true }); }
+  document.querySelectorAll('#mk-item button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === open));
+  document.querySelectorAll('#mk-end button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === end));
+}
+const say = t => { document.getElementById('live').textContent = t; };
+function start(k) {
+  const it = items[k], old = copies[k], from = old && old.kept ? old.kept / it.pages * 100 : 0;
+  delete copies[k];
+  copies[k] = { step: k === 'canva' ? 'prepare' : 'copy', pct: from, wait: 0, end: old && old.step === 'failed' ? 'ok' : end };
+  if (copies[k].end === 'heavy' && k === 'video') { copies[k] = { step: 'failed', why: 'heavy' }; say('Copie impossible'); } else say('Copie en cours');
+  small = false; render();
+}
+const speed = { video: 2.4, photo: 22, slides: 1.7, canva: 3 };
+setInterval(() => {
+  let changed = false;
+  for (const [k, c] of Object.entries(copies)) {
+    if (!busy(c)) continue;
+    const it = items[k];
+    if (c.step === 'prepare') { if (++c.wait > 14) { c.step = 'copy'; changed = true; } continue; }
+    c.pct = Math.min(100, c.pct + speed[k]);
+    if (c.end === 'down' && c.pct > 55) { c.step = 'failed'; c.why = 'down'; c.kept = it.pages ? pageOf(it, c) - 1 : 0; changed = true; say('La copie a échoué'); }
+    else if (c.pct >= 100) { if (k === 'video' && c.step === 'copy') { c.step = 'convert'; c.pct = 0; } else { c.step = 'done'; c.fresh = true; say(`${it.name} : copie terminée`); } changed = true; }
+    if (!changed) {
+      document.querySelectorAll(`#app [data-bar="${k}"]`).forEach(e => { e.style.width = c.pct + '%'; e.parentElement.setAttribute('aria-valuenow', Math.round(c.pct)); });
+      document.querySelectorAll(`#app [data-word="${k}"]`).forEach(e => { e.textContent = word(it, c); });
+      document.querySelectorAll(`#app [data-pct="${k}"]`).forEach(e => { e.textContent = it.pages && !e.classList.contains('pct') ? '' : Math.round(c.pct) + ' %'; });
+    }
+  }
+  if (changed) render();
+}, 150);
+app.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay')) { open = null; return render(); }
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const k = b.dataset.k;
+  switch (b.dataset.do) {
+    case 'copy': return start(k);
+    case 'cancel': delete copies[k]; say('Copie annulée'); break;
+    case 'close': open = null; break;
+    case 'open': open = k; break;
+    case 'nav': page = k; break;
+    case 'tab': tab = k; break;
+    case 'see': open = null; page = 'media'; tab = 'Médiathèque'; copies[k].closed = true; break;
+    case 'fold': small = !small; break;
+    case 'clear': Object.values(copies).forEach(c => { c.closed = true; }); break;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { open = null; render(); } });
+document.getElementById('mk-item').insertAdjacentHTML('beforeend', Object.entries(items).map(([k, it]) => `<button class="chip" data-k="${k}">${it.label}</button>`).join(''));
+document.getElementById('mk-end').insertAdjacentHTML('beforeend', Object.entries(ends).map(([k, l]) => `<button class="chip" data-k="${k}">${l}</button>`).join(''));
+document.getElementById('mk-item').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { page = 'media'; tab = items[k].src; open = k; render(); } });
+document.getElementById('mk-end').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { end = k; if (k === 'heavy') { page = 'media'; tab = 'Immich'; open = 'video'; } if (open && copies[open] && !busy(copies[open])) delete copies[open]; render(); } });
+render();
+
+document.getElementById('states').innerHTML = [
+  ['Avant le clic', 'video', null], ['Copie', 'video', { step: 'copy', pct: 38 }], ['Conversion d’une vidéo', 'video', { step: 'convert', pct: 64 }],
+  ['Pages', 'slides', { step: 'copy', pct: 38 }], ['Préparation par Canva', 'canva', { step: 'prepare', pct: 0 }], ['Terminé', 'video', { step: 'done' }],
+  ['Interrompue, pages gardées', 'slides', { step: 'failed', why: 'down', kept: 6 }], ['La source ne répond plus', 'video', { step: 'failed', why: 'down' }], ['Refusée par l’offre', 'video', { step: 'failed', why: 'heavy' }]
+].map(([t, k, c]) => `<div><h3>${t}</h3>${box(k, c)}</div>`).join('');
+const tabbar = `<div class="tabbar">${[['home', 'Accueil'], ['image', 'Médias'], ['list', 'Listes'], ['monitor', 'Écrans']].map(([i, l]) => `<span class="${l === 'Médias' ? 'on' : ''}">${ic(i)}${l}</span>`).join('')}</div>`;
+const ph = (c, t) => `<figure><div class="phone">${c}</div><figcaption>${t}</figcaption></figure>`;
+const run = { video: { step: 'copy', pct: 38 } }, fin = { video: { step: 'done' } }, it = items.video;
+const phPage = cs => `<div class="page"><h3>Médias</h3><ul class="media-grid">${libCards(cs)}</ul></div>${tray(Object.entries(cs))}${tabbar}`;
+document.getElementById('phones').innerHTML =
+  ph(`<div class="modal"><div class="modal-head"><h4>${it.name}</h4>${ic('x')}</div><div class="modal-body"><div class="preview-stage">${pic(it.pic)}</div><dl class="facts"><dt>Type</dt><dd>${it.type}</dd><dt>Source</dt><dd>${it.src}</dd></dl>${box('video', run.video)}</div></div>`, 'La fenêtre pendant la copie.')
+  + ph(phPage(run), 'La médiathèque pendant la copie.') + ph(phPage(fin), 'La copie est terminée.');
+document.querySelectorAll('#states button, #phones button').forEach(b => { b.tabIndex = -1; b.style.pointerEvents = 'none'; });
+}
+</script>
+</body></html>
