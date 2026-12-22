@@ -1,8 +1,10 @@
+using Linkivi.Organizations.Billing;
 using Linkivi.Canva;
 using Linkivi.Canva.Contracts;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists;
 using Microsoft.EntityFrameworkCore;
+using static Linkivi.Integration.Tests.Organizations.OfferLimitSteps;
 using static Linkivi.Integration.Tests.Canva.CanvaSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 using static Linkivi.Integration.Tests.Playlists.PlaylistSteps;
@@ -45,6 +47,31 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
         Assert.Contains("Export refusé par Canva", row, StringComparison.Ordinal);
         Assert.DoesNotContain("Exporté le", row, StringComparison.Ordinal);
         Assert.Empty(shown);
+    }
+
+    [Fact]
+    public async Task A_video_design_too_long_for_the_offer_is_said_on_the_row_and_after_a_copy_into_the_library()
+    {
+        await using var host = CanvaAccountTests.CanvaHost(await postgres.CreateDatabaseAsync());
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        await OnPlanAsync(host, horizon, Plan.Essential);
+        await LimitsAsync(host, horizon, essential: new PlanLimits(500, 0, 20));
+        var owner = await host.SignedInClientAsync(Owner);
+        var id = await CreateAsync(owner, "Bienvenue");
+        await ReadyAsync(owner);
+
+        using var _ = await AddDesignAsync(owner, id, await VersionAsync(host, horizon, id), "fake-figures");
+        using var __ = await PostAsync(owner, "/media/canva?open=fake-figures", "copy-canva");
+        var exports = await FinishedAsync(host, horizon);
+        var row = await PageAsync(owner, $"/playlists/{id}");
+        var window = await PageAsync(owner, $"/playlists/{id}?content={Assert.Single(await ItemsAsync(host, horizon, id)).Id}");
+        var copied = await PageAsync(owner, "/media/canva?open=fake-figures");
+
+        Assert.All(exports, e => Assert.Equal((CanvaExportState.Failed, CanvaExportProblem.TooLong), (e.State, e.Problem)));
+        Assert.Equal(2, exports.Count);
+        Assert.Contains("Vidéo trop longue pour votre offre", row, StringComparison.Ordinal);
+        Assert.Contains("Passer à Pro", window, StringComparison.Ordinal);
+        Assert.Contains("« Chiffres du trimestre » :", copied, StringComparison.Ordinal);
     }
 
     [Fact]
