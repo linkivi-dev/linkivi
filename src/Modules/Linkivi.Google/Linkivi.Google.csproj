@@ -9,6 +9,9 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Fake\fake-video.mp4" LogicalName="Linkivi.Google.Fake.fake-video.mp4" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
   </ItemGroup>
   <ItemGroup>

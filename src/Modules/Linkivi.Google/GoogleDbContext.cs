@@ -42,6 +42,7 @@ internal sealed class GoogleDbContext(DbContextOptions<GoogleDbContext> options,
             file.Property(f => f.FileId).HasMaxLength(GoogleAccount.IdMaxLength);
             file.Property(f => f.Name).HasMaxLength(ChosenFile.NameMaxLength);
             file.Property(f => f.Kind).HasConversion<string>().HasMaxLength(16).HasDefaultValue(GoogleFileKind.Slides);
+            file.Property(f => f.Form).HasConversion<string>().HasMaxLength(16);
             file.Property(f => f.TabIds).HasDefaultValueSql("'{}'");
             file.Property(f => f.TabNames).HasDefaultValueSql("'{}'");
         });

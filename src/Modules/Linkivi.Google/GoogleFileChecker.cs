@@ -17,7 +17,11 @@ internal sealed class GoogleFileChecker(GoogleDbContext db, GoogleSession sessio
     /// <summary>The files asked to Google in one go; the others wait for the next time.</summary>
     public const int MaxAsked = 20;
 
-    public async Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken)
+    /// <summary>The files asked to Google at the same time.</summary>
+    public const int AtOnce = 8;
+
+    /// <summary>What Google says of these files; <paramref name="asked"/> by a person, every file is read again, whenever it was read last.</summary>
+    public async Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken, bool asked = false)
     {
         var wanted = fileIds.Distinct().ToList();
         if (person.Organization is null || wanted.Count == 0)
@@ -29,7 +33,7 @@ internal sealed class GoogleFileChecker(GoogleDbContext db, GoogleSession sessio
         var reach = account is null ? GoogleReach.NoAccount : account.LostAt is not null ? GoogleReach.Lost : GoogleReach.Ready;
         var known = await db.Files.Where(f => wanted.Contains(f.FileId)).ToListAsync(cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow();
-        var stale = known.Where(f => now - f.CheckedAt > Fresh).OrderBy(f => f.CheckedAt).Take(MaxAsked).ToList();
+        var stale = known.Where(f => asked || now - f.CheckedAt > Fresh).OrderBy(f => f.CheckedAt).Take(asked ? known.Count : MaxAsked).ToList();
         if (reach == GoogleReach.Ready && stale.Count > 0)
         {
             reach = await AskAsync(stale, now, cancellationToken).ConfigureAwait(false);
@@ -52,9 +56,9 @@ internal sealed class GoogleFileChecker(GoogleDbContext db, GoogleSession sessio
 
         try
         {
-            foreach (var file in stale)
+            foreach (var some in stale.Chunk(AtOnce))
             {
-                await ReadAsync(file, access, cancellationToken).ConfigureAwait(false);
+                await Task.WhenAll(some.Select(file => ReadAsync(file, access, cancellationToken))).ConfigureAwait(false);
             }
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or GoogleAccessException or JsonException

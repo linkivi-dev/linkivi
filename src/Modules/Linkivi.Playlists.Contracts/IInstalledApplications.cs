@@ -27,8 +27,11 @@ public interface IInstalledApplications
     /// <summary>The Google Docs application, installed from the Store (applications.md, rules 120, 121 and 129).</summary>
     const string GoogleDocs = "google-docs";
 
+    /// <summary>The Google Drive application, installed from the Store (applications.md, rules 120, 121 and 130).</summary>
+    const string GoogleDrive = "google-drive";
+
     /// <summary>The applications that share the company's Google account (applications.md, rule 121).</summary>
-    static readonly IReadOnlyList<string> GoogleApplications = [GoogleSlides, GoogleSheets, GoogleDocs];
+    static readonly IReadOnlyList<string> GoogleApplications = [GoogleSlides, GoogleSheets, GoogleDocs, GoogleDrive];
 
     Task<bool> IsOnAsync(string application, CancellationToken cancellationToken = default);
 }

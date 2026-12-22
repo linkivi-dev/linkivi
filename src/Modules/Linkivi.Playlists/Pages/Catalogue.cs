@@ -97,6 +97,11 @@ internal static class Catalogue
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["DocFile", "DocLayout", "DocSpeed", "DocMargins", "DocBackground", "Period", "ContentName"],
             },
+            new("GoogleDrive", "folder", "#FFFFFF", "pv-drive", Installed: Playlists.Applications.GoogleDrive)
+            {
+                Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
+                Settings = ["DriveFiles", "Order", "Duration", "Sound", "Transition", "Period", "Framing", "ContentName"],
+            },
         ]),
         new("GroupWeb", "globe",
         [

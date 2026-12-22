@@ -1,0 +1,97 @@
+@* « Depuis Google » in the window of a Google Drive content (applications.md, rule 130 bis; maquette applications-google, section 8): when its files
+   were last taken, « Mettre à jour depuis Google » and its progress, the files that could not be taken, or why the update waits. *@
+@using System.Globalization
+@using Linkivi.Google.Contracts
+@inject IStringLocalizer<GooglePageText> T
+
+<div class="set export" data-google-copy-field>
+  <div class="set-title"><b>@T["FromGoogle"]</b></div>
+  @if (DriveWords.Progress(State, T) is { } progress)
+  {
+    <div class="export-line" data-canva-export="@State.FollowedIds" data-canva-from="@IGoogleFiles.CopiesPath" data-ended="@T["DriveUpdateEnded"]">
+      <b data-canva-progress data-template="@progress.Template">@progress.Text</b>
+      @if (When is { } at)
+      {
+        <span>@at</span>
+      }
+    </div>
+    <span class="progress" aria-hidden="true"><span style="width:@((100 * progress.Ended / progress.Total).ToString(CultureInfo.InvariantCulture))%"></span></span>
+    <span class="hint">@T["UpdatingHint"]</span>
+  }
+  else
+  {
+    @if (When is { } at)
+    {
+      <div class="export-line"><span>@at</span>@if (State.Drive.Files.Any(State.Changed))
+        {
+          <span class="tag tag-warn" data-google-changed>@T["DriveBadgeChanged"]</span>
+        }</div>
+    }
+    @if (Failures is [_, ..])
+    {
+      <div class="alert alert-error" role="alert" data-drive-failed>@T["DriveNotTaken"]
+        @foreach (var (file, problem) in Failures)
+        {
+          <div>« @file.Name » : @T.Of(GoogleFileKind.Drive, "Problem" + problem)</div>
+        }
+      </div>
+      <ImportNoteLine Files="@(Failures.SelectMany(f => ImportNoteLine.Of(f.Problem, f.File.Name)).ToList())" />
+    }
+    @if (State.Drive.TooMuch || State.Unfit)
+    {
+      <div class="alert alert-warn" role="status" data-google-unfit>@T[State.Drive.TooMuch ? "DriveTooMuch" : "DriveUnfit"]</div>
+    }
+    @if (State.Checks.Reach is GoogleReach.Lost or GoogleReach.NoAccount)
+    {
+      var lost = State.Checks.Reach == GoogleReach.Lost;
+      <div class="alert alert-warn" data-google-lost><div class="row-inline"><span>@T[lost ? "DriveLostUpdate" : "NoAccountUpdate"]</span>
+        @if (CanManage)
+        {
+          <a class="btn btn-secondary btn-small" href="@(lost ? IGoogleAccount.ConnectPath : "/settings/apps?connect=google")">@T[lost ? "Reconnect" : "Connect"]</a>
+        }
+        else
+        {
+          <span class="muted">@T[lost ? "LostAsk" : "NoneAsk"]</span>
+        }</div></div>
+    }
+    else if (CanEdit)
+    {
+      <button class="btn btn-secondary" type="submit" name="act" value="update" data-google-update>@T["Update"]</button>
+      @if (UpToDate)
+      {
+        <span class="hint" role="status" data-google-current>@T["DriveUpToDate"]</span>
+      }
+      <span class="hint">@T["UpdateHint"]</span>
+    }
+  }
+  @if (Error is { } error)
+  {
+    <span class="error" role="alert">@error</span>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public DriveState State { get; set; } = null!;
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>« Mettre à jour depuis Google » just found that no file changed.</summary>
+  [Parameter]
+  public bool UpToDate { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  private IReadOnlyList<(GoogleDriveFile File, GoogleCopyProblem Problem)> Failures =>
+    State.Drive.Files.Select(f => (File: f, Problem: State.Failed(f))).Where(f => f.Problem is not null).Select(f => (f.File, f.Problem!.Value)).ToList();
+
+  private string? When => State.Drive.CopiedAt is null ? null : DriveWords.When(State, Zone, T, "LongFormat");
+}

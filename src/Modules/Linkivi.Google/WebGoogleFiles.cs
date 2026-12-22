@@ -71,6 +71,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             return null;
         }
 
+        if (file.Kind == GoogleFileKind.Drive)
+        {
+            return DriveFormats.Read(fileId, file.Name, file.Changed, file.Type, file.Read);
+        }
+
         if (file.Kind == GoogleFileKind.Docs)
         {
             return new GoogleFound(fileId, file.Name, file.Changed, GoogleFileKind.Docs);
@@ -150,6 +155,21 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         }
     }
 
+    public async Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken)
+    {
+        for (var waits = 0; ; waits++)
+        {
+            try
+            {
+                return await download.GetAsync($"{Drive}{Uri.EscapeDataString(fileId)}?alt=media&supportsAllDrives=true", maxBytes, access, cancellationToken).ConfigureAwait(false);
+            }
+            catch (GoogleSlowException slow) when (waits < MaxWaits)
+            {
+                await Task.Delay(Pause(slow.After), cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
     public async Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken) =>
         await MetadataAsync(access, fileId, cancellationToken).ConfigureAwait(false) is { Thumbnail: { } thumbnail }
             ? await download.GetAsync(thumbnail, MaxThumbnailBytes, access, cancellationToken).ConfigureAwait(false)
@@ -185,11 +205,11 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             ? GoogleSheetFormat.ReadTabs(sheet)
             : null;
 
-    private async Task<(string Name, DateTimeOffset? Changed, string? Thumbnail, GoogleFileKind Kind)?> MetadataAsync(string access, string fileId, CancellationToken cancellationToken)
+    private async Task<(string Name, DateTimeOffset? Changed, string? Thumbnail, GoogleFileKind Kind, string Type, JsonElement Read)?> MetadataAsync(string access, string fileId, CancellationToken cancellationToken)
     {
-        var address = $"{Drive}{Uri.EscapeDataString(fileId)}?supportsAllDrives=true&fields=name,mimeType,trashed,modifiedTime,thumbnailLink";
+        var address = $"{Drive}{Uri.EscapeDataString(fileId)}?supportsAllDrives=true&fields=name,mimeType,trashed,modifiedTime,thumbnailLink,{DriveFormats.Fields}";
         if (await GetAsync(access, address, cancellationToken).ConfigureAwait(false) is not { } file
-            || !Kinds.TryGetValue(Text(file, "mimeType") ?? "", out var kind) || (file.TryGetProperty("trashed", out var trashed) && trashed.ValueKind == JsonValueKind.True))
+            || Text(file, "mimeType") is not { } type || KindOf(type) is not { } kind || (file.TryGetProperty("trashed", out var trashed) && trashed.ValueKind == JsonValueKind.True))
         {
             return null;
         }
@@ -197,8 +217,12 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         return (Text(file, "name") ?? "Google",
             DateTimeOffset.TryParse(Text(file, "modifiedTime"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) ? at.ToUniversalTime() : DateTimeOffset.UnixEpoch,
             Text(file, "thumbnailLink"),
-            kind);
+            kind,
+            type,
+            file);
     }
+
+    private static GoogleFileKind? KindOf(string type) => Kinds.TryGetValue(type, out var kind) ? kind : DriveFormats.Takes(type) ? GoogleFileKind.Drive : null;
 
     private async Task<JsonElement?> GetAsync(string access, string address, CancellationToken cancellationToken, bool patient = false)
     {
@@ -241,7 +265,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
                 case Refusal.NotGiven:
                     throw new GoogleFileRefusedException("Google does not give this document: too heavy, or its owner forbids it.");
                 case Refusal.Slow when patient && waits < MaxWaits:
-                    await Task.Delay(response.Headers.RetryAfter?.Delta is { } asked && asked < LongestWait ? asked : Wait, cancellationToken).ConfigureAwait(false);
+                    await Task.Delay(Pause(response.Headers.RetryAfter?.Delta), cancellationToken).ConfigureAwait(false);
                     break;
                 default:
                     LogRefused(logger, request.RequestUri!.Host, (int)response.StatusCode, body.Length > 500 ? body[..500] : body);
@@ -249,6 +273,8 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
             }
         }
     }
+
+    private static TimeSpan Pause(TimeSpan? asked) => asked is { } wait && wait < LongestWait ? wait : Wait;
 
     internal enum Refusal
     {
@@ -260,7 +286,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         /// <summary>Too many calls: Google takes them again a little later.</summary>
         Slow,
 
-        /// <summary>A document over the 10 MB Google converts, or whose owner forbids to download it.</summary>
+        /// <summary>A document over the 10 MB Google converts, or a file whose owner forbids to download it or that Google finds dangerous.</summary>
         NotGiven,
 
         /// <summary>Google down, or Linkivi's registration at Google incomplete (an API not turned on).</summary>
@@ -274,7 +300,7 @@ internal sealed partial class WebGoogleFiles : IGoogleFileSource, IDisposable
         HttpStatusCode.TooManyRequests => Refusal.Slow,
         HttpStatusCode.Forbidden when body.Contains("ateLimitExceeded", StringComparison.Ordinal) => Refusal.Slow,
         HttpStatusCode.Forbidden when body.Contains("exportSizeLimitExceeded", StringComparison.Ordinal)
-            || body.Contains("cannotExportFile", StringComparison.Ordinal) || body.Contains("cannotDownloadFile", StringComparison.Ordinal) => Refusal.NotGiven,
+            || body.Contains("cannotExportFile", StringComparison.Ordinal) || body.Contains("cannotDownload", StringComparison.Ordinal) => Refusal.NotGiven,
         HttpStatusCode.Forbidden when body.Contains("appNotAuthorizedToFile", StringComparison.Ordinal)
             || body.Contains("insufficientFilePermissions", StringComparison.Ordinal) => Refusal.Gone,
         _ => Refusal.Down,

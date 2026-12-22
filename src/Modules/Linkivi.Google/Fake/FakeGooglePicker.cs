@@ -19,7 +19,7 @@ internal static class FakeGooglePicker
             title = t["PickTitle"].Value,
             select = t["PickSelect"].Value,
             cancel = t["PickCancel"].Value,
-            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "documents", _ => "presentations" } }),
+            files = FakeGoogleFiles.All.Select(f => new { id = f.Id, name = f.Name, view = f.Kind switch { GoogleFileKind.Sheets => "spreadsheets", GoogleFileKind.Docs => "documents", GoogleFileKind.Drive => "docs", _ => "presentations" } }),
         });
         return $"const fake = {data};\n" + Window;
     }
@@ -28,7 +28,7 @@ internal static class FakeGooglePicker
         window.gapi = { load: (_, { callback }) => callback() };
         class DocsView { constructor(view) { this.view = view; } setMimeTypes() { return this; } setIncludeFolders() { return this; } setEnableDrives() { return this; } setMode() { return this; } }
         class PickerBuilder {
-          addView(shown) { this.view = shown.view; return this; } enableFeature() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
+          addView(shown) { this.view = shown.view; return this; } enableFeature() { return this; } setMaxItems() { return this; } setOAuthToken() { return this; } setAppId() { return this; } setLocale() { return this; }
           setCallback(callback) { this.callback = callback; return this; }
           build() {
             return { setVisible: () => {
@@ -62,7 +62,7 @@ internal static class FakeGooglePicker
             } };
           }
         }
-        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets", DOCUMENTS: "documents" }, DocsViewMode: { LIST: "list", GRID: "grid" },
+        window.google = { picker: { DocsView, PickerBuilder, ViewId: { PRESENTATIONS: "presentations", SPREADSHEETS: "spreadsheets", DOCUMENTS: "documents", DOCS: "docs" }, DocsViewMode: { LIST: "list", GRID: "grid" },
           Feature: { MULTISELECT_ENABLED: "multiselect", SUPPORT_DRIVES: "drives" }, Action: { PICKED: "picked", CANCEL: "cancel" } } };
         """;
 }

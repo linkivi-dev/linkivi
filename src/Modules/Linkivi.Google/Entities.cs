@@ -54,6 +54,9 @@ internal sealed class ChosenFile : IOrganizationOwned
 
     public GoogleFileKind Kind { get; set; }
 
+    /// <summary>What a file of Google Drive is; null for the other kinds.</summary>
+    public DriveForm? Form { get; set; }
+
     /// <summary>The ids of the tabs of a spreadsheet, in order, beside <see cref="TabNames"/>.</summary>
     public List<int> TabIds { get; set; } = [];
 
@@ -79,13 +82,14 @@ internal sealed class ChosenFile : IOrganizationOwned
     public GoogleFile View() => new(FileId, Name, Slides, Skipped, Width, Height, UpdatedAt)
     {
         Kind = Kind,
+        Form = Form,
         Tabs = TabIds.Zip(TabNames, (id, name) => new GoogleTab(id, name)).ToList(),
     };
 
     public void Take(GoogleFound read)
     {
         Name = read.Name.Length > NameMaxLength ? read.Name[..NameMaxLength] : read.Name;
-        Kind = read.Kind;
+        (Kind, Form) = (read.Kind, read.Form);
         Take(read.Tabs);
         (Slides, Skipped) = (read.Slides.Count, read.Slides.Count(s => s.Skipped));
         (Width, Height, UpdatedAt, Gone) = (read.Width, read.Height, read.UpdatedAt, false);
@@ -102,7 +106,7 @@ internal sealed class ChosenFile : IOrganizationOwned
 }
 
 /// <summary>
-/// The copy of a presentation or of a document asked for by a member (ADR 0043): done in the background by <see cref="GoogleCopyWorker"/>, as that member. Its
+/// The copy of a presentation, of a document or of a file of Google Drive asked for by a member (ADR 0043): done in the background by <see cref="GoogleCopyWorker"/>, as that member. Its
 /// slides are media kept with the content, out of the library.
 /// </summary>
 internal sealed class GoogleCopy : IOrganizationOwned
@@ -134,6 +138,9 @@ internal sealed class GoogleCopy : IOrganizationOwned
     /// <summary>The <see cref="PageShape"/> of each page of a document, JSON.</summary>
     public string Shapes { get; set; } = "[]";
 
+    /// <summary>The length of a video of Google Drive, to the second above.</summary>
+    public int Seconds { get; set; }
+
     public DateTimeOffset RequestedAt { get; set; }
 
     /// <summary>The member who asked for it: the copy is made with their rights.</summary>
@@ -148,6 +155,7 @@ internal sealed class GoogleCopy : IOrganizationOwned
     {
         SlideIds = SlideIds,
         Shapes = JsonSerializer.Deserialize<List<PageShape>>(Shapes) ?? [],
+        Seconds = Seconds,
         RequestedAt = RequestedAt,
     };
 }

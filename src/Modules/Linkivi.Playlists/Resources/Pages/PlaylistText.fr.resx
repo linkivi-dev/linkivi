@@ -611,4 +611,12 @@
   <data name="SetDocSpeed" xml:space="preserve"><value>Vitesse ou durée</value></data>
   <data name="SetDocMargins" xml:space="preserve"><value>Marges coupées</value></data>
   <data name="SetDocBackground" xml:space="preserve"><value>Fond autour des pages</value></data>
+  <data name="CatGoogleDrive" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="CatGoogleDriveHint" xml:space="preserve"><value>Des images, vidéos et PDF rangés dans Drive.</value></data>
+  <data name="CatGoogleDriveLong" xml:space="preserve"><value>Des images, des vidéos et des PDF choisis dans votre Google Drive, qui passent l’un après l’autre sur vos écrans. Un fichier remplacé dans Google Drive est repris tout seul ; il reste à publier.</value></data>
+  <data name="AppGoogleDrive" xml:space="preserve"><value>Google Drive</value></data>
+  <data name="AppGoogleDriveHint" xml:space="preserve"><value>Vos images, vidéos et PDF</value></data>
+  <data name="AppGoogleDriveAbout" xml:space="preserve"><value>Les images, vidéos et PDF de votre Google Drive.</value></data>
+  <data name="AppGoogleDriveNew" xml:space="preserve"><value>Nouveaux fichiers Google Drive</value></data>
+  <data name="SetDriveFiles" xml:space="preserve"><value>Fichiers</value></data>
 </root>

@@ -27,9 +27,12 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaExportListener, CanvaJoin>();
         services.AddScoped<Linkivi.Canva.Contracts.ICanvaFollower, CanvaFollow>();
         services.AddScoped<GooglePagesEditor>();
+        services.AddScoped<GoogleDriveEditor>();
         services.AddScoped<GoogleSheetsEditor>();
         services.AddScoped<Linkivi.Google.Contracts.IGoogleCopyListener, GoogleJoin>();
         services.AddScoped<Linkivi.Google.Contracts.IGoogleFollower, GoogleFollow>();
+        services.AddScoped<Linkivi.Google.Contracts.IGoogleCopyListener, GoogleDriveJoin>();
+        services.AddScoped<Linkivi.Google.Contracts.IGoogleFollower, GoogleDriveFollow>();
         services.AddScoped<ImmichEditor>();
         services.AddScoped<Linkivi.Immich.Contracts.IImmichCopyListener, ImmichJoin>();
         services.AddScoped<Linkivi.Immich.Contracts.IImmichFollower, ImmichFollow>();

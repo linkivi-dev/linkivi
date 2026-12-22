@@ -15,6 +15,10 @@
   {
     <GoogleDocsLogo />
   }
+  else if (App == Applications.GoogleDrive)
+  {
+    <GoogleDriveLogo />
+  }
   else if (App == Applications.Immich)
   {
     <ImmichLogo />
@@ -32,5 +36,5 @@
   [Parameter]
   public bool Small { get; set; }
 
-  private string Classes => $"app-dot app-{App}" + (App is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.Immich ? " is-brand" : "") + (Small ? " sm" : "");
+  private string Classes => $"app-dot app-{App}" + (App is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich ? " is-brand" : "") + (Small ? " sm" : "");
 }

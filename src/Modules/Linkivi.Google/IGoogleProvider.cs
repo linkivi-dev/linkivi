@@ -46,6 +46,9 @@ internal interface IGoogleFileSource
     /// </summary>
     Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken);
 
+    /// <summary>The content of a file of Google Drive, never over <paramref name="maxBytes"/>; one Google does not give throws <see cref="GoogleFileRefusedException"/>.</summary>
+    Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken);
+
     /// <summary>A small image of the file; null when Google has none.</summary>
     Task<Stream?> ThumbnailAsync(string access, string fileId, CancellationToken cancellationToken);
 }
@@ -60,6 +63,15 @@ internal sealed record GoogleFound(string Id, string Name, DateTimeOffset? Updat
     public IReadOnlyList<GoogleSlide> Slides { get; init; } = [];
 
     public IReadOnlyList<GoogleTab> Tabs { get; init; } = [];
+
+    /// <summary>What a file of Google Drive is, its extension from its type, its weight in bytes and, for a video, its length; 0 when Google does not say.</summary>
+    public DriveForm? Form { get; init; }
+
+    public string Extension { get; init; } = "";
+
+    public long Size { get; init; }
+
+    public double Seconds { get; init; }
 }
 
 /// <summary>The most cells read at once.</summary>

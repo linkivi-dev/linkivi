@@ -37,7 +37,7 @@ internal sealed class GoogleFollow(PlaylistsDbContext db, IGoogleFiles files, Ap
         var updates = await files.FindCopiesAsync(contents.Select(x => x.Settings.UpdateId).OfType<Guid>(), cancellationToken).ConfigureAwait(false);
         var free = contents.Where(x => x.Settings.UpdateId is not { } update || !updates.TryGetValue(update, out var copy)
             || (copy is { State: GoogleCopyState.Failed, Problem: GoogleCopyProblem.Down } && copy.RequestedAt + RetryAfter <= clock.GetUtcNow())).ToList();
-        var checks = await files.CheckAsync(free.Select(x => x.Settings.FileId), cancellationToken).ConfigureAwait(false);
+        var checks = await files.CheckAsync(free.Select(x => x.Settings.FileId), cancellationToken: cancellationToken).ConfigureAwait(false);
         if (checks.Reach != GoogleReach.Ready)
         {
             return;

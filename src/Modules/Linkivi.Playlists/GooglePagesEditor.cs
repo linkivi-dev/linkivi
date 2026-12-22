@@ -18,6 +18,9 @@ internal enum GoogleAddOutcome
     TooMany,
     TooLong,
     NoTab,
+
+    /// <summary>Nothing changed in Google since the files were taken (Google Drive).</summary>
+    UpToDate,
 }
 
 /// <summary>

@@ -10,11 +10,12 @@ internal static class GoogleApplications
     {
         GoogleFileKind.Sheets => IInstalledApplications.GoogleSheets,
         GoogleFileKind.Docs => IInstalledApplications.GoogleDocs,
+        GoogleFileKind.Drive => IInstalledApplications.GoogleDrive,
         _ => IInstalledApplications.GoogleSlides,
     };
 
-    /// <summary>Those whose files are copied, then followed by « Mise à jour automatique » (rules 124 and 129); a table is read instead.</summary>
-    public static readonly IReadOnlyList<string> Copied = [IInstalledApplications.GoogleSlides, IInstalledApplications.GoogleDocs];
+    /// <summary>Those whose files are copied, then followed by « Mise à jour automatique » (rules 124, 129 and 130); a table is read instead.</summary>
+    public static readonly IReadOnlyList<string> Copied = [IInstalledApplications.GoogleSlides, IInstalledApplications.GoogleDocs, IInstalledApplications.GoogleDrive];
 
     /// <summary>Whether one of them, or of <paramref name="among"/>, at least is installed and on: the account can then be connected and its files chosen.</summary>
     public static async Task<bool> AnyGoogleOnAsync(

@@ -62,6 +62,9 @@ public sealed record ContentView(
 
     public bool IsGoogleSheets => Application == Applications.GoogleSheets;
 
+    /// <summary>Files of the company's Google Drive (applications.md, rule 130).</summary>
+    public bool IsGoogleDrive => Application == Applications.GoogleDrive;
+
     /// <summary>An album of the company's Immich server (applications.md, rules 108 to 117).</summary>
     public bool IsImmich => Application == Applications.Immich;
 
@@ -91,8 +94,14 @@ public sealed record ContentView(
     /// <summary>What a Google Slides and a Google Docs content share: the file and its copies; null for another content.</summary>
     public GooglePagesSettings? GooglePages => (GooglePagesSettings?)GoogleSlides ?? GoogleDocs;
 
+    /// <summary>A content copied from Canva or Google in the background: its row shows a mark, then its first picture.</summary>
+    public bool IsCopied => IsCanva || GooglePages is not null || IsGoogleDrive;
+
     /// <summary>The file, the cells and the look of a Google Sheets content; null for another application.</summary>
     public GoogleSheetsSettings? GoogleSheets { get; init; }
+
+    /// <summary>The files of a Google Drive content; null for another application.</summary>
+    public GoogleDriveSettings? GoogleDrive { get; init; }
 
     /// <summary>The settings of an « Album Immich » content; null for another content.</summary>
     public ImmichSettings? Immich { get; init; }

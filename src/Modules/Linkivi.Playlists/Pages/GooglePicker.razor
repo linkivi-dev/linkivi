@@ -1,4 +1,4 @@
-@* The add window of Google Slides, Google Sheets and Google Docs (applications.md, rules 122, 128 and 129; maquette applications-google, section 4): the files of that application the company already
+@* The add window of Google Slides, Google Sheets, Google Docs and Google Drive (applications.md, rules 122, 128, 129 and 130; maquette applications-google, section 4): the files of that application the company already
    chose, and « Choisir dans Google Drive… », which opens Google's own window (google.js); the files picked there come back through the form
    « google-picked » and stay for every list. *@
 @using System.Globalization
@@ -36,11 +36,11 @@
         <button class="btn btn-secondary" type="button" data-google-pick><Icon Name="plus" Class="i-sm" />@T["PickInGoogle"]</button>
       }
     </div>
-    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@View" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
+    <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-view="@View" data-types="@(Many ? IGoogleFiles.DriveTypes : null)" data-failed="@T["PickerFailed"]" data-blocked="@T["PickerBlocked"]" hidden>
       <AntiforgeryToken />
       <input type="hidden" name="FileIds" />
     </form>
-    <form id="add-google" class="picker-body" method="post" @formname="add-google" @onsubmit="OnSubmit" data-picker data-google-picker>
+    <form id="add-google" class="picker-body" method="post" @formname="add-google" @onsubmit="OnSubmit" data-picker data-multiple="@(Many ? "true" : null)" data-google-picker>
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
       <div class="alert alert-error" role="alert" data-google-error hidden="@(Error is null)">@Error</div>
@@ -74,7 +74,7 @@
       }
       else if (Shown.Count == 0)
       {
-        <div class="empty"><span class="empty-icon"><Icon Name="search" /></span><p>@W("NoMatch", Search!.Trim())</p></div>
+        <div class="empty"><span class="empty-icon"><Icon Name="search" /></span><p>@(string.IsNullOrWhiteSpace(Search) ? T["DriveAllThere"] : W("NoMatch", Search.Trim()))</p></div>
       }
       else
       {
@@ -82,10 +82,10 @@
           @foreach (var file in Shown)
           {
             var warn = Warning(file);
-            var refusal = Kind == GoogleFileKind.Sheets ? (file.Tabs.Count == 0 ? GoogleAddOutcome.NoTab : (GoogleAddOutcome?)null) : GooglePagesEditor.Refusal(file, DefaultSeconds);
+            var refusal = Kind == GoogleFileKind.Drive ? null : Kind == GoogleFileKind.Sheets ? (file.Tabs.Count == 0 ? GoogleAddOutcome.NoTab : (GoogleAddOutcome?)null) : GooglePagesEditor.Refusal(file, DefaultSeconds);
             <li>
-              <label class="tile" data-name="@file.Name" data-note="@(refusal is { } why ? T[why.ToString()] : Note(file))" data-warn="@(warn is null ? null : T[warn].Value)">
-                <input class="sr-only" type="radio" name="FileId" value="@file.Id" aria-label="@file.Name" checked="@(file.Id == Chosen)" />
+              <label class="tile" data-name="@file.Name" data-seconds="0" data-note="@(Many ? null : refusal is { } why ? T[why.ToString()].Value : Note(file))" data-warn="@(warn is null ? null : T[warn].Value)">
+                <input class="sr-only" type="@(Many ? "checkbox" : "radio")" name="FileId" value="@file.Id" aria-label="@file.Name" checked="@Ticked.Contains(file.Id)" />
                 <img class="tile-thumb canva-thumb" src="@file.Thumbnail" alt="" loading="lazy" />
                 <span class="check" aria-hidden="true"></span>
                 <span class="tile-name" title="@file.Name">@file.Name</span>
@@ -104,7 +104,7 @@
     </form>
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
-        <b data-picker-chosen data-none="@W("ChosenNone")">@W("ChosenNone")</b><span data-google-note>@(ContentId is not null ? W("ReplacesFile") : Position is { } slot ? W("AddedAt", slot) : W("AddedAtEnd"))</span>
+        <b data-picker-chosen data-none="@W("ChosenNone")" data-format="@(Many ? T["DriveChosen", "{0}"].Value : null)">@W("ChosenNone")</b><span data-google-note>@(ContentId is not null ? W("ReplacesFile") : Position is { } slot ? W("AddedAt", slot) : W("AddedAtEnd"))</span>
         <span class="tile-warn" data-google-warn hidden></span>
       </span>
       <a class="btn btn-secondary" href="@Close">@T["Cancel"]</a>
@@ -123,14 +123,17 @@
   [Parameter, EditorRequired]
   public GoogleFileList Files { get; set; } = new(GoogleReach.Ready, []);
 
-  /// <summary>The application: Google Slides, Google Sheets or Google Docs.</summary>
+  /// <summary>The application: Google Slides, Google Sheets, Google Docs or Google Drive.</summary>
   [Parameter]
   public GoogleFileKind Kind { get; set; }
 
-  private string App => Kind switch { GoogleFileKind.Sheets => Applications.GoogleSheets, GoogleFileKind.Docs => Applications.GoogleDocs, _ => Applications.GoogleSlides };
+  private string App => Kind switch { GoogleFileKind.Sheets => Applications.GoogleSheets, GoogleFileKind.Docs => Applications.GoogleDocs, GoogleFileKind.Drive => Applications.GoogleDrive, _ => Applications.GoogleSlides };
 
   /// <summary>The files Google's window shows (google.js, ViewId).</summary>
-  private string View => Kind switch { GoogleFileKind.Sheets => "SPREADSHEETS", GoogleFileKind.Docs => "DOCUMENTS", _ => "PRESENTATIONS" };
+  private string View => Kind switch { GoogleFileKind.Sheets => "SPREADSHEETS", GoogleFileKind.Docs => "DOCUMENTS", GoogleFileKind.Drive => "DOCS", _ => "PRESENTATIONS" };
+
+  /// <summary>Several files of Google Drive make one content, in the order they are ticked (rule 130).</summary>
+  private bool Many => Kind == GoogleFileKind.Drive;
 
   private LocalizedString W(string key, params object[] args) => T.Of(Kind, key, args);
 
@@ -173,6 +176,12 @@
   [Parameter]
   public string? Chosen { get; set; }
 
+  private List<string> Ticked => (Chosen ?? "").Split(',').ToList();
+
+  /// <summary>The files already in the content, which are not offered again (Google Drive).</summary>
+  [Parameter]
+  public IReadOnlySet<string> Except { get; set; } = new HashSet<string>();
+
   [Parameter]
   public EventCallback OnSubmit { get; set; }
 
@@ -187,8 +196,12 @@
     : height > width * 1.05 ? "ShapePortrait" : width > height * 1.05 ? "ShapeLandscape" : "ShapeSquare";
 
   private IReadOnlyList<GoogleFile> Shown => string.IsNullOrWhiteSpace(Search)
-    ? Files.Files
-    : Files.Files.Where(f => CultureInfo.CurrentCulture.CompareInfo.IndexOf(f.Name, Search.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0).ToList();
+    ? Offered
+    : Offered.Where(f => (Many && Ticked.Contains(f.Id)) || CultureInfo.CurrentCulture.CompareInfo.IndexOf(f.Name, Search.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0).ToList();
+
+  /// <summary>Several files: those picked in Google come first, in the order they were picked, which is the one of the content.</summary>
+  private IReadOnlyList<GoogleFile> Offered => !Many ? Files.Files
+    : Files.Files.Where(f => !Except.Contains(f.Id)).OrderBy(f => Ticked.IndexOf(f.Id) is var at and >= 0 ? at : int.MaxValue).ToList();
 
   private string Close => ContentId is { } changing ? $"{Back}?content={changing}" : Back;
 
@@ -203,6 +216,12 @@
 
   private string Meta(GoogleFile file)
   {
+    if (Kind == GoogleFileKind.Drive)
+    {
+      var form = T["DriveForm" + (file.Form ?? DriveForm.Image)];
+      return file.UpdatedAt is { } touched ? T["MetaChanged", form, TimeZoneInfo.ConvertTime(touched, Zone).ToString(T["ShortFormat"].Value, CultureInfo.CurrentCulture)] : form;
+    }
+
     if (Kind == GoogleFileKind.Docs)
     {
       // Google does not say how many pages a document has.

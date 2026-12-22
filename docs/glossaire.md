@@ -31,6 +31,7 @@ Un terme = un sens, partout : interface, code, specs, tests. Si un terme change,
 | Bandeau | `Band` | Bande pleine largeur sur un écran, qui contient des widgets. |
 | Store | `Store` | Catalogue des applications qu'on peut ajouter. |
 | Document | `GoogleDocsSettings`, `DocumentShow` | Un fichier Google Docs montré par un contenu de liste, en « Défilement », « Deux pages » ou « Une page ». |
+| Fichier Google Drive | `GoogleDriveFile` | Une image, une vidéo ou un PDF choisi dans Google Drive ; un contenu Google Drive en passe un ou plusieurs, l'un après l'autre. |
 | Tableau | `GoogleSheetsSettings`, `TableShow` | Un onglet ou une plage d'une feuille Google Sheets montré par un contenu de liste ; il se découpe en **pages**. |
 | Compte connecté | `ConnectedAccount` | Accès à un service externe (Microsoft, Google, Dropbox…), un par fournisseur. |
 | Source de données | `DataSource` | Données externes (fichier, base, API) utilisées dans les compositions. |

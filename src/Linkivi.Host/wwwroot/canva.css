@@ -101,3 +101,13 @@
 .canva-viewer .viewer-stage img { display: block; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
 .canva-addto { max-width: 560px; }
 .canva-addto .canva-modes { margin-top: 6px; }
+
+/* The files of a Google Drive content (applications.md, rule 130 ter; maquette applications-google, section 8). */
+.drive-files { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.drive-files li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.drive-thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; background: var(--surface-2); }
+.drive-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.drive-file b { display: block; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drive-file small { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-2); }
+.drive-files .row-actions { gap: 2px; flex-wrap: nowrap; }
+.drive-window .slide-chip-art .play-badge { width: 20px; height: 20px; left: auto; right: 4px; bottom: 4px; }

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Google;
 
 /// <summary>
-/// The files the company chose and the copies of its presentations and of its documents (applications.md, rules 122 to 124, 128 and 129; ADR 0043): every member sees them, the owner, the
+/// The files the company chose and the copies of its presentations, of its documents and of its files of Google Drive (applications.md, rules 122 to 124 and 128 to 130; ADR 0043): every member sees them, the owner, the
 /// administrators and the editors choose and copy them, while the Google application of the file is installed and on.
 /// </summary>
 internal sealed class GoogleFileService(
@@ -15,7 +15,7 @@ internal sealed class GoogleFileService(
     IInstalledApplications applications, TimeProvider clock) : IGoogleFiles
 {
     /// <summary>The files kept in one go: what a person ticks in Google's window, never a flood of ids.</summary>
-    private const int MaxChosen = 50;
+    private const int MaxChosen = 100;
 
     public async Task<GoogleFileList> ListAsync(GoogleFileKind kind, CancellationToken cancellationToken = default)
     {
@@ -32,17 +32,16 @@ internal sealed class GoogleFileService(
     public async Task<GoogleChosen> KeepAsync(GoogleFileKind kind, IEnumerable<string> fileIds, CancellationToken cancellationToken = default)
     {
         await DemandEditAsync(GoogleApplications.Of(kind), cancellationToken).ConfigureAwait(false);
-        var wanted = fileIds.Where(id => id.Length is > 0 and <= GoogleAccount.IdMaxLength).Distinct().Take(MaxChosen).ToList();
+        var picked = fileIds.Where(id => id.Length is > 0 and <= GoogleAccount.IdMaxLength).Distinct().ToList();
+        var wanted = picked.Take(MaxChosen).ToList();
         return await WithAccessAsync(
             async access =>
             {
                 var read = new List<GoogleFound>();
-                foreach (var id in wanted)
+                foreach (var some in wanted.Chunk(GoogleFileChecker.AtOnce))
                 {
-                    if (await source.FindAsync(access, id, cancellationToken).ConfigureAwait(false) is { } found && found.Kind == kind)
-                    {
-                        read.Add(found);
-                    }
+                    var found = await Task.WhenAll(some.Select(id => source.FindAsync(access, id, cancellationToken))).ConfigureAwait(false);
+                    read.AddRange(found.OfType<GoogleFound>().Where(f => f.Kind == kind));
                 }
 
                 try
@@ -56,7 +55,7 @@ internal sealed class GoogleFileService(
                     await KeepAsync(read, cancellationToken).ConfigureAwait(false);
                 }
 
-                return new GoogleChosen(GoogleReach.Ready, read.Select(p => p.Id).ToList(), wanted.Count - read.Count);
+                return new GoogleChosen(GoogleReach.Ready, read.Select(p => p.Id).ToList(), picked.Count - read.Count);
             },
             reach => new GoogleChosen(reach, [], 0),
             cancellationToken).ConfigureAwait(false);
@@ -102,25 +101,54 @@ internal sealed class GoogleFileService(
             cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<GoogleCopyStart>> CopyManyAsync(IReadOnlyCollection<string> fileIds, CancellationToken cancellationToken = default)
+    {
+        await DemandEditAsync(GoogleApplications.Of(GoogleFileKind.Drive), cancellationToken).ConfigureAwait(false);
+        var files = await db.Files.AsNoTracking().Where(f => fileIds.Contains(f.FileId) && f.Kind == GoogleFileKind.Drive && !f.Gone)
+            .ToDictionaryAsync(f => f.FileId, cancellationToken).ConfigureAwait(false);
+        var starts = new List<GoogleCopyStart>();
+        foreach (var file in fileIds.Distinct().Where(files.ContainsKey).Select(id => files[id]))
+        {
+            var copy = new GoogleCopy
+            {
+                Id = Guid.CreateVersion7(),
+                FileId = file.FileId,
+                Kind = GoogleFileKind.Drive,
+                RequestedAt = clock.GetUtcNow(),
+                RequestedBy = person.Account!.Id,
+            };
+            db.Copies.Add(copy);
+            starts.Add(new GoogleCopyStart(GoogleReach.Ready, file.View(), copy.Id));
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return starts;
+    }
+
+    public async Task StartAsync(IReadOnlyCollection<Guid> copyIds, bool keep, CancellationToken cancellationToken = default)
     {
         await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
         if (keep)
         {
-            queue.Enqueue(copyId);
+            var kinds = await db.Copies.AsNoTracking().Where(c => copyIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Kind, cancellationToken).ConfigureAwait(false);
+            foreach (var id in copyIds.Where(kinds.ContainsKey))
+            {
+                queue.Enqueue(id, kinds[id]);
+            }
+
             return;
         }
 
-        await db.Copies.Where(c => c.Id == copyId && c.State == GoogleCopyState.Waiting).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.Copies.Where(c => copyIds.Contains(c.Id) && c.State == GoogleCopyState.Waiting).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, CancellationToken cancellationToken = default) =>
-        checker.CheckAsync(fileIds, cancellationToken);
+    public Task<GoogleFileChecks> CheckAsync(IEnumerable<string> fileIds, bool now = false, CancellationToken cancellationToken = default) =>
+        checker.CheckAsync(fileIds, cancellationToken, now);
 
     public async Task<IReadOnlyDictionary<Guid, GoogleCopyView>> FindCopiesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
     {
         var wanted = ids.Distinct().ToList();
-        return person.Organization is null || wanted.Count == 0
+        return wanted.Count == 0
             ? new Dictionary<Guid, GoogleCopyView>()
             : (await db.Copies.AsNoTracking().Where(c => wanted.Contains(c.Id)).ToListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(c => c.Id, c => c.View());
     }
