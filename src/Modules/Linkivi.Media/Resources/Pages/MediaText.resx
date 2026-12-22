@@ -196,4 +196,38 @@
   <data name="SeeUnused" xml:space="preserve"><value>See the unused media</value></data>
   <data name="ImportOther" xml:space="preserve"><value>Import the other one</value></data>
   <data name="ImportOthers" xml:space="preserve"><value>Import the {0} others</value></data>
+  <data name="CopyPreparing" xml:space="preserve"><value>Preparing…</value></data>
+  <data name="CopyPreparingPages" xml:space="preserve"><value>{0} is preparing the pages…</value></data>
+  <data name="CopyPreparingVideo" xml:space="preserve"><value>{0} is preparing the video…</value></data>
+  <data name="CopyRunning" xml:space="preserve"><value>Copying…</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="CopyConverting" xml:space="preserve"><value>Converting…</value></data>
+  <data name="CopyDone" xml:space="preserve"><value>In the library</value></data>
+  <data name="CopyDoneOne" xml:space="preserve"><value>1 image in the library</value></data>
+  <data name="CopyDoneMany" xml:space="preserve"><value>{0} images in the library</value></data>
+  <data name="CopyCut" xml:space="preserve"><value>Copy interrupted</value></data>
+  <data name="CopyImpossible" xml:space="preserve"><value>Copy not possible</value></data>
+  <data name="CopyNothing" xml:space="preserve"><value>Nothing was copied.</value></data>
+  <data name="CopyKeptOne" xml:space="preserve"><value>The first page is in the library.</value></data>
+  <data name="CopyKeptMany" xml:space="preserve"><value>The first {0} pages are in the library.</value></data>
+  <data name="CopyProblemDown" xml:space="preserve"><value>{0} no longer answers.</value></data>
+  <data name="CopyProblemLost" xml:space="preserve"><value>{0} needs to be reconnected.</value></data>
+  <data name="CopyProblemGone" xml:space="preserve"><value>This file is no longer in {0}.</value></data>
+  <data name="CopyProblemRefused" xml:space="preserve"><value>Linkivi cannot copy this file: it is too heavy, too long or of a type it does not read.</value></data>
+  <data name="CopiesLabel" xml:space="preserve"><value>Copies into the library</value></data>
+  <data name="CopiesOne" xml:space="preserve"><value>1 copy in progress</value></data>
+  <data name="CopiesMany" xml:space="preserve"><value>{0} copies in progress</value></data>
+  <data name="CopiesFailedOne" xml:space="preserve"><value>1 copy did not succeed</value></data>
+  <data name="CopiesFailedMany" xml:space="preserve"><value>{0} copies did not succeed</value></data>
+  <data name="CopiesDoneOne" xml:space="preserve"><value>Copy finished</value></data>
+  <data name="CopiesDoneMany" xml:space="preserve"><value>Copies finished</value></data>
+  <data name="CopiesFold" xml:space="preserve"><value>Minimise</value></data>
+  <data name="CopiesUnfold" xml:space="preserve"><value>Show</value></data>
+  <data name="CopiesClose" xml:space="preserve"><value>Close</value></data>
+  <data name="CopyCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CopyCancelLabel" xml:space="preserve"><value>Cancel the copy of {0}</value></data>
+  <data name="CopySee" xml:space="preserve"><value>View</value></data>
+  <data name="CopySeeLabel" xml:space="preserve"><value>View {0} in the library</value></data>
+  <data name="CopyFrom" xml:space="preserve"><value>Copying from {0}</value></data>
+  <data name="CopyProgress" xml:space="preserve"><value>Progress</value></data>
 </root>

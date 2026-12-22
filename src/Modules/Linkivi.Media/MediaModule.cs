@@ -45,6 +45,8 @@ public sealed class MediaModule : IModule
         services.AddScoped<MediaUses>();
         services.AddScoped<ImportRules>();
         services.AddScoped<Linkivi.Media.Contracts.IImportRules>(services => services.GetRequiredService<ImportRules>());
+        services.AddSingleton<Linkivi.Media.Contracts.LibraryCopyRuns>();
+        services.AddScoped<Linkivi.Media.Contracts.ILibraryCopies, LibraryCopies>();
         services.AddScoped<IMediaOverview, MediaOverviewReader>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaSpace, MediaSpace>();
         switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
@@ -71,6 +73,7 @@ public sealed class MediaModule : IModule
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         MediaEndpoints.Map(endpoints);
+        LibraryCopyEndpoints.Map(endpoints);
         if (fakeStore)
         {
             endpoints.ServiceProvider.GetRequiredService<Storage.Objects.FakeObjectStores>().Map(endpoints);

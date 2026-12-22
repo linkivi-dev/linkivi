@@ -41,6 +41,9 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
     /// <summary>Google stops answering at this slide.</summary>
     public int? DownAtSlide { get; set; }
 
+    /// <summary>Google keeps making this slide, until set back to null.</summary>
+    public int? HoldsAtSlide { get; set; }
+
     public static IEnumerable<(string Id, string Name, GoogleFileKind Kind)> All =>
         Decks.Select(d => (d.Id, d.Name, GoogleFileKind.Slides)).Concat(FakeGoogleSheets.All.Select(s => (s.Id, s.Name, GoogleFileKind.Sheets)))
             .Concat(FakeGoogleDocs.All.Select(d => (d.Id, d.Name, GoogleFileKind.Docs)))
@@ -88,7 +91,7 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
         return Task.FromResult(Doc(fileId) is null ? null : Docs.Pdf(fileId));
     }
 
-    public Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken)
+    public Task<Stream> ContentAsync(string access, string fileId, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         Answer();
         if (Drive.Cut.ContainsKey(fileId))
@@ -101,7 +104,7 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
             : throw new GoogleFileRefusedException("The fake Google does not give this file.");
     }
 
-    public Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
+    public async Task<Stream> SlideAsync(string access, string fileId, string slideId, long maxBytes, CancellationToken cancellationToken)
     {
         Answer();
         if (slideId == $"slide-{DownAtSlide}")
@@ -109,9 +112,14 @@ internal sealed class FakeGoogleFiles : IGoogleFileSource
             throw new HttpRequestException("The fake Google is down.");
         }
 
+        while (slideId == $"slide-{HoldsAtSlide}")
+        {
+            await Task.Delay(20, cancellationToken).ConfigureAwait(false);
+        }
+
         return RefusesSlides || Find(fileId) is not { } deck
             ? throw new GoogleFileRefusedException("The fake Google gives no image.")
-            : Task.FromResult<Stream>(new MemoryStream(deck.Draw(int.Parse(slideId["slide-".Length..], System.Globalization.CultureInfo.InvariantCulture), 1f)));
+            : new MemoryStream(deck.Draw(int.Parse(slideId["slide-".Length..], System.Globalization.CultureInfo.InvariantCulture), 1f));
     }
 
     public Task<Stream?> ThumbnailAsync(string access, string fileId, bool large, CancellationToken cancellationToken)

@@ -31,10 +31,7 @@
   <data name="RefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas été pris : aucune application Google installée ne les montre, ou plus de 100 à la fois.</value></data>
   <data name="Chosen" xml:space="preserve"><value>Fichiers ajoutés.</value></data>
   <data name="Removed" xml:space="preserve"><value>Fichier retiré de Linkivi.</value></data>
-  <data name="Copying" xml:space="preserve"><value>Copie en cours : « {0} » arrive dans la médiathèque dans un instant.</value></data>
   <data name="CopyDown" xml:space="preserve"><value>Google ne répond pas. Rien n’a été copié ; réessayez dans un moment.</value></data>
-  <data name="CopyRefused" xml:space="preserve"><value>« {0} » ne peut pas être copié dans la médiathèque : il a plus de 100 pages, ou son format n’est pas lisible.</value></data>
-  <data name="CopyFailed" xml:space="preserve"><value>La dernière copie de « {0} » dans la médiathèque n’a pas abouti. Réessayez.</value></data>
   <data name="ModifiedInGoogle" xml:space="preserve"><value>Le {0} dans Google</value></data>
   <data name="OpenInGoogle" xml:space="preserve"><value>Ouvrir dans Google</value></data>
   <data name="CopyTextPages" xml:space="preserve"><value>Fait une image par page, comme un média importé : la copie prend de la place et ne suit plus Google.</value></data>

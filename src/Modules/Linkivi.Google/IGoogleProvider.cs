@@ -47,7 +47,7 @@ internal interface IGoogleFileSource
     Task<GoogleCells?> CellsAsync(string access, string fileId, int tab, CellRange? range, CellLimit limit, CancellationToken cancellationToken);
 
     /// <summary>The content of a file of Google Drive, never over <paramref name="maxBytes"/>; one Google does not give throws <see cref="GoogleFileRefusedException"/>.</summary>
-    Task<Stream> ContentAsync(string access, string fileId, long maxBytes, CancellationToken cancellationToken);
+    Task<Stream> ContentAsync(string access, string fileId, long maxBytes, IProgress<double>? progress, CancellationToken cancellationToken);
 
     /// <summary>A small image of the file; null when Google has none.</summary>
     Task<Stream?> ThumbnailAsync(string access, string fileId, bool large, CancellationToken cancellationToken);

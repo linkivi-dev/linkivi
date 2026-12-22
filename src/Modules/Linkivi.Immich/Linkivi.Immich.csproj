@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Linkivi.Integration.Tests" />
+    <InternalsVisibleTo Include="Linkivi.E2E" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Linkivi.Modularity\Linkivi.Modularity.csproj" />

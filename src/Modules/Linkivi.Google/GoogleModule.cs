@@ -22,6 +22,7 @@ public sealed class GoogleModule : IModule
         services.Configure<GoogleOptions>(section);
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<GoogleDbContext>();
+        services.AddScoped<Linkivi.Media.Contracts.ILibraryCopySource, GoogleLibraryCopies>();
         services.AddSingleton<GoogleConnection>();
         services.AddScoped<GoogleAccountService>();
         services.AddScoped<IGoogleAccount>(sp => sp.GetRequiredService<GoogleAccountService>());

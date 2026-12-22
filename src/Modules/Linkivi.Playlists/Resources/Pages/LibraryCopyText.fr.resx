@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Copier dans la médiathèque</value></data>
+  <data name="Asked" xml:space="preserve"><value>Copie…</value></data>
+  <data name="Progress" xml:space="preserve"><value>Avancement</value></data>
+  <data name="CloseHint" xml:space="preserve"><value>Vous pouvez fermer cette fenêtre, la copie continue.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="DoneHint" xml:space="preserve"><value>À utiliser dans vos listes et compositions.</value></data>
+  <data name="See" xml:space="preserve"><value>Voir le média</value></data>
+  <data name="SeeSeveral" xml:space="preserve"><value>Voir les images</value></data>
+  <data name="Again" xml:space="preserve"><value>Copier à nouveau</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Resume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="BadgeBusy" xml:space="preserve"><value>Copie en cours</value></data>
+  <data name="BadgeDone" xml:space="preserve"><value>Copié</value></data>
+  <data name="BadgeFailed" xml:space="preserve"><value>Copie à reprendre</value></data>
+</root>

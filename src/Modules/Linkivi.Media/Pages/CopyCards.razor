@@ -1,0 +1,22 @@
+@* In the library, the files on their way from Canva, Google or Immich, whoever asked for them (medias.md, rule 26); copies.js follows them.
+   Once in the library, a video has its own card, with its conversion. *@
+@inject IStringLocalizer<MediaText> T
+
+@foreach (var copy in Copies)
+{
+  <li class="media-card" data-copy-spot="card-@copy.Id" data-copy-card>
+    <span class="thumb-wrap media-busy" data-copy="@copy.Id" data-copy-step="@copy.Step">
+      <span class="busy-label">
+        <span><span data-copy-label>@copy.Label</span> <span data-copy-percent>@(copy.Percent is { } percent ? $"{percent} %" : "")</span></span>
+        <span class="progress" role="progressbar" aria-label="@T["CopyProgress"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@copy.Percent"><span style="width: @(copy.Percent ?? 0)%" data-copy-bar></span></span>
+      </span>
+    </span>
+    <div class="media-name" title="@copy.Name">@copy.Name</div>
+    <div class="media-meta">@T["CopyFrom", copy.Origin]</div>
+  </li>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<LibraryCopyView> Copies { get; set; } = [];
+}

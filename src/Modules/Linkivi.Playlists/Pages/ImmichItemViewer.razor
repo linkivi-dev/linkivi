@@ -31,19 +31,14 @@
         </div>
         @if (CanEdit)
         {
-          <form class="canva-copy" method="post" @formname="copy-immich" @onsubmit="OnSubmit">
-            <AntiforgeryToken />
-            <b>@T["CopyTitle"]</b>
-            <p class="hint">@T[Video ? "CopyVideoText" : "CopyPhotoText"]</p>
-            <button class="btn btn-secondary btn-small" type="submit"><Icon Name="copy" Class="i-sm" />@T[Video ? "CopyVideo" : "CopyPhoto"]</button>
-          </form>
+          <LibraryCopyBox Copy="Copy" FormName="copy-immich" Text="@T[Video ? "CopyVideoText" : "CopyPhotoText"]" Button="@T[Video ? "CopyVideo" : "CopyPhoto"]" OnSubmit="OnSubmit" />
         }
       </div>
       <div class="preview">
         <div class="viewer-top muted"><span>@T["PreviewFrom"]</span><span>@T["Keys"]</span></div>
         <div class="viewer-main" data-viewer-main>
           @Arrow(Previous, "prev", "chevron-left", T["Previous"])
-          <div class="preview-stage viewer-stage @(Item.Height > Item.Width ? "is-portrait" : "")" data-viewer-stage>
+          <div class="preview-stage viewer-stage @(Item.Height > Item.Width ? "is-portrait" : "")" style="@StageShape.Style(Item.Width, Item.Height)" data-viewer-stage>
             @if (Video)
             {
               <video src="@ImmichItemCard.Video(Item.Id)" poster="@ImmichItemCard.Preview(Item.Id)" controls preload="metadata" playsinline></video>
@@ -63,6 +58,10 @@
 @code {
   [Parameter, EditorRequired]
   public ImmichItem Item { get; set; } = null!;
+
+  /// <summary>Its last copy into the library.</summary>
+  [Parameter]
+  public Linkivi.Media.Contracts.LibraryCopyView? Copy { get; set; }
 
   [Parameter, EditorRequired]
   public ImmichAlbum Album { get; set; } = null!;

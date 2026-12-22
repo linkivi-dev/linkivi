@@ -1,0 +1,83 @@
+@* « Copier dans la médiathèque » in the viewer of a file of Canva, Google or Immich (medias.md, rule 26; maquette medias-copie-en-cours.html,
+   section 2): the button, then in its place how far the copy is, then the media made or why it failed. copies.js follows it. *@
+@using Linkivi.Media.Contracts
+@inject IStringLocalizer<LibraryCopyText> T
+@inject NavigationManager Navigation
+
+<div data-copy-spot="box">
+  @if (Copy is { Busy: true } busy)
+  {
+    <div class="canva-copy" data-state="busy" data-copy="@busy.Id" data-copy-step="@busy.Step">
+      <span class="copy-title"><span class="spinner"></span><span data-copy-label>@busy.Label</span><span class="copy-percent" data-copy-percent>@(busy.Percent is { } p ? $"{p} %" : "")</span></span>
+      <span class="progress" role="progressbar" aria-label="@T["Progress"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@busy.Percent"><span style="width: @(busy.Percent ?? 0)%" data-copy-bar></span></span>
+      <p class="hint">@T["CloseHint"]</p>
+      @if (busy.CanCancel)
+      {
+        <form method="post" action="@($"{ILibraryCopies.Path}/{busy.Id}/cancel")" data-copy-act>
+          <AntiforgeryToken />
+          <input type="hidden" name="returnUrl" value="@("/" + Navigation.ToBaseRelativePath(Navigation.Uri))" />
+          <button class="btn btn-secondary btn-small" type="submit">@T["Cancel"]</button>
+        </form>
+      }
+    </div>
+  }
+  else
+  {
+    <form class="canva-copy" method="post" @formname="@FormName" @onsubmit="OnSubmit" data-copy-start data-state="@State">
+      <AntiforgeryToken />
+      @if (Copy is null)
+      {
+        <b>@T["Title"]</b>
+        <p class="hint">@Text</p>
+        <button class="btn btn-secondary btn-small" type="submit" data-copy-wait="@T["Asked"]"><Icon Name="copy" Class="i-sm" />@Button</button>
+      }
+      else if (Copy.Step == LibraryCopyStep.Done)
+      {
+        <span class="copy-title"><Icon Name="check" Class="i-sm" />@Copy.Label</span>
+        <p class="hint">@T["DoneHint"]</p>
+        <div class="copy-row">
+          <a class="btn btn-secondary btn-small" href="@LibraryCopyLinks.See(Copy)">@T[Copy.Several ? "SeeSeveral" : "See"]</a>
+          <button class="btn btn-ghost btn-small" type="submit" data-copy-wait="@T["Asked"]">@T["Again"]</button>
+        </div>
+      }
+      else
+      {
+        <span class="copy-title"><Icon Name="alert" Class="i-sm" />@Copy.Label</span>
+        <p class="hint">@Copy.Why</p>
+        <div class="copy-row">
+          @if (Copy.Link is { } link)
+          {
+            <a class="btn btn-secondary btn-small" href="@link">@Copy.LinkText</a>
+          }
+          <button class="btn btn-secondary btn-small" type="submit" data-copy-wait="@T["Asked"]">@T[Copy.Resumes ? "Resume" : "Retry"]</button>
+        </div>
+      }
+    </form>
+  }
+</div>
+
+@code {
+  /// <summary>The last copy of the file; null when it was never copied.</summary>
+  [Parameter]
+  public LibraryCopyView? Copy { get; set; }
+
+  [Parameter, EditorRequired]
+  public string FormName { get; set; } = "";
+
+  /// <summary>What a copy makes, said before the first one.</summary>
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Button { get; set; } = "";
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private string? State => Copy?.Step switch
+  {
+    LibraryCopyStep.Done => "done",
+    LibraryCopyStep.Failed => "failed",
+    _ => null,
+  };
+}

@@ -42,4 +42,7 @@ public interface IMediaLibrary
 
     /// <summary>Imports files into the library as the Médias page does (rules 1 to 5); at most <see cref="ImportLimits.MaxFiles"/> at a time.</summary>
     Task<IReadOnlyList<ImportedFile>> ImportAsync(IReadOnlyList<UploadedFile> files, CancellationToken cancellationToken = default);
+
+    /// <summary>Takes away what a copy stopped or failed brought (rule 26), without a line in the journal; a media already in use stays.</summary>
+    Task DropAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }

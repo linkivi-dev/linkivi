@@ -1,0 +1,100 @@
+@* The copies into the library the person asked for, at the bottom right of every page until they close them (medias.md, rule 26; maquette
+   medias-copie-en-cours.html, section 1). It shows what the layout read; copies.js follows them. *@
+@inject IStringLocalizer<MediaText> T
+@inject NavigationManager Navigation
+
+<div data-copy-spot="tray">
+  @if (Copies.Count > 0)
+  {
+    <aside class="copy-tray" aria-label="@T["CopiesLabel"]">
+      @if (busy > 0)
+      {
+        <details open data-copy-fold>
+          <summary><b>@Title</b><span class="copy-fold when-open">@T["CopiesFold"]</span><span class="copy-fold when-closed">@T["CopiesUnfold"]</span></summary>
+          @Rows
+        </details>
+      }
+      else
+      {
+        <form class="copy-tray-head" method="post" action="@($"{ILibraryCopies.Path}/close")" data-copy-act>
+          <AntiforgeryToken />
+          <input type="hidden" name="returnUrl" value="@Back" />
+          <b>@Title</b>
+          <button class="icon-btn" type="submit" title="@T["CopiesClose"]" aria-label="@T["CopiesClose"]"><Icon Name="x" Class="i-sm" /></button>
+        </form>
+        @Rows
+      }
+    </aside>
+  }
+</div>
+
+@code {
+  private int busy;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<LibraryCopyView> Copies { get; set; } = [];
+
+  protected override void OnParametersSet() => busy = Copies.Count(c => c.Busy);
+
+  private string Back => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+  private string Title
+  {
+    get
+    {
+      var failed = Copies.Count(c => c.Step == LibraryCopyStep.Failed);
+      return busy > 0 ? T[busy == 1 ? "CopiesOne" : "CopiesMany", busy]
+        : failed > 0 ? T[failed == 1 ? "CopiesFailedOne" : "CopiesFailedMany", failed]
+        : T[Copies.Count == 1 ? "CopiesDoneOne" : "CopiesDoneMany"];
+    }
+  }
+
+  private RenderFragment Rows => @<ul>
+    @foreach (var copy in Copies)
+    {
+      <li @key="copy.Id" data-copy="@copy.Id" data-copy-step="@copy.Step" data-copy-said="@($"{copy.Name} : {copy.Label}")">
+        <span class="copy-thumb">
+          @if (copy.Step == LibraryCopyStep.Done)
+          {
+            <img src="/media/@copy.Media[0]/thumbnail" alt="" />
+          }
+          else
+          {
+            <Icon Name="@(copy.Busy ? "image" : "alert")" Class="i-sm" />
+          }
+        </span>
+        <span class="copy-what">
+          <span class="copy-name" title="@copy.Name">@copy.Name</span>
+          @if (copy.Busy)
+          {
+            <span class="copy-status"><span data-copy-label>@copy.Label</span> <span data-copy-percent>@(copy.Percent is { } percent ? $"{percent} %" : "")</span></span>
+            <span class="progress" role="progressbar" aria-label="@T["CopyProgress"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@copy.Percent"><span style="width: @(copy.Percent ?? 0)%" data-copy-bar></span></span>
+          }
+          else if (copy.Step == LibraryCopyStep.Done)
+          {
+            <span class="copy-status is-done">@copy.Label</span>
+          }
+          else
+          {
+            <span class="copy-status is-failed">@copy.Why @if (copy.Link is { } link)
+              {
+                <a class="link" href="@link">@copy.LinkText</a>
+              }</span>
+          }
+        </span>
+        @if (copy.CanCancel)
+        {
+          <form method="post" action="@($"{ILibraryCopies.Path}/{copy.Id}/cancel")" data-copy-act>
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="@Back" />
+            <button class="btn btn-ghost btn-small" type="submit" aria-label="@T["CopyCancelLabel", copy.Name]">@T["CopyCancel"]</button>
+          </form>
+        }
+        else if (copy.Step == LibraryCopyStep.Done)
+        {
+          <a class="btn btn-ghost btn-small" href="@($"{ILibraryCopies.Path}/{copy.Id}/open")" aria-label="@T["CopySeeLabel", copy.Name]">@T["CopySee"]</a>
+        }
+      </li>
+    }
+  </ul>;
+}

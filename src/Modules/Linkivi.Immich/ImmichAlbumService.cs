@@ -1,6 +1,7 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Immich.Contracts;
-using Linkivi.Media.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Linkivi.Immich;
 
@@ -8,7 +9,8 @@ namespace Linkivi.Immich;
 /// The albums of the organization's Immich server (medias.md, rule 24; ADR 0039): every member browses them, editors and above copy an item
 /// into the library. A key refused marks the server « À reconnecter » until it is connected again.
 /// </summary>
-internal sealed class ImmichAlbumService(ISignedInPerson person, IImmichServer server, ImmichKey access, IMediaLibrary library, IImportRules rules) : IImmichAlbums
+internal sealed class ImmichAlbumService(
+    ImmichDbContext db, ISignedInPerson person, IImmichServer server, ImmichKey access, ImmichLibraryCopyQueue queue, TimeProvider clock) : IImmichAlbums
 {
     public async Task<ImmichAlbumList> ListAsync(CancellationToken cancellationToken = default)
     {
@@ -59,39 +61,54 @@ internal sealed class ImmichAlbumService(ISignedInPerson person, IImmichServer s
         return heard.Value;
     }
 
-    public async Task<ImmichCopy> CopyAsync(string itemId, CancellationToken cancellationToken = default)
+    public async Task<ImmichLibraryStart> CopyAsync(string itemId, CancellationToken cancellationToken = default)
     {
-        if (person.Organization?.CanEdit != true)
+        if (person.Organization?.CanEdit != true || person.Account is null)
         {
             throw new UnauthorizedAccessException("Only editors and above copy into the library.");
         }
 
         if (await access.ReadAsync(cancellationToken).ConfigureAwait(false) is not (var address, var key, ImmichReach.Ready))
         {
-            return new ImmichCopy(await access.ReachAsync(cancellationToken).ConfigureAwait(false), null);
+            return new ImmichLibraryStart(await access.ReachAsync(cancellationToken).ConfigureAwait(false));
         }
 
         if (!Guid.TryParse(itemId, out var id))
         {
-            return new ImmichCopy(ImmichReach.Ready, null, Refused: true);
+            return new ImmichLibraryStart(ImmichReach.Ready, Gone: true);
         }
 
         var item = await server.ItemAsync(address, key, id, cancellationToken).ConfigureAwait(false);
         if (item.Value is not { } found)
         {
-            return new ImmichCopy(await access.HeardAsync(item.Hearing, cancellationToken).ConfigureAwait(false), null, Refused: item.Hearing == Hearing.Missing);
+            return new ImmichLibraryStart(await access.HeardAsync(item.Hearing, cancellationToken).ConfigureAwait(false), Gone: item.Hearing == Hearing.Missing);
         }
 
-        var video = found.Kind == ImmichItemKind.Video;
-        var file = await server.FileAsync(address, key, id, video ? ImmichWanted.Original : ImmichWanted.Full, null, cancellationToken).ConfigureAwait(false);
-        if (file.Value is not { } content)
+        var name = string.IsNullOrWhiteSpace(found.FileName) ? "Immich" : found.FileName;
+        var copy = new ImmichLibraryCopy
         {
-            return new ImmichCopy(await access.HeardAsync(file.Hearing, cancellationToken).ConfigureAwait(false), null, Refused: file.Hearing == Hearing.Missing);
+            Id = Guid.CreateVersion7(),
+            ItemId = found.Id,
+            Name = name.Length > ImmichLibraryCopy.NameMaxLength ? name[..ImmichLibraryCopy.NameMaxLength] : name,
+            Video = found.Kind == ImmichItemKind.Video,
+            State = ImmichCopyState.Waiting,
+            RequestedAt = clock.GetUtcNow(),
+            RequestedBy = person.Account.Id,
+        };
+        db.LibraryCopies.Add(copy);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Already being copied: asked twice, it is copied once.
+            db.ChangeTracker.Clear();
+            return new ImmichLibraryStart(ImmichReach.Ready);
         }
 
-        await using (content.ConfigureAwait(false))
-        {
-            return await ImmichCopier.ImportAsync(library, rules, found, content, video, cancellationToken).ConfigureAwait(false);
-        }
+        await ImmichLibraryCopies.ReplaceAsync(db, copy.ItemId, cancellationToken).ConfigureAwait(false);
+        queue.Enqueue(copy.Id);
+        return new ImmichLibraryStart(ImmichReach.Ready);
     }
 }

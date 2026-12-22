@@ -5,6 +5,7 @@
 @inject Linkivi.Screens.IScreenPublication Publication
 @inject IOffers Offers
 @inject IOrganizationDirectory Organizations
+@inject Linkivi.Media.Contracts.ILibraryCopies LibraryCopies
 
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@L["Menu"]" />
 <header class="top">
@@ -73,6 +74,11 @@
     }
   </main>
   <div class="toasts" data-close-label="@L["CloseMessage"]"></div>
+  @if (ready && Person.Organization is not null)
+  {
+    <Linkivi.Media.Pages.CopyTray Copies="copies" />
+    <div class="sr-only" aria-live="polite" data-copy-live></div>
+  }
 </div>
 @if (Person.Organization is not null)
 {
@@ -99,6 +105,9 @@
 
   private TimeZoneInfo offerZone = TimeZoneInfo.Utc;
 
+  /// <summary>The copies into the library the person asked for and has not closed (medias.md, rule 26).</summary>
+  private List<Linkivi.Media.Contracts.LibraryCopyView> copies = [];
+
   protected override async Task OnInitializedAsync()
   {
     pending = Person.Organization is not null && await Publication.HasPendingAsync();
@@ -107,6 +116,7 @@
       offer = await Offers.CurrentAsync();
       zone = (await Organizations.CurrentAsync())?.TimeZone;
       offerZone = zone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out var found) ? found : TimeZoneInfo.Utc;
+      copies = (await LibraryCopies.FollowedAsync()).Where(c => c.Mine).ToList();
     }
 
     ready = true;

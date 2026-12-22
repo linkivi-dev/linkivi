@@ -71,7 +71,9 @@ public class CanvaExportFailureTests(PostgresFixture postgres)
         Assert.Equal(2, exports.Count);
         Assert.Contains("Vidéo trop longue pour votre offre", row, StringComparison.Ordinal);
         Assert.Contains("Passer à Pro", window, StringComparison.Ordinal);
-        Assert.Contains("« Chiffres du trimestre » :", copied, StringComparison.Ordinal);
+        Assert.Contains("Copie impossible", copied, StringComparison.Ordinal);
+        Assert.Contains("Rien n’a été copié.", copied, StringComparison.Ordinal);
+        Assert.Contains("Passer à Pro", copied, StringComparison.Ordinal);
     }
 
     [Fact]

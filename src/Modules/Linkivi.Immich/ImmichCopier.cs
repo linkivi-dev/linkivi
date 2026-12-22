@@ -9,24 +9,10 @@ namespace Linkivi.Immich;
 /// </summary>
 internal static class ImmichCopier
 {
-    public static async Task<ImmichCopy> ImportAsync(
-        IMediaLibrary library, IImportRules rules, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var kept = await KeepAsync(rules, async upload => (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0], item, file, video, cancellationToken)
-                .ConfigureAwait(false);
-            return new ImmichCopy(ImmichReach.Ready, kept.Id, Refused: kept.Id is null) { OverOffer = IsOfOffer(kept) ? kept : null };
-        }
-        catch (Exception error) when (ImmichHttp.Failed(error) && !cancellationToken.IsCancellationRequested)
-        {
-            return new ImmichCopy(ImmichReach.Down, null);
-        }
-    }
-
     /// <summary>The file written on the disk while it arrives, then given to <paramref name="keep"/>; what the offer refuses is not read whole. Network errors pass.</summary>
     public static async Task<ImportedFile> KeepAsync(
-        IImportRules rules, Func<UploadedFile, Task<ImportedFile>> keep, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken)
+        IImportRules rules, Func<UploadedFile, Task<ImportedFile>> keep, ImmichItem item, ImmichFile file, bool video, CancellationToken cancellationToken,
+        IProgress<double>? progress = null)
     {
         var name = Name(item, file.ContentType, video);
         var seconds = item.Duration.TotalSeconds;
@@ -49,10 +35,14 @@ internal static class ImmichCopier
                     length += read;
                     if (length > max)
                     {
-                        return new ImportedFile(name, video && max < ImportLimits.MaxVideoBytes ? ImportRefusal.TooHeavyForOffer : ImportRefusal.TooHeavy);
+                        return new ImportedFile(name, video && max < ImportLimits.MaxVideoBytes ? ImportRefusal.TooHeavyForOffer : ImportRefusal.TooHeavy, null, file.Length ?? 0);
                     }
 
                     await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    if (file.Length is > 0 and var whole)
+                    {
+                        progress?.Report((double)length / whole);
+                    }
                 }
             }
 
