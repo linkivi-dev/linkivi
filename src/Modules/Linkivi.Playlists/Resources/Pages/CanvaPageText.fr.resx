@@ -72,7 +72,6 @@
   <data name="ProblemLost" xml:space="preserve"><value>Compte Canva à reconnecter</value></data>
   <data name="ProblemGone" xml:space="preserve"><value>Supprimé dans Canva</value></data>
   <data name="ProblemRefused" xml:space="preserve"><value>Export refusé par Canva</value></data>
-  <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Canva n’accepte plus l’accès. Les contenus déjà placés continuent de passer.</value></data>
   <data name="UseDesign" xml:space="preserve"><value>Utiliser ce design</value></data>
   <data name="ReplacesDesign" xml:space="preserve"><value>Remplace le design du contenu ; ses réglages restent.</value></data>
   <data name="PagesOf" xml:space="preserve"><value>{0} sur {1}</value></data>

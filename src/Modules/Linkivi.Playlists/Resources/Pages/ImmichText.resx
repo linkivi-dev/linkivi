@@ -32,18 +32,9 @@
   <data name="DoneDisconnected" xml:space="preserve"><value>The Immich server is disconnected.</value></data>
   <data name="ServerDetail" xml:space="preserve"><value>Immich account “{0}” · Immich {1} · key …{2} · connected on {3}</value></data>
   <data name="ServerBy" xml:space="preserve"><value> by {0}</value></data>
-  <data name="ManagedBy" xml:space="preserve"><value>Immich account “{0}” · managed by the administrators</value></data>
-  <data name="Lost" xml:space="preserve"><value>To reconnect</value></data>
-  <data name="LostText" xml:space="preserve"><value>Immich refuses the key. The contents already in lists keep playing.</value></data>
   <data name="Open" xml:space="preserve"><value>Open Immich</value></data>
   <data name="ChangeKey" xml:space="preserve"><value>Change the key…</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
-  <data name="None" xml:space="preserve"><value>No Immich server connected</value></data>
-  <data name="NoneText" xml:space="preserve"><value>Without a server, you cannot see the albums nor add them to lists.</value></data>
-  <data name="ConnectServer" xml:space="preserve"><value>Connect a server</value></data>
-  <data name="AutoTitle" xml:space="preserve"><value>Automatic update</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>When an album changes in Immich, its photos and videos are taken again on their own, at most 10 minutes later. It still needs publishing.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Immich” in each content.</value></data>
   <data name="DisconnectTitle" xml:space="preserve"><value>Disconnect the Immich server?</value></data>
   <data name="DisconnectText" xml:space="preserve"><value>Linkivi forgets the address and the key. The contents already in lists keep playing with the copied photos.</value></data>
   <data name="DisconnectMore" xml:space="preserve"><value>They will no longer update while no server is connected.</value></data>

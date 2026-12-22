@@ -1,0 +1,82 @@
+@* « Applications installées » in Réglages › Applications (applications.md, rule 15; maquette reglages-applications): one row per type of the
+   Store, its applications as cards with their switch. *@
+@inject IStringLocalizer<PlaylistText> T
+
+<section class="apps-block" aria-labelledby="installed-title">
+  <h2 id="installed-title">@T["InstalledTitle"]</h2>
+  <div class="apps-types">
+    @foreach (var group in Catalogue.Applications)
+    {
+      var rows = group.Items.Select(i => (Item: i, Use: Apps.FirstOrDefault(a => a.Application == i.Installed))).Where(r => r.Use is not null).ToList();
+      if (rows.Count == 0)
+      {
+        continue;
+      }
+      <div class="apps-type">
+        <h3><Icon Name="@group.Icon" />@T[group.Title]</h3>
+        <ul class="apps-grid" aria-label="@T[group.Title]">
+          @foreach (var (item, use) in rows)
+          {
+            var app = use!.Application;
+            var name = T[AppNames.Name(app)];
+            var locked = Locked.Contains(app);
+            <li class="apps-tile @(use.Enabled && !locked ? "" : "is-off")" style="--app: @item.Tint" data-app-row="@app">
+              <StoreTile Item="item" />
+              <div class="apps-tile-text">
+                <a class="store-name" href="/settings/apps?add=true&app=@item.Key">@name</a>
+                @if (State(use, locked) is { } state)
+                {
+                  <small class="@(state.Warn ? "is-warn" : "")">@state.Text</small>
+                }
+              </div>
+              @if (locked)
+              {
+                <Icon Name="lock" Class="i-sm" />
+              }
+              else if (CanManage)
+              {
+                <button class="app-switch" type="submit" role="switch" name="app" value="@($"{app}:{(use.Enabled ? "off" : "on")}")"
+                        aria-checked="@(use.Enabled ? "true" : "false")" aria-label="@T["SwitchLabel", name]"><span class="track" aria-hidden="true"></span></button>
+              }
+              else
+              {
+                <span class="tag @(use.Enabled ? "tag-ok" : "")">@T[use.Enabled ? "AppEnabled" : "AppDisabled"]</span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ApplicationUse> Apps { get; set; } = [];
+
+  [Parameter, EditorRequired]
+  public IReadOnlySet<string> Locked { get; set; } = new HashSet<string>();
+
+  /// <summary>The applications whose account is missing, then those whose account is refused.</summary>
+  [Parameter]
+  public IReadOnlySet<string> WithoutAccount { get; set; } = new HashSet<string>();
+
+  [Parameter]
+  public IReadOnlySet<string> LostAccount { get; set; } = new HashSet<string>();
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  /// <summary>« 14 contenus · 4 listes » for an application in use.</summary>
+  [Parameter, EditorRequired]
+  public Func<ApplicationUse, string> Counts { get; set; } = null!;
+
+  /// <summary>The one line under the name; nothing for an application not used yet.</summary>
+  private (string Text, bool Warn)? State(ApplicationUse use, bool locked) =>
+    locked ? (T["AppUnavailable"], false)
+    : !use.Enabled ? (CanManage ? (T["AppDisabled"], false) : null)
+    : LostAccount.Contains(use.Application) ? (T["AppAccountLost"], true)
+    : WithoutAccount.Contains(use.Application) ? (T["AppAccountNone"], true)
+    : use.Contents > 0 ? (Counts(use), false)
+    : null;
+}

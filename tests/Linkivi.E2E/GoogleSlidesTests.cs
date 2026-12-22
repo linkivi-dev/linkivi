@@ -36,12 +36,20 @@ public class GoogleSlidesTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le compte Google affichage@horizon-sa.example est connecté.");
         await Assertions.Expect(page.Locator("[data-google-account]")).ToContainTextAsync("affichage@horizon-sa.example");
         await RunningLinkivi.CaptureAsync(page, "google-compte-connecte");
+        await page.SetViewportSizeAsync(375, 760);
+        await RunningLinkivi.AssertFitsAPhoneAsync(page);
+        await RunningLinkivi.CaptureAsync(page, "google-compte-connecte-telephone");
+        await page.SetViewportSizeAsync(1440, 900);
 
+        await page.Locator("[data-google-account] summary").ClickAsync();
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+        await RunningLinkivi.CaptureAsync(page, "google-compte-menu-sombre");
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Light });
         await page.Locator("[data-google-account]").GetByRole(AriaRole.Link, new() { Name = "Déconnecter" }).ClickAsync();
         var confirm = page.GetByRole(AriaRole.Dialog, new() { Name = "Déconnecter le compte Google ?" });
         await RunningLinkivi.CaptureAsync(page, "google-deconnecter");
         await confirm.GetByRole(AriaRole.Button, new() { Name = "Déconnecter" }).ClickAsync();
-        await Assertions.Expect(page.Locator("[data-google-account]")).ToContainTextAsync("Aucun compte Google connecté");
+        await Assertions.Expect(page.Locator("[data-google-account]")).ToContainTextAsync("Aucun compte connecté");
     }
 
     [Fact]

@@ -44,7 +44,7 @@ Tiré des inventaires ci-dessus (décisions « garder » et « simplifier » hor
 1. Appairer un écran (code à 6 chiffres) et le voir En ligne, Mise à jour ou Hors ligne.
 2. Médiathèque : images et vidéos (H.264), à plat (sans dossiers ni partage).
 3. Listes de lecture : contenus ordonnés, durées, période de diffusion, brouillon et publication.
-4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, YouTube, page web, RSS, QR code, compte à rebours, citation.
+4. Applications de base : image, vidéo, diaporamas, horloge, date, météo, texte, RSS, QR code, compte à rebours, citation.
 5. Mise en page : pleine page, un bandeau, un coin.
 6. Programmations : calendrier par écran, extinction comprise, appliqué hors ligne (pas de veille ni de luminosité).
 7. Organisation : rôles Propriétaire, Administrateur, Éditeur, Lecteur ; zones ; périmètre par zone.

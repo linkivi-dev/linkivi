@@ -7,7 +7,6 @@
 .picker-foot-note .tile-warn { padding: 4px 0 0; margin: 0; }
 .tile-warn[hidden] { display: none; }
 .picker-foot-note [data-canva-note] { margin-right: 8px; }
-.app-account .account-lost { display: block; color: var(--warn-text); }
 
 /* The window of a Canva content (maquette applications-canva, section 5): the export from Canva, the pages ticked under the preview. */
 .export { display: flex; flex-direction: column; gap: 10px; }

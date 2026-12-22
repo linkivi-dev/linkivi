@@ -88,11 +88,9 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Horloge | `#0B1F3A` (Nuit) | horloge |
 | Météo | `#3D63F2` | soleil |
 | Football | `#2F8F5B` | ballon |
-| Page web | `#3A9399` | globe |
 | Image · Diaporama images | `#F0A92E` | image · pile d'images |
 | Composition | `#4F6BED` | grille |
 | Vidéo · Diaporama vidéos | `#7B5CC4` | lecture |
-| YouTube | `#E3261D` | lecture |
 | Canva | `#00A3B4` (repli) | logo de Canva : rond en dégradé `#00C4CC` → `#7D2AE8` et « C » blanc (`CanvaLogo.razor`), tel quel |
 | Google Docs | `#4285F4` (repli) | logo officiel de Google Docs sur un rond blanc (`GoogleDocsLogo.razor`), tel quel |
 | Google Sheets | `#34A853` (repli) | logo officiel de Google Sheets sur un rond blanc (`GoogleSheetsLogo.razor`), tel quel |

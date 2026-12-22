@@ -23,8 +23,9 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         var tabs = page.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" });
         await tabs.GetByRole(AriaRole.Link, new() { Name = "Applications" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/apps$"));
-        var rows = page.Locator(".app-row");
-        await Assertions.Expect(rows.Filter(new() { Has = page.Locator("b", new() { HasTextRegex = new Regex("^Image$") }) })).ToContainTextAsync("Dans 1 contenu · 1 liste");
+        await Assertions.Expect(page.Locator(".apps-type h3")).ToHaveTextAsync(["Médias", "Créer", "Web et infos"]);
+        await Assertions.Expect(page.Locator("[data-app-row=image]")).ToContainTextAsync("1 contenu · 1 liste");
+        await Assertions.Expect(page.Locator("[data-app-row=image] .app-tile")).ToHaveCSSAsync("background-color", "rgb(240, 169, 46)");
         await RunningLinkivi.CaptureAsync(page, "reglages-applications");
 
         await page.GetByRole(AriaRole.Switch, new() { NameRegex = new Regex("^Image ") }).ClickAsync();
@@ -68,7 +69,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
-        await Assertions.Expect(tiles).ToHaveCountAsync(4);
+        await Assertions.Expect(tiles).ToHaveCountAsync(2);
         await store.Locator(".store-card .store-name", new() { HasText = "Flux RSS" }).ClickAsync();
         await Assertions.Expect(page.Locator(".store-page")).ToContainTextAsync("Installée");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);

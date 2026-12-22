@@ -72,7 +72,6 @@
   <data name="ProblemLost" xml:space="preserve"><value>Canva account to reconnect</value></data>
   <data name="ProblemGone" xml:space="preserve"><value>Deleted in Canva</value></data>
   <data name="ProblemRefused" xml:space="preserve"><value>Export refused by Canva</value></data>
-  <data name="AccountLost" xml:space="preserve"><value>To reconnect: Canva no longer accepts the access. The contents already placed keep playing.</value></data>
   <data name="UseDesign" xml:space="preserve"><value>Use this design</value></data>
   <data name="ReplacesDesign" xml:space="preserve"><value>Replaces the design of the content; its settings stay.</value></data>
   <data name="PagesOf" xml:space="preserve"><value>{0} of {1}</value></data>

@@ -33,14 +33,16 @@ public class CanvaTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Autoriser" }).ClickAsync();
 
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le compte Canva « Horizon SA · Communication » est connecté.");
-        var documents = page.GetByRole(AriaRole.List, new() { Name = "Documents" });
-        await Assertions.Expect(documents.Locator("[data-canva-account]")).ToContainTextAsync("Horizon SA · Communication");
+        var account = page.Locator("[data-canva-account]");
+        await Assertions.Expect(account).ToContainTextAsync("Horizon SA · Communication");
         await RunningLinkivi.CaptureAsync(page, "canva-compte-connecte");
 
-        await documents.GetByRole(AriaRole.Link, new() { Name = "Déconnecter" }).ClickAsync();
+        await account.Locator("summary").ClickAsync();
+        await RunningLinkivi.CaptureAsync(page, "canva-compte-menu");
+        await account.GetByRole(AriaRole.Link, new() { Name = "Déconnecter" }).ClickAsync();
         await page.GetByRole(AriaRole.Dialog, new() { Name = "Déconnecter le compte Canva ?" }).GetByRole(AriaRole.Button, new() { Name = "Déconnecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le compte Canva est déconnecté.");
-        await Assertions.Expect(documents.Locator("[data-canva-account]")).ToContainTextAsync("Aucun compte Canva connecté");
+        await Assertions.Expect(account).ToContainTextAsync("Aucun compte connecté");
     }
 
     /// <summary>

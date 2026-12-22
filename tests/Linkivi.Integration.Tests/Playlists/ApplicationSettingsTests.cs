@@ -27,7 +27,9 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         var after = await PageAsync(owner, "/settings/apps?done=off&app=video");
         var column = await PageAsync(owner, $"/playlists/{playlist}");
 
-        Assert.Contains("Pas encore utilisée", before, StringComparison.Ordinal);
+        Assert.Contains("Applications installées", before, StringComparison.Ordinal);
+        Assert.DoesNotContain("Pas encore utilisée", before, StringComparison.Ordinal);
+        Assert.DoesNotContain("Comptes connectés", before, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, off.StatusCode);
         Assert.Equal("/settings/apps?done=off&app=video", off.Headers.Location?.PathAndQuery);
         Assert.Contains("« Vidéo » est désactivée.", after, StringComparison.Ordinal);
@@ -56,7 +58,7 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         Assert.Equal("/settings/apps?disable=image", ask.Headers.Location?.PathAndQuery);
         Assert.Contains("Désactiver « Image » ?", confirm, StringComparison.Ordinal);
         Assert.Contains("Le contenu déjà placé dans 1 liste continue de passer", confirm, StringComparison.Ordinal);
-        Assert.Contains("Dans 1 contenu · 1 liste", stillOn, StringComparison.Ordinal);
+        Assert.Contains("<small class=\"\">1 contenu · 1 liste</small>", stillOn, StringComparison.Ordinal);
         Assert.Contains("aria-checked=\"true\"", stillOn, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=off&app=image", off.Headers.Location?.PathAndQuery);
         Assert.Equal([images[0]], items.Select(MediaOf));
@@ -75,7 +77,7 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         using var tried = await PostAsync(paul, "/settings/apps", "apps", ("app", "video:off"));
         var column = await PageAsync(paul, $"/playlists/{playlist}");
 
-        Assert.Contains("Seuls le propriétaire et les administrateurs", page, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"tag tag-ok\">Activée</span>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("role=\"switch\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ajouter une application", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Membres", page, StringComparison.Ordinal);
@@ -113,6 +115,8 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         var widgets = await PageAsync(owner, "/settings/widgets");
 
         Assert.Contains("LinkedIn", apps, StringComparison.Ordinal);
+        Assert.DoesNotContain("YouTube", apps, StringComparison.Ordinal);
+        Assert.DoesNotContain("Page web", apps, StringComparison.Ordinal);
         Assert.Contains("Bientôt", apps, StringComparison.Ordinal);
         Assert.Contains("Installée", apps, StringComparison.Ordinal);
         Assert.Contains("Actifs · 0", widgets, StringComparison.Ordinal);

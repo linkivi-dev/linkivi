@@ -35,14 +35,15 @@ public class ImmichTests(RunningLinkivi linkivi)
             .GetByRole(AriaRole.Button, new() { Name = "Connecter", Exact = true }).ClickAsync();
 
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Serveur Immich connecté : photos.horizon-sa.ch.");
-        await Assertions.Expect(page.Locator("[data-immich-server]")).ToContainTextAsync("photos.horizon-sa.ch");
+        await Assertions.Expect(page.Locator("[data-immich-account]")).ToContainTextAsync("photos.horizon-sa.ch");
         await Assertions.Expect(page.Locator("[data-immich-auto]")).ToHaveAttributeAsync("data-immich-auto", "on");
         await RunningLinkivi.CaptureAsync(page, "immich-serveur-connecte");
 
-        await page.Locator("[data-immich-server]").GetByRole(AriaRole.Link, new() { Name = "Déconnecter" }).ClickAsync();
+        await page.Locator("[data-immich-account] summary").ClickAsync();
+        await page.Locator("[data-immich-account]").GetByRole(AriaRole.Link, new() { Name = "Déconnecter" }).ClickAsync();
         await page.GetByRole(AriaRole.Dialog, new() { Name = "Déconnecter le serveur Immich ?" }).GetByRole(AriaRole.Button, new() { Name = "Déconnecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Le serveur Immich est déconnecté.");
-        await Assertions.Expect(page.Locator("[data-immich-server]")).ToContainTextAsync("Aucun serveur Immich connecté");
+        await Assertions.Expect(page.Locator("[data-immich-account]")).ToContainTextAsync("Aucun compte connecté");
     }
 
     /// <summary>

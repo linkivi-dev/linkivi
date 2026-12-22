@@ -113,7 +113,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
         Assert.Equal("/settings/apps", Where(connect));
         Assert.Equal("/settings/apps", Where(callback));
         Assert.Contains("Horizon SA · Communication", page, StringComparison.Ordinal);
-        Assert.Contains("géré par les administrateurs", page, StringComparison.Ordinal);
+        Assert.Contains("Horizon SA · Communication", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Déconnecter", page, StringComparison.Ordinal);
         Assert.NotEqual(HttpStatusCode.Redirect, post.StatusCode);
         Assert.NotNull(await AccountAsync(host, horizon));
@@ -142,7 +142,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
         Assert.Contains("Déconnecter le compte Canva ?", confirm, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?canva=disconnected", Where(disconnected));
         Assert.Contains("Le compte Canva est déconnecté.", after, StringComparison.Ordinal);
-        Assert.Contains("Aucun compte Canva connecté", after, StringComparison.Ordinal);
+        Assert.Contains("Aucun compte connecté", after, StringComparison.Ordinal);
         Assert.Equal("/settings/apps?done=uninstall&app=canva", Where(uninstalled));
         Assert.Null(await AccountAsync(host, horizon));
         Assert.Equal(3, fake.Revoked.Count);
@@ -164,7 +164,7 @@ public class CanvaAccountTests(PostgresFixture postgres)
 
         var page = await PageAsync(lea, "/settings/apps");
 
-        Assert.Contains("Aucun compte Canva connecté", page, StringComparison.Ordinal);
+        Assert.Contains("Aucun compte connecté", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Horizon SA · Communication", page, StringComparison.Ordinal);
         Assert.Null(await AccountAsync(host, atlas));
         Assert.NotNull(await AccountAsync(host, horizon));

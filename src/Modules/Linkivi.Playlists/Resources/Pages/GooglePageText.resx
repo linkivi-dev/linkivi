@@ -39,8 +39,6 @@
   <data name="Reconnect" xml:space="preserve"><value>Reconnect</value></data>
   <data name="NoneTitle" xml:space="preserve"><value>No Google account connected</value></data>
   <data name="NoneText" xml:space="preserve"><value>Connect the company’s Google account to choose a presentation.</value></data>
-  <data name="NoneRow" xml:space="preserve"><value>Without an account, no file can be chosen.</value></data>
-  <data name="NoneLocked" xml:space="preserve"><value>Google is unavailable for now.</value></data>
   <data name="NoneAsk" xml:space="preserve"><value>Ask an administrator to connect the Google account.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connect Google</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No presentation chosen</value></data>
@@ -127,14 +125,8 @@
   <data name="PagePasses" xml:space="preserve"><value>Show slide {0}</value></data>
   <data name="SkippedSlide" xml:space="preserve"><value>Slide skipped in Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>A click on a slide shows it; its tick says whether it plays.</value></data>
-  <data name="AutoTitle" xml:space="preserve"><value>Automatic update</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>A file changed in Google is taken again within 10 minutes. Google Slides, Google Docs and Google Drive then wait for “Publish”; Google Sheets tables reach the screens directly.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Off: use “Update from Google” in each Google Slides, Google Docs or Google Drive content. Google Sheets tables still reach the screens on their own.</value></data>
-  <data name="AccountLost" xml:space="preserve"><value>To reconnect: Google refuses the access. The screens keep the last versions.</value></data>
-  <data name="KeptLocked" xml:space="preserve"><value>Kept; it comes back as soon as Google is available again. The contents play with what was already taken.</value></data>
-  <data name="Managed" xml:space="preserve"><value>Google account · managed by the administrators</value></data>
-  <data name="ConnectedBy" xml:space="preserve"><value>Google account · {0} · connected on {1} by {2}</value></data>
-  <data name="ConnectedOn" xml:space="preserve"><value>Google account · {0} · connected on {1}</value></data>
+  <data name="ConnectedBy" xml:space="preserve"><value>Connected on {1} by {2} · {0}</value></data>
+  <data name="ConnectedOn" xml:space="preserve"><value>Connected on {1} · {0}</value></data>
   <data name="FilesNone" xml:space="preserve"><value>no file chosen</value></data>
   <data name="FilesOne" xml:space="preserve"><value>1 file chosen</value></data>
   <data name="FilesMany" xml:space="preserve"><value>{0} files chosen</value></data>
