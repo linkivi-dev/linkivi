@@ -282,11 +282,12 @@ else if (target is not null && Delete is not null && Access.CanEdit)
       Done = null;
     }
 
+    MediaDetails? found = null;
     if ((Open ?? Retouch ?? Delete) is { } id)
     {
-      target = await Media.FindAsync(id);
-      gone = target is null;
-      if (target is not null)
+      found = await Media.FindAsync(id);
+      gone = found is null;
+      if (found is not null)
       {
         usedBy = await Media.UsedByAsync(id);
         row = Delete is null ? await Media.RowAsync(Scoped(MediaFilters.Of(query)), id) : null;
@@ -298,6 +299,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     {
       next = await Start.NextAsync();
     }
+
+    // Last: the window of the media reads the same database contexts as this page, one query at a time.
+    target = found;
   }
 
   private async Task LoadAsync()
