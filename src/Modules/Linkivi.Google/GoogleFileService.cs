@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Google;
 
 /// <summary>
-/// The files the company chose and the copies of its presentations (applications.md, rules 122 to 124 and 128; ADR 0043): every member sees them, the owner, the
+/// The files the company chose and the copies of its presentations and of its documents (applications.md, rules 122 to 124, 128 and 129; ADR 0043): every member sees them, the owner, the
 /// administrators and the editors choose and copy them, while the Google application of the file is installed and on.
 /// </summary>
 internal sealed class GoogleFileService(
@@ -64,11 +64,13 @@ internal sealed class GoogleFileService(
 
     public async Task<GoogleCopyStart> CopyAsync(string fileId, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false);
-        if (await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind == GoogleFileKind.Slides, cancellationToken).ConfigureAwait(false) is not { } file)
+        await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
+        if (await db.Files.SingleOrDefaultAsync(f => f.FileId == fileId && f.Kind != GoogleFileKind.Sheets, cancellationToken).ConfigureAwait(false) is not { } file)
         {
             return new GoogleCopyStart(GoogleReach.Ready, null, Guid.Empty);
         }
+
+        await DemandEditAsync(GoogleApplications.Of(file.Kind), cancellationToken).ConfigureAwait(false);
 
         return await WithAccessAsync(
             async access =>
@@ -87,6 +89,7 @@ internal sealed class GoogleFileService(
                 {
                     Id = Guid.CreateVersion7(),
                     FileId = fileId,
+                    Kind = file.Kind,
                     SlideCount = read.Slides.Count,
                     RequestedAt = clock.GetUtcNow(),
                     RequestedBy = person.Account!.Id,
@@ -101,7 +104,7 @@ internal sealed class GoogleFileService(
 
     public async Task StartAsync(Guid copyId, bool keep, CancellationToken cancellationToken = default)
     {
-        await DemandEditAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false);
+        await DemandEditAsync(null, cancellationToken).ConfigureAwait(false);
         if (keep)
         {
             queue.Enqueue(copyId);

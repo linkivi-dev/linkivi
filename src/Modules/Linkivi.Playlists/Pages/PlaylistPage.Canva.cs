@@ -34,7 +34,7 @@ public partial class PlaylistPage
     /// <summary>The Canva and Google Slides contents of the list whose first pages are not there yet (rules 102 and 123): they are not on the screens.</summary>
     private int FirstPreparations => view?.Contents.Count(c =>
         (c.Canva is { ExportedAt: null } canva && CanvaState.Of(canva, canvaExports, canvaChecks).Running(canva) is not null)
-        || (c.GoogleSlides is { CopiedAt: null } google && GoogleState.Of(google, googleCopies, googleChecks).Running(google) is not null)) ?? 0;
+        || (c.GooglePages is { CopiedAt: null } google && GoogleState.Of(google, googleCopies, googleChecks).Running(google) is not null)) ?? 0;
 
     /// <summary>In the add window of Canva: « presentation », « video » or « other ».</summary>
     [SupplyParameterFromQuery(Name = "type")]

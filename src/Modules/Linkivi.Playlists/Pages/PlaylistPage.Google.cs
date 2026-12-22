@@ -17,13 +17,13 @@ public partial class PlaylistPage
     private GoogleFileChecks googleChecks = new(GoogleReach.Ready, new Dictionary<string, GoogleFileCheck>());
 
     /// <summary>The settings posted in the window of a Google Slides content, when one was refused.</summary>
-    private GoogleSlidesSettings? postedGoogle;
+    private GooglePagesSettings? postedGoogle;
 
     [Inject]
     private IGoogleFiles GoogleFiles { get; set; } = null!;
 
     [Inject]
-    private GoogleSlidesEditor GoogleContents { get; set; } = null!;
+    private GooglePagesEditor GoogleContents { get; set; } = null!;
 
     /// <summary>The presentation just picked in Google's window, ticked in the add window.</summary>
     [SupplyParameterFromQuery(Name = "file")]
@@ -35,7 +35,7 @@ public partial class PlaylistPage
 
     private async Task ReadGoogleCopiesAsync()
     {
-        var slides = view?.Contents.Select(c => c.GoogleSlides).OfType<GoogleSlidesSettings>().ToList() ?? [];
+        var slides = view?.Contents.Select(c => c.GooglePages).OfType<GooglePagesSettings>().ToList() ?? [];
         if (slides.Count > 0)
         {
             googleCopies = await GoogleFiles.FindCopiesAsync(slides.Select(s => s.CopyId).Concat(slides.Select(s => s.UpdateId).OfType<Guid>()));
@@ -50,7 +50,7 @@ public partial class PlaylistPage
         if (GoogleWords.KindOf(AddApp) is { } kind && enabledApps.Contains(AddApp!))
         {
             googleFiles = await GoogleFiles.ListAsync(kind);
-            googleUses = kind == GoogleFileKind.Sheets ? await SheetContents.UsesAsync() : await GoogleContents.UsesAsync();
+            googleUses = kind == GoogleFileKind.Sheets ? await SheetContents.UsesAsync() : await GoogleContents.UsesAsync(AddApp!);
             await ReadZoneAsync();
         }
     }
@@ -93,12 +93,13 @@ public partial class PlaylistPage
             return;
         }
 
-        var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.IsGoogleSlides) == true ? Content : null;
-        await AfterGoogleAsync(await GoogleContents.AddAsync(Id, PostedVersion, chosen, Position - 1, changing), changing is null ? "?done=Added" : "?done=Saved", "");
+        var changing = Content is { } contentId && view?.Contents.Any(c => c.Id == contentId && c.Application == AddApp) == true ? Content : null;
+        await AfterGoogleAsync(await GoogleContents.AddAsync(Id, PostedVersion, AddApp!, chosen, Position - 1, changing, PreviewFormat.Of(view!.Screens) == PreviewFormats.Portrait),
+            changing is null ? "?done=Added" : "?done=Saved", "", GoogleWords.KindOf(AddApp) ?? GoogleFileKind.Slides);
     }
 
     /// <summary>
-    /// The window of a Google Slides content: « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Google », which keeps the
+    /// The window of a Google Slides or Google Docs content: « Retirer de la liste », « Enregistrer », or « Mettre à jour depuis Google », which keeps the
     /// settings first. A refused setting is told under its field and nothing is saved.
     /// </summary>
     private async Task SaveGoogleAsync(ContentView content)
@@ -116,22 +117,29 @@ public partial class PlaylistPage
             return;
         }
 
-        var read = GoogleSlidesForm.Read(Form, Many, content.GoogleSlides!);
-        if (read.Errors.Count > 0)
+        GooglePagesSettings settings;
+        if (content.GoogleDocs is { } document)
         {
-            contentErrors = read.Errors;
-            postedGoogle = read.Settings;
+            (settings, contentErrors) = GoogleDocsForm.Read(Form, document);
+        }
+        else
+        {
+            (settings, contentErrors) = GoogleSlidesForm.Read(Form, Many, content.GoogleSlides!);
+        }
+
+        postedGoogle = settings;
+        if (contentErrors.Count > 0)
+        {
             return;
         }
 
         if (act != "update")
         {
-            await AfterAsync(await GoogleContents.SaveAsync(Id, content.Id, PostedVersion, read.Settings), "?done=Saved");
+            await AfterAsync(await GoogleContents.SaveAsync(Id, content.Id, PostedVersion, settings), "?done=Saved");
             return;
         }
 
-        postedGoogle = read.Settings;
-        await AfterGoogleAsync(await GoogleContents.UpdateAsync(Id, content.Id, PostedVersion, read.Settings), $"?content={content.Id}", "Update");
+        await AfterGoogleAsync(await GoogleContents.UpdateAsync(Id, content.Id, PostedVersion, settings), $"?content={content.Id}", "Update", GoogleBadges.KindOf(settings));
     }
 
     /// <summary>Back to the list once done; what Google refused is told in the window, with the words of <paramref name="act"/> when Google does not answer.</summary>

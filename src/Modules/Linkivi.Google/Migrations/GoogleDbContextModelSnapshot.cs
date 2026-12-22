@@ -162,6 +162,14 @@ namespace Linkivi.Google.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("file_updated_at");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Slides")
+                        .HasColumnName("kind");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
@@ -179,6 +187,13 @@ namespace Linkivi.Google.Migrations
                     b.Property<Guid>("RequestedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("requested_by");
+
+                    b.Property<string>("Shapes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("shapes")
+                        .HasDefaultValueSql("'[]'");
 
                     b.PrimitiveCollection<List<int>>("Skipped")
                         .IsRequired()

@@ -21,9 +21,9 @@ test("an empty state drops every kept image", () => {
 });
 
 test("a composition keeps the files of its page, an image or a video its own file", () => {
-  assert.deepEqual(filesOf({ url: "", composition: "{}", media: ["/m/a", "/m/b"] }), ["/m/a", "/m/b"]);
+  assert.deepEqual(filesOf({ url: "", media: ["/m/a", "/m/b"] }), ["/m/a", "/m/b"]);
   assert.deepEqual(filesOf({ url: "/m/c" }), ["/m/c"]);
-  assert.deepEqual(filesOf({ url: "", composition: "{}", media: null }), []);
+  assert.deepEqual(filesOf({ url: "", media: null }), []);
 });
 
 test("the feeds of a composition's Flux RSS elements are kept, like the feed of a content", () => {

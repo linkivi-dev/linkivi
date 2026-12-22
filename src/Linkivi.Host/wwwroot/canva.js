@@ -69,7 +69,8 @@
             continue;
           }
           const badge = row.querySelector("[data-canva-progress]");
-          if (badge) badge.textContent = badge.dataset.template.replace("{0}", String(Math.min(done + 1, total))).replace("{1}", String(total));
+          // Google does not say how many pages a document has before giving them: the row keeps « Préparation ».
+          if (badge && total > 0) badge.textContent = badge.dataset.template.replace("{0}", String(Math.min(done + 1, total))).replace("{1}", String(total));
         } catch {
           window.linkiviDown?.();
         }

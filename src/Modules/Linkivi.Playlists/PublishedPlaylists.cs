@@ -93,6 +93,16 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return Slides(Applications.ImageSlides, google.AsSlideshow(), index);
         }
 
+        if (Applications.ReadGoogleDocs(item.Application, item.Settings) is { } document)
+        {
+            // Nothing to show before its first copy is done, nor when its pages then turn out to last too long.
+            return document.Pages.Count == 0 || document.TooLong ? [] : [new PublishedContent(item.Application, document.TotalSeconds, null, ContentLook.Default with { From = document.From, To = document.To })
+            {
+                Document = document.AsShow(),
+                Media = document.Played,
+            }];
+        }
+
         if (Applications.ReadGoogleSheets(item.Application, item.Settings) is { } sheet)
         {
             return [new PublishedContent(item.Application, sheet.TotalSeconds, null, ContentLook.Default with { From = sheet.From, To = sheet.To })

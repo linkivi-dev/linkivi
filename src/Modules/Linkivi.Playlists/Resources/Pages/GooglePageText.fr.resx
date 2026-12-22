@@ -113,8 +113,8 @@
   <data name="SkippedSlide" xml:space="preserve"><value>Diapositive ignorée dans Google Slides</value></data>
   <data name="StripHint" xml:space="preserve"><value>Un clic sur une diapositive la montre ; sa coche dit si elle passe.</value></data>
   <data name="AutoTitle" xml:space="preserve"><value>Mise à jour automatique</value></data>
-  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides attend ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
-  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
+  <data name="AutoOn" xml:space="preserve"><value>Un fichier modifié dans Google est repris au plus tard 10 minutes après. Google Slides et Google Docs attendent ensuite « Publier » ; les tableaux Google Sheets arrivent directement sur les écrans.</value></data>
+  <data name="AutoOff" xml:space="preserve"><value>Désactivée : utilisez « Mettre à jour depuis Google » dans chaque contenu Google Slides ou Google Docs. Les tableaux Google Sheets continuent d’arriver seuls sur les écrans.</value></data>
   <data name="AccountLost" xml:space="preserve"><value>À reconnecter : Google refuse l’accès. Les écrans gardent les dernières versions.</value></data>
   <data name="KeptLocked" xml:space="preserve"><value>Gardé ; revient dès que Google est de nouveau disponible. Les contenus passent avec ce qui a déjà été repris.</value></data>
   <data name="Managed" xml:space="preserve"><value>Compte Google · géré par les administrateurs</value></data>
@@ -125,7 +125,7 @@
   <data name="FilesMany" xml:space="preserve"><value>{0} fichiers choisis</value></data>
   <data name="Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="DisconnectTitle" xml:space="preserve"><value>Déconnecter le compte Google ?</value></data>
-  <data name="DisconnectText" xml:space="preserve"><value>Les contenus déjà placés continuent de passer, avec les diapositives et les valeurs déjà reprises. Ils ne se mettent plus à jour.</value></data>
+  <data name="DisconnectText" xml:space="preserve"><value>Les contenus déjà placés continuent de passer, avec les diapositives, les pages et les valeurs déjà reprises. Ils ne se mettent plus à jour.</value></data>
   <data name="DisconnectMore" xml:space="preserve"><value>Vous pourrez reconnecter ce compte, ou en connecter un autre : avec un autre compte, il faudra peut-être choisir de nouveau les fichiers.</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>Le compte Google {0} est connecté.</value></data>
   <data name="DoneDisconnected" xml:space="preserve"><value>Le compte Google est déconnecté.</value></data>
@@ -212,4 +212,68 @@
   <data name="SheetsPreviewNote" xml:space="preserve"><value>Les graphiques de la feuille ne sont pas repris : placez-les dans une présentation Google Slides.</value></data>
   <data name="SheetUpdated" xml:space="preserve"><value>Mis à jour à {0}</value></data>
   <data name="SheetUpdatedOn" xml:space="preserve"><value>Mis à jour le {0} à {1}</value></data>
+  <data name="DocsPickTitle" xml:space="preserve"><value>Choisir un document Google Docs</value></data>
+  <data name="DocsSearchPlaceholder" xml:space="preserve"><value>Rechercher un document</value></data>
+  <data name="DocsCountOne" xml:space="preserve"><value>1 document</value></data>
+  <data name="DocsCountMany" xml:space="preserve"><value>{0} documents</value></data>
+  <data name="DocsRefusedOne" xml:space="preserve"><value>1 fichier n’a pas pu être lu : seuls les documents Google Docs sont acceptés.</value></data>
+  <data name="DocsRefusedMany" xml:space="preserve"><value>{0} fichiers n’ont pas pu être lus : seuls les documents Google Docs sont acceptés.</value></data>
+  <data name="DocsFiles" xml:space="preserve"><value>Documents choisis</value></data>
+  <data name="DocsNoneText" xml:space="preserve"><value>Connectez le compte Google de l’entreprise pour choisir un document.</value></data>
+  <data name="DocsEmptyTitle" xml:space="preserve"><value>Aucun document choisi</value></data>
+  <data name="DocsEmptyText" xml:space="preserve"><value>Choisissez vos documents dans Google Drive. Ils resteront ici pour toutes vos listes.</value></data>
+  <data name="DocsNoMatch" xml:space="preserve"><value>Aucun document ne correspond à « {0} ».</value></data>
+  <data name="DocsStillHint" xml:space="preserve"><value>Les pages passent comme à l’impression : même mise en page, sans les commentaires ni les suggestions.</value></data>
+  <data name="DocsChosenNone" xml:space="preserve"><value>Aucun document choisi</value></data>
+  <data name="DocsAddedAtEnd" xml:space="preserve"><value>Ajouté à la fin de la liste ; ses pages sont préparées en arrière-plan.</value></data>
+  <data name="DocsAddedAt" xml:space="preserve"><value>Ajouté en position {0} ; ses pages sont préparées en arrière-plan.</value></data>
+  <data name="DocsReplacesFile" xml:space="preserve"><value>Remplace le document du contenu ; ses réglages restent.</value></data>
+  <data name="DocsUseFile" xml:space="preserve"><value>Utiliser ce document</value></data>
+  <data name="DocsNothingChosen" xml:space="preserve"><value>Choisissez un document.</value></data>
+  <data name="DocsMetaChanged" xml:space="preserve"><value>Modifié le {0}</value></data>
+  <data name="DocsNote" xml:space="preserve"><value>Le nombre de pages est connu après la préparation</value></data>
+  <data name="DocsGone" xml:space="preserve"><value>Ce document a été supprimé de Google Drive, ou n’est plus partagé avec le compte de l’entreprise.</value></data>
+  <data name="DocsBadgeOneSlide" xml:space="preserve"><value>1 page</value></data>
+  <data name="DocsBadgeSlides" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="DocsBadgePreparing" xml:space="preserve"><value>Préparation · page {0} sur {1}</value></data>
+  <data name="DocsUpdatingSlide" xml:space="preserve"><value>Mise à jour · page {0} sur {1}</value></data>
+  <data name="BadgePreparingFirst" xml:space="preserve"><value>Préparation</value></data>
+  <data name="UpdatingSlideFirst" xml:space="preserve"><value>Mise à jour</value></data>
+  <data name="DocsBadgeChanged" xml:space="preserve"><value>Modifié dans Google</value></data>
+  <data name="DocsChangedOn" xml:space="preserve"><value>Modifié dans Google le {0}</value></data>
+  <data name="DocsProblemGone" xml:space="preserve"><value>Supprimé de Google Drive</value></data>
+  <data name="DocsProblemRefused" xml:space="preserve"><value>Google n’a pas pu donner ce document (100 pages et 10 Mo au plus)</value></data>
+  <data name="DocsTaken" xml:space="preserve"><value>Repris de Google le {0}</value></data>
+  <data name="DocsAutoUpdated" xml:space="preserve"><value>Mis à jour automatiquement le {0}</value></data>
+  <data name="DocsUpdateEnded" xml:space="preserve"><value>C’est fini : fermez la fenêtre pour voir les pages.</value></data>
+  <data name="DocsUpdateFailed" xml:space="preserve"><value>La mise à jour n’a pas abouti : {0}. Les pages actuelles continuent de passer.</value></data>
+  <data name="DocsLostUpdate" xml:space="preserve"><value>Compte Google à reconnecter : la mise à jour attend. Les pages actuelles continuent de passer.</value></data>
+  <data name="DocsUnfitTooLong" xml:space="preserve"><value>La nouvelle version du document dure plus de 60 minutes. La version d’avant continue de passer. Raccourcissez la durée par page ou accélérez le défilement, enregistrez, puis mettez à jour.</value></data>
+  <data name="DocsMeta" xml:space="preserve"><value>{0} pages · {1}</value></data>
+  <data name="DocsMetaOne" xml:space="preserve"><value>1 page · {0}</value></data>
+  <data name="DocsA4Portrait" xml:space="preserve"><value>A4 portrait</value></data>
+  <data name="DocsA4Landscape" xml:space="preserve"><value>A4 paysage</value></data>
+  <data name="DocsNoPagesYet" xml:space="preserve"><value>Les pages arrivent dès que la préparation est finie.</value></data>
+  <data name="DocsLayout" xml:space="preserve"><value>Présentation</value></data>
+  <data name="DocsLayout_scroll" xml:space="preserve"><value>Défilement</value></data>
+  <data name="DocsLayout_two" xml:space="preserve"><value>Deux pages</value></data>
+  <data name="DocsLayout_one" xml:space="preserve"><value>Une page</value></data>
+  <data name="DocsLayoutHint_scroll" xml:space="preserve"><value>Le document défile du début à la fin, une fois. Le plus lisible sur un écran paysage.</value></data>
+  <data name="DocsLayoutHint_two" xml:space="preserve"><value>Deux pages côte à côte (l’une sous l’autre en portrait).</value></data>
+  <data name="DocsLayoutHint_one" xml:space="preserve"><value>Une page entière à la fois. Conseillé sur un écran portrait.</value></data>
+  <data name="DocsSpeed" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="DocsSpeed_slow" xml:space="preserve"><value>Lente</value></data>
+  <data name="DocsSpeed_normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="DocsSpeed_fast" xml:space="preserve"><value>Rapide</value></data>
+  <data name="DocsSpeedTotal" xml:space="preserve"><value>Du début à la fin</value></data>
+  <data name="DocsSecondsTwo" xml:space="preserve"><value>Durée par paire de pages</value></data>
+  <data name="DocsTrim" xml:space="preserve"><value>Couper les marges blanches</value></data>
+  <data name="DocsTrimHint" xml:space="preserve"><value>Agrandit le texte sans toucher au document. Une page blanche ne passe pas.</value></data>
+  <data name="DocsSurround" xml:space="preserve"><value>Fond autour des pages</value></data>
+  <data name="DocsTooLong" xml:space="preserve"><value>Ce document durerait plus de 60 minutes. Raccourcissez la durée par page.</value></data>
+  <data name="DocsScrollTooLong" xml:space="preserve"><value>Ce document défilerait pendant plus de 60 minutes. Choisissez une vitesse plus rapide.</value></data>
+  <data name="DocsPreviewHint" xml:space="preserve"><value>Un clic sur l’aperçu avance dans le document.</value></data>
+  <data name="DocsNextPage" xml:space="preserve"><value>Avancer dans le document</value></data>
+  <data name="BadgeUnfitAllTooLong" xml:space="preserve"><value>Dure plus de 60 minutes</value></data>
+  <data name="DocsUnfitAllTooLong" xml:space="preserve"><value>Ce document dure plus de 60 minutes : il ne passe pas sur les écrans. Raccourcissez la durée par page ou accélérez le défilement, puis enregistrez.</value></data>
 </root>

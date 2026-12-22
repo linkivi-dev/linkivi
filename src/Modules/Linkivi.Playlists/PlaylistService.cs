@@ -61,7 +61,7 @@ internal sealed class PlaylistService(
             var rss = Applications.ReadRss(item.Application, item.Settings);
             var weather = Applications.ReadWeather(item.Application, item.Settings);
             var canva = Applications.ReadCanva(item.Application, item.Settings);
-            var google = Applications.ReadGoogleSlides(item.Application, item.Settings);
+            var google = Applications.ReadGooglePages(item.Application, item.Settings);
             var sheet = Applications.ReadGoogleSheets(item.Application, item.Settings);
             var album = Applications.ReadImmich(item.Application, item.Settings);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
@@ -83,7 +83,8 @@ internal sealed class PlaylistService(
                 Rss = rss,
                 Weather = weather,
                 Canva = canva,
-                GoogleSlides = google,
+                GoogleSlides = google as GoogleSlidesSettings,
+                GoogleDocs = google as GoogleDocsSettings,
                 GoogleSheets = sheet,
                 Immich = album,
                 Clips = slides is null ? [] : slides.Media.Where(m => media.ContainsKey(m.MediaId))

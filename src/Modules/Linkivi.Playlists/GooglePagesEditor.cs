@@ -21,21 +21,21 @@ internal enum GoogleAddOutcome
 }
 
 /// <summary>
-/// The Google Slides contents of a playlist's draft (applications.md, rules 122 to 127; ADR 0043): a presentation added, changed or updated
+/// The Google Slides and Google Docs contents of a playlist's draft (applications.md, rules 122 to 127 and 129; ADR 0043): a file added, changed or updated
 /// starts its copy in the background, joined to the content by <see cref="GoogleJoin"/> when it is done; until then the slides shown stay.
 /// </summary>
-internal sealed class GoogleSlidesEditor(
+internal sealed class GooglePagesEditor(
     PlaylistsDbContext db, ApplicationSettings applications, PlaylistChanges changes, IGoogleFiles files, IOrganizationDirectory organizations,
     IAttachedMedia attached)
 {
     /// <summary>
-    /// A presentation joins the list, or takes the place of the one of <paramref name="contentId"/>: its settings stay, all the slides of the
-    /// new one will pass, and the slides shown stay until its copy is done.
+    /// A file of <paramref name="application"/> joins the list, or takes the place of the one of <paramref name="contentId"/>: its settings stay, all the slides of the
+    /// new one will pass, and the slides shown stay until its copy is done. For screens all in portrait, a document starts with « Une page ».
     /// </summary>
     public async Task<GoogleAddOutcome> AddAsync(
-        Guid id, uint version, string fileId, int? position = null, Guid? contentId = null, CancellationToken cancellationToken = default)
+        Guid id, uint version, string application, string fileId, int? position = null, Guid? contentId = null, bool portrait = false, CancellationToken cancellationToken = default)
     {
-        if (await ReadyAsync(id, version, cancellationToken).ConfigureAwait(false) is { } refused)
+        if (await ReadyAsync(id, version, application, cancellationToken).ConfigureAwait(false) is { } refused)
         {
             return refused;
         }
@@ -45,19 +45,28 @@ internal sealed class GoogleSlidesEditor(
         {
             if (contentId is null)
             {
-                return Insert(id, items, new GoogleSlidesSettings
-                {
-                    FileId = file.Id,
-                    CopyId = start.CopyId,
-                    Title = file.Name,
-                    PageCount = Math.Max(1, file.Shown),
-                    Width = file.Width,
-                    Height = file.Height,
-                    SecondsPerPage = seconds,
-                }, position);
+                return Insert(id, application, items, application == Applications.GoogleDocs
+                    ? new GoogleDocsSettings
+                    {
+                        FileId = file.Id,
+                        CopyId = start.CopyId,
+                        Title = file.Name,
+                        SecondsPerPage = GoogleDocsSettings.DefaultSeconds,
+                        Layout = portrait ? GoogleDocsSettings.One : GoogleDocsSettings.Scroll,
+                    }
+                    : new GoogleSlidesSettings
+                    {
+                        FileId = file.Id,
+                        CopyId = start.CopyId,
+                        Title = file.Name,
+                        PageCount = Math.Max(1, file.Shown),
+                        Width = file.Width,
+                        Height = file.Height,
+                        SecondsPerPage = seconds,
+                    }, position);
             }
 
-            return Find(items, contentId.Value) is var (item, old)
+            return Find(items, contentId.Value) is var (item, old) && item.Application == application
                 ? Keep(item, old with
                 {
                     FileId = file.Id,
@@ -76,17 +85,17 @@ internal sealed class GoogleSlidesEditor(
     /// « Mettre à jour depuis Google » (rule 124): the settings of the window are kept, then the presentation is copied again. The draft waits
     /// for « Publier » only when a setting changed; the copy, once done, makes it wait too.
     /// </summary>
-    public async Task<GoogleAddOutcome> UpdateAsync(Guid id, Guid contentId, uint version, GoogleSlidesSettings settings, CancellationToken cancellationToken = default)
+    public async Task<GoogleAddOutcome> UpdateAsync(Guid id, Guid contentId, uint version, GooglePagesSettings settings, CancellationToken cancellationToken = default)
     {
-        if (await ReadyAsync(id, version, cancellationToken).ConfigureAwait(false) is { } refused)
-        {
-            return refused;
-        }
-
         var item = await db.Items.AsNoTracking().SingleOrDefaultAsync(i => i.Id == contentId && i.PlaylistId == id, cancellationToken).ConfigureAwait(false);
-        if (item is null || Applications.ReadGoogleSlides(item.Application, item.Settings) is not { } saved)
+        if (item is null || Applications.ReadGooglePages(item.Application, item.Settings) is not { } saved)
         {
             return GoogleAddOutcome.NotFound;
+        }
+
+        if (await ReadyAsync(id, version, item.Application, cancellationToken).ConfigureAwait(false) is { } refused)
+        {
+            return refused;
         }
 
         var changed = Applications.Write(settings with { UpdateId = null }) != Applications.Write(saved with { UpdateId = null });
@@ -95,8 +104,8 @@ internal sealed class GoogleSlidesEditor(
             changed, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The settings of the window of a Google Slides content (rules 126 and 127).</summary>
-    public Task<PlaylistOutcome> SaveAsync(Guid id, Guid contentId, uint version, GoogleSlidesSettings settings, CancellationToken cancellationToken = default) =>
+    /// <summary>The settings of the window of a content (rules 126, 127 and 129 ter).</summary>
+    public Task<PlaylistOutcome> SaveAsync(Guid id, Guid contentId, uint version, GooglePagesSettings settings, CancellationToken cancellationToken = default) =>
         changes.ApplyAsync(id, version, (_, items) =>
         {
             if (Find(items, contentId) is not var (item, _))
@@ -111,20 +120,25 @@ internal sealed class GoogleSlidesEditor(
     /// <summary>The slides no content uses any more, once a content is removed or its presentation changed.</summary>
     public Task TidyAsync(CancellationToken cancellationToken = default) => attached.ForgetUnusedAsync(cancellationToken);
 
-    /// <summary>In how many lists each presentation is, for the window that chooses one.</summary>
-    public async Task<IReadOnlyDictionary<string, int>> UsesAsync(CancellationToken cancellationToken = default) =>
-        (await db.Items.AsNoTracking().Where(i => i.Application == Applications.GoogleSlides).Select(i => new { i.PlaylistId, i.Application, i.Settings })
+    /// <summary>In how many lists each file of this application is, for the window that chooses one.</summary>
+    public async Task<IReadOnlyDictionary<string, int>> UsesAsync(string application, CancellationToken cancellationToken = default) =>
+        (await db.Items.AsNoTracking().Where(i => i.Application == application).Select(i => new { i.PlaylistId, i.Application, i.Settings })
             .ToListAsync(cancellationToken).ConfigureAwait(false))
-            .GroupBy(i => Applications.ReadGoogleSlides(i.Application, i.Settings)!.FileId)
+            .GroupBy(i => Applications.ReadGooglePages(i.Application, i.Settings)!.FileId)
             .ToDictionary(g => g.Key, g => g.Select(i => i.PlaylistId).Distinct().Count());
 
     /// <summary>
     /// From 1 to 100 slides, 60 minutes at most: the presentation as Google announces it, before its copy; <paramref name="chosen"/> is how many
-    /// slides pass when they are chosen one by one.
+    /// slides pass when they are chosen one by one. The pages of a document are only counted by its copy.
     /// </summary>
     public static GoogleAddOutcome? Refusal(GoogleFile file, int seconds, int? chosen = null)
     {
         ArgumentNullException.ThrowIfNull(file);
+        if (file.Kind == GoogleFileKind.Docs)
+        {
+            return null;
+        }
+
         var played = Math.Min(chosen ?? file.Shown, file.Slides);
         return played == 0 ? GoogleAddOutcome.NoSlide
             : file.Slides > IGoogleFiles.MaxSlides ? GoogleAddOutcome.TooMany
@@ -132,9 +146,9 @@ internal sealed class GoogleSlidesEditor(
             : null;
     }
 
-    private async Task<GoogleAddOutcome?> ReadyAsync(Guid id, uint version, CancellationToken cancellationToken)
+    private async Task<GoogleAddOutcome?> ReadyAsync(Guid id, uint version, string application, CancellationToken cancellationToken)
     {
-        if (!await applications.IsOnAsync(Applications.GoogleSlides, cancellationToken).ConfigureAwait(false)
+        if (!await applications.IsOnAsync(application, cancellationToken).ConfigureAwait(false)
             || await db.Playlists.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { } playlist)
         {
             return GoogleAddOutcome.NotFound;
@@ -148,7 +162,7 @@ internal sealed class GoogleSlidesEditor(
     /// copy only once the change is saved; otherwise the copy is dropped.
     /// </summary>
     private async Task<GoogleAddOutcome> CopyAsync(
-        Guid id, uint version, string fileId, Func<GoogleCopyStart, GoogleFile, List<PlaylistItem>, GoogleSlidesSettings?> place, bool touchesDraft,
+        Guid id, uint version, string fileId, Func<GoogleCopyStart, GoogleFile, List<PlaylistItem>, GooglePagesSettings?> place, bool touchesDraft,
         CancellationToken cancellationToken)
     {
         var start = await files.CopyAsync(fileId, cancellationToken).ConfigureAwait(false);
@@ -183,18 +197,18 @@ internal sealed class GoogleSlidesEditor(
         };
     }
 
-    private GoogleSlidesSettings Insert(Guid id, List<PlaylistItem> items, GoogleSlidesSettings settings, int? position)
+    private GooglePagesSettings Insert(Guid id, string application, List<PlaylistItem> items, GooglePagesSettings settings, int? position)
     {
-        var item = new PlaylistItem { Id = Guid.CreateVersion7(), PlaylistId = id, Application = Applications.GoogleSlides, Settings = "" };
+        var item = new PlaylistItem { Id = Guid.CreateVersion7(), PlaylistId = id, Application = application, Settings = "" };
         db.Items.Add(item);
         items.Insert(Math.Clamp(position ?? items.Count, 0, items.Count), item);
         return Keep(item, settings);
     }
 
-    private static (PlaylistItem Item, GoogleSlidesSettings Settings)? Find(List<PlaylistItem> items, Guid contentId) =>
-        items.Find(i => i.Id == contentId) is { } item && Applications.ReadGoogleSlides(item.Application, item.Settings) is { } settings ? (item, settings) : null;
+    private static (PlaylistItem Item, GooglePagesSettings Settings)? Find(List<PlaylistItem> items, Guid contentId) =>
+        items.Find(i => i.Id == contentId) is { } item && Applications.ReadGooglePages(item.Application, item.Settings) is { } settings ? (item, settings) : null;
 
-    private static GoogleSlidesSettings Keep(PlaylistItem item, GoogleSlidesSettings settings)
+    private static GooglePagesSettings Keep(PlaylistItem item, GooglePagesSettings settings)
     {
         item.Settings = Applications.Write(settings);
         item.DurationSeconds = settings.TotalSeconds;

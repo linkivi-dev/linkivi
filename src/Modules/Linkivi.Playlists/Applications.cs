@@ -42,6 +42,9 @@ internal static class Applications
     /// <summary>The tables of the spreadsheets of the company's Google account (applications.md, rule 128), installed from the Store.</summary>
     public const string GoogleSheets = Contracts.IInstalledApplications.GoogleSheets;
 
+    /// <summary>The documents of the company's Google account (applications.md, rule 129), installed from the Store.</summary>
+    public const string GoogleDocs = Contracts.IInstalledApplications.GoogleDocs;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -66,10 +69,10 @@ internal static class Applications
     public static ContentSettings? Read(string application, string settings) =>
         application is Image or Video ? JsonSerializer.Deserialize<ContentSettings>(settings, Json) : null;
 
-    /// <summary>The media an Image or Video content shows, or the first of a slideshow, of a Canva design or of a presentation (its thumbnail); null for another application.</summary>
+    /// <summary>The media an Image or Video content shows, or the first of a slideshow, of a Canva design, of a presentation or of a document (its thumbnail); null for another application.</summary>
     public static Guid? MediaOf(string application, string settings) =>
         application == Canva ? ReadCanva(application, settings) is { Played: [var page, ..] } ? page : null
-        : application == GoogleSlides ? ReadGoogleSlides(application, settings) is { Played: [var slide, ..] } ? slide : null
+        : IsGooglePages(application) ? ReadGooglePages(application, settings) is { Played: [var slide, ..] } ? slide : null
         : application == Immich ? ReadImmich(application, settings) is { Played: [var item, ..] } ? item.MediaId : null
         : IsSlideshow(application) ? ReadSlideshow(application, settings) is { Media: [var first, ..] } ? first.MediaId : null : Read(application, settings)?.MediaId;
 
@@ -101,7 +104,18 @@ internal static class Applications
     public static GoogleSlidesSettings? ReadGoogleSlides(string application, string settings) =>
         application == GoogleSlides ? JsonSerializer.Deserialize<GoogleSlidesSettings>(settings, Json) : null;
 
-    public static string Write(GoogleSlidesSettings settings) => JsonSerializer.Serialize(settings, Json);
+    /// <summary>The settings of a Google Docs content; null for another application.</summary>
+    public static GoogleDocsSettings? ReadGoogleDocs(string application, string settings) =>
+        application == GoogleDocs ? JsonSerializer.Deserialize<GoogleDocsSettings>(settings, Json) : null;
+
+    /// <summary>The applications whose contents show the pages of a Google file copied by Linkivi.</summary>
+    public static bool IsGooglePages(string application) => application is GoogleSlides or GoogleDocs;
+
+    /// <summary>The settings of a Google Slides or Google Docs content; null for another application.</summary>
+    public static GooglePagesSettings? ReadGooglePages(string application, string settings) =>
+        (GooglePagesSettings?)ReadGoogleSlides(application, settings) ?? ReadGoogleDocs(application, settings);
+
+    public static string Write(GooglePagesSettings settings) => JsonSerializer.Serialize(settings, settings.GetType(), Json);
 
     /// <summary>The settings of a Google Sheets content; null for another application.</summary>
     public static GoogleSheetsSettings? ReadGoogleSheets(string application, string settings) =>
@@ -115,12 +129,12 @@ internal static class Applications
 
     public static string Write(ImmichSettings settings) => JsonSerializer.Serialize(settings, Json);
 
-    /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS, of Météo and of Google Sheets; null for a composition.</summary>
+    /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS, of Météo and of the Google applications; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
         : ReadWeather(application, settings) is { } weather ? (weather.From, weather.To, weather.Name ?? weather.Location)
         : ReadCanva(application, settings) is { } canva ? (canva.From, canva.To, canva.NameShown)
-        : ReadGoogleSlides(application, settings) is { } google ? (google.From, google.To, google.NameShown)
+        : ReadGooglePages(application, settings) is { } google ? (google.From, google.To, google.NameShown)
         : ReadGoogleSheets(application, settings) is { } sheet ? (sheet.From, sheet.To, sheet.NameShown)
         : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
         : IsSlideshow(application)
@@ -146,8 +160,8 @@ internal static class Applications
             ? ReadComposition(application, settings)?.Doc.Media() ?? []
             : application == Canva
                 ? ReadCanva(application, settings)?.Pages ?? []
-            : application == GoogleSlides
-                ? ReadGoogleSlides(application, settings)?.Pages ?? []
+            : IsGooglePages(application)
+                ? ReadGooglePages(application, settings)?.Pages ?? []
             : application == Immich
                 ? ReadImmich(application, settings)?.Items.Select(i => i.MediaId) ?? []
             : IsSlideshow(application)

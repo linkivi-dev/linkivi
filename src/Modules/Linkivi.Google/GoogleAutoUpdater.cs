@@ -77,7 +77,7 @@ internal sealed partial class GoogleAutoUpdater(
         if (!await services.GetRequiredService<IActingPerson>().EnterAsync(member, organization, cancellationToken).ConfigureAwait(false)
             || services.GetRequiredService<ISignedInPerson>().Organization?.CanEdit != true
             || await services.GetRequiredService<IOffers>().CurrentAsync(cancellationToken).ConfigureAwait(false) is { Suspended: true }
-            || !await services.GetRequiredService<IInstalledApplications>().IsOnAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false))
+            || !await services.GetRequiredService<IInstalledApplications>().AnyGoogleOnAsync(cancellationToken, GoogleApplications.Copied).ConfigureAwait(false))
         {
             return false;
         }

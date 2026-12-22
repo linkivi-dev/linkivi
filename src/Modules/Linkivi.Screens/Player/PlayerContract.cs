@@ -122,6 +122,8 @@ public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 /// not know it skips it.
 /// A Google Sheets content (applications.md, rule 128) has an empty <paramref name="Url"/> and its <see cref="Table"/>; a player that does
 /// not know it skips it.
+/// A Google Docs content (applications.md, rule 129; ADR 0045) has an empty <paramref name="Url"/> and its <see cref="Document"/>, the
+/// addresses of its pages being also in <paramref name="Media"/>; a player that does not know it skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
@@ -136,7 +138,24 @@ public sealed record PlayerImage(
 
     /// <summary>A Google Sheets content: where to ask the values of its table and how to draw it.</summary>
     public PlayerTableShow? Table { get; init; }
+
+    /// <summary>A Google Docs content: its pages and how to show them.</summary>
+    public PlayerDocument? Document { get; init; }
 }
+
+/// <summary>
+/// How a Google Docs content shows its document (applications.md, rule 129): <paramref name="Layout"/> « scroll » (the page as wide as the
+/// screen, from the start to the end of the document while the content lasts, still for a moment at each end), « two » (two whole pages, one
+/// above the other on a portrait screen) or « one », each view for <paramref name="SecondsPerView"/>; <paramref name="Background"/>
+/// (« #RRGGBB ») around the pages.
+/// </summary>
+public sealed record PlayerDocument(IReadOnlyList<PlayerDocumentPage> Pages, string Layout, int SecondsPerView, string Background);
+
+/// <summary>
+/// A page of a document: its image at <paramref name="Url"/>, with the token, its height for a width of 1, and the part of it to show, in
+/// shares of the page.
+/// </summary>
+public sealed record PlayerDocumentPage(string Url, double Ratio, double Left, double Top, double Right, double Bottom);
 
 /// <summary>
 /// How a Google Sheets content shows its table (applications.md, rule 128): the values are at <paramref name="Url"/>, with the token, asked

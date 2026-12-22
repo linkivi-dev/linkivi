@@ -245,7 +245,8 @@ internal sealed class PlayerService(
                 || (c.Application == PublishedContent.Composition && c.Page is not null)
                 || (c.Application == PublishedContent.Rss && c.Feed is not null)
                 || c.Weather is not null
-                || c.Table is not null)
+                || c.Table is not null
+                || c.Document is not null)
             .Select(c => c.Application == PublishedContent.Composition
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl, FeedUrl), Media: c.Media.Select(MediaUrl).ToList())
                 : c.Weather is { } weather
@@ -260,6 +261,13 @@ internal sealed class PlayerService(
                 {
                     Table = new PlayerTableShow(
                         PlayerTableService.Url(PlayerTableService.KeyOf(table)), table.Title, table.Header, table.RowsPerPage, table.SecondsPerPage, table.Time, table.Look),
+                }
+                : c.Document is { } document
+                ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Media: c.Media.Select(MediaUrl).ToList())
+                {
+                    Document = new PlayerDocument(
+                        document.Pages.Select(p => new PlayerDocumentPage(MediaUrl(p.MediaId), p.Ratio, p.Left, p.Top, p.Right, p.Bottom)).ToList(),
+                        document.Layout, document.SecondsPerView, document.Background),
                 }
                 : c.Feed is { } feed
                 ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(

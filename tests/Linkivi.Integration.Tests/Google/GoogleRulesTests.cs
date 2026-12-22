@@ -91,8 +91,8 @@ public class GoogleRulesTests
         var file = new GoogleFile("f", "Accueil", 90, 0, 1920, 1080, null);
         var skipped = file with { Slides = 3, Skipped = 3 };
 
-        Assert.Equal((GoogleAddOutcome.TooLong, null), (GoogleSlidesEditor.Refusal(file, 60), GoogleSlidesEditor.Refusal(file, 60, 5)));
-        Assert.Equal((GoogleAddOutcome.NoSlide, null), (GoogleSlidesEditor.Refusal(skipped, 10), GoogleSlidesEditor.Refusal(skipped, 10, 1)));
+        Assert.Equal((GoogleAddOutcome.TooLong, null), (GooglePagesEditor.Refusal(file, 60), GooglePagesEditor.Refusal(file, 60, 5)));
+        Assert.Equal((GoogleAddOutcome.NoSlide, null), (GooglePagesEditor.Refusal(skipped, 10), GooglePagesEditor.Refusal(skipped, 10, 1)));
     }
 
     [Fact]

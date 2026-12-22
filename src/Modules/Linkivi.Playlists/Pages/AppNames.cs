@@ -15,6 +15,7 @@ internal static class AppNames
         Applications.Canva => "AppCanva",
         Applications.GoogleSlides => "AppGoogleSlides",
         Applications.GoogleSheets => "AppGoogleSheets",
+        Applications.GoogleDocs => "AppGoogleDocs",
         Applications.Immich => "AppImmich",
         _ => "AppImage",
     };
@@ -31,7 +32,7 @@ internal static class AppNames
             ("GroupMedia", all.Where(i => app(i) is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides or Applications.Immich).ToList()),
             ("GroupCreate", all.Where(i => app(i) == Applications.Composition).ToList()),
             ("GroupWeb", all.Where(i => app(i) is Applications.Rss or Applications.Weather).ToList()),
-            ("GroupDocuments", all.Where(i => app(i) is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets).ToList()),
+            ("GroupDocuments", all.Where(i => app(i) is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs).ToList()),
         }.Where(g => g.Items.Count > 0);
     }
 

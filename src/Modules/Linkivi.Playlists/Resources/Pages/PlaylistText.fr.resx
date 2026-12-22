@@ -251,7 +251,7 @@
   <data name="CatInstagram" xml:space="preserve"><value>Instagram</value></data>
   <data name="CatInstagramHint" xml:space="preserve"><value>Les dernières photos d’un compte.</value></data>
   <data name="CatGoogleDocs" xml:space="preserve"><value>Google Docs</value></data>
-  <data name="CatGoogleDocsHint" xml:space="preserve"><value>Un document, page par page.</value></data>
+  <data name="CatGoogleDocsHint" xml:space="preserve"><value>Un document qui défile, ou page par page.</value></data>
   <data name="CatGoogleSlides" xml:space="preserve"><value>Google Slides</value></data>
   <data name="CatGoogleSlidesHint" xml:space="preserve"><value>Une présentation, diapositive par diapositive.</value></data>
   <data name="CatWebPage" xml:space="preserve"><value>Page web</value></data>
@@ -309,7 +309,7 @@
   <data name="CatVideoSlidesLong" xml:space="preserve"><value>Plusieurs vidéos à la suite dans un seul contenu.</value></data>
   <data name="CatLinkedInLong" xml:space="preserve"><value>Les dernières publications d’une page d’entreprise, avec leur image.</value></data>
   <data name="CatInstagramLong" xml:space="preserve"><value>Les dernières photos d’un compte, en grille ou une à une.</value></data>
-  <data name="CatGoogleDocsLong" xml:space="preserve"><value>Un document Google, page par page. Modifié dans Google, il change sur les écrans sans rien republier.</value></data>
+  <data name="CatGoogleDocsLong" xml:space="preserve"><value>Vos documents Google Docs sur vos écrans : le texte défile en grand, ou les pages passent entières. Un document corrigé dans Google est repris tout seul ; il reste à publier.</value></data>
   <data name="CatGoogleSlidesLong" xml:space="preserve"><value>Vos présentations Google Slides sur vos écrans. Chaque diapositive devient une image : les animations, les vidéos et les transitions ne passent pas. Une diapositive corrigée dans Google est reprise toute seule ; il reste à publier.</value></data>
   <data name="CatWebPageLong" xml:space="preserve"><value>Une page d’un site ou un tableau de bord, rafraîchie régulièrement.</value></data>
   <data name="CatYouTubeLong" xml:space="preserve"><value>Une vidéo ou une playlist YouTube.</value></data>
@@ -602,4 +602,13 @@
   <data name="SetSheetRows" xml:space="preserve"><value>Lignes par page</value></data>
   <data name="SetSheetDuration" xml:space="preserve"><value>Durée par page</value></data>
   <data name="SetSheetTime" xml:space="preserve"><value>Heure de mise à jour</value></data>
+  <data name="AppGoogleDocs" xml:space="preserve"><value>Google Docs</value></data>
+  <data name="AppGoogleDocsHint" xml:space="preserve"><value>Vos documents Google</value></data>
+  <data name="AppGoogleDocsAbout" xml:space="preserve"><value>Vos documents Google Docs, lisibles de loin.</value></data>
+  <data name="AppGoogleDocsNew" xml:space="preserve"><value>Nouveau document Google</value></data>
+  <data name="SetDocFile" xml:space="preserve"><value>Document</value></data>
+  <data name="SetDocLayout" xml:space="preserve"><value>Défilement ou pages entières</value></data>
+  <data name="SetDocSpeed" xml:space="preserve"><value>Vitesse ou durée</value></data>
+  <data name="SetDocMargins" xml:space="preserve"><value>Marges coupées</value></data>
+  <data name="SetDocBackground" xml:space="preserve"><value>Fond autour des pages</value></data>
 </root>

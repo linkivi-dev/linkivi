@@ -22,7 +22,7 @@ internal sealed class GoogleCopyQueue
 }
 
 /// <summary>
-/// Copies the presentations in the background (applications.md, rule 123; ADR 0043), each in a scope of its own, as the member who asked for it with
+/// Copies the presentations and the documents in the background (applications.md, rules 123 and 129; ADR 0043), each in a scope of its own, as the member who asked for it with
 /// the rights they have now (ADR 0017). Copies cut short by a restart start again.
 /// </summary>
 internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceScopeFactory scopes, ILogger<GoogleCopyWorker> logger) : BackgroundService
@@ -67,7 +67,7 @@ internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceSc
         var services = scope.ServiceProvider;
         var copy = await services.GetRequiredService<GoogleDbContext>().Copies.IgnoreQueryFilters().AsNoTracking()
             .Where(e => e.Id == id && (e.State == GoogleCopyState.Waiting || e.State == GoogleCopyState.Running))
-            .Select(e => new { e.OrganizationId, e.RequestedBy }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            .Select(e => new { e.OrganizationId, e.RequestedBy, e.Kind }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (copy is null)
         {
             return;
@@ -76,7 +76,7 @@ internal sealed partial class GoogleCopyWorker(GoogleCopyQueue queue, IServiceSc
         var run = services.GetRequiredService<GoogleCopyRun>();
         if (!await services.GetRequiredService<IActingPerson>().EnterAsync(copy.RequestedBy, copy.OrganizationId, cancellationToken).ConfigureAwait(false)
             || await services.GetRequiredService<IOffers>().CurrentAsync(cancellationToken).ConfigureAwait(false) is { Suspended: true }
-            || !await services.GetRequiredService<IInstalledApplications>().IsOnAsync(IInstalledApplications.GoogleSlides, cancellationToken).ConfigureAwait(false))
+            || !await services.GetRequiredService<IInstalledApplications>().IsOnAsync(GoogleApplications.Of(copy.Kind), cancellationToken).ConfigureAwait(false))
         {
             services.GetRequiredService<CurrentOrganization>().Enter(copy.OrganizationId);
             await run.FailAsync(id, GoogleCopyProblem.Refused, cancellationToken).ConfigureAwait(false);

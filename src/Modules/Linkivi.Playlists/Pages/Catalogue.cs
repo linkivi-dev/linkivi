@@ -82,7 +82,6 @@ internal static class Catalogue
                 Hints = [("lock", "HintCanva"), Offline, ("rotate-cw", "HintOnDemand")],
                 Settings = ["CanvaDesign", "CanvaPages", "PageDuration", "Transition", "Period", "Framing", "ContentName"],
             },
-            new("GoogleDocs", "journal", "#1A73E8", "pv-doc") { Hints = [("lock", "HintGoogle"), Live] },
             new("GoogleSlides", "landscape", "#F4B400", "pv-slide", Installed: Playlists.Applications.GoogleSlides)
             {
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
@@ -92,6 +91,11 @@ internal static class Catalogue
             {
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintTen")],
                 Settings = ["SheetCells", "SheetLook", "SheetRows", "SheetDuration", "SheetTime", "Period", "ContentName"],
+            },
+            new("GoogleDocs", "journal", "#4285F4", "pv-doc", Installed: Playlists.Applications.GoogleDocs)
+            {
+                Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
+                Settings = ["DocFile", "DocLayout", "DocSpeed", "DocMargins", "DocBackground", "Period", "ContentName"],
             },
         ]),
         new("GroupWeb", "globe",
