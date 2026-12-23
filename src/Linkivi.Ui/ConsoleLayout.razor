@@ -2,9 +2,10 @@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<ConsoleLayout> T
 @inject NavigationManager Navigation
+@inject IConsoleProblems ServerHealth
 
 @* The platform's console, for the Linkivi team (administration.md; maquettes admin-console-clients.html, console-integrations.html):
-   Clients, Offres, Intégrations, then E-mails; the language of the console at the bottom (rules 21 and 22). *@
+   Clients, Offres, Intégrations, E-mails, then État du serveur with its number of problems (rule 28); the language of the console at the bottom (rules 21 and 22). *@
 <input type="checkbox" id="nav-toggle" class="nav-check" aria-label="@T["Menu"]" />
 <header class="top">
   <Wordmark Href="/console" />
@@ -14,10 +15,14 @@
   <nav class="side-nav" aria-label="@T["Title"]">
     <Wordmark Href="/console" />
     <div class="nav-group">@T["Title"]</div>
-    <a class="nav-item" href="/console" aria-current="@(OnIntegrations || OnOffers || OnEmails ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
+    <a class="nav-item" href="/console" aria-current="@(OnIntegrations || OnOffers || OnEmails || OnHealth ? null : "page")"><Icon Name="building" />@T["Clients"]</a>
     <a class="nav-item" href="@OffersPath" aria-current="@(OnOffers ? "page" : null)"><Icon Name="credit-card" />@T["Offers"]</a>
     <a class="nav-item" href="@IntegrationsPath" aria-current="@(OnIntegrations ? "page" : null)"><Icon Name="plug" />@T["Integrations"]</a>
     <a class="nav-item" href="@EmailsPath" aria-current="@(OnEmails ? "page" : null)"><Icon Name="mail" />@T["Emails"]</a>
+    <a class="nav-item" href="@HealthPath" aria-current="@(OnHealth ? "page" : null)"><Icon Name="server" />@T["Health"]@if (Problems > 0)
+      {
+        <span class="nav-mark nav-mark-bad" title="@T[Problems == 1 ? "ProblemOne" : "ProblemMany", Problems]" data-health-count>@Problems</span>
+      }</a>
     <div class="nav-bottom">
       <div class="console-lang"><Icon Name="globe" Class="i-sm" /><LanguageSelect Label="@T["Language"]" /></div>
       <form method="post" action="/logout">
@@ -38,6 +43,13 @@
 
   /// <summary>Console › E-mails (administration.md, rule 21).</summary>
   public const string EmailsPath = "/console/emails";
+
+  /// <summary>Console › État du serveur (administration.md, rule 28).</summary>
+  public const string HealthPath = "/console/health";
+
+  private int Problems => ServerHealth.Count;
+
+  private bool OnHealth => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(HealthPath[1..], StringComparison.Ordinal);
 
   private bool OnEmails => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith(EmailsPath[1..], StringComparison.Ordinal);
 

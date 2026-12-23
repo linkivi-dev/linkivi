@@ -1,0 +1,56 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* Everything is fine, or what is not, the worst first (rule 28). *@
+<div class="health-summary" data-summary="@(points.Count == 0 ? "good" : problems > 0 ? "problem" : "watch")">
+  <div class="sum-head">
+    <span class="sum-icon @(points.Count == 0 ? "is-ok" : problems > 0 ? "is-bad" : "is-warn")"><Icon Name="@(points.Count == 0 ? "check-circle" : "alert")" /></span>
+    <div>
+      <h2>@Title</h2>
+      <p>@(problems > 0 ? T["StillPlaying"] + " " : "")@T["CheckedAt", Now.At.ToLocalTime().ToString("HH:mm:ss", System.Globalization.CultureInfo.CurrentCulture)]@(points.Count == 0 && LastEnd is { } end ? " " + T["QuietFor", Words.Length(Now.At - end)] : "")</p>
+    </div>
+  </div>
+  @if (points.Count > 0)
+  {
+    <ul class="sum-list">
+      @foreach (var (key, level) in points)
+      {
+        <li data-point="@key"><span class="@HealthWords.Tag(level)">@T["Level_" + level]</span><span>@Words.Point(key, Now)</span>@Action(key)</li>
+      }
+    </ul>
+  }
+</div>
+
+@code {
+  private IReadOnlyList<(HealthKey Key, HealthLevel Level)> points = [];
+  private int problems;
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  /// <summary>When the last problem ended.</summary>
+  [Parameter]
+  public DateTimeOffset? LastEnd { get; set; }
+
+  private string Title => (problems, points.Count - problems) switch
+  {
+    (0, 0) => T["AllGood"],
+    (0, var watch) => Words.Many("Watch", watch),
+    (var bad, 0) => Words.Many("Problem", bad),
+    var (bad, watch) => $"{Words.Many("Problem", bad)}, {Words.Many("Watch", watch)}",
+  };
+
+  protected override void OnParametersSet()
+  {
+    points = HealthRules.Points(Now);
+    problems = points.Count(p => p.Level == HealthLevel.Problem);
+  }
+
+  private RenderFragment Action(HealthKey key) => key switch
+  {
+    HealthKey.Conversion => @<button class="btn btn-secondary btn-small" type="submit" name="Do" value="relaunch:@Now.Conversions.Videos.First(v => v.State == ConversionState.Stuck).Id"><Icon Name="refresh" Class="i-sm" />@T["Relaunch"]</button>,
+    HealthKey.PcCopy => @<a class="btn btn-secondary btn-small" href="@HealthPage.Link("copy=1")">@T["NoteCopy"]</a>,
+    HealthKey.WorkFiles => @<a class="btn btn-danger-outline btn-small" href="@HealthPage.Link("clean=1")"><Icon Name="trash" Class="i-sm" />@T["Clean"]</a>,
+    _ => @<a class="btn btn-secondary btn-small" href="@($"{ConsoleLayout.HealthPath}#{key}")">@T[HealthWords.Command(key, Now) is null ? "See" : "SeeCommand"]</a>,
+  };
+}

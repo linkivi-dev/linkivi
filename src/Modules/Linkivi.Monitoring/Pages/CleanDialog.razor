@@ -1,0 +1,26 @@
+@inject IVideoConversions Conversions
+@inject HealthChecker Checker
+@inject HealthWords Words
+@inject NavigationManager Navigation
+@inject IStringLocalizer<HealthText> T
+
+@* « Nettoyer » the forgotten files (rule 31). *@
+<Dialog Name="health-clean" Title="@T["CleanTitle"]" OnSubmit="CleanAsync">
+  <ChildContent>
+    <p><b>@Words.Many("Files", Now.Conversions.ForgottenFiles), @Words.Size(Now.Conversions.ForgottenBytes)</b>@T["CleanText"]</p>
+    <p class="muted">@T["CleanSafe"]</p>
+  </ChildContent>
+  <Action><button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["CleanConfirm", Words.Size(Now.Conversions.ForgottenBytes)]</button></Action>
+</Dialog>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private async Task CleanAsync()
+  {
+    await Conversions.CleanAsync();
+    await Checker.CheckAsync(fresh: false);
+    Navigation.NavigateTo(HealthPage.Link("done=cleaned"));
+  }
+}

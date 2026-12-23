@@ -47,6 +47,12 @@ internal sealed class OrganizationDirectory(
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> organizationIds, CancellationToken cancellationToken = default) =>
+        await db.Organizations.IgnoreQueryFilters()
+            .Where(o => organizationIds.Contains(o.Id))
+            .ToDictionaryAsync(o => o.Id, o => o.Name, cancellationToken)
+            .ConfigureAwait(false);
+
     public async Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default) =>
         await db.Organizations
             .Select(o => new OrganizationProfile(o.Id, o.Name, o.TimeZone, o.DefaultContentSeconds, o.ScreenSettingsCode) { Language = o.Language })

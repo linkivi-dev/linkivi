@@ -11,6 +11,7 @@ Toutes les commandes se lancent **sur le VPS** (`ssh debian@app.linkivi.com`), s
 - [Installer un serveur neuf](#installer-un-serveur-neuf)
 - [Mettre à jour](#mettre-à-jour)
 - [Sauvegarder](#sauvegarder)
+- [Surveiller](#surveiller)
 - [Restaurer](#restaurer)
 - [Dépanner](#dépanner)
 - [Réglages](#réglages-etclinkivienv)
@@ -35,6 +36,7 @@ Internet → **Caddy** (HTTPS, ports 80 et 443) → **Linkivi** (service `linkiv
 | `/var/lib/linkivi/media` | Images et vidéos des clients (sauf celles parties dans le stockage objet) | **Oui** |
 | `/etc/caddy/Caddyfile` | Adresses publiées | **Oui** |
 | `/var/lib/linkivi/android`, `/var/lib/linkivi/raspberrypi` | Players à télécharger | Non : `deployer-players.sh` les remet |
+| `/var/lib/linkivi-sauvegarde` | Date et résultat de la dernière sauvegarde, sans donnée | Non : la sauvegarde suivante le refait |
 | `/opt/linkivi`, `/opt/linkivi.precedente`, `/opt/linkivi-src` | Application, version d'avant, code source | Non : `deployer.sh` les refait |
 | `/root/.ssh/linkivi_deploy` | Clé qui lit le dépôt GitHub | Non : `deployer.sh` en crée une autre |
 
@@ -178,58 +180,13 @@ Une sauvegarde complète, c'est **la base, les réglages et les médias, copiés
 
 ### La base et les réglages, chaque nuit
 
-À installer une fois. Le script garde les 14 dernières sauvegardes dans `/var/backups/linkivi`, sans arrêter Linkivi.
+À installer une fois, et à relancer si Console › État du serveur dit que le script est l'ancien. Le script garde les 14 dernières sauvegardes dans `/var/backups/linkivi`, sans arrêter Linkivi.
 
 ```bash
-sudo tee /usr/local/sbin/linkivi-sauvegarde > /dev/null <<'FIN'
-#!/usr/bin/env bash
-# Sauvegarde de la base et des réglages de Linkivi (docs/serveur.md).
-set -euo pipefail
-umask 027
-DOSSIER=/var/backups/linkivi
-GARDER=14
-install -d -m 750 -g debian "$DOSSIER"
-cd "$DOSSIER"
-fichier="base-$(date +%F-%H%M%S).dump"
-trap 'rm -f .en-cours.dump' EXIT
-runuser -u postgres -- pg_dump --format=custom linkividb > .en-cours.dump
-pg_restore --list .en-cours.dump > /dev/null
-mv .en-cours.dump "$fichier"
-cp /etc/linkivi.env linkivi.env
-if [[ -f /etc/caddy/Caddyfile ]]; then cp /etc/caddy/Caddyfile Caddyfile; fi
-chgrp debian -- *
-chmod 640 -- *
-find . -maxdepth 1 -name 'base-*.dump' | sort -r | tail -n +$((GARDER + 1)) | xargs -r rm --
-echo "Sauvegarde : $DOSSIER/$fichier ($(du -h "$fichier" | cut -f1))"
-FIN
-sudo chmod 755 /usr/local/sbin/linkivi-sauvegarde
-
-sudo tee /etc/systemd/system/linkivi-sauvegarde.service > /dev/null <<'FIN'
-[Unit]
-Description=Sauvegarde de Linkivi
-After=postgresql.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/linkivi-sauvegarde
-FIN
-
-sudo tee /etc/systemd/system/linkivi-sauvegarde.timer > /dev/null <<'FIN'
-[Unit]
-Description=Sauvegarde de Linkivi chaque nuit
-
-[Timer]
-OnCalendar=*-*-* 02:30
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-FIN
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now linkivi-sauvegarde.timer
-sudo linkivi-sauvegarde
+sudo bash /opt/linkivi-src/scripts/installer-sauvegarde.sh
 ```
+
+La commande installe `linkivi-sauvegarde` et sa tâche de 02:30, puis fait une première sauvegarde. Chaque sauvegarde note sa date, sa taille et sa réussite dans `/var/lib/linkivi-sauvegarde`, sans aucune donnée : c'est ce que lit **Console › État du serveur**, qui prévient par e-mail après 26 heures sans réussite.
 
 Vérifier de temps en temps :
 
@@ -251,12 +208,27 @@ scp -r debian@app.linkivi.com:/var/lib/linkivi/media D:\Sauvegardes\linkivi\
 
 Ces fichiers contiennent les données des clients, des mots de passe et les clés qui déchiffrent la base : disque chiffré, jamais dans un dossier partagé ni dans le dépôt.
 
+Noter ensuite la copie dans Console › État du serveur (« Noter une copie ») : la page la rappelle après 8 jours.
+
 Cette copie est manuelle : si elle est oubliée, une panne du VPS fait perdre tout ce qui a changé depuis la dernière.
 
 ### Les médias
 
 - **Sur le disque du VPS** : la deuxième commande `scp` ci-dessus les copie tous, à chaque fois.
 - **Dans le stockage objet** (Console › Intégrations › Stockage des médias, ADR 0041) : ils ne sont plus sur le VPS. Activer les versions du conteneur chez l'hébergeur du stockage, pour récupérer un fichier effacé. Les fichiers restés sur le disque se copient toujours avec `scp`.
+
+## Surveiller
+
+**Console › État du serveur** montre les services, le disque, les sauvegardes et les conversions, et envoie un e-mail quand un problème commence (« Alertes » : à qui, et pour quoi). Si le VPS entier tombe, ni la page ni ses e-mails ne marchent : un service extérieur prévient à sa place.
+
+Avec UptimeRobot (offre gratuite, un contrôle toutes les 5 minutes), créer un compte sur `https://uptimerobot.com`, puis deux surveillances de type **HTTP(s)** :
+
+| Adresse | Prévient quand |
+|---|---|
+| `https://app.linkivi.com/health` | Linkivi, sa base, Caddy ou le VPS ne répondent plus |
+| `https://app.linkivi.com/health/server` | Un voyant est rouge dans État du serveur, même si les e-mails de Linkivi ne partent plus |
+
+Ces adresses ne donnent aucun détail.
 
 ## Restaurer
 
@@ -388,6 +360,7 @@ Une ligne par réglage, `NOM=valeur`. Après un changement : `sudo systemctl res
 | `Platform__SuperAdmin__Email`, `Platform__SuperAdmin__Password` | Compte créé au démarrage s'il n'existe pas. Changer le mot de passe ici ne change pas celui d'un compte existant : passer par « Mot de passe oublié » |
 | `Android__Apk`, `RaspberryPi__Folder` | Players à télécharger, ajoutés par les scripts |
 | `Platform__ContactEmail` | Facultatif : adresse d'aide montrée aux clients ; sinon celle du super-administrateur |
+| `Monitoring__CertificateHosts` | Facultatif : adresses dont le certificat est surveillé, séparées par des virgules ; sinon `app.`, `admin.` et `player.` du domaine public |
 | `Weather__UserAgent` | Facultatif : nom et adresse de contact donnés au service météo |
 
 **En secours seulement**, car tout se règle dans la console et ces lignes l'emportent sur elle : `Email__From` et `Email__Smtp__Host`, `__Port`, `__UserName`, `__Password` ; `Storage__S3__Address`, `__Region`, `__Bucket`, `__AccessKey`, `__SecretKey` ; `Stripe__SecretKey` et `Stripe__WebhookSecret` ; `Canva__ClientId` et `Canva__ClientSecret` (de même pour les autres fournisseurs).

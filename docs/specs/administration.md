@@ -1,9 +1,9 @@
 # Console d'administration et revendeurs
 
-- **Statut** : règles 21 à 23 (e-mails, langue, suppression d'un client) codées le 2026-12-21 (branche `claude/project-thread-9msm4x`) ; console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
+- **Statut** : règles 28 à 33 (état du serveur) codées le 2026-12-23 ; règles 21 à 23 (e-mails, langue, suppression d'un client) codées le 2026-12-21 (branche `claude/project-thread-9msm4x`) ; console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
-- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12) ; règles 21 à 23 codées sans maquette à la demande de l'utilisateur (2026-12-21)
+- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12) ; `console-etat-serveur.html` (validée le 2026-12-23) ; règles 21 à 23 codées sans maquette à la demande de l'utilisateur (2026-12-21)
 
 ## But
 Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger l'essai, changer d'offre, suspendre et réactiver.
@@ -95,7 +95,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     - **Le mot de passe ne se relit jamais** : chiffré en base, le champ reste vide avec « Enregistré : laissez vide pour le garder ». La page dit « Enregistré le … par … ».
     - **En secours** (comme la règle 16), `Email__Smtp__Host` posé sur le serveur l'emporte, avec `Email__Smtp__*` et `Email__From` : la page l'affiche « Réglé sur le serveur », les champs sont grisés et seul l'e-mail de test reste possible.
     - `Email__Provider` vaut `Smtp` par défaut ; `Fake` (tests, démo, développement) garde les e-mails sans les envoyer : la page le signale en orange et l'e-mail de test dit « gardé sur le serveur, pas envoyé ».
-    - Sans aucun réglage, la page le dit (« Aucun e-mail ne part encore ») ; les e-mails demandés entre-temps sont perdus (journal du serveur).
+    - Sans aucun réglage, la page le dit (« Aucun e-mail ne part encore ») ; les e-mails demandés entre-temps sont perdus (journal du serveur). Quand le serveur d'envoi est injoignable, un e-mail repart après 1, 5, 15 puis 60 minutes, sauf si Linkivi redémarre entre-temps.
 22. **Langue de la console** : une liste « Langue » en bas du menu de la console (English, Français). Le choix vaut tout de suite et est gardé sur le compte du super-administrateur, comme dans Mon compte.
 23. **Supprimer le client** : bouton rouge sur la fiche d'un client. La fenêtre dit ce qui est effacé (comptes des membres, écrans, médias, listes, compositions, scènes, réglages), que c'est définitif, et demande de taper le nom du client ; le bouton rouge « Supprimer le client » efface tout de suite, comme la suppression 30 jours après la fin de l'essai (`facturation.md`, règle 4). Retour à la liste avec « Client « … » supprimé. ». Refusé pour un client qui paie par carte (le bouton n'apparaît pas et la fiche dit que l'abonnement doit d'abord prendre fin) et pour le client dont le compte du super-administrateur est membre.
 
@@ -114,6 +114,29 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 
 **Écarts (règles 24 à 27)** : la ligne « Stockage objet » ne donne pas la taille occupée dans le stockage (seulement celle restée sur le disque) ; le logo d'Infomaniak n'est pas affiché (icône nuage générique) ; la fenêtre se recharge toutes les 5 secondes pendant un déplacement.
 
+### État du serveur (validé le 2026-12-23, maquette `console-etat-serveur.html` ; ADR 0047)
+28. **Page « État du serveur »** de la console, pour le super-administrateur seul. En haut, ce qui ne va pas, le plus grave d'abord, avec le bouton ou la commande qui le règle, ou « Tout va bien ». Dessous, un voyant par élément : Bien, À surveiller (orange), Problème (rouge), Non mesuré. Le menu de la console porte le nombre de problèmes rouges sur toutes ses pages.
+    - Blocs : **Conversions de vidéos** ; **Serveur** (disque et ce qui le remplit, fichiers temporaires, mémoire, processeur, mises à jour de Debian) ; **Services** (Linkivi et sa version, PostgreSQL, Caddy, certificats) ; **Sauvegardes** (celle de la nuit, la copie sur le PC). Le bloc Application et les dernières erreurs suivent dans une deuxième livraison.
+    - Linkivi vérifie tout chaque minute (mises à jour de Debian toutes les 6 heures, certificats une fois par jour). « Vérifier maintenant » relit tout. La page ouverte se relit toutes les 30 secondes.
+    - Linkivi **lit le serveur, il ne le commande pas** : un service arrêté montre la commande à copier, sans bouton « Redémarrer ». Une mesure illisible est « Non mesuré », ni bonne ni mauvaise, et n'envoie pas d'alerte.
+29. **Seuils**, fixes :
+    - disque : orange à 80 %, rouge à 90 %, avec une prévision (« Plein dans environ 5 mois ») tirée d'une mesure par jour sur 30 jours, dès une semaine de mesures en hausse ;
+    - sauvegarde de la nuit : rouge après 26 heures sans réussite, si la tâche est désactivée ou jamais installée ; orange si son script est l'ancien, qui ne dit rien ;
+    - copie sur le PC, notée à la main (« Noter une copie ») : orange après 8 jours, ou si aucune n'est notée ;
+    - certificats : orange à moins de 14 jours de la fin, rouge à moins de 5, ou si l'adresse principale n'en présente plus ;
+    - mémoire : orange à 90 % ; processeur : orange quand le travail en attente dépasse deux fois sa capacité pendant 15 minutes ;
+    - mises à jour de Debian : orange si l'une concerne la sécurité ou si un redémarrage est nécessaire ;
+    - Caddy arrêté : rouge.
+30. **Conversions de vidéos** de tous les clients : en cours, en attente, bloquées, et en échec depuis moins de 7 jours. Chaque ligne montre le client, la durée et le poids, **jamais le nom de la vidéo**.
+    - Une conversion qui n'avance plus depuis **15 minutes** est « Bloquée » (rouge). Après **30 minutes**, Linkivi la met de côté seul (échec) et passe à la suivante.
+    - « Annuler » arrête une vidéo en cours ou en attente : elle passe en échec chez le client. « Relancer » remet une vidéo bloquée ou en échec au bout de la file.
+    - La vidéo d'origine d'une conversion en échec est gardée **7 jours** ; elle part tout de suite si le client supprime la vidéo, ou s'il est lui-même effacé.
+31. **Fichiers temporaires** : un fichier du dossier de travail qui ne sert à aucune vidéo en cours, en attente ou à relancer est « oublié ». Ceux de plus de 24 heures partent seuls chaque nuit à 3 h ; « Nettoyer » supprime tout de suite ceux qui n'ont pas bougé depuis une heure (un import en cours n'est pas touché).
+32. **Alertes par e-mail** : disque, sauvegarde, conversion bloquée et adresses HTTPS (Caddy, certificats), chacune avec son interrupteur. Un seul e-mail par problème, un autre s'il passe de l'orange au rouge, un rappel par jour tant qu'il reste rouge, puis « Réglé » avec sa durée, 5 minutes après la dernière fois où il a été vu. Destinataire : le super-administrateur par défaut ; plusieurs adresses possibles. « Envoyer une alerte de test » n'enregistre rien. Les autres voyants restent sur la page seulement. Langue : celle du super-administrateur.
+33. **Surveillance extérieure** : `/health` répond si Linkivi et sa base marchent ; `/health/server` répond « OK », ou « Problem » (code 503) quand un voyant est rouge ou que Linkivi ne vérifie plus rien depuis 10 minutes. Sans connexion et sans aucun détail. Un service extérieur les appelle (`serveur.md`) : lui seul prévient quand le serveur entier est tombé.
+
+**Écarts (règles 28 à 33)** : la page dit « Vérifié à 23:08:12 » au lieu de « il y a 20 secondes » ; le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; le bloc Sauvegardes est sous Services ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
+
 ## Parcours
 À rédiger une fois l'inventaire validé.
 
@@ -124,7 +147,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 Équipe Linkivi seulement (super-administrateur).
 
 ## Dépendances
-Dépend de : tous les modules (lecture). Expose : rien en V1.
+Dépend de : tous les modules (lecture). Expose : `/health/server` (règle 33).
 
 ## Hors périmètre
 - Marque blanche : revendeurs, domaines, marque, espace revendeur

@@ -1,0 +1,42 @@
+@inject IStringLocalizer<HealthText> T
+
+@* One line of a block: its light, what was measured, its button, and the command that repairs it. *@
+<li class="health-row" id="@Id" data-row="@Id" data-level="@Level">
+  <span class="cell-main">@Name<span class="cell-sub">@Text</span></span>
+  <span class="cell-state">@ChildContent<span class="@HealthWords.Tag(Level)">@(Label ?? T["Level_" + Level])</span></span>
+  @if (Command is not null)
+  {
+    <div class="wide">
+      <p>@(Why ?? T["RunOnServer"])</p>
+      <CommandLine Text="@Command" />
+    </div>
+  }
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Id { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Text { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public HealthLevel Level { get; set; }
+
+  /// <summary>Instead of « Bien », « Problème »…</summary>
+  [Parameter]
+  public string? Label { get; set; }
+
+  [Parameter]
+  public string? Command { get; set; }
+
+  /// <summary>What the command does.</summary>
+  [Parameter]
+  public string? Why { get; set; }
+
+  [Parameter]
+  public RenderFragment? ChildContent { get; set; }
+}

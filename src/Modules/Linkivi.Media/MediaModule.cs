@@ -16,6 +16,8 @@ public sealed class MediaModule : IModule
     {
         services.TryAddSingleton(TimeProvider.System);
         services.Configure<MediaOptions>(configuration.GetSection("Media"));
+        // The erasers run in this order: this one reads the rows that the module's own then deletes.
+        services.AddScoped<Linkivi.Modularity.IOrganizationDataEraser, VideoSourcesEraser>();
         services.AddModuleDbContext<MediaDbContext>();
         services.AddSingleton<DiskMediaStorage>();
         services.AddSingleton<Storage.Objects.ObjectStoreHolder>();
@@ -64,7 +66,10 @@ public sealed class MediaModule : IModule
         services.AddSingleton<VideoQueue>();
         services.AddScoped<VideoImporter>();
         services.AddSingleton<VideoFilm>();
+        services.AddScoped<WorkFiles>();
+        services.AddScoped<Linkivi.Media.Contracts.IVideoConversions, VideoConversions>();
         services.AddHostedService<VideoWorker>();
+        services.AddHostedService<VideoWatch>();
         services.AddHostedService<VideoFilmCatchUp>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaLibrary, MediaLibrary>();
         services.AddScoped<Linkivi.Media.Contracts.IAttachedMedia>(provider => provider.GetRequiredService<MediaService>());

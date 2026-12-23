@@ -59,6 +59,6 @@ public class HostAccessTests(PostgresFixture postgres)
             schemas.Add(reader.GetString(0));
         }
 
-        Assert.Equal(["accounts", "canva", "folders", "google", "immich", "integrations", "media", "notifications", "organizations", "playlists", "screens"], schemas);
+        Assert.Equal(["accounts", "canva", "folders", "google", "immich", "integrations", "media", "monitoring", "notifications", "organizations", "playlists", "screens"], schemas);
     }
 }
