@@ -1,21 +1,22 @@
-// Console › État du serveur : la page se relit toutes les 30 secondes, sauf quand une fenêtre est ouverte (administration.md, règle 28).
+// Console › Accueil et État du serveur : la page se relit toutes les 30 secondes, sauf quand une fenêtre ou une liste est ouverte (administration.md, règles 28 et 39).
 {
-  const page = document.querySelector("[data-health]");
+  const health = document.querySelector("[data-health]");
+  const page = health ?? document.querySelector("[data-console-home]");
   // La page est écrite par le serveur, à l'heure de ce navigateur : il lui donne son fuseau sur toutes les pages de la console.
   if (document.querySelector('.nav-item[href="/console/health"]')) {
     const zone = `linkivi-zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
     if (!document.cookie.split("; ").includes(zone)) {
       document.cookie = `${zone}; path=/console; max-age=31536000; samesite=lax`;
-      if (page && document.cookie.split("; ").includes(zone)) location.reload();
+      if (health && document.cookie.split("; ").includes(zone)) location.reload();
     }
   }
   async function refresh() {
-    if (document.hidden || document.querySelector(".overlay") || page.contains(document.activeElement)) return;
+    if (document.hidden || document.querySelector(".overlay, .action-show, [data-console-home] details[open]") || page.contains(document.activeElement)) return;
     try {
-      const response = await fetch("/console/health", { cache: "no-store" });
+      const response = await fetch(location.pathname, { cache: "no-store" });
       if (!response.ok || response.redirected) return;
       const read = new DOMParser().parseFromString(await response.text(), "text/html");
-      const fresh = read.querySelector("[data-health]");
+      const fresh = read.querySelector(health ? "[data-health]" : "[data-console-home]");
       const [menu, now] = [document, read].map((d) => d.querySelector('.nav-item[href="/console/health"]'));
       if (!fresh || !menu || !now) return;
       page.innerHTML = fresh.innerHTML;

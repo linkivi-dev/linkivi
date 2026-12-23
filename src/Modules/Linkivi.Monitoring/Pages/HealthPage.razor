@@ -72,9 +72,6 @@
   /// <summary>A check older than this is made again before the page is shown.</summary>
   private static readonly TimeSpan Recent = TimeSpan.FromSeconds(10);
 
-  /// <summary>Written by health.js: the time zone of the reader.</summary>
-  private const string ZoneCookie = "linkivi-zone";
-
   private HealthSnapshot? now;
   private AlertSettings? settings;
   private Release? release;
@@ -120,7 +117,7 @@
 
   protected override async Task OnInitializedAsync()
   {
-    if (Http?.Request.Cookies[ZoneCookie] is { } zone && TimeZoneInfo.TryFindSystemTimeZoneById(Uri.UnescapeDataString(zone), out var here))
+    if (ConsoleZone.Of(Http) is { } here)
     {
       Words.Zone = here;
     }

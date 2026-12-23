@@ -1,0 +1,53 @@
+@inject IStringLocalizer<ConsoleText> T
+
+@* « Derniers clients » (administration.md, rule 42): « Aucun écran » tells who has not managed to start. *@
+<section>
+  <div class="recent-head">
+    <h2>@T["Latest"]</h2>
+    <a class="link" href="@ConsoleLayout.ClientsPath">@T["AllClients"]</a>
+  </div>
+  @if (Home.Latest.Count == 0)
+  {
+    <div class="empty">
+      <span class="empty-icon"><Icon Name="building" /></span>
+      <b>@T["EmptyTitle"]</b>
+      <p>@T["EmptyText"]</p>
+    </div>
+  }
+  else
+  {
+    <ul class="list" aria-label="@T["Latest"]">
+      <li class="recent-row list-head" aria-hidden="true"><span>@T["ColClient"]</span><span>@T["ColPlan"]</span><span>@T["Screens"]</span><span>@T["ColAdded_Client"]</span><span></span></li>
+      @foreach (var client in Home.Latest)
+      {
+        <li>
+          <a class="recent-row" href="@($"{ConsoleLayout.ClientsPath}/{client.Id}")" data-latest="@client.Name">
+            <span class="cell-main">@client.Name<span class="cell-sub">@client.OwnerEmail</span></span>
+            <span><PlanPill Plan="client.Offer.Plan" />@if (ClientWords.Note(client, T, Home.Now) is { } note)
+              {
+                <span class="cell-note">@note</span>
+              }</span>
+            <span class="cell-num">@Screens(client)</span>
+            <span class="cell-num when">@HomeWords.Upper(Words.Day(client.CreatedAt))</span>
+            <Icon Name="chevron-right" Class="i-sm chev" />
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public ConsoleHome Home { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public HomeWords Words { get; set; } = null!;
+
+  private string Screens(ClientRow client) => client switch
+  {
+    { State: not ClientState.Active } => T["State_" + client.State],
+    { Screens: 0 } => T["NoScreen"],
+    _ => T["ScreensOnline", client.Screens - client.Offline, client.Screens],
+  };
+}

@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
   <data name="Title" xml:space="preserve"><value>Platform console</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
   <data name="Integrations" xml:space="preserve"><value>Integrations</value></data>
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>

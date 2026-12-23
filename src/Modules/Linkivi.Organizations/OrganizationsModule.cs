@@ -37,6 +37,7 @@ public sealed class OrganizationsModule : IModule
         services.AddScoped<Offers.OfferReader>();
         services.AddScoped<Console.PlatformAccess>();
         services.AddScoped<Console.ClientReader>();
+        services.AddScoped<Console.HomeReader>();
         services.AddScoped<Console.ClientActions>();
         services.AddScoped<Console.OfferPrices>();
         services.AddHostedService<Offers.OfferWorker>();
