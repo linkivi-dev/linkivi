@@ -50,6 +50,7 @@ public class GoogleDriveTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator(".drive-files")).ToContainTextAsync("PDF · 2 pages");
         await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("1:03");
         await page.WaitForFunctionAsync(Loaded);
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "drive-fenetre");
 
         var strip = dialog.Locator("[data-drive-strip] > li");

@@ -58,6 +58,7 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await Assertions.Expect(hall.Locator("[data-own='motion'] .own-same")).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "diaporama-element");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Tout le diaporama" }).First.ClickAsync();
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "diaporama-fenetre");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Contenu enregistré.");

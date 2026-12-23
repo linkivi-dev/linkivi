@@ -143,6 +143,7 @@ public class ImmichTests(RunningLinkivi linkivi)
         await transition.GetByText("Glisser", new() { Exact = true }).ClickAsync();
         await transition.GetByText("Lent", new() { Exact = true }).ClickAsync();
         await transition.ScrollIntoViewIfNeededAsync();
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "immich-fenetre-transition");
         await window.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 

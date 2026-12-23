@@ -18,6 +18,8 @@ Ton rôle : un look **sobre, aéré, cohérent**, et réutiliser ce qui existe p
 ## Règles constantes de l'utilisateur
 - « Fenêtre » = modale centrée. Fenêtre de réglages : réglages à gauche, aperçu à droite, retour à la page précédente.
 - Pages de réglages sur toute la largeur.
+- **Le même réglage a le même composant partout.** Deux à quatre choix courts (transition, vitesse, ordre, cadrage, apparence…) = boutons côte à côte (`SegmentedChoice`), jamais une liste déroulante dans une application et des boutons dans une autre. Avant de dessiner un réglage, chercher comment les autres applications le montrent.
+- **Les boutons d'un choix prennent toute la largeur de la colonne de réglages**, à parts égales, y compris avec une étiquette à gauche (« Vitesse ») : leurs bords droits s'alignent avec les champs. Jamais des boutons à la largeur de leur texte. Le style est déjà dans `contents.css` (`.modal-body.settings .seg`) : ne rien ajouter par fenêtre.
 - Pas de mode Simple / Expert dans les nouveaux écrans.
 - **Chaque action se voit** : tout bouton qui enregistre, supprime, publie, teste, copie, ajoute, installe ou envoie montre l'animation au premier plan, au centre de l'écran (composant `ActionShow`, charte « Animation d'une action », `maquettes/animations-boutons.html`). Jamais un rond dans le bouton, jamais une autre animation par écran.
   - Une maquette avec une action montre ses trois moments : en cours, réussie (coche verte), refusée (croix rouge, raison, « Fermer »).
@@ -33,4 +35,5 @@ Ton rôle : un look **sobre, aéré, cohérent**, et réutiliser ce qui existe p
 
 ## Ce que tu rends
 - Pour une maquette : le fichier HTML autonome (voir skill `linkivi-maquette`) et la liste des décisions à prendre.
+- Une maquette de fenêtre de réglages montre ces choix étirés sur la colonne, et reste lisible à la largeur d'un téléphone.
 - Pour un audit : les actions sans animation ni message de fin, puis les écarts à la charte et au design system, classés du plus visible au moins visible, avec le fichier et la correction proposée.
