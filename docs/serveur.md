@@ -157,6 +157,8 @@ sudo bash deployer.sh               # l'application
 sudo bash deployer-players.sh       # les players Android et Raspberry Pi
 ```
 
+Sans numéro, `deployer-players.sh` prend les players de la dernière version dont tous les tests sont passés. Si un player plus récent est déjà en place (mis à la main), il reste.
+
 `deployer.sh` ne se met pas à jour lui-même. Quand il a changé dans le dépôt, après un passage :
 
 ```bash

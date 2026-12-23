@@ -86,6 +86,12 @@ telecharger() {
 
 TELECHARGES=$(mktemp -d)
 trap 'rm -rf "$TELECHARGES"' EXIT
+# Version servie à $1 en ce moment ; vide si rien n'est servi ou si Linkivi ne répond pas.
+servie() { curl -fsS --max-time 10 "http://127.0.0.1:${PORT}$1" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true; }
+
+# Vrai si la version $1 est plus récente que la version $2.
+plus_recente() { [[ -n $1 && $1 != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1) == "$1" ]]; }
+
 fichiers=("$@")
 if (( $# == 0 )) || [[ $# == 1 && $1 =~ ^1\.0\.[0-9]+$ ]]; then
   VERSION=${1:-}
@@ -103,6 +109,19 @@ if (( $# == 0 )) || [[ $# == 1 && $1 =~ ^1\.0\.[0-9]+$ ]]; then
     echo "Version $VERSION reprise des versions gardées sur le serveur."
   fi
   fichiers=("$apk" "$deb")
+  # Sans version demandée, on ne revient jamais en arrière : un player a pu être mis à la main depuis.
+  if (( $# == 0 )); then
+    fichiers=()
+    for paire in "Android|/android/version|$apk" "Raspberry Pi|/raspberrypi/version|$deb"; do
+      IFS='|' read -r player chemin fichier <<< "$paire"
+      en_place=$(servie "$chemin")
+      if plus_recente "$en_place" "$VERSION"; then
+        echo "$player : la version en place ($en_place) est plus récente que $VERSION, elle reste. Pour revenir en arrière : sudo bash deployer-players.sh $VERSION"
+      else
+        fichiers+=("$fichier")
+      fi
+    done
+  fi
 fi
 
 for fichier in "${fichiers[@]}"; do
