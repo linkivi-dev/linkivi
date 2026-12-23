@@ -25,4 +25,19 @@
     }
   }
   if (page) window.setInterval(refresh, 30000);
+
+  // L'avancement d'un déploiement (règle 38) : Linkivi s'arrête un instant au milieu, on redemande jusqu'à ce qu'il réponde.
+  async function follow() {
+    const shown = document.querySelector('[data-progress="Running"]');
+    if (!shown) return;
+    try {
+      const response = await fetch(location.href, { cache: "no-store" });
+      const read = response.ok && !response.redirected && new DOMParser().parseFromString(await response.text(), "text/html").querySelector("[data-progress]");
+      if (read) shown.replaceWith(read);
+    } catch {
+      // Linkivi redémarre.
+    }
+    window.setTimeout(follow, 3000);
+  }
+  window.setTimeout(follow, 3000);
 }

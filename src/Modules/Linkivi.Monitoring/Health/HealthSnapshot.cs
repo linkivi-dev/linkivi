@@ -1,5 +1,6 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Monitoring.Application;
+using Linkivi.Monitoring.Deploy;
 using Linkivi.Monitoring.Probes;
 using Linkivi.Screens.Contracts;
 
@@ -22,6 +23,7 @@ public enum HealthKey
     Canva,
     Google,
     Weather,
+    Deployment,
     PcCopy,
     WorkFiles,
     Updates,
@@ -41,7 +43,7 @@ public sealed record DatabaseReading(string Version, double Milliseconds, long B
 /// <summary>Everything one check read; <paramref name="Clients"/>: the names of those with a conversion.</summary>
 public sealed record HealthSnapshot(
     DateTimeOffset At, ServerReading Server, DatabaseReading Database, ApplicationReading Application, ConversionOverview Conversions, IReadOnlyDictionary<Guid, string> Clients,
-    DateOnly? CopiedOn, int? DaysToFull);
+    DateOnly? CopiedOn, int? DaysToFull, ServerRun? LastRun = null);
 
 /// <summary>Why the backup's light is not green.</summary>
 public enum BackupFinding
@@ -88,6 +90,9 @@ internal static class HealthRules
     public static readonly TimeSpan CertificateProblem = TimeSpan.FromDays(5);
     public const int CopyWatchDays = 8;
 
+    /// <summary>A failed deployment is told for a day: a new one that works ends it before.</summary>
+    public static readonly TimeSpan RunTold = TimeSpan.FromDays(1);
+
     public static HealthLevel Level(HealthKey key, HealthSnapshot now) => key switch
     {
         HealthKey.Conversion => now.Conversions.Videos.Any(v => v.State == ConversionState.Stuck) ? HealthLevel.Problem : HealthLevel.Good,
@@ -127,6 +132,9 @@ internal static class HealthRules
         HealthKey.Disk => now.Server.Disk is { } disk ? Above(disk.Percent, DiskWatch, DiskProblem) : HealthLevel.Unknown,
         HealthKey.Memory => now.Server.Memory is { } memory ? Above(memory.Percent, MemoryWatch, int.MaxValue) : HealthLevel.Unknown,
         HealthKey.Processor => now.Server.Processor is { } processor ? Above(processor, ProcessorWatch, int.MaxValue) : HealthLevel.Unknown,
+        HealthKey.Deployment => now.LastRun is { EndedAt: { } end, Result: not (RunResult.Running or RunResult.Succeeded) } && now.At - end < RunTold
+            ? HealthLevel.Watch
+            : HealthLevel.Good,
         HealthKey.PcCopy => now.CopiedOn is { } day && DaysSince(day, now.At) <= CopyWatchDays ? HealthLevel.Good : HealthLevel.Watch,
         HealthKey.WorkFiles => now.Conversions.ForgottenFiles > 0 ? HealthLevel.Watch : HealthLevel.Good,
         HealthKey.Updates => now.Server.Updates is { } updates

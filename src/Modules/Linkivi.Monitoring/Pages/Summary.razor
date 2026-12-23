@@ -47,6 +47,7 @@
     HealthKey.Conversion => @<button class="btn btn-secondary btn-small" type="submit" name="Do" value="relaunch:@Now.Conversions.Videos.First(v => v.State == ConversionState.Stuck).Id"><Icon Name="refresh" Class="i-sm" />@T["Relaunch"]</button>,
     HealthKey.PcCopy => @<a class="btn btn-secondary btn-small" href="@HealthPage.Link("copy=1")">@T["NoteCopy"]</a>,
     HealthKey.WorkFiles => @<a class="btn btn-danger-outline btn-small" href="@HealthPage.Link("clean=1")"><Icon Name="trash" Class="i-sm" />@T["Clean"]</a>,
+    HealthKey.Deployment => @<a class="btn btn-secondary btn-small" href="@HealthPage.Link("deploy=progress")">@T["See"]</a>,
     _ => @<a class="btn btn-secondary btn-small" href="@HealthCards.Link(HealthCards.Of(key))">@T[HealthWords.Command(key, Now) is null ? "See" : "SeeCommand"]</a>,
   };
 }

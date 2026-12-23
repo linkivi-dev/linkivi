@@ -6,13 +6,16 @@
 @inject AlertService Alerts
 @inject ErrorBook Book
 @inject IVideoConversions Conversions
+@inject IServerCommands Commands
+@inject IReleaseSource Releases
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
 @inject HealthWords Words
 @inject IStringLocalizer<HealthText> T
 
-@* Console › État du serveur (administration.md, rules 28 to 35; maquette console-etat-serveur-simple.html): what is wrong first, with the
-   button or the command that repairs it, then six cards that open their details. health.js reads the page again every 30 seconds. *@
+@* Console › État du serveur (administration.md, rules 28 to 38; maquette console-etat-serveur-simple.html): what is wrong first, with the
+   button or the command that repairs it, then six cards that open their details,
+   and what may be deployed. health.js reads the page again every 30 seconds. *@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 @if (Done is { Length: > 0 } done && !T["Done_" + done].ResourceNotFound)
@@ -29,6 +32,7 @@
     </div>
     <div class="health"><Summary Now="n" /></div>
     <div class="health"><CardGrid Now="n" Errors="errors" /></div>
+    <div class="health"><UpdatesBlock Release="release" StartedAt="Checker.StartedAt" /></div>
     @if (Window is null && Enum.TryParse<HealthCard>(Open, ignoreCase: true, out var card) && Enum.IsDefined(card))
     {
       <CardDialog Id="card" Now="n" Errors="errors" />
@@ -41,6 +45,14 @@
   else if (Clean == 1 && (Posted || n.Conversions.ForgottenFiles > 0))
   {
     <CleanDialog Now="n" />
+  }
+  else if (string.Equals(Deploy, "progress", StringComparison.OrdinalIgnoreCase) && Commands.Last() is { } run)
+  {
+    <ProgressDialog Run="run" />
+  }
+  else if (Enum.TryParse<ServerAction>(Deploy, ignoreCase: true, out var action) && Enum.IsDefined(action) && Commands.Installed)
+  {
+    <DeployDialog Action="action" Release="release" />
   }
   else if (Copy == 1)
   {
@@ -65,6 +77,7 @@
 
   private HealthSnapshot? now;
   private AlertSettings? settings;
+  private Release? release;
   private IReadOnlyList<ErrorLine> errors = [];
 
   [CascadingParameter]
@@ -98,8 +111,12 @@
   [SupplyParameterFromQuery]
   private string? Error { get; set; }
 
+  /// <summary>« server », « players », « restart », or « progress » for the last request.</summary>
+  [SupplyParameterFromQuery]
+  private string? Deploy { get; set; }
+
   /// <summary>Any other window asked for: it comes instead of a card's.</summary>
-  private object? Window => (object?)Cancel ?? (object?)Clean ?? (object?)Copy ?? (object?)AlertsOpen ?? Error;
+  private object? Window => (object?)Cancel ?? (object?)Clean ?? (object?)Copy ?? (object?)AlertsOpen ?? (object?)Deploy ?? Error;
 
   protected override async Task OnInitializedAsync()
   {
@@ -111,6 +128,7 @@
     var last = Checker.Last is { } known && Clock.GetUtcNow() - known.At < Recent ? known : await Checker.CheckAsync(fresh: false);
     settings = await Alerts.SettingsAsync();
     errors = await Book.ReadAsync();
+    release = await Releases.ReadAsync(ErrorBook.Version, fresh: Do == "check");
     now = last;
   }
 

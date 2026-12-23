@@ -29,6 +29,8 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
                 return Many("Undelivered", now.Application.Payments!.Undelivered!.Value);
             case HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather:
                 return t["Point_Service", t["Name_" + key], HealthRules.CallsOf(key, now)!.Failures];
+            case HealthKey.Deployment:
+                return t[$"Point_{now.LastRun!.Action}_{now.LastRun.Result}"];
             case HealthKey.Backup:
                 return HealthRules.Backup(now) is var finding && now.Server.Backup.Success is { } success && finding is BackupFinding.Failed or BackupFinding.Late
                     ? t["Point_Backup_Old", Length(now.At - success.At)]

@@ -1,4 +1,4 @@
-/* Console › État du serveur (administration.md, règles 28 à 35 ; maquette console-etat-serveur-simple.html). */
+/* Console › État du serveur (administration.md, règles 28 à 38 ; maquette console-etat-serveur-simple.html). */
 .nav-mark.nav-mark-bad { width: auto; min-width: 22px; padding: 0 6px; border-radius: 11px; background: #c8372d; font-size: 12px; font-weight: 500; }
 /* Résumé en tête : tout va bien, ou la liste des points à regarder, le plus grave d'abord. */
 .health-summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
@@ -31,6 +31,23 @@
 .card-sub { font-size: 13px; color: var(--text-2); }
 .sum-head .link-button { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
 .modal-body.health { gap: 16px; }
+/* Mises à jour : ce qui va changer, puis l'avancement (règles 36 à 38). */
+.up-title { margin: 8px 0 12px; font-size: 16px; font-weight: 500; }
+.modal-body h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.modal-body > .deploy { display: contents; }
+.versions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.pr-list, .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.pr-list { max-height: 260px; overflow: auto; }
+.pr-list li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+.pr-list li > span:first-child { color: var(--text-2); }
+.players-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; font-size: 14px; }
+.players-row b { font-weight: 500; }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.step-ok .i { color: var(--ok); }
+.step-bad { color: var(--danger-text); }
+.step-wait { color: var(--text-3); }
+.step-dot { width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; border: 2px solid var(--border-strong); flex: none; }
+.step-now .step-dot { border-color: var(--accent); background: var(--accent); }
 .health-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 16px; }
 .health-row .cell-main, .health-row .cell-sub { white-space: normal; }
 .health-row .cell-state { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

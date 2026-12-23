@@ -277,4 +277,81 @@ Server health: {0}</value></data>
   <data name="ProgramsText" xml:space="preserve"><value>Linkivi {0}, PostgreSQL {1} and Caddy</value></data>
   <data name="ProgramsWithout" xml:space="preserve"><value>Linkivi {0} and PostgreSQL {1}. Caddy: {2}</value></data>
   <data name="UpFor" xml:space="preserve"><value>On for {0}.</value></data>
+  <data name="UpdatesTitle" xml:space="preserve"><value>Updates</value></data>
+  <data name="Update_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Update_Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Update_Restart" xml:space="preserve"><value>Linkivi</value></data>
+  <data name="Do_Server" xml:space="preserve"><value>Deploy</value></data>
+  <data name="Do_Players" xml:space="preserve"><value>Deploy</value></data>
+  <data name="Do_Restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Title_Server" xml:space="preserve"><value>Deploy the server</value></data>
+  <data name="Title_Players" xml:space="preserve"><value>Deploy the players</value></data>
+  <data name="Title_Restart" xml:space="preserve"><value>Restart Linkivi</value></data>
+  <data name="CommandsWhy" xml:space="preserve"><value>To turn these buttons on, once, on the server:</value></data>
+  <data name="RestartText" xml:space="preserve"><value>Started on {0}</value></data>
+  <data name="ServerUnknown" xml:space="preserve"><value>Version {0}. The list of versions could not be read.</value></data>
+  <data name="ServerUpToDate" xml:space="preserve"><value>Version {0}, up to date</value></data>
+  <data name="ServerBehind" xml:space="preserve"><value>Version {0}, {1}</value></data>
+  <data name="Changes_0" xml:space="preserve"><value>a newer version is ready</value></data>
+  <data name="Changes_1" xml:space="preserve"><value>{0} PR to install</value></data>
+  <data name="Changes_n" xml:space="preserve"><value>{0} PRs to install</value></data>
+  <data name="ChangesAtLeast" xml:space="preserve"><value>at least {0} PRs to install</value></data>
+  <data name="PlayersNone" xml:space="preserve"><value>No player to download</value></data>
+  <data name="PlayersNoneReady" xml:space="preserve"><value>No player to download, {0} available</value></data>
+  <data name="PlayersUnknown" xml:space="preserve"><value>{0} to download</value></data>
+  <data name="PlayersBehind" xml:space="preserve"><value>{0} to download, {1} available</value></data>
+  <data name="PlayersAhead" xml:space="preserve"><value>{0} to download, newer than the last tested version ({1})</value></data>
+  <data name="PlayersUpToDate" xml:space="preserve"><value>{0} to download, up to date</value></data>
+  <data name="InPlace" xml:space="preserve"><value>in place</value></data>
+  <data name="ReadyVersion" xml:space="preserve"><value>ready</value></data>
+  <data name="Checks_Running" xml:space="preserve"><value>The tests of this version are still running.</value></data>
+  <data name="Checks_Failed" xml:space="preserve"><value>Some tests of this version failed. It can still be installed.</value></data>
+  <data name="WillInstall_1" xml:space="preserve"><value>{0} PR will be installed</value></data>
+  <data name="WillInstall_n" xml:space="preserve"><value>{0} PRs will be installed</value></data>
+  <data name="WillInstallAtLeast" xml:space="preserve"><value>At least {0} PRs will be installed; the latest:</value></data>
+  <data name="ServerHelp" xml:space="preserve"><value>A backup is made first. Linkivi stops for a short moment; the screens go on playing.</value></data>
+  <data name="ReleaseUnread" xml:space="preserve"><value>The list of versions could not be read. Try again in a few minutes.</value></data>
+  <data name="Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Downloaded" xml:space="preserve"><value>To download</value></data>
+  <data name="After" xml:space="preserve"><value>After</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>unchanged</value></data>
+  <data name="PlayersKept" xml:space="preserve"><value>A player newer than {0} stays in place.</value></data>
+  <data name="PlayersHelp" xml:space="preserve"><value>The Raspberry Pi update themselves between 3 and 4 a.m. On Android, the update is started from the settings of the player. The last 5 versions are kept. The web player follows the server.</value></data>
+  <data name="RestartHelp" xml:space="preserve"><value>The console and the pages of the clients do not answer for a short moment. The screens go on playing.</value></data>
+  <data name="RestartVideos" xml:space="preserve"><value>A video conversion under way starts again from the beginning.</value></data>
+  <data name="DeployPassword" xml:space="preserve"><value>Deployment password</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>This is not the deployment password.</value></data>
+  <data name="TriesLeft_1" xml:space="preserve"><value>{0} try left.</value></data>
+  <data name="TriesLeft_n" xml:space="preserve"><value>{0} tries left.</value></data>
+  <data name="LockedFor_1" xml:space="preserve"><value>Too many errors. Try again in {0} minute.</value></data>
+  <data name="LockedFor_n" xml:space="preserve"><value>Too many errors. Try again in {0} minutes.</value></data>
+  <data name="Busy" xml:space="preserve"><value>Another action is under way. Wait until it ends.</value></data>
+  <data name="CommandRefused" xml:space="preserve"><value>The server did not accept the request. Nothing was started.</value></data>
+  <data name="Progress_Server" xml:space="preserve"><value>Deployment of the server</value></data>
+  <data name="Progress_Players" xml:space="preserve"><value>Deployment of the players</value></data>
+  <data name="Progress_Restart" xml:space="preserve"><value>Restart of Linkivi</value></data>
+  <data name="ProgressFailed" xml:space="preserve"><value>The action failed</value></data>
+  <data name="Step_sauvegarde" xml:space="preserve"><value>Backup</value></data>
+  <data name="Step_code" xml:space="preserve"><value>Code fetched</value></data>
+  <data name="Step_compilation" xml:space="preserve"><value>Build, a few minutes</value></data>
+  <data name="Step_installation" xml:space="preserve"><value>Installation and restart</value></data>
+  <data name="Step_verification" xml:space="preserve"><value>Check</value></data>
+  <data name="Step_retour" xml:space="preserve"><value>Former version put back</value></data>
+  <data name="Step_redemarrage" xml:space="preserve"><value>Restart</value></data>
+  <data name="Step_players" xml:space="preserve"><value>Players downloaded and put in place</value></data>
+  <data name="Result_Running" xml:space="preserve"><value>You can close this window, the work goes on. It updates by itself, even during the restart.</value></data>
+  <data name="Result_Succeeded" xml:space="preserve"><value>Done.</value></data>
+  <data name="Result_Failed" xml:space="preserve"><value>Nothing else was changed after this step. The log says why.</value></data>
+  <data name="Result_PutBack" xml:space="preserve"><value>The new version did not answer. Linkivi works with the former one.</value></data>
+  <data name="Result_DatabaseChanged" xml:space="preserve"><value>The new version did not answer, but it had already changed the database: the former one was not put back. See « Revenir à la version précédente » in the server's guide.</value></data>
+  <data name="EndedAt" xml:space="preserve"><value>Ended on {0}.</value></data>
+  <data name="CopyLog" xml:space="preserve"><value>Copy the log for Claude</value></data>
+  <data name="LogAsk" xml:space="preserve"><value>This deployment of Linkivi failed. Find the cause and fix it.</value></data>
+  <data name="Name_Deployment" xml:space="preserve"><value>deployment</value></data>
+  <data name="Point_Server_Failed" xml:space="preserve"><value>The last deployment of the server failed</value></data>
+  <data name="Point_Server_PutBack" xml:space="preserve"><value>The last deployment failed, the former version was put back</value></data>
+  <data name="Point_Server_DatabaseChanged" xml:space="preserve"><value>The last deployment failed after changing the database</value></data>
+  <data name="Point_Players_Failed" xml:space="preserve"><value>The last deployment of the players failed</value></data>
+  <data name="Point_Restart_Failed" xml:space="preserve"><value>Linkivi did not answer in time after its restart</value></data>
+  <data name="Advice_Deployment" xml:space="preserve"><value>Open the page to read the log and copy it.</value></data>
 </root>

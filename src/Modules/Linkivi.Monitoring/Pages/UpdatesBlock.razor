@@ -1,0 +1,72 @@
+@inject IServerCommands Commands
+@inject IPlayerDownloads Downloads
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* What can be put on the server, and the restart (rule 36). *@
+<section class="updates" aria-labelledby="updates-title">
+  <h2 class="up-title" id="updates-title">@T["UpdatesTitle"]</h2>
+  <ul class="list">
+    @Row(ServerAction.Server, ServerText, Release?.Is(ErrorBook.Version) == false, "download")
+    @Row(ServerAction.Players, PlayersText, plan.IsNewer, "download")
+    @Row(ServerAction.Restart, T["RestartText", Words.Moment(StartedAt)], true, "refresh")
+    @if (!Commands.Installed)
+    {
+      <li class="health-row"><div class="wide"><p>@T["CommandsWhy"]</p><CommandLine Text="sudo bash /opt/linkivi-src/scripts/installer-commande.sh" /></div></li>
+    }
+  </ul>
+</section>
+
+@code {
+  private PlayerPlan plan = null!;
+  private ServerRun? running;
+
+  /// <summary>Null when it could not be read.</summary>
+  [Parameter, EditorRequired]
+  public Release? Release { get; set; }
+
+  /// <summary>When Linkivi started.</summary>
+  [Parameter, EditorRequired]
+  public DateTimeOffset StartedAt { get; set; }
+
+  private string ServerText => Release switch
+  {
+    null => T["ServerUnknown", ErrorBook.Version],
+    var r when r.Is(ErrorBook.Version) => T["ServerUpToDate", ErrorBook.Version],
+    var r => T["ServerBehind", ErrorBook.Version, r.IsWhole ? Words.Many("Changes", r.Changes.Count) : T["ChangesAtLeast", r.Changes.Count]],
+  };
+
+  private string PlayersText => plan switch
+  {
+    { Served: "" } => plan.Ready is null ? T["PlayersNone"] : T["PlayersNoneReady", plan.Ready],
+    { Ready: null } => T["PlayersUnknown", plan.Served],
+    { IsNewer: true } => T["PlayersBehind", plan.Served, plan.Ready],
+    { IsOlder: true } => T["PlayersAhead", plan.Served, plan.Ready],
+    _ => T["PlayersUpToDate", plan.Served],
+  };
+
+  protected override void OnParametersSet()
+  {
+    plan = new PlayerPlan(Downloads.Read(), Release?.Players);
+    running = Commands.Last() is { Result: RunResult.Running } run ? run : null;
+  }
+
+  private RenderFragment Row(ServerAction action, string text, bool useful, string icon) => @<li class="health-row" data-update="@action">
+    <span class="cell-main">@T["Update_" + action]<span class="cell-sub">@text</span></span>
+    <span class="cell-state">
+      @if (running?.Action == action)
+      {
+        <span class="tag tag-sync">@T["State_Running"]</span>
+        <a class="btn btn-secondary btn-small" href="@HealthPage.Link("deploy=progress")">@T["See"]</a>
+      }
+      else if (useful && running is null && Commands.Installed)
+      {
+        <a class="btn btn-secondary btn-small" href="@HealthPage.Link("deploy=" + action.ToString().ToLowerInvariant())" aria-label="@($"{T["Do_" + action]} : {T["Update_" + action]}")"><Icon Name="@icon" Class="i-sm" />@T["Do_" + action]</a>
+      }
+      else
+      {
+        <button class="btn btn-secondary btn-small" type="button" disabled aria-label="@($"{T["Do_" + action]} : {T["Update_" + action]}")"><Icon Name="@icon" Class="i-sm" />@T["Do_" + action]</button>
+      }
+    </span>
+  </li>;
+}
