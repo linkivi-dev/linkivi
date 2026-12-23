@@ -13,6 +13,8 @@ import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
 import { playOrSkip, release, Unplayable, videoFailure, videoGiveUpMs, videoNudgeMs } from "./video.ts";
+import { nativeBridge } from "./native.ts";
+import { browserReadsH264, nativeVideo, videoBridge } from "./nativeVideo.ts";
 import { drawDocument, type PageSource } from "./document/render.ts";
 import type { DocumentShow } from "./document/pages.ts";
 import { drawTable, type TableShow } from "./sheet/render.ts";
@@ -74,9 +76,8 @@ export class Stage {
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
     this.stage = stage;
-    const layer = <T extends HTMLElement>(tag: string): T => {
+    const layer = <T extends HTMLElement>(tag: string, node = document.createElement(tag) as unknown as T): T => {
       const backdrop = element("div", "backdrop");
-      const node = document.createElement(tag) as T;
       node.className = "layer";
       stage.append(backdrop, node);
       this.backdrops.set(node, backdrop);
@@ -87,8 +88,9 @@ export class Stage {
       image.alt = "";
       return image;
     });
+    const player = videoBridge(nativeBridge(), browserReadsH264);
     this.videos = [0, 1].map(() => {
-      const video = layer<HTMLVideoElement>("video");
+      const video = layer<HTMLVideoElement>("video", player ? nativeVideo(player) : undefined);
       video.muted = true;
       video.playsInline = true;
       video.preload = "auto";

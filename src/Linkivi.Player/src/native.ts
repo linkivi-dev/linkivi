@@ -1,7 +1,8 @@
 // The bridge of a shell that keeps the files on its own disk (players.md, rule 23; ADR 0023).
 // In a browser there is none: the player keeps its files in the browser's cache (rule 10).
+import type { VideoBridge } from "./nativeVideo.ts";
 
-export interface NativeBridge {
+export interface NativeBridge extends Partial<VideoBridge> {
   /** The shell's type and version, as JSON: { "type": "androidtv", "version": "1.0" }. */
   shell(): string;
   /** Every file of the received version; the shell downloads the missing ones and deletes the others. */
