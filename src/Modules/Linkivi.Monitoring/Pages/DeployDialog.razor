@@ -1,0 +1,107 @@
+@inject IServerCommands Commands
+@inject IPlayerDownloads Downloads
+@inject NavigationManager Navigation
+@inject IStringLocalizer<HealthText> T
+
+@* What will change, then the deployment password, which the server checks (rules 36 and 37). *@
+<Dialog Name="health-deploy" Title="@Title" Wide="@(Action != ServerAction.Restart)" OnSubmit="SendAsync">
+  <ChildContent>
+    <div class="@(Action != ServerAction.Restart ? "modal-body" : "deploy")">
+      @switch (Action)
+      {
+        case ServerAction.Server when Release is { } release:
+          <p class="versions"><code>@ErrorBook.Version</code> @T["InPlace"] <span aria-hidden="true">→</span> <b><code>@release.Version</code></b> @T["ReadyVersion"]</p>
+          @if (release.Checks != ReleaseChecks.Passed)
+          {
+            <p class="alert alert-warn">@T["Checks_" + release.Checks]</p>
+          }
+          @if (release.Changes.Count > 0)
+          {
+            <h3>@(release.IsWhole ? Many("WillInstall", release.Changes.Count) : T["WillInstallAtLeast", release.Changes.Count])</h3>
+            <ul class="pr-list">
+              @foreach (var change in release.Changes)
+              {
+                <li data-change><span>PR @change.Number</span><span>@change.Title</span></li>
+              }
+            </ul>
+          }
+          <p class="muted">@T["ServerHelp"]</p>
+          <input type="hidden" name="Commit" value="@release.Commit" />
+          break;
+        case ServerAction.Server:
+          <p class="alert alert-warn">@T["ReleaseUnread"]</p>
+          break;
+        case ServerAction.Players:
+          <ul class="list players-list">
+            <li class="players-row list-head"><span>@T["Player"]</span><span>@T["Downloaded"]</span><span>@T["After"]</span></li>
+            <li class="players-row"><span>Android TV</span><span>@(plan.Now.AndroidTv ?? "–")</span><b>@After(plan.Now.AndroidTv)</b></li>
+            <li class="players-row"><span>Raspberry Pi</span><span>@(plan.Now.RaspberryPi ?? "–")</span><b>@After(plan.Now.RaspberryPi)</b></li>
+          </ul>
+          @if (plan.IsOlder)
+          {
+            <p class="muted">@T["PlayersKept", plan.Ready!]</p>
+          }
+          <p class="muted">@T["PlayersHelp"]</p>
+          break;
+        default:
+          <p>@T["RestartHelp"]</p>
+          <p class="muted">@T["RestartVideos"]</p>
+          break;
+      }
+      <div class="field @(refused is null ? "" : "invalid")">
+        <label for="deploy-password">@T["DeployPassword"]</label>
+        <input id="deploy-password" type="password" name="Password" required maxlength="200" autocomplete="off" />
+        @if (refused is not null)
+        {
+          <span class="error" data-refused>@refused</span>
+        }
+      </div>
+    </div>
+  </ChildContent>
+  <Action>
+    <button class="btn btn-primary" type="submit" disabled="@(Action == ServerAction.Server && Release is null)"><Icon Name="@(Action == ServerAction.Restart ? "refresh" : "download")" Class="i-sm" />@Title</button>
+  </Action>
+</Dialog>
+
+@code {
+  private PlayerPlan plan = null!;
+  private string? refused;
+
+  [Parameter, EditorRequired]
+  public ServerAction Action { get; set; }
+
+  [Parameter, EditorRequired]
+  public Release? Release { get; set; }
+
+  [SupplyParameterFromForm(FormName = "health-deploy")]
+  private string? Password { get; set; }
+
+  /// <summary>The version the person read about, not one merged since.</summary>
+  [SupplyParameterFromForm(FormName = "health-deploy")]
+  private string? Commit { get; set; }
+
+  private string Title => T["Title_" + Action];
+
+  protected override void OnParametersSet() => plan = new PlayerPlan(Downloads.Read(), Release?.Players);
+
+  private string After(string? served) => plan.After(served) is not { } after ? "–" : after == served ? T["Unchanged"] : after;
+
+  private string Many(string key, int count) => T[key + (count == 1 ? "_1" : "_n"), count];
+
+  private async Task SendAsync()
+  {
+    var answer = await Commands.SendAsync(Action, Action == ServerAction.Server ? Commit : null, Password ?? "");
+    refused = answer switch
+    {
+      { Outcome: CommandOutcome.WrongPassword, Number: var left } => $"{T["WrongPassword"]} {Many("TriesLeft", left)}",
+      { Outcome: CommandOutcome.Locked, Number: var minutes } => Many("LockedFor", minutes),
+      { Outcome: CommandOutcome.Busy } => T["Busy"],
+      { Outcome: CommandOutcome.Refused } => T["CommandRefused"],
+      _ => null,
+    };
+    if (refused is null)
+    {
+      Navigation.NavigateTo(HealthPage.Link("deploy=progress"));
+    }
+  }
+}

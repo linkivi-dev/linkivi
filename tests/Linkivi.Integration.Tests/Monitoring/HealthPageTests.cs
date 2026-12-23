@@ -35,6 +35,7 @@ public class HealthPageTests(PostgresFixture postgres)
         fake.Reading = fake.Reading with { Caddy = UnitState.Stopped, Disk = new DiskReading(84, 16) };
         await PostAsync(team, Page, "health", ("Do", "check"));
         var bad = await PageAsync(team, Page);
+        var details = await PageAsync(team, $"{Page}?open=server");
         var elsewhere = await PageAsync(team, "/console/emails");
         var outsideBad = await OutsideAsync(host);
 
@@ -43,10 +44,35 @@ public class HealthPageTests(PostgresFixture postgres)
         Assert.DoesNotContain("data-health-count", good, StringComparison.Ordinal);
         Assert.Equal((HttpStatusCode.OK, "OK"), outsideGood);
         Assert.Contains("1 problème, 1 point à surveiller", bad, StringComparison.Ordinal);
-        Assert.Contains("sudo systemctl restart caddy", bad, StringComparison.Ordinal);
+        Assert.Contains("data-card=\"Server\" data-level=\"Problem\"", bad, StringComparison.Ordinal);
+        Assert.Contains($"{Page}?open=server\">Voir la commande", bad, StringComparison.Ordinal);
+        Assert.DoesNotContain("sudo systemctl restart caddy", bad, StringComparison.Ordinal);
+        Assert.Contains("sudo systemctl restart caddy", details, StringComparison.Ordinal);
         Assert.Contains("Le disque est plein à 84 %", bad, StringComparison.Ordinal);
         Assert.Contains("data-health-count", elsewhere, StringComparison.Ordinal);
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "Problem"), outsideBad);
+    }
+
+    [Fact]
+    public async Task The_hours_are_those_of_the_reader()
+    {
+        await using var host = TeamHost(await postgres.CreateDatabaseAsync());
+        var team = await host.SignedInClientAsync(Team);
+        var fake = host.Service<FakeServerProbe>();
+        var last = new DateTimeOffset(2026, 7, 14, 22, 30, 0, TimeSpan.Zero);
+        fake.Reading = fake.Reading with { Backup = new BackupReading(new BackupSuccess(last, 1L << 20, 3, 3L << 20), new BackupTry(last, true)) };
+        await PostAsync(team, Page, "health", ("Do", "check"));
+
+        async Task<string> InAsync(string zone)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{Page}?open=backup");
+            request.Headers.Add("Cookie", $"linkivi-zone={Uri.EscapeDataString(zone)}");
+            return await TextAsync(await team.SendAsync(request, TestContext.Current.CancellationToken));
+        }
+
+        Assert.Contains("15 juillet 2026, 00:30", await InAsync("Europe/Zurich"), StringComparison.Ordinal);
+        Assert.Contains("14 juillet 2026, 18:30", await InAsync("America/New_York"), StringComparison.Ordinal);
+        Assert.Contains("data-health", await InAsync("../nowhere"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -67,7 +93,7 @@ public class HealthPageTests(PostgresFixture postgres)
         await File.WriteAllBytesAsync(Assert.Single(Directory.GetFiles(Path.Combine(host.MediaRoot, ".work"))), FakeVideo(), TestContext.Current.CancellationToken);
 
         await PostAsync(team, Page, "health", ("Do", "check"));
-        var shown = await PageAsync(team, Page);
+        var shown = await PageAsync(team, $"{Page}?open=videos");
         var relaunched = await PostAsync(team, Page, "health", ("Do", $"relaunch:{read.Videos[0].Id}"));
         var again = await PostAsync(team, Page, "health", ("Do", $"relaunch:{Guid.NewGuid()}"));
 
@@ -103,7 +129,7 @@ public class HealthPageTests(PostgresFixture postgres)
         var cancelled = await PostAsync(team, $"{Page}?cancel={id}", "health-cancel");
         var tooLate = await team.PostAsync(new Uri($"{Page}?cancel={id}", UriKind.Relative), late, TestContext.Current.CancellationToken);
         var tomorrow = await TextAsync(await PostAsync(team, $"{Page}?copy=1", "health-copy", ("CopiedOn", "2999-01-01")));
-        var page = await PageAsync(team, Page);
+        var page = await PageAsync(team, $"{Page}?open=videos");
 
         Assert.Equal($"{Page}?done=cleaned", cleaned.Headers.Location?.PathAndQuery);
         Assert.False(File.Exists(forgotten));

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<!--
+  Maquette : page « État du serveur » de la console, version simple (six cartes, détails dans des fenêtres).
+  Statut : validée le 2026-12-23, avec les 10 choix recommandés. Remplace la page de console-etat-serveur.html ; ses alertes et ses petites fenêtres ne changent pas.
+  Nouvelles classes : health-cards, health-card (card-top, card-value, card-sub, card-ok), up-title, versions, pr-list, steps.
+-->
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — État du serveur, version simple</title>
+<meta name="claude:search" content="Proposition de refonte de la page État du serveur de la console Linkivi : un résumé, six cartes avec leur détail dans une fenêtre, et trois boutons pour déployer le serveur, les players et redémarrer Linkivi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===================================================================================================== */
+/* Code : app.css (jetons clairs et contrôles), extrait.                                                 */
+/* ===================================================================================================== */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --surface-2: #f0f3f7; --hover: #eef2f6; --selected: #e8f0f9;
+  --text: #0b1f3a; --text-2: #5a6b80; --text-3: #8795a7;
+  --border: #e3e8ee; --border-strong: #c5ced9;
+  --primary: #0b1f3a; --primary-text: #ffffff; --primary-hover: #17305a;
+  --accent: #2f6fad; --accent-soft: #e8f0f9; --focus: #3b82c4; --brand: #cc8400;
+  --ok: #1e8e5a; --ok-bg: #e1f0e8; --ok-text: #155a38;
+  --warn: #b7791f; --warn-bg: #fbf0dc; --warn-text: #7a4f12;
+  --info-bg: #e3eef8; --info-text: #1f5a8f;
+  --danger: #c8372d; --danger-bg: #fbe4e2; --danger-text: #8a231c;
+  --shadow-float: 0 8px 24px rgba(11, 31, 58, 0.12), 0 1px 3px rgba(11, 31, 58, 0.08);
+  --veil: rgba(11, 31, 58, 0.4);
+  --r-sm: 4px; --r: 6px; --r-lg: 10px; --h: 36px; --h-sm: 28px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: var(--text); background: var(--bg); }
+h1 { font-size: 26px; font-weight: 500; line-height: 1.2; margin: 0 0 8px; }
+.muted { color: var(--text-2); font-size: 13px; margin: 0; }
+a { color: var(--accent); }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 16px; height: 16px; }
+.wordmark { display: inline-flex; align-items: center; font-size: 22px; line-height: 1; color: var(--text); text-decoration: none; white-space: nowrap; }
+.wordmark svg { display: block; height: 0.74em; width: auto; overflow: visible; }
+.wordmark .wm-l, .wordmark .wm-dot { fill: currentColor; }
+.wordmark .wm-dot.wm-last { fill: var(--brand); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--text); }
+.btn-danger-outline { background: var(--surface); color: var(--danger-text); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.btn-small { height: var(--h-sm); padding: 0 10px; font-size: 13px; gap: 6px; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.link { color: var(--accent); text-decoration: none; font-size: 13px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field-label { font-size: 13px; color: var(--text-2); }
+.field :where(input:not([type=checkbox]):not([type=radio]):not([type=file])) { height: var(--h); width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); padding: 0 12px; }
+.field .hint { font-size: 12px; color: var(--text-2); }
+.field.invalid input { border-color: var(--danger); }
+.field .error { font-size: 12px; color: var(--danger-text); }
+input[type=radio] { appearance: none; margin: 0; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--border-strong); background: var(--surface); border-radius: 50%; }
+input[type=radio]:checked { border: 5px solid var(--primary); }
+.choice { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.choice legend { font-size: 13px; color: var(--text-2); padding: 0; margin-bottom: 4px; }
+.choice-option { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r); cursor: pointer; }
+.choice-option:has(input:checked) { border-color: var(--focus); background: var(--selected); }
+.choice-option input { margin-top: 2px; }
+.choice-option b { display: block; font-weight: 500; }
+.choice-option .hint { display: block; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+.tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+.tag-sync { background: var(--info-bg); color: var(--info-text); }
+.tag-off { background: var(--danger-bg); color: var(--danger-text); }
+.alert { font-size: 13px; padding: 12px 14px; border-radius: var(--r); line-height: 1.45; margin: 0; }
+.alert-error { background: var(--danger-bg); color: var(--danger-text); }
+.alert-success { background: var(--ok-bg); color: var(--ok-text); }
+.alert-neutral { background: var(--surface-2); color: var(--text); }
+.facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 13px; }
+.facts dt { color: var(--text-2); } .facts dd { margin: 0; overflow-wrap: anywhere; }
+.progress { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--focus); border-radius: 3px; transition: width 0.3s; }
+.toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(560px, calc(100vw - 32px)); }
+.toasts .alert { width: 100%; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-float); }
+.toasts .alert > :first-child { flex: 1; min-width: 0; }
+.toast-close { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; background: transparent; color: inherit; font-size: 18px; }
+.toast-close::before { content: "\00d7"; }
+
+/* ===================================================================================================== */
+/* Code : shell.css et console.css, extrait.                                                             */
+/* ===================================================================================================== */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.side-nav { display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 12px; background: var(--surface); border-right: 1px solid var(--border); }
+.side-nav > .wordmark { padding: 2px 10px 18px; }
+.nav-group { font-size: 12px; color: var(--text-3); padding: 16px 10px 6px; }
+.nav-item { position: relative; display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 14px; }
+.nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+.nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+main { min-width: 0; }
+.page-full { padding: 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.page-full h1 { margin: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.intro { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; max-width: 680px; }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.list > li + li { border-top: 1px solid var(--border); }
+.row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.overlay { position: fixed; inset: 0; z-index: 40; background: var(--veil); display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+.modal { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-float); width: 100%; max-width: 460px; display: flex; flex-direction: column; margin: 0; }
+.modal-wide { max-width: 760px; }
+.modal-head { padding: 18px 16px 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal-head h2 { font-size: 18px; font-weight: 500; margin: 0; }
+.modal-close { display: inline-grid; place-items: center; width: var(--h); height: var(--h); flex: none; border-radius: var(--r); color: var(--text-2); text-decoration: none; font-size: 22px; line-height: 1; }
+.modal-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.modal-body p { margin: 0; line-height: 1.5; }
+.modal-foot { padding: 14px 20px 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modal-foot.split { justify-content: space-between; }
+.modal-note { margin-right: auto; align-self: center; }
+.modal-split-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.modal-split-media .preview { border-left: 1px solid var(--border); background: var(--surface-2); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.modal-split-media .preview h3 { font-size: 12px; font-weight: 400; color: var(--text-3); margin: 0; }
+.with-dot { display: flex; gap: 10px; align-items: center; }
+.org-row { display: grid; gap: 16px; align-items: center; padding: 12px 16px; color: var(--text); text-decoration: none; }
+.list-head { font-size: 12px; color: var(--text-3); padding-top: 10px; padding-bottom: 10px; }
+.cell-main { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-sub { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+.cell-note { display: block; font-size: 12px; font-weight: 400; color: var(--text-2); margin-top: 3px; white-space: nowrap; }
+.pi-command { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pi-command code { flex: 1; min-width: 0; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--text); user-select: all; word-break: break-all; }
+.provider-logo { width: 20px; height: 20px; flex: none; display: inline-block; }
+.provider-tile { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text-2); }
+.provider-tile .provider-logo { width: 22px; height: 22px; }
+.provider-row { grid-template-columns: 36px minmax(200px, 1.4fr) minmax(220px, 2fr) 200px 96px; }
+.provider-row .row-actions { justify-content: flex-end; }
+.uses { display: flex; flex-wrap: wrap; gap: 6px; }
+.use { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.use .i { width: 13px; height: 13px; }
+.use b { font-weight: 500; color: var(--text); }
+.test-block { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.test-block .btn { align-self: flex-start; }
+.secret-saved { display: flex; align-items: center; gap: 10px; height: var(--h); padding: 0 6px 0 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2); font-size: 14px; }
+.secret-saved .i { color: var(--text-2); }
+.secret-saved span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.help-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-2); }
+.help-steps b { color: var(--text); font-weight: 500; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.int-block { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.int-block + .int-block { margin-top: 28px; }
+.int-block-head { display: flex; align-items: flex-start; gap: 12px; }
+.int-block-head > div { flex: 1; }
+.int-block-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.int-block-head p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.int-block-icon { width: 36px; height: 36px; border-radius: var(--r); background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; }
+.int-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.stripe-facts { margin: 4px 0 0; }
+.stripe-facts dd small { display: block; color: var(--text-2); font-size: 12px; }
+
+/* ===================================================================================================== */
+/* Nouveau (à coder dans console.css).                                                                   */
+/* ===================================================================================================== */
+.nav-mark { margin-left: auto; display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--danger); color: #fff; font-size: 12px; font-weight: 500; }
+.dark .nav-mark { background: #c8372d; }
+/* Résumé en tête : tout va bien, ou la liste des points à regarder, le plus grave d'abord. */
+.health-summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.health-summary > .sum-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; }
+.sum-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.sum-icon .i { width: 22px; height: 22px; }
+.sum-icon.is-ok { background: var(--ok-bg); color: var(--ok-text); }
+.sum-icon.is-bad { background: var(--danger-bg); color: var(--danger-text); }
+.sum-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+.sum-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+.sum-list { list-style: none; margin: 0; padding: 0; }
+.sum-list li { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--border); font-size: 14px; }
+.sum-list li > span:nth-child(2) { flex: 1; min-width: 0; }
+.sum-list .tag { width: 92px; }
+/* Blocs sur deux colonnes ; une ligne = voyant, nom, mesure, action. */
+.health { container-type: inline-size; }
+.health-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 24px; align-items: start; }
+.health-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.health-grid .int-block, .health-grid .int-block + .int-block { margin-top: 0; }
+.health-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 16px; }
+.health-row .cell-main, .health-row .cell-sub { white-space: normal; }
+.health-row .cell-state { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.health-row > .pi-command, .health-row > .wide { grid-column: 1 / -1; margin-top: 8px; }
+.health-row .wide p { margin: 0 0 8px; font-size: 13px; color: var(--text-2); }
+/* Ce qui prend la place sur le disque. */
+.disk { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.disk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.disk-head b { font-weight: 500; font-size: 22px; }
+.disk-bar { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+.disk-bar > span { min-width: 3px; }
+.disk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 0; font-size: 13px; }
+.disk-list div { display: flex; align-items: center; gap: 8px; }
+.disk-list dt { flex: 1; color: var(--text-2); } .disk-list dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.k1 { background: #257de0; } .k2 { background: #f47230; } .k3 { background: #00b894; } .k4 { background: #f2a600; } .k5 { background: var(--text-3); } .k6 { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dark .k1 { background: #338ced; } .dark .k2 { background: #e76624; } .dark .k3 { background: #00a888; } .dark .k4 { background: #d28e05; } .dark .k5 { background: var(--text-3); } .dark .k6 { background: var(--surface-2); }
+/* Conversions */
+.conv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 100px 200px; gap: 8px 16px; align-items: center; padding: 12px 16px; }
+.conv-row > .tag { justify-self: start; }
+.conv-row .cell-main, .conv-row .cell-sub { white-space: normal; }
+.conv-row .what { font-size: 13px; color: var(--text-2); }
+.conv-row .what .progress { margin-bottom: 6px; }
+.conv-row.is-stuck .progress > span { background: var(--danger); }
+.errors-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 140px 80px; gap: 8px 16px; align-items: center; padding: 10px 16px; font-size: 14px; }
+.errors-row .cell-main { white-space: normal; font-weight: 400; }
+@container (max-width: 900px) {
+  .health-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 560px) {
+  .disk-list { grid-template-columns: minmax(0, 1fr); }
+  .conv-row, .errors-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .conv-row .what { grid-column: 1 / -1; grid-row: 2; }
+  .conv-row .row-actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .errors-row.list-head { display: none; }
+  .errors-row .cell-main { grid-column: 1 / -1; }
+  .errors-row > span:nth-child(2)::after { content: " fois"; }
+  .errors-row > span:nth-child(3) { grid-row: 2; grid-column: 2; }
+  .errors-row .row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .health-row:has(.cell-state .btn) { grid-template-columns: minmax(0, 1fr); }
+  .health-row .cell-state { justify-content: flex-start; }
+  .sum-list li { flex-wrap: wrap; } .sum-list li > span:nth-child(2) { flex: 1 1 60%; }
+  .int-block-head { flex-wrap: wrap; }
+}
+/* Fenêtre des alertes */
+.toggle-rows { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r); }
+.toggle-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.toggle-row + .toggle-row { border-top: 1px solid var(--border); }
+.toggle-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.toggle-row b { font-weight: 500; font-size: 14px; } .toggle-row small { font-size: 12px; color: var(--text-2); }
+input.switch { appearance: none; margin: 0; flex: none; width: 36px; height: 20px; border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer; }
+input.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+input.switch:checked { background: var(--primary); } input.switch:checked::after { left: 18px; background: var(--primary-text); }
+.mail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px; font-size: 14px; }
+.mail header { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+.mail header b { display: block; color: var(--text); font-size: 15px; font-weight: 500; }
+.mail p { margin: 0 0 10px; } .mail p:last-child { margin: 0; }
+.btn-danger { background: var(--danger); color: #fff; } .dark .btn-danger { background: #c8372d; }
+
+/* ===================================================================================================== */
+/* Planche (présentation seulement, rien à coder).                                                      */
+/* ===================================================================================================== */
+body { background: #e9edf2; }
+.doc-head { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.doc-head h1 { font-size: 15px; font-weight: 500; margin: 0; display: flex; gap: 12px; align-items: center; }
+.doc-head nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.doc-head nav a { text-decoration: none; }
+.doc { max-width: 1480px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 56px; }
+.chapter { scroll-margin-top: 72px; display: flex; flex-direction: column; gap: 12px; }
+.chapter > h2 { font-size: 22px; font-weight: 500; margin: 0; }
+.chapter > p.lead { margin: 0; color: var(--text-2); max-width: 940px; }
+.caption { font-size: 13px; color: var(--text-2); margin: 0 2px; max-width: 940px; }
+.caption b { color: var(--text); font-weight: 500; }
+.frame { position: relative; border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; background: var(--bg); box-shadow: 0 2px 10px rgba(11, 31, 58, .08); }
+.frame-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.frame-row > div { min-width: 0; }
+.frame-label { font-size: 12px; color: var(--text-3); margin: 0 0 6px 2px; }
+.frame-label b { color: var(--text); font-weight: 500; }
+.frame .overlay { position: relative; inset: auto; min-height: inherit; }
+.frame .toasts { position: absolute; }
+.frame-modal .overlay { align-items: flex-start; padding: 24px; }
+.frame-page { padding: 24px; }
+.frame-phone { width: 390px; flex: none; }
+/* Règle de shell.css sous 720 px, appliquée au cadre téléphone. */
+.frame-phone .overlay { padding: 12px; }
+.frame-phone .modal-split-media, .frame-phone .grid-2 { grid-template-columns: minmax(0, 1fr); }
+.frame-phone .modal-split-media .preview { border-left: 0; border-top: 1px solid var(--border); }
+.decisions { counter-reset: d; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.decisions li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px 16px 56px; position: relative; font-size: 14px; }
+.decisions li::before { counter-increment: d; content: counter(d); position: absolute; left: 18px; top: 16px; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-2); display: grid; place-items: center; font-size: 12px; }
+.decisions b { font-weight: 500; }
+.decisions .reco { display: block; margin-top: 4px; font-size: 13px; color: var(--text-2); }
+.decisions .reco::before { content: "Recommandé : "; color: var(--ok-text); font-weight: 500; }
+.decisions .reco b { color: var(--text); }
+
+/* Thème sombre (app.css, :root[data-theme="dark"]) */
+.dark {
+  --bg: #081628; --surface: #0f2340; --surface-2: #13294a; --hover: #163052; --selected: #18365e;
+  --text: #e8eef5; --text-2: #9aaabd; --text-3: #6f8199;
+  --border: #1f3657; --border-strong: #2d4a70;
+  --primary: #e8eef5; --primary-text: #0b1f3a;
+  --accent: #6aa8e0; --focus: #6aa8e0; --brand: #f2a81d;
+  --ok: #3cb37a; --ok-bg: #12362a; --ok-text: #8fdcb3;
+  --warn: #e0a243; --warn-bg: #3a2c12; --warn-text: #f1cd8c;
+  --danger: #e5594f; --danger-bg: #3d1a1a; --danger-text: #f4aaa4;
+  --info-bg: #14304f; --info-text: #9cc6ee;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45); --veil: rgba(0, 0, 0, 0.55);
+  color-scheme: dark; background: #04101f; color: var(--text);
+}
+.theme-switch { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+.theme-switch button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--text-2); padding: 6px 14px; border-radius: var(--r-sm); cursor: pointer; }
+.theme-switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.modals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 28px 24px; align-items: start; }
+.modals .overlay { min-height: 0; height: 100%; }
+.frame-phone .top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.frame-phone .page-full { padding: 16px; } .frame-phone h1 { font-size: 22px; }
+.how { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); font-size: 14px; }
+.how th, .how td { text-align: left; padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: top; } .how th { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.scroll { overflow-x: auto; } .scroll table { min-width: 640px; }
+.theme-switch button { min-height: 32px; }
+@media (max-width: 820px) {
+  .doc { padding: 24px 12px 64px; } .doc-head { padding: 10px 12px; position: static; }
+  .wide-frame .app { grid-template-columns: minmax(0, 1fr); } .wide-frame .side-nav { display: none; } .wide-frame .page-full { padding: 16px; }
+  .frame-phone { width: 100%; max-width: 390px; }
+  .modal-split-media, .grid-2 { grid-template-columns: minmax(0, 1fr); } .modal-split-media .preview { border-left: 0; border-top: 1px solid var(--border); }
+}
+
+/* Version simple : une carte = une mesure ; le détail s'ouvre dans une fenêtre. */
+.health-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.health-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px 20px; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); cursor: pointer; }
+.health-card:hover { border-color: var(--border-strong); background: var(--hover); }
+.health-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.health-card.is-bad { border-color: var(--danger); }
+.health-card.is-warn { border-color: var(--warn); }
+.card-top { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 10px; font-size: 14px; color: var(--text-2); }
+.card-top > span:nth-child(2) { flex: 1; min-width: 0; }
+.card-top .i { flex: none; }
+.card-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.card-value { font-size: 14px; }
+.card-value b { font-size: 24px; font-weight: 500; }
+.card-sub { font-size: 13px; color: var(--text-2); }
+.btn-ghost-inline { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; vertical-align: bottom; }
+.btn-ghost-inline:hover { text-decoration: underline; }
+@container (max-width: 900px) { .health-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 560px) { .health-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; } .health-card { padding: 12px 16px; } .card-top { margin-bottom: 2px; } .card-value b { font-size: 18px; } }
+.modal-body.health { display: flex; flex-direction: column; gap: 16px; }
+.live { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(11, 31, 58, .45); }
+.live[hidden] { display: none; }
+.live .modal { max-height: calc(100vh - 32px); overflow: auto; }
+.up-title { margin: 0 0 10px; font-size: 16px; font-weight: 500; }
+.modal-body h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.versions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.versions-table { width: 100%; }
+.pr-list, .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.pr-list { max-height: 260px; overflow: auto; }
+.pr-list li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.step-ok .i { color: var(--ok); }
+.step-bad { color: var(--danger-text); }
+.step-wait { color: var(--text-3); }
+.step-dot { width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; border: 2px solid var(--border-strong); flex: none; }
+.step-now .step-dot { border-color: var(--accent); background: var(--accent); }
+.modal-body .field input { margin-top: 6px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.modal-close { border: 0; background: none; cursor: pointer; }
+#windows, #deploys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/></symbol>
+<symbol id="check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="credit-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="videos" viewBox="0 0 24 24"><rect x="3" y="8" width="14" height="13" rx="2"/><path d="M7 4.5h12a2 2 0 0 1 2 2V17M8.5 11.7l4.5 2.8-4.5 2.8z"/></symbol>
+<symbol id="wm" viewBox="0 0 536 149"><path class="wm-l" fill="currentColor" d="M0.0 1.8L0.0 148.8L20.5 148.8L20.5 1.8Z"/><path class="wm-l" fill="currentColor" d="M59.5 44.8L59.5 148.8L79.8 148.8L79.8 44.8Z"/><path class="wm-l" fill="currentColor" d="M187.2 50.2L181.8 46.8L175.0 44.2L167.5 43.0L157.0 43.2L148.5 45.5L142.5 48.5L138.8 51.2L134.2 55.8L132.0 59.0L131.5 44.8L111.0 44.8L111.2 148.8L131.8 148.8L131.8 91.2L133.0 82.0L135.2 74.8L139.2 68.0L144.2 63.8L149.5 61.5L153.5 60.8L161.2 60.8L164.8 61.5L169.0 63.2L171.5 65.0L174.5 68.2L176.5 71.8L177.8 75.2L179.0 81.2L179.5 87.8L179.5 148.8L199.8 148.8L199.8 76.8L199.2 72.5L197.8 66.0L194.8 59.0L192.2 55.2Z"/><path class="wm-l" fill="currentColor" d="M230.2 1.8L230.2 148.8L251.0 148.8L251.0 115.2L268.0 97.2L301.2 148.8L325.2 148.8L282.8 83.2L320.2 44.8L294.2 44.8L251.2 89.0L251.0 1.8Z"/><path class="wm-l" fill="currentColor" d="M346.8 44.8L346.8 148.8L367.0 148.8L367.0 44.8Z"/><path class="wm-l" fill="currentColor" d="M388.5 44.8L430.8 148.8L448.0 148.8L487.0 53.0L490.0 44.8L468.0 45.0L439.2 122.0L411.0 45.0Z"/><path class="wm-l" fill="currentColor" d="M512.0 44.8L512.0 148.8L532.2 148.8L532.2 44.8Z"/><circle class="wm-dot" fill="currentColor" cx="69.5" cy="13.3" r="13.4"/><circle class="wm-dot" fill="currentColor" cx="357.0" cy="13.3" r="13.4"/><circle class="wm-dot wm-last" style="fill:var(--brand)" cx="522.0" cy="13.3" r="13.4"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <h1><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>État du serveur, version simple · validée</h1>
+  <nav aria-label="Écrans"><a href="#bien">1. Tout va bien</a><a href="#probleme">2. Un problème</a><a href="#maj">3. Mises à jour</a><a href="#details">4. Les détails</a><a href="#autres">5. Téléphone, sombre</a><a href="#ou">6. Où va chaque information</a><a href="#decisions">Décisions</a></nav>
+  <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
+</header>
+<div class="doc">
+<section class="chapter" id="bien"><h2>1. La page quand tout va bien</h2>
+  <p class="lead">Une réponse en haut, six cartes dessous, puis les mises à jour. Chaque carte donne une seule mesure. Cliquez sur une carte : son détail s'ouvre dans une fenêtre.</p>
+  <div class="frame wide-frame" data-page="ok"></div>
+</section>
+<section class="chapter" id="probleme"><h2>2. La page quand quelque chose ne va pas</h2>
+  <p class="lead">Seul ce qui ne va pas prend de la place : une ligne par problème, avec son bouton. La carte concernée se colore.</p>
+  <div class="frame wide-frame" data-page="bad"></div>
+</section>
+<section class="chapter" id="maj"><h2>3. Les mises à jour</h2>
+  <p class="lead">Trois actions, sous les cartes. Chacune ouvre une fenêtre qui dit ce qui va changer, puis demande le mot de passe de déploiement.</p>
+  <div class="modals" id="deploys"></div>
+</section>
+<section class="chapter" id="details"><h2>4. Les détails, un clic plus loin</h2>
+  <p class="lead">Rien n'est perdu : tout ce que la page montre aujourd'hui se retrouve dans ces fenêtres.</p>
+  <div class="modals" id="windows"></div>
+</section>
+<section class="chapter" id="autres"><h2>5. Téléphone et thème sombre</h2>
+  <div class="frame-row"><div><p class="frame-label"><b>Téléphone</b></p><div class="frame frame-phone" data-page="ok" data-phone></div></div>
+  <div class="dark" style="flex:1 1 600px;padding:16px;border-radius:var(--r-lg)"><p class="frame-label"><b>Sombre</b></p><div class="frame" data-page="bad" data-bare></div></div></div>
+</section>
+<section class="chapter" id="ou"><h2>6. Où va chaque information</h2>
+  <div class="scroll"><table class="how"><thead><tr><th>Aujourd'hui</th><th>Dans la proposition</th></tr></thead><tbody>
+    <tr><td>Conversions de vidéos, fichiers temporaires</td><td>Carte « Vidéos »</td></tr>
+    <tr><td>Disque, mémoire, processeur, mises à jour de Debian, Linkivi, PostgreSQL, Caddy, certificats</td><td>Carte « Serveur »</td></tr>
+    <tr><td>Sauvegarde de la nuit, copie sur le PC</td><td>Carte « Sauvegardes »</td></tr>
+    <tr><td>Écrans</td><td>Carte « Écrans »</td></tr>
+    <tr><td>E-mails, Stripe, stockage objet, Canva, Google, météo</td><td>Carte « Services extérieurs »</td></tr>
+    <tr><td>Dernières erreurs</td><td>Carte « Erreurs »</td></tr>
+    <tr><td>Rien (en ligne de commande sur le VPS)</td><td>Bloc « Mises à jour » : déployer le serveur, les players, redémarrer Linkivi</td></tr></tbody></table></div>
+</section>
+<section class="chapter" id="decisions"><h2>Décisions à prendre</h2>
+  <ol class="decisions">
+    <li><b>Six cartes et une fenêtre par carte.</b><span class="reco"><b>oui</b>. Autre choix : six lignes qui se déplient dans la page, plus compactes mais moins lisibles d'un coup d'œil.</span></li>
+    <li><b>Linkivi, PostgreSQL et Caddy dans la carte « Serveur ».</b><span class="reco"><b>oui</b> : si Linkivi ou sa base s'arrête, la page ne s'ouvre plus, donc leurs voyants verts n'apprennent rien.</span></li>
+    <li><b>Services non branchés ou jamais appelés.</b> Aujourd'hui, Stripe, le stockage objet et Canva prennent trois lignes grises.<span class="reco"><b>les résumer en une phrase</b> au bas de la fenêtre « Services extérieurs ». Autre choix : garder une ligne chacun.</span></li>
+    <li><b>Erreurs.</b><span class="reco"><b>le nombre sur la carte, sans couleur</b> : une erreur isolée n'est pas un problème du serveur, et n'envoie toujours pas d'alerte.</span></li>
+    <li><b>Heures.</b> La page affiche l'heure du serveur, en retard d'une heure sur la vôtre (deux heures en été).<span class="reco"><b>afficher l'heure de votre ordinateur</b>, sans les secondes.</span></li>
+    <li><b>Mot de passe de déploiement.</b><span class="reco"><b>un seul mot de passe pour les trois actions, différent de celui de votre compte</b>, choisi sur le VPS et vérifié par le VPS. Linkivi ne le garde pas. Après 5 erreurs, les boutons sont bloqués 15 minutes. Autre choix : un code à usage unique, reçu par e-mail ou donné par une application sur votre téléphone.</span></li>
+    <li><b>Droits sur le serveur.</b> Dans la première version, vous aviez choisi une page qui donne des commandes à copier, sans agir.<span class="reco"><b>Linkivi dépose une demande, et une tâche du VPS n'accepte que ces trois actions</b>. Linkivi n'a toujours aucun droit d'administration. À installer une fois sur le VPS.</span></li>
+    <li><b>Ce qui peut être déployé.</b><span class="reco"><b>seulement la branche principale</b>. Si ses tests tournent encore ou ont échoué, la fenêtre du serveur l'écrit en orange, sans bloquer. Les players, eux, viennent toujours de la dernière version dont tous les tests sont passés, comme aujourd'hui ; un player déjà en place et plus récent n'est jamais remplacé, et le bouton s'éteint s'il n'y a rien de plus récent. Autre choix : bloquer aussi le serveur.</span></li>
+    <li><b>Si la nouvelle version ne démarre pas.</b><span class="reco"><b>le VPS remet seul la version précédente</b> après 2 minutes et vous envoie un e-mail. Si la nouvelle version avait déjà modifié la base, il s'arrête et donne la marche à suivre. Autre choix : ne rien remettre, donner la commande.</span></li>
+    <li><b>Sauvegarde avant chaque déploiement du serveur.</b><span class="reco"><b>oui, toujours</b> : si elle échoue, rien n'est déployé.</span></li>
+  </ol>
+</section>
+</div>
+<div class="live" id="live" hidden></div>
+<script>
+{
+const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const L = { ok: ['ok', 'Bien'], warn: ['warn', 'À surveiller'], bad: ['off', 'Problème'], sync: ['sync', 'En cours'], none: ['', ''] };
+const tag = (s, t) => `<span class="tag ${L[s][0] ? 'tag-' + L[s][0] : ''}">${t || L[s][1]}</span>`;
+const btn = (t, i = '', k = 'secondary') => `<button class="btn btn-${k} btn-small" type="button">${i ? ic(i, 'i-sm') : ''}${t}</button>`;
+const cmd = c => `<div class="pi-command"><code>${c}</code>${btn('Copier', 'copy')}</div>`;
+const row = ([s, name, sub, act = '', wide = '', label]) => `<li class="health-row"><span class="cell-main">${name}<span class="cell-sub">${sub}</span></span><span class="cell-state">${act}${s === 'none' && !label ? '' : tag(s, label)}</span>${wide}</li>`;
+const list = r => `<ul class="list">${r.map(row).join('')}</ul>`;
+const K = ['Médias', 'Base', 'Sauvegardes', 'Conversions', 'Système et le reste', 'Libre'];
+const disk = (pct, sizes, parts, text, s) => `<div class="list"><div class="disk"><div class="disk-head"><span><b>${pct} %</b> du disque utilisés, sur 56,4 Go</span>${tag(s)}</div><div class="disk-bar" role="img" aria-label="Disque utilisé à ${pct} %">${parts.map((w, i) => `<span class="k${i + 1}" style="width:${w}%"></span>`).join('')}</div><dl class="disk-list">${K.map((k, i) => `<div><span class="dot k${i + 1}"></span><dt>${k}</dt><dd>${sizes[i]}</dd></div>`).join('')}</dl><p class="muted">${text}</p></div></div>`;
+const server = (d) => d + list([
+  ['ok', 'Mémoire et processeur', '799 Mo utilisés sur 3,8 Go, processeur à 0 % sur 15 minutes'],
+  ['ok', 'Programmes', 'Linkivi 03e11af, PostgreSQL 19.0 et Caddy', '', '', 'En marche'],
+  ['ok', 'Certificats', 'Valables jusqu\'au 21 mars 2027'],
+  ['ok', 'Debian 13', 'À jour, allumé depuis 12 heures']]);
+const conv = r => `<ul class="list">${r.map(([s, n, sub, p, t, a, l]) => `<li class="conv-row"><span class="cell-main">${n}<span class="cell-sub">${sub}</span></span><span class="what">${p === null ? '' : `<span class="progress"><span style="width:${p}%"></span></span>${p} % · `}${t}</span>${tag(s, l)}<span class="row-actions">${a}</span></li>`).join('')}</ul>`;
+const outside = canva => list([['ok', 'E-mails', '12 envoyés en 24 h, aucun échec'], ['ok', 'Google', 'Dernier appel réussi il y a 2 minutes'], ['ok', 'Météo', 'Dernier appel réussi il y a 15 minutes'], ...canva]) + `<p class="muted">Pas utilisés pour l'instant : Stripe, stockage objet${canva.length ? '' : ', Canva'}.</p>`;
+// Une carte : clé, icône, nom, mesure, précision, voyant ; puis le contenu de sa fenêtre.
+const base = {
+  server: { icon: 'server', name: 'Serveur', value: '16 %', unit: 'du disque', sub: '47,9 Go libres', s: 'ok', body: server(disk(16, ['167 Mo', '12 Mo', '661 Ko', '0 Ko', '8,4 Go', '47,9 Go'], [.6, .4, .4, .3, 14.5], 'La prévision arrive après une semaine de mesures.', 'ok')) },
+  backup: { icon: 'download', name: 'Sauvegardes', value: 'Cette nuit', unit: '', sub: 'Copie sur le PC : aujourd\'hui', s: 'ok', body: list([['ok', 'Sauvegarde de la nuit', 'Aujourd\'hui à 02:30, 230 Ko, 3 gardées'], ['ok', 'Copie sur le PC', 'Notée aujourd\'hui', btn('Noter une copie')]]) },
+  videos: { icon: 'videos', name: 'Vidéos', value: '0', unit: 'en attente', sub: 'Aucun échec en 7 jours', s: 'ok', body: conv([['sync', 'Horizon SA', '4 min 20 · 310 Mo', 42, 'Reste environ 2 minutes', btn('Annuler'), 'En cours']]) + '<p class="muted">Exemple avec une vidéo en cours. Une vidéo à la fois, pour tous les clients. Fichiers temporaires : 310 Mo, tous utilisés.</p>' },
+  screens: { icon: 'monitor', name: 'Écrans', value: '1', unit: 'en ligne sur 2', sub: 'Tous clients confondus', s: 'ok', body: list([['ok', 'En ligne', '1 écran sur 2']]) + '<p class="muted">L\'alerte part quand au moins 5 écrans, chez 2 clients ou plus, perdent le contact presque en même temps.</p>' },
+  outside: { icon: 'plug', name: 'Services extérieurs', value: '3 sur 3', unit: 'répondent', sub: 'E-mails, Google, météo', s: 'ok', body: outside([]) },
+  errors: { icon: 'info', name: 'Erreurs', value: '0', unit: 'en 7 jours', sub: 'Journal de Linkivi', s: 'none', body: `<ul class="list"><li class="errors-row list-head"><span>Erreur</span><span>Fois</span><span>Dernière</span><span></span></li><li class="errors-row"><span class="cell-main">The scheduled publication of {Screen} failed.</span><span>2</span><span class="muted">aujourd'hui, 21:14</span><span class="row-actions">${btn('Détail')}</span></li></ul><p class="muted">Exemple avec une erreur. « Détail » garde le bouton « Copier pour Claude ».</p>` }
+};
+const D = {
+  ok: { points: [], cards: base },
+  bad: { points: [['bad', 'Pas de sauvegarde depuis 45 heures', btn('Voir la commande').replace('type=', 'data-open="bad:backup" type=')], ['warn', 'Canva : les 5 derniers appels ont échoué', btn('Voir').replace('type=', 'data-open="bad:outside" type=')]],
+    cards: { ...base,
+      backup: { ...base.backup, value: '45 heures', unit: 'sans réussite', s: 'bad', body: list([['bad', 'Sauvegarde de la nuit', 'Dernière réussie : 22 décembre à 02:30', '', `<div class="wide"><p>Pour la relancer et lire la cause, sur le serveur :</p>${cmd('sudo linkivi-sauvegarde')}</div>`], ['ok', 'Copie sur le PC', 'Notée aujourd\'hui', btn('Noter une copie')]]) },
+      videos: { ...base.videos, value: '2', unit: 'en attente', sub: '1 en cours, 42 %' },
+      outside: { ...base.outside, value: '3 sur 4', sub: 'Canva ne répond pas', s: 'warn', body: outside([['warn', 'Canva', 'Les 5 derniers appels ont échoué, depuis 40 minutes. Les écrans continuent de jouer.']]) },
+      errors: { ...base.errors, value: '2' } } }
+};
+const pr = (n, t) => `<li><a href="https://github.com/linkivi-dev/linkivi/pull/${n}">PR ${n}</a><span>${t}</span></li>`;
+const pass = '<div class="field"><label>Mot de passe de déploiement<input type="password" autocomplete="off"></label></div>';
+const foot = (t, i) => `<div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="button">${ic(i, 'i-sm')}${t}</button></div>`;
+const step = (s, t) => `<li class="step-${s}">${s === 'ok' ? ic('check-circle', 'i-sm') : s === 'bad' ? ic('alert', 'i-sm') : '<span class="step-dot"></span>'}${t}</li>`;
+const U = {
+  app: { name: 'Déployer le serveur', body: `<p class="versions"><code>5fcfdaf</code> en place<span aria-hidden="true">→</span><b><code>03e11af</code></b> prête, tests passés</p><h3>4 PR seront installées</h3><ul class="pr-list">${pr(147, 'Garder une zone repliée avant la fin du chargement de la page')}${pr(144, 'Images et vidéos de Canva, Immich et Google Drive dans les 4 applications')}${pr(143, 'Animer chaque action au centre de l\'écran')}${pr(142, 'Lire les vidéos avec le lecteur d\'Android, menu réduit')}</ul><p class="muted">Une sauvegarde est faite avant. Linkivi s'arrête un court instant ; les écrans continuent de jouer.</p>${pass}`, foot: foot('Déployer le serveur', 'download') },
+  players: { name: 'Déployer les players', body: `<table class="how versions-table"><thead><tr><th>Player</th><th>En téléchargement</th><th>Après</th></tr></thead><tbody><tr><td>Android TV</td><td>1.0.421</td><td><b>1.0.428</b></td></tr><tr><td>Raspberry Pi</td><td>1.0.421</td><td><b>1.0.428</b></td></tr></tbody></table><p class="muted">Les Raspberry Pi se mettent à jour seuls entre 3 h et 4 h. Sur Android, la mise à jour se lance depuis les réglages du player. Les 5 dernières versions sont gardées. Le player web suit le serveur.</p>${pass}`, foot: foot('Déployer les players', 'download') },
+  restart: { name: 'Redémarrer Linkivi', body: `<p>La console et les pages des clients ne répondent pas pendant un court instant. Les écrans continuent de jouer.</p><p class="muted">Une conversion de vidéo en cours recommence depuis le début.</p>${pass}`, foot: foot('Redémarrer Linkivi', 'refresh') },
+  running: { name: 'Déploiement du serveur', body: `<ul class="steps">${step('ok', 'Sauvegarde faite')}${step('ok', 'Code récupéré')}${step('now', 'Compilation…')}${step('wait', 'Mise en place et redémarrage')}${step('wait', 'Vérification')}</ul><p class="muted">Vous pouvez fermer cette fenêtre, le déploiement continue. La page revient seule après le redémarrage.</p>`, foot: '' },
+  failed: { name: 'Le déploiement a échoué', body: `<ul class="steps">${step('ok', 'Sauvegarde faite')}${step('bad', 'La nouvelle version ne répond pas')}${step('ok', 'Version précédente remise : 5fcfdaf')}</ul><p>Linkivi marche, avec l'ancienne version.</p>`, foot: `<div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Fermer</button><button class="btn btn-primary" type="button">${ic('copy', 'i-sm')}Copier le journal pour Claude</button></div>` }
+};
+const upRow = (id, name, sub, label, icon, off) => `<li class="health-row"><span class="cell-main">${name}<span class="cell-sub">${sub}</span></span><span class="cell-state"><button class="btn btn-secondary btn-small" type="button" ${off ? 'disabled' : `data-up="${id}"`}>${ic(icon, 'i-sm')}${label}</button></span></li>`;
+const updates = k => `<div class="health"><section class="int-block"><h2 class="up-title">Mises à jour</h2><ul class="list">${k === 'ok'
+  ? upRow('app', 'Serveur', 'Version 5fcfdaf, 4 PR à installer', 'Déployer', 'download') + upRow('players', 'Players', '1.0.421 en téléchargement, 1.0.428 disponible', 'Déployer', 'download')
+  : upRow('app', 'Serveur', 'Version 03e11af, à jour', 'Déployer', 'download', true) + upRow('players', 'Players', '1.0.428 en téléchargement, à jour', 'Déployer', 'download', true)}${upRow('restart', 'Linkivi', 'Démarré aujourd\'hui à 12:16', 'Redémarrer', 'refresh')}</ul></section></div>`;
+const page = (k, d) => {
+  const bad = d.points.filter(p => p[0] === 'bad').length, warn = d.points.length - bad;
+  const again = `<button class="btn-ghost-inline" type="button">${ic('refresh', 'i-sm')}Vérifier à nouveau</button>`;
+  const sum = d.points.length
+    ? `<div class="sum-head"><span class="sum-icon is-bad">${ic('alert')}</span><div><h2>${bad} problème, ${warn} point à surveiller</h2><p>Vérifié à 21:42. ${again}</p></div></div><ul class="sum-list">${d.points.map(p => `<li>${tag(p[0])}<span>${p[1]}</span>${p[2]}</li>`).join('')}</ul>`
+    : `<div class="sum-head"><span class="sum-icon is-ok">${ic('check-circle')}</span><div><h2>Tout va bien</h2><p>Vérifié à 21:42. ${again}</p></div></div>`;
+  const cards = Object.entries(d.cards).map(([id, c]) => `<button type="button" class="health-card is-${c.s}" data-open="${k}:${id}"><span class="card-top">${ic(c.icon)}<span>${c.name}</span>${c.s === 'bad' || c.s === 'warn' ? tag(c.s) : c.s === 'ok' ? '<span class="card-ok" role="img" aria-label="Bien"></span>' : ''}</span><span class="card-value"><b>${c.value}</b> ${c.unit}</span><span class="card-sub">${c.sub}</span></button>`).join('');
+  return `<div class="page-head"><div><h1>État du serveur</h1></div><div class="actions">${btn('Alertes', 'mail').replace(' btn-small', '')}</div></div>
+  <div class="health"><div class="health-summary">${sum}</div></div><div class="health"><div class="health-cards">${cards}</div></div>${updates(k)}`;
+};
+const nav = n => `<nav class="side-nav" aria-label="Menu de la console"><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span><span class="nav-group" style="padding-top:0">Console de la plateforme</span>${[['building', 'Clients'], ['credit-card', 'Offres'], ['plug', 'Intégrations'], ['mail', 'E-mails'], ['server', 'État du serveur']].map(([i, t], k) => `<a class="nav-item" href="#bien" ${k === 4 ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 4 && n ? `<span class="nav-mark">${n}</span>` : ''}</a>`).join('')}</nav>`;
+for (const f of document.querySelectorAll('[data-page]')) {
+  const d = D[f.dataset.page], main = `<main class="page-full">${page(f.dataset.page, d)}</main>`;
+  f.innerHTML = 'phone' in f.dataset ? `<div class="top"><span class="wordmark"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>${ic('menu')}</div>${main}` : 'bare' in f.dataset ? main : `<div class="app">${nav(d.points.filter(p => p[0] === 'bad').length)}${main}</div>`;
+}
+const modal = c => `<div class="modal modal-wide" role="dialog" aria-label="${c.name}"><div class="modal-head"><h2>${c.name}</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div><div class="modal-body health">${c.body}</div>${c.foot || ''}</div>`;
+document.getElementById('windows').innerHTML = [['ok', 'server'], ['bad', 'backup'], ['ok', 'videos'], ['bad', 'outside'], ['ok', 'errors'], ['ok', 'screens']].map(([k, id]) => `<div><p class="frame-label"><b>${D[k].cards[id].name}</b></p><div class="frame frame-modal"><div class="overlay">${modal(D[k].cards[id])}</div></div></div>`).join('');
+document.getElementById('deploys').innerHTML = [['app', 'Bouton « Déployer » du serveur'], ['players', 'Bouton « Déployer » des players'], ['restart', 'Bouton « Redémarrer »'], ['running', 'Pendant un déploiement'], ['failed', 'Si la nouvelle version ne démarre pas']].map(([id, t]) => `<div><p class="frame-label"><b>${t}</b></p><div class="frame frame-modal"><div class="overlay">${modal(U[id])}</div></div></div>`).join('');
+const live = document.getElementById('live');
+let from;
+const close = () => { live.hidden = true; live.innerHTML = ''; from?.focus(); };
+document.addEventListener('click', e => {
+  const card = e.target.closest('[data-open], [data-up]');
+  if (card?.dataset.up) { from = card; live.innerHTML = modal(U[card.dataset.up]); live.hidden = false; live.classList.toggle('dark', !!card.closest('.dark')); live.querySelector('input')?.focus(); }
+  else if (card) { const [k, id] = card.dataset.open.split(':'); from = card; live.innerHTML = modal(D[k].cards[id]); live.hidden = false; live.classList.toggle('dark', !!card.closest('.dark')); live.querySelector('.modal-close').focus(); }
+  else if (!live.hidden && (e.target === live || e.target.closest('#live .modal-close, #live [data-close]'))) close();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !live.hidden) close(); });
+const set = d => { document.body.classList.toggle('dark', d); document.getElementById('th-light').setAttribute('aria-pressed', !d); document.getElementById('th-dark').setAttribute('aria-pressed', d); };
+document.getElementById('th-light').addEventListener('click', () => set(false));
+document.getElementById('th-dark').addEventListener('click', () => set(true));
+}
+</script>
+</body>
+</html>

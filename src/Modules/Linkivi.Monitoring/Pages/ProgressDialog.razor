@@ -1,0 +1,71 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* How the last request goes (rule 38). health.js reads it again every 3 seconds, even while Linkivi restarts. *@
+<div class="overlay" data-progress="@Run.Result">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="health-dialog">
+    <div class="modal-head">
+      <h2 id="health-dialog">@T[Run.Result is RunResult.Running or RunResult.Succeeded ? "Progress_" + Run.Action : "ProgressFailed"]</h2>
+      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body" aria-live="polite">
+      <ul class="steps">
+        @foreach (var (step, state) in Steps)
+        {
+          <li class="step-@state" data-step="@step">
+            @if (state == "ok")
+            {
+              <Icon Name="check-circle" Class="i-sm" />
+            }
+            else if (state == "bad")
+            {
+              <Icon Name="alert" Class="i-sm" />
+            }
+            else
+            {
+              <span class="step-dot"></span>
+            }
+            @T["Step_" + step]
+          </li>
+        }
+      </ul>
+      <p class="@(Run.Result == RunResult.Running ? "muted" : "")">@T["Result_" + Run.Result]@(Run.EndedAt is { } end ? " " + T["EndedAt", Words.Moment(end)] : "")</p>
+      @if (HasFailed && Run.Log.Length > 0)
+      {
+        <pre class="error-detail">@Run.Log</pre>
+      }
+    </div>
+    @if (Run.Result != RunResult.Running)
+    {
+      <div class="modal-foot">
+        <a class="btn btn-secondary" href="@ConsoleLayout.HealthPath">@T["Close"]</a>
+        @if (HasFailed)
+        {
+          <button class="btn btn-primary" type="button" data-copy="@($"{T["LogAsk"]}\n\n{Run.Log}")" data-copied="@T["Copied"]" data-copied-text="@T["Copied"]"><Icon Name="copy" Class="i-sm" />@T["CopyLog"]</button>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@code {
+  private static readonly string[] ServerSteps = ["sauvegarde", "code", "compilation", "installation", "verification"];
+  private static readonly string[] RestartSteps = ["redemarrage", "verification"];
+
+  [Parameter, EditorRequired]
+  public ServerRun Run { get; set; } = null!;
+
+  private bool HasFailed => Run.Result is not (RunResult.Running or RunResult.Succeeded);
+
+  private IEnumerable<(string Step, string State)> Steps
+  {
+    get
+    {
+      string[] all = Run.Action switch { ServerAction.Server => ServerSteps, ServerAction.Restart => RestartSteps, _ => ["players"] };
+      // The return to the former version comes after a failed check, and only then.
+      var at = Run.Step == "retour" ? all.Length - 1 : Math.Max(0, Array.IndexOf(all, Run.Step));
+      var steps = all.Select((step, i) => (step, i < at || Run.Result == RunResult.Succeeded ? "ok" : i > at ? "wait" : HasFailed || Run.Step == "retour" ? "bad" : "now"));
+      return Run.Step == "retour" ? steps.Append(("retour", Run.Result switch { RunResult.PutBack => "ok", RunResult.Running => "now", _ => "bad" })) : steps;
+    }
+  }
+}

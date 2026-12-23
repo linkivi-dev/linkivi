@@ -69,6 +69,8 @@ public partial class ApplicationPageTests(PostgresFixture postgres)
         await PostAsync(team, Page, "health", ("Do", "check"));
         var page = await PageAsync(team, Page);
 
+        Assert.Contains("data-card=\"Outside\" data-level=\"Watch\"", page, StringComparison.Ordinal);
+        Assert.Contains("À regarder : paiements Stripe", page, StringComparison.Ordinal);
         Assert.Contains("data-point=\"Payments\"", page, StringComparison.Ordinal);
         Assert.Contains("pas pu livrer 2 notifications", page, StringComparison.Ordinal);
     }
@@ -80,7 +82,7 @@ public partial class ApplicationPageTests(PostgresFixture postgres)
         await using var host = TeamHost(await postgres.CreateDatabaseAsync(), clock);
         var team = await host.SignedInClientAsync(Team);
         var logger = host.Service<ILoggerFactory>().CreateLogger("Linkivi.Essai");
-        var empty = await PageAsync(team, Page);
+        var empty = await PageAsync(team, $"{Page}?open=errors");
 
         LogBroken(logger, "Rachat confidentiel", new InvalidOperationException("No screen named 'Rachat confidentiel'"));
         LogBroken(logger, "Autre", new InvalidOperationException("No screen named 'Autre'"));
@@ -88,7 +90,7 @@ public partial class ApplicationPageTests(PostgresFixture postgres)
         clock.Offset = TimeSpan.FromDays(1);
         LogBroken(logger, "Encore", new InvalidOperationException("No screen named 'Encore'"));
         await CheckAsync(host);
-        var page = await PageAsync(team, Page);
+        var page = await PageAsync(team, $"{Page}?open=errors");
         await using var scope = host.Request();
         var line = Assert.Single(await scope.ServiceProvider.GetRequiredService<ErrorBook>().ReadAsync(TestContext.Current.CancellationToken), e => e.Source == "Linkivi.Essai");
         var detail = await PageAsync(team, $"{Page}?error={line.Key}");

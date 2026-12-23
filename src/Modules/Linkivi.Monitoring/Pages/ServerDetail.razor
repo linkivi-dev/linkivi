@@ -1,0 +1,86 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The machine (rule 29): what fills the disk, the forgotten files, the memory, the processor and Debian's updates. *@
+@if (Now.Server.Disk is { } disk)
+{
+  <div class="list" id="Disk"><div class="disk" data-level="@HealthRules.Level(HealthKey.Disk, Now)">
+    <div class="disk-head"><span><b>@T["Percent", disk.Percent]</b> @T["DiskOf", Words.Size(disk.Total)]</span>@Light(HealthKey.Disk)</div>
+    <div class="disk-bar" role="img" aria-label="@T["DiskLabel", disk.Percent]">
+      @foreach (var part in Parts(disk))
+      {
+        <span class="k@(part.Number)" style="width:@Width(part.Bytes, disk.Total)%" title="@($"{T["Disk_" + part.Name]} : {Words.Size(part.Bytes)}")"></span>
+      }
+    </div>
+    <dl class="disk-list">
+      @foreach (var part in Parts(disk).Append((Name: "Free", Bytes: disk.Free, Number: 6)))
+      {
+        <div><span class="dot k@(part.Number)"></span><dt>@T["Disk_" + part.Name]</dt><dd>@Words.Size(part.Bytes)</dd></div>
+      }
+    </dl>
+    <p class="muted">@Words.Full(Now.DaysToFull) @T["DiskHelp"] <a href="@ConsoleLayout.IntegrationsPath">@T["DiskHelpLink"]</a></p>
+  </div></div>
+}
+<ul class="list">
+  @if (Now.Server.Disk is null)
+  {
+    <HealthRow Id="Disk" Name="@T["Disk"]" Text="@T["Unread"]" Level="HealthLevel.Unknown" />
+  }
+  <HealthRow Id="Memory" Name="@T["MemoryAndProcessor"]" Text="@LoadText"
+             Level="@((HealthLevel)Math.Max((int)HealthRules.Level(HealthKey.Memory, Now), (int)HealthRules.Level(HealthKey.Processor, Now)))" />
+  <HealthRow Id="Programs" Name="@T["Programs"]" Level="@(Now.Server.Caddy == UnitState.Stopped ? HealthLevel.Problem : HealthLevel.Good)" Text="@ProgramsText"
+             Label="@(Now.Server.Caddy == UnitState.Stopped ? null : T["Unit_Running"].Value)"
+             Command="@(Now.Server.Caddy == UnitState.Stopped ? HealthWords.Command(HealthKey.Caddy, Now) : null)" />
+  <HealthRow Id="Certificates" Name="@T["Certificates"]" Level="certificates" Text="@CertificatesText"
+             Command="@(certificates >= HealthLevel.Watch ? HealthWords.Command(HealthKey.Certificates, Now) : null)" Why="@T["CertificatesWhy"]" />
+  <HealthRow Id="Updates" Name="@(Now.Server.System ?? "Debian")" Level="HealthRules.Level(HealthKey.Updates, Now)" Text="@SystemText"
+             Command="@(HealthRules.Level(HealthKey.Updates, Now) == HealthLevel.Watch ? HealthWords.Command(HealthKey.Updates, Now) : null)" />
+</ul>
+
+@code {
+  private HealthLevel certificates;
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string LoadText => (Now.Server.Memory, Now.Server.Processor) switch
+  {
+    ({ } memory, { } load) => $"{T["MemoryText", Words.Size(memory.Used), Words.Size(memory.Total)]}, {T["ProcessorText", load]}",
+    ({ } memory, null) => T["MemoryText", Words.Size(memory.Used), Words.Size(memory.Total)],
+    (null, { } load) => HealthWords.Upper(T["ProcessorText", load]),
+    _ => T["Unread"],
+  };
+
+  private string ProgramsText => Now.Server.Caddy == UnitState.Running
+      ? T["ProgramsText", ErrorBook.Version, Now.Database.Version]
+      : T["ProgramsWithout", ErrorBook.Version, Now.Database.Version, T["Unit_" + Now.Server.Caddy]];
+
+  private string CertificatesText => certificates == HealthLevel.Unknown ? T["Unread"]
+      : Now.Server.Certificates.FirstOrDefault(c => c.EndsAt is null) is { } none ? T["Point_CertificateNone", none.Host]
+      : T["CertificatesText", string.Join(", ", Now.Server.Certificates.Select(c => c.Host)), Words.Day(Now.Server.Certificates.Min(c => c.EndsAt!.Value))];
+
+  private string SystemText => UpdatesText + (Now.Server.Uptime is { } uptime ? " " + T["UpFor", Words.Length(uptime)] : "");
+
+  private string UpdatesText => Now.Server.Updates switch
+  {
+    null => T["Unread"],
+    { Pending: 0 } u => T["UpToDate"] + " " + T[u.Restart ? "RestartNeeded" : "NoRestart"],
+    var u => Words.Many("Pending", u.Pending) + (u.Security > 0 ? ", " + Words.Many("OfSecurity", u.Security) : "") + ". " + T[u.Restart ? "RestartNeeded" : "NoRestart"],
+  };
+
+  protected override void OnParametersSet() => certificates = HealthRules.Level(HealthKey.Certificates, Now);
+
+  private IEnumerable<(string Name, long Bytes, int Number)> Parts(DiskReading disk)
+  {
+    var (media, database, backups, work) = (Now.Conversions.LibraryBytes, Now.Database.Bytes, Now.Server.Backup.Success?.FolderBytes ?? 0, Now.Conversions.WorkBytes);
+    return
+    [
+      ("Media", media, 1), ("Database", database, 2), ("Backups", backups, 3), ("Conversions", work, 4),
+      ("Rest", Math.Max(0, disk.Used - media - database - backups - work), 5),
+    ];
+  }
+
+  private static string Width(long bytes, long total) => (100d * bytes / total).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+  private RenderFragment Light(HealthKey key) => @<span class="@HealthWords.Tag(HealthRules.Level(key, Now))">@T["Level_" + HealthRules.Level(key, Now)]</span>;
+}

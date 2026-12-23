@@ -1,0 +1,38 @@
+@inject IStringLocalizer<HealthText> T
+
+@* One measure, and its light; a click opens its details. *@
+<a class="health-card @(Level switch { HealthLevel.Problem => "is-bad", HealthLevel.Watch => "is-warn", _ => "" })" href="@HealthCards.Link(Id)" data-card="@Id" data-level="@Level">
+  <span class="card-top">
+    <Icon Name="@IconName" /><span>@T["Card_" + Id]</span>
+    @if (Level >= HealthLevel.Watch)
+    {
+      <span class="@HealthWords.Tag(Level)">@T["Level_" + Level]</span>
+    }
+    else if (Level == HealthLevel.Good)
+    {
+      <span class="card-ok" role="img" aria-label="@T["Level_Good"]"></span>
+    }
+  </span>
+  <span class="card-value"><b>@Value</b> @Unit</span>
+  <span class="card-sub">@Sub</span>
+</a>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthCard Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public string IconName { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public HealthLevel Level { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Value { get; set; } = "";
+
+  [Parameter]
+  public string? Unit { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Sub { get; set; } = "";
+}

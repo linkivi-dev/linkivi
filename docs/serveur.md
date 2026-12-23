@@ -139,11 +139,25 @@ Finir par la [sauvegarde de chaque nuit](#la-base-et-les-réglages-chaque-nuit).
 
 ## Mettre à jour
 
+### Depuis la console
+
+**Console › État du serveur › Mises à jour** : déployer le serveur, déployer les players, redémarrer Linkivi. À installer une fois ; la commande demande un mot de passe de déploiement (12 caractères au moins), à garder dans un gestionnaire de mots de passe :
+
+```bash
+sudo bash /opt/linkivi-src/scripts/installer-commande.sh
+```
+
+La relancer change le mot de passe et lève un blocage. Pour retirer les boutons : `sudo systemctl disable --now linkivi-commande.socket && sudo rm -f /run/linkivi-commande.sock`. Une demande laisse son journal dans `/var/lib/linkivi-commande/journal.txt`.
+
+### En ligne de commande
+
 ```bash
 sudo linkivi-sauvegarde             # voir « Sauvegarder »
 sudo bash deployer.sh               # l'application
 sudo bash deployer-players.sh       # les players Android et Raspberry Pi
 ```
+
+Sans numéro, `deployer-players.sh` prend les players de la dernière version dont tous les tests sont passés. Si un player plus récent est déjà en place (mis à la main), il reste.
 
 `deployer.sh` ne se met pas à jour lui-même. Quand il a changé dans le dépôt, après un passage :
 
@@ -160,10 +174,13 @@ sudo systemctl restart linkivi
 
 ### Revenir à la version précédente
 
+`deployer.sh` la remet seul si la nouvelle ne répond pas après 2 minutes et n'a pas changé la base ; la nouvelle est alors gardée dans `/opt/linkivi.cassee`. Sinon, à la main.
+
 À faire **avant** de relancer `deployer.sh` : chaque passage remplace la version gardée par celle en place, même si elle est cassée.
 
 ```bash
 sudo systemctl stop linkivi
+sudo rm -rf /opt/linkivi.cassee
 sudo mv /opt/linkivi /opt/linkivi.cassee
 sudo mv /opt/linkivi.precedente /opt/linkivi
 sudo systemctl start linkivi

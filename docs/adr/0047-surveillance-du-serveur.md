@@ -4,6 +4,8 @@
 - **Date** : 2026-12-23
 - **Décidé par** : Ludovic Prieur, avec les 11 décisions de la maquette `console-etat-serveur.html`
 
+> Le bouton « Redémarrer » écarté ici existe depuis l'[ADR 0050](0050-deployer-depuis-la-console.md), sans donner de droits à Linkivi.
+
 ## Contexte
 Rien ne prévient aujourd'hui d'un disque plein, d'une sauvegarde manquée ou d'une conversion bloquée. La page « État du serveur » (`administration.md`, règles 28 à 35) doit le montrer et l'alerter. Linkivi tourne sous un compte sans droits, qui ne lit pas les sauvegardes : elles contiennent des mots de passe.
 
