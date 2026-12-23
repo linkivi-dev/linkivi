@@ -52,6 +52,11 @@ internal static class DriveWords
             badges.Add((text["DriveBadgeEach", drive.SecondsPerImage], false));
         }
 
+        if (ContentBadges.Transition(drive.Transition, drive.TransitionSpeed, words) is { } transition)
+        {
+            badges.Add((transition, false));
+        }
+
         if (ContentBadges.Period(drive.From, drive.To, words) is { } period)
         {
             badges.Add((period, false));

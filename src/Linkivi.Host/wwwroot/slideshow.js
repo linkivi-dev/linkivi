@@ -191,6 +191,15 @@
       totals();
     });
 
+    // « Revoir la transition »: the next one that passes comes in (transitions.js).
+    form.addEventListener("linkivi:next", (event) => {
+      const all = chips();
+      if (open !== "all" || !all.length) return;
+      shown = all[(all.findIndex((chip) => chip.dataset.id === shown) + 1) % all.length].dataset.id;
+      show();
+      event.detail.seconds = secondsOf(shown);
+    });
+
     select(form.dataset.open);
   }
 }

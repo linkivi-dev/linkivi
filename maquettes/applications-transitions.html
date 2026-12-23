@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transition et vitesse des applications</title>
 <meta name="claude:search" content="Maquette proposée d'un logiciel d'affichage dynamique : le réglage Transition, identique dans six applications (diaporamas d'images et de vidéos, Immich, Canva, Google Slides, Google Drive), avec une nouvelle vitesse Lent, Normal ou Rapide. Une fenêtre de réglages interactive joue la transition dans l'aperçu ; suivent la liste des applications avec avant et après, les durées, les états et les décisions à prendre.">
-<!-- Statut : proposée le 2026-12-23. Change les règles 39, 91, 110, 127 et 130 ter de docs/specs/applications.md.
+<!-- Statut : validée le 2026-12-23 avec les 7 recommandations (« ok tu peux coder »). Écart du code : les boutons gardent la largeur de
+     leur texte, comme les autres choix de la fenêtre. Change les règles 39, 91, 110, 127 et 130 ter de docs/specs/applications.md.
      Composant à coder : TransitionField.razor (deux SegmentedChoice : « Transition » et « TransitionSpeed »), utilisé par
      SlideshowDialog, ImmichDialog, CanvaDialog, GoogleDialog et DriveDialog. -->
 <style>

@@ -43,6 +43,9 @@ public abstract record PagesSettings
     /// <summary><see cref="SlideshowSettings.Fade"/> (the default), <see cref="SlideshowSettings.Slide"/> or <see cref="SlideshowSettings.NoTransition"/> (rule 91).</summary>
     public string Transition { get; init; } = SlideshowSettings.Fade;
 
+    /// <summary><see cref="SlideshowSettings.Slow"/>, <see cref="SlideshowSettings.NormalSpeed"/> (the default) or <see cref="SlideshowSettings.Fast"/> (rule 39 bis).</summary>
+    public string TransitionSpeed { get; init; } = SlideshowSettings.NormalSpeed;
+
     public DateOnly? From { get; init; }
 
     public DateOnly? To { get; init; }
@@ -74,6 +77,7 @@ public abstract record PagesSettings
         Media = Played.Take(MaxPages).Select(p => new SlideshowMedia(p)).ToList(),
         SecondsPerImage = SecondsPerPage,
         Transition = Transition,
+        TransitionSpeed = TransitionSpeed,
         Fit = Fit,
         Background = BackgroundShown,
         BackgroundColor = BackgroundColor,

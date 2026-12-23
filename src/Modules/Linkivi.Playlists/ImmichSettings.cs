@@ -62,6 +62,9 @@ public sealed record ImmichSettings
 
     public string Transition { get; init; } = SlideshowSettings.Fade;
 
+    /// <summary><see cref="SlideshowSettings.Slow"/>, <see cref="SlideshowSettings.NormalSpeed"/> (the default) or <see cref="SlideshowSettings.Fast"/> (rule 39 bis).</summary>
+    public string TransitionSpeed { get; init; } = SlideshowSettings.NormalSpeed;
+
     /// <summary><see cref="ContentSettings.Whole"/> (the default) or <see cref="ContentSettings.Fill"/>.</summary>
     public string Fit { get; init; } = ContentSettings.Whole;
 

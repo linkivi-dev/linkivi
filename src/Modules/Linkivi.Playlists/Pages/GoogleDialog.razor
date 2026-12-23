@@ -78,11 +78,7 @@
           }
           <div class="total"><span data-total-label>@T["TotalSlides", Shown.PlayedCount, Linkivi.Ui.DurationText.Format(Shown.SecondsPerPage)]</span><b data-total>@Durations.Clock(Shown.TotalSeconds)</b></div>
         </div>
-        <div class="set">
-          <div class="set-title"><b>@W["SlidesTransition"]</b></div>
-          <SegmentedChoice Name="Transition" Legend="@W["SlidesTransition"]" LegendClass="sr-only" Value="@Shown.Transition"
-                           Options="@([(SlideshowSettings.Fade, W["TransitionFade"].Value), (SlideshowSettings.Slide, W["TransitionSlide"].Value), (SlideshowSettings.NoTransition, W["TransitionNone"].Value)])" />
-        </div>
+        <TransitionField Transition="@Shown.Transition" Speed="@Shown.TransitionSpeed" />
         <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
                       To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
         <FitFields Values="Framing" Errors="Errors" />

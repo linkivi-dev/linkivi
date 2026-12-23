@@ -63,6 +63,10 @@ public class GoogleDriveTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("0:33");
         await strip.Nth(3).Locator("[data-go]").ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-stage-label]")).ToHaveTextAsync("· 4 sur 4");
+        await dialog.Locator("[data-transition-field]").GetByText("Rapide", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-stage-label]")).ToHaveTextAsync("· 1 sur 4");
+        await strip.Last.GetByRole(AriaRole.Button).ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-stage-label]")).ToHaveTextAsync("· 4 sur 4");
         await dialog.GetByText("Son des vidéos", new() { Exact = true }).ClickAsync();
         await page.WaitForFunctionAsync(Loaded);
         await RunningLinkivi.CaptureAsync(page, "drive-fenetre-modifiee");

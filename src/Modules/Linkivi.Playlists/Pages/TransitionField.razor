@@ -1,0 +1,28 @@
+@* How each element of a content comes in and how fast (applications.md, rules 39 and 39 bis; maquette applications-transitions): the same
+   setting in every application that has it. The speed is hidden while the transition is « Aucune », and kept. transitions.js plays it in
+   the preview. *@
+@inject IStringLocalizer<PlaylistText> T
+<div class="set transition-field" data-transition-field>
+  <div class="set-title"><b>@T["SlidesTransition"]</b></div>
+  <SegmentedChoice Name="Transition" Legend="@T["SlidesTransition"]" LegendClass="sr-only" Value="@Transition"
+                   Options="@(Video
+                     ? [(SlideshowSettings.FadeBlack, T["TransitionFadeBlack"].Value), (SlideshowSettings.NoTransition, T["TransitionNone"].Value)]
+                     : [(SlideshowSettings.Fade, T["TransitionFade"].Value), (SlideshowSettings.Slide, T["TransitionSlide"].Value), (SlideshowSettings.NoTransition, T["TransitionNone"].Value)])" />
+  <div class="speed-line">
+    <span aria-hidden="true">@T["TransitionSpeed"]</span>
+    <SegmentedChoice Name="TransitionSpeed" Legend="@T["TransitionSpeedLegend"]" LegendClass="sr-only" Value="@Speed"
+                     Options="@([(SlideshowSettings.Slow, T["SpeedSlow"].Value), (SlideshowSettings.NormalSpeed, T["SpeedNormal"].Value), (SlideshowSettings.Fast, T["SpeedFast"].Value)])" />
+  </div>
+</div>
+
+@code {
+  /// <summary>A slideshow of videos: « Fondu au noir » or « Aucune ».</summary>
+  [Parameter]
+  public bool Video { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Transition { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Speed { get; set; } = "";
+}

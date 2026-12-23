@@ -332,6 +332,14 @@
   <data name="TransitionSlide" xml:space="preserve"><value>Glisser</value></data>
   <data name="TransitionNone" xml:space="preserve"><value>Aucune</value></data>
   <data name="TransitionFadeBlack" xml:space="preserve"><value>Fondu au noir</value></data>
+  <data name="TransitionSpeed" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="TransitionSpeedLegend" xml:space="preserve"><value>Vitesse de la transition</value></data>
+  <data name="SpeedSlow" xml:space="preserve"><value>Lent</value></data>
+  <data name="SpeedNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="SpeedFast" xml:space="preserve"><value>Rapide</value></data>
+  <data name="BadgeTransitionSlow" xml:space="preserve"><value>{0} · lent</value></data>
+  <data name="BadgeTransitionFast" xml:space="preserve"><value>{0} · rapide</value></data>
+  <data name="TransitionAgain" xml:space="preserve"><value>Revoir la transition</value></data>
   <data name="MotionAlternate" xml:space="preserve"><value>Alterné</value></data>
   <data name="SlidesTotal" xml:space="preserve"><value>Durée totale</value></data>
   <data name="SlidesTotalImages" xml:space="preserve"><value>{0} images</value></data>

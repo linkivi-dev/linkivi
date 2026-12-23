@@ -95,10 +95,9 @@ internal static class ContentBadges
             badges.Add(text["BadgeRandom"]);
         }
 
-        var transition = slides.TransitionFor(content.Application);
-        if (transition != (video ? SlideshowSettings.NoTransition : SlideshowSettings.Fade))
+        if (Transition(slides.TransitionFor(content.Application), slides.TransitionSpeed, text, video ? SlideshowSettings.NoTransition : SlideshowSettings.Fade) is { } transition)
         {
-            badges.Add(text[transition switch { SlideshowSettings.Slide => "TransitionSlide", SlideshowSettings.NoTransition => "TransitionNone", _ => "TransitionFadeBlack" }]);
+            badges.Add(transition);
         }
 
         if (slides.Motion != ContentSettings.NoMotion)
@@ -127,6 +126,25 @@ internal static class ContentBadges
         }
 
         return badges;
+    }
+
+    /// <summary>« Glisser », « Fondu · lent », or null for the <paramref name="usual"/> transition at its normal speed (rules 35 and 39 bis).</summary>
+    public static string? Transition(string transition, string speed, IStringLocalizer<PlaylistText> text, string usual = SlideshowSettings.Fade)
+    {
+        var plain = transition == SlideshowSettings.NoTransition || speed == SlideshowSettings.NormalSpeed;
+        if (plain && transition == usual)
+        {
+            return null;
+        }
+
+        var name = text[transition switch
+        {
+            SlideshowSettings.Slide => "TransitionSlide",
+            SlideshowSettings.NoTransition => "TransitionNone",
+            SlideshowSettings.FadeBlack => "TransitionFadeBlack",
+            _ => "TransitionFade",
+        }].Value;
+        return plain ? name : text[speed == SlideshowSettings.Slow ? "BadgeTransitionSlow" : "BadgeTransitionFast", name].Value;
     }
 
     /// <summary>« 1.12.2026 – 31.12.2026 », « dès le 1.12.2026 », « jusqu'au 31.12.2026 », or null every day.</summary>

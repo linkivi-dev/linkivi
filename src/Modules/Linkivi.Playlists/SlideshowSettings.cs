@@ -57,6 +57,9 @@ public sealed record SlideshowSettings
     public const string Slide = "slide";
     public const string NoTransition = "none";
     public const string FadeBlack = "fade-black";
+    public const string Slow = "slow";
+    public const string NormalSpeed = "normal";
+    public const string Fast = "fast";
     public const string Alternate = "alternate";
     public const int MinMedia = 1;
     public const int MaxMedia = 100;
@@ -75,6 +78,9 @@ public sealed record SlideshowSettings
     /// null for the application's default (rule 39).
     /// </summary>
     public string? Transition { get; init; }
+
+    /// <summary><see cref="Slow"/>, <see cref="NormalSpeed"/> or <see cref="Fast"/>, kept even without transition (rule 39 bis).</summary>
+    public string TransitionSpeed { get; init; } = NormalSpeed;
 
     /// <summary>Images only: none, zoom in, zoom out or <see cref="Alternate"/> (rule 40).</summary>
     public string Motion { get; init; } = ContentSettings.NoMotion;
@@ -96,6 +102,9 @@ public sealed record SlideshowSettings
 
     /// <summary>The name in the playlist (rule 42).</summary>
     public string? Name { get; init; }
+
+    /// <summary>The speed posted by a window; anything else is « Normal ».</summary>
+    public static string SpeedOf(string? text) => text is Slow or Fast ? text : NormalSpeed;
 
     public string TransitionFor(string application) => Transition ?? (application == Applications.VideoSlides ? NoTransition : Fade);
 

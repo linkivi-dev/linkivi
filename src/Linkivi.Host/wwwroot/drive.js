@@ -36,7 +36,7 @@
 
     const show = (chip) => {
       const picture = chip?.querySelector("[data-go]")?.dataset.go;
-      if (picture) stage.querySelectorAll("img").forEach((img) => { img.src = picture; });
+      if (picture) stage.querySelectorAll(":scope > img").forEach((img) => { img.src = picture; });
       chips().forEach((other) => other.classList.toggle("on", other === chip));
       update();
     };
@@ -44,6 +44,14 @@
     strip.addEventListener("click", (event) => {
       const chip = event.target.closest("[data-go]")?.closest(".slide-chip");
       if (chip) show(chip);
+    });
+    // « Revoir la transition »: the next one that passes comes in (transitions.js).
+    form.addEventListener("linkivi:next", (event) => {
+      const all = chips();
+      const on = all.findIndex((chip) => chip.classList.contains("on"));
+      const next = [...all.slice(on + 1), ...all.slice(0, on + 1)].find((chip) => passes(chip) && chip.querySelector("[data-go]")?.dataset.go) ?? all[on];
+      show(next);
+      event.detail.seconds = next?.dataset.video ? Number(next.dataset.seconds) : secondsOf();
     });
     files.addEventListener("click", (event) => {
       const row = event.target.closest("[data-drive-remove]")?.closest("li");

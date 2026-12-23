@@ -58,7 +58,7 @@ public class GoogleDriveTests(PostgresFixture postgres)
         var player = await PlayerAsync(host, owner, horizon, list);
 
         using var saved = await SaveAsync(host, owner, horizon, list, content, ["drive-visit", "drive-plan", "drive-front"], ["drive-visit", "drive-front"],
-            ("Order", "random"), ("Seconds", "0:15"), ("Sound", "on"), ("Volume", "60"), ("Name", "Le Siège en images"));
+            ("Order", "random"), ("Seconds", "0:15"), ("Sound", "on"), ("Volume", "60"), ("TransitionSpeed", "slow"), ("Name", "Le Siège en images"));
         using var none = await SaveAsync(host, owner, horizon, list, content, ["drive-visit"], []);
         var before = (await StateAsync(player)).Images;
         using var published = await PublishScreensAsync(owner);
@@ -68,8 +68,11 @@ public class GoogleDriveTests(PostgresFixture postgres)
         Assert.Contains("Gardez au moins un fichier coché.", await TextAsync(none), StringComparison.Ordinal);
         Assert.Equal((5, 2), (before.Count, after.Count));
         Assert.Equal([(true, 13, 60), (false, 15, 0)], after.Select(i => (i.Video, i.DurationSeconds, i.Volume)));
+        Assert.All(after, i => Assert.Equal(("fade", "slow"), (i.Transition, i.TransitionSpeed)));
         Assert.NotNull(after[0].Shuffle);
-        Assert.Contains("Le Siège en images", await PageAsync(owner, $"/playlists/{list}"), StringComparison.Ordinal);
+        var row = await PageAsync(owner, $"/playlists/{list}");
+        Assert.Contains("Le Siège en images", row, StringComparison.Ordinal);
+        Assert.Contains("Fondu · lent", row, StringComparison.Ordinal);
     }
 
     [Fact]

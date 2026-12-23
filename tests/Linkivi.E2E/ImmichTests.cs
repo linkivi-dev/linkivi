@@ -139,10 +139,16 @@ public class ImmichTests(RunningLinkivi linkivi)
         await Assertions.Expect(window.Locator("[data-immich-strip-item] input:checked")).ToHaveCountAsync(0);
         await window.GetByRole(AriaRole.Button, new() { Name = "Tout sélectionner" }).ClickAsync();
         await window.Locator("[data-immich-strip-item] input[type=checkbox]").First.UncheckAsync();
+        var transition = window.Locator("[data-transition-field]");
+        await transition.GetByText("Glisser", new() { Exact = true }).ClickAsync();
+        await transition.GetByText("Lent", new() { Exact = true }).ClickAsync();
+        await transition.ScrollIntoViewIfNeededAsync();
+        await RunningLinkivi.CaptureAsync(page, "immich-fenetre-transition");
         await window.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
         var row = page.Locator(".content-row", new() { HasText = "Équipes" });
         await Assertions.Expect(row).ToContainTextAsync("7 éléments");
+        await Assertions.Expect(row).ToContainTextAsync("Glisser · lent");
         await RunningLinkivi.CaptureAsync(page, "immich-liste");
     }
 }

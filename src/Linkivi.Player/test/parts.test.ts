@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { PlayerState } from "../src/api.ts";
 import { everyImage, everyWidget, showingOf } from "../src/parts.ts";
 
-const image = (url: string) => ({ url, durationSeconds: 8, video: false, fit: "contain", background: "blur", focusX: 50, focusY: 50, motion: "none", start: 0, volume: 0, transition: "fade" });
+const image = (url: string) => ({ url, durationSeconds: 8, video: false, fit: "contain", background: "blur", focusX: 50, focusY: 50, motion: "none", start: 0, volume: 0, transition: "fade", transitionSpeed: "normal" });
 const clock = { kind: "clock", place: "top-left", size: "medium", look: "dark" } as unknown as NonNullable<PlayerState["widgets"]>[number];
 const base = {
   revision: "r1", name: "Accueil", orientation: "landscape", rotation: 0,

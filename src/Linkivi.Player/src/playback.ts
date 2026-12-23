@@ -12,6 +12,7 @@ import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
 import { momentAt } from "./sync.ts";
+import { transitionOf } from "./transition.ts";
 import type { FeedArticle } from "./feed/render.ts";
 import { firstPages } from "./document/pages.ts";
 import { pagesOf, tableOf } from "./sheet/table.ts";
@@ -259,9 +260,9 @@ export class Playback {
       const clip = { start, end, volume: item.volume ?? 0, seconds: item.durationSeconds };
       // A synchronized zone keeps the share of each entry; elsewhere the next content comes as soon as the video is over.
       const timed = since === null ? { over: () => this.next?.() } : { elapsed: () => (this.clock() - since) / 1000 };
-      await this.stage.showVideo(source, { ...clip, ...timed }, item, item.transition);
+      await this.stage.showVideo(source, { ...clip, ...timed }, item, transitionOf(item));
     } else {
-      await this.stage.showImage(source, item, item.durationSeconds, item.transition);
+      await this.stage.showImage(source, item, item.durationSeconds, transitionOf(item));
     }
     return undefined;
   }

@@ -57,7 +57,7 @@ public class GoogleSlidesTests(PostgresFixture postgres)
 
         using var none = await WindowAsync(owner, list, content, await VersionAsync(host, horizon, list), ("Pages", "some"), ("Seconds", "0:10"));
         using var saved = await WindowAsync(owner, list, content, await VersionAsync(host, horizon, list),
-            ("Pages", "some"), ("Page", "1"), ("Page", "5"), ("Seconds", "0:20"), ("Transition", "slide"), ("Fit", "whole"), ("Name", "Accueil du Siège"));
+            ("Pages", "some"), ("Page", "1"), ("Page", "5"), ("Seconds", "0:20"), ("Transition", "slide"), ("TransitionSpeed", "fast"), ("Fit", "whole"), ("Name", "Accueil du Siège"));
         var (_, settings) = await ContentAsync(host, horizon, list);
 
         Assert.Contains("title=\"Diapositive ignorée dans Google Slides\"", window, StringComparison.Ordinal);
@@ -66,7 +66,7 @@ public class GoogleSlidesTests(PostgresFixture postgres)
         Assert.Contains("Choisissez au moins une diapositive.", WebUtility.HtmlDecode(await none.Content.ReadAsStringAsync(Ct)), StringComparison.Ordinal);
         Assert.Equal($"/playlists/{list}?done=Saved", Where(saved));
         Assert.Equal([1, 5], settings.Chosen);
-        Assert.Equal((2, 40, "slide", "Accueil du Siège"), (settings.Played.Count, settings.TotalSeconds, settings.Transition, settings.NameShown));
+        Assert.Equal((2, 40, "slide", "fast", "Accueil du Siège"), (settings.Played.Count, settings.TotalSeconds, settings.Transition, settings.TransitionSpeed, settings.NameShown));
     }
 
     [Fact]

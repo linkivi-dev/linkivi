@@ -89,6 +89,14 @@
 @keyframes look-zoom-out { from { transform: scale(1.08); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .look-stage .look-media { animation: none !important; } }
 
+/* Transition et vitesse (maquettes/applications-transitions.html, validée le 2026-12-23), jouées dans l'aperçu par transitions.js */
+.speed-line { display: flex; align-items: center; gap: 12px; }
+.speed-line > span { font-size: 13px; color: var(--text-2); }
+.transition-field:has([name="Transition"][value="none"]:checked) .speed-line { display: none; }
+.slideshow-window:has(.slide-panel[data-panel="all"][hidden]) [data-transition-again] { display: none; }
+.transition-cover, .transition-picture { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.transition-cover { z-index: 1; background: #000; }
+
 /* Dans la liste */
 .content-type .badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
 

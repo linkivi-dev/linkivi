@@ -42,7 +42,7 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await chips.First.DragToAsync(chips.Nth(1), new() { TargetPosition = new() { X = 90, Y = 20 } });
         await Assertions.Expect(chips.First).ToContainTextAsync("Façade");
         await dialog.GetByLabel("Durée par image").FillAsync("0:03");
-        await dialog.GetByText("Glisser", new() { Exact = true }).ClickAsync();
+        await TransitionPlaysInThePreviewAsync(page, dialog);
         await Assertions.Expect(dialog.Locator(".slide-all [data-total]")).ToHaveTextAsync("0:09");
 
         await chips.Filter(new() { HasText = "Hall" }).GetByRole(AriaRole.Button).ClickAsync();
@@ -86,6 +86,7 @@ public class SlideshowTests(RunningLinkivi linkivi)
 
         var shown = player.Locator("img.layer.visible");
         await Assertions.Expect(shown).ToHaveCountAsync(1);
+        await Assertions.Expect(player.Locator(".stage[data-transition='slide']")).ToHaveAttributeAsync("style", new Regex("--transition: ?1200ms"));
         var first = await shown.GetAttributeAsync("src");
         await Assertions.Expect(player.Locator("img.layer.visible")).Not.ToHaveAttributeAsync("src", first!, new() { Timeout = 10_000 });
         await RunningLinkivi.CaptureAsync(player, "diaporama-player");
@@ -206,5 +207,28 @@ public class SlideshowTests(RunningLinkivi linkivi)
 
         await player.WaitForFunctionAsync("() => window.videosShown >= 3", null, new() { Timeout = 40_000 });
         Assert.Equal(0, await player.EvaluateAsync<int>("() => window.restarts"));
+    }
+
+    /// <summary>Rules 39 to 39 ter: the speed goes with the transition, and each choice plays the next image in the preview; « Glisser » and « Lent » at the end.</summary>
+    private static async Task TransitionPlaysInThePreviewAsync(IPage page, ILocator dialog)
+    {
+        var field = dialog.Locator("[data-transition-field]");
+        var again = dialog.GetByRole(AriaRole.Button, new() { Name = "Revoir la transition" });
+        var speed = field.Locator(".speed-line");
+        await field.GetByText("Aucune", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(speed).ToBeHiddenAsync();
+        await Assertions.Expect(again).ToBeDisabledAsync();
+        await field.GetByText("Glisser", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(speed).ToBeVisibleAsync();
+
+        var position = dialog.Locator("[data-slide-position]");
+        await speed.GetByText("Lent", new() { Exact = true }).ClickAsync();
+        await Assertions.Expect(dialog.Locator(".transition-picture")).ToHaveCountAsync(2);
+        await RunningLinkivi.CaptureAsync(page, "transition-apercu");
+        await Assertions.Expect(dialog.Locator(".transition-cover")).ToHaveCountAsync(0);
+        var before = await position.InnerTextAsync();
+        await again.ClickAsync();
+        await Assertions.Expect(position).Not.ToHaveTextAsync(before);
+        await Assertions.Expect(dialog.Locator(".transition-cover")).ToHaveCountAsync(0);
     }
 }

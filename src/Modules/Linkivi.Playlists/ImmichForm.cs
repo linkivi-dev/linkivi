@@ -5,7 +5,7 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// Reads the window of an « Album Immich » content (applications.md, rules 109 to 111). Field names: Name, Choice (recent or all), Count,
-/// Order, Seconds, Sound, Volume, Transition, Fit, Background, Color, From, To, Checked once per item ticked in the strip and Listed once per item
+/// Order, Seconds, Sound, Volume, Transition, TransitionSpeed, Fit, Background, Color, From, To, Checked once per item ticked in the strip and Listed once per item
 /// the strip showed: an item copied after the window was opened keeps its tick.
 /// </summary>
 internal static class ImmichForm
@@ -46,6 +46,7 @@ internal static class ImmichForm
             SecondsPerPhoto = seconds,
             Volume = field("Sound") is "on" or "true" && int.TryParse(field("Volume"), NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? Math.Clamp(v, 1, 100) : 0,
             Transition = field("Transition") is SlideshowSettings.Slide or SlideshowSettings.NoTransition ? field("Transition")! : SlideshowSettings.Fade,
+            TransitionSpeed = SlideshowSettings.SpeedOf(field("TransitionSpeed")),
             Fit = fit,
             Background = fit == ContentSettings.Fill ? null : background,
             BackgroundColor = null,

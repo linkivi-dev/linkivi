@@ -46,10 +46,6 @@
   <data name="Total" xml:space="preserve"><value>{0} photos et {1} vidéos · {2} en tout</value></data>
   <data name="Sound" xml:space="preserve"><value>Son des vidéos</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume</value></data>
-  <data name="Transition" xml:space="preserve"><value>Transition</value></data>
-  <data name="Fade" xml:space="preserve"><value>Fondu</value></data>
-  <data name="Slide" xml:space="preserve"><value>Glissement</value></data>
-  <data name="NoTransition" xml:space="preserve"><value>Aucune</value></data>
   <data name="Framing" xml:space="preserve"><value>Cadrage</value></data>
   <data name="Whole" xml:space="preserve"><value>Image entière</value></data>
   <data name="Fill" xml:space="preserve"><value>Remplir l’écran</value></data>

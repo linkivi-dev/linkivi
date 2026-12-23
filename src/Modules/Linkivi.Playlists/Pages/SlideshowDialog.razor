@@ -47,13 +47,7 @@
               <SegmentedChoice Name="Order" Legend="@T["SlidesOrder"]" LegendClass="sr-only" Value="@Slides.Order"
                                Options="@([(SlideshowSettings.Sequence, T["SlidesOrderSequence"].Value), (SlideshowSettings.Random, T["SlidesOrderRandom"].Value)])" />
             </div>
-            <div class="set">
-              <div class="set-title"><b>@T["SlidesTransition"]</b></div>
-              <SegmentedChoice Name="Transition" Legend="@T["SlidesTransition"]" LegendClass="sr-only" Value="@Slides.TransitionFor(Content.Application)"
-                               Options="@(video
-                                 ? [(SlideshowSettings.NoTransition, T["TransitionNone"].Value), (SlideshowSettings.FadeBlack, T["TransitionFadeBlack"].Value)]
-                                 : [(SlideshowSettings.Fade, T["TransitionFade"].Value), (SlideshowSettings.Slide, T["TransitionSlide"].Value), (SlideshowSettings.NoTransition, T["TransitionNone"].Value)])" />
-            </div>
+            <TransitionField Video="video" Transition="@Slides.TransitionFor(Content.Application)" Speed="@Slides.TransitionSpeed" />
             @if (video)
             {
               <SoundField On="Values.Sound" Volume="Values.Volume" />
@@ -86,17 +80,20 @@
         <div class="preview">
           <div class="preview-toolbar">
             <h3>@T["Preview"] <span class="muted" data-slide-position></span></h3>
-            @if (Formats == PreviewFormats.Both)
-            {
-              <fieldset class="chips preview-formats">
-                <legend class="sr-only">@T["PreviewFormat"]</legend>
-                @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
-                {
-                  <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
-                    <Icon Name="@icon" Class="i-sm" />@T[key]</label>
-                }
-              </fieldset>
-            }
+            <span class="row-actions">
+              <TransitionAgain />
+              @if (Formats == PreviewFormats.Both)
+              {
+                <fieldset class="chips preview-formats">
+                  <legend class="sr-only">@T["PreviewFormat"]</legend>
+                  @foreach (var (format, key, icon) in new[] { ("landscape", "Landscape", "landscape"), ("portrait", "Portrait", "portrait") })
+                  {
+                    <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                      <Icon Name="@icon" Class="i-sm" />@T[key]</label>
+                  }
+                </fieldset>
+              }
+            </span>
           </div>
           <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-look-stage data-fit="@Values.Fit" data-background="@Values.Background"
                data-motion="none" style="--look-color:@Values.Color;--look-x:50%;--look-y:50%">
