@@ -6,7 +6,7 @@
 
 @if (Invite)
 {
-  <Dialog Title="@T["InviteMember"]" FormName="invite" Submit="@T["SendInvitation"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="InviteAsync" Note="@T["InvitationNote"]" Wide>
+  <Dialog Title="@T["InviteMember"]" FormName="invite" Show="send" Submit="@T["SendInvitation"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="InviteAsync" Note="@T["InvitationNote"]" Wide>
     <div class="field @(emailError is null ? "" : "invalid")">
       <label for="invite-email">@T["Email"]</label>
       <input id="invite-email" name="Input.Email" type="email" value="@email" maxlength="@InvitationService.EmailMaxLength" autocomplete="off" autofocus />
@@ -20,7 +20,7 @@
 }
 else if (target is not null && Edit is not null && target.IsActive)
 {
-  <Dialog Title="@T["EditTitle", target.Name]" FormName="edit-member" Submit="@T["Save"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="UpdateAsync" Note="@T["EditNote"]" Wide>
+  <Dialog Title="@T["EditTitle", target.Name]" FormName="edit-member" Show="save" Submit="@T["Save"]" CloseUrl="@OrganizationTabs.Members" OnSubmit="UpdateAsync" Note="@T["EditNote"]" Wide>
     @if (changed)
     {
       <div class="alert alert-error" role="alert">@T["MemberChanged"] <a class="link" href="@($"{OrganizationTabs.Members}?edit={target.Id}")">@T["Reload"]</a></div>

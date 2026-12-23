@@ -238,7 +238,7 @@
     };
     if (error is null)
     {
-      Navigation.NavigateTo(New && From == "screens" ? "/screens" : OrganizationTabs.Zones + "?saved=true");
+      Navigation.NavigateTo(New && From == "screens" ? "/screens?done=ZoneSaved" : OrganizationTabs.Zones + "?saved=true");
     }
   }
 }

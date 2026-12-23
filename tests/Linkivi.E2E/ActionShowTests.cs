@@ -31,7 +31,7 @@ public class ActionShowTests(RunningLinkivi linkivi)
         await page.WaitForTimeoutAsync(400);
         await page.ScreenshotAsync(new() { Path = Path.Combine(RunningLinkivi.CapturesFolder, "action-en-cours.png") });
         await Assertions.Expect(card.Locator("p")).ToHaveTextAsync("Toujours en cours…");
-        await page.Keyboard.PressAsync("Escape");
+        await card.GetByRole(AriaRole.Button, new() { Name = "Fermer" }).ClickAsync();
         await Assertions.Expect(card).ToHaveCountAsync(0);
         await page.EvaluateAsync("window.answers = true");
         await submit.ClickAsync();
@@ -69,6 +69,14 @@ public class ActionShowTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToBeVisibleAsync();
         await Assertions.Expect(card).ToHaveCountAsync(0);
 
+        await SaveNameAsync(page, "Horizon SA");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToBeVisibleAsync();
+        await Assertions.Expect(card).ToHaveCountAsync(0);
+        await SaveNameAsync(page, "");
+        await Assertions.Expect(page.Locator("main .error")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToHaveCountAsync(0);
+        await Assertions.Expect(card).ToHaveCountAsync(0);
+
         await page.GotoAsync("/settings/apps?add=true");
         await page.Locator(".store-card", new() { HasText = "Immich" }).GetByRole(AriaRole.Button).First.ClickAsync();
         await dialog.GetByLabel("Adresse du serveur").FillAsync("https://down.horizon-sa.ch");
@@ -83,6 +91,18 @@ public class ActionShowTests(RunningLinkivi linkivi)
         await page.Keyboard.PressAsync("Escape");
         await Assertions.Expect(card).ToHaveCountAsync(0);
         await Assertions.Expect(dialog.GetByLabel("Adresse du serveur")).ToHaveValueAsync("https://down.horizon-sa.ch");
+    }
+
+    /// <summary>Saves the name of the person, from the page as it is after a first save.</summary>
+    private static async Task SaveNameAsync(IPage page, string name)
+    {
+        if (!page.Url.Contains("/account", StringComparison.Ordinal))
+        {
+            await page.GotoAsync("/account");
+        }
+
+        await page.Locator("#name").FillAsync(name);
+        await page.Locator("form:has(#name) button[type=submit]").ClickAsync();
     }
 
     private async Task<IPage> ZonesAsync()

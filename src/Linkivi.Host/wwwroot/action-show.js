@@ -13,6 +13,7 @@
   const PICTURES = { check: "test", add: "copy", install: "save", send: "publish", work: "save" };
   const ITEMS = "main li[data-folder-item], main li[data-id], main li[data-screen], main li[data-schedule]";
   const idOf = (item) => item.dataset.folderItem || item.dataset.id || item.dataset.screen || item.dataset.schedule;
+  const folder = () => new URLSearchParams(window.location.search).get("folder");
   let running = null;
 
   const draw = (kind, text) => {
@@ -23,6 +24,15 @@
     show.querySelector("p").textContent = text;
     host.replaceChildren(show);
     return show;
+  };
+
+  const closeButton = (show) => {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "btn btn-secondary";
+    close.textContent = host.dataset.close;
+    show.querySelector(".action-card").append(close);
+    return close;
   };
 
   const stop = () => {
@@ -68,13 +78,17 @@
     const kind = kindOf(button);
     if (!kind) return;
     const show = draw(kind, host.dataset[kind] ?? host.dataset.work);
-    const late = window.setTimeout(() => { show.querySelector("p").textContent = host.dataset.late; }, LATE);
+    // A phone has no Escape: the card can then be closed by hand, for a request that the browser stopped.
+    const late = window.setTimeout(() => {
+      show.querySelector("p").textContent = host.dataset.late;
+      closeButton(show).addEventListener("click", stop);
+    }, LATE);
     running = { show, late };
     const items = Array.from(document.querySelectorAll(ITEMS));
     const waiting = items.filter((item) => item.querySelector(".screen-pending")).map(idOf);
     const about = [window.location.pathname, window.location.search, form.getAttribute("id") ?? "", button.value].join(" ");
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ kind, at: Date.now(), path: window.location.pathname, about, known: items.map(idOf), waiting }));
+      sessionStorage.setItem(KEY, JSON.stringify({ kind, at: Date.now(), path: window.location.pathname, folder: folder(), about, known: items.map(idOf), waiting }));
     } catch {}
   });
 
@@ -98,24 +112,28 @@
     return copy.textContent.replace(/\s+/g, " ").trim();
   };
 
-  // The message in the open window first, since the form answered there; then the one at the top, then the one in the page.
+  // The message in the open window first, since the form answered there; then a refusal in the page, then the one at the top.
+  // A field refused under its label is said there: no card, and never the check of an older message still in the page.
   // A partial result (alert-warn) at the top ends without a card: its message alone says it.
   const endOf = () => {
     const seen = (alert) => alert.getClientRects().length > 0 && wordsOf(alert) !== "";
     const first = (selector) => Array.from(document.querySelectorAll(selector)).find(seen);
-    const error = (place) => first(`${place} .alert-error[role=alert]:not([data-google-state]):not([data-canva-state])`);
+    const error = (place) => first(`${place} .alert-error[role=alert]:not([data-google-state]):not([data-canva-state]):not([data-email-failed])`);
     const success = (place) => first(`${place} .alert-success[role=status]`);
     const end = (alert) => alert && { good: alert.matches(".alert-success"), text: wordsOf(alert) };
     const top = first(".toasts .alert");
     if (top?.matches(".alert-warn") && !error(".overlay")) return null;
-    return end(error(".overlay") ?? success(".overlay") ?? top ?? error("main") ?? success("main"));
+    const refusal = error(".overlay") ?? (success(".overlay") ? null : error(".toasts") ?? error("main"));
+    if (!refusal && first("main form .error, .overlay .error")) return null;
+    return end(refusal ?? success(".overlay") ?? top ?? success("main"));
   };
 
   const flash = (action) => {
     if (action.path !== window.location.pathname) return;
     document.querySelectorAll(ITEMS).forEach((item) => {
       const id = idOf(item);
-      const fresh = !action.known.includes(id);
+      // Another folder, or the item that takes the place of a removed one, is not new.
+      const fresh = action.kind !== "remove" && action.folder === folder() && !action.known.includes(id);
       const changed = action.kind !== "copy" && action.kind !== "add" && action.about.includes(id);
       const published = action.waiting.includes(id) && !item.querySelector(".screen-pending");
       if (!fresh && !changed && !published) return;
@@ -143,15 +161,11 @@
       return;
     }
     const back = document.activeElement;
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "btn btn-secondary";
-    close.textContent = host.dataset.close;
+    const close = closeButton(show);
     const card = show.querySelector(".action-card");
     card.setAttribute("role", "alertdialog");
     card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "action-show-text");
-    card.append(close);
     const shut = () => {
       show.remove();
       document.removeEventListener("keydown", keys, true);

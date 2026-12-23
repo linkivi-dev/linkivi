@@ -55,7 +55,7 @@ Listes → « Nouveau dossier » « Hall » → une liste → Plus → « Dépla
 Réglages › Zones → « Renommer » → la carte « Enregistrement… » → la coche « Zone enregistrée. » au centre, le même message en haut, la ligne en vert pâle → la carte s'efface seule.
 
 ### P9 — Une action refusée
-Connecter un serveur Immich qui ne répond pas → « Tester » → la croix rouge et la raison → « Fermer » → l'adresse saisie est toujours là. Une zone au nom déjà pris : l'erreur sous le champ, sans carte.
+Connecter un serveur Immich qui ne répond pas → « Tester » → la croix rouge et la raison → « Fermer » → l'adresse saisie est toujours là. Une zone au nom déjà pris, ou un nom vidé juste après un enregistrement réussi : l'erreur sous le champ, sans carte ni ancien message vert.
 
 ### Listes déroulantes avec aperçu
 13. Chaque liste déroulante où l'on choisit une liste, un média, une composition ou une scène montre, devant chaque choix, une vignette de 48 × 30 px : la première image ou vidéo d'une liste (cadre vide si elle n'en a pas), la vignette d'un média, la composition dessinée, une scène dessinée petite avec la vignette de chaque partie. Sous le nom, une ligne grise : le nombre de contenus d'une liste (« Aucun contenu », « 1 contenu », « 4 contenus »), le type d'un média ou d'une composition fixe, le découpage d'une scène.
@@ -84,7 +84,7 @@ Connecter un serveur Immich qui ne répond pas → « Tester » → la croix rou
 32. Un bouton qui enregistre, supprime, publie, teste, copie, ajoute, installe ou envoie montre tout de suite une carte au centre de l'écran, au premier plan : un anneau qui tourne, le dessin animé de l'action et son texte (« Enregistrement… », « Suppression… », « Publication… », « Test en cours… », « Copie… »). La page s'assombrit ; une deuxième pression n'est pas envoyée.
 33. L'action finie, la nouvelle page montre la carte avec une coche verte et le message de cette page. Elle s'efface seule après 1,2 seconde et ne gêne aucun clic : aucune attente n'est ajoutée. Le message vert en haut de la page reste, avec ses règles habituelles (décision du 2026-12-23).
 34. L'action refusée, la carte montre une croix rouge, dit pourquoi et reste jusqu'à « Fermer » (ou Échap). La fenêtre dessous reste ouverte avec ce qui a été saisi. Une erreur de champ (nom déjà pris, champ vide) reste sous son champ, sans carte.
-35. Après 4 secondes, le texte devient « Toujours en cours… ». Échap retire la carte. Les travaux de plusieurs minutes gardent leur propre suivi : import de fichiers, « Copier dans la médiathèque ».
+35. Après 4 secondes, le texte devient « Toujours en cours… » et la carte propose « Fermer ». Fermer ou Échap retire la carte. Les travaux de plusieurs minutes gardent leur propre suivi : import de fichiers, « Copier dans la médiathèque ».
 36. Pas de carte pour les petits réglages répétés (interrupteurs, ordre, durée d'une ligne, thème, langue), l'ouverture d'une fenêtre, « Annuler », la connexion et l'inscription. Une page qui ne donne aucun message, ou un résultat partiel (message orange), se termine sans coche : Linkivi n'annonce pas une réussite qu'il ne connaît pas.
 37. La carte ou la ligne ajoutée, modifiée ou publiée devient vert pâle un instant (médias, compositions, listes, contenus, scènes, écrans, programmations, zones).
 38. Si l'appareil demande moins d'animations, les dessins ne bougent plus ; la carte, l'anneau lent et le texte restent.

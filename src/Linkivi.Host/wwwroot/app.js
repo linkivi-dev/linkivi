@@ -471,8 +471,9 @@
     shown.forEach(popUp);
     // A message is said once: the page reloaded later (a video converted…) does not show it again.
     const address = new URL(window.location.href);
-    if (shown.length && address.searchParams.has("done")) {
-      address.searchParams.delete("done");
+    const said = ["done", "saved"].filter((name) => address.searchParams.has(name));
+    if (shown.length && said.length) {
+      said.forEach((name) => address.searchParams.delete(name));
       history.replaceState(history.state, "", address);
     }
   }
