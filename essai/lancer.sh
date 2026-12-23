@@ -17,12 +17,16 @@ S=$ANDROID_HOME/cmdline-tools/latest/bin
 I="system-images;android-34;google_apis;x86_64"
 yes | $S/sdkmanager --install emulator platform-tools "$I" >/dev/null
 export PATH=$ANDROID_HOME/platform-tools:$PATH
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME; sudo chmod 666 /dev/kvm; df -h / $HOME
 echo no | $S/avdmanager create avd -n essai -k "$I" --force
 $ANDROID_HOME/emulator/emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 3 >$D/emulateur.txt 2>&1 &
-timeout 400 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+EMU=$!
+sleep 25; cat $D/emulateur.txt; kill -0 $EMU || exit 1
+timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -30 $D/emulateur.txt; kill $EMU; exit 1; }
 sleep 15
 adb shell wm size 1080x1920; adb shell wm density 240
-node essai/serveur.mjs $D &
+node essai/serveur.mjs $D >$D/serveur.txt 2>&1 &
+NODE=$!
 adb install -r src/Linkivi.AndroidTv/app/build/outputs/apk/debug/*.apk
 adb shell appops set com.linkivi.player SYSTEM_ALERT_WINDOW allow
 adb logcat -c
@@ -36,3 +40,4 @@ for f in $D/*.png; do
   convert "$f" -resize 480x -quality 60 "${f%.png}.jpg"
   echo "IMG $(basename $f .png)"; base64 -w 4000 "${f%.png}.jpg" | sed 's/^/B64 /'
 done
+kill $NODE $EMU; adb kill-server; exit 0
