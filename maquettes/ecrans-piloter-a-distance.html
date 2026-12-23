@@ -58,7 +58,7 @@ b{font-weight:500}button{font:inherit;color:inherit}
 .rec{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500}.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--danger)}
 .stage{background:#000;border-radius:var(--r);aspect-ratio:16/9;position:relative;overflow:hidden;color:#e8eef5;display:grid;place-items:center;text-align:center}
 .stage svg.pic{position:absolute;inset:0;width:100%;height:100%}
-.stage .msg{position:relative;display:grid;gap:8px;justify-items:center;padding:16px;font-size:14px;color:#9aaabd}.stage .msg .i{width:32px;height:32px}
+.stage .msg{position:relative;display:grid;gap:8px;justify-items:center;padding:16px;font-size:14px;color:#9aaabd}.stage .msg>.i{width:32px;height:32px}.stage .btn.pri{background:#e8eef5;color:#0b1f3a;border-color:#e8eef5}
 .clock{position:absolute;right:3%;bottom:5%;background:rgba(11,31,58,.85);border-radius:8px;padding:.3em .6em;font-size:clamp(16px,2.6vw,32px);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .modal-foot{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.modal-foot div{display:flex;gap:8px}
 .over{position:absolute;inset:0;background:rgba(11,31,58,.45);display:grid;place-items:center;padding:16px;z-index:3}
@@ -95,7 +95,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:14px;max-width:86ch}ol p{color:va
 <body>
 <header>
 <h1>Piloter un écran à distance</h1>
-<p class="lead">La fenêtre d'un écran gagne un onglet « À distance », avec l'image de ce qu'il montre en ce moment. Les boutons fonctionnent dans cette maquette : essayez-les, et changez d'appareil. Les noms et les heures sont des exemples.</p>
+<p class="lead">La fenêtre d'un écran gagne un onglet « À distance », et un bouton « Voir le direct » pour regarder ce qu'il montre en ce moment. Les boutons fonctionnent dans cette maquette : essayez-les, et changez d'appareil. Les noms et les heures sont des exemples.</p>
 </header>
 <section>
 <div class="try" id="try" role="group" aria-label="Appareil montré"></div>
@@ -125,7 +125,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:14px;max-width:86ch}ol p{color:va
 </section>
 
 <script>{
-const P={moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',power:'<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',off:'<path d="m3 3 18 18M5 12.500a10 10 0 0 1 4-2.400M2 9a15 15 0 0 1 4-2.600M8.500 16a5 5 0 0 1 7 0M12 20v.01M15 10a10 10 0 0 1 4 2.500M11 5a15 15 0 0 1 11 4"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',check:'<path d="m5 12 5 5 9-10"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+const P={play:'<path d="M7 4v16l13-8Z"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',power:'<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',off:'<path d="m3 3 18 18M5 12.500a10 10 0 0 1 4-2.400M2 9a15 15 0 0 1 4-2.600M8.500 16a5 5 0 0 1 7 0M12 20v.01M15 10a10 10 0 0 1 4 2.500M11 5a15 15 0 0 1 11 4"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',check:'<path d="m5 12 5 5 9-10"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const PIC=`<svg class="pic" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8cc4e6" d="M0 0h160v90H0z"/><circle cx="118" cy="24" r="10" fill="#fff3c4"/><path fill="#5d8fb0" d="m0 62 34-32 22 20 26-28 40 38 18-14 20 16v28H0z"/><path fill="#2f6b57" d="M0 68q40-14 80-2t80-4v28H0z"/><path fill="#214e40" d="M0 80q50-12 90-3t70-3v16H0z"/></svg>`;
 const D={
@@ -134,7 +134,7 @@ const D={
  web:{t:'Navigateur',on:1},
  wait:{t:'Changements en attente',on:1,live:1,k:'Raspberry Pi'},
  lost:{t:'Écran hors ligne',on:0,live:1,k:'Raspberry Pi'}};
-let dev='pi',sleep=null,over=null,share=100,sent=false,log=[['Hier 18:04','Redémarrage du player','Claire Martin']],timer=0;
+let dev='pi',sleep=null,over=null,share=100,sent=false,view=false,log=[['Hier 18:04','Redémarrage du player','Claire Martin']],timer=0;
 const $=i=>document.getElementById(i),now=(s)=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',...(s&&{second:'2-digit'})});
 const dis=()=>!D[dev].on;
 const pill=()=>dis()?`<span class="pill off">Hors ligne</span>`:sleep?'<span class="pill sleep">En veille</span>':'<span class="pill">En ligne</span>'+(dev=='wait'&&!sent?'<span class="pill wait">À publier</span>':'');
@@ -148,9 +148,9 @@ ${!d.on?`<div class="set"><div class="note warn">${I('off')}<span>Hors ligne dep
 <div class="set"><div class="row"><div><b>Player</b><span class="hint">Une dizaine de secondes d'interruption, rien n'est effacé</span></div>${btn('restart','refresh','Redémarrer')}</div></div>
 <div class="set"><h3>Dernières actions</h3><ul class="log">${log.slice(0,3).map(l=>`<li><time>${l[0]}</time><span>${l[1]} · ${l[2]}</span></li>`).join('')}</ul></div>`}
 function live(){const d=D[dev],m=(i,t)=>`<div class="msg">${I(i)}<span>${t}</span></div>`;
-const s=!d.on?m('off','Écran hors ligne, pas d\'image'):!d.live?m('eye','L\'image en direct n\'existe pas pour un navigateur.<br>L\'onglet Réglages montre l\'aperçu habituel.'):sleep?m('moon',dev=='android'?'En veille, écran noir':'En veille, écran éteint'):PIC+`<span class="clock">${now()}</span>`;
-const ok=d.on&&d.live;
-return `<div class="live-head">${ok?`<span class="rec">En direct</span><span class="muted" data-at>Image de ${now(1)}, renouvelée toutes les 5 secondes</span><span class="ico end" title="Agrandir">${I('expand')}</span>`:'<span class="muted">Image de l\'écran</span>'}</div><div class="stage">${s}</div>`}
+const s=!d.on?m('off','Écran hors ligne, pas d\'image'):!d.live?m('eye','L\'image en direct n\'existe pas pour un navigateur.<br>L\'onglet Réglages montre l\'aperçu habituel.'):sleep?m('moon',dev=='android'?'En veille, écran noir':'En veille, écran éteint'):!view?`<div class="msg"><button class="btn pri" data-a="see">${I('play')}Voir le direct</button><span>Affiche ce que l'écran montre en ce moment.</span></div>`:PIC+`<span class="clock">${now()}</span>`;
+const ok=view&&!sleep&&d.on&&d.live;
+return `<div class="live-head">${ok?`<span class="rec">En direct</span><span class="muted" data-at>Image de ${now(1)}, renouvelée toutes les 5 secondes</span><button class="btn end" data-a="see">${I('x')}Arrêter</button>`:'<span class="muted">Image de l\'écran</span>'}</div><div class="stage">${s}</div>`}
 const head=()=>`<div class="modal-head"><b>Accueil 1</b>${pill()}<span class="muted">${D[dev].k||D[dev].t}</span><span class="end">${I('x')}</span></div>`;
 const O={
  sleep:`<div class="box" role="dialog" aria-label="Mettre en veille"><b>Mettre « Accueil 1 » en veille</b><label class="opt"><input type="radio" name="s" value="Jusqu'à ce que vous le réveilliez" checked><span>Jusqu'à ce que je le réveille</span></label><label class="opt"><input type="radio" name="s" value="Jusqu'à demain 07:00"><span>Jusqu'à demain 07:00</span></label><div class="acts"><button class="btn" data-a="close">Annuler</button><button class="btn pri" data-a="sleep2">Mettre en veille</button></div></div>`,
@@ -159,11 +159,11 @@ function draw(){$('win').innerHTML=head()+`<div class="split"><div class="side">
 $('tel').innerHTML=head()+`<div class="split"><div class="side">${side()}</div><div class="live">${live()}</div></div>`;
 $('try').innerHTML=Object.entries(D).map(([k,v])=>`<button data-d="${k}" aria-pressed="${k==dev}">${v.t}</button>`).join('')}
 function run(doing,done,then){clearTimeout(timer);over=`<div class="box show" role="status"><span class="ring"></span><b>${doing}</b></div>`;draw();timer=setTimeout(()=>{then&&then();log.unshift([now(),done,'Claire Martin']);over=`<div class="box show" role="status"><span class="ring ok">${I('check')}</span><b>${done}</b></div>`;draw();timer=setTimeout(()=>{over=null;draw()},1200)},1500)}
-const A={sleep(){over=O.sleep;draw()},pub(){if(dev=='wait'&&!sent){over=O.pub;draw()}else A.pub2()},close(){over=null;draw()},
+const A={see(){view=!view;draw()},sleep(){over=O.sleep;draw()},pub(){if(dev=='wait'&&!sent){over=O.pub;draw()}else A.pub2()},close(){over=null;draw()},
  sleep2(){const v=document.querySelector('#win [name=s]:checked').value;run('Mise en veille…','Écran en veille',()=>sleep=v)},
  wake(){run('Réveil…','Écran réveillé',()=>sleep=null)},restart(){run('Redémarrage…','Player redémarré')},
  pub2(){share=0;const d=dev;const t=setInterval(()=>{share=d==dev?Math.min(100,share+10):100;if(share==100)clearInterval(t);if(!over)draw()},450);run('Publication…','Écran publié',()=>{if(d=='wait')sent=true})}};
-addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-d]');if(!b||b.disabled)return;if(b.dataset.d){dev=b.dataset.d;sleep=null;sent=false;share=100;over=null;clearTimeout(timer);draw()}else A[b.dataset.a]()});
+addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-d]');if(!b||b.disabled)return;if(b.dataset.d){dev=b.dataset.d;sleep=null;view=false;sent=false;share=100;over=null;clearTimeout(timer);draw()}else A[b.dataset.a]()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&over){over=null;clearTimeout(timer);draw()}});
 setInterval(()=>document.querySelectorAll('[data-at]').forEach(x=>x.textContent=`Image de ${now(1)}, renouvelée toutes les 5 secondes`),5000);
 draw();
@@ -182,7 +182,7 @@ $('dec').innerHTML=[
 ['« Réveiller » pendant une veille programmée','Comme « Rallumer » aujourd\'hui : deux heures, puis la programmation reprend.'],
 ['« Forcer publier », ce que ça fait','Publie cet écran tout de suite, même s\'il est à jour, et lui fait reprendre tous ses fichiers. Si des changements attendent, une fenêtre les montre d\'abord : ils partent avec.'],
 ['Comment l\'écran s\'éteint sur Raspberry Pi','Le Pi reste allumé et joignable. Il demande au téléviseur de s\'éteindre (HDMI-CEC) et coupe le signal HDMI. Un téléviseur sans CEC se met en veille seul, ou affiche « Pas de signal », selon le modèle.'],
-['Image en direct','Une image toutes les 5 secondes, seulement pendant que quelqu\'un regarde. Aucune image n\'est enregistrée. Ce n\'est pas une vidéo.'],
+['Image en direct','À la main : rien ne part avant un clic sur « Voir le direct ». Ensuite, une image toutes les 5 secondes, jusqu\'à « Arrêter », à la fermeture de la fenêtre ou au bout de 5 minutes. Aucune image n\'est enregistrée. Ce n\'est pas une vidéo.'],
 ['Qui peut le faire ?','Le propriétaire et les administrateurs sur tous les écrans, un éditeur sur ceux de ses zones. Un lecteur voit le direct, sans les actions.'],
 ['Écran hors ligne','Les boutons sont grisés. Une action que l\'écran n\'a pas reçue en une minute est abandonnée et Linkivi le dit : rien ne se déclenche des heures plus tard.'],
 ['Quelles offres ?','Toutes, puisqu\'Essentiel et Pro ont les mêmes fonctions.']
