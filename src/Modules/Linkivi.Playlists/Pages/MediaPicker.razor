@@ -111,7 +111,7 @@
         @Note
       </span>
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-images" data-picker-add>@(Appending ? T["AddToSlideshow"] : Multiple ? T["CreateSlideshow"] : Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
+      <button class="btn btn-primary" type="submit" data-show="add" form="add-images" data-picker-add>@(Appending ? T["AddToSlideshow"] : Multiple ? T["CreateSlideshow"] : Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
     </div>
   </div>
 </div>

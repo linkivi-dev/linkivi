@@ -17,7 +17,7 @@
     <div class="store-page-act">
       @if (State == StoreState.Available && CanInstall)
       {
-        <button class="btn btn-primary" type="submit" name="app" value="@Item.Installed" data-busy="@T["Installing"]"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
+        <button class="btn btn-primary" type="submit" data-show="install" name="app" value="@Item.Installed" data-busy="@T["Installing"]"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
       }
       else
       {

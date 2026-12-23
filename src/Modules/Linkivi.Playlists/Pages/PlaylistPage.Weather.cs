@@ -18,7 +18,7 @@ public partial class PlaylistPage
 
         if (Form("act") == "remove" && content is not null)
         {
-            await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "");
+            await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "?done=Removed");
             return;
         }
 

@@ -180,6 +180,7 @@
   <data name="BadgePeriod" xml:space="preserve"><value>{0} – {1}</value></data>
   <data name="BadgeFrom" xml:space="preserve"><value>from {0}</value></data>
   <data name="BadgeUntil" xml:space="preserve"><value>until {0}</value></data>
+  <data name="DoneRemoved" xml:space="preserve"><value>Content removed from the playlist.</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>Content saved.</value></data>
   <data name="DoneAdded" xml:space="preserve"><value>Content added. Click it to set it up.</value></data>
   <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
