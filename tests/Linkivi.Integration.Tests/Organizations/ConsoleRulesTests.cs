@@ -81,7 +81,7 @@ public class ConsoleRulesTests(PostgresFixture postgres)
     {
         await using var host = TeamHost(await postgres.CreateDatabaseAsync());
         var team = await host.SignedInClientAsync(Team);
-        var created = await PostAsync(team, "/console?new=1", "new-client", ("Input.Name", "Atelier Sirius"), ("Input.Email", "julie@sirius.test"), ("Input.Plan", "Essential"));
+        var created = await PostAsync(team, "/console/clients?new=1", "new-client", ("Input.Name", "Atelier Sirius"), ("Input.Email", "julie@sirius.test"), ("Input.Plan", "Essential"));
         var page = "/console/clients/" + created.Headers.Location!.PathAndQuery.Split('=')[1];
         var first = host.LastInvitationTo("julie@sirius.test");
 

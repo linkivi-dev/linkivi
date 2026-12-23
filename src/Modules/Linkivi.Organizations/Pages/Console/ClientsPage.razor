@@ -1,4 +1,4 @@
-@page "/console"
+@page "/console/clients"
 @layout ConsoleLayout
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = AccessPolicies.Platform)]
 @inject ClientReader Clients
@@ -16,7 +16,7 @@
       <h1>@T["Clients"]</h1>
       <p class="intro">@T["Summary", ClientCount(clients.Count), clients.Sum(c => c.Screens), clients.Sum(c => c.Offline)]</p>
     </div>
-    <a class="btn btn-primary" href="/console?new=1"><Icon Name="plus" Class="i-sm" />@T["NewClient"]</a>
+    <a class="btn btn-primary" href="/console/clients?new=1"><Icon Name="plus" Class="i-sm" />@T["NewClient"]</a>
   </div>
   @if (CreatedClient is { } created)
   {
@@ -36,7 +36,7 @@
   }
   else
   {
-    <FilterBar Action="/console" Query="query" Groups="ClientWords.Groups(query, T, Offers)" SearchId="client-search" SearchLabel="@T["Search"]"
+    <FilterBar Action="@ConsoleLayout.ClientsPath" Query="query" Groups="ClientWords.Groups(query, T, Offers)" SearchId="client-search" SearchLabel="@T["Search"]"
                Placeholder="@T["SearchPlaceholder"]" Count="@ClientCount(shown.Count)" />
     @if (shown.Count == 0 && query.Search is { } search)
     {
@@ -111,7 +111,7 @@
   protected override async Task OnInitializedAsync()
   {
     now = Clock.GetUtcNow();
-    query = FilterQuery.Read("/console", Navigation.Uri, ClientWords.Keys);
+    query = FilterQuery.Read(ConsoleLayout.ClientsPath, Navigation.Uri, ClientWords.Keys);
     clients = await Clients.ListAsync();
     shown = ClientWords.Filter(clients, query);
   }

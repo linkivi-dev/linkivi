@@ -1,0 +1,70 @@
+@inject IStringLocalizer<ConsoleText> T
+
+@* « À faire » (administration.md, rule 40): the red lights of the server, then the clients that need the team; one sentence when nothing does. *@
+<section class="health-summary" data-todos="@lines.Count">
+  <div class="sum-head">
+    <span class="sum-icon @(lines.Count == 0 ? "is-ok" : urgent > 0 ? "is-bad" : "is-warn")"><Icon Name="@(lines.Count == 0 ? "check-circle" : "alert")" /></span>
+    <div>
+      <h2>@Words.Many("Todo", lines.Count)</h2>
+      <p>@(lines.Count > 0 ? Words.Many("Urgent", urgent) : T["Calm", T[Server is null ? "ServerUnknown" : "ServerFine"], HomeTodos.TrialDays])</p>
+    </div>
+  </div>
+  @if (lines.Count > 0)
+  {
+    <ul class="sum-list">
+      @foreach (var line in lines.Take(HomeWords.ShownTodos))
+      {
+        @line
+      }
+    </ul>
+  }
+  @if (lines.Count > HomeWords.ShownTodos)
+  {
+    <details class="sum-more">
+      <summary>@T["More", lines.Count - HomeWords.ShownTodos]</summary>
+      <ul class="sum-list">
+        @foreach (var line in lines.Skip(HomeWords.ShownTodos))
+        {
+          @line
+        }
+      </ul>
+    </details>
+  }
+</section>
+
+@code {
+  private List<RenderFragment> lines = [];
+  private int urgent;
+
+  [Parameter, EditorRequired]
+  public ConsoleHome Home { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public HomeWords Words { get; set; } = null!;
+
+  /// <summary>Null while the server was not checked lately.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ServerProblem>? Server { get; set; }
+
+  protected override void OnParametersSet()
+  {
+    var problems = Server ?? [];
+    urgent = problems.Count + Home.Todos.Count(t => t.Kind == TodoKind.Payment);
+    lines = [.. problems.Select(Line), .. Home.Todos.Select(Line)];
+  }
+
+  private RenderFragment Line(ServerProblem problem) =>
+    @<li data-todo="Server"><span class="tag tag-off">@T["Kind_Server"]</span><span><b>@problem.Text</b></span><a class="btn btn-secondary btn-small" href="@problem.Link">@T["See"]</a></li>;
+
+  private RenderFragment Line(HomeTodo todo) =>
+    @<li data-todo="@todo.Kind"><span class="@HomeWords.Tag(todo.Kind)">@T["Kind_" + todo.Kind]</span><span><b>@todo.Client.Name</b>@T["Colon"]@Words.Text(todo)<small>@Words.Hint(todo)</small></span>@Act(todo)</li>;
+
+  private RenderFragment Act(HomeTodo todo) => todo.Kind switch
+  {
+    TodoKind.Invitation => @<button class="btn btn-secondary btn-small" type="submit" name="Resend" value="@todo.Client.Id" data-show="send">@T["ResendShort"]</button>,
+    TodoKind.Trial => @<a class="btn btn-secondary btn-small" href="@Page(todo, "?extend=1")">@T["Prolong"]</a>,
+    _ => @<a class="btn btn-secondary btn-small" href="@Page(todo)">@T["See"]</a>,
+  };
+
+  private static string Page(HomeTodo todo, string query = "") => $"{ConsoleLayout.ClientsPath}/{todo.Client.Id}{query}";
+}

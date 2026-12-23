@@ -43,6 +43,14 @@ internal static class ClientWords
     public static string Device(string? device, IStringLocalizer t) => device is null ? t["DeviceUnknown"]
         : t["Device_" + device] is { ResourceNotFound: false } known ? known.Value : device;
 
+    /// <summary>Why an invitation could not be sent again.</summary>
+    public static string ResendFailure(ClientChange change, IStringLocalizer t) => t[change switch
+    {
+        ClientChange.TooManyEmails => "TooManyEmails",
+        ClientChange.HasAccount => "ResendHasAccount",
+        _ => "NotAllowed",
+    }];
+
     public static IReadOnlyList<ClientRow> Filter(IReadOnlyList<ClientRow> clients, FilterQuery query)
     {
         IEnumerable<ClientRow> kept = clients;
@@ -64,7 +72,7 @@ internal static class ClientWords
 
         if (query.Is(OfflineKey, "1"))
         {
-            kept = kept.Where(c => c.Offline > 0);
+            kept = kept.Where(c => c.Offline > 0 && !c.Offer.Suspended);
         }
 
         return [.. kept];

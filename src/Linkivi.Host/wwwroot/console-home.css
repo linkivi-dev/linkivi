@@ -1,0 +1,23 @@
+/* Console › Accueil (administration.md, règles 39 à 42 ; maquette console-accueil.html) : reprend le résumé et les cartes de health.css. */
+.console-home { container-type: inline-size; display: flex; flex-direction: column; gap: 24px; }
+.console-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.console-home .sum-list .tag { width: 108px; }
+.sum-list b { font-weight: 500; }
+.sum-list small { display: block; font-size: 13px; color: var(--text-2); }
+.sum-more > summary { padding: 10px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--accent); cursor: pointer; }
+.recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.recent-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.recent-row { display: grid; grid-template-columns: minmax(0, 2.2fr) 130px minmax(150px, 1fr) 130px 20px; gap: 16px; align-items: center; padding: 12px 16px; color: var(--text); text-decoration: none; }
+a.recent-row:hover { background: var(--hover); }
+@container (max-width: 860px) { .console-cards { grid-template-columns: 1fr 1fr; } }
+@container (max-width: 560px) {
+  .console-cards { gap: 10px; }
+  .console-cards .health-card { padding: 12px; }
+  .recent-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .recent-row.list-head, .recent-row .chev { display: none; }
+  .recent-row .cell-num { font-size: 13px; color: var(--text-2); }
+  .recent-row .when { text-align: right; }
+  .console-home .sum-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px; }
+  .console-home .sum-list li > .tag { justify-self: start; width: auto; }
+  .console-home .sum-list li > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}

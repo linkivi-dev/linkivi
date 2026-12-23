@@ -75,7 +75,7 @@
             {
               <p class="alert @MessageClass" role="@(MessageClass == "alert-error" ? "alert" : "status")" data-stripe-result="@outcome!.Verdict">@message@if (outcome.Verdict == StripeVerdict.Blocked)
                 {
-                  @(" ")<a class="link" href="/console">@T["SeeClients"]</a>
+                  @(" ")<a class="link" href="@ConsoleLayout.ClientsPath">@T["SeeClients"]</a>
                 }</p>
             }
           </div>

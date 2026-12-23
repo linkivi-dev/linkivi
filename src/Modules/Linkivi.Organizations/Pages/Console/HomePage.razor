@@ -1,0 +1,78 @@
+@page "/console"
+@layout ConsoleLayout
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = AccessPolicies.Platform)]
+@inject HomeReader Reader
+@inject ClientActions Actions
+@inject IServerProblems Server
+@inject IStringLocalizer<ConsoleText> T
+@inject NavigationManager Navigation
+
+@* Console › Accueil (administration.md, rules 39 to 42; maquette console-accueil.html): who needs the team, four figures, the latest clients.
+   health.js reads the page again every 30 seconds. *@
+<PageTitle>@T["HomeTitle"] · Linkivi</PageTitle>
+
+@if (Done == "Resent")
+{
+  <div class="toasts"><p class="alert alert-success" role="status">@T["Done_Resent"]</p></div>
+}
+else if (failure is not null)
+{
+  <div class="toasts"><p class="alert alert-error" role="alert">@failure</p></div>
+}
+@if (home is { } shown)
+{
+  <div class="page-full" data-console-home>
+    <div class="page-head">
+      <div>
+        <h1>@T["HomeTitle"]</h1>
+        <p class="intro">@words.Today</p>
+      </div>
+      <a class="btn btn-primary" href="@(ConsoleLayout.ClientsPath + "?new=1")"><Icon Name="plus" Class="i-sm" />@T["NewClient"]</a>
+    </div>
+    <div class="console-home">
+      <form method="post" @formname="resend-invitation" @onsubmit="ResendAsync">
+        <AntiforgeryToken />
+        <HomeTodoList Home="shown" Words="words" Server="problems" />
+      </form>
+      <HomeCards Home="shown" Words="words" />
+      <HomeLatest Home="shown" Words="words" />
+    </div>
+  </div>
+}
+
+@code {
+  private ConsoleHome? home;
+  private HomeWords words = null!;
+  private IReadOnlyList<ServerProblem>? problems;
+  private string? failure;
+
+  [CascadingParameter]
+  private HttpContext? Http { get; set; }
+
+  [SupplyParameterFromQuery(Name = "done")]
+  private string? Done { get; set; }
+
+  /// <summary>The client whose invitation is sent again.</summary>
+  [SupplyParameterFromForm(FormName = "resend-invitation")]
+  private Guid? Resend { get; set; }
+
+  protected override async Task OnInitializedAsync()
+  {
+    var read = await Reader.ReadAsync();
+    words = new HomeWords(T, ConsoleZone.Of(Http) ?? TimeZoneInfo.Local, read.Now);
+    problems = Server.Read();
+    home = read;
+  }
+
+  private async Task ResendAsync()
+  {
+    var change = Resend is { } client ? await Actions.ResendAsync(client) : ClientChange.NotFound;
+    if (change == ClientChange.Done)
+    {
+      Navigation.NavigateTo(ConsoleLayout.HomePath + "?done=Resent");
+      return;
+    }
+
+    failure = ClientWords.ResendFailure(change, T);
+  }
+}

@@ -196,7 +196,7 @@ else if (Delete == 1 && !Client.Row.PaidByCard)
     nameError = change == ClientChange.NameMismatch;
     if (change == ClientChange.Done)
     {
-      Navigation.NavigateTo("/console?deleted=" + Uri.EscapeDataString(Client.Row.Name));
+      Navigation.NavigateTo(ConsoleLayout.ClientsPath + "?deleted=" + Uri.EscapeDataString(Client.Row.Name));
     }
     else if (!nameError)
     {
