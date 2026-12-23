@@ -36,6 +36,7 @@ public class IntegrationTests(RunningLinkivi linkivi)
         await dialog.GetByLabel("Secret client").FillAsync("refuse-ce-secret");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Tester" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Alert)).ToContainTextAsync("Refusé par Canva");
+        await AccountJourneys.CloseRefusalAsync(team);
         await dialog.GetByLabel("Secret client").FillAsync("cnvca-linkivi-test");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Tester à nouveau" }).ClickAsync();
         await Assertions.Expect(dialog.GetByRole(AriaRole.Status)).ToContainTextAsync("Canva accepte cet identifiant et ce secret.");

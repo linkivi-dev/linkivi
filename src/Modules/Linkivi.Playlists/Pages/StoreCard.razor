@@ -10,7 +10,7 @@
     <span class="store-act">
       @if (State == StoreState.Available && CanInstall)
       {
-        <button class="btn store-install" type="submit" name="app" value="@Item.Installed" aria-label="@T["InstallApp", T["Cat" + Item.Key]]"
+        <button class="btn store-install" type="submit" data-show="install" name="app" value="@Item.Installed" aria-label="@T["InstallApp", T["Cat" + Item.Key]]"
                 data-busy="@T["Installing"]">@T["Install"]</button>
       }
       else

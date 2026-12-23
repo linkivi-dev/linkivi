@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   Maquette : animer les boutons d'action (enregistrer, supprimer, tester, publier…).
-  Statut : proposée le 2026-12-23. Demande du 2026-12-23 : l'animation est au premier plan, au centre de l'écran (remplace les styles A, B et C de la première version).
-  Spec à compléter après validation : docs/specs/interface.md ; charte : « Boutons » et « Messages ».
+  Statut : validée le 2026-12-23 (animation au premier plan, au centre de l'écran), avec les recommandations 2 et 3 ; décision 1 : le message vert en haut reste aussi.
+  Spec : docs/specs/interface.md, règles 32 à 38 ; charte : « Boutons » et « Messages ».
   Composants repris : btn, btn-primary, btn-danger, btn-publish, tag, modal. Nouveau : action-show (carte centrée, dans MainLayout), row-saved, row-leaving.
 -->
 <html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -175,11 +175,11 @@ ol, ul { padding-left: 22px; max-width: 820px; } li { margin: 8px 0; } li::marke
   <li><b>Pour tous.</b> Le texte est lu par les lecteurs d'écran. Si l'appareil demande moins d'animations, les mouvements disparaissent, la carte et le texte restent.</li>
 </ul>
 
-<h2>Décisions à prendre</h2>
+<h2>Décisions prises le 23 décembre 2026</h2>
 <ol>
-  <li><b>L'animation remplace-t-elle le message vert en haut ?</b> <span class="reco">Recommandé : oui</span>, pour ne pas dire deux fois la même chose. Les messages avec un bouton « Annuler » restent en haut.</li>
-  <li><b>Pour quelles actions ?</b> <span class="reco">Recommandé : tous les boutons qui enregistrent, suppriment, publient, testent, copient ou installent.</span> Les petits réglages répétés (interrupteurs, ordre, durée d'une ligne) n'ont pas d'animation centrale, elle gênerait.</li>
-  <li><b>La ligne modifiée devient-elle vert pâle un instant ?</b> <span class="reco">Recommandé : oui</span>, on voit où le changement a eu lieu.</li>
+  <li><b>Le message vert en haut reste</b>, en plus de l'animation.</li>
+  <li><b>Tous les boutons</b> qui enregistrent, suppriment, publient, testent, copient ou installent sont animés. Les petits réglages répétés (interrupteurs, ordre, durée d'une ligne) ne le sont pas.</li>
+  <li><b>La ligne modifiée</b> devient vert pâle un instant.</li>
 </ol>
 </main>
 <script>

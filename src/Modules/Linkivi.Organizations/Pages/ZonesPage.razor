@@ -20,6 +20,10 @@
     {
       <div class="alert alert-success" role="status">@T["ZoneDeleted"]</div>
     }
+    @if (Saved)
+    {
+      <div class="alert alert-success" role="status">@T["ZoneSaved"]</div>
+    }
     @if (Synced is "on" or "off" && zones.FirstOrDefault(z => z.Id == SyncedZone) is { } synced)
     {
       <div class="alert alert-success" role="status">@T[Synced == "on" ? "ZoneSyncOn" : "ZoneSyncOff", synced.Name]</div>
@@ -33,7 +37,7 @@
     <ul class="list" aria-label="@T["ZonesTab"]">
       @foreach (var zone in zones)
       {
-        <li class="zone-row">
+        <li class="zone-row" data-id="@zone.Id">
           <div class="zone-name"><span>@zone.Name</span>@if (zone.IsDefault) { @(" ")<span class="tag">@T["DefaultZoneTag"]</span> }</div>
           @if (Access.CanManage)
           {
@@ -129,6 +133,9 @@
 
   [SupplyParameterFromQuery(Name = "deleted")]
   private bool Deleted { get; set; }
+
+  [SupplyParameterFromQuery(Name = "saved")]
+  private bool Saved { get; set; }
 
   [SupplyParameterFromQuery(Name = "synced")]
   private string? Synced { get; set; }
@@ -231,7 +238,7 @@
     };
     if (error is null)
     {
-      Navigation.NavigateTo(New ? AfterNew : OrganizationTabs.Zones);
+      Navigation.NavigateTo(New && From == "screens" ? "/screens" : OrganizationTabs.Zones + "?saved=true");
     }
   }
 }

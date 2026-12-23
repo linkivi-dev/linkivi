@@ -3,7 +3,7 @@
 - **Statut** : validée le 2026-12-02
 - **Plan minimum** : Essential
 - **Mode** : tous (pas de mode Simple / Expert)
-- **Maquettes** : `maquettes/attente-filtres-logo.html` (validée le 2026-12-02, « oui pour toutes les recommandations ») ; maquette des dossiers et zones, publiée en artifact (https://claude.ai/artifact/DQ2BEaJi5vDTnMzvxMesnF), 18 recommandations acceptées le 2026-12-11
+- **Maquettes** : `maquettes/animations-boutons.html` (animation des actions, validée le 2026-12-23) ; `maquettes/attente-filtres-logo.html` (validée le 2026-12-02, « oui pour toutes les recommandations ») ; maquette des dossiers et zones, publiée en artifact (https://claude.ai/artifact/DQ2BEaJi5vDTnMzvxMesnF), 18 recommandations acceptées le 2026-12-11
 
 ## But
 Quand le serveur ne répond plus, la personne voit un écran Linkivi calme qui reprend tout seul, jamais la page d'erreur du navigateur. Sur Médias, Listes et Écrans, on cherche et on filtre de la même façon, au même endroit. Médias, Compositions, Listes et Scènes se rangent en dossiers, sans alourdir les pages ; Écrans se range par zones.
@@ -51,6 +51,12 @@ Listes → « Nouveau dossier » « Hall » → une liste → Plus → « Dépla
 ### P7 — Zones d'Écrans
 Écrans → flèche de « Connecter un écran » → « Nouvelle zone » « Siège » → glisser « Hall 1 » sur « Siège » → « Annuler » → replier « Défaut » → recharger : toujours repliée.
 
+### P8 — Suivre une action
+Réglages › Zones → « Renommer » → la carte « Enregistrement… » → la coche « Zone enregistrée. » au centre, le même message en haut, la ligne en vert pâle → la carte s'efface seule.
+
+### P9 — Une action refusée
+Connecter un serveur Immich qui ne répond pas → « Tester » → la croix rouge et la raison → « Fermer » → l'adresse saisie est toujours là. Une zone au nom déjà pris : l'erreur sous le champ, sans carte.
+
 ### Listes déroulantes avec aperçu
 13. Chaque liste déroulante où l'on choisit une liste, un média, une composition ou une scène montre, devant chaque choix, une vignette de 48 × 30 px : la première image ou vidéo d'une liste (cadre vide si elle n'en a pas), la vignette d'un média, la composition dessinée, une scène dessinée petite avec la vignette de chaque partie. Sous le nom, une ligne grise : le nombre de contenus d'une liste (« Aucun contenu », « 1 contenu », « 4 contenus »), le type d'un média ou d'une composition fixe, le découpage d'une scène.
 14. Le nom tient sur une ligne, coupé par « … » ; le nom entier s'affiche en info-bulle au survol, dans la liste comme sur le bouton. Toute liste déroulante coupe ainsi ses noms.
@@ -74,6 +80,15 @@ Listes → « Nouveau dossier » « Hall » → une liste → Plus → « Dépla
 30. Chaque action sur un dossier se termine par un message en haut (créé, rangé, sorti, renommé, supprimé) ; après une création par glisser ou une suppression, il propose « Annuler » et reste jusqu'à ce qu'on le ferme.
 31. Un dossier ne ressemble jamais à un élément (maquette validée le 2026-12-11, https://claude.ai/artifact/KvUprjZCFKmNKThc9TpwVQ) : les dossiers sont regroupés sous le titre « Dossiers · 7 », en tuiles basses gris bleuté (grande icône de dossier pleine, 34 px dans une case de 48 px, agrandie à la demande du 2026-12-11 ; nom, nombre d'éléments, les trois premiers éléments en petites vignettes empilées) ; les éléments restent en grandes cartes blanches sous « Médias hors dossier · 2 » (ou Compositions, Listes, Scènes). Sur téléphone, les dossiers sont des lignes avec un chevron, les cinq premiers affichés puis « Voir les 7 dossiers ». Dans les fenêtres de choix, le dossier garde sa case dans la grille, sur le même fond, avec l'icône pleine et les vignettes empilées.
 
+### Animation d'une action
+32. Un bouton qui enregistre, supprime, publie, teste, copie, ajoute, installe ou envoie montre tout de suite une carte au centre de l'écran, au premier plan : un anneau qui tourne, le dessin animé de l'action et son texte (« Enregistrement… », « Suppression… », « Publication… », « Test en cours… », « Copie… »). La page s'assombrit ; une deuxième pression n'est pas envoyée.
+33. L'action finie, la nouvelle page montre la carte avec une coche verte et le message de cette page. Elle s'efface seule après 1,2 seconde et ne gêne aucun clic : aucune attente n'est ajoutée. Le message vert en haut de la page reste, avec ses règles habituelles (décision du 2026-12-23).
+34. L'action refusée, la carte montre une croix rouge, dit pourquoi et reste jusqu'à « Fermer » (ou Échap). La fenêtre dessous reste ouverte avec ce qui a été saisi. Une erreur de champ (nom déjà pris, champ vide) reste sous son champ, sans carte.
+35. Après 4 secondes, le texte devient « Toujours en cours… ». Échap retire la carte. Les travaux de plusieurs minutes gardent leur propre suivi : import de fichiers, « Copier dans la médiathèque ».
+36. Pas de carte pour les petits réglages répétés (interrupteurs, ordre, durée d'une ligne, thème, langue), l'ouverture d'une fenêtre, « Annuler », la connexion et l'inscription. Une page qui ne donne aucun message, ou un résultat partiel (message orange), se termine sans coche : Linkivi n'annonce pas une réussite qu'il ne connaît pas.
+37. La carte ou la ligne ajoutée, modifiée ou publiée devient vert pâle un instant (médias, compositions, listes, contenus, scènes, écrans, programmations, zones).
+38. Si l'appareil demande moins d'animations, les dessins ne bougent plus ; la carte, l'anneau lent et le texte restent.
+
 ## Cas limites et erreurs
 - Dossier supprimé par une autre personne pendant qu'on y range : « Ce dossier n'existe plus. », rien ne bouge.
 - Élément supprimé : il disparaît de son dossier ; un dossier qui ne contenait que lui devient vide.
@@ -87,6 +102,7 @@ Recherche et filtres : aucun droit propre, chaque page filtre seulement ce que l
 
 ## Dépendances
 Dossiers : module `Linkivi.Folders` (ADR 0032), contrat `IFolders` ; chaque page croise ses propres éléments avec les dossiers. Zones : `IOrganizationDirectory.LosingAsync` compte les personnes qui ne verront plus l'écran.
+Composant `ActionShow` dans `Linkivi.Ui`, un par coquille (application et console), avec `action-show.js`. Le script lit l'action dans l'aspect du bouton (corbeille, copier, envoyer, valeur `save` ou `test`) ; `data-show` la précise, `data-show="none"` la retire.
 Composant `FilterBar` et `FilterQuery` dans `Linkivi.Ui` ; chaque module construit ses groupes. « Dans une liste » de Médias passe par `IMediaUsage.UsedAsync` (contrat des médias, implémenté par les listes).
 
 ## Hors périmètre
