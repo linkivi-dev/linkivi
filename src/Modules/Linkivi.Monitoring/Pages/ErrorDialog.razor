@@ -1,0 +1,43 @@
+@inject IStringLocalizer<HealthText> T
+
+@* « Détail » of an error (rule 35): the text to give to Claude names no client. *@
+<div class="overlay">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="health-dialog">
+    <div class="modal-head">
+      <h2 id="health-dialog">@T["ErrorTitle"]</h2>
+      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <p>@Error.Message</p>
+      <dl class="facts">
+        <dt>@T["Seen"]</dt><dd>@T["SeenText", Error.Count, HealthWords.Moment(Error.LastAt)]</dd>
+        <dt>@T["Version"]</dt><dd>@Error.Version</dd>
+        <dt>@T["Where"]</dt><dd>@Error.Source</dd>
+      </dl>
+      @if (Error.Detail.Length > 0)
+      {
+        <pre class="error-detail">@Error.Detail</pre>
+      }
+      <p class="muted">@T["ErrorSafe"]</p>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@ConsoleLayout.HealthPath">@T["Close"]</a>
+      <button class="btn btn-primary" type="button" data-copy="@Text" data-copied="@T["Copied"]" data-copied-text="@T["Copied"]"><Icon Name="copy" Class="i-sm" />@T["CopyForClaude"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ErrorLine Error { get; set; } = null!;
+
+  private string Text => $"""
+    {T["ErrorAsk"]}
+    {T["Error"]} : {Error.Message}
+    {T["Where"]} : {Error.Source}
+    {T["Version"]} : {Error.Version}
+    {T["Seen"]} : {T["SeenText", Error.Count, HealthWords.Moment(Error.LastAt)]}
+
+    {Error.Detail}
+    """;
+}

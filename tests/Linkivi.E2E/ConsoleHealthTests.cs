@@ -1,13 +1,14 @@
 using Linkivi.Monitoring.Probes;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
 
 namespace Linkivi.E2E;
 
-/// <summary>The Linkivi team reads « État du serveur », notes a copy, cancels then starts a video again and sets the alerts (administration.md, rules 28 to 33).
+/// <summary>The Linkivi team reads « État du serveur », notes a copy, cancels then starts a video again reads an error and sets the alerts (administration.md, rules 28 to 35).
 /// It has a Linkivi of its own: the page shows the videos of every client, and a long conversion holds those of the other tests.</summary>
 [Trait("Category", "E2E")]
-public class ConsoleHealthTests
+public partial class ConsoleHealthTests
 {
     [Fact]
     public async Task The_team_sees_what_is_wrong_and_repairs_it()
@@ -21,6 +22,8 @@ public class ConsoleHealthTests
             Disk = new DiskReading(67L << 30, 13L << 30),
             Backup = new BackupReading(new BackupSuccess(DateTimeOffset.UtcNow.AddHours(-45), 152L << 20, 14, 2200L << 20), new BackupTry(DateTimeOffset.UtcNow.AddHours(-3), false)),
         };
+        Broken(linkivi.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Linkivi.Screens.ScheduledPublisher"),
+            new InvalidOperationException("No list named 'Rachat confidentiel'"));
         var owner = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, owner, AccountJourneys.NewEmail());
         await owner.GotoAsync("/media?import=true");
@@ -63,6 +66,14 @@ public class ConsoleHealthTests
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("La conversion est relancée.");
         await Assertions.Expect(team.Locator("[data-conversion=Failed]")).ToHaveCountAsync(0);
 
+        await Assertions.Expect(team.Locator("[data-health]")).Not.ToContainTextAsync("Rachat");
+        await team.Locator("[data-error]").GetByRole(AriaRole.Link, new() { Name = "Détail" }).ClickAsync();
+        await Assertions.Expect(dialog).ToContainTextAsync("System.InvalidOperationException: No list named '***'");
+        await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-erreur");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Copier pour Claude" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByText("Copié")).ToBeVisibleAsync();
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).Last.ClickAsync();
+
         await team.GetByRole(AriaRole.Link, new() { Name = "Alertes" }).ClickAsync();
         await dialog.GetByLabel("Envoyer à").FillAsync("garde@linkivi.test");
         await dialog.GetByLabel("Conversion").UncheckAsync();
@@ -79,6 +90,21 @@ public class ConsoleHealthTests
         await team.GetByRole(AriaRole.Button, new() { Name = "Vérifier maintenant" }).ClickAsync();
         await Assertions.Expect(team.Locator("[data-summary] h2")).ToHaveTextAsync("Tout va bien");
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-bien");
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The scheduled publication of {Screen} failed.")]
+    private static partial void LogPublication(ILogger logger, string screen, Exception error);
+
+    private static void Broken(ILogger logger, Exception error)
+    {
+        try
+        {
+            throw error;
+        }
+        catch (InvalidOperationException thrown)
+        {
+            LogPublication(logger, "Accueil", thrown);
+        }
     }
 
     private static FilePayload Video(string name, string description) => new()

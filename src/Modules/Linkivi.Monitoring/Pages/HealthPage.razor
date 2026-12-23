@@ -4,13 +4,14 @@
 @attribute [Authorize(Policy = AccessPolicies.Platform)]
 @inject HealthChecker Checker
 @inject AlertService Alerts
+@inject ErrorBook Book
 @inject IVideoConversions Conversions
 @inject NavigationManager Navigation
 @inject TimeProvider Clock
 @inject HealthWords Words
 @inject IStringLocalizer<HealthText> T
 
-@* Console › État du serveur (administration.md, rules 28 to 33; maquette console-etat-serveur.html): what is wrong first, with the button
+@* Console › État du serveur (administration.md, rules 28 to 35; maquette console-etat-serveur.html): what is wrong first, with the button
    or the command that repairs it, then one light for each line. health.js reads the page again every 30 seconds. *@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
@@ -33,10 +34,11 @@
     <ConversionsBlock Now="n" />
     <div class="health">
       <div class="health-grid">
-        <div class="health-col"><ServerBlock Now="n" /></div>
-        <div class="health-col"><ServicesBlock Now="n" StartedAt="Checker.StartedAt" /><BackupBlock Now="n" /></div>
+        <div class="health-col"><ServerBlock Now="n" /><BackupBlock Now="n" /></div>
+        <div class="health-col"><ServicesBlock Now="n" StartedAt="Checker.StartedAt" /><ApplicationBlock Now="n" /></div>
       </div>
     </div>
+    <ErrorsBlock Errors="errors" />
   </form>
   @if (Cancel is { } id && (Posted || VideoOf(n, id) is not null))
   {
@@ -54,6 +56,10 @@
   {
     <AlertsDialog Settings="settings!" Now="n" />
   }
+  else if (errors.FirstOrDefault(e => e.Key == Error) is { } error)
+  {
+    <ErrorDialog Error="error" />
+  }
 }
 
 @code {
@@ -63,6 +69,7 @@
   private HealthSnapshot? now;
   private DateTimeOffset? lastEnd;
   private AlertSettings? settings;
+  private IReadOnlyList<ErrorLine> errors = [];
 
   [CascadingParameter]
   private HttpContext? Http { get; set; }
@@ -88,11 +95,15 @@
   [SupplyParameterFromQuery(Name = "alerts")]
   private int? AlertsOpen { get; set; }
 
+  [SupplyParameterFromQuery]
+  private string? Error { get; set; }
+
   protected override async Task OnInitializedAsync()
   {
     var last = Checker.Last is { } known && Clock.GetUtcNow() - known.At < Recent ? known : await Checker.CheckAsync(fresh: false);
     lastEnd = await Alerts.LastEndAsync();
     settings = await Alerts.SettingsAsync();
+    errors = await Book.ReadAsync();
     now = last;
   }
 

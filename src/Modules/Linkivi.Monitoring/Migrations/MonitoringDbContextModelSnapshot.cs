@@ -39,6 +39,58 @@ namespace Linkivi.Monitoring.Migrations
                     b.ToTable("disk_days", "monitoring");
                 });
 
+            modelBuilder.Entity("Linkivi.Monitoring.Data.ErrorDay", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("key");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("detail");
+
+                    b.Property<DateTimeOffset>("LastAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_at");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("version");
+
+                    b.HasKey("Key", "Day")
+                        .HasName("pk_errors");
+
+                    b.HasIndex("Day")
+                        .HasDatabaseName("ix_errors_day");
+
+                    b.ToTable("errors", "monitoring");
+                });
+
             modelBuilder.Entity("Linkivi.Monitoring.Data.ProblemRow", b =>
                 {
                     b.Property<Guid>("Id")

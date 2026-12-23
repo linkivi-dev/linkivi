@@ -1,11 +1,10 @@
-@using System.Reflection
 @inject HealthWords Words
 @inject IStringLocalizer<HealthText> T
 
 @* The programs that make Linkivi run (rule 28). *@
 <HealthBlock Id="services" IconName="zap" Title="@T["Services"]" Text="@T["ServicesText"]">
   <ul class="list">
-    <HealthRow Id="Linkivi" Name="Linkivi" Level="HealthLevel.Good" Label="@T["Unit_Running"]" Text="@T["LinkiviText", Version, HealthWords.Moment(StartedAt)]" />
+    <HealthRow Id="Linkivi" Name="Linkivi" Level="HealthLevel.Good" Label="@T["Unit_Running"]" Text="@T["LinkiviText", ErrorBook.Version, HealthWords.Moment(StartedAt)]" />
     <HealthRow Id="Database" Name="@($"PostgreSQL {Now.Database.Version}")" Level="HealthLevel.Good" Label="@T["Unit_Running"]"
                Text="@T["DatabaseText", Math.Max(1, (int)Math.Round(Now.Database.Milliseconds))]" />
     <HealthRow Id="Caddy" Name="Caddy" Level="HealthWords.Of(Now.Server.Caddy)" Label="@T["Unit_" + Now.Server.Caddy]" Text="@T["CaddyText"]"
@@ -16,8 +15,6 @@
 </HealthBlock>
 
 @code {
-  private static readonly string Version = Commit();
-
   private HealthLevel level;
 
   [Parameter, EditorRequired]
@@ -32,11 +29,4 @@
       : T["CertificatesText", string.Join(", ", Now.Server.Certificates.Select(c => c.Host)), HealthWords.Day(Now.Server.Certificates.Min(c => c.EndsAt!.Value))];
 
   protected override void OnParametersSet() => level = HealthRules.Level(HealthKey.Certificates, Now);
-
-  /// <summary>The short number of the version put on the server, as deployer.sh shows it.</summary>
-  private static string Commit()
-  {
-    var full = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
-    return full.Split('+') is [_, { Length: >= 7 } sha] ? sha[..7] : full;
-  }
 }

@@ -111,3 +111,6 @@ Ce que les tests automatiques et les faux fournisseurs ne peuvent pas prouver : 
 | ☐ | État du serveur | « Alertes » › « Envoyer une alerte de test » : l'e-mail arrive, pas en indésirables | Serveur d'envoi réglé et une vraie adresse | |
 | ☐ | État du serveur | Relancer une vraie vidéo en échec et annuler une longue conversion en cours : ffmpeg s'arrête, la vidéo suivante démarre | VPS et vraies vidéos | |
 | ☐ | État du serveur | Créer les deux surveillances UptimeRobot du guide du serveur et recevoir une alerte d'essai | Compte UptimeRobot | |
+| ☐ | État du serveur | Bloc Application : le nombre d'écrans en ligne correspond à Console › Clients ; Canva, Google, météo et stockage objet passent à « Bien » après un vrai appel | VPS de production | |
+| ☐ | État du serveur | Avec Stripe branché, la ligne « Paiements Stripe » est « Bien » ; un webhook coupé quelques minutes pendant un paiement d'essai la passe en orange ; aucune autre adresse de ce compte Stripe (ancien site, essai) n'est en échec | Compte Stripe en mode test | |
+| ☐ | État du serveur | Après quelques jours, lire « Dernières erreurs » : aucune ne nomme un client, et le texte de « Copier pour Claude » suffit à trouver la cause | VPS de production | |

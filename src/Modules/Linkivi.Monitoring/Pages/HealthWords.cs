@@ -1,5 +1,6 @@
 using System.Globalization;
 using Linkivi.Media.Contracts;
+using Linkivi.Monitoring.Alerts;
 using Linkivi.Monitoring.Health;
 using Linkivi.Monitoring.Probes;
 using Microsoft.Extensions.Localization;
@@ -17,6 +18,15 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
             case HealthKey.Conversion:
                 var stuck = now.Conversions.Videos.First(v => v.State == ConversionState.Stuck);
                 return t["Point_Conversion", Length(now.At - stuck.Since), Many("Waiting", Waiting(now))];
+            case HealthKey.Screens:
+                var lost = now.Application.Screens;
+                return t["Point_Screens", lost.Lost, lost.Lost + lost.Online, lost.LostClients];
+            case HealthKey.Emails:
+                return now.Application.Emails.Broken ? t["Point_EmailsBroken"] : Many("EmailsFailed", now.Application.Emails.Failed);
+            case HealthKey.Payments:
+                return Many("Undelivered", now.Application.Payments!.Undelivered!.Value);
+            case HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather:
+                return t["Point_Service", t["Name_" + key], HealthRules.CallsOf(key, now)!.Failures];
             case HealthKey.Backup:
                 return HealthRules.Backup(now) is var finding && now.Server.Backup.Success is { } success && finding is BackupFinding.Failed or BackupFinding.Late
                     ? t["Point_Backup_Old", Length(now.At - success.At)]
@@ -50,7 +60,9 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
             return t["Advice_Conversion", Client(stuck.OrganizationId, now), Hour(stuck.Since + IVideoConversions.SetAsideAfter)];
         }
 
-        return key == HealthKey.Disk ? t["Advice_Disk", Full(now.DaysToFull)] : t["Advice_Command", Command(key, now) ?? ""];
+        return key == HealthKey.Disk ? t["Advice_Disk", Full(now.DaysToFull)]
+            : AlertRules.KindOf(key) == AlertKind.Application ? t["Advice_" + (HealthRules.IsOutside(key) ? "Service" : key.ToString())]
+            : t["Advice_Command", Command(key, now) ?? ""];
     }
 
     /// <summary>The command that repairs, to copy on the server: Linkivi has no right to run it (administration.md, rule 28).</summary>

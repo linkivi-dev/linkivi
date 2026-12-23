@@ -22,6 +22,7 @@ public sealed class ScreensModule : IModule
         services.AddSingleton<ScreenSignals>();
         services.AddSingleton<PlayerBuild>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenCensus, ScreenCensus>();
+        services.AddScoped<Linkivi.Screens.Contracts.IScreenPulse, ScreenPulseReader>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenCount, ScreenCount>();
         services.AddSingleton<CodeAttempts>();
         services.AddScoped<ScreenAccess>();

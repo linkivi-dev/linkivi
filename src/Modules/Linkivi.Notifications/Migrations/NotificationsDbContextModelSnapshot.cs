@@ -23,6 +23,30 @@ namespace Linkivi.Notifications.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Linkivi.Notifications.EmailLogRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Trouble")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("trouble");
+
+                    b.HasKey("Id")
+                        .HasName("pk_email_log");
+
+                    b.HasIndex("At")
+                        .HasDatabaseName("ix_email_log_at");
+
+                    b.ToTable("email_log", "notifications");
+                });
+
             modelBuilder.Entity("Linkivi.Notifications.Settings.EmailSettingsRow", b =>
                 {
                     b.Property<int>("Id")

@@ -178,5 +178,5 @@ public class HealthRuleTests
     }
 
     private static HealthSnapshot Snapshot(ServerReading server) =>
-        new(Now, server, new DatabaseReading("19.0", 1, 100), new ConversionOverview([], 0, 0, 0, 0), new Dictionary<Guid, string>(), null, null);
+        new(Now, server, new DatabaseReading("19.0", 1, 100), ApplicationRuleTests.Quiet, new ConversionOverview([], 0, 0, 0, 0), new Dictionary<Guid, string>(), null, null);
 }

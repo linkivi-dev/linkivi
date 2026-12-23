@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Monitoring.Errors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -16,6 +17,8 @@ internal sealed class MonitoringDbContext(DbContextOptions<MonitoringDbContext> 
 
     public DbSet<DiskDay> DiskDays => Set<DiskDay>();
 
+    public DbSet<ErrorDay> Errors => Set<ErrorDay>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<WatchSettings>(row =>
@@ -32,6 +35,17 @@ internal sealed class MonitoringDbContext(DbContextOptions<MonitoringDbContext> 
             row.Property(r => r.Level).HasConversion<string>().HasMaxLength(8);
             row.Property(r => r.MailedLevel).HasConversion<string>().HasMaxLength(8);
             row.HasIndex(r => r.ResolvedAt);
+        });
+        modelBuilder.Entity<ErrorDay>(row =>
+        {
+            row.ToTable("errors");
+            row.HasKey(r => new { r.Key, r.Day });
+            row.HasIndex(r => r.Day);
+            row.Property(r => r.Key).HasMaxLength(32);
+            row.Property(r => r.Source).HasMaxLength(200);
+            row.Property(r => r.Message).HasMaxLength(Redaction.MessageMaxLength);
+            row.Property(r => r.Detail).HasMaxLength(Redaction.DetailMaxLength);
+            row.Property(r => r.Version).HasMaxLength(40);
         });
         modelBuilder.Entity<DiskDay>(row =>
         {

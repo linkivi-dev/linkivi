@@ -10,6 +10,7 @@ public enum AlertKind
     Backup,
     Conversion,
     Web,
+    Application,
 }
 
 internal enum AlertStep
@@ -34,6 +35,8 @@ internal static class AlertRules
         HealthKey.Backup => AlertKind.Backup,
         HealthKey.Conversion => AlertKind.Conversion,
         HealthKey.Caddy or HealthKey.Certificates => AlertKind.Web,
+        HealthKey.Screens or HealthKey.Emails or HealthKey.Payments
+            or HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather => AlertKind.Application,
         _ => null,
     };
 

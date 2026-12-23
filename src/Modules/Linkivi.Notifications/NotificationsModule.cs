@@ -22,6 +22,8 @@ public sealed class NotificationsModule : IModule
         services.AddModuleDbContext<NotificationsDbContext>();
         services.AddSingleton<EmailSettingsSource>();
         services.AddScoped<EmailSettings>();
+        services.AddSingleton<EmailJournal>();
+        services.AddSingleton<IEmailPulse>(sp => sp.GetRequiredService<EmailJournal>());
         switch (section.GetValue<string>(nameof(EmailOptions.Provider)) ?? "Smtp")
         {
             case "Smtp":

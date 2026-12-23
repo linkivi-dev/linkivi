@@ -2,7 +2,9 @@ using System.Data.Common;
 using System.Diagnostics;
 using Linkivi.Media.Contracts;
 using Linkivi.Monitoring.Alerts;
+using Linkivi.Monitoring.Application;
 using Linkivi.Monitoring.Data;
+using Linkivi.Monitoring.Errors;
 using Linkivi.Monitoring.Probes;
 using Linkivi.Organizations.Contracts;
 using Linkivi.Ui;
@@ -47,6 +49,7 @@ internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServer
             var db = scope.ServiceProvider.GetRequiredService<MonitoringDbContext>();
             var server = await probe.ReadAsync(fresh, cancellationToken).ConfigureAwait(false);
             var conversions = await scope.ServiceProvider.GetRequiredService<IVideoConversions>().ReadAsync(cancellationToken).ConfigureAwait(false);
+            var application = await scope.ServiceProvider.GetRequiredService<ApplicationProbe>().ReadAsync(fresh, cancellationToken).ConfigureAwait(false);
             var clients = await scope.ServiceProvider.GetRequiredService<IOrganizationDirectory>()
                 .NamesAsync([.. conversions.Videos.Select(v => v.OrganizationId).Distinct()], cancellationToken).ConfigureAwait(false);
             var copied = await db.Settings.Select(s => s.CopiedOn).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
@@ -61,8 +64,9 @@ internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServer
                 LogNotKept(error);
             }
 
+            await KeepErrorsAsync(cancellationToken).ConfigureAwait(false);
             var snapshot = new HealthSnapshot(
-                clock.GetUtcNow(), server, await DatabaseAsync(cancellationToken).ConfigureAwait(false), conversions, clients, copied, full);
+                clock.GetUtcNow(), server, await DatabaseAsync(cancellationToken).ConfigureAwait(false), application, conversions, clients, copied, full);
             Last = snapshot;
             await scope.ServiceProvider.GetRequiredService<AlertService>().ReportAsync(snapshot, cancellationToken).ConfigureAwait(false);
             return snapshot;
@@ -77,6 +81,23 @@ internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServer
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The disk of the day could not be kept.")]
     private partial void LogNotKept(Exception error);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The last errors could not be kept; tried again at the next check.")]
+    private partial void LogErrorsNotKept(Exception error);
+
+    /// <summary>On a context of its own: an error refused by the database must not stop the alerts.</summary>
+    private async Task KeepErrorsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ErrorBook>().KeepAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is DbUpdateException or DbException)
+        {
+            LogErrorsNotKept(error);
+        }
+    }
 
     private async Task<int?> DaysToFullAsync(MonitoringDbContext db, DiskReading disk, CancellationToken cancellationToken)
     {
