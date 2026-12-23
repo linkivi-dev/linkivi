@@ -139,4 +139,70 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await Assertions.Expect(row).ToContainTextAsync("Fondu au noir");
         await Assertions.Expect(row).ToContainTextAsync("Réglages par élément");
     }
+
+    /// <summary>Counts how often a video on the screen goes back towards its start, and the videos shown.</summary>
+    private const string WatchVideos = """
+        (() => {
+          window.restarts = 0;
+          window.videosShown = 0;
+          let video = null;
+          let source = null;
+          let at = 0;
+          const watch = () => {
+            const shown = document.querySelector("video.layer.visible");
+            if (shown && (shown !== video || shown.src !== source)) {
+              video = shown;
+              source = shown.src;
+              window.videosShown++;
+            } else if (shown && shown.currentTime < at - 0.5) {
+              window.restarts++;
+            }
+            at = shown ? shown.currentTime : 0;
+            requestAnimationFrame(watch);
+          };
+          watch();
+        })()
+        """;
+
+    [Fact]
+    public async Task A_video_at_its_end_gives_way_to_the_next_one_without_starting_again()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/media?import=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        // Eight seconds of picture that the fake converter counts for 13: the content lasts longer than its video.
+        var video = await VideoTests.WebmAsync();
+        await dialog.GetByLabel("Choisir des fichiers").SetInputFilesAsync(
+        [
+            new FilePayload { Name = "Visite.webm", MimeType = "video/webm", Buffer = video },
+            new FilePayload { Name = "Hall.webm", MimeType = "video/webm", Buffer = video },
+        ]);
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = "Visite" })).ToContainTextAsync("0:13 · ", new() { Timeout = 20_000 });
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = "Hall" })).ToContainTextAsync("0:13 · ", new() { Timeout = 20_000 });
+        await page.GotoAsync("/playlists?new=true");
+        await dialog.GetByLabel("Nom").FillAsync("Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Diaporama de vidéos" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Visite" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Hall" }).ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer le diaporama" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row")).ToContainTextAsync("2 vidéos");
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.GotoAsync("/player");
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Accueil");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+        await Assertions.Expect(player.Locator("video.layer.visible")).ToHaveCountAsync(1);
+        await player.EvaluateAsync(WatchVideos);
+
+        await player.WaitForFunctionAsync("() => window.videosShown >= 3", null, new() { Timeout = 40_000 });
+        Assert.Equal(0, await player.EvaluateAsync<int>("() => window.restarts"));
+    }
 }

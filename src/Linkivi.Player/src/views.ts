@@ -1,7 +1,8 @@
 // What the device shows: the images and videos and the neutral screen (decisions 6 and 7 of ecrans.md).
 import type { News } from "./feed/news.ts";
 import type { Forecast } from "./weather/forecast.ts";
-import { dress, frameOf, loopClip, move, type Clip } from "./dress.ts";
+import { dress, frameOf, move, type Clip } from "./dress.ts";
+import { clipAt, playClip, playsOf } from "./clip.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
 import { mirrorClasses, turnClass } from "./turn.ts";
@@ -66,6 +67,8 @@ export class Stage {
   private frontVideo = 0;
   private frontPage = 0;
   private feedTimer: number | undefined;
+  /** Told when the video in front ends its last play. */
+  private clipOver: (() => void) | undefined;
   private split: HTMLElement | null = null;
 
   constructor(root: HTMLElement, offline: string) {
@@ -89,7 +92,9 @@ export class Stage {
       video.muted = true;
       video.playsInline = true;
       video.preload = "auto";
-      loopClip(video);
+      playClip(video, () => {
+        if (video === this.videos[this.frontVideo]) this.clipOver?.();
+      });
       return video;
     });
     this.pages = [0, 1].map(() => {
@@ -293,7 +298,7 @@ export class Stage {
 
   /**
    * Loads the video in a hidden layer from the start of its clip, with its sound when it has some and the device lets
-   * it (otherwise without), dresses it, then fades it in; the clip plays again until the content ends (rules 4 and 7).
+   * it (otherwise without), dresses it, then fades it in; the clip plays as many times as chosen, then stays on its last picture (rules 4 and 7).
    */
   async showVideo(source: string, clip: Clip, look: Look, transition?: string | null): Promise<void> {
     const turn = ++this.asked;
@@ -323,6 +328,8 @@ export class Stage {
     dress(back, this.backdrops.get(back)!, look, framing(look).blur ? frameOf(back) : null);
     this.frontVideo = 1 - this.frontVideo;
     this.reveal(back, transition);
+    // A video of a single picture keeps the second of its content, instead of coming back without pause.
+    this.clipOver = back.duration - clip.start >= 1 ? clip.over : undefined;
   }
 
   /** Loads the video at the start of its clip (or where a synchronized zone stands) and starts it, or fails. */
@@ -357,7 +364,7 @@ export class Stage {
       back.addEventListener("canplay", ready);
       back.addEventListener("loadeddata", ready);
       back.addEventListener("error", failed);
-      const at = clip.seek?.() ?? clip.start;
+      const at = clip.start + Math.max(0, clip.elapsed?.() ?? 0);
       if (back.src === source) {
         back.currentTime = at;
         if (back.readyState >= 2) ready();
@@ -366,11 +373,12 @@ export class Stage {
         back.currentTime = at;
       }
     });
-    let now = clip.seek?.();
-    if (now !== undefined && clip.end === null && Number.isFinite(back.duration) && back.duration > clip.start) {
-      now = clip.start + ((now - clip.start) % (back.duration - clip.start));
-    }
-    if (now !== undefined && Math.abs(back.currentTime - now) > 0.25) back.currentTime = now;
+    const fileEnd = Number.isFinite(back.duration) ? back.duration : clip.start + clip.seconds;
+    const length = Math.min(clip.end ?? fileEnd, fileEnd) - clip.start;
+    const plays = playsOf(clip.seconds, clip.end === null ? length : clip.end - clip.start);
+    const now = clipAt(clip.start, length, plays, clip.elapsed?.() ?? 0);
+    if (clip.elapsed && Math.abs(back.currentTime - now.at) > 0.25) back.currentTime = now.at;
+    back.dataset.left = String(now.left);
     back.muted = clip.volume <= 0;
     back.volume = Math.min(1, Math.max(0, clip.volume / 100));
     try {
@@ -447,6 +455,7 @@ export class Stage {
   private reveal(layer: HTMLElement | null, transition?: string | null): void {
     // Whatever was moving on its own stops drawing in a layer that may show something else; the one that comes in starts its own after.
     window.clearInterval(this.feedTimer);
+    this.clipOver = undefined;
     const layers = [...this.images, ...this.videos, ...this.pages];
     const mode = transition === "slide" || transition === "none" || transition === "fade-black" ? transition : "fade";
     this.stage.dataset.transition = mode;
