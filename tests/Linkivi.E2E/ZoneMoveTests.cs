@@ -39,6 +39,8 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Annuler" }).ClickAsync();
         await Assertions.Expect(page.Locator("details[data-zone-fold]", new() { Has = siege }).Locator("li[data-folder-item]")).ToHaveCountAsync(0);
 
+        // folders.js (deferred) keeps the fold: the page « Annuler » brought must be loaded first.
+        await page.WaitForLoadStateAsync(LoadState.Load);
         await page.Locator(".zone-summary", new() { HasText = "Défaut" }).ClickAsync();
         await Assertions.Expect(card).ToBeHiddenAsync();
         await page.ReloadAsync();

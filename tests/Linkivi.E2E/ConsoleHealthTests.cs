@@ -33,6 +33,7 @@ public partial class ConsoleHealthTests
         await Assertions.Expect(owner.GetByRole(AriaRole.Status).First).ToContainTextAsync("3 fichiers importés");
 
         var team = await linkivi.NewPageAsync("fr-CH");
+        await team.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await team.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignInAsync(team, RunningLinkivi.TeamEmail, AccountJourneys.Password);
         await team.GetByRole(AriaRole.Link, new() { Name = "État du serveur" }).ClickAsync();

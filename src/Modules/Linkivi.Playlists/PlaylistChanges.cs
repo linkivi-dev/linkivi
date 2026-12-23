@@ -22,6 +22,8 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
 
         if (!playlist.IsAt(version))
         {
+            // Asked again in the same request, the change must read the playlist as it is then, not this copy.
+            db.ChangeTracker.Clear();
             return PlaylistOutcome.Changed;
         }
 
