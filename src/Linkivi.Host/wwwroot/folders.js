@@ -255,7 +255,9 @@ for (const grid of document.querySelectorAll(".picker-grid[data-picker-root]")) 
 // Zones of Écrans folded by the person stay folded on this browser (interface.md, rule 29).
 for (const fold of document.querySelectorAll("details[data-zone-fold]")) {
   const key = `linkivi-zone-${fold.dataset.zoneFold}`;
-  if (localStorage.getItem(key) === "closed") fold.open = false;
+  // The page comes with every zone open: one already closed was folded by the person before this script ran.
+  if (!fold.open) localStorage.setItem(key, "closed");
+  else if (localStorage.getItem(key) === "closed") fold.open = false;
   fold.addEventListener("toggle", () => { if (fold.open) localStorage.removeItem(key); else localStorage.setItem(key, "closed"); });
 }
 

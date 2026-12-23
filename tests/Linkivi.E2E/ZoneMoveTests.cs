@@ -20,6 +20,7 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await dialog.GetByLabel("Nom").FillAsync("Hall 1");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Terminé" }).ClickAsync();
@@ -39,10 +40,16 @@ public class ZoneMoveTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Button, new() { Name = "Annuler" }).ClickAsync();
         await Assertions.Expect(page.Locator("details[data-zone-fold]", new() { Has = siege }).Locator("li[data-folder-item]")).ToHaveCountAsync(0);
 
-        // folders.js (deferred) keeps the fold: the page « Annuler » brought must be loaded first.
-        await page.WaitForLoadStateAsync(LoadState.Load);
+        // Folded before the scripts of the page have run, as on a slow connection: the browser remembers it all the same.
+        await page.RouteAsync(new Regex(@"/folders[^/]*\.js"), async route =>
+        {
+            await Task.Delay(1500);
+            await route.ContinueAsync();
+        });
+        await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Commit });
         await page.Locator(".zone-summary", new() { HasText = "Défaut" }).ClickAsync();
         await Assertions.Expect(card).ToBeHiddenAsync();
+        await page.WaitForLoadStateAsync(LoadState.Load);
         await page.ReloadAsync();
         await Assertions.Expect(card).ToBeHiddenAsync();
         await RunningLinkivi.CaptureAsync(page, "zones-repliee");

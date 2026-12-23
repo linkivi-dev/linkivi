@@ -128,6 +128,7 @@ public class ZoneSyncTests(RunningLinkivi linkivi)
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await Assertions.Expect(dialog).ToContainTextAsync("Navigateur");
         await dialog.GetByLabel("Nom").FillAsync(name);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();

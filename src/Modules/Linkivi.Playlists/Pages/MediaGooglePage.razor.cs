@@ -237,7 +237,7 @@ public partial class MediaGooglePage
 
         // A copy that ends at this moment changes the list too: the file goes at the end all the same.
         var (outcome, query) = (GoogleAddOutcome.Changed, "");
-        for (var tries = 0; outcome == GoogleAddOutcome.Changed && tries < 3; tries++)
+        for (var tries = 0; outcome == GoogleAddOutcome.Changed && tries < 5; tries++)
         {
             if (!Guid.TryParse(Form("List"), out list) || await Playlists.FindAsync(list) is not { } playlist)
             {

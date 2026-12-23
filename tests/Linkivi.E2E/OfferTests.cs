@@ -109,6 +109,7 @@ public class OfferTests(RunningLinkivi linkivi)
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await dialog.GetByLabel("Nom").FillAsync("Accueil 1");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("est connecté");

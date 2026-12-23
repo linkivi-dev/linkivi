@@ -37,6 +37,7 @@ public class HomeTests(RunningLinkivi linkivi)
         await start.GetByRole(AriaRole.Link, new() { Name = "Connecter un écran" }).ClickAsync();
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await dialog.GetByLabel("Nom").FillAsync("Hall du siège");
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Accueil");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
