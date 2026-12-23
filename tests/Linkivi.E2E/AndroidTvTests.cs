@@ -79,6 +79,115 @@ public class AndroidTvTests(RunningLinkivi linkivi)
         await Assertions.Expect(page.GetByText("Android TV · player 9.9")).ToBeVisibleAsync();
     }
 
+    /// <summary>
+    /// A device whose browser cannot read a kept video (players.md, rules 12 and 26): the player skips it and tells the hidden settings why.
+    /// </summary>
+    [Fact]
+    public async Task A_video_the_device_cannot_read_is_skipped_and_its_error_reported()
+    {
+        var page = await VideoListAsync();
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(720, 1280);
+        await player.AddInitScriptAsync("""
+            window.__reports = [];
+            window.LinkiviNative = {
+              shell: () => JSON.stringify({ type: "androidtv", version: "9.9" }),
+              keep: () => undefined, forget: () => undefined, share: () => 0,
+              file: () => "/player/kept/video",
+              report: (json) => window.__reports.push(JSON.parse(json)),
+            };
+            """);
+        await player.RouteAsync("**/player/kept/video", route =>
+            route.FulfillAsync(new() { Status = 200, ContentType = "video/mp4", BodyBytes = new byte[1000] }));
+        await player.GotoAsync("/player");
+        await ConnectAsync(page, player);
+
+        await Assertions.Expect(player.Locator(".neutral-screen.visible")).ToContainTextAsync("Borne", new() { Timeout = 15000 });
+        var error = await player.EvaluateAsync<string>("window.__reports[window.__reports.length - 1].videoError");
+        Assert.Matches("^load · code 4 .* · H.264 (no|maybe|probably)$", error);
+    }
+
+    /// <summary>A browser without H.264 in an app that plays videos itself (players.md, rule 23 bis): the app is told what to play and where, under a page left open there.</summary>
+    [Fact]
+    public async Task A_video_the_browser_cannot_read_is_played_by_the_app_under_the_page()
+    {
+        var page = await VideoListAsync();
+
+        var player = await linkivi.NewPageAsync("fr-CH");
+        await player.SetViewportSizeAsync(720, 1280);
+        await player.AddInitScriptAsync("""
+            HTMLMediaElement.prototype.canPlayType = () => "";
+            window.__calls = [];
+            window.__places = {};
+            const videos = {};
+            const call = (name, id, ...rest) => window.__calls.push([name, id, ...rest].join(" "));
+            window.LinkiviNative = {
+              shell: () => JSON.stringify({ type: "androidtv", version: "9.9" }),
+              keep: () => undefined, forget: () => undefined, share: () => 0, report: () => undefined,
+              file: () => "/player/kept/video",
+              videoOpen: (id, source) => { call("open", id, source); videos[id] = { at: 0, since: 0, opened: Date.now() }; },
+              videoPlay: (id) => { call("play", id); videos[id].since = Date.now(); },
+              videoPause: (id) => call("pause", id),
+              videoSeek: (id, seconds) => { videos[id].at = seconds; },
+              videoVolume: (id, volume) => call("volume", id, volume),
+              videoPlace: (id, json) => { window.__places[id] = JSON.parse(json); },
+              videoClose: (id) => { delete videos[id]; },
+              videoFrame: () => "",
+              videoState: (id) => {
+                const video = videos[id];
+                const ready = Date.now() - video.opened > 150;
+                const time = video.at + (video.since ? (Date.now() - video.since) / 1000 : 0);
+                return JSON.stringify({ status: ready ? "ready" : "loading", playing: video.since > 0 && time < 30, ended: time >= 30,
+                  time: Math.min(30, time), duration: ready ? 30 : 0, width: ready ? 1920 : 0, height: ready ? 1080 : 0, error: "" });
+              },
+            };
+            """);
+        await player.GotoAsync("/player");
+        await ConnectAsync(page, player);
+
+        await player.WaitForFunctionAsync("window.__calls.some((call) => call.startsWith('play'))", null, new() { Timeout = 15000 });
+        // The 16/9 picture whole and centred in the upright screen, fully faded in.
+        await player.WaitForFunctionAsync("""
+            Object.values(window.__places).some((at) => at.alpha === 1 && at.x === 360 && at.y === 640 && at.angle === 0
+              && Math.round(at.picture.width) === 720 && Math.round(at.picture.top) === 438 && Math.round(at.picture.height) === 405)
+            """);
+        Assert.Contains("open", await player.EvaluateAsync<string>("window.__calls.find((call) => call.endsWith('/player/kept/video'))"));
+        Assert.Equal("rgba(0, 0, 0, 0)", await player.EvaluateAsync<string>("getComputedStyle(document.body).backgroundColor"));
+        await Assertions.Expect(player.Locator(".neutral-screen.visible")).ToHaveCountAsync(0);
+    }
+
+    private async Task<IPage> VideoListAsync()
+    {
+        var page = await linkivi.NewPageAsync("fr-CH");
+        await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
+        await page.GotoAsync("/media?import=true");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await dialog.GetByLabel("Choisir des fichiers").SetInputFilesAsync(new FilePayload { Name = "Visite.webm", MimeType = "video/webm", Buffer = await VideoTests.WebmAsync() });
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".media-card", new() { HasText = "Visite" })).ToContainTextAsync("1920 × 1080", new() { Timeout = 15000 });
+        await page.GotoAsync("/playlists?new=true");
+        await dialog.GetByLabel("Nom").FillAsync("Visites");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer", Exact = true }).ClickAsync();
+        await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Vidéo" }).ClickAsync();
+        await dialog.Locator(".tile", new() { HasText = "Visite" }).ClickAsync();
+        await page.Locator("[data-picker-add]").ClickAsync();
+        await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(1);
+        return page;
+    }
+
+    private static async Task ConnectAsync(IPage page, IPage player)
+    {
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        var digits = player.Locator(".code-screen .digits");
+        await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
+        await page.GotoAsync("/screens?connect=true");
+        await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await dialog.GetByLabel("Nom").FillAsync("Borne");
+        await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Visites");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
+    }
+
     [Fact]
     public async Task A_manager_sees_and_changes_the_settings_code_of_the_screens()
     {

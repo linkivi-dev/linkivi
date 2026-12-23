@@ -38,7 +38,8 @@
     <string name="row_last_error">Last failed download</string>
     <string name="row_device">Device</string>
     <string name="row_versions">Versions</string>
-    <string name="versions_value">app {0} · player {1}</string>
+    <string name="versions_value">app {0} · player {1} · WebView {2}</string>
+    <string name="row_video_error">Last video that failed</string>
     <string name="actions_title">Actions</string>
     <string name="reload">Reload the player</string>
     <string name="reload_hint">Reads everything again from the server, keeps the files on the device</string>

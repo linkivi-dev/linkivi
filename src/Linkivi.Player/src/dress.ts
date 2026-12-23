@@ -42,8 +42,9 @@ export function move(layer: HTMLElement, motion: string | null, seconds: number)
 }
 
 /** A small still of the video where it is, for its blurred backdrop; null when the browser cannot draw it. */
-export function frameOf(video: HTMLVideoElement): string | null {
+export function frameOf(video: HTMLVideoElement & { still?: () => string }): string | null {
   try {
+    if (video.still) return video.still() || null;
     const canvas = document.createElement("canvas");
     canvas.width = 160;
     canvas.height = 90;

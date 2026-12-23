@@ -49,6 +49,7 @@ class AppBridge(
             .put("used", Formatter.formatShortFileSize(context, stats.bytes))
             .put("free", Formatter.formatShortFileSize(context, device.freeBytes()))
             .put("lastError", keeper.lastError.orEmpty())
+            .put("videoError", shown?.takeUnless { it.isNull("videoError") }?.optString("videoError").orEmpty())
             .put("model", device.model())
             .put("android", device.android())
             .put("size", device.size())

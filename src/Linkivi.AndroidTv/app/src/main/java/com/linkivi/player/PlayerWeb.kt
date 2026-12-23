@@ -24,6 +24,9 @@ interface PlayerEvents {
 
     fun loaded()
 
+    /** The page starts, or starts again. */
+    fun started()
+
     /** Android stopped the drawing of the page: the view is made again (rule 21). */
     fun gone()
 }
@@ -37,7 +40,8 @@ object PlayerWeb {
     fun create(context: Context, prefs: Prefs, keeper: MediaKeeper, bridge: ShellBridge, events: PlayerEvents): WebView {
         val host = Uri.parse(prefs.server).host
         val web = WebView(context)
-        web.setBackgroundColor(Color.BLACK)
+        // The videos played by Android show through it (rule 23 bis); the black comes from what is under.
+        web.setBackgroundColor(Color.TRANSPARENT)
         web.isFocusable = true
         web.isFocusableInTouchMode = true
         with(web.settings) {
@@ -64,6 +68,7 @@ object PlayerWeb {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 failed = false
+                events.started()
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

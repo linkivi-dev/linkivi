@@ -14,14 +14,28 @@ export function release(video: HTMLVideoElement): void {
   video.load();
 }
 
+/** A video that cannot be played: skipped without alarm (players.md, rule 12), its reason shown in the hidden settings of a shell (rule 26). */
+export class Unplayable extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EncodingError";
+  }
+}
+
+/** Why a video failed, in one line: the step, the browser's own code and words, how far the file was read, its size, and whether the browser reads H.264 at all. */
+export function videoFailure(step: string, video: Pick<HTMLVideoElement, "error" | "readyState" | "networkState" | "videoWidth" | "videoHeight" | "canPlayType">): string {
+  const reason = video.error ? `code ${video.error.code}${video.error.message ? ` ${video.error.message.slice(0, 120)}` : ""}` : "no code";
+  const size = video.videoWidth > 0 ? ` · ${video.videoWidth} × ${video.videoHeight}` : "";
+  const h264 = video.canPlayType('video/mp4; codecs="avc1.640028"') || "no";
+  return `${step} · ${reason} · ready ${video.readyState}, network ${video.networkState}${size} · H.264 ${h264}`;
+}
+
 /** `play()`, or an error when the video does not start in time: its promise may never settle on a busy decoder. */
 export async function playOrSkip(video: HTMLVideoElement): Promise<void> {
   let timer = 0;
   const late = new Promise<never>((_, reject) => {
     timer = window.setTimeout(() => {
-      const error = new Error("The video does not start.");
-      error.name = "EncodingError";
-      reject(error);
+      reject(new Unplayable(videoFailure("play", video)));
     }, videoPlayMs);
   });
   try {
