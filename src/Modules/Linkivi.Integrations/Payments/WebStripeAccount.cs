@@ -77,5 +77,28 @@ internal sealed class WebStripeAccount : IStripeAccount
         return (await new ConfigurationService(Client(secretKey)).CreateAsync(options, cancellationToken: cancellationToken).ConfigureAwait(false)).Id;
     }
 
+    public async Task<int?> UndeliveredAsync(string secretKey, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        patience.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var events = await new EventService(Client(secretKey)).ListAsync(
+                new EventListOptions
+                {
+                    DeliverySuccess = false,
+                    Types = Events,
+                    Created = new DateRangeOptions { GreaterThanOrEqual = from.UtcDateTime, LessThan = until.UtcDateTime },
+                    Limit = 100,
+                },
+                cancellationToken: patience.Token).ConfigureAwait(false);
+            return events.Data.Count;
+        }
+        catch (Exception e) when (e is StripeException or HttpRequestException || (e is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            return null;
+        }
+    }
+
     private static StripeClient Client(string secretKey) => new(secretKey);
 }

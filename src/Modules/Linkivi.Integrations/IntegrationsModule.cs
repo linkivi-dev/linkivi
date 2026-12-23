@@ -33,6 +33,7 @@ public sealed class IntegrationsModule : IModule
         services.AddScoped<AddedDirectory>();
         services.AddScoped<AddedSettings>();
         services.AddScoped<IPaymentKeys, Payments.PaymentKeysReader>();
+        services.AddScoped<IPaymentWatch, Payments.PaymentWatch>();
         services.AddScoped<Payments.StripeSettings>();
         services.AddScoped<Storage.MediaStoreKeysReader>();
         services.AddScoped<IMediaStoreKeys>(provider => provider.GetRequiredService<Storage.MediaStoreKeysReader>());

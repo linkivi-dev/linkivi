@@ -12,6 +12,9 @@ internal sealed class FakeStripeAccount : IStripeAccount
 
     public const string Signing = "fake";
 
+    /// <summary>What <see cref="UndeliveredAsync"/> answers, chosen by a test.</summary>
+    public int? Undelivered { get; set; } = 0;
+
     private readonly HashSet<string> webhooks = [];
     private readonly Lock gate = new();
 
@@ -53,4 +56,7 @@ internal sealed class FakeStripeAccount : IStripeAccount
 
     public Task<string> CreatePortalAsync(string secretKey, CancellationToken cancellationToken) =>
         Task.FromResult("bpc_" + Guid.NewGuid().ToString("N")[..12]);
+
+    public Task<int?> UndeliveredAsync(string secretKey, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) =>
+        Task.FromResult(Undelivered);
 }

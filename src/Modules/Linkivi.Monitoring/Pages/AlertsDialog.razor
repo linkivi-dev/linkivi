@@ -105,7 +105,9 @@
 
     public bool Web { get; set; }
 
+    public bool Application { get; set; }
+
     public IEnumerable<AlertKind> On =>
-      new[] { (Disk, AlertKind.Disk), (Backup, AlertKind.Backup), (Conversion, AlertKind.Conversion), (Web, AlertKind.Web) }.Where(k => k.Item1).Select(k => k.Item2);
+      new[] { (Disk, AlertKind.Disk), (Backup, AlertKind.Backup), (Conversion, AlertKind.Conversion), (Web, AlertKind.Web), (Application, AlertKind.Application) }.Where(k => k.Item1).Select(k => k.Item2);
   }
 }

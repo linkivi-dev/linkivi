@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Server health</value></data>
-  <data name="Intro" xml:space="preserve"><value>The server, its backups and the video conversions.</value></data>
+  <data name="Intro" xml:space="preserve"><value>The server, its backups and the application.</value></data>
   <data name="Alerts" xml:space="preserve"><value>Alerts</value></data>
   <data name="Check" xml:space="preserve"><value>Check now</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
@@ -216,4 +216,66 @@ Server health: {2}</value></data>
 
 Server health: {0}</value></data>
   <data name="Point_CertificateNone" xml:space="preserve"><value>{0} no longer presents a certificate</value></data>
+  <data name="Application" xml:space="preserve"><value>Application</value></data>
+  <data name="ApplicationText" xml:space="preserve"><value>What the clients use.</value></data>
+  <data name="Screens" xml:space="preserve"><value>Screens</value></data>
+  <data name="ScreensText" xml:space="preserve"><value>{0} online out of {1}</value></data>
+  <data name="Point_Screens" xml:space="preserve"><value>{0} screens out of {1} lost contact almost at once, at {2} clients</value></data>
+  <data name="Advice_Screens" xml:space="preserve"><value>The cause is probably the server or the network.</value></data>
+  <data name="Emails" xml:space="preserve"><value>E-mails</value></data>
+  <data name="EmailsText" xml:space="preserve"><value>{0} sent in 24 hours, no failure</value></data>
+  <data name="EmailsFailedText" xml:space="preserve"><value>{0} sent in 24 hours, {1} failed: {2}</value></data>
+  <data name="Trouble_NotSet" xml:space="preserve"><value>no sending server is set</value></data>
+  <data name="Trouble_Unreachable" xml:space="preserve"><value>sending server out of reach</value></data>
+  <data name="Trouble_SignInRefused" xml:space="preserve"><value>user name or password refused</value></data>
+  <data name="Trouble_Rejected" xml:space="preserve"><value>e-mail or address refused</value></data>
+  <data name="Trouble_Other" xml:space="preserve"><value>unexpected answer</value></data>
+  <data name="Point_EmailsBroken" xml:space="preserve"><value>The e-mails no longer leave</value></data>
+  <data name="EmailsFailed_1" xml:space="preserve"><value>{0} e-mail did not leave in 24 hours</value></data>
+  <data name="EmailsFailed_n" xml:space="preserve"><value>{0} e-mails did not leave in 24 hours</value></data>
+  <data name="Advice_Emails" xml:space="preserve"><value>The cause is in Server health, « E-mails ». Check the settings in Console › E-mails.</value></data>
+  <data name="Payments" xml:space="preserve"><value>Stripe payments</value></data>
+  <data name="NotPlugged" xml:space="preserve"><value>Not connected</value></data>
+  <data name="PaymentsNone" xml:space="preserve"><value>Stripe is not connected</value></data>
+  <data name="PaymentsUnread" xml:space="preserve"><value>Stripe did not answer. New try within an hour.</value></data>
+  <data name="PaymentsText" xml:space="preserve"><value>Last notification {0} ago, none lost</value></data>
+  <data name="PaymentsQuiet" xml:space="preserve"><value>No notification lost</value></data>
+  <data name="Undelivered_1" xml:space="preserve"><value>Stripe could not deliver {0} notification</value></data>
+  <data name="Undelivered_n" xml:space="preserve"><value>Stripe could not deliver {0} notifications</value></data>
+  <data name="Advice_Payments" xml:space="preserve"><value>A client who paid may not have their offer. Stripe tries again by itself for 3 days.</value></data>
+  <data name="Service_ObjectStorage" xml:space="preserve"><value>Object storage</value></data>
+  <data name="Service_Canva" xml:space="preserve"><value>Canva</value></data>
+  <data name="Service_Google" xml:space="preserve"><value>Google</value></data>
+  <data name="Service_Weather" xml:space="preserve"><value>Weather</value></data>
+  <data name="StoreNone" xml:space="preserve"><value>The media are on the server's disk</value></data>
+  <data name="CallsNone" xml:space="preserve"><value>No call since Linkivi started</value></data>
+  <data name="CallsText" xml:space="preserve"><value>Last call succeeded {0} ago</value></data>
+  <data name="CallsOneFailed" xml:space="preserve"><value>The last call failed</value></data>
+  <data name="CallsFail" xml:space="preserve"><value>The last {0} calls failed, for {1}.</value></data>
+  <data name="Advice_Service" xml:space="preserve"><value>What the screens already received goes on playing.</value></data>
+  <data name="Point_Service" xml:space="preserve"><value>{0}: the last {1} calls failed</value></data>
+  <data name="Name_Screens" xml:space="preserve"><value>screens</value></data>
+  <data name="Name_Emails" xml:space="preserve"><value>e-mails</value></data>
+  <data name="Name_Payments" xml:space="preserve"><value>Stripe payments</value></data>
+  <data name="Name_ObjectStorage" xml:space="preserve"><value>object storage</value></data>
+  <data name="Name_Canva" xml:space="preserve"><value>Canva</value></data>
+  <data name="Name_Google" xml:space="preserve"><value>Google</value></data>
+  <data name="Name_Weather" xml:space="preserve"><value>weather</value></data>
+  <data name="Alert_Application" xml:space="preserve"><value>Application</value></data>
+  <data name="AlertHint_Application" xml:space="preserve"><value>Screens, e-mails, Stripe, outside services</value></data>
+  <data name="Errors" xml:space="preserve"><value>Last errors</value></data>
+  <data name="ErrorsText" xml:space="preserve"><value>Grouped, over {0} days. The detail can be copied and given to Claude.</value></data>
+  <data name="NoError" xml:space="preserve"><value>No error these last {0} days.</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Times" xml:space="preserve"><value>Times</value></data>
+  <data name="Last" xml:space="preserve"><value>Last</value></data>
+  <data name="Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Detail of the error</value></data>
+  <data name="Seen" xml:space="preserve"><value>Seen</value></data>
+  <data name="SeenText" xml:space="preserve"><value>{0} times, last on {1}</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Where" xml:space="preserve"><value>Where</value></data>
+  <data name="ErrorSafe" xml:space="preserve"><value>Addresses, quoted texts, passwords and keys are replaced with ***.</value></data>
+  <data name="CopyForClaude" xml:space="preserve"><value>Copy for Claude</value></data>
+  <data name="ErrorAsk" xml:space="preserve"><value>An error of Linkivi in production. Find its cause and propose a fix.</value></data>
 </root>

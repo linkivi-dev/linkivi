@@ -140,7 +140,7 @@ internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender 
         {
             foreach (var to in addresses)
             {
-                await emails.SendAsync(new EmailMessage(to, subject, body), cancellationToken).ConfigureAwait(false);
+                await emails.SendAsync(new EmailMessage(to, subject, body) { IsAlert = true }, cancellationToken).ConfigureAwait(false);
             }
         }
     }

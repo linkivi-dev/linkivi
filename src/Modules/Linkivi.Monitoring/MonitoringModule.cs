@@ -1,7 +1,9 @@
 using Linkivi.Accounts.Contracts;
 using Linkivi.Modularity;
 using Linkivi.Monitoring.Alerts;
+using Linkivi.Monitoring.Application;
 using Linkivi.Monitoring.Data;
+using Linkivi.Monitoring.Errors;
 using Linkivi.Monitoring.Health;
 using Linkivi.Monitoring.Pages;
 using Linkivi.Monitoring.Probes;
@@ -12,10 +14,11 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Monitoring;
 
-/// <summary>Watches the server and tells the Linkivi team (administration.md, rules 28 to 33; ADR 0047).</summary>
+/// <summary>Watches the server and tells the Linkivi team (administration.md, rules 28 to 35; ADR 0047).</summary>
 public sealed class MonitoringModule : IModule
 {
     /// <summary>For a watch from outside: says only whether a light is red.</summary>
@@ -41,6 +44,12 @@ public sealed class MonitoringModule : IModule
                 throw new InvalidOperationException($"Monitoring:Source '{other}' is unknown: use 'Server' or 'Fake'.");
         }
 
+        services.AddSingleton<ErrorLog>();
+        services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ErrorLog>());
+        services.AddScoped<ErrorBook>();
+        services.AddSingleton<CallWatch>();
+        services.AddSingleton<ApplicationMemory>();
+        services.AddScoped<ApplicationProbe>();
         services.AddSingleton<HealthChecker>();
         services.AddSingleton<IConsoleProblems>(sp => sp.GetRequiredService<HealthChecker>());
         services.AddSingleton<UnsavedAlerts>();

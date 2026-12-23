@@ -1,0 +1,32 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The errors of the server's log, grouped (rule 35). *@
+<div class="health">
+  <HealthBlock Id="errors" IconName="alert" Title="@T["Errors"]" Text="@T["ErrorsText", ErrorBook.ShownDays]">
+    <ul class="list">
+      @if (Errors.Count == 0)
+      {
+        <li class="health-row"><span class="muted">@T["NoError", ErrorBook.ShownDays]</span></li>
+      }
+      else
+      {
+        <li class="errors-row list-head"><span>@T["Error"]</span><span>@T["Times"]</span><span>@T["Last"]</span><span></span></li>
+      }
+      @foreach (var error in Errors)
+      {
+        <li class="errors-row" data-error>
+          <span class="cell-main">@error.Message<span class="cell-sub">@error.Source</span></span>
+          <span>@error.Count<span class="phone-only"> ×</span></span>
+          <span class="muted">@HealthWords.Moment(error.LastAt)</span>
+          <span class="row-actions"><a class="btn btn-secondary btn-small" href="@HealthPage.Link("error=" + error.Key)">@T["Detail"]</a></span>
+        </li>
+      }
+    </ul>
+  </HealthBlock>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ErrorLine> Errors { get; set; } = [];
+}
