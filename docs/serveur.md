@@ -221,12 +221,12 @@ Cette copie est manuelle : si elle est oubliée, une panne du VPS fait perdre to
 
 **Console › État du serveur** montre les services, le disque, les sauvegardes et les conversions, et envoie un e-mail quand un problème commence (« Alertes » : à qui, et pour quoi). Si le VPS entier tombe, ni la page ni ses e-mails ne marchent : un service extérieur prévient à sa place.
 
-Avec UptimeRobot (offre gratuite, un contrôle toutes les 5 minutes), créer un compte sur `https://uptimerobot.com`, puis deux surveillances de type **HTTP(s)** :
+Avec UptimeRobot (offre gratuite, un contrôle toutes les 5 minutes), créer un compte sur `https://uptimerobot.com`, puis deux surveillances :
 
-| Adresse | Prévient quand |
-|---|---|
-| `https://app.linkivi.com/health` | Linkivi, sa base, Caddy ou le VPS ne répondent plus |
-| `https://app.linkivi.com/health/server` | Un voyant est rouge dans État du serveur, même si les e-mails de Linkivi ne partent plus |
+| Adresse | Type | Prévient quand |
+|---|---|---|
+| `https://app.linkivi.com/health` | HTTP(s) | Linkivi, sa base, Caddy ou le VPS ne répondent plus |
+| `https://app.linkivi.com/health/server` | Keyword, mot `OK`, alerte quand il n'existe pas | Un voyant est rouge dans État du serveur, même si les e-mails de Linkivi ne partent plus |
 
 Ces adresses ne donnent aucun détail.
 

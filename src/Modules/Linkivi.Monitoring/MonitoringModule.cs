@@ -60,7 +60,8 @@ public sealed class MonitoringModule : IModule
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) =>
-        endpoints.MapGet(OutsidePath, (HealthChecker checker) => checker.Healthy
+        // Outside watches often ask for the headers only.
+        endpoints.MapMethods(OutsidePath, [HttpMethods.Get, HttpMethods.Head], (HealthChecker checker) => checker.Healthy
                 ? Results.Text("OK")
                 : Results.Text("Problem", statusCode: StatusCodes.Status503ServiceUnavailable))
             .AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance).ExcludeFromDescription();
