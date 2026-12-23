@@ -258,8 +258,17 @@ internal sealed class PickedCopies(
         {
             db.PickedFiles.Add(new PickedFile
             {
-                Id = Guid.CreateVersion7(), Source = Applications.Canva, FileId = first.FileId, Page = page, Name = PickedFiles.NameOf(name, page, export.Pages.Count),
-                MediaId = export.Pages[page - 1], CopiedAt = clock.GetUtcNow(), SourceUpdatedAt = first.SourceUpdatedAt, CopiedVersion = first.SourceUpdatedAt, RequestedAt = first.RequestedAt, RequestedBy = first.RequestedBy,
+                Id = Guid.CreateVersion7(),
+                Source = Applications.Canva,
+                FileId = first.FileId,
+                Page = page,
+                Name = PickedFiles.NameOf(name, page, export.Pages.Count),
+                MediaId = export.Pages[page - 1],
+                CopiedAt = clock.GetUtcNow(),
+                SourceUpdatedAt = first.SourceUpdatedAt,
+                CopiedVersion = first.SourceUpdatedAt,
+                RequestedAt = first.RequestedAt,
+                RequestedBy = first.RequestedBy,
             });
             added.Add(export.Pages[page - 1]);
         }
