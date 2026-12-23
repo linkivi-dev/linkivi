@@ -26,6 +26,9 @@
 .seg label:hover { background: var(--hover); }
 .seg label:has(input:checked) { background: var(--primary); color: var(--primary-text); }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Fenêtre de réglages d'une application : les choix prennent la largeur de la colonne, à parts égales tant que les textes rentrent */
+.modal-body.settings .seg { display: flex; align-self: stretch; }
+.modal-body.settings .seg label { flex: 1 1 0; min-width: max-content; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; cursor: pointer; }
 .switch .track { width: 36px; height: 20px; border-radius: 999px; background: var(--border-strong); position: relative; flex: none; transition: background 0.15s; }
 .switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
@@ -91,6 +94,7 @@
 
 /* Transition et vitesse (maquettes/applications-transitions.html, validée le 2026-12-23), jouées dans l'aperçu par transitions.js */
 .speed-line { display: flex; align-items: center; gap: 12px; }
+.speed-line > .seg-field { flex: 1; }
 .speed-line > span { font-size: 13px; color: var(--text-2); }
 .transition-field:has([name="Transition"][value="none"]:checked) .speed-line { display: none; }
 .slideshow-window:has(.slide-panel[data-panel="all"][hidden]) [data-transition-again] { display: none; }

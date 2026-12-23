@@ -128,6 +128,7 @@ public class WeatherTests(RunningLinkivi linkivi)
         await Assertions.Expect(preview.Locator(".wxp-temp b")).ToHaveTextAsync(new Regex(@"^-?\d+°$"));
         await Assertions.Expect(dialog.Locator("[data-weather-note]")).ToContainTextAsync("Données réelles de Lausanne");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "meteo-fenetre");
         await dialog.Locator(".weather-looks label", new() { HasText = "Grand, le temps qu’il fait" }).ClickAsync();
         await Assertions.Expect(preview.Locator(".wxp.is-today")).ToBeVisibleAsync();

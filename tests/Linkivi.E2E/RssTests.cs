@@ -33,6 +33,7 @@ public class RssTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-rss-total]")).ToContainTextAsync("5 × 6 s = 0:30");
         await Assertions.Expect(dialog.Locator("[data-feed-preview] .rss-list")).ToBeVisibleAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "flux-rss-fenetre");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Ajouter à la liste" }).ClickAsync();
 

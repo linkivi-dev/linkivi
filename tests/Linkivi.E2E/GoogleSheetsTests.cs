@@ -48,6 +48,7 @@ public class GoogleSheetsTests(RunningLinkivi linkivi)
         await Assertions.Expect(drawing).ToContainTextAsync("Point d’équipe");
         await Assertions.Expect(drawing.Locator(".sheet-pill")).ToHaveCountAsync(7);
         await Assertions.Expect(dialog.Locator("[data-sheet-read]")).ToContainTextAsync("Lu aujourd’hui à");
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "sheets-fenetre-sombre");
         foreach (var (look, name) in new[] { ("Clair", "clair"), ("Couleur", "couleur"), ("Comme la feuille", "comme-la-feuille") })
         {

@@ -96,6 +96,7 @@ public class VideoTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-total]")).ToHaveTextAsync("0:06");
         await dialog.GetByText("Son", new() { Exact = true }).ClickAsync();
         await dialog.GetByLabel("Volume").FillAsync("60");
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "listes-contenu-video");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Status)).ToContainTextAsync("Contenu enregistré.");

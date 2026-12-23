@@ -39,6 +39,7 @@ public class CanvaWindowTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator(".slide-chip[data-n='4']")).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("is-out"));
         await dialog.Locator(".slide-chip[data-n='2'] button").ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-stage-label]")).ToHaveTextAsync("· page 2 sur 6");
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "canva-fenetre-contenu");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(row).ToContainTextAsync("5 pages sur 6");

@@ -56,6 +56,7 @@ public class GoogleDocsTests(RunningLinkivi linkivi)
         await page.WaitForFunctionAsync(Loaded);
         await Assertions.Expect(dialog.Locator("[data-document-speed]")).ToHaveTextAsync(new Regex(@"^\d:\d\d$"));
         var normal = await dialog.Locator("[data-document-speed]").InnerTextAsync();
+        await SettingsColumn.ChoicesFillAsync(page);
         await RunningLinkivi.CaptureAsync(page, "docs-fenetre-defilement");
         await dialog.GetByText("Rapide", new() { Exact = true }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-document-speed]")).Not.ToHaveTextAsync(normal);
