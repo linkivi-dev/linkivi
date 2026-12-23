@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Linkivi.Playlists;
 
 /// <summary>
-/// The Canva, Google Slides, Google Docs and Google Drive contents not on the screens yet (applications.md, rules 102, 123, 129 and 130): their first export or copy waits or runs.
+/// The Canva, Google Slides, Google Docs and Google Drive contents, and the files of the base applications, not on the screens yet (applications.md, rules 102, 123, 129, 130 and 135): their first export or copy waits or runs.
 /// A first copy asked again counts too. An update keeps the pages shown, and a failure is told in the list, so neither counts.
 /// </summary>
 internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns designs, IGoogleFiles files) : IPreparingContents
@@ -19,8 +19,9 @@ internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns des
             return [];
         }
 
+        string[] bases = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides];
         var items = await db.Items.AsNoTracking()
-            .Where(i => playlistIds.Contains(i.PlaylistId) && (i.Application == Applications.Canva || i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs
+            .Where(i => playlistIds.Contains(i.PlaylistId) && (bases.Contains(i.Application) || i.Application == Applications.Canva || i.Application == Applications.GoogleSlides || i.Application == Applications.GoogleDocs
                 || i.Application == Applications.GoogleDrive))
             .Select(i => new { i.PlaylistId, i.Application, i.Settings }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var canva = items.Select(i => (i.PlaylistId, Settings: Applications.ReadCanva(i.Application, i.Settings)!)).Where(x => x.Settings is { ExportedAt: null }).ToList();
@@ -48,6 +49,15 @@ internal sealed class PreparingContents(PlaylistsDbContext db, ICanvaDesigns des
             running.AddRange(drive.Where(x => x.Settings.Files.Any(f => f.Awaited is { } copy
                     && copies.GetValueOrDefault(copy) is { State: GoogleCopyState.Waiting or GoogleCopyState.Running }))
                 .Select(x => (x.PlaylistId, x.Settings.NameShown)));
+        }
+
+        // The files of the base applications not ready yet (rule 135): the rest of a slideshow plays, so its missing files are named one by one.
+        var shown = items.Where(i => bases.Contains(i.Application)).SelectMany(i => Applications.MediaUsedBy(i.Application, i.Settings).Select(m => (i.PlaylistId, Media: m))).ToList();
+        if (shown.Count > 0)
+        {
+            var waiting = await db.PickedFiles.AsNoTracking().Where(f => f.MediaId == null && (f.CopyId != null || f.NextMediaId != null))
+                .ToDictionaryAsync(f => f.Id, f => f.Name, cancellationToken).ConfigureAwait(false);
+            running.AddRange(shown.Where(x => waiting.ContainsKey(x.Media)).Select(x => (x.PlaylistId, waiting[x.Media])));
         }
 
         if (running.Count == 0)

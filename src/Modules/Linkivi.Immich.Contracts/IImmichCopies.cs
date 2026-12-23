@@ -27,6 +27,18 @@ public interface IImmichCopies
     /// server is not ready.
     /// </summary>
     Task<ImmichAlbumCheck?> CheckAsync(string albumId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Starts copying single items for contents of the base applications (applications.md, rule 134), out of the library; the copy of each item,
+    /// the one already running when there is one (editors and above). An item Immich no longer has fails with its copy.
+    /// </summary>
+    Task<ImmichKeepStart> KeepAsync(IReadOnlyCollection<ImmichKeepItem> kept, CancellationToken cancellationToken = default);
+
+    /// <summary>Those of the copies of single items that belong to the current organization.</summary>
+    Task<IReadOnlyDictionary<Guid, ImmichKeptItem>> FindKeptAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
+
+    /// <summary>One item as Immich gives it now; null when Immich no longer has it.</summary>
+    Task<(ImmichReach Reach, ImmichItem? Item)> ItemAsync(string itemId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Told by the Immich module once a copy is done or failed, in the scope of the member who asked (the playlists listen).</summary>
@@ -76,6 +88,15 @@ public sealed record ImmichCopyView(
     /// <summary>The items a limit of the offer refused (medias.md, rules 10 to 10 ter); the others were copied.</summary>
     public IReadOnlyList<ImportedFile> Refused { get; init; } = [];
 }
+
+/// <summary>An item to copy, as it was read when it was chosen.</summary>
+public sealed record ImmichKeepItem(string ItemId, string Name, bool Video);
+
+/// <summary>The copies of single items started, by item.</summary>
+public sealed record ImmichKeepStart(ImmichReach Reach, IReadOnlyDictionary<string, Guid> Copies);
+
+/// <summary>The copy of a single item: its media once done, or why it failed; <paramref name="Percent"/> while the file comes.</summary>
+public sealed record ImmichKeptItem(Guid Id, ImmichCopyState State, Guid? MediaId, LibraryCopyProblem Problem, int? Percent);
 
 /// <summary>A copy started (<see cref="Id"/>), or the reach or the problem that kept it from starting.</summary>
 public sealed record ImmichCopyStart(ImmichReach Reach, Guid? Id, ImmichAlbum? Album, ImmichCopyProblem Problem = ImmichCopyProblem.None);

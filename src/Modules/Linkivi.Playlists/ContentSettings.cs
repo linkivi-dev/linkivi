@@ -68,9 +68,14 @@ public sealed record ContentSettings
         return (start, end);
     }
 
-    /// <summary>The extract times the number of plays (rule 4).</summary>
+    /// <summary>The extract times the number of plays (rule 4); 0 while the video is being prepared, its length unknown (rule 135).</summary>
     public int VideoSeconds(int length)
     {
+        if (length == 0)
+        {
+            return 0;
+        }
+
         var (start, end) = ExtractOf(length);
         return (end - start) * Plays;
     }

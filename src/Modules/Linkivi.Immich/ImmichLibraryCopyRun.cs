@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Immich;
 
-/// <summary>One copy of a photo or a video into the library, in the scope of the member who asked: imported as if the person had sent it.</summary>
+/// <summary>One copy of a photo or a video, in the scope of the member who asked: imported as if the person had sent it, or kept with the contents.</summary>
 internal sealed class ImmichLibraryCopyRun(
-    ImmichDbContext db, IImmichServer server, ImmichKey access, IMediaLibrary library, IImportRules rules, LibraryCopyRuns runs)
+    ImmichDbContext db, IImmichServer server, ImmichKey access, IMediaLibrary library, IAttachedMedia attached, IImportRules rules, LibraryCopyRuns runs)
 {
     public async Task CopyAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -53,7 +53,7 @@ internal sealed class ImmichLibraryCopyRun(
             await using (content.ConfigureAwait(false))
             {
                 var kept = await ImmichCopier.KeepAsync(
-                    rules, async upload => (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0], found, content, copy.Video, cancellationToken,
+                    rules, upload => ImportAsync(copy, upload, cancellationToken), found, content, copy.Video, cancellationToken,
                     runs.ProgressOf(copy.Id)).ConfigureAwait(false);
                 (copy.MediaId, copy.Size, copy.Seconds) = (kept.Id, kept.Size, kept.Seconds);
                 return kept.Id is not null ? LibraryCopyProblem.None : kept.Refusal switch
@@ -70,6 +70,10 @@ internal sealed class ImmichLibraryCopyRun(
             return LibraryCopyProblem.Down;
         }
     }
+
+    private async Task<ImportedFile> ImportAsync(ImmichLibraryCopy copy, UploadedFile upload, CancellationToken cancellationToken) => copy.Attached
+        ? await attached.AttachAsync(upload, cancellationToken).ConfigureAwait(false)
+        : (await library.ImportAsync([upload], cancellationToken).ConfigureAwait(false))[0];
 
     private async Task<LibraryCopyProblem> HeardAsync(Hearing hearing, CancellationToken cancellationToken)
     {

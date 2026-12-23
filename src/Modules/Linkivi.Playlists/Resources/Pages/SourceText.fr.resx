@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Chosen" xml:space="preserve"><value>Éléments choisis, dans l’ordre</value></data>
+  <data name="RemoveChosen" xml:space="preserve"><value>Retirer {0} du choix</value></data>
+  <data name="PagesShort" xml:space="preserve"><value>{0} p.</value></data>
+  <data name="Pages" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="Animated" xml:space="preserve"><value>Animé</value></data>
+  <data name="AnimatedNote" xml:space="preserve"><value>Chaque design devient une vidéo avec ses animations. Canva ne donne sa durée qu’après la préparation.</value></data>
+  <data name="DownTitle" xml:space="preserve"><value>{0} ne répond pas.</value></data>
+  <data name="DownText" xml:space="preserve"><value>Vos autres sources marchent toujours, et ce qui est déjà dans vos listes continue de passer.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>{0} n’est pas connecté.</value></data>
+  <data name="LostAsk" xml:space="preserve"><value>Demandez à un administrateur de le connecter dans Réglages › Applications.</value></data>
+  <data name="OpenSettings" xml:space="preserve"><value>Connecter dans les réglages</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Rien ne correspond à cette recherche.</value></data>
+  <data name="NoDesign" xml:space="preserve"><value>Aucun design ici.</value></data>
+  <data name="Albums" xml:space="preserve"><value>Albums</value></data>
+  <data name="PhotosOnly" xml:space="preserve"><value>Photos seulement</value></data>
+  <data name="VideosOnly" xml:space="preserve"><value>Vidéos seulement</value></data>
+  <data name="AlbumGone" xml:space="preserve"><value>Cet album n’est plus dans Immich.</value></data>
+  <data name="AlbumNoPhoto" xml:space="preserve"><value>Aucune photo dans cet album.</value></data>
+  <data name="AlbumNoVideo" xml:space="preserve"><value>Aucune vidéo dans cet album.</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>1 élément</value></data>
+  <data name="ItemsMany" xml:space="preserve"><value>{0} éléments</value></data>
+  <data name="DriveImages" xml:space="preserve"><value>Images déjà choisies</value></data>
+  <data name="DriveVideos" xml:space="preserve"><value>Vidéos déjà choisies</value></data>
+  <data name="NoDriveImage" xml:space="preserve"><value>Aucune image choisie pour l’instant : cherchez-en dans Google, juste au-dessus.</value></data>
+  <data name="NoDriveVideo" xml:space="preserve"><value>Aucune vidéo choisie pour l’instant : cherchez-en dans Google, juste au-dessus.</value></data>
+  <data name="LibraryNoImage" xml:space="preserve"><value>Aucune image dans la médiathèque</value></data>
+  <data name="LibraryNoVideo" xml:space="preserve"><value>Aucune vidéo dans la médiathèque</value></data>
+  <data name="LibraryEmptyText" xml:space="preserve"><value>Importez un fichier, ou choisissez directement dans une de vos sources.</value></data>
+  <data name="Full" xml:space="preserve"><value>Une nouvelle copie ne peut pas être gardée.</value></data>
+  <data name="LengthUnknown" xml:space="preserve"><value> + durées connues après la préparation</value></data>
+  <data name="CopiedFrom" xml:space="preserve"><value>Copiée depuis {0}.</value></data>
+  <data name="LengthLater" xml:space="preserve"><value>Durée connue après la préparation.</value></data>
+  <data name="PageOf" xml:space="preserve"><value>Page {0} sur {1}</value></data>
+  <data name="PageBefore" xml:space="preserve"><value>Page précédente</value></data>
+  <data name="PageAfter" xml:space="preserve"><value>Page suivante</value></data>
+  <data name="PickDown" xml:space="preserve"><value>{0} ne répond pas. Rien n’a été ajouté, réessayez dans un moment.</value></data>
+  <data name="PickLost" xml:space="preserve"><value>{0} n’est plus connecté. Rien n’a été ajouté.</value></data>
+  <data name="PickGone" xml:space="preserve"><value>Un des éléments choisis n’est plus dans {0}. Rien n’a été ajouté.</value></data>
+  <data name="PickTooMany" xml:space="preserve"><value>{0} images ou vidéos au maximum, pages Canva comprises. Rien n’a été ajouté.</value></data>
+  <data name="RetryOff" xml:space="preserve"><value>{0} n’est plus installé. Réinstallez-le dans le Store pour réessayer la copie.</value></data>
+  <data name="DoneCopying" xml:space="preserve"><value>Ajouté. Linkivi copie les fichiers, vous pouvez continuer.</value></data>
+  <data name="Copying" xml:space="preserve"><value>Préparation · copie</value></data>
+  <data name="Converting" xml:space="preserve"><value>Préparation · conversion pour les écrans</value></data>
+  <data name="PreparingMany" xml:space="preserve"><value>Préparation · {0} sur {1}</value></data>
+  <data name="StagePreparing" xml:space="preserve"><value>Préparation…</value></data>
+  <data name="StageText" xml:space="preserve"><value>Vous pouvez fermer cette fenêtre, la copie continue.</value></data>
+  <data name="ExtractLater" xml:space="preserve"><value>À régler une fois la vidéo prête.</value></data>
+  <data name="NotReady" xml:space="preserve"><value>Pas prêt</value></data>
+  <data name="Unknown" xml:space="preserve"><value>…</value></data>
+  <data name="FromSource" xml:space="preserve"><value>Depuis {0}</value></data>
+  <data name="CopiedOn" xml:space="preserve"><value>Copié le {0}</value></data>
+  <data name="Follows" xml:space="preserve"><value>Repris tout seul quand le fichier change, puis « À publier ».</value></data>
+  <data name="FollowsDesign" xml:space="preserve"><value>Repris tout seul quand le design change, puis « À publier ».</value></data>
+  <data name="Keeps" xml:space="preserve"><value>Copie gardée par Linkivi : elle passe même si Immich est coupé.</value></data>
+  <data name="OpenIn" xml:space="preserve"><value>Ouvrir dans {0}</value></data>
+  <data name="SeeDesign" xml:space="preserve"><value>Voir le design</value></data>
+  <data name="ProblemDown" xml:space="preserve"><value>{0} n’a pas répondu.</value></data>
+  <data name="ProblemLost" xml:space="preserve"><value>{0} n’est plus connecté.</value></data>
+  <data name="ProblemGone" xml:space="preserve"><value>Il n’est plus dans {0}.</value></data>
+  <data name="ProblemRefused" xml:space="preserve"><value>Linkivi n’a pas pu le lire.</value></data>
+  <data name="ProblemTooHeavy" xml:space="preserve"><value>Trop lourd pour votre offre.</value></data>
+  <data name="ProblemTooLong" xml:space="preserve"><value>Trop long pour votre offre.</value></data>
+  <data name="ProblemStorageFull" xml:space="preserve"><value>Plus de place dans votre offre.</value></data>
+  <data name="StillPlays" xml:space="preserve"><value>La dernière copie continue de passer.</value></data>
+  <data name="TooLong" xml:space="preserve"><value>Plus de 60 minutes : pas sur les écrans</value></data>
+  <data name="SomeFailed" xml:space="preserve"><value>{0} pas prêts</value></data>
+  <data name="SmallLogo" xml:space="preserve"><value>Le petit logo dit d’où vient l’élément.</value></data>
+</root>

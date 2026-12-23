@@ -1,6 +1,7 @@
 @* The preview at the format of the playlist's screens (listes.md, rule 16), drawn as the player will show the content:
    framing, background, point kept, motion, clip (applications.md, rules 4 to 6). contents.js follows the fields as they change. *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 
 <div class="preview">
   <div class="preview-toolbar">
@@ -17,7 +18,22 @@
       </fieldset>
     }
   </div>
-  @if (Content.MediaId is { } media)
+  @if (Content.Picked is { Waiting: true } waiting)
+  {
+    <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-look-stage data-fit="@Values.Fit" data-background="@Values.Background"
+         data-motion="none" style="--look-color:@Values.Color;--look-x:@(Values.FocusX)%;--look-y:@(Values.FocusY)%">
+      @if (waiting.Thumbnail is { } thumbnail)
+      {
+        <img class="look-backdrop" src="@thumbnail" alt="" aria-hidden="true" />
+        <img class="look-media" src="@thumbnail" alt="@Content.Name" />
+      }
+      <div class="stage-wait" role="status"><b>@Src[waiting.State == Picked.PickedState.Failed ? "NotReady" : "StagePreparing"]</b>@if (waiting.State != Picked.PickedState.Failed)
+        {
+          <span>@Src["StageText"]</span>
+        }</div>
+    </div>
+  }
+  else if (Content.MediaId is { } media)
   {
     <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "") @(Content.IsVideo ? "video-stage" : "")"
          data-look-stage data-fit="@Values.Fit" data-background="@Values.Background" data-motion="@(Content.IsVideo ? ContentSettings.NoMotion : Values.Motion)"

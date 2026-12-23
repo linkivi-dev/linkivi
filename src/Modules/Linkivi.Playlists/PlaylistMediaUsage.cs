@@ -33,7 +33,9 @@ internal sealed class PlaylistMediaUsage(PlaylistsDbContext db, PlaylistChanges 
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<Guid>> UsedAsync(CancellationToken cancellationToken = default) =>
-        await db.MediaLinks.Select(l => l.MediaId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
+        // A copy being converted for the contents that wait for it is in use too (applications.md, rule 135).
+        await db.MediaLinks.Select(l => l.MediaId).Union(db.PickedFiles.Where(f => f.NextMediaId != null).Select(f => f.NextMediaId!.Value))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
 
     /// <summary>The contents keep their settings; each playlist changed waits for « Publier » like any other change.</summary>
     public async Task ReplaceAsync(Guid replaced, Guid replacement, CancellationToken cancellationToken = default)

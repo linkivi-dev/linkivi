@@ -165,6 +165,10 @@ namespace Linkivi.Immich.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Attached")
+                        .HasColumnType("boolean")
+                        .HasColumnName("attached");
+
                     b.Property<bool>("Closed")
                         .HasColumnType("boolean")
                         .HasColumnName("closed");
@@ -227,7 +231,7 @@ namespace Linkivi.Immich.Migrations
                     b.HasIndex("State")
                         .HasDatabaseName("ix_library_copies_state");
 
-                    b.HasIndex("OrganizationId", "ItemId")
+                    b.HasIndex("OrganizationId", "ItemId", "Attached")
                         .IsUnique()
                         .HasDatabaseName("ix_library_copies_one_running")
                         .HasFilter("state IN ('Waiting', 'Running')");

@@ -2,6 +2,7 @@
    the same as the Image or Video application (applications.md, rules 33 to 43 and 40 bis); on the right the preview and the strip of the
    media, which opens a media, orders them by dragging and adds more. slideshow.js switches the panels and follows the settings. *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 
 @{
   var video = Content.Application == Applications.VideoSlides;
@@ -101,6 +102,7 @@
                data-motion="none" style="--look-color:@Values.Color;--look-x:50%;--look-y:50%">
             <img class="look-backdrop" src="" alt="" aria-hidden="true" />
             <img class="look-media" src="" alt="" />
+            <div class="stage-wait" role="status" data-stage-wait hidden><b></b></div>
           </div>
           <div class="slide-strip">
             <button class="slide-chip slide-all on" type="button" data-panel-go="all">
@@ -115,8 +117,11 @@
                 <li class="slide-chip @(Errors.Keys.Any(k => k.EndsWith(id, StringComparison.Ordinal)) ? "invalid" : "") @(clip.Media.HasOwn ? "has-own" : "")" data-id="@id" draggable="true">
                   <input type="hidden" name="Media" value="@id" />
                   <button type="button" data-panel-go="@id" aria-label="@clip.Name">
-                    <span class="slide-chip-art"><img src="/media/@id/thumbnail" alt="" loading="lazy" draggable="false" /><span class="slide-chip-rank">@(i + 1)</span><span class="slide-chip-own" aria-hidden="true"></span></span>
-                    <span class="slide-chip-foot"><span class="slide-chip-name">@clip.Name</span><span data-chip-time>@Durations.Clock(Slides.SecondsOf(clip.Media, Content.Application))</span></span>
+                    <span class="slide-chip-art"><SourceThumb MediaId="clip.Media.MediaId" Origin="clip.Picked" /><span class="slide-chip-rank">@(i + 1)</span><span class="slide-chip-own" aria-hidden="true"></span>@if (clip.Picked is { } from)
+                      {
+                        <SourceLogo Source="@from.Source" />
+                      }</span>
+                    <span class="slide-chip-foot"><span class="slide-chip-name">@clip.Name</span><span data-chip-time>@(video && clip.Length == 0 ? Src["Unknown"] : Durations.Clock(Slides.SecondsOf(clip.Media, Content.Application)))</span></span>
                   </button>
                 </li>
               }
@@ -126,7 +131,10 @@
               <span class="slide-chip-foot"><span>@T["SlidesAdd"]</span></span>
             </button>
           </div>
-          <p class="hint slide-strip-hint">@T["SlidesDragHint"]</p>
+          <p class="hint slide-strip-hint">@T["SlidesDragHint"]@if (Clips.Any(c => c.Picked is not null))
+            {
+              @(" " + Src["SmallLogo"])
+            }</p>
         </div>
       </div>
       <div class="modal-foot split">
@@ -148,7 +156,7 @@
             <ol class="slides">
               @foreach (var clip in Clips)
               {
-                <li class="slide"><img class="slide-thumb" src="/media/@clip.Media.MediaId/thumbnail" alt="" loading="lazy" /><span class="slide-name">@clip.Name</span></li>
+                <li class="slide"><SourceThumb Class="slide-thumb" MediaId="clip.Media.MediaId" Origin="clip.Picked" /><span class="slide-name">@clip.Name</span></li>
               }
             </ol>
           </div>
@@ -158,8 +166,11 @@
         <div class="preview">
           <div class="preview-toolbar"><h3>@T["Preview"]</h3></div>
           <div class="preview-stage look-stage" data-fit="@Slides.Fit" data-background="@Slides.BackgroundFor(Content.Application)" data-motion="none" style="--look-color:@(Slides.BackgroundColor ?? "#0B1F3A")">
-            <img class="look-backdrop" src="/media/@Content.MediaId/thumbnail" alt="" aria-hidden="true" />
-            <img class="look-media" src="/media/@Content.MediaId/thumbnail" alt="@Content.Name" />
+            @if (Clips.FirstOrDefault(c => c.Picked is not { Waiting: true }) is { } shown)
+            {
+              <img class="look-backdrop" src="/media/@shown.Media.MediaId/thumbnail" alt="" aria-hidden="true" />
+              <img class="look-media" src="/media/@shown.Media.MediaId/thumbnail" alt="@Content.Name" />
+            }
           </div>
         </div>
       </div>

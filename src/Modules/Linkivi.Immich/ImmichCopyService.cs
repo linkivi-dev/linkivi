@@ -1,13 +1,14 @@
 using System.Collections.Concurrent;
 using Linkivi.Accounts.Contracts;
 using Linkivi.Immich.Contracts;
+using Linkivi.Media.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Immich;
 
-/// <summary>The copies of the albums of the organization (applications.md, rules 109 to 114 and 117; ADR 0039).</summary>
-internal sealed class ImmichCopyService(
-    ImmichDbContext db, ISignedInPerson person, IImmichServer server, ImmichKey access, ImmichCopyQueue queue, ImmichChecks checks, TimeProvider clock)
+/// <summary>The copies of the albums and of single items kept with the contents of the organization (applications.md, rules 109 to 117 and 134; ADR 0039 and 0048).</summary>
+internal sealed partial class ImmichCopyService(
+    ImmichDbContext db, ISignedInPerson person, IImmichServer server, ImmichKey access, ImmichCopyQueue queue, ImmichLibraryCopyQueue items, LibraryCopyRuns runs, ImmichChecks checks, TimeProvider clock)
     : IImmichCopies
 {
     public async Task<ImmichCopyStart> StartAsync(string albumId, int count, IReadOnlyList<ImmichCopiedItem> kept, CancellationToken cancellationToken = default)

@@ -145,16 +145,25 @@ internal sealed class SlideshowEditor(PlaylistsDbContext db, PlaylistChanges cha
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken);
 
-    /// <summary>The media of this type that exist and are ready, with the length of each video in seconds (0 for an image).</summary>
+    /// <summary>
+    /// The media of this type that exist and are ready, with the length of each video in seconds (0 for an image), and the files being prepared
+    /// (0 too; rule 135).
+    /// </summary>
     public async Task<IReadOnlyDictionary<Guid, int>> UsableAsync(IEnumerable<Guid> mediaIds, MediaType type, CancellationToken cancellationToken = default)
     {
         var found = await library.FindAsync(mediaIds, cancellationToken).ConfigureAwait(false);
-        return found.Values.Where(m => m.Type == type && m.Ready).ToDictionary(m => m.Id, m => type == MediaType.Video ? Applications.LengthOf(m.Duration) : 0);
+        var usable = found.Values.Where(m => m.Type == type && m.Ready).ToDictionary(m => m.Id, m => type == MediaType.Video ? Applications.LengthOf(m.Duration) : 0);
+        foreach (var waiting in await Picked.PickedFile.PlaceholdersAsync(db, mediaIds.Where(m => !found.ContainsKey(m)), type, cancellationToken).ConfigureAwait(false))
+        {
+            usable[waiting] = 0;
+        }
+
+        return usable;
     }
 
     private static SlideshowMedia Whole(Guid media, MediaType type, int length)
     {
-        if (type != MediaType.Video)
+        if (type != MediaType.Video || length == 0)
         {
             return new SlideshowMedia(media);
         }

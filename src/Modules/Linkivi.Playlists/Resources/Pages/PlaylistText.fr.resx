@@ -78,7 +78,7 @@
   <data name="InstalledMany" xml:space="preserve"><value>{0} installées</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Rechercher une app</value></data>
   <data name="GroupMedia" xml:space="preserve"><value>Médias</value></data>
-  <data name="AppImageHint" xml:space="preserve"><value>Une image de la médiathèque</value></data>
+  <data name="AppImageHint" xml:space="preserve"><value>Une image, en plein écran</value></data>
   <data name="AddApp" xml:space="preserve"><value>Ajouter : {0}</value></data>
   <data name="AppsHint" xml:space="preserve"><value>Glissez une application dans la liste à l'endroit voulu, ou cliquez + pour l'ajouter à la fin.</value></data>
   <data name="AddOnPhone" xml:space="preserve"><value>Ajouter</value></data>
@@ -99,7 +99,7 @@
   <data name="VideosAddedAtEnd" xml:space="preserve"><value>Ajoutée à la fin de la liste, pour toute la vidéo.</value></data>
   <data name="ImportConverting" xml:space="preserve"><value>{0} : conversion en cours pour les écrans, proposée ici une fois prête.</value></data>
   <data name="AppVideo" xml:space="preserve"><value>Vidéo</value></data>
-  <data name="AppVideoHint" xml:space="preserve"><value>Une vidéo de la médiathèque</value></data>
+  <data name="AppVideoHint" xml:space="preserve"><value>Une vidéo, entière ou en extrait</value></data>
   <data name="Video" xml:space="preserve"><value>Vidéo</value></data>
   <data name="Play" xml:space="preserve"><value>Lire</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
@@ -292,8 +292,8 @@
   <data name="SetSound" xml:space="preserve"><value>Son</value></data>
   <data name="SetClip" xml:space="preserve"><value>Extrait</value></data>
   <data name="SetPlays" xml:space="preserve"><value>Lectures</value></data>
-  <data name="CatImageLong" xml:space="preserve"><value>Une photo ou une image de la médiathèque, en plein écran, le temps choisi. Elle peut zoomer doucement ou glisser pour donner du mouvement.</value></data>
-  <data name="CatVideoLong" xml:space="preserve"><value>Une vidéo de la médiathèque, entière ou en extrait, avec ou sans son, lue autant de fois que voulu.</value></data>
+  <data name="CatImageLong" xml:space="preserve"><value>Une photo ou une image, en plein écran, le temps choisi. Elle peut zoomer doucement ou glisser pour donner du mouvement.</value></data>
+  <data name="CatVideoLong" xml:space="preserve"><value>Une vidéo, entière ou en extrait, avec ou sans son, lue autant de fois que voulu.</value></data>
   <data name="CatImageSlidesLong" xml:space="preserve"><value>Plusieurs images à la suite dans un seul contenu, avec la même durée et la même transition.</value></data>
   <data name="CatVideoSlidesLong" xml:space="preserve"><value>Plusieurs vidéos à la suite dans un seul contenu.</value></data>
   <data name="CatLinkedInLong" xml:space="preserve"><value>Les dernières publications d’une page d’entreprise, avec leur image.</value></data>

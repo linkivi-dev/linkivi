@@ -1,6 +1,9 @@
-@* The add window of the Image and Video applications (applications.md, rules 2 and 10; charte « Fenêtre d'ajout »): large thumbnails, one choice, a double click adds at once, import on the spot. *@
+@* The add window of the Image and Video applications (applications.md, rules 2 and 10; charte « Fenêtre d'ajout »): large thumbnails, one choice, a double click adds at once, import on the spot.
+   With a source installed, a tab per source (rules 131 to 134; ADR 0048): sources.js keeps what is ticked from tab to tab and draws it in the foot. *@
 @using Linkivi.Media.Contracts
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> S
+@inject IStringLocalizer<GooglePageText> G
 @inject FolderLabels Folders
 
 <div class="overlay">
@@ -9,6 +12,26 @@
       <h2 id="add-title" class="with-dot"><AppDot App="@App" Small />@(Multiple ? Text("PickImages", "PickVideos") : Changing ? Text("ChangeImage", "ChangeVideo") : Text("PickImage", "PickVideo"))</h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
+    @if (Tabs)
+    {
+      <nav class="tabs media-sources picker-sources" aria-label="@S["Sources"]">
+        <a href="@TabLink(PickerSources.Library)" aria-current="@Here(PickerSources.Library)" data-picker-tab="@PickerSources.Library"><Icon Name="image" Class="i-sm" />@T["Library"]<span class="count-pill" hidden></span></a>
+        @foreach (var source in Sources.All)
+        {
+          <a href="@TabLink(source)" aria-current="@Here(source)" data-picker-tab="@source" data-name="@PickerSources.NameOf(source)"><SourceLogo Source="@source" />@PickerSources.NameOf(source)<span class="count-pill" hidden></span></a>
+        }
+      </nav>
+    }
+    @if (Sources.Current == Applications.GoogleDrive && Sources.Files.Reach == Linkivi.Google.Contracts.GoogleReach.Ready)
+    {
+      <GooglePlaces />
+      <form method="post" @formname="google-picked" @onsubmit="OnPicked" data-google-picked data-types="@Linkivi.Google.Contracts.IGoogleFiles.DriveTypesOf(Type == MediaType.Video)" data-failed="@G["PickerFailed"]" data-blocked="@G["PickerBlocked"]" hidden>
+        <AntiforgeryToken />
+        <input type="hidden" name="FileIds" />
+      </form>
+    }
+    @if (Sources.Current != Applications.Immich)
+    {
     <div class="picker-bar">
       <form class="field search" method="get" action="@Back" role="search">
         @if (Changing)
@@ -33,10 +56,16 @@
         {
           <input type="hidden" name="at" value="@at" />
         }
+        @if (Tabs)
+        {
+          <input type="hidden" name="from" value="@Sources.Current" />
+        }
         <label for="pick-search" class="sr-only">@T["Search"]</label>
         <Icon Name="search" Class="i-sm" />
         <input id="pick-search" type="search" name="q" value="@Search" placeholder="@T["SearchPlaceholder"]" />
       </form>
+      @if (FromLibrary)
+      {
       <span class="spacer"></span>
       <span class="muted picker-count">@(Media.Count == 1 ? Text("ImagesOne", "VideosOne") : Text("ImagesMany", "VideosMany", Media.Count))</span>
       <form class="picker-import" method="post" enctype="multipart/form-data" @formname="picker-import" @onsubmit="OnImport">
@@ -46,13 +75,24 @@
         <input id="picker-files" class="sr-only" type="file" name="files" accept="@(Type == MediaType.Video ? "video/*,.mkv,.m4v" : "image/jpeg,image/png,image/gif,image/webp")" data-picker-import />
         <noscript><button class="btn btn-secondary btn-small" type="submit">@T["Add"]</button></noscript>
       </form>
+      }
     </div>
-    <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker data-multiple="@(Multiple ? "true" : null)">
+    }
+    <form id="add-images" class="picker-body" method="post" @formname="add-images" @onsubmit="OnSubmit" data-picker data-multiple="@(Multiple ? "true" : null)"
+          data-sources="@(Tabs ? Self : null)" data-fresh="@(Sources.Fresh ? "true" : null)" data-take="@(Sources.Take ? "true" : null)" data-video="@(Type == MediaType.Video ? "true" : null)">
       <AntiforgeryToken />
       <input type="hidden" name="Input.Version" value="@Version" />
       @if (Error is not null)
       {
         <div class="alert alert-error" role="alert">@Error</div>
+      }
+      <div class="alert alert-error" role="alert" data-google-error hidden></div>
+      @if (Sources.Full is { } full)
+      {
+        <div class="alert alert-warn" role="status" data-import-note>@S["Full"] @full.Text @if (full.Link is { } link)
+          {
+            <a class="link" href="@link">@full.LinkText</a>
+          }</div>
       }
       <ImportNoteLine Files="Refused" />
       <div class="alert alert-warn" role="alert" data-picker-refused hidden><span></span><a class="link"></a></div>
@@ -60,10 +100,27 @@
       {
         <div class="alert alert-info" role="status">@Notice</div>
       }
-      @if (Media.Count == 0)
+      @if (!FromLibrary)
+      {
+        <SourceTab Sources="Sources" Self="@Self" Video="Type == MediaType.Video" Multiple="Multiple" Search="@Search" CanManage="CanManage" Zone="Zone" />
+      }
+      else if (Media.Count == 0 && Tabs && string.IsNullOrWhiteSpace(Search))
+      {
+        <div class="empty" data-source-state="library-empty"><span class="empty-icon"><Icon Name="image" /></span><b>@S[Type == MediaType.Video ? "LibraryNoVideo" : "LibraryNoImage"]</b><p>@S["LibraryEmptyText"]</p>
+          <div class="picker-empty-sources">
+            @foreach (var source in Sources.All)
+            {
+              <a class="btn btn-secondary" href="@TabLink(source)"><SourceLogo Source="@source" />@PickerSources.NameOf(source)</a>
+            }
+          </div>
+        </div>
+      }
+      else if (Media.Count == 0)
       {
         <p class="muted">@(string.IsNullOrWhiteSpace(Search) ? Text("NoImages", "NoVideos") : T["NoMatch", Search.Trim()])</p>
       }
+      @if (FromLibrary)
+      {
       <ul class="picker-grid" aria-label="@T["Library"]" data-picker-root="@T["Library"]">
         <PickerFolders Folders="Shelves">
           <Mosaic>
@@ -97,18 +154,41 @@
           </li>
         }
       </ul>
+      }
     </form>
+    @if (Tabs && Multiple)
+    {
+      <ol class="picker-tray" aria-label="@S["Chosen"]" data-picker-tray data-remove="@S["RemoveChosen"]" data-pages="@S["PagesShort"]" hidden></ol>
+      <div hidden data-picker-logos>
+        @foreach (var source in Sources.All)
+        {
+          <span data-logo="@source"><SourceLogo Source="@source" /></span>
+        }
+      </div>
+    }
     <div class="modal-foot">
       <span class="picker-foot-note" aria-live="polite">
+        @if (Tabs && !Multiple)
+        {
+          <img class="picker-chosen-thumb" alt="" data-picker-thumb hidden />
+        }
         @if (Multiple)
         {
-          <b data-picker-chosen data-none="@T["PickedNone"]" data-each="@DefaultSeconds" data-format="@T[Type == MediaType.Video ? "PickedVideos" : "PickedImages", "{0}", "{1}", "{2}"]">@T["PickedNone"]</b>
+          <b data-picker-chosen data-unknown="@S["LengthUnknown"]" data-none="@T["PickedNone"]" data-each="@DefaultSeconds" data-format="@T[Type == MediaType.Video ? "PickedVideos" : "PickedImages", "{0}", "{1}", "{2}"]">@T["PickedNone"]</b>
         }
         else
         {
           <b data-picker-chosen data-none="@Text("ChosenNone", "VideosChosenNone")">@(Media.FirstOrDefault(m => m.Id == Chosen)?.Name ?? Text("ChosenNone", "VideosChosenNone"))</b>
         }
-        @Note
+        <span data-picker-note data-copied="@S["CopiedFrom"]" data-unknown="@S["LengthLater"]">@Note</span>
+        @if (Tabs && !Multiple && Type == MediaType.Image)
+        {
+          <span class="picker-page" data-picker-page data-label="@S["PageOf"]" hidden>
+            <button class="btn btn-secondary btn-small btn-icon" type="button" data-page-step="-1" aria-label="@S["PageBefore"]"><Icon Name="chevron-left" Class="i-sm" /></button>
+            <span aria-live="polite"></span>
+            <button class="btn btn-secondary btn-small btn-icon" type="button" data-page-step="1" aria-label="@S["PageAfter"]"><Icon Name="chevron-right" Class="i-sm" /></button>
+          </span>
+        }
       </span>
       <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
       <button class="btn btn-primary" type="submit" data-show="add" form="add-images" data-picker-add>@(Appending ? T["AddToSlideshow"] : Multiple ? T["CreateSlideshow"] : Changing ? Text("UseThisImage", "UseThisVideo") : Text("AddThisImage", "AddThisVideo"))</button>
@@ -167,6 +247,32 @@
 
   [Parameter]
   public EventCallback OnImport { get; set; }
+
+  /// <summary>The tabs of the sources and what the one open shows (applications.md, rule 131).</summary>
+  [Parameter]
+  public PickerSources Sources { get; set; } = new();
+
+  /// <summary>The address of this window without its tab.</summary>
+  [Parameter]
+  public string Self { get; set; } = "";
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  /// <summary>The files picked in Google's window.</summary>
+  [Parameter]
+  public EventCallback OnPicked { get; set; }
+
+  private bool Tabs => Sources.All.Count > 0;
+
+  private bool FromLibrary => Sources.Current == PickerSources.Library;
+
+  private string TabLink(string source) => $"{Self}&from={source}";
+
+  private string? Here(string source) => source == Sources.Current ? "page" : null;
 
   private string App => Type == MediaType.Video ? "video" : "image";
 

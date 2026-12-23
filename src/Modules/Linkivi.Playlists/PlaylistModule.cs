@@ -1,6 +1,7 @@
 using Linkivi.Media.Contracts;
 using Linkivi.Modularity;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Playlists.Picked;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +37,12 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<ImmichEditor>();
         services.AddScoped<Linkivi.Immich.Contracts.IImmichCopyListener, ImmichJoin>();
         services.AddScoped<Linkivi.Immich.Contracts.IImmichFollower, ImmichFollow>();
+        services.AddScoped<PickedFiles>();
+        services.AddScoped<PickedDrafts>();
+        services.AddScoped<PickedCopies>();
+        services.AddScoped<Linkivi.Canva.Contracts.ICanvaFollower, PickedFollow>();
+        services.AddScoped<Linkivi.Google.Contracts.IGoogleFollower, PickedFollow>();
+        services.AddHostedService<PickedFilesWorker>();
         services.AddScoped<ApplicationSettings>();
         services.AddScoped<Compositions.CompositionService>();
         services.AddScoped<Compositions.CompositionUses>();
@@ -54,5 +61,9 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<IPlaylistPublisher>(provider => provider.GetRequiredService<PublishedPlaylists>());
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => Compositions.CompositionEndpoints.Map(endpoints);
+    public void MapEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        Compositions.CompositionEndpoints.Map(endpoints);
+        PickedEndpoints.Map(endpoints);
+    }
 }

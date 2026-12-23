@@ -35,7 +35,8 @@ public partial class PlaylistPage
     private int FirstPreparations => view?.Contents.Count(c =>
         (c.Canva is { ExportedAt: null } canva && CanvaState.Of(canva, canvaExports, canvaChecks).Running(canva) is not null)
         || (c.GooglePages is { CopiedAt: null } google && GoogleState.Of(google, googleCopies, googleChecks).Running(google) is not null)
-        || (c.GoogleDrive is { CopiedAt: null } drive && new DriveState(drive, googleCopies, googleChecks).Following.Count > 0)) ?? 0;
+        || (c.GoogleDrive is { CopiedAt: null } drive && new DriveState(drive, googleCopies, googleChecks).Following.Count > 0)
+        || SourceWords.Followed(c).Any(f => f.Waiting)) ?? 0;
 
     /// <summary>In the add window of Canva: « presentation », « video » or « other ».</summary>
     [SupplyParameterFromQuery(Name = "type")]

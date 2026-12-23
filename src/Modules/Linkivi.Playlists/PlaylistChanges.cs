@@ -20,7 +20,7 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
             return PlaylistOutcome.NotFound;
         }
 
-        if (playlist.Version != version)
+        if (!playlist.IsAt(version))
         {
             return PlaylistOutcome.Changed;
         }
@@ -43,6 +43,7 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
             playlist.DraftRevision++;
         }
 
+        playlist.CopiedVersions = [];
         playlist.UpdatedAt = clock.GetUtcNow();
         await KeepMediaLinksAsync(playlist, items, cancellationToken).ConfigureAwait(false);
         try

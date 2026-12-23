@@ -1,35 +1,49 @@
 @* The settings of one media of a slideshow: the same as the Image or Video application, then the slideshow's for duration, sound, framing
    and motion until the media has its own (applications.md, rule 40 bis). slideshow.js shows one panel at a time. *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 @{
   var id = Clip.Media.MediaId.ToString("D");
   var suffix = "." + id;
   var media = Clip.Media;
+  var waiting = Clip.Picked is { Waiting: true };
+  var source = waiting ? Clip.Picked!.Thumbnail ?? "" : Video ? $"/media/{id}/thumbnail" : $"/media/{id}";
 }
-<section class="slide-panel" data-panel="@id" data-src="@(Video ? $"/media/{id}/thumbnail" : $"/media/{id}")" data-width="@Clip.Width" data-height="@Clip.Height"
+<section class="slide-panel" data-panel="@id" data-src="@source" data-wait="@(waiting ? Src[Clip.Picked!.State == Picked.PickedState.Failed ? "NotReady" : "StagePreparing"].Value : null)" data-width="@Clip.Width" data-height="@Clip.Height"
          aria-label="@Clip.Name" hidden>
   <button class="slide-back" type="button" data-panel-go="all"><Icon Name="chevron-left" Class="i-sm" />@T["SlidesAll"]</button>
   <div class="set">
     <span class="set-title" data-slide-rank data-format="@T[Video ? "SlideRankVideo" : "SlideRankImage", "{0}", "{1}"]">@T[Video ? "SlideRankVideo" : "SlideRankImage", Position + 1, Count]</span>
     <div class="media-pick">
-      <span class="media-pick-thumb"><img src="/media/@id/thumbnail" alt="" loading="lazy" /></span>
+      <span class="media-pick-thumb"><SourceThumb MediaId="media.MediaId" Origin="Clip.Picked" /></span>
       <span>
         <b>@Clip.Name</b>
-        <small>@(Video ? T["VideoFacts", Durations.Clock(Clip.Length), Clip.Width, Clip.Height] : T["ImageFacts", Clip.Width, Clip.Height])</small>
+        <small>@(waiting ? Src[Clip.Picked!.State == Picked.PickedState.Failed ? "NotReady" : "StagePreparing"] : Video ? T["VideoFacts", Durations.Clock(Clip.Length), Clip.Width, Clip.Height] : T["ImageFacts", Clip.Width, Clip.Height])</small>
         <span class="slide-acts">
           <button class="btn btn-secondary btn-small" type="submit" data-show="none" name="act" value="change:@id"><Icon Name="@(Video ? "play" : "image")" Class="i-sm" />@T[Video ? "ChangeVideoButton" : "ChangeImageButton"]</button>
           <button class="link-button danger" type="button" data-slide-remove>@T["SlideRemoveLink"]</button>
         </span>
       </span>
     </div>
+    @if (Clip.Picked is { } picked)
+    {
+      <SourceBlock File="picked" />
+    }
   </div>
   @if (Video)
   {
     <SoundField On="Values.Sound" Volume="Values.Volume" Suffix="@suffix">
       <Mark><OwnMark MediaId="@id" Key="sound" Own="media.Volume is not null" /></Mark>
     </SoundField>
+    @if (Clip.Length == 0)
+    {
+      <div class="set is-later" data-extract-later><div class="set-title"><b>@T["Extract"]</b></div><span class="hint">@Src["ExtractLater"]</span></div>
+    }
+    else
+    {
     <ExtractField MediaId="media.MediaId" Length="Clip.Length" Start="@Values.Start" End="@Values.End" Suffix="@suffix"
                   Error="@(Errors.TryGetValue("Extract" + suffix, out var extract) ? extract : null)" />
+    }
     <div class="set">
       <div class="field @(Errors.ContainsKey("Plays" + suffix) ? "invalid" : "")">
         <label class="field-label" for="content-plays-@id">@T["Plays"]</label>
@@ -40,7 +54,7 @@
           <span class="error">@T["ErrorPlaysInvalid"]</span>
         }
       </div>
-      <div class="total"><span>@T["SlideLength"]</span><b data-total>@Durations.Clock(media.Seconds * media.Plays)</b></div>
+      <div class="total"><span>@T["SlideLength"]</span><b data-total>@(Clip.Length == 0 ? Src["Unknown"] : Durations.Clock(media.Seconds * media.Plays))</b></div>
     </div>
   }
   else
@@ -64,7 +78,7 @@
                        Options="@([(ContentSettings.NoMotion, T["MotionNone"].Value), (ContentSettings.ZoomIn, T["MotionZoomIn"].Value), (ContentSettings.ZoomOut, T["MotionZoomOut"].Value)])" />
     </div>
   }
-  <FitFields Values="Values" Errors="Errors" Video="Video" MediaId="media.MediaId" Suffix="@suffix">
+  <FitFields Values="Values" Errors="Errors" Video="Video" MediaId="media.MediaId" Origin="Clip.Picked" Suffix="@suffix">
     <Mark><OwnMark MediaId="@id" Key="fit" Own="media.Fit is not null" /></Mark>
   </FitFields>
 </section>

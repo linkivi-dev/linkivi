@@ -9,6 +9,7 @@
     const stage = form.querySelector("[data-look-stage]");
     const media = stage.querySelector(".look-media");
     const backdrop = stage.querySelector(".look-backdrop");
+    const wait = stage.querySelector("[data-stage-wait]");
     const strip = form.querySelector("[data-slides]");
     const common = form.querySelector('[data-panel="all"]');
     const groups = { seconds: ["Seconds"], sound: ["Sound", "Volume"], fit: ["Fit", "Background", "Color"], motion: ["Motion"] };
@@ -70,7 +71,7 @@
       chips().forEach((chip, index) => {
         const seconds = secondsOf(chip.dataset.id);
         sum += seconds;
-        chip.querySelector("[data-chip-time]").textContent = clock(seconds);
+        chip.querySelector("[data-chip-time]").textContent = panelOf(chip.dataset.id).querySelector("[data-extract-later]") ? "…" : clock(seconds);
         chip.querySelector(".slide-chip-rank").textContent = String(index + 1);
         const rank = panelOf(chip.dataset.id).querySelector("[data-slide-rank]");
         rank.textContent = rank.dataset.format.replace("{0}", index + 1).replace("{1}", chips().length);
@@ -83,8 +84,13 @@
     const show = () => {
       const panel = shown && panelOf(shown);
       if (!panel) return;
-      media.src = panel.dataset.src;
-      backdrop.src = panel.dataset.src;
+      // A file still copied from its source may have nothing to show yet (rule 135).
+      for (const image of [media, backdrop]) {
+        image.hidden = !panel.dataset.src;
+        if (panel.dataset.src) image.src = panel.dataset.src;
+      }
+      wait.hidden = !panel.dataset.wait;
+      wait.querySelector("b").textContent = panel.dataset.wait ?? "";
       views.get(shown).render();
       totals();
     };

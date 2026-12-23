@@ -32,7 +32,7 @@
     {
       <span class="field-label" id="@IdOf("focus")">@T["FocusLabel"]</span>
       <div class="focus-pick" tabindex="0" role="group" aria-labelledby="@IdOf("focus")" data-focus-pick>
-        <img src="/media/@media/thumbnail" alt="" draggable="false" loading="lazy" />
+        <SourceThumb MediaId="media" Origin="Origin" />
         <span class="keep" aria-hidden="true"></span>
         <span class="ring" aria-hidden="true" style="left:@(Values.FocusX)%;top:@(Values.FocusY)%"></span>
       </div>
@@ -59,6 +59,10 @@
   /// <summary>The media whose point to keep is chosen; null for the settings of a whole slideshow.</summary>
   [Parameter]
   public Guid? MediaId { get; set; }
+
+  /// <summary>The file the media is copied from; null for a media of the library.</summary>
+  [Parameter]
+  public Picked.PickedView? Origin { get; set; }
 
   /// <summary>« .{id} » for a media of a slideshow; empty otherwise.</summary>
   [Parameter]

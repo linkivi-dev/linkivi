@@ -125,7 +125,7 @@ internal sealed class CanvaEditor(
             return CanvaAddOutcome.NotFound;
         }
 
-        return playlist.Version != version ? CanvaAddOutcome.Changed : null;
+        return playlist.IsAt(version) ? null : CanvaAddOutcome.Changed;
     }
 
     /// <summary>

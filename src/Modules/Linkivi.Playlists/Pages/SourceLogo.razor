@@ -1,0 +1,18 @@
+@* The logo of a source, as is (charte, « Icônes d'applications »; applications.md, rule 137); sources.css sizes it where it stands. *@
+<span class="source-logo" title="@PickerSources.NameOf(Source)" aria-hidden="true">@if (Source == Applications.Canva)
+  {
+    <CanvaLogo />
+  }
+  else if (Source == Applications.Immich)
+  {
+    <ImmichLogo />
+  }
+  else
+  {
+    <GoogleDriveLogo />
+  }</span>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Source { get; set; } = "";
+}

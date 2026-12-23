@@ -53,8 +53,9 @@ internal sealed class PlaylistOverviewReader(PlaylistsDbContext db, PlaylistAcce
     {
         var items = await db.Items.AsNoTracking().Where(i => i.PlaylistId == id).OrderBy(i => i.Position)
             .Select(i => new { i.Application, i.Settings, i.DurationSeconds }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var placeholders = await Picked.PickedFile.PlaceholdersAsync(db, cancellationToken).ConfigureAwait(false);
         var media = items.Where(i => i.Application != Applications.Composition)
-            .Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is not null);
+            .Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is { } shown && !placeholders.Contains(shown));
         return new FirstPlaylist(id, name, items.Count, items.Sum(i => i.DurationSeconds), media);
     }
 }

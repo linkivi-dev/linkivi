@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Playlists.Picked;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -17,6 +18,8 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
     public DbSet<DisabledApplication> DisabledApplications => Set<DisabledApplication>();
 
     public DbSet<InstalledApplication> InstalledApplications => Set<InstalledApplication>();
+
+    public DbSet<PickedFile> PickedFiles => Set<PickedFile>();
 
     public DbSet<Compositions.CompositionTemplate> Templates => Set<Compositions.CompositionTemplate>();
 
@@ -58,6 +61,18 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
             installed.ToTable("installed_applications");
             installed.HasKey(i => new { i.OrganizationId, i.Application });
             installed.Property(i => i.Application).HasMaxLength(32);
+        });
+        modelBuilder.Entity<PickedFile>(file =>
+        {
+            file.ToTable("picked_files");
+            file.Property(f => f.Id).ValueGeneratedNever();
+            file.Property(f => f.Source).HasMaxLength(32);
+            file.Property(f => f.FileId).HasMaxLength(200);
+            file.Property(f => f.Name).HasMaxLength(PickedFile.NameMaxLength);
+            file.Property(f => f.Problem).HasConversion<string>().HasMaxLength(16);
+
+            // One copy per file and per company, whatever the number of contents (applications.md, rule 134).
+            file.HasIndex(f => new { f.OrganizationId, f.Source, f.FileId, f.Video, f.Page }).IsUnique();
         });
         modelBuilder.Entity<Compositions.CompositionTemplate>(template =>
         {

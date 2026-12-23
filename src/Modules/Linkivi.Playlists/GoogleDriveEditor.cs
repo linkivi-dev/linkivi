@@ -167,7 +167,7 @@ internal sealed class GoogleDriveEditor(
             return GoogleAddOutcome.NotFound;
         }
 
-        return playlist.Version != version ? GoogleAddOutcome.Changed : null;
+        return playlist.IsAt(version) ? null : GoogleAddOutcome.Changed;
     }
 
     private async Task<GoogleDriveSettings?> SavedAsync(Guid id, Guid contentId, CancellationToken cancellationToken) =>
