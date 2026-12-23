@@ -10,7 +10,7 @@ import { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { newsOf } from "./feed/news.ts";
-import { clipAt, momentAt } from "./sync.ts";
+import { momentAt } from "./sync.ts";
 import type { FeedArticle } from "./feed/render.ts";
 import { firstPages } from "./document/pages.ts";
 import { pagesOf, tableOf } from "./sheet/table.ts";
@@ -50,6 +50,8 @@ export class Playback {
   /** The content asked last; one asked before that is no longer shown once ready. */
   private showing = 0;
   private timer: number | undefined;
+  /** Moves on to the next content, while one is shown outside a synchronized zone; null otherwise. */
+  private next: (() => void) | null = null;
   private sources = new Map<string, string>();
   /** The parts of a scene played as a content (scenes.md, rule 18), each with its own loop; empty otherwise. */
   private scene: Playback[] = [];
@@ -76,6 +78,7 @@ export class Playback {
   /** Starts the new state; the current image stays until the first new one is ready. */
   play(state: PlayerState): void {
     const generation = ++this.generation;
+    this.next = null;
     this.zone = state.timeZone ?? undefined;
     window.clearTimeout(this.timer);
     this.stage.turn(state.rotation, state.mirrorX, state.mirrorY);
@@ -142,11 +145,14 @@ export class Playback {
         return;
       }
       shown();
-      this.timer = window.setTimeout(() => {
+      this.next = () => {
+        this.next = null;
+        window.clearTimeout(this.timer);
         const next = after();
         if (next !== null) void show(next);
         else neutral();
-      }, seconds * 1000);
+      };
+      this.timer = window.setTimeout(this.next, seconds * 1000);
     };
     const start = count === 0 ? null : after();
     if (start === null) {
@@ -249,9 +255,10 @@ export class Playback {
     if (item.video) {
       const start = item.start ?? 0;
       const end = item.end ?? null;
-      const clip = { start, end, volume: item.volume ?? 0 };
-      const joined = since === null ? clip : { ...clip, seek: () => clipAt(start, end, (this.clock() - since) / 1000) };
-      await this.stage.showVideo(source, joined, item, item.transition);
+      const clip = { start, end, volume: item.volume ?? 0, seconds: item.durationSeconds };
+      // A synchronized zone keeps the share of each entry; elsewhere the next content comes as soon as the video is over.
+      const timed = since === null ? { over: () => this.next?.() } : { elapsed: () => (this.clock() - since) / 1000 };
+      await this.stage.showVideo(source, { ...clip, ...timed }, item, item.transition);
     } else {
       await this.stage.showImage(source, item, item.durationSeconds, item.transition);
     }
@@ -389,6 +396,7 @@ export class Playback {
 
   stop(): void {
     this.generation++;
+    this.next = null;
     window.clearTimeout(this.timer);
     this.endScene();
   }

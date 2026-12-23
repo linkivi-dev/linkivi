@@ -1,4 +1,4 @@
-// Puts a content's look on its layer (applications.md, rules 4 to 7): framing, backdrop, slow zoom, clip played again.
+// Puts a content's look on its layer (applications.md, rules 5 to 7): framing, backdrop, slow zoom.
 import { framing, type Look } from "./look.ts";
 
 /** The clip of a video in seconds (end null: its end) and its volume, 0 without sound. */
@@ -6,8 +6,12 @@ export interface Clip {
   start: number;
   end: number | null;
   volume: number;
-  /** Where the video stands now, when not at `start` (a synchronized screen joining the loop): asked again once it is ready. */
-  seek?: () => number;
+  /** How long the content lasts, in seconds: the clip plays as many times as it holds (applications.md, rule 4). */
+  seconds: number;
+  /** How long the content has been going on, in seconds (a synchronized screen joining the loop): asked again once the video is ready. */
+  elapsed?: () => number;
+  /** Told once the last play is over, the video staying on its last picture. */
+  over?: () => void;
 }
 
 /** Framing on the layer; on its backdrop, the blurred `blurSource`, a colour, or nothing (black). */
@@ -48,17 +52,4 @@ export function frameOf(video: HTMLVideoElement): string | null {
   } catch {
     return null;
   }
-}
-
-/** The video goes back to the start of its clip at the clip's end or the video's, until the content ends. */
-export function loopClip(video: HTMLVideoElement): void {
-  const restart = () => {
-    video.currentTime = Number(video.dataset.start || 0);
-    void video.play().catch(() => undefined);
-  };
-  video.addEventListener("timeupdate", () => {
-    const end = video.dataset.end ? Number(video.dataset.end) : null;
-    if (end !== null && video.currentTime >= end) restart();
-  });
-  video.addEventListener("ended", restart);
 }
