@@ -9,6 +9,8 @@ Conflicts=getty@tty1.service
 [Service]
 Type=simple
 PAMName=login
+# Le téléviseur s'éteint et s'allume par /dev/cec* (players.md, règle 45).
+SupplementaryGroups=video
 TTYPath=/dev/tty1
 StandardInput=tty
 StandardOutput=journal

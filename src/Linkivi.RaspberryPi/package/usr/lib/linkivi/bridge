@@ -1,0 +1,273 @@
+#!/usr/bin/python3
+"""Lance Chromium et fait ce que la page du player ne peut pas faire seule (players.md, règles 44, 45 et 47 ; ADR 0051).
+
+bridge <serveur> <commande de Chromium…> <adresse> : la page reçoit une fonction, linkiviShell, par le canal de débogage de Chromium. C'est un
+tube entre ce programme et Chromium : aucun port n'est ouvert. Trois ordres : relancer Chromium, allumer ou éteindre l'écran, prendre l'image.
+"""
+
+import fcntl
+import glob
+import json
+import os
+import queue
+import re
+import select
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+BINDING = "linkiviShell"
+BLANK = "data:text/html,<body style='background:%230b1f3a'>"
+ATTACH_SECONDS = 30
+
+
+def say(text):
+    print(f"linkivi bridge : {text}", flush=True)
+
+
+def run(*command):
+    """La sortie de la commande, ou None si elle manque, échoue ou ne finit pas."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=15, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        say(f"{command[0]} : {error}")
+        return None
+    if done.returncode != 0:
+        say(f"{' '.join(command)} : {done.stderr.strip()[:200]}")
+        return None
+    return done.stdout
+
+
+class Screen:
+    """L'écran, par HDMI-CEC (le téléviseur) puis par la sortie HDMI (cage). Un fichier retient ce qui est éteint, avec le mode à rétablir."""
+
+    def __init__(self, folder):
+        self.file = os.path.join(folder, "screen-off")
+        self.output_off = False
+
+    def restore(self):
+        """Au lancement : la sortie revient, sans rallumer le téléviseur ; la page dit aussitôt si l'écran doit être allumé ou éteint."""
+        if os.path.exists(self.file):
+            self._outputs_on()
+
+    def turn(self, on):
+        if on and os.path.exists(self.file):
+            self._outputs_on()
+            time.sleep(1)
+            for _ in range(2):
+                self._cec_on()
+            os.remove(self.file)
+            say("écran allumé")
+        elif not on and not self.output_off:
+            heads = self._heads()
+            with open(self.file, "w", encoding="utf-8") as kept:
+                json.dump(heads, kept)
+            for _ in range(2):
+                self._cec("--to", "0", "--standby")
+            for head in heads:
+                run("wlr-randr", "--output", head["name"], "--off")
+            self.output_off = True
+            say("écran éteint")
+
+    def _heads(self):
+        """Les sorties allumées et leur mode : « HDMI-A-1 … », puis « Enabled: yes » et « 1920x1080 px, 60.000000 Hz (preferred, current) »."""
+        heads = []
+        for line in (run("wlr-randr") or "").splitlines():
+            mode = re.match(r"\s+(\d+x\d+) px(?:, ([\d.]+) Hz)? .*current", line)
+            if line[:1].strip():
+                heads.append({"name": line.split()[0], "mode": None, "on": False})
+            elif line.strip() == "Enabled: yes":
+                heads[-1]["on"] = True
+            elif mode:
+                heads[-1]["mode"] = mode[1] + (f"@{mode[2]}Hz" if mode[2] else "")
+        return [head for head in heads if head["on"]] or self._kept()
+
+    def _kept(self):
+        try:
+            with open(self.file, encoding="utf-8") as kept:
+                return json.load(kept)
+        except (OSError, ValueError):
+            return []
+
+    def _outputs_on(self):
+        for head in self._kept():
+            back = ["wlr-randr", "--output", head["name"], "--on"]
+            if head["mode"] is None or run(*back, "--mode", head["mode"]) is None:
+                run(*back)
+        self.output_off = False
+
+    def _cec(self, *order):
+        for device in glob.glob("/dev/cec*"):
+            run("cec-ctl", "-d", device, "--playback", "--osd-name", "Linkivi")
+            run("cec-ctl", "-d", device, *order)
+
+    def _cec_on(self):
+        self._cec("--to", "0", "--image-view-on")
+        for device in glob.glob("/dev/cec*"):
+            address = re.search(r"Physical Address\s*:\s*([0-9a-f](?:\.[0-9a-f]){3})", run("cec-ctl", "-d", device) or "")
+            if address and address[1] != "f.f.f.f":
+                run("cec-ctl", "-d", device, "--to", "15", "--active-source", f"phys-addr={address[1]}")
+
+
+class Browser:
+    """Chromium et son canal de débogage : des messages JSON séparés par un octet nul, sur ses descripteurs 3 et 4."""
+
+    def __init__(self, command):
+        to_read, self.write_end = os.pipe()
+        self.read_end, to_write = os.pipe()
+        # Loin de 3 et 4, pour les poser ensuite sans qu'ils s'écrasent.
+        far = [fcntl.fcntl(end, fcntl.F_DUPFD_CLOEXEC, 20) for end in (to_read, to_write)]
+        self.pid = os.fork()
+        if self.pid == 0:
+            try:
+                os.dup2(far[0], 3)
+                os.dup2(far[1], 4)
+                os.execvp(command[0], [command[0], "--remote-debugging-pipe", *command[1:], BLANK])
+            finally:
+                os._exit(127)
+        for end in (to_read, to_write, *far):
+            os.close(end)
+        self.last = 0
+        self.answers = {}
+        self.sending = threading.Lock()
+
+    def send(self, method, params=None, session=None, then=None):
+        with self.sending:
+            self.last += 1
+            message = {"id": self.last, "method": method, "params": params or {}}
+            if session:
+                message["sessionId"] = session
+            if then:
+                self.answers[self.last] = then
+            data = json.dumps(message).encode() + b"\0"
+            while data:
+                data = data[os.write(self.write_end, data):]
+
+    def messages(self, patience):
+        """Les messages de Chromium jusqu'à sa fin ; None après `patience()` secondes sans message."""
+        rest = b""
+        while True:
+            if not select.select([self.read_end], [], [], patience())[0]:
+                yield None
+                continue
+            chunk = os.read(self.read_end, 1 << 16)
+            if not chunk:
+                return
+            *whole, rest = (rest + chunk).split(b"\0")
+            for text in whole:
+                yield json.loads(text)
+
+    def stop(self, *_):
+        try:
+            os.kill(self.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+
+    def end(self):
+        """Attend la fin de Chromium, forcée après dix secondes."""
+        for _ in range(100):
+            if os.waitpid(self.pid, os.WNOHANG)[0]:
+                return
+            time.sleep(0.1)
+        os.kill(self.pid, signal.SIGKILL)
+        os.waitpid(self.pid, 0)
+
+
+class Bridge:
+    def __init__(self, server, browser, screen, url):
+        self.server = server.lower()
+        self.browser = browser
+        self.screen = screen
+        self.url = url
+        self.session = None
+        self.todo = queue.Queue()
+
+    def follow(self):
+        """Sert la page jusqu'à la fin de Chromium ; False si Chromium n'a jamais répondu."""
+        threading.Thread(target=self._work, daemon=True).start()
+        self.browser.send("Target.setAutoAttach", {"autoAttach": True, "waitForDebuggerOnStart": False, "flatten": True})
+        limit = time.monotonic() + ATTACH_SECONDS
+        for message in self.browser.messages(lambda: 5 if self.session is None else None):
+            if message is None or self.session is None and time.monotonic() > limit:
+                if time.monotonic() > limit:
+                    return False
+            elif "id" in message:
+                then = self.browser.answers.pop(message["id"], None)
+                if then:
+                    then(message.get("result", {}))
+            else:
+                self._event(message["method"], message.get("params", {}))
+        return self.session is not None
+
+    def _event(self, name, params):
+        if name == "Target.attachedToTarget" and params["targetInfo"]["type"] == "page" and self.session is None:
+            self.session = params["sessionId"]
+            # Sans « enable », la fonction donnée se perd au premier changement de page.
+            self._ask("Runtime.enable", {})
+            self._ask("Runtime.addBinding", {"name": BINDING})
+            self._ask("Page.navigate", {"url": self.url})
+        elif name == "Runtime.bindingCalled" and params["name"] == BINDING:
+            # Seule la page du player commande : pas un cadre d'un autre site affiché dedans.
+            self._ask(
+                "Runtime.evaluate",
+                {"expression": "window === top && location.origin", "contextId": params["executionContextId"], "returnByValue": True},
+                lambda answer: self._order(params["payload"], answer.get("result", {}).get("value")),
+            )
+
+        elif name == "Runtime.consoleAPICalled":
+            # Chromium garde ce que la page écrit dans sa console tant qu'un programme l'écoute.
+            self._ask("Runtime.discardConsoleEntries", {})
+
+    def _order(self, payload, origin):
+        try:
+            order = json.loads(payload)
+        except ValueError:
+            return
+        if origin != self.server or not isinstance(order, dict):
+            return
+        if order.get("do") == "restart":
+            say("relance demandée")
+            self.browser.stop()
+        elif order.get("do") == "screen":
+            self.todo.put(order.get("on") is not False)
+        elif order.get("do") == "capture" and isinstance(order.get("id"), int):
+            self._ask("Page.captureScreenshot", {"format": "jpeg", "quality": 85}, lambda answer: self._give(order["id"], answer.get("data")))
+
+    def _give(self, number, image):
+        self._ask("Runtime.evaluate", {"expression": f"window.{BINDING}Answer?.({number}, {json.dumps(image)})"})
+
+    def _ask(self, method, params, then=None):
+        self.browser.send(method, params, self.session, then)
+
+    def _work(self):
+        """L'écran, à part : ses commandes prennent quelques secondes. Seul le dernier ordre compte."""
+        self.screen.restore()
+        while True:
+            on = self.todo.get()
+            while not self.todo.empty():
+                on = self.todo.get()
+            self.screen.turn(on)
+
+
+def main():
+    server, *command, url = sys.argv[1:]
+    folder = os.environ.get("LINKIVI_DATA", os.path.expanduser("~/.local/share/linkivi-player"))
+    browser = Browser(command)
+    for name in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(name, browser.stop)
+    try:
+        served = Bridge(server, browser, Screen(folder), url).follow()
+    except BrokenPipeError:
+        served = True
+    browser.stop()
+    browser.end()
+    if not served:
+        # Le canal ne répond pas : l'écran diffuse quand même, sans les actions à distance.
+        say("Chromium ne répond pas sur son canal : lancé sans les actions à distance")
+        os.execvp(command[0], [*command, url])
+
+
+if __name__ == "__main__":
+    main()

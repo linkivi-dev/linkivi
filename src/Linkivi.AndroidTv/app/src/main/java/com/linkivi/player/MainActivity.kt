@@ -88,6 +88,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
 
     override fun onDestroy() {
         videos.closeAll()
+        keeper.close()
         player?.destroy()
         overlay.destroy()
         super.onDestroy()
@@ -187,7 +188,15 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     }
 
     private fun startPlayer() {
-        val bridge = ShellBridge(keeper, videos, { report = it.also(::keepCode) }, { prefs.settingsCode = null })
+        val bridge = ShellBridge(
+            keeper,
+            videos,
+            onReport = { report = it.also(::keepCode) },
+            onForget = { prefs.settingsCode = null },
+            // The whole app page, videos included, starts again; the kept files stay (rule 44).
+            onRestart = { runOnUiThread(::recreate) },
+            picture = WindowPicture(this),
+        )
         val web = PlayerWeb.create(this, prefs, keeper, bridge, this)
         // Above the videos, under the app's own pages.
         root.addView(web, 1, matchParent())
