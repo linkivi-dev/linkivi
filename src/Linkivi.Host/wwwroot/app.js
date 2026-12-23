@@ -455,6 +455,7 @@
     };
     close.addEventListener("click", leave);
     if (alert.querySelector("a, button:not(.toast-close)")) return;
+    alert.dataset.passing = "";
     let left = alert.classList.contains("alert-error") ? 8000 : 5000;
     let timer = 0;
     let started = 0;

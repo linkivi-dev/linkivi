@@ -51,7 +51,7 @@ public class PickedSourcesTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "sources-diaporama-drive");
         await dialog.Locator("[data-picker-add]").ClickAsync();
 
-        await Assertions.Expect(page.GetByRole(AriaRole.Status).First).ToContainTextAsync("Linkivi copie les fichiers");
+        await Assertions.Expect(page.GetByRole(AriaRole.Status).Filter(new() { HasText = "Linkivi copie les fichiers" })).ToBeVisibleAsync();
         await RunningLinkivi.CaptureAsync(page, "sources-liste-preparation");
         var row = page.Locator(".content-row").First;
         await Assertions.Expect(row).Not.ToContainTextAsync("Préparation", new() { Timeout = 60_000 });

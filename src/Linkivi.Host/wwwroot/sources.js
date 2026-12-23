@@ -148,7 +148,8 @@
   }
 }
 
-// The rows whose files are copied or converted follow them, and the page is shown again once they can play, unless a window is open (rule 135).
+// The rows whose files are copied or converted follow them, and the page is shown again once they can play, unless a window is open
+// or a message is still being read (rule 135).
 {
   const rows = [...document.querySelectorAll("[data-picked]")];
   window.clearInterval(window.linkiviPicked);
@@ -160,7 +161,7 @@
           if (!response.ok) continue;
           const { done, converting, percent } = await response.json();
           if (done) {
-            if (document.querySelector(".overlay")) continue;
+            if (document.querySelector(".overlay, .toasts [data-passing]")) continue;
             window.clearInterval(window.linkiviPicked);
             window.location.reload();
             return;

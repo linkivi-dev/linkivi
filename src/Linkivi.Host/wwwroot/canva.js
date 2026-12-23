@@ -48,7 +48,7 @@
   }
 
   // Rows whose pages are being prepared: « Préparation · page 2 sur 6 » follows the export, and the page is shown again once it is done,
-  // unless a window is open.
+  // unless a window is open or a message is still being read.
   const rows = Array.from(document.querySelectorAll("[data-canva-export]"));
   window.clearInterval(window.linkiviCanvaExports);
   if (rows.length) {
@@ -59,7 +59,7 @@
           if (!response.ok) continue;
           const { state, done, total } = await response.json();
           if (state === "done" || state === "failed") {
-            if (!document.querySelector(".overlay")) {
+            if (!document.querySelector(".overlay, .toasts [data-passing]")) {
               window.clearInterval(window.linkiviCanvaExports);
               window.location.reload();
               return;
