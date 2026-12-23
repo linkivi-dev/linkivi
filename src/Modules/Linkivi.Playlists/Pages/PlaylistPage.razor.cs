@@ -214,7 +214,7 @@ public partial class PlaylistPage
         };
         if (outcome is { } done)
         {
-            await AfterAsync(done, Form("act") == "duration" ? "?done=Saved" : "");
+            await AfterAsync(done, Form("act") switch { "duration" => "?done=Saved", "remove" => "?done=Removed", _ => "" });
         }
     }
 
@@ -240,7 +240,7 @@ public partial class PlaylistPage
     {
         if (Form("act") == "remove")
         {
-            await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "");
+            await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "?done=Removed");
             return;
         }
 

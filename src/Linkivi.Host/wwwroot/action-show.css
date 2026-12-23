@@ -1,0 +1,60 @@
+/* L'animation au centre de l'écran (charte « Animation d'une action » ; Linkivi.Ui/ActionShow.razor, action-show.js). */
+.action-show { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: var(--veil); animation: action-veil 0.15s ease-out; transition: opacity 0.25s; --tone: var(--text); }
+.action-show[data-kind="remove"] { --tone: var(--danger); }
+.action-show[data-kind="publish"] { --tone: #b45309; }
+:root[data-theme="dark"] .action-show[data-kind="publish"] { --tone: #f0a050; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .action-show[data-kind="publish"] { --tone: #f0a050; } }
+.action-show[data-kind="test"], .action-show[data-kind="copy"] { --tone: var(--focus); }
+.action-show.is-ok { --tone: var(--ok) !important; background: transparent; pointer-events: none; }
+.action-show.is-bad { --tone: var(--danger) !important; }
+.action-show.leaving { opacity: 0; }
+
+.action-card {
+  display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(260px, 100%); padding: 30px 22px 24px; text-align: center; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(11, 31, 58, 0.3); animation: action-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25); transition: transform 0.25s;
+}
+.action-card p { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.action-card p[data-words]::before { content: attr(data-words); }
+.leaving .action-card { transform: scale(0.94); }
+.is-bad .action-card { width: min(320px, 100%); animation: action-shake 0.34s; }
+.is-bad .action-card p { font-size: 15px; font-weight: 400; }
+
+.action-mark { position: relative; width: 84px; height: 84px; display: grid; place-items: center; color: var(--tone); }
+.action-mark svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.action-ring { position: absolute; inset: 0; width: 100%; height: 100%; stroke-width: 5; animation: action-turn 1s linear infinite; }
+.action-ring circle:first-child { opacity: 0.16; }
+.action-ring circle:last-child { stroke-dasharray: 62 176; }
+.action-pic { width: 36px; height: 36px; stroke-width: 1.75; overflow: visible; }
+.action-pic[data-pic="save"] .move { animation: action-drop 1s ease-in-out infinite; }
+.action-pic[data-pic="remove"] .move { transform-origin: 3px 6px; animation: action-lid 1s ease-in-out infinite; }
+.action-pic[data-pic="publish"] .move { animation: action-fly 1.1s ease-in-out infinite; }
+.action-pic[data-pic="test"] .move { transform-origin: 12px 12px; animation: action-beat 0.9s ease-in-out infinite; }
+.action-pic[data-pic="copy"] .move { animation: action-slide 1s ease-in-out infinite; }
+
+.action-mark .action-end { display: none; width: 100%; height: 100%; }
+.is-ok .action-end, .is-bad .action-end { display: block; }
+.is-ok .action-ring, .is-ok .action-pic, .is-bad .action-ring, .is-bad .action-pic { display: none; }
+.action-end circle { fill: var(--tone); stroke: none; transform-origin: center; animation: action-disc 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.action-end path { display: none; stroke: var(--surface); stroke-width: 6; stroke-dasharray: 80; animation: action-draw 0.32s ease-out 0.14s backwards; }
+.is-ok .when-ok, .is-bad .when-bad { display: block; }
+
+/* La ligne ou la carte qui vient de changer. */
+.just-changed { border-radius: var(--r); animation: just-changed 1.8s ease-out; }
+
+@keyframes action-veil { from { opacity: 0; } }
+@keyframes action-pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes action-turn { to { transform: rotate(360deg); } }
+@keyframes action-drop { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(1px); } }
+@keyframes action-lid { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-20deg); } }
+@keyframes action-fly { 0% { transform: translate(-7px, 7px); opacity: 0; } 35%, 60% { transform: none; opacity: 1; } 100% { transform: translate(7px, -7px); opacity: 0; } }
+@keyframes action-beat { 50% { transform: scale(0.82); } }
+@keyframes action-slide { 0%, 100% { transform: translate(-4px, -4px); } 50% { transform: none; } }
+@keyframes action-disc { from { transform: scale(0.5); opacity: 0.2; } }
+@keyframes action-draw { from { stroke-dashoffset: 80; } }
+@keyframes action-shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-3px); } }
+@keyframes just-changed { 0%, 40% { background-color: var(--ok-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 45%, transparent); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .action-show, .action-card, .is-bad .action-card, .action-pic .move, .action-end circle, .action-end path { animation: none !important; transition: none; }
+  .action-ring { animation-duration: 3s; }
+}

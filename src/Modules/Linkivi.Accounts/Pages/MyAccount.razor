@@ -13,7 +13,7 @@
 
   <EditForm Model="Profile" FormName="profile" OnSubmit="SaveProfileAsync" class="section">
     <h2>@T["Profile"]</h2>
-    @if (Saved)
+    @if (Saved && nameError is null)
     {
       <div class="alert alert-success" role="status">@T["Saved"]</div>
     }
@@ -33,7 +33,7 @@
         }
       </InputSelect>
     </div>
-    <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+    <div class="actions"><button class="btn btn-primary" type="submit" data-show="save">@T["Save"]</button></div>
   </EditForm>
 
   <SignInMethodsSection />

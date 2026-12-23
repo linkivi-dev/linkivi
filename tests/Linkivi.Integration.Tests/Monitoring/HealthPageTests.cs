@@ -191,7 +191,10 @@ public class HealthPageTests(PostgresFixture postgres)
 
     private static async Task<(HttpStatusCode, string)> OutsideAsync(AccountsHost host)
     {
-        var response = await host.CreateClient().GetAsync(new Uri(MonitoringModule.OutsidePath, UriKind.Relative), TestContext.Current.CancellationToken);
+        var client = host.CreateClient();
+        var response = await client.GetAsync(new Uri(MonitoringModule.OutsidePath, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var head = new HttpRequestMessage(HttpMethod.Head, MonitoringModule.OutsidePath);
+        Assert.Equal(response.StatusCode, (await client.SendAsync(head, TestContext.Current.CancellationToken)).StatusCode);
         return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 

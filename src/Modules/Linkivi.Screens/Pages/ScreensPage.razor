@@ -225,6 +225,8 @@ else if (selected is not null && DeleteId is not null && Access.CanEdit)
         return T["DoneSaved"];
       case "SavedPending":
         return T["DoneSavedPending"];
+      case "ZoneSaved":
+        return T["DoneZoneSaved"];
       case "Deleted":
         return T["DoneDeleted"];
       case "Replaced" when selected is not null:

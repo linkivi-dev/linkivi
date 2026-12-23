@@ -15,7 +15,7 @@
         <a class="btn btn-ghost btn-small" href="/screens?schedule=@publication.Id">@T["Change"]</a>
         <form method="post" @formname="@($"publish-now-{publication.Id:N}")" @onsubmit="() => OnPublish.InvokeAsync(publication.Id)">
           <AntiforgeryToken />
-          <button class="btn btn-ghost btn-small" type="submit">@T["PublishNow"]</button>
+          <button class="btn btn-ghost btn-small" type="submit" data-show="publish">@T["PublishNow"]</button>
         </form>
         <form method="post" @formname="@($"cancel-publication-{publication.Id:N}")" @onsubmit="() => OnCancel.InvokeAsync(publication.Id)">
           <AntiforgeryToken />

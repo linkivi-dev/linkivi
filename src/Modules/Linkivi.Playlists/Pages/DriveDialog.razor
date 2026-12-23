@@ -60,7 +60,7 @@
           }
           @if (CanEdit && Shown.Files.Count < GoogleDriveSettings.MaxFiles)
           {
-            <button class="btn btn-secondary btn-small" type="submit" name="act" value="addmore"><Icon Name="plus" Class="i-sm" />@T["DriveAddMore"]</button>
+            <button class="btn btn-secondary btn-small" type="submit" data-show="none" name="act" value="addmore"><Icon Name="plus" Class="i-sm" />@T["DriveAddMore"]</button>
           }
         </div>
         <DriveCopyField State="State" Zone="Zone" CanEdit="CanEdit" CanManage="CanManage" UpToDate="UpToDate" Error="@Error" />
