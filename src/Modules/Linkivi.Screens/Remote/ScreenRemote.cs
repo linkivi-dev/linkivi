@@ -35,8 +35,8 @@ internal sealed class ScreenRemote(
     {
         access.DemandEdit();
         var aimed = await AimAsync(target, cancellationToken).ConfigureAwait(false);
-        var asleep = aimed.All.Where(aimed.Snapshot.IsAsleep).ToList();
-        return aimed.All.Count > 0 && asleep.Count == 0
+        var asleep = aimed.Online.Where(aimed.Snapshot.IsAsleep).ToList();
+        return aimed.Online.Count > 0 && asleep.Count == 0
             ? new(ScreenOutcome.NotAsleep)
             : await ChangeAsync(aimed, asleep, RemoteAction.Wake, null, cancellationToken).ConfigureAwait(false);
     }

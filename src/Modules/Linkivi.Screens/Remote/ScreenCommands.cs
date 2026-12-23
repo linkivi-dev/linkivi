@@ -72,8 +72,23 @@ internal sealed class ScreenCommands(ScreensDbContext db, ScreenDirectory direct
         foreach (var command in late)
         {
             command.State = CommandState.Dropped;
-            if (Standby.Read(command.Undo) is not { } before || await ReplacedAsync(command, late, cancellationToken).ConfigureAwait(false)
-                || await db.Screens.SingleOrDefaultAsync(s => s.Id == command.ScreenId, cancellationToken).ConfigureAwait(false) is not { } screen)
+            if (Standby.Read(command.Undo) is not { } before)
+            {
+                continue;
+            }
+
+            if (await NewerAsync(command, late, cancellationToken).ConfigureAwait(false) is { } newer)
+            {
+                // Still on its way: if it is dropped too, the screen goes back to what it was before both.
+                if (newer.State == CommandState.Sent)
+                {
+                    newer.Undo = command.Undo;
+                }
+
+                continue;
+            }
+
+            if (await db.Screens.SingleOrDefaultAsync(s => s.Id == command.ScreenId, cancellationToken).ConfigureAwait(false) is not { } screen)
             {
                 continue;
             }
@@ -130,12 +145,12 @@ internal sealed class ScreenCommands(ScreensDbContext db, ScreenDirectory direct
         return commands;
     }
 
-    /// <summary>A newer sleep or wake already counts on the screen: the standby before the late one is worth nothing any more.</summary>
-    private Task<bool> ReplacedAsync(ScreenCommand command, List<ScreenCommand> late, CancellationToken cancellationToken)
+    /// <summary>The next sleep or wake asked after a late one, unless it is dropped too: the screen already follows it.</summary>
+    private Task<ScreenCommand?> NewerAsync(ScreenCommand command, List<ScreenCommand> late, CancellationToken cancellationToken)
     {
         var dropped = late.Select(c => c.Id).ToList();
-        return db.Commands.AnyAsync(
-            c => c.ScreenId == command.ScreenId && c.AskedAt > command.AskedAt && c.Undo != null && !dropped.Contains(c.Id) && c.State != CommandState.Dropped,
-            cancellationToken);
+        return db.Commands
+            .Where(c => c.ScreenId == command.ScreenId && c.AskedAt > command.AskedAt && c.Undo != null && !dropped.Contains(c.Id) && c.State != CommandState.Dropped)
+            .OrderBy(c => c.AskedAt).FirstOrDefaultAsync(cancellationToken);
     }
 }

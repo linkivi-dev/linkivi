@@ -4,6 +4,7 @@ using Linkivi.Organizations.Contracts;
 using Linkivi.Screens.Remote;
 using static Linkivi.Integration.Tests.Organizations.OfferLimitSteps;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
+using static Linkivi.Integration.Tests.Playlists.PlaylistSteps;
 using static Linkivi.Integration.Tests.Screens.RemoteSteps;
 using static Linkivi.Integration.Tests.Screens.ScreenPairingTests;
 using static Linkivi.Integration.Tests.Screens.ScreenSteps;
@@ -71,6 +72,28 @@ public class RemoteRightsTests(PostgresFixture postgres)
         Assert.DoesNotContain("Redémarrer", looked, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.BadRequest, asked.StatusCode);
         Assert.Single(await CommandsAsync(host, horizon));
+    }
+
+    [Fact]
+    public async Task An_editor_cannot_force_a_playlist_that_a_screen_outside_their_zones_shows_too()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var accueil = await AddZoneAsync(host, horizon, "Accueil");
+        var siege = await AddZoneAsync(host, horizon, "Siège");
+        await AddMemberAsync(host, horizon, await host.VerifiedAccountAsync(Paul, "Atlas"), MemberRole.Editor, accueil);
+        var owner = await host.SignedInClientAsync(Owner);
+        var (playlist, _) = await PublishedPlaylistAsync(host, owner, horizon, "Bienvenue", "Façade");
+        var (hall, token) = await PairAsync(host, owner, "Hall", accueil, playlist);
+        await PairAsync(host, owner, "Salle de réunion", siege, playlist);
+        await AliveAsync(Device(host, token));
+        await AddAsync(owner, playlist, await VersionAsync(host, horizon, playlist), await ImagesAsync(host, owner, horizon, "Neige"));
+        var editor = await host.SignedInClientAsync(Paul);
+
+        var refused = await TextAsync(await DoAsync(editor, RemoteAction.Publish, hall, more: ("Confirmed", "true")));
+
+        Assert.Contains("« Salle de réunion » diffuse aussi une liste à publier", refused, StringComparison.Ordinal);
+        Assert.Empty(await CommandsAsync(host, horizon));
     }
 
     [Fact]

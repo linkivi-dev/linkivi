@@ -137,7 +137,10 @@ export async function fromStoreOrServer(token: string, url: string, get: typeof 
   }
 }
 
-/** Opens the event stream; resolves when it ends. */
+/** The server writes at least every 25 seconds: past this silence the connection is dead, even if nothing closed it. */
+const silenceMs = 75_000;
+
+/** Opens the event stream; resolves when it ends, or when nothing comes any more: a sleeping screen learns its waking there only. */
 export async function events(token: string, signal: AbortSignal, onChunk: (text: string) => void): Promise<void> {
   const response = await checked(await fetch(`${prefix}/events`, { headers: bearer(token), signal, cache: "no-store" }));
   const reader = response.body?.getReader();
@@ -146,8 +149,13 @@ export async function events(token: string, signal: AbortSignal, onChunk: (text:
   }
   const decoder = new TextDecoder();
   for (;;) {
-    const { done, value } = await reader.read();
+    let quiet = 0;
+    const silence = new Promise<{ done: true; value: undefined }>((end) => {
+      quiet = window.setTimeout(() => end({ done: true, value: undefined }), silenceMs);
+    });
+    const { done, value } = await Promise.race([reader.read(), silence]).finally(() => window.clearTimeout(quiet));
     if (done) {
+      void reader.cancel().catch(() => undefined);
       return;
     }
     onChunk(decoder.decode(value, { stream: true }));

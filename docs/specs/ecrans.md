@@ -167,7 +167,7 @@ Administrateur : Programmation → Programmer → Mettre en veille → modèle �
 Administrateur (offre Pro) : Écrans → « Accueil 1 » → À distance → Mettre en veille → « Jusqu'à ce que je le réveille » → l'écran devient noir, la carte dit « En veille depuis 13:20, par Claire Martin » → Réveiller → l'écran rejoue sa liste → Redémarrer → l'action passe de « envoyée » à « reçue » → Forcer publier → l'avancement va jusqu'au bout → Voir l'aperçu → une image avec son heure.
 
 ## Cas limites et erreurs
-- Player d'une version d'avant le pilotage : la veille, le réveil et « Forcer publier » marchent (la page du player vient du serveur) ; sur Android, l'aperçu demande la nouvelle application et la fenêtre le dit, et « Redémarrer » recharge la page.
+- Player d'une version d'avant le pilotage : la veille et le réveil marchent (la page du player vient du serveur) ; sur Android, « Forcer publier » publie sans reprendre les fichiers déjà gardés, l'aperçu demande la nouvelle application et la fenêtre le dit, et « Redémarrer » recharge la page.
 - Deux personnes demandent un aperçu en même temps : l'écran n'envoie qu'une image, montrée aux deux.
 - Code saisi deux fois en même temps par deux personnes : un seul écran est créé ; l'autre personne voit « Ce code n'est pas valable ».
 - Onglet du player fermé avant la fin de l'appairage : l'écran existe dans le back-office, Hors ligne ; il faudra un nouveau code (règle 14, après la tranche) ou le supprimer.

@@ -37,22 +37,25 @@ internal sealed class ScreenShots
     {
         var mine = new Asked(Guid.CreateVersion7());
         var current = asked.GetOrAdd(screenId, mine);
-        if (current != mine)
-        {
-            return await current.Answer.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        try
+        if (current == mine)
         {
             order(mine.Id);
-            var shot = await mine.Answer.Task.WaitAsync(Wait, clock, cancellationToken).ConfigureAwait(false);
-            return shot;
+            _ = EndAsync(screenId, mine, clock);
         }
-        catch (Exception error) when (error is TimeoutException or OperationCanceledException)
+
+        return await current.Answer.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The request lasts until its answer or <see cref="Wait"/>, whoever still waits for it: the first to ask may have left.</summary>
+    private async Task EndAsync(Guid screenId, Asked mine, TimeProvider clock)
+    {
+        try
+        {
+            await mine.Answer.Task.WaitAsync(Wait, clock).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
         {
             mine.Answer.TrySetResult(Shot.Without(ShotOutcome.Late));
-            cancellationToken.ThrowIfCancellationRequested();
-            return Shot.Without(ShotOutcome.Late);
         }
         finally
         {

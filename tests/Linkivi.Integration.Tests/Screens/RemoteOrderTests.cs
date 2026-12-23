@@ -76,6 +76,7 @@ public class RemoteOrderTests(PostgresFixture postgres)
         var upToDate = await DoAsync(owner, RemoteAction.Publish, screen);
         var (first, action) = await OrderAsync(stream);
         await ReceiveAsync(device, first);
+        var received = await PageAsync(owner, $"/screens?open={screen}&tab=remote");
         await ProgressAsync(device, first, 40);
         var sending = await PageAsync(owner, $"/screens?open={screen}&tab=remote");
         await ProgressAsync(device, first, 100);
@@ -90,6 +91,7 @@ public class RemoteOrderTests(PostgresFixture postgres)
 
         Assert.Contains("done=RemotePublish", upToDate.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Equal("refresh", action);
+        Assert.Contains("Envoi à l’écran… 0 %", received, StringComparison.Ordinal);
         Assert.Contains("Envoi à l’écran… 40 %", sending, StringComparison.Ordinal);
         Assert.Contains("data-moving=\"true\"", sending, StringComparison.Ordinal);
         Assert.Contains("À jour, publié à ", sent, StringComparison.Ordinal);
@@ -132,11 +134,47 @@ public class RemoteOrderTests(PostgresFixture postgres)
         Assert.Equal((HttpStatusCode.NoContent, HttpStatusCode.NotFound), (given.StatusCode, again.StatusCode));
         Assert.Equal("image/jpeg", shot.Content.Headers.ContentType?.MediaType);
         Assert.Equal([0xFF, 0xD8, 0xFF, 1, 2, 3], await shot.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        Assert.Equal("no-store", shot.Headers.CacheControl?.ToString());
+        Assert.True(shot.Headers.CacheControl?.NoStore);
         Assert.Matches(@"^\d\d:\d\d:\d\d$", shot.Headers.GetValues("X-Taken-At").Single());
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         Assert.Contains("trop ancienne", await JsonTextAsync(refused), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Conflict, browser.StatusCode);
+    }
+
+    [Fact]
+    public async Task Someone_who_leaves_does_not_take_the_image_from_the_one_who_still_waits()
+    {
+        var shots = new ScreenShots();
+        var screen = Guid.CreateVersion7();
+        var asked = Guid.Empty;
+        using var leaving = new CancellationTokenSource();
+
+        var first = shots.AskAsync(screen, id => asked = id, TimeProvider.System, leaving.Token);
+        var second = shots.AskAsync(screen, _ => Assert.Fail("Asked twice."), TimeProvider.System, TestContext.Current.CancellationToken);
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+
+        Assert.True(shots.Answer(screen, asked, new Shot(ShotOutcome.Taken, [1])));
+        Assert.Equal(ShotOutcome.Taken, (await second).Outcome);
+    }
+
+    [Fact]
+    public async Task A_screen_forced_leaves_the_scheduled_publication()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var zone = (await ZonesAsync(host, horizon))[0];
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", zone);
+        await AliveAsync(Device(host, token));
+        await SaveAsync(owner, screen, await ScreenVersionAsync(host, horizon, screen), "Entrée", zone, null);
+        await ScheduleSteps.ScheduleAsync(owner, ScheduleSteps.Tomorrow(), await InAsync(host, horizon, db => Task.FromResult(TimeZoneInfo.FindSystemTimeZoneById(db.Organizations.Single().TimeZone))));
+        var before = await InScreensAsync(host, horizon, db => Task.FromResult(db.Screens.Single().ScheduledPublicationId));
+
+        await DoAsync(owner, RemoteAction.Publish, screen, more: ("Confirmed", "true"));
+
+        Assert.NotNull(before);
+        Assert.Null(await InScreensAsync(host, horizon, db => Task.FromResult(db.Screens.Single().ScheduledPublicationId)));
     }
 
     private static async Task<string> JsonTextAsync(HttpResponseMessage response) =>

@@ -41,6 +41,7 @@ check "Chromium installé" bash -c 'command -v chromium || command -v chromium-b
 check "cage installé" test -x /usr/bin/cage
 check "écran éteint et aperçu : outils installés" bash -c 'command -v cec-ctl && command -v wlr-randr && command -v python3' >/dev/null
 check "écran éteint : droit de parler au téléviseur" grep -q "^SupplementaryGroups=.*video" /usr/lib/systemd/system/linkivi-kiosk.service
+check "actions à distance : le programme qui lance Chromium" python3 "$here/test/bridge_test.py"
 check "HDMI en 1080p, écran jamais en veille" grep -q "video=HDMI-A-1:1920x1080@60 video=HDMI-A-2:1920x1080@60 consoleblank=0" /boot/firmware/cmdline.txt
 check "cmdline.txt garde la racine" grep -q "root=PARTUUID=1234-02" /boot/firmware/cmdline.txt
 check "cmdline.txt sur une seule ligne" test "$(wc -l </boot/firmware/cmdline.txt)" = 1

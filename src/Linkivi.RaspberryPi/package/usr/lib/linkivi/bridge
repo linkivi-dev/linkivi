@@ -69,7 +69,7 @@ class Screen:
             for head in heads:
                 run("wlr-randr", "--output", head["name"], "--off")
             self.output_off = True
-            say("écran éteint")
+            say("écran éteint" if heads else "sortie HDMI introuvable (wlr-randr) : seul le téléviseur a reçu l'ordre de s'éteindre")
 
     def _heads(self):
         """Les sorties allumées et leur mode : « HDMI-A-1 … », puis « Enabled: yes » et « 1920x1080 px, 60.000000 Hz (preferred, current) »."""

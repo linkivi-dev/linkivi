@@ -85,13 +85,13 @@ export async function refetchedByShell(
   }
 }
 
-/** One word per second at most, never « 100 » before the end nor the same twice. */
+/** One word per second at most, never « 100 » before the end; the same again only after 30 seconds, since the server forgets a silent device. */
 export function spaced(say: (percent: number) => void, now: () => number = Date.now): (percent: number) => void {
   let last = -1;
   let at = -Infinity;
   return (percent) => {
     const shown = Math.min(99, percent);
-    if (shown === last || now() - at < 1000) return;
+    if (now() - at < (shown === last ? 30_000 : 1000)) return;
     last = shown;
     at = now();
     say(shown);

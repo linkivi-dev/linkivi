@@ -95,7 +95,7 @@ public class SleepScheduleTests(PostgresFixture postgres)
     }
 
     /// <summary>« Mettre en veille », every day all day unless the fields say otherwise.</summary>
-    private static Task<HttpResponseMessage> SleepAsync(HttpClient client, string target, Guid[] targets, params (string Key, string Value)[] fields) =>
+    internal static Task<HttpResponseMessage> SleepAsync(HttpClient client, string target, Guid[] targets, params (string Key, string Value)[] fields) =>
         PostAsync(client, "/schedules?new=true", "schedule",
             [("kind", "sleep"), ("target", target), .. targets.Select(t => (target == "zones" ? "zone" : "screen", t.ToString())),
              ("period-mode", "none"), .. fields.Any(f => f.Key == "hours-mode") ? fields : [("hours-mode", "all"), .. fields]]);

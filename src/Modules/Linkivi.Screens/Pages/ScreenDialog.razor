@@ -296,7 +296,7 @@
         <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@RemoteWords.Sleep(byHand, Local, R)</b></span>
         @if (editable)
         {
-          <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@(new RemoteAsk(RemoteAction.Wake, RemoteTarget.Screen(Screen.Id)).Value)" data-show="work"><Icon Name="sun" Class="i-sm" />@R["Wake"]</button>
+          <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@(new RemoteAsk(RemoteAction.Wake, RemoteTarget.Screen(Screen.Id)).Value)" data-show="work" disabled="@(Screen.State == ScreenState.Offline)"><Icon Name="sun" Class="i-sm" />@R["Wake"]</button>
         }
       </div>
     }
@@ -306,7 +306,7 @@
         <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@(sleep.Until is { } until ? T["AsleepUntil", ScheduleText.Time(until)] : T["Asleep"])</b></span>
         @if (editable)
         {
-          <button class="btn btn-secondary" type="submit" form="screen-wake"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
+          <button class="btn btn-secondary" type="submit" form="screen-wake" disabled="@(Screen.State == ScreenState.Offline)"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
         }
         @if (Screen.Device.PlayerType == "web")
         {

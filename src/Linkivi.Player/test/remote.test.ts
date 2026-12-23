@@ -20,11 +20,11 @@ test("the progress is told once a second at most, and never says it is over", ()
   const said: number[] = [];
   let time = 0;
   const tell = spaced((percent) => said.push(percent), () => time);
-  for (const [at, percent] of [[0, 0], [500, 10], [1000, 20], [2000, 20], [3000, 100]]) {
+  for (const [at, percent] of [[0, 0], [500, 10], [1000, 20], [2000, 20], [3000, 100], [32000, 100], [33000, 100]]) {
     time = at;
     tell(percent);
   }
-  assert.deepEqual(said, [0, 20, 99]);
+  assert.deepEqual(said, [0, 20, 99, 99]);
 });
 
 test("the app is followed until it has taken everything", async () => {

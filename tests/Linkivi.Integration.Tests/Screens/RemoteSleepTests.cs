@@ -1,5 +1,6 @@
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Screens.Remote;
+using Microsoft.EntityFrameworkCore;
 using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
 using static Linkivi.Integration.Tests.Screens.RemoteSteps;
 using static Linkivi.Integration.Tests.Screens.ScreenPairingTests;
@@ -89,6 +90,57 @@ public class RemoteSleepTests(PostgresFixture postgres)
         Assert.Null(state.Sleep);
         Assert.Contains("pas reçue par l’écran", tab, StringComparison.Ordinal);
         Assert.Equal([CommandState.Dropped], (await CommandsAsync(host, horizon)).Select(c => c.State));
+    }
+
+    [Fact]
+    public async Task A_sleep_then_a_wake_both_lost_leave_the_screen_awake()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0]);
+        var device = Device(host, token);
+        await AliveAsync(device);
+        await DoAsync(owner, RemoteAction.Sleep, screen);
+        await AgeAsync(host, horizon);
+        // The wake is asked before anything drops the sleep: straight in the database, as if thirty seconds separated them.
+        await InScreensAsync(host, horizon, async db =>
+        {
+            var row = await db.Screens.SingleAsync(TestContext.Current.CancellationToken);
+            db.Commands.Add(new() { Id = Guid.CreateVersion7(), ScreenId = screen, Action = RemoteAction.Wake, AskedAt = DateTimeOffset.UtcNow, AskedBy = row.SleepBy!.Value, Undo = Standby.Of(row).Write() });
+            new Standby(null, null, null, null).GiveTo(row);
+            return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        await PageAsync(owner, "/screens");
+        var between = (await CommandsAsync(host, horizon)).Select(c => c.State).ToList();
+        await AgeAsync(host, horizon);
+        var state = await StateAsync(device);
+
+        Assert.Equal([CommandState.Dropped, CommandState.Sent], between);
+        Assert.Equal([CommandState.Dropped, CommandState.Dropped], (await CommandsAsync(host, horizon)).Select(c => c.State));
+        Assert.Null(state.Sleep);
+    }
+
+    [Fact]
+    public async Task Waking_during_a_programmed_standby_lasts_two_hours()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0]);
+        var device = Device(host, token);
+        await SleepScheduleTests.SleepAsync(owner, "screens", [screen]);
+        await PublishScreensAsync(owner);
+        await AliveAsync(device);
+
+        var tab = await PageAsync(owner, $"/screens?open={screen}&tab=remote");
+        await DoAsync(owner, RemoteAction.Wake, screen);
+        var awake = (await StateAsync(device)).AwakeUntil;
+
+        Assert.Contains("Rallumer", tab, StringComparison.Ordinal);
+        Assert.NotNull(awake);
+        Assert.InRange(awake.Value - DateTimeOffset.UtcNow, TimeSpan.FromMinutes(118), TimeSpan.FromMinutes(120));
     }
 
     [Fact]

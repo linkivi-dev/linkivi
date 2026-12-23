@@ -14,10 +14,26 @@ internal static class PlayerRemoteEndpoints
 {
     public static void Map(RouteGroupBuilder api)
     {
-        api.MapPost("/commands/{id:guid}/receipt", async Task<Results<NoContent, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerSession session, ScreenCommands commands, HttpContext http, CancellationToken cancellationToken) =>
-                await session.ScreenAsync(http, cancellationToken) is not { } screen ? TypedResults.Unauthorized()
-                    : await commands.ReceiveAsync(screen.Id, id, cancellationToken) ? TypedResults.NoContent()
-                    : TypedResults.NotFound())
+        api.MapPost("/commands/{id:guid}/receipt", async Task<Results<NoContent, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerSession session, ScreenCommands commands, RefreshProgress progress, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                if (!await commands.ReceiveAsync(screen.Id, id, cancellationToken))
+                {
+                    return TypedResults.NotFound();
+                }
+
+                // The pages follow it from now on, not from the first file.
+                if (await commands.IsRefreshAsync(screen.Id, id, cancellationToken))
+                {
+                    progress.Say(id, 0);
+                }
+
+                return TypedResults.NoContent();
+            })
             .DisableRateLimiting()
             .WithSummary("The device received the order and is about to carry it out. Not found: too late or already received, it must do nothing.");
         api.MapPost("/commands/{id:guid}/progress", async Task<Results<NoContent, UnauthorizedHttpResult>> (Guid id, PlayerRefresh refresh, PlayerSession session, ScreenCommands commands, RefreshProgress progress, HttpContext http, CancellationToken cancellationToken) =>
