@@ -72,13 +72,18 @@ b{font-weight:500}button{font:inherit;color:inherit}
 @keyframes r{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.ring{animation-duration:4s}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;align-items:start}
 .zone{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:500}
-.card{border:1px solid var(--border);border-radius:10px;background:var(--surface)}
-.card .stage{border-radius:9px 9px 0 0}.card .in{padding:12px 14px;display:grid;gap:6px;font-size:13px;color:var(--text-2)}
-.card .in>div{display:flex;align-items:center;gap:8px;color:var(--text)}.card b{font-size:14px;margin-right:auto}
-.ico{width:32px;height:32px;display:inline-grid;place-items:center;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--surface)}
-.menu{border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(11,31,58,.14);padding:6px;font-size:14px}
-.menu div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r)}.menu div:first-of-type{background:var(--hover)}.menu hr{border:0;border-top:1px solid var(--border);margin:6px 0}.menu .d{color:var(--danger-text)}
-.menu small{display:block;padding:6px 10px 4px;font-size:12px;color:var(--text-2)}
+/* carte et menu « … » : mêmes classes que compositions.css et shell.css */
+.comp-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px}
+.comp-card .stage{height:150px;aspect-ratio:auto}
+.comp-name{font-weight:500;font-size:14px;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comp-meta{font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.icon-btn{width:28px;height:28px;display:inline-grid;place-items:center;border:0;border-radius:var(--r);background:transparent;color:var(--text-2);cursor:pointer}.icon-btn:hover{background:var(--hover);color:var(--text)}
+.row-menu{position:relative}.row-menu>summary{list-style:none}.row-menu>summary::-webkit-details-marker{display:none}
+.comp-more{position:absolute;right:6px;top:166px}
+.menu{font-weight:400;position:absolute;z-index:20;right:0;top:34px;width:220px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(11,31,58,.12),0 1px 3px rgba(11,31,58,.08)}
+.menu.left{left:0;right:auto}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:4px;background:none;font-size:14px;text-align:left;cursor:pointer}.menu button:hover{background:var(--hover)}.menu .i{color:var(--text-2)}
+.menu-room{padding-bottom:110px}
 .phone{width:min(360px,100%)}.phone .split{grid-template-columns:1fr;min-height:0}.phone .live{border:0;border-bottom:1px solid var(--border);order:-1;padding:12px 16px 16px}.phone .side{padding:4px 16px 12px}.phone .modal-head{padding:12px 16px}
 .two{display:grid;grid-template-columns:360px minmax(0,1fr);gap:32px;align-items:start}
 table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface);border:1px solid var(--border)}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}th{font-weight:500;color:var(--text-2)}
@@ -99,9 +104,9 @@ ol{margin:0;padding-left:22px;display:grid;gap:14px;max-width:86ch}ol p{color:va
 
 <section>
 <h2>Sans ouvrir la fenêtre</h2>
-<p class="lead">Dans la page Écrans, le bouton « … » d'une carte agit sur un écran, celui d'une zone sur tous ses écrans.</p>
-<div class="zone">Siège <span class="muted">3 écrans</span> <span class="ico" id="zi"></span></div>
-<div class="cards" id="cards"></div>
+<p class="lead">Dans la page Écrans, le bouton « … » d'une carte agit sur un écran, celui d'une zone sur tous ses écrans. C'est le menu des cartes de Compositions ; ouvrez-les.</p>
+<div class="zone">Siège <span class="muted">3 écrans</span> <span id="zi"></span></div>
+<div class="cards menu-room" id="cards"></div>
 </section>
 
 <section class="two">
@@ -120,7 +125,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:14px;max-width:86ch}ol p{color:va
 </section>
 
 <script>{
-const P={moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',power:'<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4l1.700-2M20 20v-5h-5"/>',send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',off:'<path d="m3 3 18 18M5 12.500a10 10 0 0 1 4-2.400M2 9a15 15 0 0 1 4-2.600M8.500 16a5 5 0 0 1 7 0M12 20v.01M15 10a10 10 0 0 1 4 2.500M11 5a15 15 0 0 1 11 4"/>',eye:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',check:'<path d="m5 12 5 5 9-10"/>',more:'<path d="M5 12v.01M12 12v.01M19 12v.01"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>'};
+const P={moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',power:'<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',refresh:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',off:'<path d="m3 3 18 18M5 12.500a10 10 0 0 1 4-2.400M2 9a15 15 0 0 1 4-2.600M8.500 16a5 5 0 0 1 7 0M12 20v.01M15 10a10 10 0 0 1 4 2.500M11 5a15 15 0 0 1 11 4"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',check:'<path d="m5 12 5 5 9-10"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const PIC=`<svg class="pic" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8cc4e6" d="M0 0h160v90H0z"/><circle cx="118" cy="24" r="10" fill="#fff3c4"/><path fill="#5d8fb0" d="m0 62 34-32 22 20 26-28 40 38 18-14 20 16v28H0z"/><path fill="#2f6b57" d="M0 68q40-14 80-2t80-4v28H0z"/><path fill="#214e40" d="M0 80q50-12 90-3t70-3v16H0z"/></svg>`;
 const D={
@@ -162,13 +167,14 @@ addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-d]');if(!b
 addEventListener('keydown',e=>{if(e.key=='Escape'&&over){over=null;clearTimeout(timer);draw()}});
 setInterval(()=>document.querySelectorAll('[data-at]').forEach(x=>x.textContent=`Image de ${now(1)}, renouvelée toutes les 5 secondes`),5000);
 draw();
-$('zi').innerHTML=I('more');
-const card=(n,p,s,l)=>`<div class="card"><div class="stage">${s}</div><div class="in"><div><b>${n}</b>${p}<span class="ico">${I('more')}</span></div><span>${l}</span></div></div>`;
-const it=(i,t,c='')=>`<div class="${c}">${I(i)}${t}</div>`;
-$('cards').innerHTML=card('Accueil 1','<span class="pill">En ligne</span>',PIC,'Accueil du matin')
-+`<div class="menu" role="img" aria-label="Menu de la carte"><small>Menu d'un écran</small>${it('eye','Voir en direct')+it('moon','Mettre en veille')+it('refresh','Redémarrer le player')+it('send','Forcer publier')}</div>`
-+card('Couloir','<span class="pill sleep">En veille</span>',`<div class="msg">${I('moon')}</div>`,'En veille depuis 13:20, par Claire Martin')
-+`<div class="menu" role="img" aria-label="Menu de la zone"><small>Menu d'une zone, sur ses 3 écrans</small>${it('moon','Mettre en veille')+it('sun','Réveiller')+it('refresh','Redémarrer les players')+it('send','Forcer publier')}</div>`;
+const it=(i,t)=>`<button type="button">${I(i)}${t}</button>`;
+const menu=(l,items,c='',m='',o='')=>`<details class="row-menu ${c}" ${o}><summary class="icon-btn" aria-label="${l}" title="${l}">${I('more')}</summary><nav class="menu ${m}" aria-label="${l}">${items.map(x=>it(...x)).join('')}</nav></details>`;
+const one=z=>[['eye','Voir en direct'],z?['sun','Réveiller']:['moon','Mettre en veille'],['refresh','Redémarrer le player'],['send','Forcer publier']];
+const card=(n,z,l,o)=>`<div class="comp-card"><div class="stage">${z?`<div class="msg">${I('moon')}</div>`:PIC}</div><div class="comp-name">${n}</div><div class="comp-meta"><span class="pill ${z?'sleep">En veille':'">En ligne'}</span>${l}</div>${menu('Plus d\'actions pour '+n,one(z),'comp-more','',o)}</div>`;
+$('zi').innerHTML=menu('Plus d\'actions pour la zone Siège',[['moon','Mettre en veille'],['sun','Réveiller'],['refresh','Redémarrer les players'],['send','Forcer publier']],'','left');
+$('cards').innerHTML=card('Accueil 1',0,'Accueil du matin','open')+card('Couloir',1,'depuis 13:20, par Claire Martin','')+card('Salle 2',0,'Accueil du matin','');
+addEventListener('click',e=>document.querySelectorAll('.row-menu[open]').forEach(m=>{if(!m.contains(e.target)||e.target.closest('.menu button'))m.open=false}));
+addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.row-menu[open]').forEach(m=>m.open=false)});
 $('tab').innerHTML=[['Redémarrer le player','Oui','Oui','Recharge la page'],['Veille et réveil','Écran éteint, puis rallumé','Écran noir','Écran noir'],['Forcer publier','Oui','Oui','Oui'],['Image en direct','Oui','Oui','Non'],['Nouvelle version du player','Seule, la nuit','À installer sur chaque appareil','Seule']].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td data-l="${['Raspberry Pi','Android','Navigateur'][i]}">${c}</td>`).join('')}</tr>`).join('');
 $('dec').innerHTML=[
 ['Où sont les actions ?','Un onglet « À distance » dans la fenêtre de l\'écran, plus le menu « … » des cartes et des zones.'],
