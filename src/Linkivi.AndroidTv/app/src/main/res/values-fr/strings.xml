@@ -38,7 +38,8 @@
     <string name="row_last_error">Dernier téléchargement en échec</string>
     <string name="row_device">Appareil</string>
     <string name="row_versions">Versions</string>
-    <string name="versions_value">app {0} · player {1}</string>
+    <string name="versions_value">app {0} · player {1} · WebView {2}</string>
+    <string name="row_video_error">Dernière vidéo en échec</string>
     <string name="actions_title">Actions</string>
     <string name="reload">Recharger le player</string>
     <string name="reload_hint">Relit tout depuis le serveur, sans effacer les fichiers gardés</string>

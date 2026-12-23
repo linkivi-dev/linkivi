@@ -33,6 +33,7 @@ import java.io.File
 class MainActivity : Activity(), PlayerEvents, AppActions {
     private lateinit var prefs: Prefs
     private lateinit var keeper: MediaKeeper
+    private lateinit var videos: NativeVideos
     private lateinit var update: AppUpdate
     private lateinit var root: FrameLayout
     private lateinit var overlay: WebView
@@ -52,10 +53,12 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         restartAfterCrash()
         prefs = Prefs(this)
         keeper = MediaKeeper(File(filesDir, "kept"), prefs.server)
+        videos = NativeVideos(this, keeper)
         update = AppUpdate(this, prefs).also(AppUpdate::start)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         root = FrameLayout(this).apply { setBackgroundColor(NIGHT) }
         setContentView(root)
+        root.addView(videos.view, matchParent())
         overlay = newOverlay()
         val version = webViewMajor(DeviceInfo(this).webView())
         if (version != null && version < WEBVIEW_MIN) {
@@ -84,6 +87,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     }
 
     override fun onDestroy() {
+        videos.closeAll()
         player?.destroy()
         overlay.destroy()
         super.onDestroy()
@@ -133,7 +137,10 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         if (page == "error") close()
     }
 
+    override fun started() = videos.closeAll()
+
     override fun gone() = runOnUiThread {
+        videos.closeAll()
         player?.let {
             root.removeView(it)
             it.destroy()
@@ -180,9 +187,10 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     }
 
     private fun startPlayer() {
-        val bridge = ShellBridge(keeper, { report = it.also(::keepCode) }, { prefs.settingsCode = null })
+        val bridge = ShellBridge(keeper, videos, { report = it.also(::keepCode) }, { prefs.settingsCode = null })
         val web = PlayerWeb.create(this, prefs, keeper, bridge, this)
-        root.addView(web, 0, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // Above the videos, under the app's own pages.
+        root.addView(web, 1, matchParent())
         player = web
         web.loadUrl(prefs.playerUrl)
         web.requestFocus()
@@ -215,9 +223,11 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
             AppBridge(this, prefs, keeper, update, DeviceInfo(this), guard, { report }, this),
             "LinkiviApp",
         )
-        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(web, matchParent())
         return web
     }
+
+    private fun matchParent() = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
 
     private fun show(name: String) {
         page = name

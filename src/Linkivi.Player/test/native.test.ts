@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keptByShell, NotKept, uniqueFiles, type NativeBridge } from "../src/native.ts";
+import { videoFailure } from "../src/video.ts";
 
 function shell(shares: number[], localAfter: number): NativeBridge & { asked: number } {
   const bridge = {
@@ -35,4 +36,13 @@ test("a file the shell failed to download is skipped", async () => {
 
 test("each file is kept once, in the order it is played", () => {
   assert.deepEqual(uniqueFiles(["/m/2", "/m/1", "/m/2", "/m/3"]), ["/m/2", "/m/1", "/m/3"]);
+});
+
+test("the reason of a video that fails holds the browser's code, words and the size of the picture", () => {
+  const error = { code: 3, message: "PIPELINE_ERROR_DECODE" } as MediaError;
+  assert.equal(
+    videoFailure("load", { error, readyState: 1, networkState: 3, videoWidth: 1080, videoHeight: 1920, canPlayType: () => "probably" }),
+    "load · code 3 PIPELINE_ERROR_DECODE · ready 1, network 3 · 1080 × 1920 · H.264 probably",
+  );
+  assert.equal(videoFailure("play", { error: null, readyState: 0, networkState: 2, videoWidth: 0, videoHeight: 0, canPlayType: () => "" }), "play · no code · ready 0, network 2 · H.264 no");
 });

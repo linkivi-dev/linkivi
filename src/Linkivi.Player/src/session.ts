@@ -1,4 +1,5 @@
 // A paired device: shows its state, gives signs of life, listens for news (players.md, rules 6, 9, 10, 11; ADR 0010).
+import { Unplayable } from "./video.ts";
 import { newsOf } from "./feed/news.ts";
 import { forecastOf } from "./weather/forecast.ts";
 import { activeSlot, isAwake, localTime } from "./agenda.ts";
@@ -38,6 +39,8 @@ export class Session {
   private lastBeat = 0;
   private settingsCode: string | null = null;
   private wasOffline: boolean | null = null;
+  /** The last video that could not be played, for the hidden settings of a shell. */
+  private videoError: string | null = null;
   /** The server's clock minus the device's, for a synchronized zone (ADR 0026). */
   private offset = 0;
 
@@ -253,11 +256,17 @@ export class Session {
       revision: shown?.revision ?? null,
       online: this.wasOffline !== true,
       settingsCode: this.settingsCode,
+      videoError: this.videoError,
     };
     nativeBridge()?.report(JSON.stringify(report));
   }
 
   private fail(error: unknown): void {
+    if (error instanceof Unplayable) {
+      this.videoError = error.message;
+      this.report(this.latest);
+      return;
+    }
     if (error instanceof Unauthorized && !this.stopped) {
       this.stopped = true;
       this.abort.abort();

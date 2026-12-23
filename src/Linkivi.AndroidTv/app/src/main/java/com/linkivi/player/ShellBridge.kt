@@ -10,6 +10,7 @@ import org.json.JSONObject
  */
 class ShellBridge(
     private val keeper: MediaKeeper,
+    private val videos: NativeVideos,
     private val onReport: (JSONObject) -> Unit,
     private val onForget: () -> Unit,
 ) {
@@ -32,6 +33,33 @@ class ShellBridge(
     fun report(json: String) {
         runCatching { onReport(JSONObject(json)) }
     }
+
+    @JavascriptInterface
+    fun videoOpen(id: Int, source: String) = videos.open(id, source)
+
+    @JavascriptInterface
+    fun videoPlay(id: Int) = videos.play(id)
+
+    @JavascriptInterface
+    fun videoPause(id: Int) = videos.pause(id)
+
+    @JavascriptInterface
+    fun videoSeek(id: Int, seconds: Double) = videos.seek(id, seconds)
+
+    @JavascriptInterface
+    fun videoVolume(id: Int, volume: Double) = videos.volume(id, volume)
+
+    @JavascriptInterface
+    fun videoPlace(id: Int, place: String) = videos.place(id, place)
+
+    @JavascriptInterface
+    fun videoClose(id: Int) = videos.close(id)
+
+    @JavascriptInterface
+    fun videoState(id: Int): String = videos.state(id)
+
+    @JavascriptInterface
+    fun videoFrame(source: String, seconds: Double): String = videos.frame(source, seconds)
 
     @JavascriptInterface
     fun forget() {
