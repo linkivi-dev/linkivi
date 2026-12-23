@@ -1,4 +1,4 @@
-// A video layer played by the device's own player, under the page, for a browser without H.264 (players.md, rule 23 bis; ADR 0048).
+// A video layer played by the device's own player, under the page, for a browser without H.264 (players.md, rule 23 bis; ADR 0049).
 import { asView, combine, holeIn, pictureIn, type Turn } from "./frame.ts";
 import type { NativeBridge } from "./native.ts";
 

@@ -1,4 +1,4 @@
-// Where a video of the device's own player goes on the screen (players.md, rule 23 bis; ADR 0048): pure logic, tested with node --test.
+// Where a video of the device's own player goes on the screen (players.md, rule 23 bis; ADR 0049): pure logic, tested with node --test.
 
 export interface Box {
   left: number;

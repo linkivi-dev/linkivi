@@ -1,4 +1,4 @@
-# ADR 0048 — L'app Android lit elle-même les vidéos que son navigateur ne sait pas lire
+# ADR 0049 — L'app Android lit elle-même les vidéos que son navigateur ne sait pas lire
 
 - **Statut** : acceptée (2026-12-23)
 - **Date** : 2026-12-23

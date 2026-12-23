@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /**
- * The videos played by Android itself, under the page, for a WebView that reads no H.264 (players.md, rule 23 bis; ADR 0048).
+ * The videos played by Android itself, under the page, for a WebView that reads no H.264 (players.md, rule 23 bis; ADR 0049).
  * The page says what to play and where; it draws its fades and widgets above. The bridge calls from its own thread: the
  * views and the players live on the main one.
  */
