@@ -96,12 +96,12 @@ private class NativeVideo(context: Context, private val order: Int) {
         z = order.toFloat()
         addView(texture)
     }
-    private var player: MediaPlayer? = null
+    @Volatile private var player: MediaPlayer? = null
     private var surface: Surface? = null
-    private var prepared = false
     private var seekingTo: Double? = null
     private var sound = 0f
 
+    @Volatile private var prepared = false
     @Volatile private var status = "loading"
     @Volatile private var error = ""
     @Volatile private var wanted: Double? = null
@@ -219,11 +219,14 @@ private class NativeVideo(context: Context, private val order: Int) {
         .put("status", status)
         .put("playing", playing)
         .put("ended", ended)
-        .put("time", wanted ?: runCatching { player?.currentPosition?.div(1000.0) }.getOrNull() ?: 0.0)
+        .put("time", wanted ?: position())
         .put("duration", duration)
         .put("width", width)
         .put("height", height)
         .put("error", error)
+
+    /** Asked before it is prepared, a player reports an error. */
+    private fun position(): Double = if (prepared) runCatching { player?.currentPosition?.div(1000.0) }.getOrNull() ?: 0.0 else 0.0
 
     fun close(parent: FrameLayout) {
         prepared = false
