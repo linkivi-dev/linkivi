@@ -110,13 +110,23 @@
       form.querySelector("[data-total]").textContent = clock(kept * seconds);
     };
 
-    strip.addEventListener("click", (event) => {
-      const go = event.target.closest("[data-go]");
-      if (!go) return;
-      stage.querySelectorAll("img").forEach((img) => { img.src = go.dataset.go; });
-      chips.forEach((chip) => chip.classList.toggle("on", chip.contains(go)));
+    const show = (chip) => {
+      stage.querySelectorAll(":scope > img").forEach((img) => { img.src = chip.querySelector("[data-go]").dataset.go; });
+      chips.forEach((other) => other.classList.toggle("on", other === chip));
       const label = form.querySelector("[data-stage-label]");
-      if (label) label.textContent = fill(form.dataset.stageTemplate, go.closest(".slide-chip").dataset.n, chips.length);
+      if (label) label.textContent = fill(form.dataset.stageTemplate, chip.dataset.n, chips.length);
+    };
+
+    strip.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-go]")?.closest(".slide-chip");
+      if (chip) show(chip);
+    });
+    // « Revoir la transition »: the next one that passes comes in (transitions.js).
+    form.addEventListener("linkivi:next", (event) => {
+      const on = chips.findIndex((chip) => chip.classList.contains("on"));
+      const next = [...chips.slice(on + 1), ...chips.slice(0, on + 1)].find((chip) => !chip.classList.contains("is-out"));
+      if (next) show(next);
+      event.detail.seconds = secondsOf();
     });
     form.addEventListener("change", (event) => {
       if (event.target.name === "Pages" && event.target.value === "all") ticks.forEach((tick, i) => { tick.checked = !skipped(chips[i]); });

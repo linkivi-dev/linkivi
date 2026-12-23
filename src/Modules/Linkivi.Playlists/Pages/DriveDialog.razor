@@ -92,11 +92,7 @@
           <div class="total"><span data-total-label>@Total</span><b data-total>@Durations.Clock(Shown.TotalSeconds)</b></div>
         </div>
         <SoundField Label="@T["DriveSound"]" On="@(Shown.Volume > 0)" Volume="@(Shown.Volume > 0 ? Shown.Volume : 100)" />
-        <div class="set">
-          <div class="set-title"><b>@W["SlidesTransition"]</b></div>
-          <SegmentedChoice Name="Transition" Legend="@W["SlidesTransition"]" LegendClass="sr-only" Value="@Shown.Transition"
-                           Options="@([(SlideshowSettings.Fade, W["TransitionFade"].Value), (SlideshowSettings.Slide, W["TransitionSlide"].Value), (SlideshowSettings.NoTransition, W["TransitionNone"].Value)])" />
-        </div>
+        <TransitionField Transition="@Shown.Transition" Speed="@Shown.TransitionSpeed" />
         <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
                       To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
         <FitFields Values="Framing" Errors="Errors" />
@@ -104,17 +100,20 @@
       <div class="preview">
         <div class="preview-toolbar">
           <h3>@(W["Preview"] + " ")<span class="muted" data-stage-label>@T["StageLabel", 1, Shown.Files.Count]</span></h3>
-          @if (Formats == PreviewFormats.Both)
-          {
-            <fieldset class="chips preview-formats">
-              <legend class="sr-only">@W["PreviewFormat"]</legend>
-              @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
-              {
-                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
-                  <Icon Name="@format" Class="i-sm" />@W[key]</label>
-              }
-            </fieldset>
-          }
+          <span class="row-actions">
+            <TransitionAgain />
+            @if (Formats == PreviewFormats.Both)
+            {
+              <fieldset class="chips preview-formats">
+                <legend class="sr-only">@W["PreviewFormat"]</legend>
+                @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
+                {
+                  <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                    <Icon Name="@format" Class="i-sm" />@W[key]</label>
+                }
+              </fieldset>
+            }
+          </span>
         </div>
         <div class="preview-stage look-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-look-stage data-fit="@Shown.Fit" data-background="@Shown.BackgroundShown"
              data-motion="none" style="--look-color:@(Shown.BackgroundColor ?? ContentSettings.Swatches[1]);--look-x:50%;--look-y:50%" data-drive-stage>

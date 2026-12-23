@@ -93,9 +93,12 @@ public class ImmichContentTests(PostgresFixture postgres)
         var none = await TextAsync(await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
             [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:10"), ("Strip", "on"), .. listed]));
         using var saved = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
-            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:05"), ("Name", "Nos équipes"), ("Strip", "on"), .. listed, .. ticked]);
+            [("act", "save"), ("Choice", "recent"), ("Count", "50"), ("Seconds", "0:05"), ("Transition", "slide"), ("TransitionSpeed", "slow"), ("Name", "Nos équipes"), ("Strip", "on"), .. listed, .. ticked]);
         var kept = Assert.Single(await ItemsAsync(host, horizon, id));
         var keptSettings = Applications.ReadImmich(kept.Application, kept.Settings)!;
+        var row = await PageAsync(owner, $"/playlists/{id}");
+        var draft = await DraftAsync(host, horizon, id);
+        var window = await PageAsync(owner, $"/playlists/{id}?content={content}");
         using var update = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
             ("act", "update"), ("Choice", "recent"), ("Count", "3"), ("Seconds", "0:05"));
         var after = await CopiedAsync(host, horizon, id, before.CopiedAt);
@@ -103,6 +106,9 @@ public class ImmichContentTests(PostgresFixture postgres)
         Assert.Contains("Gardez au moins un élément.", none, StringComparison.Ordinal);
         Assert.Equal($"/playlists/{id}?done=Saved", saved.Headers.Location?.PathAndQuery);
         Assert.Equal(("Nos équipes", 5, 6), (keptSettings.Name, keptSettings.SecondsPerPhoto, keptSettings.Played.Count));
+        Assert.Contains("Glisser · lent", row, StringComparison.Ordinal);
+        Assert.All(draft, c => Assert.Equal(("slide", "slow"), (c.Transition, c.TransitionSpeed)));
+        Assert.Contains("type=\"radio\" name=\"Transition\" value=\"slide\" checked", window, StringComparison.Ordinal);
         Assert.Equal(keptSettings.Played.Sum(i => i.Video ? 12 : 5), kept.DurationSeconds);
         Assert.Equal($"/playlists/{id}?content={content}", update.Headers.Location?.PathAndQuery);
         Assert.Equal(3, after.Items.Count);

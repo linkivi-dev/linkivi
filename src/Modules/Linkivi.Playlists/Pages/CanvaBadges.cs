@@ -52,6 +52,11 @@ internal static class CanvaBadges
             badges.Add((text["BadgeEach", canva.SecondsPerPage], false));
         }
 
+        if (!canva.IsVideo && ContentBadges.Transition(canva.Transition, canva.TransitionSpeed, words) is { } transition)
+        {
+            badges.Add((transition, false));
+        }
+
         if (ContentBadges.Period(canva.From, canva.To, words) is { } period)
         {
             badges.Add((period, false));

@@ -140,6 +140,10 @@
           {
             <span class="badge" data-immich-items>@ImmichText["BadgeItems", album.Played.Count]</span>
             <span class="badge">@ImmichText["BadgeEach", DurationText.Format(album.SecondsPerPhoto)]</span>
+            @if (ContentBadges.Transition(album.Transition, album.TransitionSpeed, T) is { } transition)
+            {
+              <span class="badge">@transition</span>
+            }
             @if (album.AlbumGone)
             {
               <span class="badge badge-warn">@ImmichText["AlbumGone"]</span>

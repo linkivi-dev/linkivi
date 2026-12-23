@@ -5,6 +5,7 @@ import { dress, frameOf, move, type Clip } from "./dress.ts";
 import { clipAt, playClip, playsOf } from "./clip.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
+import { plainFade, type Transition } from "./transition.ts";
 import { mirrorClasses, turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
@@ -123,7 +124,7 @@ export class Stage {
   }
 
   /** Decodes the image in a hidden layer, dresses it (framing, backdrop, motion over `seconds`), then brings it in with `transition`. */
-  async showImage(source: string, look: Look, seconds: number, transition?: string | null): Promise<void> {
+  async showImage(source: string, look: Look, seconds: number, transition: Transition): Promise<void> {
     const turn = ++this.asked;
     const back = this.images[1 - this.frontImage];
     back.src = source;
@@ -302,7 +303,7 @@ export class Stage {
    * Loads the video in a hidden layer from the start of its clip, with its sound when it has some and the device lets
    * it (otherwise without), dresses it, then fades it in; the clip plays as many times as chosen, then stays on its last picture (rules 4 and 7).
    */
-  async showVideo(source: string, clip: Clip, look: Look, transition?: string | null): Promise<void> {
+  async showVideo(source: string, clip: Clip, look: Look, transition: Transition): Promise<void> {
     const turn = ++this.asked;
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
@@ -450,15 +451,15 @@ export class Stage {
   /**
    * Shows this layer alone, with its backdrop; the videos no longer shown stop. `transition` is how it comes in (applications.md,
    * rule 39): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
-   * (the new one pushes the old one to the left).
+   * (the new one pushes the old one to the left), in `milliseconds` (rule 39 bis).
    */
-  private reveal(layer: HTMLElement | null, transition?: string | null): void {
+  private reveal(layer: HTMLElement | null, { mode, milliseconds }: Transition = plainFade): void {
     // Whatever was moving on its own stops drawing in a layer that may show something else; the one that comes in starts its own after.
     window.clearInterval(this.feedTimer);
     this.clipOver = undefined;
     const layers = [...this.images, ...this.videos, ...this.pages];
-    const mode = transition === "slide" || transition === "none" || transition === "fade-black" ? transition : "fade";
     this.stage.dataset.transition = mode;
+    this.stage.style.setProperty("--transition", `${milliseconds}ms`);
     const leaving = layers.filter((other) => other !== layer && other.classList.contains("visible"));
     if (layer && mode === "slide") {
       layer.style.transition = "none";
@@ -485,8 +486,8 @@ export class Stage {
         if (video !== layer && !video.classList.contains("visible") && !video.dataset.loading) release(video);
       });
       this.pages.forEach((page) => {
-        if (page !== layer) page.replaceChildren();
+        if (page !== layer && !page.classList.contains("visible")) page.replaceChildren();
       });
-    }, 800);
+    }, Math.max(800, milliseconds));
   }
 }

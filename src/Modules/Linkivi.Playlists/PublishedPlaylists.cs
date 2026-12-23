@@ -119,7 +119,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return Mixed(
                 album.Played.Select(i => (i.MediaId, i.Video, i.Seconds)).ToList(), album.SecondsPerPhoto,
                 new ContentLook(album.Fit, ColorOf(album.BackgroundShown, album.BackgroundColor), 50, 50, ContentSettings.NoMotion, 0, null, album.Volume, album.From, album.To),
-                album.Transition, album.Order, index);
+                album.Transition, album.TransitionSpeed, album.Order, index);
         }
 
         if (Applications.ReadGoogleDrive(item.Application, item.Settings) is { } drive)
@@ -128,7 +128,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return drive.TooMuch ? [] : Mixed(
                 drive.Played.Select(p => (p.MediaId, p.Video, p.Seconds)).ToList(), drive.SecondsPerImage,
                 new ContentLook(drive.Fit, ColorOf(drive.BackgroundShown, drive.BackgroundColor), 50, 50, ContentSettings.NoMotion, 0, null, drive.Volume, drive.From, drive.To),
-                drive.Transition, drive.Order, index);
+                drive.Transition, drive.TransitionSpeed, drive.Order, index);
         }
 
         return Applications.ReadSlideshow(item.Application, item.Settings) is { } slides
@@ -154,6 +154,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             return new PublishedContent(video ? PublishedContent.Video : PublishedContent.Image, slides.SecondsOf(media, application), media.MediaId, look)
             {
                 Transition = slides.TransitionFor(application),
+                TransitionSpeed = slides.TransitionSpeed,
                 Shuffle = slides.Order == SlideshowSettings.Random && slides.Media.Count > 1 ? $"slideshow-{index}" : null,
             };
         });
@@ -164,7 +165,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
     /// duration, each video whole and once (applications.md, rules 109, 110 and 130 ter).
     /// </summary>
     private static IEnumerable<PublishedContent> Mixed(
-        List<(Guid MediaId, bool Video, int Seconds)> played, int secondsPerImage, ContentLook look, string transition, string order, int index) =>
+        List<(Guid MediaId, bool Video, int Seconds)> played, int secondsPerImage, ContentLook look, string transition, string speed, string order, int index) =>
         played.Select(shown => new PublishedContent(
             shown.Video ? PublishedContent.Video : PublishedContent.Image,
             shown.Video ? Math.Max(Applications.MinSeconds, shown.Seconds) : secondsPerImage,
@@ -172,6 +173,7 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
             shown.Video ? look : look with { Volume = 0 })
         {
             Transition = transition,
+            TransitionSpeed = speed,
             Shuffle = order == SlideshowSettings.Random && played.Count > 1 ? $"slideshow-{index}" : null,
         });
 

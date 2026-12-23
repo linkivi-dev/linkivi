@@ -5,7 +5,7 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// Reads the window of a Google Drive content (applications.md, rule 130 ter). Field names: File once per file kept, in order, Passes once per file
-/// ticked, Order, Seconds, Sound, Volume, Transition, Fit, Background, Color, Period, From, To, Name.
+/// ticked, Order, Seconds, Sound, Volume, Transition, TransitionSpeed, Fit, Background, Color, Period, From, To, Name.
 /// </summary>
 internal static class GoogleDriveForm
 {
@@ -51,6 +51,7 @@ internal static class GoogleDriveForm
             SecondsPerImage = seconds,
             Volume = field("Sound") is "on" or "true" && int.TryParse(field("Volume"), NumberStyles.None, CultureInfo.InvariantCulture, out var volume) ? Math.Clamp(volume, 1, 100) : 0,
             Transition = field("Transition") is SlideshowSettings.Slide or SlideshowSettings.NoTransition ? field("Transition")! : SlideshowSettings.Fade,
+            TransitionSpeed = SlideshowSettings.SpeedOf(field("TransitionSpeed")),
             Fit = fill ? ContentSettings.Fill : ContentSettings.Whole,
             Background = background,
             BackgroundColor = color,

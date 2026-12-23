@@ -107,15 +107,7 @@
           }
         </div>
         <SoundField On="@(Shown.Volume > 0)" Volume="@(Shown.Volume > 0 ? Shown.Volume : 100)" />
-        <div class="set field">
-          <label class="field-label" for="immich-transition">@T["Transition"]</label>
-          <select id="immich-transition" name="Transition">
-            @foreach (var (value, label) in Transitions)
-            {
-              <option value="@value" selected="@(Shown.Transition == value)">@T[label]</option>
-            }
-          </select>
-        </div>
+        <TransitionField Transition="@Shown.Transition" Speed="@Shown.TransitionSpeed" />
         <PeriodFields On="@(Shown.From is not null || Shown.To is not null)" From="@(Shown.From is { } from ? ContentForm.DateText(from) : "")"
                       To="@(Shown.To is { } to ? ContentForm.DateText(to) : "")" Errors="Errors" />
         <FitFields Values="Framing" Errors="Errors" Video="false" />
@@ -175,9 +167,6 @@
 @code {
   private static readonly (string Value, string Label)[] Orders =
     [(ImmichSettings.Recent, "OrderRecent"), (ImmichSettings.Oldest, "OrderOldest"), (SlideshowSettings.Random, "OrderRandom")];
-
-  private static readonly (string Value, string Label)[] Transitions =
-    [(SlideshowSettings.Fade, "Fade"), (SlideshowSettings.Slide, "Slide"), (SlideshowSettings.NoTransition, "NoTransition")];
 
   [Parameter, EditorRequired]
   public ContentView Content { get; set; } = null!;

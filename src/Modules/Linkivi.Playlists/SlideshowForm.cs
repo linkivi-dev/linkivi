@@ -6,7 +6,7 @@ namespace Linkivi.Playlists;
 /// <summary>
 /// Reads the window of a Diaporama images or Diaporama vidéos content: the settings, the length they give (computed, rules 36 and 37)
 /// and the settings refused (rule 11). Field names: Media (once per media, in order), the fields of each media read by <see cref="SlideForm"/>,
-/// and those the slideshow gives to all: Seconds, Order, Transition, Motion, Fit, Background, Color, Sound, Volume, Period, From, To, Name.
+/// and those the slideshow gives to all: Seconds, Order, Transition, TransitionSpeed, Motion, Fit, Background, Color, Sound, Volume, Period, From, To, Name.
 /// </summary>
 internal static class SlideshowForm
 {
@@ -50,6 +50,7 @@ internal static class SlideshowForm
             SecondsPerImage = seconds,
             Order = field("Order") == SlideshowSettings.Random ? SlideshowSettings.Random : SlideshowSettings.Sequence,
             Transition = TransitionOf(field("Transition"), video),
+            TransitionSpeed = SlideshowSettings.SpeedOf(field("TransitionSpeed")),
             Motion = !video && field("Motion") is ContentSettings.ZoomIn or ContentSettings.ZoomOut or SlideshowSettings.Alternate ? field("Motion")! : ContentSettings.NoMotion,
             Fit = fit,
             Background = keepsBackground ? current.Background : background == (video ? ContentSettings.Black : ContentSettings.Blur) ? null : background,

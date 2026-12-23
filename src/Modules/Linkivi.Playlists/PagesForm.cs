@@ -5,7 +5,7 @@ namespace Linkivi.Playlists;
 
 /// <summary>
 /// The fields the windows of a Canva content and of a Google Slides content share (applications.md, rules 90, 91 and 126): Pages (« all » or
-/// « some »), Page (the numbers chosen), Seconds, Transition, Fit, Background, Color, Period, From, To, Name.
+/// « some »), Page (the numbers chosen), Seconds, Transition, TransitionSpeed, Fit, Background, Color, Period, From, To, Name.
 /// </summary>
 internal static class PagesForm
 {
@@ -54,6 +54,7 @@ internal static class PagesForm
             Chosen = all || chosen.Count == 0 ? [] : chosen,
             SecondsPerPage = seconds,
             Transition = field("Transition") is SlideshowSettings.Slide or SlideshowSettings.NoTransition ? field("Transition")! : SlideshowSettings.Fade,
+            TransitionSpeed = SlideshowSettings.SpeedOf(field("TransitionSpeed")),
         };
     }
 

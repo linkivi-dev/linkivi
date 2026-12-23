@@ -38,7 +38,7 @@ public class CanvaContentTests(PostgresFixture postgres)
         var none = await TextAsync(await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id), ("Pages", "some")));
         var tooLong = await TextAsync(await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id), ("Seconds", "10:05")));
         using var saved = await WindowAsync(owner, id, content, await VersionAsync(host, horizon, id),
-            ("Pages", "some"), ("Page", "1"), ("Page", "3"), ("Page", "9"), ("Seconds", "0:15"), ("Transition", "slide"), ("Name", "Accueil du jour"));
+            ("Pages", "some"), ("Page", "1"), ("Page", "3"), ("Page", "9"), ("Seconds", "0:15"), ("Transition", "slide"), ("TransitionSpeed", "fast"), ("Name", "Accueil du jour"));
         var item = Assert.Single(await ItemsAsync(host, horizon, id));
         var settings = Applications.ReadCanva(item.Application, item.Settings)!;
         var row = await PageAsync(owner, $"/playlists/{id}");
@@ -56,8 +56,9 @@ public class CanvaContentTests(PostgresFixture postgres)
         Assert.Equal($"/playlists/{id}?done=Saved", saved.Headers.Location?.PathAndQuery);
         Assert.Equal((false, "1,3", 15, "slide", "Accueil du jour", 30), (settings.AllPages, string.Join(",", settings.Chosen), settings.SecondsPerPage, settings.Transition, settings.Name, item.DurationSeconds));
         Assert.Contains("2 pages sur 6", row, StringComparison.Ordinal);
+        Assert.Contains("Glisser · rapide", row, StringComparison.Ordinal);
         Assert.Equal(new[] { settings.Pages[0], settings.Pages[2] }.Select(p => p.ToString("D")), shown.Select(s => s.Url[^36..]));
-        Assert.All(shown, s => Assert.Equal((15, "slide"), (s.DurationSeconds, s.Transition)));
+        Assert.All(shown, s => Assert.Equal((15, "slide", "fast"), (s.DurationSeconds, s.Transition, s.TransitionSpeed)));
     }
 
     [Fact]

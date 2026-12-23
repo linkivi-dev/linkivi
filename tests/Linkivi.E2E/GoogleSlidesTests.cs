@@ -93,6 +93,14 @@ public class GoogleSlidesTests(RunningLinkivi linkivi)
         await row.Locator(".content-open").ClickAsync();
         await Assertions.Expect(page.Locator("[data-pages-count]")).ToHaveTextAsync("5 sur 6");
         await RunningLinkivi.CaptureAsync(page, "google-reglages-presentation");
+        // The transition plays the next slide that passes: the fifth, left out, is not shown (rule 39 ter).
+        await page.Locator(".slide-chip[data-n='4'] button").ClickAsync();
+        await dialog.Locator("[data-transition-field]").GetByText("Lent", new() { Exact = true }).ClickAsync();
+        await page.Locator(".slide-chip[data-n='4'] button").ClickAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Revoir la transition" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".transition-picture")).ToHaveCountAsync(2);
+        await Assertions.Expect(page.Locator(".slide-chip.on")).ToHaveAttributeAsync("data-n", "6");
+        await Assertions.Expect(page.Locator(".transition-cover")).ToHaveCountAsync(0);
         await dialog.Locator("label", new() { HasText = "Choisies" }).ClickAsync();
         await page.Locator("input[name=Page][value='5']").CheckAsync(new() { Force = true });
         await Assertions.Expect(page.Locator("[data-pages-count]")).ToHaveTextAsync("6 sur 6");

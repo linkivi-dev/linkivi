@@ -43,6 +43,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
 
     public string Transition { get; init; } = "fade";
 
+    /// <summary>How long the transition takes: « slow », « normal » or « fast » (applications.md, rule 39 bis).</summary>
+    public string TransitionSpeed { get; init; } = "normal";
+
     public string? Shuffle { get; init; }
 
     /// <summary>A Flux RSS content: the feed and how its articles are shown (applications.md, rules 46 to 54); null otherwise.</summary>

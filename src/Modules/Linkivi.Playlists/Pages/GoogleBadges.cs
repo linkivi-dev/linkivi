@@ -68,6 +68,11 @@ internal static class GoogleBadges
             badges.Add((text.Of(kind, "BadgeEach", slides.SecondsPerPage), false));
         }
 
+        if (slides is not GoogleDocsSettings && ContentBadges.Transition(slides.Transition, slides.TransitionSpeed, words) is { } transition)
+        {
+            badges.Add((transition, false));
+        }
+
         if (ContentBadges.Period(slides.From, slides.To, words) is { } period)
         {
             badges.Add((period, false));

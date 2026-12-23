@@ -36,7 +36,7 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
         var content = (await ItemsAsync(host, horizon, id)).Single();
         var dialog = await PageAsync(owner, $"/playlists/{id}?content={content.Id}");
         var saved = await SlideshowAsync(owner, id, content.Id, await VersionAsync(host, horizon, id), [media[1], media[2]],
-            ("Seconds", "5"), ("Order", "random"), ("Transition", "slide"), ("Motion", "alternate"), ("Name", "Accueil"));
+            ("Seconds", "5"), ("Order", "random"), ("Transition", "slide"), ("TransitionSpeed", "slow"), ("Motion", "alternate"), ("Name", "Accueil"));
         var timed = (await ItemsAsync(host, horizon, id)).Single();
         var row = await PageAsync(owner, $"/playlists/{id}");
         await PublishAsync(host, horizon, id);
@@ -54,8 +54,9 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
         Assert.Contains("Accueil", row, StringComparison.Ordinal);
         Assert.Contains("2 images", row, StringComparison.Ordinal);
         Assert.Contains("Au hasard", row, StringComparison.Ordinal);
+        Assert.Contains("Glisser · lent", row, StringComparison.Ordinal);
         Assert.Equal(2, state.Images.Count);
-        Assert.All(state.Images, image => Assert.Equal((5, "slide"), (image.DurationSeconds, image.Transition)));
+        Assert.All(state.Images, image => Assert.Equal((5, "slide", "slow"), (image.DurationSeconds, image.Transition, image.TransitionSpeed)));
         Assert.Equal([$"/api/player/v1/media/{media[1]}", $"/api/player/v1/media/{media[2]}"], state.Images.Select(i => i.Url));
         Assert.Equal(["zoom-in", "zoom-out"], state.Images.Select(i => i.Motion));
         Assert.Single(state.Images.Select(i => i.Shuffle).Distinct());
@@ -127,7 +128,7 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
             (Key("Start", ids["Visite"]), "0:00"), (Key("End", ids["Visite"]), "0:50"), (Key("Start", ids["Hall"]), "0:00"), (Key("End", ids["Hall"]), "0:12")));
         var saved = await SlideshowAsync(owner, id, content.Id, await VersionAsync(host, horizon, id), [ids["Visite"], ids["Hall"]],
             (Key("Start", ids["Visite"]), "0:05"), (Key("End", ids["Visite"]), "0:20"), (Key("Start", ids["Hall"]), "0:00"), (Key("End", ids["Hall"]), "0:12"),
-            ("Transition", "fade-black"), ("Sound", "on"), ("Volume", "40"));
+            ("Transition", "fade-black"), ("TransitionSpeed", "fast"), ("Sound", "on"), ("Volume", "40"));
         var timed = (await ItemsAsync(host, horizon, id)).Single();
         await PublishAsync(host, horizon, id);
         var (_, token) = await PairAsync(host, owner, "Accueil 1", zone, id);
@@ -141,7 +142,7 @@ public class PlaylistSlideshowTests(PostgresFixture postgres)
         Assert.Equal($"/playlists/{id}?done=Saved", saved.Headers.Location?.PathAndQuery);
         Assert.Equal(27, timed.DurationSeconds);
         Assert.Equal([(5, (int?)20, 15), (0, null, 12)], state.Images.Select(i => (i.Start, i.End, i.DurationSeconds)));
-        Assert.All(state.Images, image => Assert.Equal((true, 40, "fade-black"), (image.Video, image.Volume, image.Transition)));
+        Assert.All(state.Images, image => Assert.Equal((true, 40, "fade-black", "fast"), (image.Video, image.Volume, image.Transition, image.TransitionSpeed)));
     }
 
     [Fact]

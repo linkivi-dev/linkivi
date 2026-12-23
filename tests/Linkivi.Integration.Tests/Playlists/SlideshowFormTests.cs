@@ -90,6 +90,19 @@ public class SlideshowFormTests
         Assert.Equal(ContentError.ExtractInvalid, read.Errors[$"Extract.{A}"]);
     }
 
+    [Theory]
+    [InlineData("slow", "slow")]
+    [InlineData("fast", "fast")]
+    [InlineData("normal", "normal")]
+    [InlineData("later", "normal")]
+    [InlineData(null, "normal")]
+    public void The_speed_of_the_transition_is_slow_fast_or_normal(string? posted, string kept)
+    {
+        var read = Read(Applications.VideoSlides, Videos, ("Media", A.ToString()), ("Transition", "none"), ("TransitionSpeed", posted ?? ""));
+
+        Assert.Equal((null, kept), (read.Settings.Transition, read.Settings.TransitionSpeed));
+    }
+
     [Fact]
     public void A_transition_of_the_other_application_is_ignored()
     {
