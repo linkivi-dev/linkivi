@@ -54,6 +54,7 @@ public class WeatherTests(RunningLinkivi linkivi)
         await Assertions.Expect(weather.Locator(".wx-found")).ToContainTextAsync("Vaud, Suisse");
         await Assertions.Expect(weather.GetByLabel("Nom sur l’écran")).ToHaveValueAsync("Lausanne");
         await weather.GetByText("Et 3 jours").ClickAsync();
+        await weather.Locator("label:has(input[name$='Weather.Wind'][value=true])").ClickAsync();
         await dialog.Locator("[data-slots=Weather] .wd-slot[data-place=BandBottom]").ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
 
@@ -73,6 +74,11 @@ public class WeatherTests(RunningLinkivi linkivi)
         await Assertions.Expect(shown.Locator(".wd-temp")).ToHaveTextAsync(new Regex(@"^-?\d+°$"));
         await Assertions.Expect(player.Locator(".boot-screen")).ToHaveCountAsync(0, new() { Timeout = 15_000 });
         await RunningLinkivi.CaptureAsync(player, "widget-meteo-player");
+        await Assertions.Expect(shown.Locator(".wd-wind")).ToBeVisibleAsync();
+        await ExpectToFitAsync(shown);
+        await player.SetViewportSizeAsync(720, 1280);
+        await ExpectToFitAsync(shown);
+        await RunningLinkivi.CaptureAsync(player, "widget-meteo-player-portrait");
 
         await page.GotoAsync("/settings/apps?uninstall=weather");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Désinstaller" }).ClickAsync();
@@ -80,6 +86,18 @@ public class WeatherTests(RunningLinkivi linkivi)
         await page.GotoAsync("/settings/widgets");
         await Assertions.Expect(page.Locator(".page-full")).Not.ToContainTextAsync("Météo");
     }
+
+    /// <summary>Nothing of the widget is cut (applications.md, rules 24 and 67).</summary>
+    private static async Task ExpectToFitAsync(ILocator widget) =>
+        Assert.True(await widget.EvaluateAsync<bool>("""
+            (box) => {
+              const outer = box.getBoundingClientRect();
+              return [...box.querySelectorAll("span, b, small, svg")].every((part) => {
+                const inner = part.getBoundingClientRect();
+                return inner.width === 0 || (inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1);
+              });
+            }
+            """));
 
     [Fact]
     public async Task A_weather_content_is_previewed_added_to_a_list_and_played_full_page_by_the_screen()

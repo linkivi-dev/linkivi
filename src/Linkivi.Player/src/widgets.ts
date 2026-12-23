@@ -114,13 +114,17 @@ export function weatherBox(view: WeatherView, label: string | null | undefined):
   column.append(node("b", "wd-temp", view.temperature));
   const place = (label ?? "").trim();
   if (place) column.append(node("small", "wd-where", place));
-  box.append(sky(view.sky, view.night), column);
+  const present = node("span", "wd-now");
+  present.append(sky(view.sky, view.night), column);
+  const side = node("span", "wd-side");
   if (view.min !== null && view.max !== null) {
     const range = node("span", "wd-minmax");
     range.append(node("span", "", `↓ ${view.min}`), node("span", "", `↑ ${view.max}`));
-    box.append(range);
+    side.append(range);
   }
-  if (view.wind) box.append(node("span", "wd-wind", view.wind));
+  if (view.wind) side.append(node("span", "wd-wind", view.wind));
+  if (side.childElementCount > 0) present.append(side);
+  box.append(present);
   if (view.days.length > 0) {
     const days = node("span", "wd-days");
     for (const day of view.days) {

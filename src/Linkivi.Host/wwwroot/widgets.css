@@ -124,7 +124,7 @@
 .wd-dark { background: rgba(10, 16, 24, 0.72); color: #fff; }
 .is-faint { opacity: 0.4; }
 
-.wd-corner { --s: 8; max-width: 44%; gap: calc(1.6 * var(--u)); padding: calc(1.4 * var(--u)) calc(2.2 * var(--u)); border-radius: calc(1.8 * var(--u)); font-size: calc(var(--s) * var(--u)); }
+.wd-corner { --s: 8; box-sizing: border-box; max-width: 46%; gap: calc(1.6 * var(--u)); padding: calc(1.4 * var(--u)) calc(2.2 * var(--u)); border-radius: calc(1.8 * var(--u)); font-size: calc(var(--s) * var(--u)); }
 .wd-corner.wd-small { --s: 6; }
 .wd-corner.wd-large { --s: 11; }
 .wd-top-left { left: calc(3 * var(--u)); top: calc(3 * var(--u)); }
@@ -140,6 +140,7 @@
 .wd-band.wd-align-center { justify-content: center; }
 .wd-band.wd-align-right { justify-content: flex-end; }
 .wd-band > .wd-clock, .wd-band > .wd-text { padding: 0 calc(3 * var(--u)); }
+@container (max-aspect-ratio: 17/10) { .wd-band > .wd-text { font-size: 0.85em; white-space: normal; overflow-wrap: anywhere; } }
 .wd-band .wd-dial { display: none; }
 .wd-band .wd-col { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); }
 .wd-band .wd-date { font-size: 1em; }
@@ -156,6 +157,8 @@
 .wd-col { display: flex; flex-direction: column; gap: 0.1em; min-width: 0; }
 .wd-time { font-size: 1em; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .wd-date { font-size: 0.36em; opacity: 0.8; white-space: nowrap; }
+.wd-corner .wd-clock { min-width: 0; }
+.wd-corner .wd-date { white-space: normal; }
 .wd-date:empty { display: none; }
 .wd-dial { width: 1.9em; height: 1.9em; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; }
 .wd-dial circle { stroke-width: 4; opacity: 0.5; }
@@ -185,29 +188,44 @@
 .wd-cd-value.is-after { font-size: 0.5em; white-space: normal; }
 .wd-band > .wd-countdown { flex-direction: row; align-items: baseline; gap: calc(2 * var(--u)); padding: 0 calc(3 * var(--u)); }
 .wd-band .wd-cd-title { font-size: 0.8em; }
+@container (max-aspect-ratio: 17/10) { .wd-band .wd-cd-title { font-size: 0.6em; white-space: normal; align-self: center; } }
+.wd-corner .wd-cd-title { white-space: normal; overflow-wrap: anywhere; }
+@supports (width: 1cqmin) { .wd-corner .wd-cd-value:not(.is-days):not(.is-after) { font-size: min(0.62em, 4.2cqw); } }
 .wd-band .wd-cd-value, .wd-band .wd-cd-value.is-days, .wd-band .wd-cd-value.is-after { font-size: 1em; white-space: nowrap; }
 
 /* Weather (applications.md, rules 66 and 67), drawn as the player draws it (player.css). */
-.wd-weather { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }
+.wd-weather { display: flex; flex-direction: column; gap: calc(1.2 * var(--u)); min-width: 0; }
+.wd-now { display: flex; align-items: center; gap: calc(1.4 * var(--u)); min-width: 0; }
 .wd-icon { display: flex; flex: none; }
-.wd-sky { width: 1.7em; height: 1.7em; }
-.wd-temp { font-weight: 500; font-variant-numeric: tabular-nums; }
-.wd-where { font-size: 0.36em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wd-minmax { display: flex; flex-direction: column; font-size: 0.34em; opacity: 0.85; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wd-wind { font-size: 0.34em; opacity: 0.85; white-space: nowrap; }
-.wd-days { display: flex; gap: calc(1.4 * var(--u)); padding-left: calc(1.4 * var(--u)); border-left: 1px solid rgba(255, 255, 255, 0.25); }
+.wd-sky { width: 1.4em; height: 1.4em; }
+.wd-temp { font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.wd-where { font-size: 0.36em; opacity: 0.85; overflow-wrap: anywhere; }
+.wd-side { display: flex; flex: none; flex-direction: column; gap: 0.1em; font-size: 0.34em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wd-minmax { display: flex; flex-direction: column; opacity: 0.85; }
+.wd-wind { opacity: 0.85; }
+.wd-corner .wd-now { display: grid; grid-template-columns: auto auto 1fr; gap: 0 calc(1 * var(--u)); }
+.wd-corner .wd-now .wd-col, .wd-corner .wd-side { display: contents; }
+.wd-corner .wd-now .wd-icon { grid-row: 1 / 4; }
+.wd-corner .wd-minmax { grid-column: 3; grid-row: 1; }
+.wd-corner .wd-where { grid-column: 2 / 4; grid-row: 2; }
+.wd-corner .wd-wind { grid-column: 2 / 4; grid-row: 3; }
+.wd-days { display: flex; justify-content: space-between; gap: calc(1.4 * var(--u)); padding-top: calc(1.2 * var(--u)); border-top: 1px solid rgba(255, 255, 255, 0.25); }
 .wd-light .wd-days { border-color: rgba(11, 31, 58, 0.2); }
 .wd-day { display: flex; flex-direction: column; align-items: center; font-size: 0.34em; line-height: 1.15; }
 .wd-day .wd-sky { width: 2.2em; height: 2.2em; }
 .wd-day b { font-weight: 500; }
-.wd-band > .wd-weather { padding: 0 calc(3 * var(--u)); gap: calc(2 * var(--u)); }
-.wd-band .wd-sky { width: 1.5em; height: 1.5em; }
-.wd-band .wd-weather .wd-col { flex-direction: row; align-items: baseline; gap: calc(1.6 * var(--u)); }
-.wd-band .wd-where, .wd-band .wd-minmax, .wd-band .wd-wind { font-size: 0.8em; }
-.wd-band .wd-minmax { flex-direction: row; gap: 0.6em; }
-.wd-band .wd-days { gap: calc(2.4 * var(--u)); padding-left: calc(2 * var(--u)); }
-.wd-band .wd-day { flex-direction: row; gap: 0.35em; font-size: 0.8em; }
-.wd-band .wd-day .wd-sky { width: 1.4em; height: 1.4em; }
+.wd-corner.wd-large[data-wd="weather"] { --s: 8.6; }
+@supports (width: 1cqmin) { .wd-corner.wd-large[data-wd="weather"] { --s: 11; font-size: min(11cqmin, 8.6cqw); } }
+.wd-band > .wd-weather { flex-direction: row; align-items: center; gap: calc(1.8 * var(--u)); padding: 0 calc(3 * var(--u)); }
+.wd-band .wd-weather .wd-col { flex-direction: row; align-items: center; gap: calc(1.4 * var(--u)); }
+.wd-band .wd-where { font-size: 0.6em; white-space: normal; }
+.wd-band .wd-side { font-size: 0.6em; }
+.wd-band .wd-minmax:not(:only-child) { flex-direction: row; gap: 0.5em; }
+.wd-band .wd-days { flex: none; padding: 0 0 0 calc(1.8 * var(--u)); border-top: 0; border-left: 1px solid rgba(255, 255, 255, 0.25); }
+.wd-band .wd-day { display: grid; grid-template-columns: auto auto; column-gap: 0.3em; justify-items: start; font-size: 0.6em; }
+.wd-band .wd-day .wd-icon { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+.wd-band .wd-day small { grid-column: 2; grid-row: 1; }
+.wd-band .wd-day b { grid-column: 2; grid-row: 2; }
 
 /* The place of the weather in the Widgets tab (rule 65). */
 .wx-found { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2, var(--surface)); }

@@ -124,10 +124,11 @@
       if (!view) return `<span class="wd-weather"></span>`;
       const label = value(field(kind, "Label")).trim();
       const icon = (sky, night) => `<span class="wd-icon">${look.skyIcon(sky, night)}</span>`;
-      return `<span class="wd-weather">${icon(view.sky, view.night)}<span class="wd-col"><b class="wd-temp">${escape(view.temperature)}</b>`
+      const side = (view.min !== null && view.max !== null ? `<span class="wd-minmax"><span>↓ ${escape(view.min)}</span><span>↑ ${escape(view.max)}</span></span>` : "")
+        + (view.wind ? `<span class="wd-wind">${escape(view.wind)}</span>` : "");
+      return `<span class="wd-weather"><span class="wd-now">${icon(view.sky, view.night)}<span class="wd-col"><b class="wd-temp">${escape(view.temperature)}</b>`
         + (label ? `<small class="wd-where">${escape(label)}</small>` : "") + "</span>"
-        + (view.min !== null && view.max !== null ? `<span class="wd-minmax"><span>↓ ${escape(view.min)}</span><span>↑ ${escape(view.max)}</span></span>` : "")
-        + (view.wind ? `<span class="wd-wind">${escape(view.wind)}</span>` : "")
+        + (side ? `<span class="wd-side">${side}</span>` : "") + "</span>"
         + (view.days.length ? `<span class="wd-days">${view.days.map((d) => `<span class="wd-day"><small>${escape(d.name)}</small>${icon(d.sky, false)}<b>${escape(d.max)}</b></span>`).join("")}</span>` : "")
         + "</span>";
     }
