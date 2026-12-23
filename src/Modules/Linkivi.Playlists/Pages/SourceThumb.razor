@@ -1,0 +1,24 @@
+@* The thumbnail of a media, or of the file it is copied from while it is being prepared (applications.md, rule 135): Canva gives none that lasts, its logo stands for it. *@
+@if (Origin is not { Waiting: true })
+{
+  <img class="@Class" src="/media/@MediaId/thumbnail" alt="" loading="lazy" draggable="false" />
+}
+else if (Origin.Thumbnail is { } thumbnail)
+{
+  <img class="@Class is-waiting" src="@thumbnail" alt="" loading="lazy" draggable="false" />
+}
+else
+{
+  <span class="@Class source-thumb-empty"><SourceLogo Source="@Origin.Source" /></span>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public Guid MediaId { get; set; }
+
+  [Parameter]
+  public Picked.PickedView? Origin { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+}

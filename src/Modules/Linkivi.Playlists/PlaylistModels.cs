@@ -109,6 +109,12 @@ public sealed record ContentView(
     /// <summary>The settings of a slideshow; null for another content.</summary>
     public SlideshowSettings? Slides { get; init; }
 
+    /// <summary>Where the media of an Image or a Vidéo, or the first one of a slideshow, comes from; null for the library (applications.md, rule 137).</summary>
+    public Picked.PickedView? Picked { get; init; }
+
+    /// <summary>The files of an Image, a Vidéo or a slideshow that come from a source.</summary>
+    public IReadOnlyList<Picked.PickedView> Origins => IsSlideshow ? Clips.Select(c => c.Picked).OfType<Picked.PickedView>().ToList() : Picked is null ? [] : [Picked];
+
     /// <summary>The media of a slideshow, in order, with what the window needs to show them.</summary>
     public IReadOnlyList<SlideClip> Clips { get; init; } = [];
 
@@ -121,12 +127,16 @@ public sealed record ContentView(
     /// <summary>The other lists that use the same composition, by name (rule 1 sexies).</summary>
     public IReadOnlyList<string> AlsoIn { get; init; } = [];
 
-    /// <summary>The length of the video, to the second above.</summary>
-    public int VideoLength => Applications.LengthOf(MediaSeconds);
+    /// <summary>The length of the video, to the second above; 0 while it is being prepared.</summary>
+    public int VideoLength => Picked is { Waiting: true } ? 0 : Applications.LengthOf(MediaSeconds);
 }
 
 /// <summary>A media of a slideshow as the window shows it: its name, its size and, for a video, its length in seconds (0 for an image).</summary>
-public sealed record SlideClip(SlideshowMedia Media, string Name, int Width, int Height, int Length);
+public sealed record SlideClip(SlideshowMedia Media, string Name, int Width, int Height, int Length)
+{
+    /// <summary>Where it comes from; null for a media of the library (applications.md, rule 137).</summary>
+    public Picked.PickedView? Picked { get; init; }
+}
 
 public sealed record PlaylistView(
     Guid Id, string Name, uint Version, IReadOnlyList<ContentView> Contents, IReadOnlyList<PlaylistScreen> Screens)

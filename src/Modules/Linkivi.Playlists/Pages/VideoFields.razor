@@ -1,11 +1,16 @@
 @* The settings of a Video content: sound, clip with the images of the video in its bar, plays and the length they give, framing
    (applications.md, rules 4, 4 bis, 5, 7, 8 and 9), in the order of rule 14. *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 
 <MediaSummaryField Content="Content" ChangeHref="@ChangeHref" />
 <ContentNameField Content="Content" Values="Values" Errors="Errors" />
 <SoundField On="Values.Sound" Volume="Values.Volume" Hint />
-@if (Content.MediaId is { } media)
+@if (Content.VideoLength == 0)
+{
+  <div class="set is-later" data-extract-later><div class="set-title"><b>@T["Extract"]</b></div><span class="hint">@Src["ExtractLater"]</span></div>
+}
+else if (Content.MediaId is { } media)
 {
   <ExtractField MediaId="media" Length="Content.VideoLength" Start="@Values.Start" End="@Values.End" Hint
                 Error="@(Errors.TryGetValue("Extract", out var extractError) ? extractError : null)" />
@@ -19,11 +24,11 @@
       <span class="error">@T["ErrorPlaysInvalid"]</span>
     }
   </div>
-  <div class="total"><span>@T["ContentLength"]</span><b data-total>@Durations.Clock(Content.DurationSeconds)</b></div>
+  <div class="total"><span>@T["ContentLength"]</span><b data-total>@(Content.VideoLength == 0 ? Src["Unknown"] : Durations.Clock(Content.DurationSeconds))</b></div>
   <span class="hint">@T["ContentLengthHint"]</span>
 </div>
 <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
-<FitFields Values="Values" Errors="Errors" Video="Content.IsVideo" MediaId="Content.MediaId" />
+<FitFields Values="Values" Errors="Errors" Video="Content.IsVideo" MediaId="Content.MediaId" Origin="Content.Picked" />
 
 @code {
 

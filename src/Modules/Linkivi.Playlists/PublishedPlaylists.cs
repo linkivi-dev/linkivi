@@ -11,13 +11,14 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
     {
         var items = (await db.Items.AsNoTracking().OrderBy(i => i.Position).Select(i => new { i.PlaylistId, i.Application, i.Settings })
             .ToListAsync(cancellationToken).ConfigureAwait(false)).ToLookup(i => i.PlaylistId);
+        var placeholders = await Picked.PickedFile.PlaceholdersAsync(db, cancellationToken).ConfigureAwait(false);
         return (await db.Playlists.OrderBy(p => p.Name).ThenBy(p => p.CreatedAt)
             .Select(p => new PlaylistSummary(p.Id, p.Name, p.PublishedRevision, p.PublishedRevision != p.DraftRevision))
             .ToListAsync(cancellationToken).ConfigureAwait(false))
             .Select(p => p with
             {
                 Scenes = items[p.Id].Select(i => SceneContents.SceneOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList(),
-                Cover = items[p.Id].Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is not null),
+                Cover = items[p.Id].Select(i => Applications.MediaOf(i.Application, i.Settings)).FirstOrDefault(m => m is { } media && !placeholders.Contains(media)),
                 Contents = items[p.Id].Count(),
             }).ToList();
     }
@@ -41,8 +42,9 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         var used = items.Select(i => Applications.CompositionOf(i.Application, i.Settings)).OfType<Guid>().Distinct().ToList();
         var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
         var leaving = await ApplicationSettings.LeavingAsync(db, cancellationToken).ConfigureAwait(false);
+        var placeholders = await Picked.PickedFile.PlaceholdersAsync(db, cancellationToken).ConfigureAwait(false);
         return items.Where(i => !leaving.Contains(i.Application))
-            .Select(i => Frozen(i, compositions, leaving)).OfType<PublishedItem>()
+            .Select(i => Frozen(i, compositions, leaving, placeholders)).OfType<PublishedItem>()
             .SelectMany(Content).ToList();
     }
 
@@ -233,11 +235,12 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
         var compositions = await db.Library.AsNoTracking().Where(c => used.Contains(c.Id)).ToDictionaryAsync(c => c.Id, cancellationToken).ConfigureAwait(false);
         var now = clock.GetUtcNow();
         var leaving = await ApplicationSettings.LeavingAsync(db, cancellationToken).ConfigureAwait(false);
+        var placeholders = await Picked.PickedFile.PlaceholdersAsync(db, cancellationToken).ConfigureAwait(false);
         foreach (var playlist in playlists)
         {
             playlist.PublishedContent = Applications.Serialize(items[playlist.Id]
                 .Where(i => !leaving.Contains(i.Application))
-                .Select(i => Frozen(i, compositions, leaving)).OfType<PublishedItem>().ToList());
+                .Select(i => Frozen(i, compositions, leaving, placeholders)).OfType<PublishedItem>().ToList());
             playlist.PublishedRevision = playlist.DraftRevision;
             playlist.PublishedAt = now;
             playlist.PublishedBy = person.Account?.Id;
@@ -249,13 +252,14 @@ internal sealed class PublishedPlaylists(PlaylistsDbContext db, PlaylistChanges 
 
     /// <summary>
     /// A content as published: a composition with its name and page as they are now (compositions.md, rule 27), without the elements of
-    /// the applications that leave the screens (applications.md, rules 57 and 63); null when it is gone.
+    /// the applications that leave the screens (applications.md, rules 57 and 63); null when it is gone, or not ready yet (rule 135).
     /// </summary>
-    private static PublishedItem? Frozen(PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions, IReadOnlySet<string> leaving)
+    private static PublishedItem? Frozen(
+        PlaylistItem item, Dictionary<Guid, Compositions.SavedComposition> compositions, IReadOnlySet<string> leaving, IReadOnlySet<Guid> placeholders)
     {
         if (Applications.CompositionOf(item.Application, item.Settings) is not { } id)
         {
-            return new PublishedItem(item.Application, item.DurationSeconds, item.Settings);
+            return Applications.Prepared(new PublishedItem(item.Application, item.DurationSeconds, item.Settings), placeholders);
         }
 
         return compositions.TryGetValue(id, out var composition)

@@ -21,13 +21,13 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
             return PlaylistOutcome.NotFound;
         }
 
-        if (await ReadyAsync(mediaId, type, cancellationToken).ConfigureAwait(false) is not { } found)
+        if (await ReadyAsync(mediaId, type, cancellationToken).ConfigureAwait(false) is not ({ } found, var length))
         {
             return PlaylistOutcome.NothingChosen;
         }
 
         var seconds = (await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false))?.DefaultContentSeconds ?? 10;
-        var settings = new ContentSettings { MediaId = found.Id };
+        var settings = new ContentSettings { MediaId = found };
         return await changes.ApplyAsync(id, version, (playlist, items) =>
         {
             var item = new PlaylistItem
@@ -36,7 +36,7 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
                 PlaylistId = playlist.Id,
                 Application = Applications.Of(type),
                 DurationSeconds = type == MediaType.Video
-                    ? settings.VideoSeconds(Applications.LengthOf(found.Duration))
+                    ? settings.VideoSeconds(length)
                     : Math.Clamp(seconds, Applications.MinSeconds, Applications.MaxSeconds),
                 Settings = Applications.Write(settings),
             };
@@ -60,15 +60,14 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
             }
 
             var video = item.Application == Applications.Video;
-            if (await ReadyAsync(mediaId, video ? MediaType.Video : MediaType.Image, cancellationToken).ConfigureAwait(false) is not { } found)
+            if (await ReadyAsync(mediaId, video ? MediaType.Video : MediaType.Image, cancellationToken).ConfigureAwait(false) is not ({ } found, var length))
             {
                 return PlaylistOutcome.NothingChosen;
             }
 
-            var changed = settings with { MediaId = found.Id };
+            var changed = settings with { MediaId = found };
             if (video)
             {
-                var length = Applications.LengthOf(found.Duration);
                 changed = changed with { Start = null, End = Math.Min(length, Applications.MaxSeconds / changed.Plays) };
                 changed = changed with { End = changed.End == length ? null : changed.End };
                 item.DurationSeconds = changed.VideoSeconds(length);
@@ -133,14 +132,17 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
             return Task.FromResult(PlaylistOutcome.Done);
         }, cancellationToken: cancellationToken);
 
-    private async Task<MediaSummary?> ReadyAsync(Guid? mediaId, MediaType type, CancellationToken cancellationToken)
+    /// <summary>The media when it can be shown, or the file being prepared (applications.md, rule 135), and the length of a video, 0 until it is known.</summary>
+    private async Task<(Guid? Media, int Length)> ReadyAsync(Guid? mediaId, MediaType type, CancellationToken cancellationToken)
     {
         if (mediaId is not { } wanted)
         {
-            return null;
+            return (null, 0);
         }
 
         var media = await library.FindAsync([wanted], cancellationToken).ConfigureAwait(false);
-        return media.TryGetValue(wanted, out var found) && found.Type == type && found.Ready ? found : null;
+        return media.TryGetValue(wanted, out var found) ? (found.Type == type && found.Ready ? found.Id : null, Applications.LengthOf(found.Duration))
+            : (await Picked.PickedFile.PlaceholdersAsync(db, [wanted], type, cancellationToken).ConfigureAwait(false)).Contains(wanted) ? (wanted, 0)
+            : (null, 0);
     }
 }

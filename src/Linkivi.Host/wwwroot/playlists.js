@@ -359,8 +359,10 @@
   const picker = document.querySelector("[data-picker]");
   if (picker) {
     const chosenText = document.querySelector("[data-picker-chosen]");
-    const radios = Array.from(picker.querySelectorAll(".tile input[type=radio]"));
-    const boxes = Array.from(picker.querySelectorAll("input[type=checkbox]"));
+    // With tabs of sources, sources.js keeps the choice from tab to tab.
+    const tabs = picker.hasAttribute("data-sources");
+    const radios = tabs ? [] : Array.from(picker.querySelectorAll(".tile input[type=radio]"));
+    const boxes = tabs ? [] : Array.from(picker.querySelectorAll("input[type=checkbox]"));
     const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     const posted = boxes[0]?.name;
     // Several media (slideshows) or files of Google Drive: the order of the clicks is the order posted, and numbers the tiles (applications.md, rule 34).
@@ -430,7 +432,7 @@
       target.value = "";
     });
     if (boxes.length) renderMany();
-    else render();
+    else if (!tabs) render();
   }
 }
 

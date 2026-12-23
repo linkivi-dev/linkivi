@@ -32,6 +32,9 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     /// <summary>The designs changed in Canva since the catalogue, and when.</summary>
     private readonly ConcurrentDictionary<string, DateTimeOffset> changed = new();
 
+    /// <summary>The designs whose number of pages changed.</summary>
+    private readonly ConcurrentDictionary<string, int> resized = new();
+
     /// <summary>The designs deleted in Canva.</summary>
     private readonly ConcurrentDictionary<string, bool> deleted = new();
 
@@ -91,7 +94,7 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
             return Task.FromResult(new CanvaJob(CanvaJobState.Running, []));
         }
 
-        return Task.FromResult(!RefusesExports && FakeCanvaCatalog.Find(video ? jobId[..^VideoJob.Length] : jobId) is { } design
+        return Task.FromResult(!RefusesExports && Now(video ? jobId[..^VideoJob.Length] : jobId) is { } design
             ? new CanvaJob(CanvaJobState.Done, video ? [$"{Prefix}{design.Id}/0"] : Enumerable.Range(1, design.Pages).Select(p => $"{Prefix}{design.Id}/{p}").ToList())
             : new CanvaJob(CanvaJobState.Failed, [], Refused: true));
     }
@@ -108,13 +111,20 @@ internal sealed class FakeCanvaDesigns : ICanvaDesignSource
     /// <summary>A design changed in Canva at <paramref name="at"/>: « Modifié dans Canva » for the contents exported before.</summary>
     public void Change(string designId, DateTimeOffset at) => changed[designId] = at;
 
+    /// <summary>Pages added at the end of a design, or taken out, at <paramref name="at"/>.</summary>
+    public void Resize(string designId, int pages, DateTimeOffset at) => (resized[designId], changed[designId]) = (pages, at);
+
     /// <summary>A design deleted in Canva: « Supprimé dans Canva ».</summary>
     public void Delete(string designId) => deleted[designId] = true;
 
     /// <summary>The design as Canva gives it now: null once deleted.</summary>
     private CanvaDesign? Now(string designId) =>
         deleted.ContainsKey(designId) ? null
-        : FakeCanvaCatalog.Find(designId) is { } design ? design with { UpdatedAt = changed.TryGetValue(designId, out var at) ? at : design.UpdatedAt } : null;
+        : FakeCanvaCatalog.Find(designId) is { } design ? design with
+        {
+            UpdatedAt = changed.TryGetValue(designId, out var at) ? at : design.UpdatedAt,
+            Pages = resized.TryGetValue(designId, out var pages) ? pages : design.Pages,
+        } : null;
 
     /// <summary>Canva down, or an access token Canva no longer takes once the access is withdrawn.</summary>
     private void Fail(bool withAccess = true)

@@ -57,7 +57,7 @@ internal static class ContentBadges
         if (content.IsVideo)
         {
             var (start, end) = settings.ExtractOf(content.VideoLength);
-            if (start > 0 || end < content.VideoLength)
+            if (content.VideoLength > 0 && (start > 0 || end < content.VideoLength))
             {
                 badges.Add(text["BadgeExtract", Durations.Clock(start), Durations.Clock(end)]);
             }

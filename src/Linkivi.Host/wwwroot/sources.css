@@ -1,0 +1,46 @@
+/* Images and videos of Immich, Google Drive and Canva in the base applications (applications.md, rules 131 to 137; maquette applications-sources-medias). */
+.source-logo { display: inline-flex; align-items: center; flex: none; }
+.source-logo .brand-logo { display: block; width: 18px; height: 18px; }
+.picker-sources { margin: 0; padding: 0 24px; }
+.picker-sources a { display: inline-flex; align-items: center; gap: 8px; }
+.picker-sources .count-pill { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--focus); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.picker-sources .count-pill[hidden] { display: none; }
+.picker-empty-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.modal-picker:has(.picker-sources) .picker-body { max-height: max(200px, calc(100vh - 350px)); }
+.modal-picker:has(.picker-tray:not([hidden])) .picker-body { max-height: max(180px, calc(100vh - 430px)); }
+.tile .canva-thumb { object-fit: contain; }
+.tile-duration { position: absolute; top: 8px; right: 8px; padding: 1px 6px; border-radius: 4px; background: rgba(8, 22, 40, 0.75); color: #fff; font-size: 11px; }
+.media-pick-thumb .tile-duration { top: auto; right: 6px; bottom: 6px; }
+
+/* What is chosen, in order, whatever the tab. */
+.picker-tray { display: flex; gap: 10px; margin: 0; padding: 10px 24px; list-style: none; overflow-x: auto; border-top: 1px solid var(--border); background: var(--surface-2); }
+.picker-tray[hidden] { display: none; }
+.picker-tray li { position: relative; flex: none; width: 88px; height: 55px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.picker-tray img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picker-tray .n { position: absolute; top: 4px; left: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--focus); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.picker-tray .p { position: absolute; right: 4px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: rgba(8, 22, 40, 0.75); color: #fff; font-size: 10px; }
+.picker-tray button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(8, 22, 40, 0.75); color: #fff; font-size: 13px; line-height: 20px; cursor: pointer; }
+.picker-tray .source-logo, .slide-chip-art .source-logo { position: absolute; left: 4px; bottom: 4px; padding: 2px; border-radius: 4px; background: rgba(255, 255, 255, 0.94); }
+.picker-tray .source-logo .brand-logo, .slide-chip-art .source-logo .brand-logo { width: 13px; height: 13px; }
+.picker-foot-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.picker-foot-note b { margin-right: 0; }
+.picker-chosen-thumb { width: 48px; height: 30px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--border); }
+.picker-chosen-thumb[hidden], .picker-page[hidden] { display: none; }
+.picker-page { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+
+/* In the list and in the windows. */
+.badge-source { display: inline-flex; align-items: center; gap: 4px; }
+.badge-source .source-logo .brand-logo { width: 12px; height: 12px; }
+.source-thumb-empty { display: grid; place-items: center; background: var(--surface-2); }
+.media-pick-thumb .source-thumb-empty, .slide-chip-art .source-thumb-empty { width: 100%; height: 100%; }
+.slide-chip-art .source-thumb-empty .source-logo { position: static; background: none; }
+.is-waiting { opacity: 0.6; }
+.source-block { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-2); font-size: 13px; }
+.source-block-head { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
+.source-block-head b { font-weight: 500; }
+.source-block .hint { flex: 1 1 100%; margin: 0; }
+.source-problem { color: var(--danger); }
+.set.is-later { opacity: 0.65; }
+.stage-wait { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px; background: rgba(8, 22, 40, 0.62); color: #fff; font-size: 14px; text-align: center; }
+.stage-wait[hidden] { display: none; }
+@media (max-width: 720px) { .picker-sources, .picker-tray { padding-left: 16px; padding-right: 16px; } .picker-sources { overflow-x: auto; } }

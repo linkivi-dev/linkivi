@@ -15,7 +15,7 @@ internal sealed class ImmichLibraryCopies(ImmichDbContext db, LibraryCopyRuns ru
     public async Task<IReadOnlyList<LibraryCopy>> LastAsync(IReadOnlyCollection<string> itemIds, CancellationToken cancellationToken = default)
     {
         // The most recent first, then the first of each item: a file is copied a few times at most.
-        var copies = await db.LibraryCopies.AsNoTracking().Where(c => itemIds.Contains(c.ItemId)).OrderByDescending(c => c.RequestedAt)
+        var copies = await db.LibraryCopies.AsNoTracking().Where(c => !c.Attached && itemIds.Contains(c.ItemId)).OrderByDescending(c => c.RequestedAt)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return await ViewAsync(copies.Where(c => !runs.Cancelled(c.Id)).DistinctBy(c => c.ItemId), cancellationToken).ConfigureAwait(false);
     }
@@ -23,7 +23,7 @@ internal sealed class ImmichLibraryCopies(ImmichDbContext db, LibraryCopyRuns ru
     public async Task<IReadOnlyList<LibraryCopy>> FollowedAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken = default)
     {
         var copies = await db.LibraryCopies.AsNoTracking()
-            .Where(c => (c.State == ImmichCopyState.Waiting || c.State == ImmichCopyState.Running || (c.RequestedBy == accountId && !c.Closed && c.RequestedAt > since)))
+            .Where(c => !c.Attached && (c.State == ImmichCopyState.Waiting || c.State == ImmichCopyState.Running || (c.RequestedBy == accountId && !c.Closed && c.RequestedAt > since)))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         return await ViewAsync(copies.Where(c => !runs.Cancelled(c.Id)), cancellationToken).ConfigureAwait(false);
     }
@@ -31,7 +31,7 @@ internal sealed class ImmichLibraryCopies(ImmichDbContext db, LibraryCopyRuns ru
     public async Task<bool> CancelAsync(Guid id, Guid accountId, CancellationToken cancellationToken = default)
     {
         var copy = await db.LibraryCopies.AsNoTracking()
-            .SingleOrDefaultAsync(c => c.Id == id && c.RequestedBy == accountId && (c.State == ImmichCopyState.Waiting || c.State == ImmichCopyState.Running), cancellationToken)
+            .SingleOrDefaultAsync(c => c.Id == id && !c.Attached && c.RequestedBy == accountId && (c.State == ImmichCopyState.Waiting || c.State == ImmichCopyState.Running), cancellationToken)
             .ConfigureAwait(false);
         if (copy is null)
         {
@@ -58,7 +58,7 @@ internal sealed class ImmichLibraryCopies(ImmichDbContext db, LibraryCopyRuns ru
 
     /// <summary>A copy asked for again takes the place of the ended ones of the same item in the panel.</summary>
     public static Task ReplaceAsync(ImmichDbContext db, string itemId, CancellationToken cancellationToken) =>
-        db.LibraryCopies.Where(c => c.ItemId == itemId && !c.Closed && (c.State == ImmichCopyState.Done || c.State == ImmichCopyState.Failed))
+        db.LibraryCopies.Where(c => c.ItemId == itemId && !c.Attached && !c.Closed && (c.State == ImmichCopyState.Done || c.State == ImmichCopyState.Failed))
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.Closed, true), cancellationToken);
 
     /// <summary>Forgets a copy its worker stopped, in a scope of its own, with what it brought when the person still has the right to.</summary>

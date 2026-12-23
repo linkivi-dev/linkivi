@@ -163,7 +163,7 @@ internal sealed class ImmichEditor(
             return ImmichAddOutcome.NotFound;
         }
 
-        return playlist.Version != version ? ImmichAddOutcome.Changed : null;
+        return playlist.IsAt(version) ? null : ImmichAddOutcome.Changed;
     }
 
     private void Insert(Guid id, Guid itemId, List<PlaylistItem> items, ImmichSettings settings, int? position)

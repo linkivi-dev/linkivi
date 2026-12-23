@@ -181,6 +181,24 @@ internal static class Applications
                 ? ReadSlideshow(application, settings)?.Media.Select(m => m.MediaId) ?? []
                 : MediaOf(application, settings) is { } media ? [media] : [];
 
+    /// <summary>
+    /// A content without the files still being prepared (applications.md, rule 135); null when nothing is left to show, or when a slideshow turned
+    /// out longer than an hour once its videos were there.
+    /// </summary>
+    public static PublishedItem? Prepared(PublishedItem item, IReadOnlySet<Guid> placeholders)
+    {
+        if (ReadSlideshow(item.Application, item.Settings) is not { } slides)
+        {
+            return Read(item.Application, item.Settings) is { } settings && placeholders.Contains(settings.MediaId) ? null : item;
+        }
+
+        var ready = slides with { Media = slides.Media.Where(m => !placeholders.Contains(m.MediaId)).ToList() };
+        var total = ready.TotalSeconds(item.Application);
+        return ready.Media.Count == 0 || total > MaxSeconds ? null
+            : ready.Media.Count == slides.Media.Count ? item
+            : new PublishedItem(item.Application, total, Write(ready));
+    }
+
     /// <summary>The length of a video, to the second above.</summary>
     public static int LengthOf(double? seconds) =>
         Math.Clamp((int)Math.Ceiling(seconds ?? MinSeconds), MinSeconds, ImportLimits.MaxVideoSeconds);

@@ -57,8 +57,8 @@ internal sealed class ImmichDbContext(DbContextOptions<ImmichDbContext> options,
             copy.Property(c => c.Problem).HasConversion<string>().HasMaxLength(16);
             copy.HasIndex(c => c.State);
 
-            // Asked twice at the same moment, an item is copied once.
-            copy.HasIndex(c => new { c.OrganizationId, c.ItemId }).IsUnique().HasFilter("state IN ('Waiting', 'Running')").HasDatabaseName("ix_library_copies_one_running");
+            // Asked twice at the same moment, an item is copied once into the library, and once for the contents.
+            copy.HasIndex(c => new { c.OrganizationId, c.ItemId, c.Attached }).IsUnique().HasFilter("state IN ('Waiting', 'Running')").HasDatabaseName("ix_library_copies_one_running");
         });
     }
 }

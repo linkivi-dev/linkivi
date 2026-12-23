@@ -1,0 +1,64 @@
+@* An image or a video of a source in the add window (applications.md, rule 131), chosen like a media of the library; sources.js keeps it from tab to tab. *@
+<li>
+  <label class="tile" data-name="@Name" data-source="@Source" data-seconds="@Seconds" data-pages="@(Pages > 1 ? Pages : null)" data-page="@(Checked && Page > 1 ? Page : null)" data-thumb="@Thumbnail">
+    <input class="sr-only" type="@(Multiple ? "checkbox" : "radio")" name="MediaId" value="@Value" checked="@Checked" aria-label="@Name" />
+    @if (Thumbnail is { } thumbnail)
+    {
+      <img class="tile-thumb @(Source == Applications.Canva ? "canva-thumb" : null)" src="@thumbnail" alt="" loading="lazy" referrerpolicy="no-referrer" />
+    }
+    else
+    {
+      <span class="tile-thumb"></span>
+    }
+    <span class="check" aria-hidden="true"></span>
+    @if (Badge is { } badge)
+    {
+      <span class="tile-duration">@badge</span>
+    }
+    <span class="tile-name" title="@Name">@Name</span>
+    <span class="tile-meta">@Meta</span>
+  </label>
+</li>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Source { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string FileId { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter]
+  public string? Thumbnail { get; set; }
+
+  [Parameter]
+  public string? Meta { get; set; }
+
+  /// <summary>Over the thumbnail: the length of a video, « 4 pages » or « Animé ».</summary>
+  [Parameter]
+  public string? Badge { get; set; }
+
+  /// <summary>The length of a video; 0 when it is not known yet.</summary>
+  [Parameter]
+  public int Seconds { get; set; }
+
+  /// <summary>The pages of a Canva design shown as images.</summary>
+  [Parameter]
+  public int Pages { get; set; }
+
+  /// <summary>The page already shown, when it is the design being changed.</summary>
+  [Parameter]
+  public int Page { get; set; } = 1;
+
+  [Parameter]
+  public bool Multiple { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<string> Ticked { get; set; } = [];
+
+  private string Value => Picked.PickedToken.Of(Source, FileId);
+
+  private bool Checked => Ticked.Contains(Value);
+}

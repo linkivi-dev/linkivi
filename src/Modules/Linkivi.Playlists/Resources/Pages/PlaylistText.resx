@@ -78,7 +78,7 @@
   <data name="InstalledMany" xml:space="preserve"><value>{0} installed</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="GroupMedia" xml:space="preserve"><value>Media</value></data>
-  <data name="AppImageHint" xml:space="preserve"><value>An image from the library</value></data>
+  <data name="AppImageHint" xml:space="preserve"><value>One image, full screen</value></data>
   <data name="AddApp" xml:space="preserve"><value>Add: {0}</value></data>
   <data name="AppsHint" xml:space="preserve"><value>Drag an application into the list where you want it, or click + to add it at the end.</value></data>
   <data name="AddOnPhone" xml:space="preserve"><value>Add</value></data>
@@ -99,7 +99,7 @@
   <data name="VideosAddedAtEnd" xml:space="preserve"><value>Added at the end of the playlist, for the whole video.</value></data>
   <data name="ImportConverting" xml:space="preserve"><value>{0}: being converted for the screens, offered here once ready.</value></data>
   <data name="AppVideo" xml:space="preserve"><value>Video</value></data>
-  <data name="AppVideoHint" xml:space="preserve"><value>A video of the library</value></data>
+  <data name="AppVideoHint" xml:space="preserve"><value>One video, whole or a clip</value></data>
   <data name="Video" xml:space="preserve"><value>Video</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Pause" xml:space="preserve"><value>Pause</value></data>
@@ -291,8 +291,8 @@
   <data name="SetSound" xml:space="preserve"><value>Sound</value></data>
   <data name="SetClip" xml:space="preserve"><value>Clip</value></data>
   <data name="SetPlays" xml:space="preserve"><value>Plays</value></data>
-  <data name="CatImageLong" xml:space="preserve"><value>A photo or an image from the media library, full screen, for the time chosen. It can zoom in slowly or slide to add motion.</value></data>
-  <data name="CatVideoLong" xml:space="preserve"><value>A video from the media library, whole or as a clip, with or without sound, played as many times as chosen.</value></data>
+  <data name="CatImageLong" xml:space="preserve"><value>A photo or an image, full screen, for the time chosen. It can zoom in slowly or slide to add motion.</value></data>
+  <data name="CatVideoLong" xml:space="preserve"><value>A video, whole or as a clip, with or without sound, played as many times as chosen.</value></data>
   <data name="CatImageSlidesLong" xml:space="preserve"><value>Several images in a row in one content, with the same duration and transition.</value></data>
   <data name="CatVideoSlidesLong" xml:space="preserve"><value>Several videos in a row in one content.</value></data>
   <data name="CatLinkedInLong" xml:space="preserve"><value>The latest posts of a company page, with their picture.</value></data>

@@ -12,18 +12,22 @@ using Microsoft.Extensions.Logging;
 
 namespace Linkivi.Immich;
 
-/// <summary>The copies into the library waiting, in a line of their own: a whole album being copied for a list never holds them up.</summary>
+/// <summary>
+/// The copies of single items waiting: those into the library and those kept with contents, each in a line of its own, so that a slideshow of
+/// a hundred photos or a whole album never holds up the library.
+/// </summary>
 internal sealed class ImmichLibraryCopyQueue
 {
-    private readonly Channel<Guid> waiting = Channel.CreateUnbounded<Guid>();
+    private readonly Channel<Guid> library = Channel.CreateUnbounded<Guid>();
+    private readonly Channel<Guid> attached = Channel.CreateUnbounded<Guid>();
 
-    public ChannelReader<Guid> Reader => waiting.Reader;
+    public ChannelReader<Guid> Reader(bool kept) => (kept ? attached : library).Reader;
 
-    public void Enqueue(Guid copyId) => waiting.Writer.TryWrite(copyId);
+    public void Enqueue(Guid copyId, bool kept) => (kept ? attached : library).Writer.TryWrite(copyId);
 }
 
 /// <summary>
-/// Copies photos and videos into the library in the background (medias.md, rules 24 and 26), one at a time, each in a scope of its own, as the
+/// Copies photos and videos in the background (medias.md, rules 24 and 26; applications.md, rule 134), one at a time in each line, each in a scope of its own, as the
 /// member who asked for it with the rights they have now (ADR 0017). Copies cut short by a restart start again.
 /// </summary>
 internal sealed partial class ImmichLibraryCopyWorker(
@@ -36,15 +40,20 @@ internal sealed partial class ImmichLibraryCopyWorker(
             await using var scope = scopes.CreateAsyncScope();
             var waiting = await scope.ServiceProvider.GetRequiredService<ImmichDbContext>().LibraryCopies.IgnoreQueryFilters()
                 .Where(c => c.State == ImmichCopyState.Waiting || c.State == ImmichCopyState.Running)
-                .OrderBy(c => c.RequestedAt).Select(c => c.Id).ToListAsync(stoppingToken).ConfigureAwait(false);
-            waiting.ForEach(queue.Enqueue);
+                .OrderBy(c => c.RequestedAt).Select(c => new { c.Id, c.Attached }).ToListAsync(stoppingToken).ConfigureAwait(false);
+            waiting.ForEach(c => queue.Enqueue(c.Id, c.Attached));
         }
         catch (Exception error) when (!stoppingToken.IsCancellationRequested)
         {
             LogResumeFailed(logger, error);
         }
 
-        await foreach (var id in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+        await Task.WhenAll(FollowAsync(kept: false, stoppingToken), FollowAsync(kept: true, stoppingToken)).ConfigureAwait(false);
+    }
+
+    private async Task FollowAsync(bool kept, CancellationToken stoppingToken)
+    {
+        await foreach (var id in queue.Reader(kept).ReadAllAsync(stoppingToken).ConfigureAwait(false))
         {
             using var run = runs.Begin(id, stoppingToken);
             try
@@ -116,9 +125,9 @@ internal sealed partial class ImmichLibraryCopyWorker(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The Immich copies into the library left by a restart could not be read.")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "The Immich copies left by a restart could not be read.")]
     private static partial void LogResumeFailed(ILogger logger, Exception error);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The Immich copy {CopyId} into the library failed.")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "The Immich copy {CopyId} of an item failed.")]
     private static partial void LogFailed(ILogger logger, Exception error, Guid copyId);
 }

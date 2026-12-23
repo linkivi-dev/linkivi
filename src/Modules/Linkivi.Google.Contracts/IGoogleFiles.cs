@@ -134,6 +134,9 @@ public interface IGoogleFiles
     /// <summary>The types of files Google's window shows for Google Drive (rule 130): images, videos and PDFs.</summary>
     const string DriveTypes = "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/x-m4v,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,video/avi,application/pdf";
 
+    /// <summary>The images alone, or the videos alone, for the applications that show only those (applications.md, rule 131).</summary>
+    static string DriveTypesOf(bool video) => string.Join(',', DriveTypes.Split(',').Where(type => type.StartsWith(video ? "video/" : "image/", StringComparison.Ordinal)));
+
     /// <summary>The types of files Google's window shows for these applications together (medias.md, rule 25).</summary>
     static string TypesOf(IEnumerable<GoogleFileKind> kinds) => string.Join(',', kinds.Select(kind => kind switch
     {

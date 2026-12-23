@@ -157,7 +157,7 @@ internal sealed class GooglePagesEditor(
             return GoogleAddOutcome.NotFound;
         }
 
-        return playlist.Version != version ? GoogleAddOutcome.Changed : null;
+        return playlist.IsAt(version) ? null : GoogleAddOutcome.Changed;
     }
 
     /// <summary>

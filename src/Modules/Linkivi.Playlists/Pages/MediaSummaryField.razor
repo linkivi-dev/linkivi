@@ -1,19 +1,20 @@
 @* The media of the content, and « Change image… » / « Change video… » (applications.md, rule 10). *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 
 <div class="set">
   <div class="set-title"><b>@T[Content.IsVideo ? "Video" : "Image"]</b></div>
   <div class="media-pick">
     <span class="media-pick-thumb">
-      <img src="/media/@Content.MediaId/thumbnail" alt="" />
-      @if (Content.IsVideo)
+      <SourceThumb MediaId="Content.MediaId ?? Guid.Empty" Origin="Content.Picked" />
+      @if (Content.IsVideo && !Waiting)
       {
         <span class="tile-duration">@Durations.Clock(Content.VideoLength)</span>
       }
     </span>
     <span>
       <b>@Content.MediaName</b>
-      <small>@(Content.IsVideo
+      <small>@(Content.Picked is { Waiting: true, State: Picked.PickedState.Failed } ? Src["NotReady"] : Waiting ? Src["StagePreparing"] : Content.IsVideo
         ? T["VideoFacts", Durations.Clock(Content.VideoLength), Content.Width, Content.Height]
         : T["ImageFacts", Content.Width, Content.Height])</small>
       @if (ChangeHref is not null)
@@ -22,9 +23,15 @@
       }
     </span>
   </div>
+  @if (Content.Picked is { } picked)
+  {
+    <SourceBlock File="picked" Stepper />
+  }
 </div>
 
 @code {
+  private bool Waiting => Content.Picked is { Waiting: true };
+
   [Parameter, EditorRequired]
   public ContentView Content { get; set; } = null!;
 

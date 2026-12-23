@@ -1,5 +1,6 @@
 @* The contents of the draft, each with its duration and the moment it starts; reordered by dragging the handle, removed in red (rules 2 and 4). *@
 @inject IStringLocalizer<PlaylistText> T
+@inject IStringLocalizer<SourceText> Src
 @inject IStringLocalizer<CanvaPageText> CanvaText
 @inject IStringLocalizer<GooglePageText> GoogleText
 @inject IStringLocalizer<ImmichListText> ImmichText
@@ -9,7 +10,7 @@
   {
     var content = View.Contents[index];
     var position = index;
-    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-starts="@content.StartsAt" data-canva-export="@Preparing(content)" data-canva-from="@(content.GooglePages is not null || content.IsGoogleDrive ? Linkivi.Google.Contracts.IGoogleFiles.CopiesPath : null)">
+    <li class="content-row@(CanEdit ? " draggable" : "")" data-id="@content.Id" data-starts="@content.StartsAt" data-canva-export="@Preparing(content)" data-picked="@Following(content)" data-canva-from="@(content.GooglePages is not null || content.IsGoogleDrive ? Linkivi.Google.Contracts.IGoogleFiles.CopiesPath : null)">
       @if (CanEdit)
       {
         <button class="grip" type="button" aria-label="@T["MoveHandle", content.Name]" aria-describedby="move-help" hidden><Icon Name="grip" Class="i-sm" /></button>
@@ -53,7 +54,7 @@
       }
       else if (content.MediaId is { } media)
       {
-        <img class="content-thumb" src="/media/@media/thumbnail" alt="" loading="lazy" />
+        <SourceThumb Class="content-thumb" MediaId="media" Origin="content.Picked" />
       }
       @if (OddPart(content) is { } odd && CanEdit)
       {
@@ -85,6 +86,16 @@
           }@if (DownFor(content) is { } hours)
           {
             <span class="badge badge-danger">@T["BadgeFeedDown", hours]</span>
+          }@foreach (var from in content.Origins.Select(f => f.Source).Distinct())
+          {
+            <span class="badge badge-source" data-source-badge="@from"><SourceLogo Source="@from" />@PickerSources.NameOf(from)</span>
+          }@if (SourceWords.Progress(content, Src) is { } preparing)
+          {
+            <span class="badge" data-picked-text data-copying="@Src["Copying"]" data-converting="@Src["Converting"]" data-many="@(content.IsSlideshow ? "true" : null)">@preparing</span>
+            <progress class="immich-progress sm" max="100" value="0" aria-hidden="true" data-picked-progress></progress>
+          }@foreach (var warning in SourceWords.Warnings(content, Src))
+          {
+            <span class="badge badge-warn" data-picked-problem>@warning</span>
           }@if (content.Canva is { } canva)
           {
             <span class="badge@(canva.IsVideo ? " badge-animated" : "")" data-canva-kind>@if (canva.IsVideo)
@@ -153,7 +164,7 @@
         }
         else
         {
-          @Durations.Clock(content.DurationSeconds)
+          @(SourceWords.LengthUnknown(content) ? Src["Unknown"] : Durations.Clock(content.DurationSeconds))
         }
         @if (content.StartsAt > 0)
         {
@@ -178,6 +189,10 @@
           <AntiforgeryToken />
           <input type="hidden" name="Input.Version" value="@View.Version" />
           <button class="sr-only" type="submit" name="act" value="duration" tabindex="-1" aria-hidden="true" data-save-duration>@T["Save"]</button>
+          @if (content.Origins.Any(f => f is { Waiting: true, State: Picked.PickedState.Failed }))
+          {
+            <button class="btn btn-secondary btn-small" type="submit" name="act" value="retry">@Src["Retry"]</button>
+          }
           <button class="btn btn-danger-ghost btn-small" type="submit" name="act" value="remove" aria-label="@T["RemoveLabel", content.Name]"><Icon Name="trash" Class="i-sm" />@T["Remove"]</button>
         </form>
       }
@@ -283,6 +298,9 @@
     : content.GooglePages is { } slides ? GoogleOf(slides).Running(slides)?.Id.ToString()
     : content.GoogleDrive is { } drive ? DriveOf(drive).FollowedIds
     : null;
+
+  /// <summary>The files of the base applications still being copied or converted, followed by the page (sources.js); null when none is.</summary>
+  private static string? Following(ContentView content) => SourceWords.Followed(content) is { Count: > 0 } files ? string.Join(',', files.Select(f => f.Id)) : null;
 
   private CanvaState CanvaOf(CanvaSettings canva) => CanvaState.Of(canva, CanvaExports, CanvaChecks);
 

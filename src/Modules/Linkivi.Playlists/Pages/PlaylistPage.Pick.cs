@@ -14,34 +14,43 @@ public partial class PlaylistPage
             return;
         }
 
-        chosen = Guid.TryParse(Form("MediaId"), out var mediaId) ? mediaId : null;
+        if (await ResolveAsync(several: false) is not { } ids)
+        {
+            return;
+        }
+
+        chosen = ids.Count == 0 ? null : ids[0];
         if (Changed is { IsSlideshow: true } slideshow && Slide is { } slide)
         {
-            await AfterAsync(await Slideshows.ReplaceAsync(Id, slideshow.Id, PostedVersion, slide, chosen), $"?content={slideshow.Id}");
+            await PlacedAsync(await Slideshows.ReplaceAsync(Id, slideshow.Id, PostedVersion, slide, chosen), ids, $"?content={slideshow.Id}");
             return;
         }
 
         if (Changed is { } content)
         {
-            await AfterAsync(await Editor.ReplaceMediaAsync(Id, content.Id, PostedVersion, chosen), $"?content={content.Id}");
+            await PlacedAsync(await Editor.ReplaceMediaAsync(Id, content.Id, PostedVersion, chosen), ids, $"?content={content.Id}");
             return;
         }
 
-        await AfterAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, chosen, Position - 1), "?done=Added");
+        await PlacedAsync(await Editor.AddMediaAsync(Id, PostedVersion, AddType, chosen, Position - 1), ids, "?done=Added");
     }
 
     /// <summary>The media chosen, in the order of the clicks, make a new slideshow or join the one being set (applications.md, rule 34).</summary>
     private async Task PickManyAsync()
     {
-        var ids = Many("MediaId").Select(text => Guid.TryParse(text, out var id) ? id : (Guid?)null).OfType<Guid>().ToList();
+        if (await ResolveAsync(several: true) is not { } ids)
+        {
+            return;
+        }
+
         if (Appended is { } slideshow)
         {
-            await AfterAsync(await Slideshows.AppendAsync(Id, slideshow.Id, PostedVersion, ids), $"?content={slideshow.Id}");
+            await PlacedAsync(await Slideshows.AppendAsync(Id, slideshow.Id, PostedVersion, ids), ids, $"?content={slideshow.Id}");
             return;
         }
 
         var name = T["SlideshowDefaultName", T[AppNames.Name(AddApp!)].Value, ContentForm.DateText(DateOnly.FromDateTime(DateTime.UtcNow))].Value;
-        await AfterAsync(await Slideshows.AddAsync(Id, PostedVersion, AddType, ids, name, Position - 1), "?done=Added");
+        await PlacedAsync(await Slideshows.AddAsync(Id, PostedVersion, AddType, ids, name, Position - 1), ids, "?done=Added");
     }
 
     /// <summary>The composition chosen joins the list, where the application was dropped or at the end (compositions.md, rule 1 quinquies).</summary>
@@ -79,6 +88,7 @@ public partial class PlaylistPage
         var shown = library.Select(m => m.Id).ToHashSet();
         var taken = results.Where(r => r.Id is not null).ToList();
         chosen = taken.Select(r => r.Id!.Value).FirstOrDefault(shown.Contains) is var first && first != Guid.Empty ? first : chosen;
+        sources = sources with { Take = true };
         var waiting = taken.Where(r => !shown.Contains(r.Id!.Value)).Select(r => r.FileName).ToList();
         notice = waiting.Count > 0 ? T["ImportConverting", string.Join(", ", waiting)].Value : null;
     }

@@ -28,7 +28,7 @@
 <div class="@(view is not null && Access.CanEdit ? "page-with-panel" : "page-plain")">
 <div class="page-full">
   <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
-  @if (Done is "Saved" or "Added" && error is null)
+  @if (Done is "Saved" or "Added" or "Copying" && error is null)
   {
     <div class="alert alert-success" role="status">
       @if (Done == "Added")
@@ -37,7 +37,7 @@
       }
       else
       {
-        @T["Done" + Done]
+        @(Done == "Copying" ? SourceText["DoneCopying"] : T["Done" + Done])
       }
     </div>
   }
@@ -128,13 +128,15 @@ else if (view is not null && Access.CanEdit && (Add || Changed is not null || Ap
 {
   <MediaPicker Back="@((Changed ?? Appended) is { } changing ? $"{Back}?content={changing.Id}" : Back)" Version="view.Version" Media="library" Position="Position" Type="AddType" Chosen="chosen"
                ContentId="(Changed ?? Appended)?.Id" Slide="Changed is { IsSlideshow: true } ? Slide : null" Multiple="Several" Appending="Appended is not null" Search="@(searchCleared ? null : Search)" Notice="@notice" DefaultSeconds="defaultSeconds" Error="@dialogError" Refused="importRefused"
-               OnSubmit="PickAsync" OnImport="ImportAsync" />
+               OnSubmit="PickAsync" OnImport="ImportAsync" Sources="sources" Self="@PickerSelf" CanManage="Access.CanManage" Zone="canvaZone" OnPicked="KeepDriveAsync" />
 }
 else if (view is not null && Opened is { IsSlideshow: true } slideshow)
 {
+  <CascadingValue Value="links" IsFixed>
   <SlideshowDialog Content="slideshow" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Clips="SlidesOf(slideshow)" Slides="@(postedSlides ?? slideshow.Slides ?? new SlideshowSettings())"
                    Values="@(contentErrors.Count > 0 ? SlideshowValues.Posted(PostedField, slideshow) : SlideshowValues.Of(slideshow))" Errors="contentErrors"
                    OnSubmit="() => SaveContentAsync(slideshow)" />
+  </CascadingValue>
 }
 else if (view is not null && Opened is { IsRss: true } feed)
 {
@@ -182,9 +184,11 @@ else if (view is not null && Opened is { Immich: { } album } albumContent)
 }
 else if (view is not null && Opened is { IsCanva: false } content)
 {
+  <CascadingValue Value="links" IsFixed>
   <ContentDialog Content="content" Back="@Back" CanEdit="Access.CanEdit" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" DefaultSeconds="defaultSeconds"
                  Values="@(contentErrors.Count > 0 ? ContentValues.Posted(PostedField, content) : ContentValues.Of(content))" Errors="contentErrors"
                  OnSubmit="() => SaveContentAsync(content)" />
+  </CascadingValue>
 }
 else if (view is not null && Access.CanEdit && Rename)
 {

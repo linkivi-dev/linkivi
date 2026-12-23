@@ -1,0 +1,157 @@
+@* What a tab of the add window shows of its source (applications.md, rule 131; maquette applications-sources-medias): the designs of Canva by folder,
+   the albums of Immich then their photos or videos, the files of Google Drive already chosen; or why the source cannot be read. *@
+@using System.Globalization
+@using Linkivi.Canva.Contracts
+@using Linkivi.Google.Contracts
+@using Linkivi.Immich.Contracts
+@inject IStringLocalizer<SourceText> T
+@inject IStringLocalizer<CanvaPageText> C
+@inject IStringLocalizer<GooglePageText> G
+@inject IStringLocalizer<ImmichMediaText> I
+
+@if (Down)
+{
+  <div class="alert alert-error" role="alert" data-source-state="down"><div class="row-inline"><span><b>@T["DownTitle", Name]</b> @T["DownText"]</span><a class="btn btn-secondary btn-small" href="@Here">@T["Retry"]</a></div></div>
+}
+else if (Closed)
+{
+  <div class="empty" data-source-state="lost"><span class="empty-icon"><Icon Name="lock" /></span><b>@T["LostTitle", Name]</b><p>@T["DownText"]</p>
+    @if (CanManage)
+    {
+      <a class="btn btn-secondary" href="/settings/apps">@T["OpenSettings"]</a>
+    }
+    else
+    {
+      <p class="muted">@T["LostAsk"]</p>
+    }
+  </div>
+}
+else if (Sources.Current == Applications.Canva)
+{
+  <CanvaFolderTrail Designs="Sources.Designs" Link="FolderLink" Shown="Sources.Designs.Designs.Count" CanManage="CanManage" />
+  @if (Sources.Designs.Designs.Count == 0)
+  {
+    <p class="muted" data-source-state="empty">@T[Searching ? "NoMatch" : "NoDesign"]</p>
+  }
+  <ul class="picker-grid" aria-label="Canva">
+    @foreach (var design in Sources.Designs.Designs)
+    {
+      <SourceTile Source="@Applications.Canva" FileId="@design.Id" Name="@design.Title" Thumbnail="@design.Thumbnail" Multiple="Multiple" Ticked="Sources.Ticked"
+                  Pages="@(Video ? 0 : design.Pages)" Page="Sources.Page" Badge="@(Video ? T["Animated"].Value : design.Pages > 1 ? T["Pages", design.Pages].Value : null)" Meta="@C[CanvaShapes.ShapeKey(design)]" />
+    }
+  </ul>
+  @if (Video && Sources.Designs.Designs.Count > 0)
+  {
+    <p class="hint-line">@T["AnimatedNote"]</p>
+  }
+}
+else if (Sources.Current == Applications.Immich && Sources.Album is { } open)
+{
+  <nav class="canva-crumbs" aria-label="@T["Albums"]" data-immich-path>
+    <a href="@Here">@T["Albums"]</a><Icon Name="chevron-right" Class="i-sm" /><b>@open.Album?.Name</b>
+    <span class="spacer"></span><span class="muted">@T[Video ? "VideosOnly" : "PhotosOnly"]</span>
+  </nav>
+  @if (open.Items.Count == 0)
+  {
+    <p class="muted" data-source-state="empty">@T[open.Album is null ? "AlbumGone" : Video ? "AlbumNoVideo" : "AlbumNoPhoto"]</p>
+  }
+  <ul class="picker-grid" aria-label="@open.Album?.Name">
+    @foreach (var item in open.Items)
+    {
+      <SourceTile Source="@Applications.Immich" FileId="@item.Id" Name="@Path.GetFileNameWithoutExtension(item.FileName)" Thumbnail="@ImmichItemCard.Thumbnail(item.Id)" Multiple="Multiple" Ticked="Sources.Ticked"
+                  Seconds="@(Video ? (int)Math.Ceiling(item.Duration.TotalSeconds) : 0)" Badge="@(Video ? ImmichItemCard.Length(item.Duration) : null)"
+                  Meta="@($"{item.TakenAt.ToString("d MMM yyyy", CultureInfo.CurrentCulture)} · {item.Width} × {item.Height}")" />
+    }
+  </ul>
+  @if (open is { More: true, Album: { } album })
+  {
+    <div class="immich-more"><a class="btn btn-secondary" href="@($"{AlbumLink(album.Id)}&count={Sources.Count + IImmichAlbums.Page}")">@I["More"]</a></div>
+  }
+}
+else if (Sources.Current == Applications.Immich)
+{
+  var albums = Sources.Albums.Albums.Where(a => a.Items > 0).ToList();
+  @if (albums.Count == 0)
+  {
+    <p class="muted" data-source-state="empty">@I["EmptyTitle"]</p>
+  }
+  <ul class="media-grid" aria-label="@T["Albums"]">
+    @foreach (var album in albums)
+    {
+      <li class="media-card immich-album" data-immich-album="@album.Id">
+        <a class="media-open" href="@AlbumLink(album.Id)" aria-label="@I["OpenLabel", album.Name]">
+          <span class="thumb-wrap">@if (album.Cover is { } cover)
+            {
+              <img class="media-thumb" src="@ImmichItemCard.Thumbnail(cover)" alt="" loading="lazy" />
+            }</span>
+        </a>
+        <div class="media-name" title="@album.Name">@album.Name</div>
+        <div class="media-meta">@(album.Items == 1 ? T["ItemsOne"] : T["ItemsMany", album.Items])</div>
+      </li>
+    }
+  </ul>
+}
+else
+{
+  @if (Sources.Refused > 0)
+  {
+    <div class="alert alert-warn" role="status" data-google-refused>@(Sources.Refused == 1 ? G.Of(GoogleFileKind.Drive, "RefusedOne") : G.Of(GoogleFileKind.Drive, "RefusedMany", Sources.Refused))</div>
+  }
+  @if (Files.Count == 0)
+  {
+    <p class="muted" data-source-state="empty">@T[Searching ? "NoMatch" : Video ? "NoDriveVideo" : "NoDriveImage"]</p>
+  }
+  else
+  {
+    <h3 class="folder-heading">@T[Video ? "DriveVideos" : "DriveImages"] <span>· @Files.Count</span></h3>
+  }
+  <ul class="picker-grid" aria-label="Google Drive">
+    @foreach (var file in Files)
+    {
+      <SourceTile Source="@Applications.GoogleDrive" FileId="@file.Id" Name="@Path.GetFileNameWithoutExtension(file.Name)" Thumbnail="@file.Thumbnail" Multiple="Multiple" Ticked="Sources.Ticked" Meta="@G.Meta(file, Zone)" />
+    }
+  </ul>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public PickerSources Sources { get; set; } = new();
+
+  /// <summary>The address of the window without its tab.</summary>
+  [Parameter, EditorRequired]
+  public string Self { get; set; } = "";
+
+  [Parameter]
+  public bool Video { get; set; }
+
+  [Parameter]
+  public bool Multiple { get; set; }
+
+  [Parameter]
+  public string? Search { get; set; }
+
+  [Parameter]
+  public bool CanManage { get; set; }
+
+  [Parameter]
+  public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+  private string Name => PickerSources.NameOf(Sources.Current);
+
+  private string Here => $"{Self}&from={Sources.Current}";
+
+  private bool Searching => !string.IsNullOrWhiteSpace(Search);
+
+  private bool Down => Sources is { Designs.Reach: CanvaReach.Down } or { Albums.Reach: ImmichReach.Down } or { Files.Reach: GoogleReach.Down };
+
+  private bool Closed => Sources is not { Designs.Reach: CanvaReach.Ready, Albums.Reach: ImmichReach.Ready, Files.Reach: GoogleReach.Ready };
+
+  /// <summary>The files just picked in Google's window come first.</summary>
+  private List<GoogleFile> Files => Sources.Files.Files
+    .Where(f => !Searching || CultureInfo.CurrentCulture.CompareInfo.IndexOf(f.Name, Search!.Trim(), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+    .OrderBy(f => Sources.Ticked.ToList().IndexOf(Picked.PickedToken.Of(Applications.GoogleDrive, f.Id)) is var at and >= 0 ? at : int.MaxValue).ToList();
+
+  private string AlbumLink(string album) => $"{Here}&album={Uri.EscapeDataString(album)}";
+
+  private string FolderLink(int? depth, string? next) => $"{Here}&folder={CanvaFolderTrail.Path(Sources.Designs.Path, depth, next)}";
+}

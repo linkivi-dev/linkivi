@@ -120,6 +120,11 @@ public partial class PlaylistPage
         }
 
         await FolderLabels.ReadAsync();
+        if (Slide is { } opened)
+        {
+            Slide = (await Picked.ArrivedAsync([opened])).GetValueOrDefault(opened, opened);
+        }
+
         view = await Playlists.FindAsync(Id);
         feedsDown = Feeds.Failing(view?.Contents.Select(c => c.Rss?.Address).OfType<string>() ?? []);
         weatherDown = Weather.Failing(view?.Contents.Select(c => c.Weather?.Place?.Key).OfType<string>() ?? []);
@@ -150,6 +155,7 @@ public partial class PlaylistPage
         await ReadGoogleCopiesAsync();
         await ReadSheetsAsync();
         await ReadImmichCopiesAsync();
+        await ReadLinksAsync();
         if (view is null || !Access.CanEdit)
         {
             return;
@@ -192,7 +198,8 @@ public partial class PlaylistPage
         else if (AddApp is not (Applications.Rss or Applications.Weather or Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich) && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
-            chosen = Changed is { IsSlideshow: true } ? Slide : Changed?.MediaId;
+            chosen = Replaced;
+            await ReadSourcesAsync();
         }
     }
 
@@ -205,6 +212,12 @@ public partial class PlaylistPage
 
     private async Task ActAsync(Guid contentId)
     {
+        var acted = view?.Contents.FirstOrDefault(c => c.Id == contentId);
+        if (acted is not null && Form("act") == "retry" && await ActOnSourceAsync(acted, "retry"))
+        {
+            return;
+        }
+
         var outcome = Form("act") switch
         {
             "move" when int.TryParse(Form("position"), out var position) => await Editor.MoveToAsync(Id, contentId, PostedVersion, position),
@@ -214,6 +227,7 @@ public partial class PlaylistPage
         };
         if (outcome is { } done)
         {
+            await TidySourcesAsync(done, acted);
             await AfterAsync(done, Form("act") == "duration" ? "?done=Saved" : "");
         }
     }
@@ -240,7 +254,9 @@ public partial class PlaylistPage
     {
         if (Form("act") == "remove")
         {
-            await AfterAsync(await Editor.RemoveAsync(Id, content.Id, PostedVersion), "");
+            var removed = await Editor.RemoveAsync(Id, content.Id, PostedVersion);
+            await TidySourcesAsync(removed, content);
+            await AfterAsync(removed, "");
             return;
         }
 
@@ -257,15 +273,20 @@ public partial class PlaylistPage
             return;
         }
 
-        await AfterAsync(await Editor.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.DurationSeconds), "?done=Saved");
+        var saved = await Editor.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.DurationSeconds);
+        if (saved != PlaylistOutcome.Done || !await ActOnSourceAsync(content, Form("act") ?? ""))
+        {
+            await AfterAsync(saved, "?done=Saved");
+        }
     }
 
     /// <summary>The slideshow's settings and slides, saved only when none is refused; « Ajouter » then opens the add window (rules 34 to 37).</summary>
     private async Task SaveSlideshowAsync(ContentView content)
     {
         var type = content.Application == Applications.VideoSlides ? MediaType.Video : MediaType.Image;
-        var lengths = await Slideshows.UsableAsync(Many("Media").Select(text => Guid.TryParse(text, out var id) ? id : Guid.Empty), type);
-        var read = SlideshowForm.Read(Form, Many, content.Application, lengths, content.Slides ?? new SlideshowSettings());
+        var posted = await PostedSlides.ReadAsync(Picked, Form, Many);
+        var lengths = await Slideshows.UsableAsync(posted.Media, type);
+        var read = SlideshowForm.Read(posted.Field, posted.Fields, content.Application, lengths, content.Slides ?? new SlideshowSettings());
         if (read.Errors.Count > 0)
         {
             contentErrors = read.Errors;
@@ -274,9 +295,20 @@ public partial class PlaylistPage
         }
 
         var outcome = await Slideshows.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.TotalSeconds);
+        if (outcome == PlaylistOutcome.Done)
+        {
+            await PickedCopies.JoinAsync(posted.Media);
+        }
+
         var act = Form("act") ?? "";
+        if (outcome == PlaylistOutcome.Done && await ActOnSourceAsync(content, act))
+        {
+            return;
+        }
+
+        await TidySourcesAsync(outcome, content);
         await AfterAsync(outcome, act == "addmore" ? $"?content={content.Id}&append=true"
-            : act.StartsWith("change:", StringComparison.Ordinal) && Guid.TryParse(act["change:".Length..], out var slide) ? $"?content={content.Id}&change=true&slide={slide}"
+            : act.StartsWith("change:", StringComparison.Ordinal) && Guid.TryParse(act["change:".Length..], out var slide) ? $"?content={content.Id}&change=true&slide={posted.Of(slide)}"
             : "?done=Saved");
     }
 
@@ -299,6 +331,7 @@ public partial class PlaylistPage
         var outcome = await Playlists.DeleteAsync(Id);
         if (outcome == PlaylistOutcome.Done)
         {
+            await PickedCopies.TidyAsync();
             Navigation.NavigateTo("/playlists?done=Deleted");
             return;
         }
@@ -331,8 +364,14 @@ public partial class PlaylistPage
             return;
         }
 
-        (Add, Content, Change, Append, Rename, Delete, Slide) = (false, null, false, false, false, false, null);
         stale = outcome is PlaylistOutcome.Changed or PlaylistOutcome.NotFound;
+        await RefuseAsync(text);
+    }
+
+    /// <summary>The window closes and the reason shows at the top of the list, read again.</summary>
+    private async Task RefuseAsync(string text)
+    {
+        (Add, Content, Change, Append, Rename, Delete, Slide) = (false, null, false, false, false, false, null);
         error = text;
         view = await Playlists.FindAsync(Id);
     }

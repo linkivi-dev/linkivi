@@ -42,7 +42,7 @@ internal static partial class ContentForm
     /// <param name="field">The posted value of a field, or null.</param>
     /// <param name="application">Image or Video.</param>
     /// <param name="current">The settings saved, whose media stays.</param>
-    /// <param name="videoLength">For a video, its length in seconds.</param>
+    /// <param name="videoLength">For a video, its length in seconds; 0 while it is being prepared.</param>
     public static Result Read(Func<string, string?> field, string application, ContentSettings current, int videoLength)
     {
         var errors = new Dictionary<string, ContentError>();
@@ -109,6 +109,20 @@ internal static partial class ContentForm
         {
             errors["Plays"] = ContentError.PlaysInvalid;
             plays = settings.Plays;
+        }
+
+        if (length == 0)
+        {
+            // Being prepared: the extract is set once the video is there (rule 135).
+            return (settings with { Plays = plays, Volume = volume }, 0);
+        }
+
+        if (field("Start") is null && field("End") is null)
+        {
+            // The video got ready while the window was open: its extract stays, within 60 minutes.
+            settings = settings with { Plays = plays, Volume = volume };
+            settings = settings.VideoSeconds(length) > Applications.MaxSeconds ? settings with { End = (settings.Start ?? 0) + (Applications.MaxSeconds / plays) } : settings;
+            return (settings, settings.VideoSeconds(length));
         }
 
         if (!DurationText.TryParse(field("Start"), out var start) || !DurationText.TryParse(field("End"), out var end) || end - start < 1 || end > length)

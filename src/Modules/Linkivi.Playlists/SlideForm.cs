@@ -19,7 +19,7 @@ internal static class SlideForm
     /// <summary>The settings of the media <paramref name="id"/>; a <paramref name="video"/> of <paramref name="length"/> seconds (0 for an image).</summary>
     /// <param name="id">The media.</param>
     /// <param name="video">Whether the slideshow is of videos.</param>
-    /// <param name="length">For a video, its length in seconds; 0 for an image.</param>
+    /// <param name="length">For a video, its length in seconds; 0 for an image, or while the video is being prepared.</param>
     /// <param name="field">The posted value of a field, or null.</param>
     /// <param name="many">The posted values of a field sent several times.</param>
     /// <param name="errors">Where a setting refused is told.</param>
@@ -86,6 +86,18 @@ internal static class SlideForm
         {
             errors["Plays"] = ContentError.PlaysInvalid;
             plays = 1;
+        }
+
+        if (length == 0)
+        {
+            return media with { Plays = plays };
+        }
+
+        if (field("Start") is null && field("End") is null)
+        {
+            // The video got ready while the window was open: it plays whole.
+            var (first, last) = media.ExtractOf(length);
+            return media with { End = last == length ? null : last, Seconds = last - first, Plays = plays };
         }
 
         if (!DurationText.TryParse(field("Start"), out var start) || !DurationText.TryParse(field("End"), out var end) || end - start < 1 || end > length)

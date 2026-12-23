@@ -38,6 +38,17 @@ internal sealed class Playlist : IOrganizationOwned
 
     /// <summary>PostgreSQL's xmin: two people changing the same playlist at once (rule 10).</summary>
     public uint Version { get; set; }
+
+    /// <summary>
+    /// The versions replaced since by nothing but copies that got ready (applications.md, rule 135): a window opened on one of them may still
+    /// save. They hold while <see cref="CopiedRevision"/> is the draft revision.
+    /// </summary>
+    public long[] CopiedVersions { get; set; } = [];
+
+    public int CopiedRevision { get; set; }
+
+    /// <summary>Whether what someone read as <paramref name="version"/> was changed by nobody since.</summary>
+    public bool IsAt(uint version) => Version == version || (CopiedRevision == DraftRevision && CopiedVersions.Contains(version));
 }
 
 /// <summary>A content of the draft: an application inserted with its settings (rule 1).</summary>

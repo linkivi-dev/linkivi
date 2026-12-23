@@ -1,0 +1,49 @@
+@* « Depuis Immich · Copié le 23 déc. »: where the media of a content or of a slide comes from, whether it is taken again on its own, why its last
+   copy failed, and the page of a Canva design (applications.md, rules 133 and 135 to 137; maquette applications-sources-medias). *@
+@using Linkivi.Media.Contracts
+@inject IStringLocalizer<SourceText> T
+@inject IStringLocalizer<CanvaPageText> Formats
+
+<div class="source-block" data-source-block="@File.Source">
+  <span class="source-block-head"><SourceLogo Source="@File.Source" /><b>@T["FromSource", PickerSources.NameOf(File.Source)]</b>@if (!File.Waiting)
+    {
+      <span class="muted">· @SourceWords.CopiedOn(File, Links?.Zone ?? TimeZoneInfo.Utc, T, Formats)</span>
+    }</span>
+  @if (File.State is Picked.PickedState.Copying or Picked.PickedState.Converting)
+  {
+    <span class="badge">@T[File.State == Picked.PickedState.Copying ? "Copying" : "Converting"]</span>
+  }
+  else if (File.Problem != LibraryCopyProblem.None)
+  {
+    <span class="source-problem">@SourceWords.Problem(File, T)</span>
+    @if (Links is { CanEdit: true })
+    {
+      <button class="btn btn-secondary btn-small" type="submit" name="act" value="retry:@File.Id">@T["Retry"]</button>
+    }
+  }
+  @if (Stepper && File is { Pages: > 1, Video: false } && Links is { CanEdit: true })
+  {
+    <span class="picker-page">
+      <button class="btn btn-secondary btn-small btn-icon" type="submit" name="act" value="page:@(File.Page - 1)" disabled="@(File.Page <= 1)" aria-label="@T["PageBefore"]"><Icon Name="chevron-left" Class="i-sm" /></button>
+      <span>@T["PageOf", File.Page, File.Pages]</span>
+      <button class="btn btn-secondary btn-small btn-icon" type="submit" name="act" value="page:@(File.Page + 1)" disabled="@(File.Page >= File.Pages)" aria-label="@T["PageAfter"]"><Icon Name="chevron-right" Class="i-sm" /></button>
+    </span>
+  }
+  <span class="hint">@T[File.Source switch { Applications.Canva => "FollowsDesign", Applications.Immich => "Keeps", _ => "Follows" }]</span>
+  @if (Links?.Of(File) is { } address)
+  {
+    <a class="link-button" href="@address" target="_blank" rel="noopener noreferrer">@(File.Source == Applications.Canva ? T["SeeDesign"] : T["OpenIn", PickerSources.NameOf(File.Source)])</a>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Picked.PickedView File { get; set; } = null!;
+
+  /// <summary>In the window of an Image: another page of the design may be chosen.</summary>
+  [Parameter]
+  public bool Stepper { get; set; }
+
+  [CascadingParameter]
+  public SourceLinks? Links { get; set; }
+}

@@ -84,17 +84,7 @@ internal sealed class ImmichAlbumService(
             return new ImmichLibraryStart(await access.HeardAsync(item.Hearing, cancellationToken).ConfigureAwait(false), Gone: item.Hearing == Hearing.Missing);
         }
 
-        var name = string.IsNullOrWhiteSpace(found.FileName) ? "Immich" : found.FileName;
-        var copy = new ImmichLibraryCopy
-        {
-            Id = Guid.CreateVersion7(),
-            ItemId = found.Id,
-            Name = name.Length > ImmichLibraryCopy.NameMaxLength ? name[..ImmichLibraryCopy.NameMaxLength] : name,
-            Video = found.Kind == ImmichItemKind.Video,
-            State = ImmichCopyState.Waiting,
-            RequestedAt = clock.GetUtcNow(),
-            RequestedBy = person.Account.Id,
-        };
+        var copy = ImmichLibraryCopy.Of(found, person.Account.Id, clock.GetUtcNow());
         db.LibraryCopies.Add(copy);
         try
         {
@@ -108,7 +98,7 @@ internal sealed class ImmichAlbumService(
         }
 
         await ImmichLibraryCopies.ReplaceAsync(db, copy.ItemId, cancellationToken).ConfigureAwait(false);
-        queue.Enqueue(copy.Id);
+        queue.Enqueue(copy.Id, kept: false);
         return new ImmichLibraryStart(ImmichReach.Ready);
     }
 }
