@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Images et vidéos de toutes tes sources</title>
+<meta name="claude:search" content="Maquette cliquable d'un logiciel d'affichage dynamique : la fenêtre d'ajout des applications Image, Diaporama images, Vidéo et Diaporama vidéos, avec un onglet par source (Médiathèque, Canva, Immich, Google Drive). On choisit dans plusieurs sources, on ajoute à une liste, on suit la préparation et on ouvre les réglages. En dessous : place utilisée, original qui change, limites et décisions à prendre.">
+<!-- Statut : proposée le 2026-12-23, à valider. Prolonge applications-image-video.html, applications-diaporamas-alignes.html,
+     applications-immich.html et applications-google-choisir.html. Changerait applications.md, règles 2, 10, 34, 40 ter et 108. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--text:light-dark(#0B1F3A,#E8EEF5);--text-2:light-dark(#5A6B80,#9AAABD);--text-3:light-dark(#6B7A8D,#8496AD);
+--border:light-dark(#E3E8EE,#1F3657);--bs:light-dark(#C5CED9,#2D4A70);--bg:light-dark(#F5F7FA,#081628);
+--surface:light-dark(#FFFFFF,#0F2340);--surface-2:light-dark(#F0F3F7,#13294A);--primary:light-dark(#0B1F3A,#E8EEF5);
+--primary-text:light-dark(#FFFFFF,#0B1F3A);--accent:light-dark(#2F6FAD,#6AA8E0);--focus:light-dark(#3B82C4,#6AA8E0);
+--brand:light-dark(#CC8400,#F2A81D);--danger:light-dark(#C8372D,#F0857C);--danger-bg:light-dark(#FBE4E2,#3A1D22);
+--warn-bg:light-dark(#FBF0DC,#3A2C12);--warn-text:light-dark(#7A4F12,#F2C166);--ok-bg:light-dark(#E1F0E8,#12382A);--ok-text:light-dark(#155A38,#8FD9B3);
+--info-bg:light-dark(#E3EEF8,#163659);--info-text:light-dark(#1F5A8F,#A9D0F2);--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+svg{display:block;flex:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,2.5vw)}
+.intro{padding-block:28px 14px}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 8px;font-weight:600;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:600}
+h3{font-size:16px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 10px}
+.lead{color:var(--text-2);max-width:74ch;margin:0}
+.muted{color:var(--text-2)}.small{font-size:13px}
+.cases{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.cases span{color:var(--text-2);font-size:13px;margin-right:2px}
+.chip{border:1px solid var(--bs);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+
+/* Back-office */
+#layer{position:absolute;inset:0;pointer-events:none}#layer>*{pointer-events:auto}
+.app{position:relative;height:760px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);box-shadow:0 24px 50px -34px rgba(11,31,58,.55)}
+.page{padding:28px 30px;overflow:auto}
+.page-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.page-top strong{font-size:26px;font-weight:600;line-height:1.2}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.pill.warn{background:var(--warn-bg);color:var(--warn-text)}.pill.info{background:var(--info-bg);color:var(--info-text)}.pill.ok{background:var(--ok-bg);color:var(--ok-text)}
+.rows{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:24px 112px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 16px 10px 12px}
+.row:hover{border-color:var(--bs)}
+.row .no{color:var(--text-3);text-align:center;font-size:13px}
+.row .pic{height:64px;border-radius:6px;overflow:hidden;position:relative}
+.row b{font-weight:500;display:flex;gap:8px;align-items:center}
+.row b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.row .len{font:500 14px var(--mono)}
+.bar{height:4px;border-radius:9px;background:var(--border);overflow:hidden;margin-top:8px;max-width:260px}
+.bar i{display:block;height:100%;background:var(--focus);transition:width .3s}
+.apps{background:var(--surface);border-left:1px solid var(--border);padding:22px 16px;overflow:auto}
+.apps h3{margin-bottom:12px}.apps .grp{color:var(--text-3);font-size:13px;margin:16px 0 4px}
+.appline{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 6px;border-radius:8px;text-align:left}
+button.appline:hover{background:var(--surface-2)}
+.appline>span:not(.adot){flex:1}.appline em{width:28px;height:28px;border:1px solid var(--bs);border-radius:6px;display:grid;place-items:center;font-style:normal;background:var(--surface)}
+.adot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.logo{width:18px;height:18px;border-radius:50%;flex:none}
+
+/* Fenêtre */
+.overlay{position:absolute;inset:0;background:rgba(8,22,40,.45);padding:26px;display:grid;z-index:5}
+.modal{background:var(--surface);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 44px rgba(8,22,40,.3)}
+.mh{display:flex;align-items:center;gap:10px;padding:16px 22px}
+.mh h2{font-size:18px;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.close{border:0;background:none;width:36px;height:36px;border-radius:6px;display:grid;place-items:center}
+.close:hover{background:var(--surface-2)}
+.tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 12px;color:var(--text-2);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;flex:none;outline-offset:-3px}
+.tab[aria-selected=true]{color:var(--text);border-color:var(--text)}
+.tab .n{background:var(--focus);color:#fff;border-radius:99px;font-size:12px;min-width:19px;text-align:center;padding:0 5px;line-height:19px}
+.tools{display:flex;gap:10px;align-items:center;padding:14px 22px 0;flex-wrap:wrap}
+.search{position:relative;flex:0 1 300px}
+.search svg{position:absolute;left:11px;top:10px;color:var(--text-3)}
+.search input{width:100%;height:36px;border:1px solid var(--bs);border-radius:6px;background:var(--surface);padding:0 10px 0 34px}
+.sp{flex:1}
+.btn{height:36px;border:1px solid var(--bs);background:var(--surface);border-radius:6px;padding:0 14px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.red{color:var(--danger);border-color:var(--danger)}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:500}
+.body{flex:1;overflow:auto;padding:14px 22px 20px;min-height:0}
+.crumb{display:flex;gap:7px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.crumb i{font-style:normal;color:var(--text-3)}
+.lbl{font-size:13px;color:var(--text-2);margin:0 0 8px}
+.places{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.grid{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.tile{position:relative;display:block;width:100%;text-align:left;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.tile:hover{border-color:var(--bs)}
+.tile[aria-pressed=true]{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.tile .pic{aspect-ratio:16/10;position:relative;overflow:hidden}
+.pic svg.sc{width:100%;height:100%}
+.tile .ck{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid #8795A7;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
+.tile[aria-pressed=true] .ck{background:#3B82C4;border-color:#3B82C4}
+.tile .bdg{position:absolute;right:8px;bottom:8px;background:rgba(8,22,40,.75);color:#fff;font:500 12px var(--mono);border-radius:4px;padding:1px 6px}
+.tile b{display:block;font-weight:500;padding:9px 12px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{display:block;font-size:13px;color:var(--text-2);padding:0 12px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold{display:flex;align-items:center;gap:12px;padding:12px;width:100%;border:0;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface-2));text-align:left}
+.fold small{display:block;color:var(--text-2);font-size:13px}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 14px;margin-bottom:14px;background:var(--info-bg);color:var(--info-text);font-size:14px}
+.note.err{background:var(--danger-bg);color:light-dark(#8A231C,#F6B1AA)}
+.note .link{color:inherit;text-decoration:underline;white-space:nowrap}
+.empty{text-align:center;max-width:430px;margin:54px auto;color:var(--text-2)}
+.empty h3{color:var(--text)}
+.empty div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.mf{border-top:1px solid var(--border);padding:12px 22px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.mf .what{flex:1 1 320px}
+.tray{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.pick{flex:none;width:76px;position:relative}
+.pick .pic{height:46px;border-radius:6px;overflow:hidden;position:relative}
+.org{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;background:#fff;overflow:hidden;display:grid;place-items:center;color:#0B1F3A}
+.org .logo{width:18px;height:18px}
+.num{position:absolute;left:3px;top:3px;background:rgba(8,22,40,.8);color:#fff;border-radius:4px;font-size:11px;line-height:16px;padding:0 5px}
+.rm{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;border:1px solid var(--bs);background:var(--surface);display:grid;place-items:center;padding:0}
+.sum{font-size:14px}
+.one{display:flex;gap:12px;align-items:center}
+.one .pic{width:64px;height:40px;border-radius:6px;overflow:hidden;position:relative;flex:none}
+.step{display:inline-flex;align-items:center;border:1px solid var(--bs);border-radius:6px;overflow:hidden;background:var(--surface);height:32px}
+.step button{border:0;background:none;width:32px;height:100%}.step button:hover{background:var(--surface-2)}
+.step output{padding:0 12px;border-inline:1px solid var(--border);font:500 13px/32px var(--mono);white-space:nowrap}
+
+/* Fenêtre d'un contenu */
+.two{flex:1;display:grid;grid-template-columns:350px minmax(0,1fr);min-height:0;border-top:1px solid var(--border)}
+.set{border-right:1px solid var(--border);overflow:auto;scrollbar-width:thin}
+.blk{padding:14px 20px;border-bottom:1px solid var(--border)}
+.blk .t{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-bottom:8px}
+.src{display:flex;gap:10px;align-items:flex-start;font-size:13px;background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-top:12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--bs);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 10px;font-size:13px}
+.seg button+button{border-left:1px solid var(--bs)}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-text)}
+.film{display:flex;height:44px;border-radius:6px;overflow:hidden;position:relative}
+.film>span{flex:1;overflow:hidden}.film svg{width:100%;height:100%}
+.film::after{content:"";position:absolute;inset:0 22% 0 8%;border:3px solid #F2A81D;border-radius:5px;box-shadow:0 0 0 999px rgba(8,22,40,.55)}
+.film.off{opacity:.35}.film.off::after{display:none}
+.stage{background:var(--surface-2);padding:18px 22px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.screen{width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative;background:#000;flex:none}
+.wait{position:absolute;inset:0;background:rgba(8,22,40,.72);color:#fff;display:grid;place-content:center;text-align:center;padding:16px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.el{flex:none;width:98px;border:0;background:none;padding:0;text-align:left;font-size:12px;color:var(--text-2)}
+.el .pic{height:54px;border-radius:7px;overflow:hidden;position:relative;margin-bottom:4px;outline-offset:2px}
+.el[aria-pressed=true] .pic{outline:2px solid var(--focus)}
+.el .all{display:grid;place-items:center;border:1px dashed var(--bs);background:var(--surface);color:var(--text);font-weight:600;text-align:center;line-height:1.2}
+.el span.nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--primary-text);padding:9px 18px;border-radius:8px;z-index:9;font-size:14px;max-width:90%;text-align:center}
+
+/* Explications */
+section{padding-block:44px 0}
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.pt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+.rec{display:inline-block;font-size:13px;font-weight:500;background:var(--ok-bg);color:var(--ok-text);border-radius:99px;padding:1px 10px;margin-bottom:10px}
+.pt ul{margin:0;padding-left:18px}.pt li{margin-bottom:6px}
+.fol{display:grid;gap:12px;margin:14px 0 0}
+.fol div{display:grid;grid-template-columns:22px 1fr;gap:10px}
+.lim{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.lim dt{font-weight:600}.lim dd{margin:2px 0 0;color:var(--text-2)}
+ol.dec{padding:0;margin:18px 0 60px;counter-reset:d;list-style:none;display:grid;gap:0;border-top:1px solid var(--border)}
+ol.dec li{counter-increment:d;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--border)}
+ol.dec li::before{content:counter(d);font-weight:600;font-size:18px;color:var(--brand)}
+ol.dec b{font-weight:600}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr);height:auto;min-height:760px;grid-template-rows:auto auto}
+.apps{border-left:0;border-top:1px solid var(--border)}.page{padding:20px 16px}
+.overlay{padding:0}.modal{border-radius:0;height:760px}
+.two{display:block;overflow:auto}.set{border-right:0;overflow:visible}.stage{overflow:visible}
+.pts,.lim{grid-template-columns:minmax(0,1fr)}
+ol.dec li{grid-template-columns:28px minmax(0,1fr)}ol.dec li>:last-child{grid-column:2}
+}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.row .no{display:none}.row .pic{height:48px}.mh,.tools,.body,.mf{padding-inline:14px}.mf .sp{display:none}.mf .btn{flex:1 1 auto;justify-content:center;padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap intro">
+  <h1>Images et vidéos de toutes tes sources</h1>
+  <p class="lead">Clique sur une des quatre applications Médias, à droite de la liste, puis choisis dans les onglets. Un diaporama peut mélanger les sources. Un clic sur une ligne de la liste ouvre ses réglages.</p>
+</div>
+<div class="wrap">
+  <div class="cases" id="cases"><span>Voir le cas</span></div>
+  <div class="app" id="app">
+    <div class="page">
+      <div class="page-top"><strong>Accueil</strong><span class="pill warn" id="topub">À publier</span></div>
+      <div class="muted small" id="count"></div>
+      <ul class="rows" id="rows"></ul>
+    </div>
+    <aside class="apps">
+      <h3>Applications</h3>
+      <div class="grp">Médias</div><div id="base"></div>
+      <div class="grp">Restent comme aujourd'hui</div><div id="others"></div>
+    </aside>
+    <div id="layer"></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+  <p class="muted small" style="margin-top:8px">Noms et images d'exemple.</p>
+</div>
+
+<div class="wrap">
+<section>
+  <h2>Les deux points restés ouverts</h2>
+  <div class="pts">
+    <div class="pt">
+      <h3>Ces copies prennent-elles de la place ?</h3>
+      <span class="rec">Recommandé : oui, comme aujourd'hui</span>
+      <ul>
+        <li>Les copies de Canva, d'Immich et de Google comptent déjà dans la place de ton offre. Les quatre apps suivraient la même règle.</li>
+        <li>Une photo utilisée dans trois listes serait copiée et comptée <b>une seule fois</b>.</li>
+        <li>Retirée de toutes les listes, sa copie est effacée et la place revient.</li>
+        <li>Offre pleine : l'ajout est refusé avec la raison, rien ne s'arrête sur les écrans.</li>
+        <li>Les limites de poids et de durée des vidéos de l'offre s'appliquent aussi.</li>
+      </ul>
+    </div>
+    <div class="pt">
+      <h3>Et quand l'original change ?</h3>
+      <span class="rec">Recommandé : suivre Canva et Google Drive, pas Immich</span>
+      <div class="fol" id="fol"></div>
+      <p style="margin:14px 0 0">Les écrans ne changent jamais tout seuls : la liste passe « À publier ». Tes réglages restent. Si l'original est supprimé, la copie continue de passer.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Ce que j'ai corrigé dans la proposition de départ</h2>
+  <p class="lead">Vérifié dans le code de Linkivi. Le principe tient : copie gardée avec le contenu, hors de la page Médias, lue sans Internet, avec les réglages de chaque élément.</p>
+  <dl class="lim">
+    <div><dt>Canva ne donne ni photo ni vidéo toute faite</dt><dd>Linkivi fait fabriquer une image par page, ou une vidéo avec les animations. Avant l'ajout, Canva ne montre que la première page et ne dit pas la durée de la vidéo.</dd></div>
+    <div><dt>Une vidéo n'est pas réglable tout de suite</dt><dd>Elle est d'abord copiée et convertie. L'extrait se règle une fois la vidéo prête ; le reste se règle sans attendre.</dd></div>
+    <div><dt>Le vrai recadrage reste dans la médiathèque</dt><dd>Ici, tu règles « Image entière » ou « Remplir l'écran » avec le point à garder. Pour couper ou pivoter une photo, fais-le dans l'original ou copie-la dans la médiathèque.</dd></div>
+    <div><dt>Immich s'ouvre par albums</dt><dd>Linkivi ne lit que les albums. Une photo qui n'est dans aucun album n'apparaît pas.</dd></div>
+    <div><dt>Google Drive : JPEG, PNG, GIF et WebP</dt><dd>Les photos HEIC d'iPhone ne passent pas depuis Drive. Elles passent depuis Immich, qui les convertit.</dd></div>
+    <div><dt>Il faut avoir installé la source</dt><dd>L'onglet Google Drive demande l'app Google Drive : avoir seulement Slides, Docs ou Sheets ne suffit pas.</dd></div>
+  </dl>
+</section>
+<section>
+  <h2>Décisions à prendre</h2>
+  <p class="lead">À gauche ma recommandation, à droite l'autre choix. « OK pour tes recommandations » suffit.</p>
+  <ol class="dec">
+    <li><span><b>Un onglet par source installée</b>, dans le même ordre que la page Médias. Sans source installée, la fenêtre reste celle d'aujourd'hui.</span><span class="muted">Une seule grille qui mélange tout : plus lente et difficile à parcourir.</span></li>
+    <li><span><b>La fenêtre se rouvre sur ta dernière source.</b> La première fois, si la médiathèque est vide, sur la première source connectée.</span><span class="muted">Toujours s'ouvrir sur la médiathèque.</span></li>
+    <li><span><b>Les copies comptent dans la place de l'offre</b>, une seule fois par fichier.</span><span class="muted">Ne pas les compter : l'offre n'aurait plus de vraie limite.</span></li>
+    <li><span><b>Canva et Google Drive sont suivis</b>, avec l'interrupteur « Mise à jour automatique » déjà en place dans Réglages. Une photo ou une vidéo Immich ne bouge plus une fois copiée.</span><span class="muted">Ne rien suivre : il faudrait rechoisir le fichier après chaque changement.</span></li>
+    <li><span><b>Canva dans un diaporama : toutes les pages</b>, chacune avec ses réglages, à retirer une par une si besoin. Dans Image : une seule page, la première au départ.</span><span class="muted">Une seule page par design partout.</span></li>
+    <li><span><b>Canva dans les apps vidéo : toujours la version animée</b>, en une vidéo par design.</span><span class="muted">Seulement les designs que Canva appelle « vidéo ».</span></li>
+    <li><span><b>Si tu désinstalles une source</b>, les images et vidéos déjà placées continuent de passer, sans mise à jour.</span><span class="muted">Les retirer des écrans, comme le contenu des apps Immich et Canva aujourd'hui.</span></li>
+    <li><span><b>Les apps Immich, Google Drive et Canva restent</b> : Immich pour suivre un album entier, Drive pour les PDF, Canva pour un design seul.</span><span class="muted">Les retirer de la colonne des listes : on perdrait le suivi d'album et les PDF.</span></li>
+  </ol>
+</section>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+/* Icônes et logos (ceux de Linkivi.Ui) */
+const I=(d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const P={img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-4 3 2 4-5 4 5"/>',imgs:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M4 17l4-4 3 3 2-2 3 3"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',vids:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10M8.5 11l4 2.5-4 2.5z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ck:'<path d="M5 12l5 5 9-10"/>',s:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',tr:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',ret:'<path d="M15 5l-7 7 7 7"/>'};
+const L={
+canva:'<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="cg" x2="1" y2="1"><stop stop-color="#00C4CC"/><stop offset="1" stop-color="#7D2AE8"/></linearGradient></defs><circle cx="12" cy="12" r="12" fill="url(#cg)"/><path d="M15.6 15.3c-.9 1.5-2.3 2.4-3.9 2.4-2.4 0-4.1-2-4.1-4.7 0-3 2-5.7 4.7-5.7 1.4 0 2.4.8 2.4 1.9 0 .8-.5 1.3-1 1.3-.4 0-.7-.3-.7-.7 0-.5.3-.6.3-1 0-.4-.4-.6-.9-.6-1.6 0-3 2.1-3 4.4 0 1.9 1 3.1 2.4 3.1 1 0 1.9-.6 2.6-1.8z" fill="#fff"/></svg>',
+immich:`<svg class="logo" viewBox="0 0 792 792" aria-hidden="true" focusable="false"><circle cx="396" cy="396" r="396" fill="#fff" /><g transform="translate(79 79) scale(.8)"><path fill="#FA2921" d="M375.48,267.63c38.64,34.21,69.78,70.87,89.82,105.42c34.42-61.56,57.42-134.71,57.71-181.3 c0-0.33,0-0.63,0-0.91c0-68.94-68.77-95.77-128.01-95.77s-128.01,26.83-128.01,95.77c0,0.94,0,2.2,0,3.72 C300.01,209.24,339.15,235.47,375.48,267.63z" /><path fill="#ED79B5" d="M164.7,455.63c24.15-26.87,61.2-55.99,103.01-80.61c44.48-26.18,88.97-44.47,128.02-52.84 c-47.91-51.76-110.37-96.24-154.6-110.91c-0.31-0.1-0.6-0.19-0.86-0.28c-65.57-21.3-112.34,35.81-130.64,92.15 c-18.3,56.34-14.04,130.04,51.53,151.34C162.05,454.77,163.25,455.16,164.7,455.63z" /><path fill="#FFB400" d="M681.07,302.19c-18.3-56.34-65.07-113.45-130.64-92.15c-0.9,0.29-2.1,0.68-3.54,1.15 c-3.75,35.93-16.6,81.27-35.96,125.76c-20.59,47.32-45.84,88.27-72.51,118c69.18,13.72,145.86,12.98,190.26-1.14 c0.31-0.1,0.6-0.2,0.86-0.28C695.11,432.22,699.37,358.52,681.07,302.19z" /><path fill="#1E83F7" d="M336.54,510.71c-11.15-50.39-14.8-98.36-10.7-138.08c-64.03,29.57-125.63,75.23-153.26,112.76 c-0.19,0.26-0.37,0.51-0.53,0.73c-40.52,55.78-0.66,117.91,47.27,152.72c47.92,34.82,119.33,53.54,159.86-2.24 c0.56-0.76,1.3-1.78,2.19-3.01C363.28,602.32,347.02,558.08,336.54,510.71z" /><path fill="#18C249" d="M617.57,482.52c-35.33,7.54-82.42,9.33-130.72,4.66c-51.37-4.96-98.11-16.32-134.63-32.5 c8.33,70.03,32.73,142.73,59.88,180.6c0.19,0.26,0.37,0.51,0.53,0.73c40.52,55.78,111.93,37.06,159.86,2.24 c47.92-34.82,87.79-96.95,47.27-152.72C619.2,484.77,618.46,483.75,617.57,482.52z" /></g></svg>`,
+drive:`<svg class="logo" viewBox="44 44 232 232" aria-hidden="true" focusable="false"><circle cx="160" cy="160" r="116" fill="#fff" /><g transform="translate(64 64)"><path fill="#EA4335" d="M128.33,122l7.59,26.17l19.89,21.42c0,0,0,0,0,0v0c2.69-1.55,4.98-3.8,6.59-6.59l18.48-32 c1.61-2.78,2.41-5.89,2.41-9l-28.38-5.5L128.33,122z" /><path fill="#188038" d="M123.48,18.41c-2.69-1.55-5.78-2.41-9-2.41H77.53c-3.2,0-6.32,0.88-9,2.41l0,0l7.96,26.81l19.44,20.64 L96,66l0,0l19.58-20.89L123.48,18.41C123.48,18.41,123.48,18.41,123.48,18.41C123.48,18.41,123.48,18.41,123.48,18.41z" /><path fill="#1967D2" d="M63.67,122l-28.33-6.5L8.72,122c0,3.1,0.8,6.2,2.4,8.99L29.6,163c1.61,2.78,3.9,5.03,6.59,6.59 l19.59-20.18L63.67,122L63.67,122z" /><path fill="#FBBC04" d="M155.47,69l-25.4-44c-1.61-2.79-3.9-5.04-6.59-6.59L96,66l32.33,56h54.95c0-3.11-0.8-6.21-2.41-9 L155.47,69z" /><path fill="#4285F4" d="M128.33,122H63.67l-27.48,47.59c2.69,1.55,5.78,2.41,9,2.41h101.61c3.22,0,6.31-0.86,9-2.41L128.33,122z" /><path fill="#34A853" d="M96,66L68.53,18.41c-2.69,1.55-4.97,3.79-6.58,6.57l-50.83,88.05c-1.6,2.78-2.4,5.88-2.4,8.97h54.95L96,66 z" /></g></svg>`,
+lib:`<span class="logo">${I(P.img)}</span>`};
+const SRC={lib:'Médiathèque',canva:'Canva',immich:'Immich',drive:'Google Drive'};
+const APPS={
+ image:{n:'Image',i:P.img,c:'#D98E12',v:0,m:0,pick:'Choisir une image',add:'Ajouter cette image'},
+ images:{n:'Diaporama images',i:P.imgs,c:'#D98E12',v:0,m:1,pick:'Choisir les images du diaporama',add:'Créer le diaporama'},
+ video:{n:'Vidéo',i:P.vid,c:'#7B5CC4',v:1,m:0,pick:'Choisir une vidéo',add:'Ajouter cette vidéo'},
+ videos:{n:'Diaporama vidéos',i:P.vids,c:'#7B5CC4',v:1,m:1,pick:'Choisir les vidéos du diaporama',add:'Créer le diaporama'}};
+const adot=a=>`<span class="adot" style="background:${APPS[a].c}">${I(APPS[a].i,15)}</span>`;
+
+/* Images d'exemple dessinées */
+const S={
+facade:()=>'<rect width="160" height="100" fill="#9cc3e4"/><circle cx="132" cy="20" r="9" fill="#fff3c9"/><rect x="24" y="22" width="70" height="78" fill="#f1ede4"/><rect x="94" y="40" width="48" height="60" fill="#cfd6dc"/>'+[...Array(12)].map((_,i)=>`<rect x="${31+i%4*15}" y="${30+(i/4|0)*17}" width="9" height="11" fill="#426c94"/>`).join('')+'<rect x="52" y="82" width="15" height="18" fill="#22405f"/><path d="M100 52h36M100 64h36M100 76h36" stroke="#6c8496" stroke-width="5"/><rect y="96" width="160" height="4" fill="#6f7f86"/>',
+hall:()=>'<rect width="160" height="100" fill="#efe6d8"/><path d="M0 100L52 62h56l52 38z" fill="#c9a97c"/><rect x="52" y="18" width="56" height="44" fill="#d9ecf5"/><path d="M80 18v44M52 40h56" stroke="#8d7a60" stroke-width="2"/><rect x="14" y="58" width="42" height="24" rx="2" fill="#5b4632"/><circle cx="128" cy="58" r="13" fill="#5c8d5a"/><rect x="123" y="68" width="10" height="17" fill="#b5583a"/><path d="M36 0v18M124 0v12" stroke="#5b4632"/><circle cx="36" cy="22" r="6" fill="#f5b93f"/>',
+equipe:()=>'<rect width="160" height="100" fill="#355d7c"/><rect y="78" width="160" height="22" fill="#27465f"/>'+[['#e9b08c','#f2c14e'],['#8d5a3c','#e8eef2'],['#f0c6a6','#d9634c'],['#b97a54','#7cc0a4']].map(([a,b],i)=>`<circle cx="${32+i*32}" cy="${40+i%2*5}" r="10" fill="${a}"/><path d="M${15+i*32} 100c0-34 6-44 17-44s17 10 17 44z" fill="${b}"/>`).join(''),
+lac:()=>'<rect width="160" height="100" fill="#f6c89a"/><circle cx="112" cy="38" r="12" fill="#fff0c2"/><path d="M0 58L34 24l26 26 22-20 40 28h38v8H0z" fill="#5b5f86"/><rect y="60" width="160" height="40" fill="#8094b8"/><path d="M92 68h42M84 78h54M98 88h30" stroke="#fbe3b8" stroke-width="3"/>',
+soir:()=>'<rect width="160" height="100" fill="#1c2747"/><path d="M0 20q40 22 80 0t80 0" stroke="#f3c55f" fill="none"/>'+[...Array(9)].map((_,i)=>`<circle cx="${8+i*18}" cy="${27+(i%2)*4-4}" r="3.4" fill="#ffe08a"/>`).join('')+[...Array(7)].map((_,i)=>`<circle cx="${12+i*23}" cy="${66+i%3*5}" r="9" fill="${['#c7785a','#e2ab86','#7d4d3a'][i%3]}"/><path d="M${-2+i*23} 100c0-20 6-26 14-26s14 6 14 26z" fill="${['#b8405e','#4f86b8','#e0a23b'][i%3]}"/>`).join(''),
+bureau:()=>'<rect width="160" height="100" fill="#dfe9e6"/><rect x="92" y="12" width="52" height="38" fill="#a8d0e6"/><rect y="70" width="160" height="30" fill="#c08a5a"/><rect x="26" y="32" width="54" height="34" rx="2" fill="#26323d"/><rect x="30" y="36" width="46" height="26" fill="#6fb1d8"/><path d="M53 66v6M42 72h22" stroke="#26323d" stroke-width="3"/><rect x="98" y="60" width="12" height="13" rx="2" fill="#d9634c"/><path d="M126 70c-3-16-12-16-12-22 9 0 12 8 13 12 0-9 5-15 11-15 0 10-9 13-10 25z" fill="#4d8a5f"/>',
+montagne:()=>'<rect width="160" height="100" fill="#bfe0ee"/><path d="M0 84L48 18l30 40 20-24 62 60v6H0z" fill="#6d88a0"/><path d="M48 18l-14 20 9-3 7 6 7-6 6 3zM98 34l-9 11 7-1 6 4 6-3z" fill="#fff"/><path d="M0 82q40-14 80 0t80 0v18H0z" fill="#5d9462"/>',
+plante:()=>'<rect width="160" height="100" fill="#f3d9cc"/><rect x="66" y="66" width="28" height="30" rx="3" fill="#c35f3c"/>'+[-46,-22,0,22,46].map(a=>`<path d="M80 68q-13-26 0-54q13 28 0 54" fill="${a%4?'#2f7a55':'#46986c'}" transform="rotate(${a} 80 68)"/>`).join(''),
+affiche:()=>'<rect width="160" height="100" fill="#f4502f"/><circle cx="126" cy="26" r="40" fill="#ffc9b8"/><text x="14" y="50" font-size="21" font-weight="700" fill="#fff" font-family="sans-serif">Portes</text><text x="14" y="72" font-size="21" font-weight="700" fill="#fff" font-family="sans-serif">ouvertes</text><rect x="14" y="82" width="46" height="5" fill="#12264a"/>',
+securite:()=>'<rect width="160" height="100" fill="#ffd447"/><rect x="10" y="12" width="140" height="76" fill="#fff"/><text x="20" y="38" font-size="14" font-weight="700" fill="#12264a" font-family="sans-serif">Sécurité</text><path d="M20 52h70M20 62h58M20 72h64" stroke="#8795a7" stroke-width="4"/><path d="M122 34l20 36h-40z" fill="#f4502f"/><path d="M122 46v11M122 62v2" stroke="#fff" stroke-width="3"/>',
+bienv:()=>'<rect width="160" height="100" fill="#123c5a"/><path d="M0 100Q60 40 160 66v34z" fill="#1f8a8c"/><path d="M0 100q70-34 160-10v10z" fill="#f2b84b"/><text x="80" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="sans-serif">Bienvenue</text>'};
+const pic=k=>`<svg class="sc" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>`;
+const t=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+
+/* v : vidéo ; sec : durée ; pages : pages Canva */
+const M=[
+['l1','lib','facade','Façade','1920 × 1080'],['l2','lib','hall','Hall','1920 × 1080'],['l3','lib','equipe','Équipe 2026','2400 × 1600'],
+['l4','lib','lac','Vue du lac','1920 × 1080',34],['l5','lib','bureau','Visite des bureaux','1920 × 1080',72],
+['i1','immich','soir','IMG_2041.HEIC','18 déc. · 4032 × 3024',0,'Soirée du personnel'],['i2','immich','equipe','IMG_2044.HEIC','18 déc. · 4032 × 3024',0,'Soirée du personnel'],['i3','immich','hall','IMG_2050.jpg','18 déc. · 3024 × 4032',0,'Soirée du personnel'],
+['i4','immich','soir','VID_0112.mov','18 déc. · 3840 × 2160',26,'Soirée du personnel'],['i5','immich','equipe','VID_0115.mov','18 déc. · 1920 × 1080',48,'Soirée du personnel'],
+['i6','immich','bureau','DSC_0310.jpg','2 déc. · 6000 × 4000',0,'Nouveaux locaux'],['i7','immich','plante','DSC_0318.jpg','2 déc. · 6000 × 4000',0,'Nouveaux locaux'],['i8','immich','facade','DSC_0325.jpg','2 déc. · 6000 × 4000',0,'Nouveaux locaux'],['i9','immich','facade','DSC_0331.mp4','2 déc. · 3840 × 2160',65,'Nouveaux locaux'],
+['g1','drive','montagne','Sortie annuelle.jpg','Modifiée le 20 déc.'],['g2','drive','lac','Panorama.png','Modifiée le 14 déc.'],['g3','drive','plante','Atelier.webp','Modifiée le 9 déc.'],
+['g4','drive','montagne','Film de la sortie.mp4','Modifiée le 20 déc.',95],['g5','drive','bureau','Présentation des équipes.mov','Modifiée le 11 déc.',140],
+['c1','canva','affiche','Portes ouvertes','Présentation',0,'',4],['c2','canva','securite','Consignes de sécurité','Affiche',0,'',1],['c3','canva','bienv','Écran de bienvenue','Présentation',0,'',2]
+].map(([id,s,k,n,d,sec=0,al='',pages=0])=>({id,s,k,n,d,sec,al,pages}));
+const by=id=>M.find(m=>m.id===id);
+const PLACES=['Fichiers récents','Mes dossiers','Partagés avec moi','Drive partagés'];
+const CASES={normal:'Tout est connecté',vide:'Médiathèque vide',seul:'Aucune source installée',panne:'Immich ne répond pas',plein:'Place de l’offre pleine'};
+
+let cas='normal',w=null,last=null,uid=3,tm=null;
+let rows=[
+ {id:1,a:'image',name:'Façade',els:[{m:'l1'}],p:100},
+ {id:2,a:'images',name:'Nouveaux locaux',els:[{m:'i6'},{m:'i7'},{m:'g1'},{m:'l2'}],p:100}];
+const org=s=>s==='lib'?'':`<span class="org" title="${SRC[s]}">${L[s]}</span>`;
+const secs=(e,a)=>APPS[a].v?by(e.m).sec:(e.sec||10);
+const total=r=>r.els.reduce((x,e)=>x+secs(e,r.a),0);
+const unknown=(els,a)=>APPS[a].v&&els.some(e=>by(e.m).s==='canva');
+const sources=()=>cas==='seul'?['lib']:['lib','canva','immich','drive'];
+const say=x=>{const e=$('#toast');e.textContent=x;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3200)};
+
+function list(){
+ $('#count').textContent=`${rows.length} contenus · boucle de ${t(rows.reduce((x,r)=>x+total(r),0))} · sur 2 écrans`;
+ $('#rows').innerHTML=rows.map((r,i)=>{const n=r.els.length,ss=[...new Set(r.els.map(e=>by(e.m).s))];
+  return `<li><button class="row" data-row="${r.id}"><span class="no">${i+1}</span><span class="pic">${pic(by(r.els[0].m).k)}</span><span><b>${adot(r.a)}<span>${r.name}</span></b>
+  ${r.p<100?`<span class="tags"><span class="pill info">Préparation · ${r.p<50||!APPS[r.a].v?'copie':'conversion pour les écrans'}</span></span><span class="bar" style="display:block"><i style="width:${r.p}%"></i></span>`
+  :`<span class="tags">${APPS[r.a].m?`<span class="pill">${n} ${APPS[r.a].v?'vidéo':'image'}${n>1?'s':''}</span>`:''}${ss.filter(s=>s!=='lib').map(s=>`<span class="pill">${L[s].replace('class="logo','style="width:14px;height:14px" class="logo')}${SRC[s]}</span>`).join('')}</span>`}</span>
+  <span class="len">${r.p<100&&unknown(r.els,r.a)?'…':t(total(r)||18)}</span></button></li>`}).join('');
+}
+
+/* ---------- Fenêtre d'ajout ---------- */
+function open(a,over={}){
+ const first=cas==='vide'?'canva':last&&sources().includes(last)?last:'lib';
+ w={type:'pick',a,tab:first,al:null,q:'',sel:[],page:1,...over};draw();
+}
+const usable=(m,a)=>m.s==='canva'||!!m.sec===!!APPS[a].v;
+function tile(m){
+ const i=w.sel.indexOf(m.id),on=i>=0,ap=APPS[w.a];
+ const bdg=m.s==='canva'?(ap.v?'Animé':m.pages>1?m.pages+' pages':''):m.sec?t(m.sec):'';
+ return `<li><button class="tile" data-pick="${m.id}" aria-pressed="${on}"><span class="pic" style="display:block">${pic(m.k)}<span class="ck">${on?(ap.m?i+1:I(P.ck,14)):''}</span>${bdg?`<span class="bdg">${bdg}</span>`:''}</span><b>${m.n}</b><small>${m.d}</small></button></li>`;
+}
+function body(){
+ const ap=APPS[w.a],mots=ap.v?'vidéo':'image',q=w.q.trim().toLowerCase();
+ const mine=M.filter(m=>m.s===w.tab&&usable(m,w.a)&&(!q||m.n.toLowerCase().includes(q)));
+ const g=x=>x.length?`<ul class="grid">${x.map(tile).join('')}</ul>`:`<p class="muted">Rien ne correspond à cette recherche.</p>`;
+ if(w.tab==='lib'){
+  if(cas==='vide')return `<div class="empty"><h3>Aucune ${mots} dans la médiathèque</h3>Importez un fichier, ou choisissez directement dans une de vos sources.<div>${sources().slice(1).map(s=>`<button class="btn" data-tab="${s}">${L[s]}${SRC[s]}</button>`).join('')}</div></div>`;
+  return g(mine);
+ }
+ if(w.tab==='immich'){
+  if(cas==='panne')return `<div class="empty"><h3>Immich ne répond pas</h3>Vos autres sources marchent toujours, et ce qui est déjà dans vos listes continue de passer.<div><button class="btn" data-say="Immich ne répond toujours pas.">Réessayer</button></div></div>`;
+  if(!w.al&&!q){const al=[['Soirée du personnel','soir','5 éléments'],['Nouveaux locaux','bureau','4 éléments']];
+   return `<p class="lbl">Albums</p><ul class="grid">${al.map(([n,k,d])=>`<li><button class="tile" data-al="${n}"><span class="pic" style="display:block">${pic(k)}</span><b>${n}</b><small>${d}</small></button></li>`).join('')}</ul>`}
+  return `<div class="crumb"><button class="link" data-al="">Albums</button><i>›</i><b>${w.al||'Recherche'}</b><span class="muted small">${ap.v?'Vidéos seulement':'Photos seulement'}</span></div>${g(mine.filter(m=>!w.al||m.al===w.al))}`;
+ }
+ if(w.tab==='drive')return `<p class="lbl">Chercher dans Google</p><div class="places">${PLACES.map(p=>`<button class="btn sm" data-say="Ici s'ouvre la fenêtre de Google : ${p}, ${ap.v?'vidéos':'images'} seulement.">${p}</button>`).join('')}</div><p class="lbl">${ap.v?'Vidéos déjà choisies':'Images déjà choisies'}</p>${g(mine)}`;
+ return `<div class="crumb"><b>Tous les projets</b></div>${ap.v?'<div class="note">Chaque design devient une vidéo avec ses animations. Canva ne donne sa durée qu’après la préparation.</div>':''}<ul class="grid"><li><button class="fold" data-say="Les dossiers Canva s'ouvrent comme dans l'app Canva."><span>${I(P.fold,24)}</span><span>Communication<small>Dossier</small></span></button></li></ul><p class="lbl">Designs hors dossier</p>${g(mine)}`;
+}
+function chosen(){ // un design Canva donne une image par page dans un diaporama
+ return w.sel.flatMap(id=>{const m=by(id);return m.s==='canva'&&!APPS[w.a].v&&APPS[w.a].m?Array.from({length:m.pages},(_,i)=>({m:id,pg:i+1})):[{m:id,pg:m.s==='canva'&&!APPS[w.a].v?w.page:0}]});
+}
+function foot(){
+ const ap=APPS[w.a],els=chosen(),n=els.length;
+ if(!n)return `<div class="what muted sum">${ap.m?'Choisissez dans un ou plusieurs onglets. L’ordre des clics donne l’ordre du diaporama.':'Choisissez '+(ap.v?'une vidéo.':'une image.')}</div>`;
+ if(!ap.m){const m=by(w.sel[0]),c=m.s==='canva';
+  return `<div class="what one"><span class="pic">${pic(m.k)}${org(m.s)}</span><span class="sum"><b>${m.n}</b><br><span class="muted">${ap.v?(c?'Durée connue après la préparation':'Vidéo entière, '+t(m.sec)):'10 s'}${m.s==='lib'?'':' · copiée depuis '+SRC[m.s]}</span></span>
+  ${c&&!ap.v&&m.pages>1?`<span class="step"><button data-pg="-1" aria-label="Page précédente">−</button><output>Page ${w.page} sur ${m.pages}</output><button data-pg="1" aria-label="Page suivante">+</button></span>`:''}</div>`}
+ const s=els.reduce((x,e)=>x+secs(e,w.a),0);
+ return `<div class="what" style="flex-basis:100%"><div class="tray">${w.sel.map((id,i)=>{const m=by(id);return `<span class="pick"><span class="pic" style="display:block">${pic(m.k)}<span class="num">${m.s==='canva'&&!ap.v&&m.pages>1?m.pages+' p.':i+1}</span>${org(m.s)}</span><button class="rm" data-pick="${id}" aria-label="Retirer ${m.n}">${I(P.x,11)}</button></span>`}).join('')}</div>
+ <span class="sum"><b>${n} ${ap.v?'vidéo':'image'}${n>1?'s':''}</b> <span class="muted">· ${ap.v?(unknown(els,w.a)?(s?t(s)+' + ':'')+'durée des designs Canva':t(s)):'10 s chacune · '+t(s)}</span></span></div>`;
+}
+function pickHtml(){
+ const ap=APPS[w.a],full=cas==='plein'&&w.sel.some(id=>by(id).s!=='lib');
+ return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="${ap.pick}">
+ <div class="mh">${adot(w.a)}<h2>${ap.pick}</h2><button class="close" data-close aria-label="Fermer">${I(P.x)}</button></div>
+ ${sources().length>1?`<div class="tabs" role="tablist">${sources().map(s=>{const n=ap.m?w.sel.filter(id=>by(id).s===s).length:0;return `<button class="tab" role="tab" data-tab="${s}" aria-selected="${s===w.tab}">${L[s]}${SRC[s]}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')}</div>`:''}
+ <div class="tools"><label class="search">${I(P.s,16)}<input id="q" type="search" value="${w.q.replace(/"/g,'&quot;')}" placeholder="Rechercher par nom" aria-label="Rechercher par nom"></label><span class="sp"></span>${w.tab==='lib'?`<button class="btn" data-say="L'import depuis l'ordinateur ne change pas.">${I(P.up,16)}Importer…</button>`:''}</div>
+ <div class="body">${full?`<div class="note err"><span>La place de votre offre est pleine : une copie depuis ${[...new Set(w.sel.map(i=>by(i).s).filter(s=>s!=='lib'))].map(s=>SRC[s]).join(', ')} ne peut pas être gardée. <button class="link" data-say="Ouvre la fenêtre Stockage.">Ajouter du stockage</button></span></div>`:''}<div id="tiles">${body()}</div></div>
+ <div class="mf">${foot()}<span class="sp"></span><button class="btn" data-close>Annuler</button><button class="btn pri" data-add ${!w.sel.length||full?'disabled':''}>${w.into?(w.swap!=null?'Utiliser '+(ap.v?'cette vidéo':'cette image'):'Ajouter au diaporama'):ap.add}</button></div>
+ </div></div>`;
+}
+function add(){
+ const els=chosen(),ap=APPS[w.a],copy=els.some(e=>by(e.m).s!=='lib');last=w.tab;
+ let r;
+ if(w.into){r=rows.find(x=>x.id===w.into);
+  if(w.swap!=null){const old=r.els[w.swap];r.els[w.swap]={...old,...els[0]};if(!APPS[r.a].m)r.name=by(els[0].m).n}
+  else r.els.push(...els)}
+ else{r={id:uid++,a:w.a,name:ap.m?`Diaporama ${ap.v?'de vidéos':'d’images'} du 23.12.2026`:by(els[0].m).n.replace(/\.\w+$/,''),els,p:100};rows.push(r)}
+ r.p=copy?6:100;const back=w.into;
+ if(back){w={type:'set',id:r.id,e:0,o:{}}}else w=null;
+ draw();list();say(copy?'Ajouté. Linkivi copie les fichiers, vous pouvez continuer.':'Ajouté à la liste.');
+}
+setInterval(()=>{let ch=0;for(const r of rows)if(r.p<100){r.p=Math.min(100,r.p+(APPS[r.a].v?5:9));ch=1;if(r.p===100&&w?.type==='set'&&w.id===r.id)draw()}if(ch){const f=document.activeElement?.dataset?.row;list();if(f)$(`[data-row="${f}"]`)?.focus()}},450);
+
+/* ---------- Fenêtre d'un contenu ---------- */
+const seg=(key,opts,def=0)=>{const v=w.o[key]??def;return `<div class="seg">${opts.map((o,i)=>`<button data-seg="${key}" data-v="${i}" aria-pressed="${i===v}">${o}</button>`).join('')}</div>`};
+const blk=(n,h,r='')=>`<div class="blk"><div class="t"><span>${n}</span>${r}</div>${h}</div>`;
+const FOLLOW={canva:'Repris tout seul quand le design change, puis « À publier ».',drive:'Repris tout seul quand le fichier change, puis « À publier ».',immich:'Copie gardée par Linkivi : elle passe même si Immich est coupé.'};
+function setHtml(){
+ const r=rows.find(x=>x.id===w.id),ap=APPS[r.a],all=ap.m&&w.e===0,ix=ap.m?w.e-1:0,e=all?r.els[0]:r.els[ix],m=by(e.m),k='e'+ix,wait=r.p<100&&m.s!=='lib';
+ const nm=x=>by(x.m).n+(x.pg&&by(x.m).pages>1?` · page ${x.pg}`:'');
+ const media=all?'':`<div class="blk"><div class="one"><span class="pic" style="width:96px;height:60px">${pic(m.k)}</span><span><b>${nm(e)}</b><br><span class="muted small">${ap.v?'Vidéo':'Image'} · ${m.d}</span></span></div>
+ ${m.s==='lib'?'':`<div class="src">${L[m.s]}<span><b>Depuis ${SRC[m.s]}</b>${m.al?` · album ${m.al}`:''}<br><span class="muted">${wait?'Copie en cours…':'Copié le 23 déc. '+FOLLOW[m.s]}</span></span></div>`}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-swap="${ix}">Changer ${ap.v?'de vidéo':'d’image'}…</button>${m.s==='lib'?'':`<button class="btn sm" data-say="Ouvre l'original dans ${SRC[m.s]}, dans un nouvel onglet.">Ouvrir dans ${SRC[m.s]}</button>`}</div>
+ ${ap.m&&r.els.length>1?`<button class="link" style="color:var(--danger);margin-top:12px" data-out="${ix}">Retirer du diaporama</button>`:''}</div>`;
+ const period=blk('Période de diffusion','<span class="muted small">Tous les jours, sans date de fin.</span>');
+ const frame=blk('Cadrage',seg(k+'f',[ap.v?'Vidéo entière':'Image entière','Remplir l’écran']));
+ const dur=blk(all?'Durée par image':'Durée',`<span class="step"><button data-dur="-1" aria-label="Moins">−</button><output>${t(all?10:secs(e,r.a))}</output><button data-dur="1" aria-label="Plus">+</button></span>`);
+ const motion=blk('Mouvement',seg(k+'m',['Aucun','Zoom avant','Zoom arrière']));
+ const sound=blk('Son',seg(k+'s',['Coupé','Avec le son']));
+ const clip=blk('Extrait',`<div class="film ${wait?'off':''}">${'<span></span>'.repeat(8).replace(/<span>/g,'<span>'+pic(m.k))}</div><p class="muted small" style="margin:8px 0 0">${wait?'À régler une fois la vidéo prête.':m.sec?`De ${t(m.sec*.08|0)} à ${t(m.sec*.78|0)}, sur ${t(m.sec)}`:'De 0:01 à 0:14, sur 0:18'}</p>`);
+ const plays=blk('Lire',seg(k+'l',['1 fois','2 fois','3 fois']));
+ const common=blk('Ordre',seg('ord',['Dans l’ordre','Au hasard']))+blk('Transition',ap.v?seg('tr',['Aucune','Fondu au noir']):seg('tr',['Fondu','Glisser','Aucune']));
+ const set=all?(ap.v?common+sound:common+dur+motion)+period+frame:media+(ap.v?sound+clip+plays+period+frame:dur+period+motion+frame);
+ const fill=w.o[k+'f']===1;
+ return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="${r.name}">
+ <div class="mh">${adot(r.a)}<h2>${r.name}</h2><button class="close" data-close aria-label="Fermer">${I(P.x)}</button></div>
+ <div class="two"><div class="set">${ap.m&&!all?`<div class="blk"><button class="link" data-el="0" style="display:flex;gap:6px;align-items:center">${I(P.ret,16)}Tout le diaporama</button></div>`:''}${set}</div>
+ <div class="stage"><span class="muted small">Aperçu${ap.m&&!all?` · ${w.e} sur ${r.els.length}`:''}</span>
+ <div class="screen"><svg viewBox="0 0 160 90" width="100%" height="100%" aria-hidden="true">${fill?`<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" width="160" height="90">${S[m.k]()}</svg>`:`<g opacity=".45"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" width="160" height="90">${S[m.k]()}</svg></g><svg x="8" width="144" height="90" viewBox="0 0 160 100">${S[m.k]()}</svg>`}</svg>${wait?`<div class="wait"><b>Préparation…</b><span class="small">Vous pouvez fermer cette fenêtre, la copie continue.</span></div>`:''}</div>
+ ${ap.m?`<div class="strip"><button class="el" data-el="0" aria-pressed="${all}"><span class="pic all">Tout le diaporama</span><span class="nm">${r.els.length} ${ap.v?'vidéos':'images'}</span></button>${r.els.map((x,i)=>`<button class="el" data-el="${i+1}" aria-pressed="${w.e===i+1}"><span class="pic" style="display:block">${pic(by(x.m).k)}<span class="num">${i+1}</span>${org(by(x.m).s)}</span><span class="nm">${nm(x)}</span></button>`).join('')}<button class="el" data-more><span class="pic all">+</span><span class="nm">Ajouter</span></button></div><span class="muted small">Le petit logo dit d'où vient l'élément.</span>`:''}</div></div>
+ <div class="mf"><button class="btn red" data-del>${I(P.tr,16)}Retirer de la liste</button><span class="sp"></span><button class="btn" data-close>Annuler</button><button class="btn pri" data-save>Enregistrer</button></div>
+ </div></div>`;
+}
+function draw(){
+ const y=$('.modal .body,.modal .set')?.scrollTop||0,tr=$('.tray')?.scrollWidth;
+ $('#layer').innerHTML=!w?'':w.type==='pick'?pickHtml():setHtml();
+ const b=$('.modal .body,.modal .set');if(b)b.scrollTop=y;if(tr&&$('.tray'))$('.tray').scrollLeft=9999;
+}
+function cases(){$('#cases').innerHTML='<span>Voir le cas</span>'+Object.entries(CASES).map(([k,v])=>`<button class="chip" data-case="${k}" aria-pressed="${k===cas}">${v}</button>`).join('')}
+
+$('#app').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b){if(ev.target.classList.contains('overlay')){w=null;draw()}return}
+ const d=b.dataset,r=w?.type==='set'?rows.find(x=>x.id===w.id):null;
+ if('app' in d)return open(d.app);
+ if('row' in d){w={type:'set',id:+d.row,e:0,o:{}};return draw()}
+ if('say' in d)return say(d.say);
+ if('close' in d){w=null;return draw()}
+ if('tab' in d){w.tab=d.tab;w.al=null;w.q='';draw();$(`.tab[data-tab="${d.tab}"]`)?.focus();return}
+ if('al' in d){w.al=d.al||null;w.q='';return draw()}
+ if('pick' in d){const id=d.pick,i=w.sel.indexOf(id);if(!APPS[w.a].m||w.swap!=null)w.sel=i<0?[id]:[];else i<0?w.sel.push(id):w.sel.splice(i,1);w.page=1;draw();$(`.tile[data-pick="${id}"]`)?.focus();return}
+ if('pg' in d){w.page=Math.min(by(w.sel[0]).pages,Math.max(1,w.page+ +d.pg));return draw()}
+ if('add' in d)return add();
+ if(!r)return;
+ if('el' in d){w.e=+d.el;return draw()}
+ if('more' in d)return open(r.a,{into:r.id});
+ if('swap' in d){const s=by(r.els[+d.swap].m).s;return open(r.a==='images'?'image':r.a==='videos'?'video':r.a,{into:r.id,swap:+d.swap,tab:sources().includes(s)?s:'lib'})}
+ if('out' in d){r.els.splice(+d.out,1);w.e=0;list();return draw()}
+ if('seg' in d){w.o[d.seg]=+d.v;return draw()}
+ if('dur' in d){const x=APPS[r.a].m?(w.e?[r.els[w.e-1]]:r.els):r.els;x.forEach(e=>e.sec=Math.max(1,(e.sec||10)+ +d.dur));list();return draw()}
+ if('del' in d){rows=rows.filter(x=>x!==r);w=null;list();return draw()}
+ if('save' in d){w=null;draw();say('Contenu enregistré.')}
+});
+$('#app').addEventListener('input',ev=>{if(ev.target.id==='q'){w.q=ev.target.value;$('#tiles').innerHTML=body()}});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&w){w=null;draw()}});
+$('#cases').addEventListener('click',ev=>{const k=ev.target.dataset.case;if(!k)return;cas=k;cases();open('images',{tab:k==='panne'?'immich':'lib',sel:k==='plein'?['l1','i6']:[]})});
+
+$('#base').innerHTML=Object.keys(APPS).map(a=>`<button class="appline" data-app="${a}">${adot(a)}<span>${APPS[a].n}</span><em>+</em></button>`).join('');
+$('#others').innerHTML=[['immich','Immich'],['drive','Google Drive'],['canva','Canva']].map(([s,n])=>`<div class="appline muted">${L[s].replace('class="logo"','style="width:26px;height:26px" class="logo"')}<span>${n}</span></div>`).join('');
+$('#fol').innerHTML=[['canva','Le design est repris tout seul. Une page ajoutée dans Canva arrive dans le diaporama, à la suite des autres pages du design.'],['drive','Le fichier est repris tout seul, au plus tard 10 minutes après. Un extrait vidéo est gardé s’il tient encore dans la nouvelle vidéo.'],['immich','La photo ou la vidéo copiée ne bouge plus. Pour suivre un album qui grandit, l’app Immich reste la bonne.'],['lib','Rien ne change : une image retouchée est reprise dans les listes.']].map(([s,x])=>`<div>${L[s]}<span><b>${SRC[s]}.</b> ${x}</span></div>`).join('');
+cases();list();
+open('images',{tab:'immich',al:'Nouveaux locaux',sel:['l1','g1','i6','i7']});
+}
+</script>
+</body>
+</html>
