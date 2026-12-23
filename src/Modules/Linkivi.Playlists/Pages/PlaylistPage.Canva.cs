@@ -137,7 +137,7 @@ public partial class PlaylistPage
                 await CanvaContents.TidyAsync();
             }
 
-            await AfterAsync(removed, "");
+            await AfterAsync(removed, "?done=Removed");
             return;
         }
 

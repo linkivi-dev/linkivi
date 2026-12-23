@@ -26,6 +26,7 @@ public class StorageConsoleTests(RunningLinkivi linkivi)
         await dialog.GetByLabel("Clé secrète").FillAsync("s3-secret-e2e");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Tester" }).ClickAsync();
         await Assertions.Expect(dialog.Locator("[data-storage-result='BucketPublic']")).ToContainTextAsync("rendez-le privé");
+        await AccountJourneys.CloseRefusalAsync(team);
         await dialog.GetByLabel("Nom du conteneur (bucket)").FillAsync("linkivi-medias");
         await dialog.GetByLabel("Clé secrète").FillAsync("s3-secret-e2e");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Tester à nouveau" }).ClickAsync();

@@ -90,7 +90,7 @@ public partial class PlaylistPage
                 await ImmichContents.TidyAsync();
             }
 
-            await AfterAsync(removed, "");
+            await AfterAsync(removed, "?done=Removed");
             return;
         }
 

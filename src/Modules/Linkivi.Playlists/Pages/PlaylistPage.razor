@@ -28,7 +28,7 @@
 <div class="@(view is not null && Access.CanEdit ? "page-with-panel" : "page-plain")">
 <div class="page-full">
   <a class="back" href="/playlists"><Icon Name="arrow-left" Class="i-sm" />@T["Title"]</a>
-  @if (Done is "Saved" or "Added" or "Copying" && error is null)
+  @if (Done is "Saved" or "Added" or "Removed" or "Copying" && error is null)
   {
     <div class="alert alert-success" role="status">
       @if (Done == "Added")

@@ -149,7 +149,7 @@
         <span class="tile-warn" data-canva-warn hidden></span>
       </span>
       <a class="btn btn-secondary" href="@Close">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-canva" disabled="@(Designs.Reach != CanvaReach.Ready || Shown.Count == 0)">@T[ContentId is null ? "Add" : "UseDesign"]</button>
+      <button class="btn btn-primary" type="submit" data-show="add" form="add-canva" disabled="@(Designs.Reach != CanvaReach.Ready || Shown.Count == 0)">@T[ContentId is null ? "Add" : "UseDesign"]</button>
     </div>
   </div>
 </div>

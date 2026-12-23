@@ -46,6 +46,7 @@
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DoneConnected" xml:space="preserve"><value>« {0} » is connected.</value></data>
   <data name="DoneSaved" xml:space="preserve"><value>The screen was saved.</value></data>
+  <data name="DoneZoneSaved" xml:space="preserve"><value>Zone saved.</value></data>
   <data name="DoneDeleted" xml:space="preserve"><value>The screen was deleted.</value></data>
   <data name="DeleteTitle" xml:space="preserve"><value>Delete « {0} »?</value></data>
   <data name="DeleteText" xml:space="preserve"><value>The device stops showing and displays a new code. To connect it again, that code will have to be typed.</value></data>

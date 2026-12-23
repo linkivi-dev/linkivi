@@ -228,7 +228,7 @@ public partial class PlaylistPage
         if (outcome is { } done)
         {
             await TidySourcesAsync(done, acted);
-            await AfterAsync(done, Form("act") == "duration" ? "?done=Saved" : "");
+            await AfterAsync(done, Form("act") switch { "duration" => "?done=Saved", "remove" => "?done=Removed", _ => "" });
         }
     }
 
@@ -256,7 +256,7 @@ public partial class PlaylistPage
         {
             var removed = await Editor.RemoveAsync(Id, content.Id, PostedVersion);
             await TidySourcesAsync(removed, content);
-            await AfterAsync(removed, "");
+            await AfterAsync(removed, "?done=Removed");
             return;
         }
 

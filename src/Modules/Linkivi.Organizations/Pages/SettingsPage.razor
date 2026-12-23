@@ -10,11 +10,11 @@
 <ManagersOnly>
   <div class="page-full">
     <OrganizationTabs />
-    @if (Saved)
+    @if (Saved && !Refused)
     {
       <div class="alert alert-success" role="status">@T["SettingsSaved"]</div>
     }
-    @if (CodeChanged)
+    @if (CodeChanged && !Refused)
     {
       <div class="alert alert-success" role="status">@T["ScreenCodeChanged"]</div>
     }
@@ -65,7 +65,7 @@
       </fieldset>
       @if (Access.CanManage)
       {
-        <div class="actions"><button class="btn btn-primary" type="submit">@T["Save"]</button></div>
+        <div class="actions"><button class="btn btn-primary" type="submit" data-show="save">@T["Save"]</button></div>
       }
     </form>
     @if (screenCode is not null)
@@ -109,6 +109,8 @@
   private string? timeZoneError;
   private string? durationError;
 
+  private bool Refused => nameError is not null || timeZoneError is not null || durationError is not null;
+
   /// <summary>The ownership section waits for the settings: both read the same database context.</summary>
   private bool loaded;
 
@@ -151,7 +153,7 @@
     var seconds = int.TryParse(Input.DefaultContentSeconds, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
     durationError = seconds is >= Organization.ContentSecondsMin and <= Organization.ContentSecondsMax ? null
       : T["DurationRange", Organization.ContentSecondsMin, Organization.ContentSecondsMax.ToString("N0", CultureInfo.CurrentCulture)].Value;
-    if (nameError is not null || timeZoneError is not null || durationError is not null)
+    if (Refused)
     {
       return;
     }

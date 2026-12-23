@@ -8,7 +8,7 @@
     <p>@T["Cat" + Item.Key + "Hint"]</p>
     @if (CanInstall)
     {
-      <button class="btn btn-primary" type="submit" name="app" value="@Item.Installed" aria-label="@T["InstallApp", T["Cat" + Item.Key]]"
+      <button class="btn btn-primary" type="submit" data-show="install" name="app" value="@Item.Installed" aria-label="@T["InstallApp", T["Cat" + Item.Key]]"
               data-busy="@T["Installing"]"><Icon Name="download" Class="i-sm" />@T["Install"]</button>
     }
   </div>

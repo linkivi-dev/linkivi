@@ -120,7 +120,7 @@ public partial class PlaylistPage
                 await GoogleContents.TidyAsync();
             }
 
-            await AfterAsync(removed, "");
+            await AfterAsync(removed, "?done=Removed");
             return;
         }
 

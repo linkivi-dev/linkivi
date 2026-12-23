@@ -50,4 +50,12 @@ internal static class AccountJourneys
         await scope.GetByRole(AriaRole.Combobox, new() { Name = label }).And(scope.Locator(".select-button")).ClickAsync();
         await scope.GetByRole(AriaRole.Option, new() { Name = choice, Exact = true }).ClickAsync();
     }
+
+    /// <summary>Closes the card that says why an action was refused, as a person does before going on.</summary>
+    public static async Task CloseRefusalAsync(IPage page)
+    {
+        var refused = page.GetByRole(AriaRole.Alertdialog);
+        await refused.GetByRole(AriaRole.Button, new() { Name = "Fermer" }).ClickAsync();
+        await Assertions.Expect(refused).ToHaveCountAsync(0);
+    }
 }

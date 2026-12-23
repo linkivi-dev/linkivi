@@ -20,7 +20,7 @@
         <b>@Clip.Name</b>
         <small>@(waiting ? Src[Clip.Picked!.State == Picked.PickedState.Failed ? "NotReady" : "StagePreparing"] : Video ? T["VideoFacts", Durations.Clock(Clip.Length), Clip.Width, Clip.Height] : T["ImageFacts", Clip.Width, Clip.Height])</small>
         <span class="slide-acts">
-          <button class="btn btn-secondary btn-small" type="submit" name="act" value="change:@id"><Icon Name="@(Video ? "play" : "image")" Class="i-sm" />@T[Video ? "ChangeVideoButton" : "ChangeImageButton"]</button>
+          <button class="btn btn-secondary btn-small" type="submit" data-show="none" name="act" value="change:@id"><Icon Name="@(Video ? "play" : "image")" Class="i-sm" />@T[Video ? "ChangeVideoButton" : "ChangeImageButton"]</button>
           <button class="link-button danger" type="button" data-slide-remove>@T["SlideRemoveLink"]</button>
         </span>
       </span>

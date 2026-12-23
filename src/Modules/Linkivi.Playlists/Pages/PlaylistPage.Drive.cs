@@ -42,7 +42,7 @@ public partial class PlaylistPage
                 await DriveContents.TidyAsync();
             }
 
-            await AfterAsync(removed, "");
+            await AfterAsync(removed, "?done=Removed");
             return;
         }
 

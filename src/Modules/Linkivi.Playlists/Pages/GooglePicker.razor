@@ -114,7 +114,7 @@
         <span class="tile-warn" data-google-warn hidden></span>
       </span>
       <a class="btn btn-secondary" href="@Close">@T["Cancel"]</a>
-      <button class="btn btn-primary" type="submit" form="add-google" disabled="@(Files.Reach != GoogleReach.Ready || Shown.Count == 0)">@(ContentId is null ? T["Add"] : W("UseFile"))</button>
+      <button class="btn btn-primary" type="submit" data-show="add" form="add-google" disabled="@(Files.Reach != GoogleReach.Ready || Shown.Count == 0)">@(ContentId is null ? T["Add"] : W("UseFile"))</button>
     </div>
   </div>
 </div>

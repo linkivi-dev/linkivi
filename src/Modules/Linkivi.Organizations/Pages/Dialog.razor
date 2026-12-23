@@ -14,7 +14,7 @@
         <span class="muted modal-note">@Note</span>
       }
       <a class="btn btn-secondary" href="@CloseUrl">@T["Cancel"]</a>
-      <button class="btn @(Danger ? "btn-danger" : "btn-primary")" type="submit">@if (Danger)
+      <button class="btn @(Danger ? "btn-danger" : "btn-primary")" type="submit" data-show="@Show">@if (Danger)
       {
         <Icon Name="trash" Class="i-sm" />
       }@Submit</button>
@@ -48,6 +48,10 @@
   /// <summary>Red button, for what cannot be undone.</summary>
   [Parameter]
   public bool Danger { get; set; }
+
+  /// <summary>What the animation of the button says (action-show.js), when its look does not.</summary>
+  [Parameter]
+  public string? Show { get; set; }
 
   [Parameter]
   public bool Wide { get; set; }

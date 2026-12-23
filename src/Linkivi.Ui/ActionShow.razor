@@ -1,0 +1,24 @@
+@* The animation in the middle of the screen while an action runs, then its end (interface.md, rules 32 to 38; maquettes/animations-boutons.html).
+   One per layout; action-show.js copies the template. A button says its kind with data-show when its look does not (« none »: no animation). *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<ActionShow> T
+
+<div data-action-show data-late="@T["Late"]" data-close="@T["Close"]" aria-live="assertive"
+     data-save="@T["Save"]" data-remove="@T["Remove"]" data-publish="@T["Publish"]" data-test="@T["Test"]" data-check="@T["Check"]"
+     data-copy="@T["Copy"]" data-add="@T["Add"]" data-install="@T["Install"]" data-send="@T["Send"]" data-work="@T["Work"]"></div>
+<template id="action-show-template">
+  <div class="action-show">
+    <div class="action-card">
+      <div class="action-mark" aria-hidden="true">
+        <svg class="action-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" /><circle cx="42" cy="42" r="38" /></svg>
+        <svg class="action-pic" viewBox="0 0 24 24" data-pic="save"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path class="move" d="m7 10 5 5 5-5M12 15V3" /></svg>
+        <svg class="action-pic" viewBox="0 0 24 24" data-pic="remove"><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path class="move" d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+        <svg class="action-pic" viewBox="0 0 24 24" data-pic="publish"><path class="move" d="m22 2-7 20-4-9-9-4ZM22 2 11 13" /></svg>
+        <svg class="action-pic" viewBox="0 0 24 24" data-pic="test"><path class="move" d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5" /></svg>
+        <svg class="action-pic" viewBox="0 0 24 24" data-pic="copy"><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /><rect class="move" x="9" y="9" width="12" height="12" rx="2" /></svg>
+        <svg class="action-end" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" /><path class="when-ok" d="m25 43 12 12 23-25" /><path class="when-bad" d="m29 29 26 26M55 29 29 55" /></svg>
+      </div>
+      <p id="action-show-text"></p>
+    </div>
+  </div>
+</template>
