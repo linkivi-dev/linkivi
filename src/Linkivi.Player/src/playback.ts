@@ -6,6 +6,7 @@ import { failedLately, localDay, retryFailedMs, skipped } from "./look.ts";
 import { Lap } from "./lap.ts";
 import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
+import { Unplayable } from "./video.ts";
 import { Stage } from "./views.ts";
 import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
@@ -290,9 +291,9 @@ export class Playback {
     this.stage.parts(null);
   }
 
-  /** A file that cannot be read is skipped without alarm; anything else is told. */
+  /** A picture that cannot be read is skipped without alarm; anything else is told. */
   private report(error: unknown): void {
-    if (!(error instanceof Error) || error.name !== "EncodingError") {
+    if (error instanceof Unplayable || !(error instanceof Error) || error.name !== "EncodingError") {
       this.onError(error);
     }
   }

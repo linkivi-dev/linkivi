@@ -45,9 +45,10 @@
       ["row_shows", info.revision ? escape(tv.text("version_n", info.revision)) : "—"],
       ["row_kept", escape(tv.text("kept_value", info.images, info.videos, info.used, info.free))],
       ["row_device", '<span class="mono">' + escape([info.model, "Android " + info.android, info.size].join(" · ")) + "</span>"],
-      ["row_versions", '<span class="mono">' + escape(tv.text("versions_value", info.app, info.player || "—")) + "</span>"],
+      ["row_versions", '<span class="mono">' + escape(tv.text("versions_value", info.app, info.player || "—", info.webView || "—")) + "</span>"],
     ];
     if (info.lastError) rows.push(["row_last_error", escape(info.lastError)]);
+    if (info.videoError) rows.push(["row_video_error", '<span class="mono">' + escape(info.videoError) + "</span>"]);
     element("rows").innerHTML = rows.map(function (row) {
       return "<div><dt>" + escape(tv.text(row[0])) + "</dt><dd>" + row[1] + "</dd></div>";
     }).join("");

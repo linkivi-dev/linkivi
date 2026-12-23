@@ -12,7 +12,7 @@ import { fontsOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
-import { playOrSkip, release, videoGiveUpMs, videoNudgeMs } from "./video.ts";
+import { playOrSkip, release, Unplayable, videoFailure, videoGiveUpMs, videoNudgeMs } from "./video.ts";
 import { drawDocument, type PageSource } from "./document/render.ts";
 import type { DocumentShow } from "./document/pages.ts";
 import { drawTable, type TableShow } from "./sheet/render.ts";
@@ -357,9 +357,7 @@ export class Stage {
       };
       const failed = () => {
         done();
-        const error = new Error("The video cannot be played.");
-        error.name = "EncodingError";
-        reject(error);
+        reject(new Unplayable(videoFailure("load", back)));
       };
       back.addEventListener("canplay", ready);
       back.addEventListener("loadeddata", ready);

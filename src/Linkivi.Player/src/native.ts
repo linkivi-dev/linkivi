@@ -62,4 +62,6 @@ export interface ShellReport {
   revision: string | null;
   online: boolean;
   settingsCode: string | null;
+  /** The last video that could not be played, and why; null when none failed. */
+  videoError: string | null;
 }
