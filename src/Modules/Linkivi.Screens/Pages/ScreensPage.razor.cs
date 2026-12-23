@@ -44,14 +44,14 @@ public sealed partial class ScreensPage
             return;
         }
 
-        var outcome = await Screens.WakeAsync(selected.Id);
-        if (outcome == ScreenOutcome.Done)
+        var woken = await Remote.WakeAsync(Linkivi.Screens.Remote.RemoteTarget.Screen(selected.Id));
+        if (woken.Outcome == ScreenOutcome.Done)
         {
             Navigation.NavigateTo($"/screens?done=Woken&screen={selected.Id}");
             return;
         }
 
-        Explain(outcome);
+        Explain(woken.Outcome);
     }
 
     private async Task ReadScheduleAsync()

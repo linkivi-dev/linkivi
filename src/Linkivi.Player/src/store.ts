@@ -58,6 +58,15 @@ async function keepResponse(url: string, response: Response): Promise<boolean> {
   }
 }
 
+/**
+ * Downloads the file again and replaces the copy kept, which stays until the new one is complete (rule 46). Without storage there is no copy
+ * to replace: the file is read from the network each time it is played.
+ */
+export async function renew(url: string, fetch: () => Promise<Response>): Promise<void> {
+  const cache = await media();
+  if (cache) await cache.put(url, await fetch());
+}
+
 const fetching = new Map<string, Promise<Blob>>();
 /** Who follows each download, and the share it reached: a file asked again while it downloads tells its share to every caller. */
 const following = new Map<string, { share: number; listeners: Set<(share: number) => void> }>();

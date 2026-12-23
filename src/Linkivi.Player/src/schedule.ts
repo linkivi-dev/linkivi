@@ -24,12 +24,19 @@ export function nextIndex(current: number, count: number, failed: ReadonlySet<nu
   return null;
 }
 
-/** The revisions announced by a chunk of the event stream, with the unfinished rest to keep. */
-export function readEvents(buffer: string): { revisions: string[]; rest: string } {
+/** An action asked from the back-office (players.md, rule 43). */
+export interface Command {
+  id: string;
+  action: string;
+}
+
+/** The revisions and the orders announced by a chunk of the event stream, with the unfinished rest to keep. */
+export function readEvents(buffer: string): { revisions: string[]; commands: Command[]; rest: string } {
   const normalized = buffer.replace(/\r\n/g, "\n");
   const blocks = normalized.split("\n\n");
   const rest = blocks.pop() ?? "";
   const revisions: string[] = [];
+  const commands: Command[] = [];
   for (const block of blocks) {
     let event = "message";
     let data = "";
@@ -42,7 +49,19 @@ export function readEvents(buffer: string): { revisions: string[]; rest: string 
     }
     if (event === "revision" && data.length > 0) {
       revisions.push(data);
+    } else if (event === "command") {
+      const command = commandOf(data);
+      if (command) commands.push(command);
     }
   }
-  return { revisions, rest };
+  return { revisions, commands, rest };
+}
+
+function commandOf(data: string): Command | null {
+  try {
+    const { id, action } = JSON.parse(data) as Partial<Command>;
+    return typeof id === "string" && typeof action === "string" ? { id, action } : null;
+  } catch {
+    return null;
+  }
 }

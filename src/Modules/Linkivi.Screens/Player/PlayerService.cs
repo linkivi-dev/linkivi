@@ -35,7 +35,7 @@ internal sealed class PlayerService(
         var split = SceneRules.Split(shape.Orientation);
         var revision = ScreenRevision.Of(
             screen.PublishedName, screen.PublishedPlaylistId, own?.Revision, shape, screen.PublishedAgenda, p => shown.GetValueOrDefault(p)?.Revision, screen.AwakeUntil,
-            screen.PublishedWidgets, screen.PublishedSync, screen.PublishedSceneId, screen.PublishedScenes);
+            screen.PublishedWidgets, screen.PublishedSync, screen.PublishedSceneId, screen.PublishedScenes, ScreenRevision.Standby(screen, clock.GetUtcNow()));
         var organization = await organizations.CurrentAsync(cancellationToken).ConfigureAwait(false);
         var screenWidgets = WidgetRules.Read(screen.PublishedWidgets);
         var scene = scenes.FirstOrDefault(s => s.Id == screen.PublishedSceneId);
@@ -55,6 +55,7 @@ internal sealed class PlayerService(
             ServerTime = screen.PublishedSync ? clock.GetUtcNow().ToUnixTimeMilliseconds() : null,
             Parts = parts,
             Split = parts is null ? null : split,
+            Sleep = screen.SleepsByHand(clock.GetUtcNow()) ? new PlayerSleep(screen.SleepUntil) : null,
         };
         var slotWidgets = agenda.Select(s => s.Scene is { } programmed
             ? scenes.FirstOrDefault(f => f.Id == programmed) is { } frozen ? WidgetRules.Read(frozen.Widgets) : []

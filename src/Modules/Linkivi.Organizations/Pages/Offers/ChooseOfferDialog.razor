@@ -16,7 +16,7 @@
             <PlanPill Plan="plan" />
             @if (Billing.LimitsOf(plan) is { } limits)
             {
-              <span>@string.Join(" · ", OfferWords.Points(limits, T))</span>
+              <span>@string.Join(" · ", OfferWords.Points(plan, limits, T))</span>
             }
             else
             {

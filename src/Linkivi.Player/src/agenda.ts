@@ -73,6 +73,11 @@ export function activeSlot(slots: readonly Slot[] | null | undefined, now: Local
   return (slots ?? []).findIndex((slot) => !(awake && slot.sleep) && applies(slot, now));
 }
 
+/** Whether someone put the screen to sleep by hand, until they wake it or until a moment still to come (ecrans.md, rule 53). */
+export function sleepsByHand(sleep: { until?: string | null } | null | undefined, now: Date): boolean {
+  return !!sleep && (!sleep.until || Date.parse(sleep.until) > now.getTime());
+}
+
 /** Whether someone switched the screen back on until a moment still to come (ecrans.md, rule 46). */
 export function isAwake(awakeUntil: string | null | undefined, now: Date): boolean {
   return !!awakeUntil && Date.parse(awakeUntil) > now.getTime();

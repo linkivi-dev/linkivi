@@ -8,9 +8,9 @@ namespace Linkivi.Screens;
 /// <summary>The screens of the current organization: list, read, change, delete (spec ecrans.md, rules 6 to 12).</summary>
 internal sealed class ScreenService(
     ScreensDbContext db, ScreenAccess access, ScreenDirectory directory, IPublishedPlaylists playlists,
-    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets, Scenes.ScenePreviews previews)
+    IAccountDirectory accounts, ScreenSignals signals, WidgetService widgets, Scenes.ScenePreviews previews, Remote.ScreenCommands commands)
 {
-    /// <summary>How long « Rallumer » keeps a sleeping screen awake (rule 46).</summary>
+    /// <summary>How long « Rallumer » keeps a screen awake during its programmed standby (rule 46).</summary>
     public static readonly TimeSpan AwakeFor = TimeSpan.FromHours(2);
 
     public async Task<ScreenChoices> ChoicesAsync(CancellationToken cancellationToken = default)
@@ -26,6 +26,7 @@ internal sealed class ScreenService(
     public async Task<ScreenListing> ListAsync(CancellationToken cancellationToken = default)
     {
         access.DemandView();
+        await commands.DropLateAsync(cancellationToken).ConfigureAwait(false);
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var hasPending = screens.Any(s => s.ScheduledPublicationId is null && access.Sees(snapshot.ZoneOf(s)) && snapshot.IsPending(s));
@@ -33,6 +34,7 @@ internal sealed class ScreenService(
         var scheduled = await db.Publications.AsNoTracking().Where(p => p.State == PublicationState.Planned)
             .ToDictionaryAsync(p => p.Id, p => p.At, cancellationToken).ConfigureAwait(false);
         var contacts = await db.Contacts.AsNoTracking().ToDictionaryAsync(c => c.ScreenId, cancellationToken).ConfigureAwait(false);
+        var sleepers = await accounts.FindAsync(screens.Select(s => s.SleepBy).OfType<Guid>().Distinct(), cancellationToken).ConfigureAwait(false);
         var previews = new Dictionary<Guid, Guid?>();
         foreach (var playlistId in screens.Select(s => Shown(s, snapshot)).OfType<Guid>().Distinct())
         {
@@ -53,6 +55,7 @@ internal sealed class ScreenService(
                     {
                         PlaylistIds = new[] { s.PlaylistId, s.PublishedPlaylistId }.OfType<Guid>().Distinct().ToList(),
                         Agenda = Schedules.ScheduleNow.Of(s, snapshot),
+                        Sleep = Remote.HandSleep.Of(s, snapshot, by => sleepers.GetValueOrDefault(by)?.DisplayName),
                         SceneName = snapshot.SceneOf(s.SceneId)?.Name,
                     };
                 })
@@ -65,6 +68,7 @@ internal sealed class ScreenService(
     public async Task<ScreenDetails?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {
         access.DemandView();
+        await commands.DropLateAsync(cancellationToken).ConfigureAwait(false);
         var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
         if (await db.Screens.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } screen
             || !access.Sees(snapshot.ZoneOf(screen)))
@@ -73,7 +77,8 @@ internal sealed class ScreenService(
         }
 
         var contact = await db.Contacts.AsNoTracking().SingleOrDefaultAsync(c => c.ScreenId == id, cancellationToken).ConfigureAwait(false);
-        var pairedBy = (await accounts.FindAsync([screen.PairedBy], cancellationToken).ConfigureAwait(false)).GetValueOrDefault(screen.PairedBy);
+        var people = await accounts.FindAsync(new[] { screen.PairedBy, screen.SleepBy }.OfType<Guid>().Distinct(), cancellationToken).ConfigureAwait(false);
+        var pairedBy = people.GetValueOrDefault(screen.PairedBy);
         var preview = Shown(screen, snapshot) is { } playlistId ? await PreviewAsync(playlistId, cancellationToken).ConfigureAwait(false) : null;
         return new ScreenDetails(
             screen.Id, screen.Name, snapshot.ZoneOf(screen), screen.PlaylistId, snapshot.PlaylistOf(screen.PlaylistId)?.Name,
@@ -85,6 +90,7 @@ internal sealed class ScreenService(
             Today = Schedules.ScheduleNow.Today(screen, snapshot),
             Schedules = snapshot.AgendaOf(screen).Count,
             Agenda = Schedules.ScheduleNow.Of(screen, snapshot),
+            Sleep = Remote.HandSleep.Of(screen, snapshot, by => people.GetValueOrDefault(by)?.DisplayName),
             Scene = snapshot.SceneOf(screen.SceneId) is { } scene ? await ScenePreviewAsync(scene, cancellationToken).ConfigureAwait(false) : null,
         };
     }
@@ -98,28 +104,6 @@ internal sealed class ScreenService(
     /// <summary>The playlist whose first picture stands for the screen: its own, or the first part of its scene.</summary>
     private static Guid? Shown(Screen screen, ScreenDirectory.Snapshot snapshot) =>
         screen.SceneId is not null ? snapshot.SceneOf(screen.SceneId)?.Part1 : screen.PlaylistId;
-
-    /// <summary>« Rallumer »: the screen leaves its sleep for two hours at once, without « Publier » (rule 46).</summary>
-    public async Task<ScreenOutcome> WakeAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        access.DemandEdit();
-        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
-        if (await db.Screens.SingleOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false) is not { } screen
-            || !access.Sees(snapshot.ZoneOf(screen)))
-        {
-            return ScreenOutcome.NotFound;
-        }
-
-        if (!snapshot.IsAsleep(screen))
-        {
-            return ScreenOutcome.Changed;
-        }
-
-        screen.AwakeUntil = snapshot.Now.Add(AwakeFor);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        signals.Notify(screen.Id, snapshot.RevisionOf(screen));
-        return ScreenOutcome.Done;
-    }
 
     /// <summary>
     /// Name, zone, playlist or scene, and format at once (rules 9, 15 and 16; scenes.md, rules 10 and 12). The zone counts at once; the rest

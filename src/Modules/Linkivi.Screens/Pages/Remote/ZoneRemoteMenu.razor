@@ -1,0 +1,21 @@
+@* The « … » menu of a zone (rule 52): the actions on all its online screens. *@
+@inject IStringLocalizer<RemoteText> T
+
+<details class="row-menu zone-more">
+  <summary class="icon-btn" title="@T["MoreZone", Group.Zone.Name]" aria-label="@T["MoreZone", Group.Zone.Name]"><Icon Name="more" Class="i-sm" /></summary>
+  <nav class="menu left" aria-label="@T["MoreZone", Group.Zone.Name]">
+    <a href="@(new RemoteAsk(RemoteAction.Sleep, Target).SleepUrl)"><Icon Name="moon" Class="i-sm" />@T["PutToSleep"]</a>
+    <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Wake)" data-show="work"><Icon Name="sun" Class="i-sm" />@T["Wake"]</button>
+    <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Restart)" data-show="work"><Icon Name="refresh" Class="i-sm" />@T["RestartPlayers"]</button>
+    <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Publish)"><Icon Name="send" Class="i-sm" />@T["ForcePublish"]</button>
+  </nav>
+</details>
+
+@code {
+  [Parameter, EditorRequired]
+  public ZoneGroup Group { get; set; } = null!;
+
+  private RemoteTarget Target => RemoteTarget.Zone(Group.Zone.Id);
+
+  private string Ask(RemoteAction action) => new RemoteAsk(action, Target).Value;
+}

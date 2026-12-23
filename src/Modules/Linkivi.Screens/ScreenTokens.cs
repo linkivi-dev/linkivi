@@ -35,13 +35,17 @@ internal static class ScreenRevision
     /// A landscape screen keeps the revision it had before screens had a format, and a screen without schedules the one it had
     /// before them; with schedules, the agenda and the published revision of each programmed playlist count (ADR 0020), and the
     /// moment « Rallumer » keeps it awake until (ADR 0021); with widgets, the published widgets (ecrans.md, rule 50); in a
-    /// synchronized zone, the synchronization (players.md, rule 28).
+    /// synchronized zone, the synchronization (players.md, rule 28); while someone keeps it asleep, that standby (ecrans.md, rule 53).
     /// </summary>
     public static string Of(
         string name, Guid? playlistId, int? publishedRevision, ScreenShape shape, string agenda = "", Func<Guid, int?>? revisions = null, DateTimeOffset? awake = null,
-        string widgets = "", bool sync = false, Guid? sceneId = null, string scenes = "") =>
+        string widgets = "", bool sync = false, Guid? sceneId = null, string scenes = "", string standby = "") =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{Mirror(shape)}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}{ScenePart(sceneId, scenes, revisions)}")))[..16];
+            $"{name}\n{playlistId:N}\n{publishedRevision}{(shape.Degrees == 0 ? "" : $"\n{shape.Degrees}")}{Mirror(shape)}{AgendaPart(agenda, revisions)}{(awake is { } until ? $"\nawake:{until.UtcTicks}" : "")}{(widgets.Length == 0 ? "" : $"\nwidgets:{widgets}")}{(sync ? "\nsync" : "")}{ScenePart(sceneId, scenes, revisions)}{standby}")))[..16];
+
+    /// <summary>The standby asked by hand, over once <paramref name="now"/> passed its end.</summary>
+    public static string Standby(Screen screen, DateTimeOffset now) =>
+        screen.SleepsByHand(now) ? $"\nsleep:{screen.SleepSince?.UtcTicks}:{screen.SleepUntil?.UtcTicks}" : "";
 
     /// <summary>A screen without scene keeps its revision; with scenes, the scene shown, the frozen scenes and their parts' revisions count (ADR 0027).</summary>
     private static string ScenePart(Guid? sceneId, string scenes, Func<Guid, int?>? revisions) =>

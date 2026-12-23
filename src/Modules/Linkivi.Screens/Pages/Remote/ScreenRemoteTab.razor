@@ -1,0 +1,119 @@
+@* The « À distance » tab of the window of a screen (rules 52 to 61; maquette ecrans-piloter-a-distance.html). remote.js reads the page again while
+   an action is on its way, and swaps this part. *@
+@inject IStringLocalizer<RemoteText> T
+
+<div class="tab-remote" data-remote-live data-moving="@(View.Moving ? "true" : null)">
+  @if (!View.Offered)
+  {
+    <div class="remote-set remote-locked">
+      <span class="remote-line"><Icon Name="lock" Class="i-sm" /><b>@T["LockedTitle"]</b></span>
+      <p class="hint">@T["LockedText"]</p>
+      @if (UpgradeUrl is { } upgrade)
+      {
+        <a class="btn btn-secondary" href="@upgrade">@T["Upgrade"]</a>
+      }
+    </div>
+  }
+  else if (Offline)
+  {
+    <div class="remote-set"><div class="remote-note is-warn"><Icon Name="wifi-off" Class="i-sm" /><span>@T["OfflineNote"]</span></div></div>
+  }
+  @if (CanEdit && (View.Offered || Screen.Sleep is not null))
+  {
+    <div class="remote-set">
+      <div class="remote-row">
+        <div>
+          <b>@(Asleep ? T["AsleepTitle"] : T["AwakeTitle"])</b>
+          <span class="hint">@Now</span>
+        </div>
+        @if (Asleep)
+        {
+          <button class="btn btn-primary" type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Wake)" data-show="work" disabled="@Offline"><Icon Name="sun" Class="i-sm" />@T[Screen.Sleep is null ? "WakeProgrammed" : "Wake"]</button>
+        }
+        else if (Offline)
+        {
+          <button class="btn btn-secondary" type="button" disabled><Icon Name="moon" Class="i-sm" />@T["PutToSleep"]</button>
+        }
+        else
+        {
+          <a class="btn btn-secondary" href="@(new RemoteAsk(RemoteAction.Sleep, Target, FromTab: true).SleepUrl)"><Icon Name="moon" Class="i-sm" />@T["PutToSleep"]</a>
+        }
+      </div>
+      <span class="hint">@T[Asleep && Screen.Sleep is null ? "WakeProgrammedHint" : Screen.Device.PlayerType == "raspberry" ? "SleepOffHint" : "SleepBlackHint"]</span>
+    </div>
+  }
+  @if (CanEdit && View.Offered)
+  {
+    <div class="remote-set">
+      <div class="remote-row">
+        <div>
+          <b>@T["PublicationTitle"]</b>
+          <span class="hint" data-remote-publication>@RemoteWords.Publication(View, T)</span>
+        </div>
+        <button class="btn btn-publish" type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Publish)" disabled="@(Offline || View.Refresh is not null)"><Icon Name="send" Class="i-sm" />@T["ForcePublish"]</button>
+      </div>
+      @if (View.Refresh is { } percent)
+      {
+        <span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@percent" aria-label="@T["PublicationTitle"]"><span style="width:@(percent)%"></span></span>
+      }
+      <span class="hint">@T["ForceHint"]</span>
+    </div>
+    <div class="remote-set">
+      <div class="remote-row">
+        <div>
+          <b>@T["PlayerTitle"]</b>
+          <span class="hint">@T["RestartHint"]</span>
+        </div>
+        <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Restart)" data-show="work" disabled="@Offline"><Icon Name="refresh" Class="i-sm" />@T["Restart"]</button>
+      </div>
+    </div>
+  }
+  @if (View.Lines.Count > 0)
+  {
+    <div class="remote-set">
+      <h3>@T["LastActions"]</h3>
+      <ul class="remote-log">
+        @foreach (var line in View.Lines)
+        {
+          <li class="@(line.State == CommandState.Dropped ? "is-dropped" : "")" data-command="@line.State">
+            <time>@RemoteWords.Moment(line.At, line.Today)</time>
+            <span>@T[$"Action{line.Action}"]@(line.By is { } by ? $" · {by}" : "")@if (line.State != CommandState.Received) {<em>@T[$"State{line.State}"]</em>}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenDetails Screen { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public RemoteView View { get; set; } = null!;
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  /// <summary>Now, in the company's time.</summary>
+  [Parameter]
+  public DateTime Local { get; set; }
+
+  /// <summary>Where the owner takes the offer that has it; null for everyone else.</summary>
+  [Parameter]
+  public string? UpgradeUrl { get; set; }
+
+  private RemoteTarget Target => RemoteTarget.Screen(Screen.Id);
+
+  private bool Offline => Screen.State == ScreenState.Offline;
+
+  private bool Asleep => Screen.Sleep is not null || Screen.Agenda is { Current.Sleep: true };
+
+  private string Now =>
+    Screen.Sleep is { } sleep ? RemoteWords.Sleep(sleep, Local, T)
+    : Screen.Agenda is { Current.Sleep: true } agenda ? agenda.Until is { } until ? T["ProgrammedUntil", ScheduleText.Time(until)] : T["Programmed"]
+    : (Screen.Agenda is { } now ? now.Current.Playlist : Screen.Scene?.Name ?? Screen.PlaylistName) is { } shown ? T["Showing", shown]
+    : T["ShowingNothing"];
+
+  private string Ask(RemoteAction action) => new RemoteAsk(action, Target, FromTab: true).Value;
+}

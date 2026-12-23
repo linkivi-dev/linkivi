@@ -1,0 +1,49 @@
+@* The « … » menu of a screen's card (rule 52): the design of the Composition card's (charte, « Menus »). Offline or not in the offer: see the callers. *@
+@inject IStringLocalizer<RemoteText> T
+
+@if (CanEdit || SeesImage)
+{
+  <details class="row-menu screen-more">
+    <summary class="icon-btn" title="@T["More", Screen.Name]" aria-label="@T["More", Screen.Name]"><Icon Name="more" Class="i-sm" /></summary>
+    <nav class="menu" aria-label="@T["More", Screen.Name]">
+      @if (Offline)
+      {
+        <p class="menu-note">@T["MenuOffline"]</p>
+      }
+      @if (SeesImage)
+      {
+        <a href="@(Offline || Asleep ? null : $"/screens?open={Screen.Id}&tab=remote&see=true")" aria-disabled="@(Offline || Asleep ? "true" : null)"><Icon Name="eye" Class="i-sm" />@T["SeeImage"]</a>
+      }
+      @if (CanEdit)
+      {
+        @if (Asleep)
+        {
+          <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Wake)" data-show="work"><Icon Name="sun" Class="i-sm" />@T[Screen.Sleep is null ? "WakeProgrammed" : "Wake"]</button>
+        }
+        else
+        {
+          <a href="@(Offline ? null : new RemoteAsk(RemoteAction.Sleep, RemoteTarget.Screen(Screen.Id)).SleepUrl)" aria-disabled="@(Offline ? "true" : null)"><Icon Name="moon" Class="i-sm" />@T["PutToSleep"]</a>
+        }
+        <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Restart)" data-show="work" disabled="@Offline"><Icon Name="refresh" Class="i-sm" />@T["RestartPlayer"]</button>
+        <button type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Publish)" disabled="@Offline"><Icon Name="send" Class="i-sm" />@T["ForcePublish"]</button>
+      }
+    </nav>
+  </details>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenRow Screen { get; set; } = null!;
+
+  /// <summary>A viewer may only ask for an image (rule 60).</summary>
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  private bool Offline => Screen.State == ScreenState.Offline;
+
+  private bool Asleep => Screen.State == ScreenState.Asleep;
+
+  private bool SeesImage => ScreenRemote.GivesImages(Screen.Device.PlayerType);
+
+  private string Ask(RemoteAction action) => new RemoteAsk(action, RemoteTarget.Screen(Screen.Id)).Value;
+}

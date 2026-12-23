@@ -1,0 +1,46 @@
+@* « Voir l'aperçu » (rule 58), at the right of the « À distance » tab: one image per click, asked by remote.js, never by itself. *@
+@inject IStringLocalizer<RemoteText> T
+
+<div class="preview remote-shot" data-shot="@(Reason is null ? $"/screens/{Screen.Id}/shot" : null)" data-see="@(See ? "true" : null)" data-taken="@T["TakenAt", "{0}"]" data-error="@T["ShotFailed"]">
+  <div class="preview-head">
+    <span class="hint" data-shot-time>@T["ShotLead"]</span>
+    <button class="btn btn-secondary btn-small" type="button" data-shot-ask hidden><Icon Name="refresh" Class="i-sm" />@T["NewImage"]</button>
+  </div>
+  <div class="screen-stage-area">
+    <div class="preview-stage screen-stage remote-stage">
+      @if (Reason is var (icon, text))
+      {
+        <div class="remote-msg"><Icon Name="@icon" /><span>@text</span></div>
+      }
+      else
+      {
+        <div class="remote-msg" data-shot-start>
+          <button class="btn btn-secondary" type="button" data-shot-ask><Icon Name="eye" Class="i-sm" />@T["SeeImage"]</button>
+          <span data-shot-text role="status">@T["ShotHint"]</span>
+        </div>
+        <div class="remote-msg" data-shot-wait role="status" hidden><span class="remote-ring" aria-hidden="true"></span><span>@T["ShotWait"]</span></div>
+        <img alt="@T["ShotAlt", Screen.Name]" data-shot-image hidden />
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ScreenDetails Screen { get; set; } = null!;
+
+  [Parameter]
+  public bool Offered { get; set; }
+
+  /// <summary>Opened by « Voir l'aperçu » of a card: that click asks for the image.</summary>
+  [Parameter]
+  public bool See { get; set; }
+
+  /// <summary>Why there is no image to ask for.</summary>
+  private (string Icon, string Text)? Reason =>
+    !Offered ? ("lock", T["ShotLocked"].Value)
+    : Screen.State == ScreenState.Offline ? ("wifi-off", T["ShotOffline"].Value)
+    : !ScreenRemote.GivesImages(Screen.Device.PlayerType) ? ("eye", T["ShotBrowser"].Value)
+    : Screen.Sleep is not null || Screen.State == ScreenState.Asleep ? ("moon", T[Screen.Device.PlayerType == "raspberry" ? "ShotOff" : "ShotBlack"].Value)
+    : null;
+}

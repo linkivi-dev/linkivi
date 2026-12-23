@@ -47,19 +47,42 @@ export async function state(token: string): Promise<PlayerState> {
 }
 
 export async function heartbeat(token: string, body: PlayerHeartbeat): Promise<void> {
-  await checked(await fetch(`${prefix}/heartbeat`, {
-    method: "POST",
-    headers: { ...bearer(token), "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  }));
+  await send(token, "heartbeat", body);
+}
+
+function send(token: string, path: string, body: unknown): Promise<Response> {
+  return post(token, path, JSON.stringify(body), "application/json");
+}
+
+async function post(token: string, path: string, body: BodyInit | null, type?: string): Promise<Response> {
+  return checked(await fetch(`${prefix}/${path}`, { method: "POST", headers: { ...bearer(token), ...(type ? { "Content-Type": type } : {}) }, body }));
+}
+
+/** The device received the order and is about to do it; false when it must not: too late, or received already (rule 43). */
+export async function receive(token: string, id: string): Promise<boolean> {
+  return (await fetch(`${prefix}/commands/${id}/receipt`, { method: "POST", headers: bearer(token) })).status === 204;
+}
+
+/** How far the device is in taking all its files again, from 0 to 100 (rule 46). */
+export async function progress(token: string, id: string, percent: number): Promise<void> {
+  await send(token, `commands/${id}/progress`, { percent } satisfies components["schemas"]["PlayerRefresh"]);
+}
+
+export async function sendCapture(token: string, id: string, image: Blob): Promise<void> {
+  await post(token, `captures/${id}`, image, "image/jpeg");
+}
+
+export async function captureFailed(token: string, id: string, reason: "unsupported" | "failed"): Promise<void> {
+  await send(token, `captures/${id}/failure`, { reason } satisfies components["schemas"]["PlayerNoCapture"]);
 }
 
 /**
  * Downloads an image or a video, telling the share received so far when the server gives the size; the body is handed on as it arrives,
- * so that a big video is written to the device without ever being whole in memory.
+ * so that a big video is written to the device without ever being whole in memory. `anew` passes over the browser's own cache.
  */
-export async function download(token: string, url: string, onShare: (share: number) => void): Promise<Response> {
-  const response = await checked(await fromStoreOrServer(token, url));
+export async function download(token: string, url: string, onShare: (share: number) => void, anew = false): Promise<Response> {
+  const get: typeof fetch = anew ? (address, init) => fetch(address, { ...init, cache: "reload" }) : fetch;
+  const response = await checked(await fromStoreOrServer(token, url, get));
   const size = Number(response.headers.get("Content-Length"));
   if (!response.body || !(size > 0)) {
     return response;

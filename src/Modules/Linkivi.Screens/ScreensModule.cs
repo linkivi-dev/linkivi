@@ -20,6 +20,11 @@ public sealed class ScreensModule : IModule
         services.Configure<PlayerOptions>(configuration.GetSection("Player"));
         services.AddModuleDbContext<ScreensDbContext>();
         services.AddSingleton<ScreenSignals>();
+        services.AddSingleton<Remote.ScreenShots>();
+        services.AddSingleton<Remote.RefreshProgress>();
+        services.AddScoped<Remote.ScreenCommands>();
+        services.AddScoped<Remote.ScreenRemote>();
+        services.AddScoped<Remote.RemoteViews>();
         services.AddSingleton<PlayerBuild>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenCensus, ScreenCensus>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenPulse, ScreenPulseReader>();
@@ -73,6 +78,7 @@ public sealed class ScreensModule : IModule
         RaspberryPiPackage.Map(endpoints);
         Pages.ScreenLiveEndpoint.Map(endpoints);
         Pages.ScreenCodeEndpoint.Map(endpoints);
+        Pages.Remote.ScreenShotEndpoint.Map(endpoints);
         endpoints.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
     }
 }

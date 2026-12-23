@@ -1,20 +1,26 @@
+using Linkivi.Screens.Remote;
 using Microsoft.AspNetCore.Http;
 
 namespace Linkivi.Screens.Player;
 
 /// <summary>
-/// The live stream of a device (ADR 0010): the revision to show at once, then each new one, and a
+/// The live stream of a device (ADR 0010): the revision to show at once, then each new one, the orders of a person (ADR 0051), and a
 /// comment now and then so that proxies keep the connection open.
 /// </summary>
 internal static class PlayerEvents
 {
-    public static async Task StreamAsync(HttpContext http, Screen screen, PlayerService player, ScreenSignals signals, TimeSpan keepAlive, CancellationToken cancellationToken)
+    public static async Task StreamAsync(HttpContext http, Screen screen, PlayerService player, ScreenCommands commands, ScreenSignals signals, TimeSpan keepAlive, CancellationToken cancellationToken)
     {
         using var listener = signals.Listen(screen.Id);
         http.Response.ContentType = "text/event-stream";
         http.Response.Headers.CacheControl = "no-cache";
         http.Response.Headers["X-Accel-Buffering"] = "no";
-        await WriteAsync(http, Revision(await player.RevisionAsync(screen, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+        await WriteAsync(http, new ScreenNews(ScreenNews.Revision, await player.RevisionAsync(screen, cancellationToken).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
+        foreach (var order in await commands.WaitingAsync(screen.Id, cancellationToken).ConfigureAwait(false))
+        {
+            await WriteAsync(http, new ScreenNews(ScreenNews.Command, order), cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
             while (true)
@@ -24,7 +30,7 @@ internal static class PlayerEvents
                 bool more;
                 try
                 {
-                    more = await listener.Revisions.WaitToReadAsync(wait.Token).ConfigureAwait(false);
+                    more = await listener.News.WaitToReadAsync(wait.Token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
@@ -37,9 +43,9 @@ internal static class PlayerEvents
                     return;
                 }
 
-                while (listener.Revisions.TryRead(out var revision))
+                while (listener.News.TryRead(out var news))
                 {
-                    await WriteAsync(http, Revision(revision), cancellationToken).ConfigureAwait(false);
+                    await WriteAsync(http, news, cancellationToken).ConfigureAwait(false);
                 }
             }
         }
@@ -48,7 +54,8 @@ internal static class PlayerEvents
         }
     }
 
-    private static string Revision(string revision) => $"event: revision\ndata: {revision}\n\n";
+    private static Task WriteAsync(HttpContext http, ScreenNews news, CancellationToken cancellationToken) =>
+        WriteAsync(http, $"event: {news.Event}\ndata: {news.Data}\n\n", cancellationToken);
 
     private static async Task WriteAsync(HttpContext http, string text, CancellationToken cancellationToken)
     {

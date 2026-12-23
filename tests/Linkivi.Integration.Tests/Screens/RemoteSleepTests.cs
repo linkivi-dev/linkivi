@@ -1,0 +1,117 @@
+using Linkivi.Integration.Tests.Accounts;
+using Linkivi.Screens.Remote;
+using static Linkivi.Integration.Tests.Organizations.OrganizationSteps;
+using static Linkivi.Integration.Tests.Screens.RemoteSteps;
+using static Linkivi.Integration.Tests.Screens.ScreenPairingTests;
+using static Linkivi.Integration.Tests.Screens.ScreenSteps;
+
+namespace Linkivi.Integration.Tests.Screens;
+
+/// <summary>Putting a screen to sleep and waking it by hand (ecrans.md, rules 53, 54 and 59).</summary>
+public class RemoteSleepTests(PostgresFixture postgres)
+{
+    private const string Owner = "claire@horizon-sa.test";
+
+    [Fact]
+    public async Task A_screen_sleeps_at_once_until_someone_wakes_it_and_the_pages_say_who_asked()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0]);
+        var device = Device(host, token);
+        await AliveAsync(device);
+        var before = await StateAsync(device);
+
+        var window = await PageAsync(owner, $"/screens?sleep={screen}");
+        var slept = await DoAsync(owner, RemoteAction.Sleep, screen, more: ("Until", "woken"));
+        var asleep = await StateAsync(device);
+        var page = await PageAsync(owner, slept.Headers.Location!.PathAndQuery);
+        var tab = await PageAsync(owner, $"/screens?open={screen}&tab=remote");
+        var woken = await DoAsync(owner, RemoteAction.Wake, screen);
+        var awake = await StateAsync(device);
+        var twice = await TextAsync(await DoAsync(owner, RemoteAction.Wake, screen));
+
+        Assert.Contains("Jusqu’à ce que je le réveille", window, StringComparison.Ordinal);
+        Assert.Contains("Jusqu’à demain 07:00", window, StringComparison.Ordinal);
+        Assert.Null(before.Sleep);
+        Assert.NotNull(asleep.Sleep);
+        Assert.Null(asleep.Sleep.Until);
+        Assert.NotEqual(before.Revision, asleep.Revision);
+        Assert.Contains("« Accueil 1 » se met en veille.", page, StringComparison.Ordinal);
+        Assert.Contains("En veille depuis", page, StringComparison.Ordinal);
+        Assert.Contains("screen-shot is-sleep", page, StringComparison.Ordinal);
+        Assert.Contains("Réveiller", page, StringComparison.Ordinal);
+        Assert.Contains("Mise en veille · ", tab, StringComparison.Ordinal);
+        Assert.Contains("data-command=\"Received\"", tab, StringComparison.Ordinal);
+        Assert.Contains("done=RemoteWake", woken.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
+        Assert.Null(awake.Sleep);
+        Assert.Null(awake.AwakeUntil);
+        Assert.Contains("Cet écran est déjà réveillé.", twice, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Until_tomorrow_ends_at_seven_in_the_company_s_time()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0]);
+        var device = Device(host, token);
+        await AliveAsync(device);
+        var zone = await InAsync(host, horizon, db => Task.FromResult(TimeZoneInfo.FindSystemTimeZoneById(db.Organizations.Single().TimeZone)));
+
+        await DoAsync(owner, RemoteAction.Sleep, screen, more: ("Until", "morning"));
+        var until = (await StateAsync(device)).Sleep?.Until;
+
+        Assert.NotNull(until);
+        var local = TimeZoneInfo.ConvertTime(until.Value, zone);
+        Assert.Equal(new TimeSpan(7, 0, 0), local.TimeOfDay);
+        Assert.Equal(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).Date.AddDays(1), local.Date);
+        Assert.Contains("En veille jusqu’à demain 07:00", await PageAsync(owner, "/screens"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_sleep_the_screen_did_not_receive_in_a_minute_is_dropped_and_leaves_it_as_before()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", (await ZonesAsync(host, horizon))[0]);
+        var device = Device(host, token);
+        await AliveAsync(device);
+        await DoAsync(owner, RemoteAction.Sleep, screen);
+        await AgeAsync(host, horizon);
+
+        var state = await StateAsync(device);
+        var tab = await PageAsync(owner, $"/screens?open={screen}&tab=remote");
+
+        Assert.Null(state.Sleep);
+        Assert.Contains("pas reçue par l’écran", tab, StringComparison.Ordinal);
+        Assert.Equal([CommandState.Dropped], (await CommandsAsync(host, horizon)).Select(c => c.State));
+    }
+
+    [Fact]
+    public async Task The_screens_of_a_zone_sleep_together_and_the_offline_ones_are_told()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var zone = (await ZonesAsync(host, horizon))[0];
+        var devices = new List<HttpClient>();
+        foreach (var name in new[] { "Accueil 1", "Accueil 2" })
+        {
+            devices.Add(Device(host, (await PairAsync(host, owner, name, zone)).Token));
+            await AliveAsync(devices[^1]);
+        }
+
+        var (off, _) = await PairAsync(host, owner, "Accueil 3", zone);
+
+        var slept = await PageAsync(owner, (await DoAsync(owner, RemoteAction.Sleep, zone, zone: true)).Headers.Location!.PathAndQuery);
+        var alone = await TextAsync(await DoAsync(owner, RemoteAction.Sleep, off));
+
+        Assert.Contains("2 écrans se mettent en veille. 1 écran hors ligne n’a rien reçu.", slept, StringComparison.Ordinal);
+        Assert.All(devices, d => Assert.NotNull(StateAsync(d).Result.Sleep));
+        Assert.Contains("Cet écran est hors ligne : il n’a rien reçu.", alone, StringComparison.Ordinal);
+    }
+}

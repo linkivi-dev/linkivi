@@ -94,7 +94,22 @@ public sealed record PlayerState(
     /// no widget. A player that does not know it shows its neutral screen, the loop being empty.
     /// </summary>
     public bool? Suspended { get; init; }
+
+    /// <summary>
+    /// Someone put the screen to sleep (ecrans.md, rule 53; ADR 0051): it shows nothing, whatever its slots, until the end given or a state
+    /// without it. A player that does not know it goes on showing its content.
+    /// </summary>
+    public PlayerSleep? Sleep { get; init; }
 }
+
+/// <summary>A standby asked by hand: over at <paramref name="Until"/>, or when someone wakes the screen when it is null.</summary>
+public sealed record PlayerSleep(DateTimeOffset? Until);
+
+/// <summary>How far a device is, in percent, in taking all its files again (players.md, rule 46).</summary>
+public sealed record PlayerRefresh(int Percent);
+
+/// <summary>Why a device gives no image: « unsupported » (its app does not know how) or « failed ».</summary>
+public sealed record PlayerNoCapture(string? Reason);
 
 /// <summary>A part of a scene: its share of the screen (<paramref name="Weight"/> 1 or 2, counted against the others) and its loop.</summary>
 public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);

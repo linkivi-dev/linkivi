@@ -29,3 +29,9 @@ test("the revisions are read from the event stream, even cut in the middle", () 
   assert.deepEqual(second.revisions, ["def"]);
   assert.equal(second.rest, "");
 });
+
+test("the orders are read from the stream next to the revisions; what is not understood is left out", () => {
+  const read = readEvents('event: command\ndata: {"id":"a1","action":"restart"}\n\nevent: revision\ndata: abc\n\nevent: command\ndata: {oops\n\n');
+  assert.deepEqual(read.commands, [{ id: "a1", action: "restart" }]);
+  assert.deepEqual(read.revisions, ["abc"]);
+});
