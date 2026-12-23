@@ -6,7 +6,7 @@
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="health-dialog">@Title</h2>
-      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     @if (Wide)
     {
@@ -17,7 +17,7 @@
       <div class="modal-body">@ChildContent</div>
     }
     <div class="modal-foot">
-      <a class="btn btn-secondary" href="@ConsoleLayout.HealthPath">@T["Back"]</a>
+      <a class="btn btn-secondary" href="@Back">@T["Back"]</a>
       @Action
     </div>
   </form>
@@ -29,6 +29,10 @@
 
   [Parameter, EditorRequired]
   public string Title { get; set; } = "";
+
+  /// <summary>Where the window was opened from.</summary>
+  [Parameter]
+  public string Back { get; set; } = ConsoleLayout.HealthPath;
 
   [Parameter]
   public bool Wide { get; set; }

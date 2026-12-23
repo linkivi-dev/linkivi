@@ -37,12 +37,11 @@ public partial class ConsoleHealthTests
         await team.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignInAsync(team, RunningLinkivi.TeamEmail, AccountJourneys.Password);
         await team.GetByRole(AriaRole.Link, new() { Name = "État du serveur" }).ClickAsync();
-        await team.GetByRole(AriaRole.Button, new() { Name = "Vérifier maintenant" }).ClickAsync();
+        await team.GetByRole(AriaRole.Button, new() { Name = "Vérifier à nouveau" }).ClickAsync();
         await Assertions.Expect(team.Locator("[data-summary] h2")).ToHaveTextAsync("1 problème, 2 points à surveiller");
         await Assertions.Expect(team.Locator("[data-health-count]")).ToHaveTextAsync("1");
-        await Assertions.Expect(team.Locator("#Backup")).ToContainTextAsync("sudo linkivi-sauvegarde");
-        await Assertions.Expect(team.Locator("[data-conversion]")).ToHaveCountAsync(3);
-        await Assertions.Expect(team.Locator("[data-health]")).Not.ToContainTextAsync("Visite");
+        await Assertions.Expect(team.Locator("[data-card]")).ToHaveCountAsync(6);
+        await Assertions.Expect(team.Locator("[data-card=Backup]")).ToContainTextAsync("sans réussite");
         await RunningLinkivi.AssertFitsTheWindowAsync(team);
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur");
         await team.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
@@ -54,26 +53,46 @@ public partial class ConsoleHealthTests
         await team.SetViewportSizeAsync(1440, 900);
 
         var dialog = team.GetByRole(AriaRole.Dialog);
+        var close = dialog.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).First;
+        await team.Locator("[data-point=Backup]").GetByRole(AriaRole.Link, new() { Name = "Voir la commande" }).ClickAsync();
+        await Assertions.Expect(dialog.Locator("#Backup")).ToContainTextAsync("sudo linkivi-sauvegarde");
+        await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-sauvegardes");
+        await close.ClickAsync();
+        foreach (var card in new[] { "Server", "Outside", "Screens" })
+        {
+            await team.Locator($"[data-card={card}]").ClickAsync();
+            await RunningLinkivi.AssertFitsTheWindowAsync(team);
+            await RunningLinkivi.CaptureAsync(team, $"console-etat-serveur-{card}");
+            await close.ClickAsync();
+        }
+
         await team.Locator("[data-point=PcCopy]").GetByRole(AriaRole.Link, new() { Name = "Noter une copie" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-copie");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Noter la copie" }).ClickAsync();
         await Assertions.Expect(team.Locator("[data-point=PcCopy]")).ToHaveCountAsync(0);
 
-        await team.Locator("[data-conversion=Running]").GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
+        await team.Locator("[data-card=Videos]").ClickAsync();
+        await Assertions.Expect(dialog.Locator("[data-conversion]")).ToHaveCountAsync(3);
+        await Assertions.Expect(dialog).Not.ToContainTextAsync("Visite");
+        await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-videos");
+        await dialog.Locator("[data-conversion=Running]").GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-annuler");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Annuler la conversion" }).ClickAsync();
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("La conversion est annulée.");
-        await team.Locator("[data-conversion=Failed]").GetByRole(AriaRole.Button, new() { Name = "Relancer" }).ClickAsync();
+        await team.Locator("[data-card=Videos]").ClickAsync();
+        await dialog.Locator("[data-conversion=Failed]").GetByRole(AriaRole.Button, new() { Name = "Relancer" }).ClickAsync();
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("La conversion est relancée.");
-        await Assertions.Expect(team.Locator("[data-conversion=Failed]")).ToHaveCountAsync(0);
+        await Assertions.Expect(team.Locator("[data-card=Videos]")).ToContainTextAsync("1 en cours");
 
-        await Assertions.Expect(team.Locator("[data-health]")).Not.ToContainTextAsync("Rachat");
+        await team.Locator("[data-card=Errors]").ClickAsync();
+        await Assertions.Expect(dialog).Not.ToContainTextAsync("Rachat");
         await team.Locator("[data-error]").GetByRole(AriaRole.Link, new() { Name = "Détail" }).ClickAsync();
         await Assertions.Expect(dialog).ToContainTextAsync("System.InvalidOperationException: No list named '***'");
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-erreur");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Copier pour Claude" }).ClickAsync();
         await Assertions.Expect(dialog.GetByText("Copié")).ToBeVisibleAsync();
         await dialog.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).Last.ClickAsync();
+        await close.ClickAsync();
 
         await team.GetByRole(AriaRole.Link, new() { Name = "Alertes" }).ClickAsync();
         await dialog.GetByLabel("Envoyer à").FillAsync("garde@linkivi.test");
@@ -85,10 +104,11 @@ public partial class ConsoleHealthTests
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync("Les alertes sont enregistrées.");
 
+        await team.Locator("[data-card=Videos]").ClickAsync();
         await team.Locator("[data-conversion=Running]").GetByRole(AriaRole.Link, new() { Name = "Annuler" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Annuler la conversion" }).ClickAsync();
         fake.Reading = good;
-        await team.GetByRole(AriaRole.Button, new() { Name = "Vérifier maintenant" }).ClickAsync();
+        await team.GetByRole(AriaRole.Button, new() { Name = "Vérifier à nouveau" }).ClickAsync();
         await Assertions.Expect(team.Locator("[data-summary] h2")).ToHaveTextAsync("Tout va bien");
         await RunningLinkivi.CaptureAsync(team, "console-etat-serveur-bien");
     }

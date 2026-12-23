@@ -5,9 +5,8 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>État du serveur</value></data>
-  <data name="Intro" xml:space="preserve"><value>Le serveur, ses sauvegardes et l'application.</value></data>
   <data name="Alerts" xml:space="preserve"><value>Alertes</value></data>
-  <data name="Check" xml:space="preserve"><value>Vérifier maintenant</value></data>
+  <data name="Check" xml:space="preserve"><value>Vérifier à nouveau</value></data>
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Back" xml:space="preserve"><value>Retour</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
@@ -38,9 +37,7 @@
   <data name="Problem_n" xml:space="preserve"><value>{0} problèmes</value></data>
   <data name="Watch_1" xml:space="preserve"><value>{0} point à surveiller</value></data>
   <data name="Watch_n" xml:space="preserve"><value>{0} points à surveiller</value></data>
-  <data name="StillPlaying" xml:space="preserve"><value>Les écrans continuent de jouer ce qu'ils ont déjà reçu.</value></data>
   <data name="CheckedAt" xml:space="preserve"><value>Vérifié à {0}.</value></data>
-  <data name="QuietFor" xml:space="preserve"><value>Aucun problème depuis {0}.</value></data>
   <data name="Point_Conversion" xml:space="preserve"><value>Une conversion est bloquée depuis {0}, {1}</value></data>
   <data name="Waiting_0" xml:space="preserve"><value>aucune autre vidéo n'attend</value></data>
   <data name="Waiting_1" xml:space="preserve"><value>{0} vidéo attend</value></data>
@@ -77,10 +74,8 @@
   <data name="Size_KB" xml:space="preserve"><value>{0} Ko</value></data>
   <data name="Size_MB" xml:space="preserve"><value>{0} Mo</value></data>
   <data name="Size_GB" xml:space="preserve"><value>{0} Go</value></data>
-  <data name="Conversions" xml:space="preserve"><value>Conversions de vidéos</value></data>
   <data name="OneAtATime" xml:space="preserve"><value>Une vidéo à la fois, pour tous les clients.</value></data>
   <data name="NoConversion" xml:space="preserve"><value>Aucune vidéo n'attend.</value></data>
-  <data name="CountNone" xml:space="preserve"><value>Aucune en cours.</value></data>
   <data name="Count_Stuck_1" xml:space="preserve"><value>{0} bloquée</value></data>
   <data name="Count_Stuck_n" xml:space="preserve"><value>{0} bloquées</value></data>
   <data name="Count_Running_1" xml:space="preserve"><value>{0} en cours</value></data>
@@ -104,9 +99,6 @@
   <data name="Failure_Cancelled" xml:space="preserve"><value>Annulée ici.</value></data>
   <data name="Failure_Interrupted" xml:space="preserve"><value>Interrompue par un redémarrage de Linkivi.</value></data>
   <data name="SourceGone" xml:space="preserve"><value>La vidéo d'origine n'est plus là : le client doit l'importer à nouveau.</value></data>
-  <data name="Server" xml:space="preserve"><value>Serveur</value></data>
-  <data name="ServerText" xml:space="preserve"><value>{0}, allumé depuis {1}.</value></data>
-  <data name="ServerUnread" xml:space="preserve"><value>La machine sur laquelle tourne Linkivi.</value></data>
   <data name="Disk" xml:space="preserve"><value>Disque</value></data>
   <data name="DiskOf" xml:space="preserve"><value>du disque utilisés, sur {0}</value></data>
   <data name="DiskLabel" xml:space="preserve"><value>Disque utilisé à {0} %</value></data>
@@ -122,14 +114,11 @@
   <data name="DiskHelp" xml:space="preserve"><value>Les médias peuvent partir dans le stockage objet, dans</value></data>
   <data name="DiskHelpLink" xml:space="preserve"><value>Intégrations</value></data>
   <data name="WorkFiles" xml:space="preserve"><value>Fichiers temporaires</value></data>
-  <data name="WorkEmpty" xml:space="preserve"><value>Aucun</value></data>
-  <data name="WorkUsed" xml:space="preserve"><value>{0}, tous utilisés par des vidéos</value></data>
+  <data name="WorkEmpty" xml:space="preserve"><value>Aucun fichier temporaire.</value></data>
+  <data name="WorkUsed" xml:space="preserve"><value>Fichiers temporaires : {0}, tous utilisés.</value></data>
   <data name="WorkForgotten" xml:space="preserve"><value>{0}, dont {1} oubliés ({2})</value></data>
-  <data name="Memory" xml:space="preserve"><value>Mémoire</value></data>
   <data name="MemoryText" xml:space="preserve"><value>{0} utilisés sur {1}</value></data>
-  <data name="Processor" xml:space="preserve"><value>Processeur</value></data>
-  <data name="ProcessorText" xml:space="preserve"><value>{0} % en moyenne sur 15 minutes</value></data>
-  <data name="Updates" xml:space="preserve"><value>Mises à jour de Debian</value></data>
+  <data name="ProcessorText" xml:space="preserve"><value>processeur à {0} % en moyenne sur 15 minutes</value></data>
   <data name="UpToDate" xml:space="preserve"><value>À jour.</value></data>
   <data name="Pending_1" xml:space="preserve"><value>{0} mise à jour en attente</value></data>
   <data name="Pending_n" xml:space="preserve"><value>{0} mises à jour en attente</value></data>
@@ -137,8 +126,6 @@
   <data name="OfSecurity_n" xml:space="preserve"><value>dont {0} de sécurité</value></data>
   <data name="RestartNeeded" xml:space="preserve"><value>Un redémarrage est nécessaire.</value></data>
   <data name="NoRestart" xml:space="preserve"><value>Aucun redémarrage nécessaire.</value></data>
-  <data name="Backups" xml:space="preserve"><value>Sauvegardes</value></data>
-  <data name="BackupsText" xml:space="preserve"><value>La base et les réglages, chaque nuit.</value></data>
   <data name="Backup" xml:space="preserve"><value>Sauvegarde de la nuit</value></data>
   <data name="BackupLast" xml:space="preserve"><value>Dernière réussie : {0}, il y a {1}. {2}, {3} gardées.</value></data>
   <data name="BackupNone" xml:space="preserve"><value>Aucune sauvegarde trouvée</value></data>
@@ -152,15 +139,10 @@
   <data name="PcCopyNever" xml:space="preserve"><value>Aucune notée. Sans elle, tout se perd avec le serveur.</value></data>
   <data name="Ago" xml:space="preserve"><value>il y a {0}</value></data>
   <data name="Today" xml:space="preserve"><value>aujourd'hui</value></data>
-  <data name="Services" xml:space="preserve"><value>Services</value></data>
-  <data name="ServicesText" xml:space="preserve"><value>Les programmes qui font tourner Linkivi.</value></data>
   <data name="Unit_Running" xml:space="preserve"><value>En marche</value></data>
   <data name="Unit_Stopped" xml:space="preserve"><value>Arrêté</value></data>
   <data name="Unit_Missing" xml:space="preserve"><value>Non installé</value></data>
   <data name="Unit_Unknown" xml:space="preserve"><value>Non mesuré</value></data>
-  <data name="LinkiviText" xml:space="preserve"><value>Version {0} · démarré le {1}</value></data>
-  <data name="DatabaseText" xml:space="preserve"><value>Répond en {0} ms</value></data>
-  <data name="CaddyText" xml:space="preserve"><value>Reçoit les visites en HTTPS</value></data>
   <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
   <data name="CertificatesText" xml:space="preserve"><value>{0} : valables jusqu'au {1}</value></data>
   <data name="CertificatesWhy" xml:space="preserve"><value>Caddy les renouvelle seul. Pour lire pourquoi il n'y arrive pas, sur le serveur :</value></data>
@@ -216,13 +198,9 @@
 
 État du serveur : {0}</value></data>
   <data name="Point_CertificateNone" xml:space="preserve"><value>{0} ne présente plus de certificat</value></data>
-  <data name="Application" xml:space="preserve"><value>Application</value></data>
-  <data name="ApplicationText" xml:space="preserve"><value>Ce dont les clients se servent.</value></data>
-  <data name="Screens" xml:space="preserve"><value>Écrans</value></data>
   <data name="ScreensText" xml:space="preserve"><value>{0} en ligne sur {1}</value></data>
   <data name="Point_Screens" xml:space="preserve"><value>{0} écrans sur {1} ont perdu le contact presque en même temps, chez {2} clients</value></data>
   <data name="Advice_Screens" xml:space="preserve"><value>Le problème vient sans doute du serveur ou du réseau.</value></data>
-  <data name="Emails" xml:space="preserve"><value>E-mails</value></data>
   <data name="EmailsText" xml:space="preserve"><value>{0} envoyés en 24 h, aucun échec</value></data>
   <data name="EmailsFailedText" xml:space="preserve"><value>{0} envoyés en 24 h, {1} en échec : {2}</value></data>
   <data name="Trouble_NotSet" xml:space="preserve"><value>aucun serveur d'envoi n'est réglé</value></data>
@@ -234,20 +212,12 @@
   <data name="EmailsFailed_1" xml:space="preserve"><value>{0} e-mail n'est pas parti en 24 h</value></data>
   <data name="EmailsFailed_n" xml:space="preserve"><value>{0} e-mails ne sont pas partis en 24 h</value></data>
   <data name="Advice_Emails" xml:space="preserve"><value>La cause est dans État du serveur, ligne « E-mails ». Vérifiez les réglages dans Console › E-mails.</value></data>
-  <data name="Payments" xml:space="preserve"><value>Paiements Stripe</value></data>
-  <data name="NotPlugged" xml:space="preserve"><value>Non branché</value></data>
-  <data name="PaymentsNone" xml:space="preserve"><value>Stripe n'est pas branché</value></data>
   <data name="PaymentsUnread" xml:space="preserve"><value>Stripe n'a pas répondu. Nouvel essai dans l'heure.</value></data>
   <data name="PaymentsText" xml:space="preserve"><value>Dernière notification il y a {0}, aucune perdue</value></data>
   <data name="PaymentsQuiet" xml:space="preserve"><value>Aucune notification perdue</value></data>
   <data name="Undelivered_1" xml:space="preserve"><value>Stripe n'a pas pu livrer {0} notification</value></data>
   <data name="Undelivered_n" xml:space="preserve"><value>Stripe n'a pas pu livrer {0} notifications</value></data>
   <data name="Advice_Payments" xml:space="preserve"><value>Un client qui a payé n'a peut-être pas son offre. Stripe réessaie seul pendant 3 jours.</value></data>
-  <data name="Service_ObjectStorage" xml:space="preserve"><value>Stockage objet</value></data>
-  <data name="Service_Canva" xml:space="preserve"><value>Canva</value></data>
-  <data name="Service_Google" xml:space="preserve"><value>Google</value></data>
-  <data name="Service_Weather" xml:space="preserve"><value>Météo</value></data>
-  <data name="StoreNone" xml:space="preserve"><value>Les médias sont sur le disque du serveur</value></data>
   <data name="CallsNone" xml:space="preserve"><value>Aucun appel depuis le démarrage de Linkivi</value></data>
   <data name="CallsText" xml:space="preserve"><value>Dernier appel réussi il y a {0}</value></data>
   <data name="CallsOneFailed" xml:space="preserve"><value>Le dernier appel a échoué</value></data>
@@ -263,7 +233,6 @@
   <data name="Name_Weather" xml:space="preserve"><value>météo</value></data>
   <data name="Alert_Application" xml:space="preserve"><value>Application</value></data>
   <data name="AlertHint_Application" xml:space="preserve"><value>Écrans, e-mails, Stripe, services externes</value></data>
-  <data name="Errors" xml:space="preserve"><value>Dernières erreurs</value></data>
   <data name="ErrorsText" xml:space="preserve"><value>Regroupées, sur {0} jours. Le détail se copie pour le donner à Claude.</value></data>
   <data name="NoError" xml:space="preserve"><value>Aucune erreur ces {0} derniers jours.</value></data>
   <data name="Error" xml:space="preserve"><value>Erreur</value></data>
@@ -278,4 +247,34 @@
   <data name="ErrorSafe" xml:space="preserve"><value>Les adresses, textes cités, mots de passe et clés sont remplacés par ***.</value></data>
   <data name="CopyForClaude" xml:space="preserve"><value>Copier pour Claude</value></data>
   <data name="ErrorAsk" xml:space="preserve"><value>Une erreur de Linkivi en production. Cherche sa cause et propose une correction.</value></data>
+  <data name="Card_Server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="Card_Backup" xml:space="preserve"><value>Sauvegardes</value></data>
+  <data name="Card_Videos" xml:space="preserve"><value>Vidéos</value></data>
+  <data name="Card_Screens" xml:space="preserve"><value>Écrans</value></data>
+  <data name="Card_Outside" xml:space="preserve"><value>Services extérieurs</value></data>
+  <data name="Card_Errors" xml:space="preserve"><value>Erreurs</value></data>
+  <data name="DiskUnit" xml:space="preserve"><value>du disque</value></data>
+  <data name="DiskFree" xml:space="preserve"><value>{0} libres</value></data>
+  <data name="LastNight" xml:space="preserve"><value>Cette nuit</value></data>
+  <data name="WithoutSuccess" xml:space="preserve"><value>sans réussite</value></data>
+  <data name="NoneFound" xml:space="preserve"><value>Aucune</value></data>
+  <data name="PcCopySub" xml:space="preserve"><value>Copie sur le PC : {0}</value></data>
+  <data name="Never" xml:space="preserve"><value>jamais notée</value></data>
+  <data name="WaitingUnit" xml:space="preserve"><value>en attente</value></data>
+  <data name="Count_Failed_0" xml:space="preserve"><value>Aucun échec en 7 jours</value></data>
+  <data name="ScreensUnit" xml:space="preserve"><value>en ligne sur {0}</value></data>
+  <data name="ScreensSub" xml:space="preserve"><value>Tous clients confondus</value></data>
+  <data name="ScreensOnline" xml:space="preserve"><value>En ligne</value></data>
+  <data name="ScreensRule" xml:space="preserve"><value>L'alerte part quand au moins {0} écrans, chez 2 clients ou plus, perdent le contact presque en même temps.</value></data>
+  <data name="OutsideCount" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="OutsideUnit" xml:space="preserve"><value>répondent</value></data>
+  <data name="OutsideWrong" xml:space="preserve"><value>À regarder : {0}</value></data>
+  <data name="OutsideUnused" xml:space="preserve"><value>Pas utilisés pour l'instant : {0}.</value></data>
+  <data name="ErrorsUnit" xml:space="preserve"><value>en {0} jours</value></data>
+  <data name="ErrorsSub" xml:space="preserve"><value>Journal de Linkivi</value></data>
+  <data name="MemoryAndProcessor" xml:space="preserve"><value>Mémoire et processeur</value></data>
+  <data name="Programs" xml:space="preserve"><value>Programmes</value></data>
+  <data name="ProgramsText" xml:space="preserve"><value>Linkivi {0}, PostgreSQL {1} et Caddy</value></data>
+  <data name="ProgramsWithout" xml:space="preserve"><value>Linkivi {0} et PostgreSQL {1}. Caddy : {2}</value></data>
+  <data name="UpFor" xml:space="preserve"><value>Allumé depuis {0}.</value></data>
 </root>

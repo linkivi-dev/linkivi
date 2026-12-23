@@ -2,7 +2,6 @@ using System.Globalization;
 using Linkivi.Media.Contracts;
 using Linkivi.Monitoring.Alerts;
 using Linkivi.Monitoring.Health;
-using Linkivi.Monitoring.Probes;
 using Microsoft.Extensions.Localization;
 
 namespace Linkivi.Monitoring.Pages;
@@ -10,6 +9,9 @@ namespace Linkivi.Monitoring.Pages;
 /// <summary>What the page and the alerts say of each light, in the current language.</summary>
 internal sealed class HealthWords(IStringLocalizer<HealthText> t)
 {
+    /// <summary>Where the reader is; the server's own hour when nothing tells it, as in an alert.</summary>
+    public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
+
     /// <summary>The line of the summary, and the first sentence of the alert.</summary>
     public string Point(HealthKey key, HealthSnapshot now)
     {
@@ -125,11 +127,21 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
         _ => t["Size_GB", (bytes / (double)(1L << 30)).ToString("0.#", CultureInfo.CurrentCulture)],
     };
 
-    public static string Moment(DateTimeOffset at) => at.ToLocalTime().ToString("d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture);
+    public string Moment(DateTimeOffset at) => Here(at).ToString("d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture);
 
-    public static string Day(DateTimeOffset at) => at.ToLocalTime().ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+    public string Day(DateTimeOffset at) => Here(at).ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
 
-    public static string Hour(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture);
+    public string Hour(DateTimeOffset at) => Here(at).ToString("HH:mm", CultureInfo.CurrentCulture);
+
+    public DateOnly Date(DateTimeOffset at) => DateOnly.FromDateTime(Here(at).DateTime);
+
+    /// <summary>Before 6 o'clock of the same day.</summary>
+    public bool IsLastNight(DateTimeOffset at, DateTimeOffset now) => Date(at) == Date(now) && Here(at).Hour < 6;
+
+    /// <summary>« il y a 3 jours », « aujourd'hui ».</summary>
+    public string Ago(DateOnly day, DateTimeOffset now) => Date(now).DayNumber - day.DayNumber is > 0 and var days ? t["Ago", Many("Days", days)] : t["Today"];
+
+    public static string Upper(string text) => text.Length == 0 ? text : char.ToUpper(text[0], CultureInfo.CurrentCulture) + text[1..];
 
     public static string Tag(HealthLevel level) => level switch
     {
@@ -147,10 +159,5 @@ internal sealed class HealthWords(IStringLocalizer<HealthText> t)
         _ => "tag",
     };
 
-    public static HealthLevel Of(UnitState state) => state switch
-    {
-        UnitState.Running => HealthLevel.Good,
-        UnitState.Stopped => HealthLevel.Problem,
-        _ => HealthLevel.Unknown,
-    };
+    private DateTimeOffset Here(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, Zone);
 }

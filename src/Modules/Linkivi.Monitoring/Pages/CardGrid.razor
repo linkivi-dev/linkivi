@@ -1,0 +1,70 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* One answer for each part of the server (rule 28). *@
+<div class="health-cards">
+  @foreach (var (id, icon, words) in Cards)
+  {
+    <Card Id="id" IconName="@icon" Level="HealthCards.Level(id, Now)" Value="@words.Value" Unit="@words.Unit" Sub="@words.Sub" />
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ErrorLine> Errors { get; set; } = [];
+
+  private IEnumerable<(HealthCard Id, string Icon, (string Value, string? Unit, string Sub) Words)> Cards =>
+  [
+    (HealthCard.Server, "server", Server()),
+    (HealthCard.Backup, "download", Backup()),
+    (HealthCard.Videos, "videos", Videos()),
+    (HealthCard.Screens, "monitor", (Text(Now.Application.Screens.Online), T["ScreensUnit", Now.Application.Screens.Total], T["ScreensSub"])),
+    (HealthCard.Outside, "plug", Outside()),
+    (HealthCard.Errors, "info", (Text(Errors.Sum(e => e.Count)), T["ErrorsUnit", ErrorBook.ShownDays], T["ErrorsSub"])),
+  ];
+
+  /// <summary>The disk, unless something else is wrong on the machine.</summary>
+  private (string, string?, string) Server()
+  {
+    var wrong = HealthRules.Points(Now).Select(p => p.Key).Where(k => k != HealthKey.Disk && HealthCards.Of(k) == HealthCard.Server).ToList();
+    var disk = Now.Server.Disk;
+    var sub = wrong.Count > 0 ? Words.Point(wrong[0], Now) : disk is null ? T["Level_Unknown"].Value : T["DiskFree", Words.Size(disk.Free)].Value;
+    return disk is null ? ("–", null, sub) : (T["Percent", disk.Percent], T["DiskUnit"], sub);
+  }
+
+  private (string, string?, string) Backup()
+  {
+    var copy = T["PcCopySub", Now.CopiedOn is { } day ? Words.Ago(day, Now.At) : T["Never"]];
+    return (HealthRules.Backup(Now), Now.Server.Backup.Success) switch
+    {
+      (BackupFinding.Good, { } last) => (Words.IsLastNight(last.At, Now.At) ? T["LastNight"] : HealthWords.Upper(T["Ago", Words.Length(Now.At - last.At)]), null, copy),
+      (_, { } last) => (Words.Length(Now.At - last.At), T["WithoutSuccess"], copy),
+      (BackupFinding.Unknown, _) => ("–", T["Level_Unknown"], copy),
+      _ => (T["NoneFound"], null, copy),
+    };
+  }
+
+  private (string, string?, string) Videos()
+  {
+    var videos = Now.Conversions.Videos;
+    var (stuck, failed) = (videos.Count(v => v.State == ConversionState.Stuck), videos.Count(v => v.State == ConversionState.Failed));
+    var sub = stuck > 0 ? Words.Many("Count_Stuck", stuck)
+        : videos.FirstOrDefault(v => v.State == ConversionState.Running) is { } running ? $"{Words.Many("Count_Running", 1)}, {T["Percent", running.Progress]}"
+        : Words.Many("Count_Failed", failed);
+    return (Text(HealthWords.Waiting(Now)), T["WaitingUnit"], sub);
+  }
+
+  /// <summary>A service that was not called yet is not counted.</summary>
+  private (string, string?, string) Outside()
+  {
+    var used = HealthCards.Used(Now).Select(k => (Key: k, Level: HealthRules.Level(k, Now))).Where(s => s.Level != HealthLevel.Unknown).ToList();
+    var wrong = used.Where(s => s.Level >= HealthLevel.Watch).ToList();
+    var names = string.Join(", ", (wrong.Count > 0 ? wrong : used).Select(s => T["Name_" + s.Key].Value));
+    return (T["OutsideCount", used.Count - wrong.Count, used.Count], T["OutsideUnit"], wrong.Count > 0 ? T["OutsideWrong", names] : HealthWords.Upper(names));
+  }
+
+  private static string Text(int number) => number.ToString(System.Globalization.CultureInfo.CurrentCulture);
+}

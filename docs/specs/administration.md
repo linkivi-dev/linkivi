@@ -114,10 +114,12 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 
 **Écarts (règles 24 à 27)** : la ligne « Stockage objet » ne donne pas la taille occupée dans le stockage (seulement celle restée sur le disque) ; le logo d'Infomaniak n'est pas affiché (icône nuage générique) ; la fenêtre se recharge toutes les 5 secondes pendant un déplacement.
 
-### État du serveur (validé le 2026-12-23, maquette `console-etat-serveur.html` ; ADR 0047)
-28. **Page « État du serveur »** de la console, pour le super-administrateur seul. En haut, ce qui ne va pas, le plus grave d'abord, avec le bouton ou la commande qui le règle, ou « Tout va bien ». Dessous, un voyant par élément : Bien, À surveiller (orange), Problème (rouge), Non mesuré. Le menu de la console porte le nombre de problèmes rouges sur toutes ses pages.
-    - Blocs : **Conversions de vidéos** ; **Serveur** (disque et ce qui le remplit, fichiers temporaires, mémoire, processeur, mises à jour de Debian) ; **Services** (Linkivi et sa version, PostgreSQL, Caddy, certificats) ; **Sauvegardes** (celle de la nuit, la copie sur le PC) ; **Application** (règle 34) ; **Dernières erreurs** (règle 35).
-    - Linkivi vérifie tout chaque minute (mises à jour de Debian toutes les 6 heures, certificats une fois par jour). « Vérifier maintenant » relit tout. La page ouverte se relit toutes les 30 secondes.
+### État du serveur (validé le 2026-12-23, maquettes `console-etat-serveur.html` pour les alertes et les petites fenêtres, `console-etat-serveur-simple.html` pour la page ; ADR 0047)
+28. **Page « État du serveur »** de la console, pour le super-administrateur seul. En haut, « Tout va bien », ou une ligne par problème, le plus grave d'abord, avec le bouton ou la commande qui le règle. Dessous, **six cartes** : une mesure, une précision, et un voyant qui est le plus grave de ceux qu'elle contient (point vert, « À surveiller » en orange, « Problème » en rouge, rien si ce n'est pas mesuré). Un clic ouvre le détail dans une fenêtre. Le menu de la console porte le nombre de problèmes rouges sur toutes ses pages.
+    - **Serveur** : disque et ce qui le remplit, mémoire et processeur, programmes (Linkivi et sa version, PostgreSQL, Caddy), certificats, Debian. **Sauvegardes** : celle de la nuit, la copie sur le PC. **Vidéos** : conversions (règle 30), fichiers temporaires (règle 31). **Écrans** et **Services extérieurs** (règle 34). **Erreurs** : leur nombre, sans voyant (règle 35).
+    - « Services extérieurs » ne compte que ceux dont Linkivi se sert ; les autres tiennent en une phrase au bas de la fenêtre.
+    - Les heures sont celles du navigateur de la personne, sans les secondes ; celles d'une alerte par e-mail restent celles du serveur.
+    - Linkivi vérifie tout chaque minute (mises à jour de Debian toutes les 6 heures, certificats une fois par jour). « Vérifier à nouveau » relit tout. La page ouverte se relit toutes les 30 secondes.
     - Linkivi **lit le serveur, il ne le commande pas** : un service arrêté montre la commande à copier, sans bouton « Redémarrer ». Une mesure illisible est « Non mesuré », ni bonne ni mauvaise, et n'envoie pas d'alerte.
 29. **Seuils**, fixes :
     - disque : orange à 80 %, rouge à 90 %, avec une prévision (« Plein dans environ 5 mois ») tirée d'une mesure par jour sur 30 jours, dès une semaine de mesures en hausse ;
@@ -143,7 +145,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 
 **Écarts (règles 34 et 35)** : le titre d'une erreur est le texte anglais du journal, avec ses champs vides (« {Screen} ») au lieu des valeurs ; les 20 plus récentes sont montrées.
 
-**Écarts (règles 28 à 33)** : la page dit « Vérifié à 23:08:12 » au lieu de « il y a 20 secondes » ; le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
+**Écarts (règles 28 à 33)** : le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

@@ -1,0 +1,45 @@
+@inject IStringLocalizer<HealthText> T
+
+@* The details of a card (rule 28). It stays inside the form of the page, whose buttons it holds. *@
+<div class="overlay" data-dialog="@Id">
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="health-dialog">
+    <div class="modal-head">
+      <h2 id="health-dialog">@T["Card_" + Id]</h2>
+      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body health">
+      @switch (Id)
+      {
+        case HealthCard.Server:
+          <ServerDetail Now="Now" />
+          break;
+        case HealthCard.Backup:
+          <BackupDetail Now="Now" />
+          break;
+        case HealthCard.Videos:
+          <VideosDetail Now="Now" />
+          break;
+        case HealthCard.Screens:
+          <ScreensDetail Now="Now" />
+          break;
+        case HealthCard.Outside:
+          <OutsideDetail Now="Now" />
+          break;
+        default:
+          <ErrorsDetail Errors="Errors" />
+          break;
+      }
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthCard Id { get; set; }
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<ErrorLine> Errors { get; set; } = [];
+}

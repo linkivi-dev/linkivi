@@ -2,6 +2,7 @@
 @using Microsoft.Extensions.Configuration
 @inject AlertService Alerts
 @inject HealthChecker Checker
+@inject HealthWords Words
 @inject IConfiguration Configuration
 @inject NavigationManager Navigation
 @inject IStringLocalizer<HealthText> T
@@ -36,11 +37,11 @@
 
   private string Host => Uri.TryCreate(Configuration["Platform:PublicUrl"], UriKind.Absolute, out var address) ? address.Host : "app.linkivi.com";
 
-  protected override void OnInitialized() => today = DateOnly.FromDateTime(Now.At.LocalDateTime);
+  protected override void OnInitialized() => today = Words.Date(Now.At);
 
   private async Task NoteAsync()
   {
-    refused = CopiedOn is not { } day || !await Alerts.NoteCopyAsync(day);
+    refused = CopiedOn is not { } day || !await Alerts.NoteCopyAsync(day, today);
     if (!refused)
     {
       await Checker.CheckAsync(fresh: false);

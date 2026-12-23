@@ -1,3 +1,4 @@
+@inject HealthWords Words
 @inject IStringLocalizer<HealthText> T
 
 @* « Détail » of an error (rule 35): the text to give to Claude names no client. *@
@@ -5,12 +6,12 @@
   <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="health-dialog">
     <div class="modal-head">
       <h2 id="health-dialog">@T["ErrorTitle"]</h2>
-      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      <a class="modal-close" href="@HealthCards.Link(HealthCard.Errors)" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-body">
       <p>@Error.Message</p>
       <dl class="facts">
-        <dt>@T["Seen"]</dt><dd>@T["SeenText", Error.Count, HealthWords.Moment(Error.LastAt)]</dd>
+        <dt>@T["Seen"]</dt><dd>@T["SeenText", Error.Count, Words.Moment(Error.LastAt)]</dd>
         <dt>@T["Version"]</dt><dd>@Error.Version</dd>
         <dt>@T["Where"]</dt><dd>@Error.Source</dd>
       </dl>
@@ -21,7 +22,7 @@
       <p class="muted">@T["ErrorSafe"]</p>
     </div>
     <div class="modal-foot">
-      <a class="btn btn-secondary" href="@ConsoleLayout.HealthPath">@T["Close"]</a>
+      <a class="btn btn-secondary" href="@HealthCards.Link(HealthCard.Errors)">@T["Close"]</a>
       <button class="btn btn-primary" type="button" data-copy="@Text" data-copied="@T["Copied"]" data-copied-text="@T["Copied"]"><Icon Name="copy" Class="i-sm" />@T["CopyForClaude"]</button>
     </div>
   </div>
@@ -36,7 +37,7 @@
     {T["Error"]} : {Error.Message}
     {T["Where"]} : {Error.Source}
     {T["Version"]} : {Error.Version}
-    {T["Seen"]} : {T["SeenText", Error.Count, HealthWords.Moment(Error.LastAt)]}
+    {T["Seen"]} : {T["SeenText", Error.Count, Words.Moment(Error.LastAt)]}
 
     {Error.Detail}
     """;

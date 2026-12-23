@@ -1,4 +1,4 @@
-/* Console › État du serveur (administration.md, règles 28 à 33 ; maquette console-etat-serveur.html). */
+/* Console › État du serveur (administration.md, règles 28 à 35 ; maquette console-etat-serveur-simple.html). */
 .nav-mark.nav-mark-bad { width: auto; min-width: 22px; padding: 0 6px; border-radius: 11px; background: #c8372d; font-size: 12px; font-weight: 500; }
 /* Résumé en tête : tout va bien, ou la liste des points à regarder, le plus grave d'abord. */
 .health-summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
@@ -14,11 +14,23 @@
 .sum-list li { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--border); font-size: 14px; }
 .sum-list li > span:nth-child(2) { flex: 1; min-width: 0; }
 .sum-list .tag { width: 92px; }
-/* Blocs sur deux colonnes ; une ligne = voyant, nom, mesure, action. */
+/* Une carte = une mesure ; son détail s'ouvre dans une fenêtre, où une ligne = voyant, nom, mesure, action. */
 .health { container-type: inline-size; }
-.health-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 24px; align-items: start; }
-.health-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.health-grid .int-block, .health-grid .int-block + .int-block { margin-top: 0; }
+.health-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.health-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px 20px; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.health-card:hover { border-color: var(--border-strong); background: var(--hover); }
+.health-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.health-card.is-bad { border-color: var(--danger); }
+.health-card.is-warn { border-color: var(--warn); }
+.card-top { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 10px; font-size: 14px; color: var(--text-2); }
+.card-top > span:nth-child(2) { flex: 1; min-width: 0; }
+.card-top .i { flex: none; }
+.card-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.card-value { font-size: 14px; }
+.card-value b { font-size: 24px; font-weight: 500; }
+.card-sub { font-size: 13px; color: var(--text-2); }
+.sum-head .link-button { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+.modal-body.health { gap: 16px; }
 .health-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 16px; }
 .health-row .cell-main, .health-row .cell-sub { white-space: normal; }
 .health-row .cell-state { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
@@ -48,9 +60,13 @@
 .phone-only { display: none; }
 .error-detail { margin: 0; max-height: 280px; overflow: auto; padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @container (max-width: 900px) {
-  .health-grid { grid-template-columns: minmax(0, 1fr); }
+  .health-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 560px) {
+  .health-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .health-card { padding: 12px 16px; }
+  .card-top { margin-bottom: 2px; }
+  .card-value b { font-size: 18px; }
   .disk-list { grid-template-columns: minmax(0, 1fr); }
   .conv-row { grid-template-columns: minmax(0, 1fr) auto; }
   .conv-row .what { grid-column: 1 / -1; grid-row: 2; }
@@ -62,9 +78,7 @@
   .health-row:has(.cell-state .btn) { grid-template-columns: minmax(0, 1fr); }
   .health-row .cell-state { justify-content: flex-start; }
   .sum-list li { flex-wrap: wrap; } .sum-list li > span:nth-child(2) { flex: 1 1 60%; }
-  .int-block-head { flex-wrap: wrap; }
 }
-.health .list + .list { margin-top: 12px; }
 .mail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; font-size: 13px; }
 .mail b { font-size: 14px; font-weight: 500; }
 .mail p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }

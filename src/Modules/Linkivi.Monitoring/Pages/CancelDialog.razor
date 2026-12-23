@@ -5,7 +5,7 @@
 @inject IStringLocalizer<HealthText> T
 
 @* « Annuler » a conversion (rule 30): the video is failed, and may be started again for 7 days. *@
-<Dialog Name="health-cancel" Title="@T["CancelTitle"]" OnSubmit="CancelAsync">
+<Dialog Name="health-cancel" Title="@T["CancelTitle"]" Back="@HealthCards.Link(HealthCard.Videos)" OnSubmit="CancelAsync">
   <ChildContent>
     @if (Video is { } video)
     {

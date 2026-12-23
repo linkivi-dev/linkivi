@@ -11,8 +11,8 @@
 @inject HealthWords Words
 @inject IStringLocalizer<HealthText> T
 
-@* Console › État du serveur (administration.md, rules 28 to 35; maquette console-etat-serveur.html): what is wrong first, with the button
-   or the command that repairs it, then one light for each line. health.js reads the page again every 30 seconds. *@
+@* Console › État du serveur (administration.md, rules 28 to 35; maquette console-etat-serveur-simple.html): what is wrong first, with the
+   button or the command that repairs it, then six cards that open their details. health.js reads the page again every 30 seconds. *@
 <PageTitle>@T["Title"] · Linkivi</PageTitle>
 
 @if (Done is { Length: > 0 } done && !T["Done_" + done].ResourceNotFound)
@@ -24,21 +24,15 @@
   <form class="page-full" method="post" @formname="health" @onsubmit="ActAsync" data-health>
     <AntiforgeryToken />
     <div class="page-head">
-      <div><h1>@T["Title"]</h1><p class="intro">@T["Intro"]</p></div>
-      <div class="row-actions">
-        <a class="btn btn-secondary" href="@Link("alerts=1")" data-open-alerts><Icon Name="mail" Class="i-sm" />@T["Alerts"]</a>
-        <button class="btn btn-secondary" type="submit" name="Do" value="check" data-check><Icon Name="refresh" Class="i-sm" />@T["Check"]</button>
-      </div>
+      <h1>@T["Title"]</h1>
+      <a class="btn btn-secondary" href="@Link("alerts=1")" data-open-alerts><Icon Name="mail" Class="i-sm" />@T["Alerts"]</a>
     </div>
-    <div class="health"><SummaryBlock Now="n" LastEnd="lastEnd" /></div>
-    <ConversionsBlock Now="n" />
-    <div class="health">
-      <div class="health-grid">
-        <div class="health-col"><ServerBlock Now="n" /><BackupBlock Now="n" /></div>
-        <div class="health-col"><ServicesBlock Now="n" StartedAt="Checker.StartedAt" /><ApplicationBlock Now="n" /></div>
-      </div>
-    </div>
-    <ErrorsBlock Errors="errors" />
+    <div class="health"><Summary Now="n" /></div>
+    <div class="health"><CardGrid Now="n" Errors="errors" /></div>
+    @if (Window is null && Enum.TryParse<HealthCard>(Open, ignoreCase: true, out var card) && Enum.IsDefined(card))
+    {
+      <CardDialog Id="card" Now="n" Errors="errors" />
+    }
   </form>
   @if (Cancel is { } id && (Posted || VideoOf(n, id) is not null))
   {
@@ -66,8 +60,10 @@
   /// <summary>A check older than this is made again before the page is shown.</summary>
   private static readonly TimeSpan Recent = TimeSpan.FromSeconds(10);
 
+  /// <summary>Written by health.js: the time zone of the reader.</summary>
+  private const string ZoneCookie = "linkivi-zone";
+
   private HealthSnapshot? now;
-  private DateTimeOffset? lastEnd;
   private AlertSettings? settings;
   private IReadOnlyList<ErrorLine> errors = [];
 
@@ -82,6 +78,10 @@
 
   [SupplyParameterFromQuery]
   private string? Done { get; set; }
+
+  /// <summary>The card whose details are open.</summary>
+  [SupplyParameterFromQuery]
+  private string? Open { get; set; }
 
   [SupplyParameterFromQuery]
   private Guid? Cancel { get; set; }
@@ -98,10 +98,17 @@
   [SupplyParameterFromQuery]
   private string? Error { get; set; }
 
+  /// <summary>Any other window asked for: it comes instead of a card's.</summary>
+  private object? Window => (object?)Cancel ?? (object?)Clean ?? (object?)Copy ?? (object?)AlertsOpen ?? Error;
+
   protected override async Task OnInitializedAsync()
   {
+    if (Http?.Request.Cookies[ZoneCookie] is { } zone && TimeZoneInfo.TryFindSystemTimeZoneById(Uri.UnescapeDataString(zone), out var here))
+    {
+      Words.Zone = here;
+    }
+
     var last = Checker.Last is { } known && Clock.GetUtcNow() - known.At < Recent ? known : await Checker.CheckAsync(fresh: false);
-    lastEnd = await Alerts.LastEndAsync();
     settings = await Alerts.SettingsAsync();
     errors = await Book.ReadAsync();
     now = last;
