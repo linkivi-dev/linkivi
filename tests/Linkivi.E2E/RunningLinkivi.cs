@@ -26,6 +26,9 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
     /// <summary>The Linkivi team, on the platform's console.</summary>
     public const string TeamEmail = "equipe@linkivi.test";
 
+    /// <summary>For a second Linkivi beside the shared one, which holds the usual port.</summary>
+    public bool OnAnotherPort { get; init; }
+
     public Uri BaseAddress { get; private set; } = null!;
 
     public IBrowser Browser { get; private set; } = null!;
@@ -61,17 +64,22 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
                 .UseSetting("Player:OfflineAfterSeconds", "5")
                 .UseSetting("Media:Root", mediaRoot)
                 .UseSetting("Media:Converter", "Fake").UseSetting("Media:ObjectStore", "Fake")
-                .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake").UseSetting("Canva:Source", "Fake").UseSetting("Canva:FollowMinutes", "0").UseSetting("Google:Source", "Fake").UseSetting("Google:FollowMinutes", "0").UseSetting("Immich:Source", "Fake").UseSetting("Immich:FollowMinutes", "0").UseSetting("Integrations:Source", "Fake").UseSetting("Billing:Source", "Fake")
+                .UseSetting("Feeds:Source", "Fake").UseSetting("Weather:Source", "Fake").UseSetting("Canva:Source", "Fake").UseSetting("Canva:FollowMinutes", "0").UseSetting("Google:Source", "Fake").UseSetting("Google:FollowMinutes", "0").UseSetting("Immich:Source", "Fake").UseSetting("Immich:FollowMinutes", "0").UseSetting("Integrations:Source", "Fake").UseSetting("Billing:Source", "Fake").UseSetting("Monitoring:Source", "Fake").UseSetting("Monitoring:Watch", "false")
                 .UseSetting("Plans:NewAccounts", "Essential")
                 .UseSetting("Platform:ContactEmail", "contact@linkivi.test")
                 .UseSetting("Platform:SuperAdmin:Email", TeamEmail).UseSetting("Platform:SuperAdmin:Password", AccountJourneys.Password)
                 .UseSetting("Platform:SuperAdmin:Name", "Équipe Linkivi").UseSetting("Platform:SuperAdmin:Language", "fr")
                 .UseSetting("Android:Apk", apk)
                 .UseSetting("RaspberryPi:Folder", raspberryPi));
+        if (OnAnotherPort)
+        {
+            host = host.WithWebHostBuilder(b => b.UseSetting("urls", "http://127.0.0.1:0"));
+        }
+
         host.UseKestrel(0);
         host.StartServer();
         var address = host.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
-        BaseAddress = new Uri(address.Replace("[::]", "localhost", StringComparison.Ordinal));
+        BaseAddress = new Uri(address.Replace("[::]", "localhost", StringComparison.Ordinal).Replace("127.0.0.1", "localhost", StringComparison.Ordinal));
 
         playwright = await Playwright.CreateAsync();
         Browser = await playwright.Chromium.LaunchAsync(new()

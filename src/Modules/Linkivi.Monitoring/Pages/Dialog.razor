@@ -1,0 +1,44 @@
+@inject IStringLocalizer<HealthText> T
+
+@* A centered window of the page, with its form. *@
+<div class="overlay">
+  <form class="modal @(Wide ? "modal-wide" : "")" method="post" role="dialog" aria-modal="true" aria-labelledby="health-dialog" @formname="@Name" @onsubmit="OnSubmit" data-dialog="@Name">
+    <AntiforgeryToken />
+    <div class="modal-head">
+      <h2 id="health-dialog">@Title</h2>
+      <a class="modal-close" href="@ConsoleLayout.HealthPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    @if (Wide)
+    {
+      @ChildContent
+    }
+    else
+    {
+      <div class="modal-body">@ChildContent</div>
+    }
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@ConsoleLayout.HealthPath">@T["Back"]</a>
+      @Action
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Title { get; set; } = "";
+
+  [Parameter]
+  public bool Wide { get; set; }
+
+  [Parameter, EditorRequired]
+  public EventCallback OnSubmit { get; set; }
+
+  [Parameter, EditorRequired]
+  public RenderFragment ChildContent { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public RenderFragment Action { get; set; } = null!;
+}

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>État du serveur</value></data>
+  <data name="Intro" xml:space="preserve"><value>Le serveur, ses sauvegardes et les conversions de vidéos.</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Alertes</value></data>
+  <data name="Check" xml:space="preserve"><value>Vérifier maintenant</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copié</value></data>
+  <data name="See" xml:space="preserve"><value>Voir</value></data>
+  <data name="SeeCommand" xml:space="preserve"><value>Voir la commande</value></data>
+  <data name="Relaunch" xml:space="preserve"><value>Relancer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Clean" xml:space="preserve"><value>Nettoyer</value></data>
+  <data name="NoteCopy" xml:space="preserve"><value>Noter une copie</value></data>
+  <data name="Unread" xml:space="preserve"><value>La mesure n'a pas pu être lue. Nouvel essai chaque minute.</value></data>
+  <data name="RunOnServer" xml:space="preserve"><value>Sur le serveur :</value></data>
+  <data name="Done_checked" xml:space="preserve"><value>Tout a été vérifié à nouveau.</value></data>
+  <data name="Done_relaunched" xml:space="preserve"><value>La conversion est relancée.</value></data>
+  <data name="Done_relaunch-late" xml:space="preserve"><value>Cette vidéo ne peut plus être relancée.</value></data>
+  <data name="Done_cancelled" xml:space="preserve"><value>La conversion est annulée.</value></data>
+  <data name="Done_cancel-late" xml:space="preserve"><value>Cette conversion était déjà terminée.</value></data>
+  <data name="Done_cleaned" xml:space="preserve"><value>Les fichiers oubliés sont supprimés.</value></data>
+  <data name="Done_noted" xml:space="preserve"><value>La copie est notée.</value></data>
+  <data name="Done_alerts" xml:space="preserve"><value>Les alertes sont enregistrées.</value></data>
+  <data name="Level_Good" xml:space="preserve"><value>Bien</value></data>
+  <data name="Level_Watch" xml:space="preserve"><value>À surveiller</value></data>
+  <data name="Level_Problem" xml:space="preserve"><value>Problème</value></data>
+  <data name="Level_Unknown" xml:space="preserve"><value>Non mesuré</value></data>
+  <data name="AllGood" xml:space="preserve"><value>Tout va bien</value></data>
+  <data name="Problem_1" xml:space="preserve"><value>{0} problème</value></data>
+  <data name="Problem_n" xml:space="preserve"><value>{0} problèmes</value></data>
+  <data name="Watch_1" xml:space="preserve"><value>{0} point à surveiller</value></data>
+  <data name="Watch_n" xml:space="preserve"><value>{0} points à surveiller</value></data>
+  <data name="StillPlaying" xml:space="preserve"><value>Les écrans continuent de jouer ce qu'ils ont déjà reçu.</value></data>
+  <data name="CheckedAt" xml:space="preserve"><value>Vérifié à {0}.</value></data>
+  <data name="QuietFor" xml:space="preserve"><value>Aucun problème depuis {0}.</value></data>
+  <data name="Point_Conversion" xml:space="preserve"><value>Une conversion est bloquée depuis {0}, {1}</value></data>
+  <data name="Waiting_0" xml:space="preserve"><value>aucune autre vidéo n'attend</value></data>
+  <data name="Waiting_1" xml:space="preserve"><value>{0} vidéo attend</value></data>
+  <data name="Waiting_n" xml:space="preserve"><value>{0} vidéos attendent</value></data>
+  <data name="Point_Backup_Old" xml:space="preserve"><value>Pas de sauvegarde depuis {0}</value></data>
+  <data name="Point_Backup_NotInstalled" xml:space="preserve"><value>La sauvegarde de la nuit n'est pas installée</value></data>
+  <data name="Point_Backup_Silent" xml:space="preserve"><value>La sauvegarde de la nuit ne dit pas si elle réussit</value></data>
+  <data name="Point_Backup_Off" xml:space="preserve"><value>La sauvegarde de la nuit est désactivée</value></data>
+  <data name="Point_Backup_Failed" xml:space="preserve"><value>La sauvegarde de la nuit a échoué</value></data>
+  <data name="Point_Backup_Late" xml:space="preserve"><value>Aucune sauvegarde trouvée</value></data>
+  <data name="Point_Caddy" xml:space="preserve"><value>Caddy est arrêté : les adresses de Linkivi ne répondent plus</value></data>
+  <data name="Point_Certificate" xml:space="preserve"><value>Le certificat de {0} se termine dans {1}</value></data>
+  <data name="Point_CertificateOver" xml:space="preserve"><value>Le certificat de {0} est terminé</value></data>
+  <data name="Point_Disk" xml:space="preserve"><value>Le disque est plein à {0} %</value></data>
+  <data name="Point_Memory" xml:space="preserve"><value>La mémoire est utilisée à {0} %</value></data>
+  <data name="Point_Processor" xml:space="preserve"><value>Le processeur ne suit plus</value></data>
+  <data name="Point_PcCopy" xml:space="preserve"><value>La dernière copie sur le PC date de {0}</value></data>
+  <data name="Point_PcCopyNever" xml:space="preserve"><value>Aucune copie sur le PC n'est notée</value></data>
+  <data name="Point_WorkFiles" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Files_1" xml:space="preserve"><value>{0} fichier temporaire oublié</value></data>
+  <data name="Files_n" xml:space="preserve"><value>{0} fichiers temporaires oubliés</value></data>
+  <data name="Security_1" xml:space="preserve"><value>{0} mise à jour de sécurité attend</value></data>
+  <data name="Security_n" xml:space="preserve"><value>{0} mises à jour de sécurité attendent</value></data>
+  <data name="Point_Restart" xml:space="preserve"><value>Le serveur doit redémarrer pour finir ses mises à jour</value></data>
+  <data name="LessThanAMinute" xml:space="preserve"><value>moins d'une minute</value></data>
+  <data name="Minutes_1" xml:space="preserve"><value>{0} minute</value></data>
+  <data name="Minutes_n" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Hours_1" xml:space="preserve"><value>{0} heure</value></data>
+  <data name="Hours_n" xml:space="preserve"><value>{0} heures</value></data>
+  <data name="Days_1" xml:space="preserve"><value>{0} jour</value></data>
+  <data name="Days_n" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="Months_1" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Months_n" xml:space="preserve"><value>{0} mois</value></data>
+  <data name="Size_KB" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="Size_MB" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="Size_GB" xml:space="preserve"><value>{0} Go</value></data>
+  <data name="Conversions" xml:space="preserve"><value>Conversions de vidéos</value></data>
+  <data name="OneAtATime" xml:space="preserve"><value>Une vidéo à la fois, pour tous les clients.</value></data>
+  <data name="NoConversion" xml:space="preserve"><value>Aucune vidéo n'attend.</value></data>
+  <data name="CountNone" xml:space="preserve"><value>Aucune en cours.</value></data>
+  <data name="Count_Stuck_1" xml:space="preserve"><value>{0} bloquée</value></data>
+  <data name="Count_Stuck_n" xml:space="preserve"><value>{0} bloquées</value></data>
+  <data name="Count_Running_1" xml:space="preserve"><value>{0} en cours</value></data>
+  <data name="Count_Running_n" xml:space="preserve"><value>{0} en cours</value></data>
+  <data name="Count_Waiting_1" xml:space="preserve"><value>{0} en attente</value></data>
+  <data name="Count_Waiting_n" xml:space="preserve"><value>{0} en attente</value></data>
+  <data name="Count_Failed_1" xml:space="preserve"><value>{0} échec en 7 jours</value></data>
+  <data name="Count_Failed_n" xml:space="preserve"><value>{0} échecs en 7 jours</value></data>
+  <data name="State_Running" xml:space="preserve"><value>En cours</value></data>
+  <data name="State_Stuck" xml:space="preserve"><value>Bloquée</value></data>
+  <data name="State_Waiting" xml:space="preserve"><value>En attente</value></data>
+  <data name="State_Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="Left" xml:space="preserve"><value>Reste environ {0}</value></data>
+  <data name="LeftSoon" xml:space="preserve"><value>Reste moins d'une minute</value></data>
+  <data name="JustStarted" xml:space="preserve"><value>Vient de commencer</value></data>
+  <data name="StuckFor" xml:space="preserve"><value>N'avance plus depuis {0}. Mise de côté à {1}.</value></data>
+  <data name="WaitsFor" xml:space="preserve"><value>Attend depuis {0}</value></data>
+  <data name="Failure_Broken" xml:space="preserve"><value>Le fichier n'a pas pu être converti.</value></data>
+  <data name="Failure_Stuck" xml:space="preserve"><value>Elle n'avançait plus : Linkivi l'a mise de côté.</value></data>
+  <data name="Failure_Cancelled" xml:space="preserve"><value>Annulée ici.</value></data>
+  <data name="Failure_Interrupted" xml:space="preserve"><value>Interrompue par un redémarrage de Linkivi.</value></data>
+  <data name="SourceGone" xml:space="preserve"><value>La vidéo d'origine n'est plus là : le client doit l'importer à nouveau.</value></data>
+  <data name="Server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="ServerText" xml:space="preserve"><value>{0}, allumé depuis {1}.</value></data>
+  <data name="ServerUnread" xml:space="preserve"><value>La machine sur laquelle tourne Linkivi.</value></data>
+  <data name="Disk" xml:space="preserve"><value>Disque</value></data>
+  <data name="DiskOf" xml:space="preserve"><value>du disque utilisés, sur {0}</value></data>
+  <data name="DiskLabel" xml:space="preserve"><value>Disque utilisé à {0} %</value></data>
+  <data name="Disk_Media" xml:space="preserve"><value>Médias</value></data>
+  <data name="Disk_Database" xml:space="preserve"><value>Base</value></data>
+  <data name="Disk_Backups" xml:space="preserve"><value>Sauvegardes</value></data>
+  <data name="Disk_Conversions" xml:space="preserve"><value>Conversions</value></data>
+  <data name="Disk_Rest" xml:space="preserve"><value>Système et le reste</value></data>
+  <data name="Disk_Free" xml:space="preserve"><value>Libre</value></data>
+  <data name="FullUnknown" xml:space="preserve"><value>Pas encore de prévision : il faut une semaine de mesures en hausse.</value></data>
+  <data name="FullLate" xml:space="preserve"><value>Plein dans plus d'un an à ce rythme.</value></data>
+  <data name="FullIn" xml:space="preserve"><value>Plein dans environ {0} à ce rythme.</value></data>
+  <data name="DiskHelp" xml:space="preserve"><value>Les médias peuvent partir dans le stockage objet, dans</value></data>
+  <data name="DiskHelpLink" xml:space="preserve"><value>Intégrations</value></data>
+  <data name="WorkFiles" xml:space="preserve"><value>Fichiers temporaires</value></data>
+  <data name="WorkEmpty" xml:space="preserve"><value>Aucun</value></data>
+  <data name="WorkUsed" xml:space="preserve"><value>{0}, tous utilisés par des vidéos</value></data>
+  <data name="WorkForgotten" xml:space="preserve"><value>{0}, dont {1} oubliés ({2})</value></data>
+  <data name="Memory" xml:space="preserve"><value>Mémoire</value></data>
+  <data name="MemoryText" xml:space="preserve"><value>{0} utilisés sur {1}</value></data>
+  <data name="Processor" xml:space="preserve"><value>Processeur</value></data>
+  <data name="ProcessorText" xml:space="preserve"><value>{0} % en moyenne sur 15 minutes</value></data>
+  <data name="Updates" xml:space="preserve"><value>Mises à jour de Debian</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>À jour.</value></data>
+  <data name="Pending_1" xml:space="preserve"><value>{0} mise à jour en attente</value></data>
+  <data name="Pending_n" xml:space="preserve"><value>{0} mises à jour en attente</value></data>
+  <data name="OfSecurity_1" xml:space="preserve"><value>dont {0} de sécurité</value></data>
+  <data name="OfSecurity_n" xml:space="preserve"><value>dont {0} de sécurité</value></data>
+  <data name="RestartNeeded" xml:space="preserve"><value>Un redémarrage est nécessaire.</value></data>
+  <data name="NoRestart" xml:space="preserve"><value>Aucun redémarrage nécessaire.</value></data>
+  <data name="Backups" xml:space="preserve"><value>Sauvegardes</value></data>
+  <data name="BackupsText" xml:space="preserve"><value>La base et les réglages, chaque nuit.</value></data>
+  <data name="Backup" xml:space="preserve"><value>Sauvegarde de la nuit</value></data>
+  <data name="BackupLast" xml:space="preserve"><value>Dernière réussie : {0}, il y a {1}. {2}, {3} gardées.</value></data>
+  <data name="BackupNone" xml:space="preserve"><value>Aucune sauvegarde trouvée</value></data>
+  <data name="BackupWhy_NotInstalled" xml:space="preserve"><value>Pour l'installer, une fois, sur le serveur :</value></data>
+  <data name="BackupWhy_Silent" xml:space="preserve"><value>Son script est l'ancien. Pour le remplacer, sur le serveur :</value></data>
+  <data name="BackupWhy_Off" xml:space="preserve"><value>Pour la remettre en marche, sur le serveur :</value></data>
+  <data name="BackupWhy_Failed" xml:space="preserve"><value>La dernière a échoué. Pour la relancer et lire la cause, sur le serveur :</value></data>
+  <data name="BackupWhy_Late" xml:space="preserve"><value>Pour la lancer maintenant et lire la cause si elle échoue, sur le serveur :</value></data>
+  <data name="PcCopy" xml:space="preserve"><value>Copie sur le PC</value></data>
+  <data name="PcCopyText" xml:space="preserve"><value>Notée le {0}, {1}</value></data>
+  <data name="PcCopyNever" xml:space="preserve"><value>Aucune notée. Sans elle, tout se perd avec le serveur.</value></data>
+  <data name="Ago" xml:space="preserve"><value>il y a {0}</value></data>
+  <data name="Today" xml:space="preserve"><value>aujourd'hui</value></data>
+  <data name="Services" xml:space="preserve"><value>Services</value></data>
+  <data name="ServicesText" xml:space="preserve"><value>Les programmes qui font tourner Linkivi.</value></data>
+  <data name="Unit_Running" xml:space="preserve"><value>En marche</value></data>
+  <data name="Unit_Stopped" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="Unit_Missing" xml:space="preserve"><value>Non installé</value></data>
+  <data name="Unit_Unknown" xml:space="preserve"><value>Non mesuré</value></data>
+  <data name="LinkiviText" xml:space="preserve"><value>Version {0} · démarré le {1}</value></data>
+  <data name="DatabaseText" xml:space="preserve"><value>Répond en {0} ms</value></data>
+  <data name="CaddyText" xml:space="preserve"><value>Reçoit les visites en HTTPS</value></data>
+  <data name="Certificates" xml:space="preserve"><value>Certificats</value></data>
+  <data name="CertificatesText" xml:space="preserve"><value>{0} : valables jusqu'au {1}</value></data>
+  <data name="CertificatesWhy" xml:space="preserve"><value>Caddy les renouvelle seul. Pour lire pourquoi il n'y arrive pas, sur le serveur :</value></data>
+  <data name="CancelTitle" xml:space="preserve"><value>Annuler cette conversion ?</value></data>
+  <data name="CancelVideo" xml:space="preserve"><value>Vidéo de {0} : {1}</value></data>
+  <data name="CancelEffect" xml:space="preserve"><value>La vidéo sera marquée « Échec » dans la médiathèque du client. Vous pourrez la relancer pendant {0} jours.</value></data>
+  <data name="CancelConfirm" xml:space="preserve"><value>Annuler la conversion</value></data>
+  <data name="CleanTitle" xml:space="preserve"><value>Nettoyer les fichiers oubliés ?</value></data>
+  <data name="CleanText" xml:space="preserve"><value>, laissés par des imports ou des conversions interrompus. Aucune vidéo en attente, en cours ou à relancer ne s'en sert.</value></data>
+  <data name="CleanSafe" xml:space="preserve"><value>Les médias des clients ne sont pas touchés.</value></data>
+  <data name="CleanConfirm" xml:space="preserve"><value>Supprimer {0}</value></data>
+  <data name="CopyTitle" xml:space="preserve"><value>Copie sur le PC</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Dans PowerShell, sur le PC :</value></data>
+  <data name="CopyDay" xml:space="preserve"><value>Copie faite le</value></data>
+  <data name="CopyDayInvalid" xml:space="preserve"><value>Choisissez aujourd'hui ou un jour passé.</value></data>
+  <data name="CopyConfirm" xml:space="preserve"><value>Noter la copie</value></data>
+  <data name="AlertsTitle" xml:space="preserve"><value>Alertes par e-mail</value></data>
+  <data name="AlertsTo" xml:space="preserve"><value>Envoyer à</value></data>
+  <data name="AlertsToHint" xml:space="preserve"><value>Plusieurs adresses possibles, séparées par une virgule.</value></data>
+  <data name="AlertsToInvalid" xml:space="preserve"><value>Écrivez au moins une adresse valable, séparées par une virgule.</value></data>
+  <data name="Alert_Disk" xml:space="preserve"><value>Disque</value></data>
+  <data name="AlertHint_Disk" xml:space="preserve"><value>À 80 %, puis à 90 %</value></data>
+  <data name="Alert_Backup" xml:space="preserve"><value>Sauvegarde</value></data>
+  <data name="AlertHint_Backup" xml:space="preserve"><value>Aucune depuis 26 heures, ou désactivée</value></data>
+  <data name="Alert_Conversion" xml:space="preserve"><value>Conversion</value></data>
+  <data name="AlertHint_Conversion" xml:space="preserve"><value>Bloquée depuis 15 minutes</value></data>
+  <data name="Alert_Web" xml:space="preserve"><value>Adresses HTTPS</value></data>
+  <data name="AlertHint_Web" xml:space="preserve"><value>Caddy arrêté, certificat à moins de 14 jours, puis de 5</value></data>
+  <data name="AlertTest" xml:space="preserve"><value>Envoyer une alerte de test</value></data>
+  <data name="AlertTested" xml:space="preserve"><value>L'alerte de test est partie. Si elle n'arrive pas, voyez E-mails dans cette console.</value></data>
+  <data name="AlertsRule" xml:space="preserve"><value>Un seul e-mail par problème, puis un quand c'est réglé. Un problème rouge qui dure est rappelé une fois par jour.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="Name_Conversion" xml:space="preserve"><value>conversion de vidéos</value></data>
+  <data name="Name_Backup" xml:space="preserve"><value>sauvegarde</value></data>
+  <data name="Name_Caddy" xml:space="preserve"><value>adresses HTTPS</value></data>
+  <data name="Name_Certificates" xml:space="preserve"><value>certificat</value></data>
+  <data name="Name_Disk" xml:space="preserve"><value>disque</value></data>
+  <data name="Advice_Conversion" xml:space="preserve"><value>Client : {0}. Sans action, Linkivi mettra cette vidéo de côté à {1} et passera à la suivante.</value></data>
+  <data name="Advice_Disk" xml:space="preserve"><value>{0} À 100 %, Linkivi ne peut plus recevoir de médias ni rien enregistrer.</value></data>
+  <data name="Advice_Command" xml:space="preserve"><value>Sur le serveur : {0}</value></data>
+  <data name="MailSubject" xml:space="preserve"><value>[Linkivi] Problème : {0}</value></data>
+  <data name="MailProblem" xml:space="preserve"><value>{0}.
+
+{1}
+
+État du serveur : {2}</value></data>
+  <data name="MailResolvedSubject" xml:space="preserve"><value>[Linkivi] Réglé : {0}</value></data>
+  <data name="MailResolved" xml:space="preserve"><value>Problème réglé : {0}. Il a duré {1}.
+
+État du serveur : {2}</value></data>
+  <data name="MailTestSubject" xml:space="preserve"><value>[Linkivi] Alerte de test</value></data>
+  <data name="MailTest" xml:space="preserve"><value>Les alertes de Linkivi arrivent bien à cette adresse.
+
+État du serveur : {0}</value></data>
+  <data name="Point_CertificateNone" xml:space="preserve"><value>{0} ne présente plus de certificat</value></data>
+</root>

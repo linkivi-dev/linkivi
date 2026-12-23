@@ -12,4 +12,7 @@
   <data name="Offers" xml:space="preserve"><value>Offres</value></data>
   <data name="Emails" xml:space="preserve"><value>E-mails</value></data>
   <data name="Language" xml:space="preserve"><value>Langue</value></data>
+  <data name="Health" xml:space="preserve"><value>État du serveur</value></data>
+  <data name="ProblemOne" xml:space="preserve"><value>{0} problème</value></data>
+  <data name="ProblemMany" xml:space="preserve"><value>{0} problèmes</value></data>
 </root>

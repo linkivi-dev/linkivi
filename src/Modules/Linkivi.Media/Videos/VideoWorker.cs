@@ -10,10 +10,12 @@ namespace Linkivi.Media.Videos;
 /// <summary>
 /// Converts the imported videos in the background (spec medias.md, rule 11): progress saved as it goes,
 /// thumbnail at the first second, dimensions and duration read again on the result. Videos left
-/// half-converted by a restart start again. The film of the clip bar is made too; without it the video stays usable (ADR 0018).
+/// half-converted by a restart start again; the source of a failed one is kept a while, to start it again from the
+/// console (administration.md, rule 30). The film of the clip bar is made too; without it the video stays usable (ADR 0018).
 /// </summary>
 internal sealed partial class VideoWorker(
-    VideoQueue queue, IVideoConverter converter, IMediaStorage storage, VideoFilm films, IServiceScopeFactory scopes, ILogger<VideoWorker> logger)
+    VideoQueue queue, IVideoConverter converter, IMediaStorage storage, VideoFilm films, IServiceScopeFactory scopes, TimeProvider clock,
+    ILogger<VideoWorker> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -27,7 +29,7 @@ internal sealed partial class VideoWorker(
             LogResumeFailed(error);
         }
 
-        await foreach (var id in queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+        await foreach (var id in queue.NextAsync(stoppingToken).ConfigureAwait(false))
         {
             using var run = queue.Start(id, stoppingToken);
             try
@@ -36,18 +38,62 @@ internal sealed partial class VideoWorker(
             }
             catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
             {
-                Clean(id);
+                await StoppedAsync(id, queue.Asked).ConfigureAwait(false);
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
                 LogFailed(error, id);
-                Clean(id);
-                await SetAsync(id, i => i.SetProperty(m => m.State, MediaState.Failed), CancellationToken.None).ConfigureAwait(false);
+                await FailAsync(id, VideoFailure.Broken).ConfigureAwait(false);
             }
             finally
             {
-                queue.Finish(id);
+                var again = queue.Asked == VideoStop.Relaunched && !stoppingToken.IsCancellationRequested;
+                queue.Finish();
+                if (again)
+                {
+                    queue.Enqueue(id);
+                }
             }
+        }
+    }
+
+    private async Task StoppedAsync(Guid id, VideoStop? why)
+    {
+        switch (why)
+        {
+            case VideoStop.Relaunched:
+                File.Delete(VideoQueue.Files(storage.WorkFolder, id).Target);
+                await SetAsync(id, i => i.SetProperty(m => m.Progress, 0), CancellationToken.None).ConfigureAwait(false);
+                break;
+            case VideoStop.Cancelled:
+                await FailAsync(id, VideoFailure.Cancelled).ConfigureAwait(false);
+                break;
+            case VideoStop.Stuck:
+                LogStuck(id);
+                await FailAsync(id, VideoFailure.Stuck).ConfigureAwait(false);
+                break;
+            case VideoStop.Deleted:
+                VideoQueue.Clean(storage.WorkFolder, id);
+                break;
+            default:
+                // Nobody asked: a time limit inside the conversion.
+                await FailAsync(id, VideoFailure.Broken).ConfigureAwait(false);
+                break;
+        }
+    }
+
+    /// <summary>The half-made file goes, the source stays; both go when the video was deleted meanwhile.</summary>
+    private async Task FailAsync(Guid id, VideoFailure why)
+    {
+        File.Delete(VideoQueue.Files(storage.WorkFolder, id).Target);
+        var now = clock.GetUtcNow();
+        var kept = await SetAsync(
+            id,
+            i => i.SetProperty(m => m.State, MediaState.Failed).SetProperty(m => m.Failure, why).SetProperty(m => m.FailedAt, now),
+            CancellationToken.None).ConfigureAwait(false);
+        if (kept == 0)
+        {
+            VideoQueue.Clean(storage.WorkFolder, id);
         }
     }
 
@@ -65,20 +111,12 @@ internal sealed partial class VideoWorker(
             }
             else
             {
-                await SetAsync(id, i => i.SetProperty(m => m.State, MediaState.Failed), cancellationToken).ConfigureAwait(false);
+                await FailAsync(id, VideoFailure.Interrupted).ConfigureAwait(false);
             }
         }
 
         // Files left by an import or a conversion cut short, and no longer written for an hour, are dropped.
-        var kept = waiting.Select(id => id.ToString("N")).ToHashSet();
-        var before = DateTime.UtcNow.AddHours(-1);
-        foreach (var file in Directory.EnumerateFiles(storage.WorkFolder))
-        {
-            if (!kept.Contains(Path.GetFileName(file).Split('.')[0]) && File.GetLastWriteTimeUtc(file) < before)
-            {
-                File.Delete(file);
-            }
-        }
+        await scope.ServiceProvider.GetRequiredService<WorkFiles>().CleanAsync(TimeSpan.FromHours(1), cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ConvertAsync(Guid id, CancellationToken cancellationToken)
@@ -92,7 +130,12 @@ internal sealed partial class VideoWorker(
                 .Select(i => new { i.OrganizationId }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
             if (item is null)
             {
-                Clean(id);
+                // Deleted while it waited, or cancelled in the console, which keeps its source.
+                if (!await db.Items.IgnoreQueryFilters().AnyAsync(i => i.Id == id, cancellationToken).ConfigureAwait(false))
+                {
+                    VideoQueue.Clean(storage.WorkFolder, id);
+                }
+
                 return;
             }
 
@@ -104,6 +147,7 @@ internal sealed partial class VideoWorker(
         var saved = 0;
         var progress = new SynchronousProgress(share =>
         {
+            queue.Advance();
             var percent = (int)(share * 100);
             if (percent > saved && percent < 100)
             {
@@ -112,6 +156,7 @@ internal sealed partial class VideoWorker(
             }
         });
         await converter.ConvertAsync(source, target, probe, progress, cancellationToken).ConfigureAwait(false);
+        queue.Advance();
         var result = await converter.ProbeAsync(target, cancellationToken).ConfigureAwait(false)
             ?? throw new VideoConversionException("The converted video cannot be read.");
         var picture = await converter.FrameAsync(target, Math.Min(1, result.Duration / 2), cancellationToken).ConfigureAwait(false);
@@ -128,38 +173,38 @@ internal sealed partial class VideoWorker(
             LogFilmFailed(error, id);
         }
 
+        queue.Advance();
         await storage.MoveInAsync(StorageKeys.File(organization, id, ".mp4"), target, cancellationToken).ConfigureAwait(false);
-        File.Delete(source);
-        var updated = await SetAsync(
+        var updated = !queue.Complete() ? 0 : await SetAsync(
             id,
             i => i.SetProperty(m => m.State, MediaState.Ready).SetProperty(m => m.Progress, 100)
                 .SetProperty(m => m.Width, result.Width).SetProperty(m => m.Height, result.Height)
                 .SetProperty(m => m.Duration, result.Duration).SetProperty(m => m.HasSound, result.HasSound)
                 .SetProperty(m => m.Size, size),
-            CancellationToken.None).ConfigureAwait(false);
+            CancellationToken.None,
+            MediaState.Converting).ConfigureAwait(false);
         if (updated == 0)
         {
+            // Deleted or cancelled at the last moment.
             await storage.DeleteAsync(StorageKeys.File(organization, id, ".mp4"), CancellationToken.None).ConfigureAwait(false);
             await storage.DeleteAsync(StorageKeys.Thumbnail(organization, id), CancellationToken.None).ConfigureAwait(false);
             await storage.DeleteAsync(StorageKeys.Film(organization, id), CancellationToken.None).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            return;
         }
+
+        File.Delete(source);
     }
 
     private async Task<int> SetAsync(
         Guid id,
         Action<Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder<MediaItem>> setters,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        MediaState? only = null)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
-        return await db.Items.IgnoreQueryFilters().Where(i => i.Id == id).ExecuteUpdateAsync(setters, cancellationToken).ConfigureAwait(false);
-    }
-
-    private void Clean(Guid id)
-    {
-        var (source, target) = VideoQueue.Files(storage.WorkFolder, id);
-        File.Delete(source);
-        File.Delete(target);
+        return await db.Items.IgnoreQueryFilters().Where(i => i.Id == id && (only == null || i.State == only)).ExecuteUpdateAsync(setters, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reports on the converter's own thread, in order (Progress&lt;T&gt; would post them later).</summary>
@@ -170,6 +215,9 @@ internal sealed partial class VideoWorker(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The conversion of video {MediaId} failed.")]
     private partial void LogFailed(Exception error, Guid mediaId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The conversion of video {MediaId} no longer moved: it is set aside and the next one starts.")]
+    private partial void LogStuck(Guid mediaId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The film of video {MediaId} could not be made.")]
     private partial void LogFilmFailed(Exception error, Guid mediaId);

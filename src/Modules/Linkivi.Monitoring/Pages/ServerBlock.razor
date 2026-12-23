@@ -1,0 +1,77 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The machine (rule 29): what fills the disk, the forgotten files, the memory, the processor and Debian's updates. *@
+<HealthBlock Id="server" IconName="server" Title="@T["Server"]"
+             Text="@(Now.Server is { System: { } system, Uptime: { } uptime } ? T["ServerText", system, Words.Length(uptime)] : T["ServerUnread"])">
+  @if (Now.Server.Disk is { } disk)
+  {
+    <div class="list" id="Disk"><div class="disk" data-level="@HealthRules.Level(HealthKey.Disk, Now)">
+      <div class="disk-head"><span><b>@T["Percent", disk.Percent]</b> @T["DiskOf", Words.Size(disk.Total)]</span>@Light(HealthKey.Disk)</div>
+      <div class="disk-bar" role="img" aria-label="@T["DiskLabel", disk.Percent]">
+        @foreach (var part in Parts(disk))
+        {
+          <span class="k@(part.Number)" style="width:@Width(part.Bytes, disk.Total)%" title="@($"{T["Disk_" + part.Name]} : {Words.Size(part.Bytes)}")"></span>
+        }
+      </div>
+      <dl class="disk-list">
+        @foreach (var part in Parts(disk).Append((Name: "Free", Bytes: disk.Free, Number: 6)))
+        {
+          <div><span class="dot k@(part.Number)"></span><dt>@T["Disk_" + part.Name]</dt><dd>@Words.Size(part.Bytes)</dd></div>
+        }
+      </dl>
+      <p class="muted">@Words.Full(Now.DaysToFull) @T["DiskHelp"] <a href="@ConsoleLayout.IntegrationsPath">@T["DiskHelpLink"]</a></p>
+    </div></div>
+  }
+  <ul class="list">
+    @if (Now.Server.Disk is null)
+    {
+      <HealthRow Id="Disk" Name="@T["Disk"]" Text="@T["Unread"]" Level="HealthLevel.Unknown" />
+    }
+    <HealthRow Id="WorkFiles" Name="@T["WorkFiles"]" Level="HealthRules.Level(HealthKey.WorkFiles, Now)" Text="@WorkText">
+      @if (Now.Conversions.ForgottenFiles > 0)
+      {
+        <a class="btn btn-danger-outline btn-small" href="@HealthPage.Link("clean=1")" data-open-clean><Icon Name="trash" Class="i-sm" />@T["Clean"]</a>
+      }
+    </HealthRow>
+    <HealthRow Id="Memory" Name="@T["Memory"]" Level="HealthRules.Level(HealthKey.Memory, Now)"
+               Text="@(Now.Server.Memory is { } memory ? T["MemoryText", Words.Size(memory.Used), Words.Size(memory.Total)] : T["Unread"])" />
+    <HealthRow Id="Processor" Name="@T["Processor"]" Level="HealthRules.Level(HealthKey.Processor, Now)"
+               Text="@(Now.Server.Processor is { } load ? T["ProcessorText", load] : T["Unread"])" />
+    <HealthRow Id="Updates" Name="@T["Updates"]" Level="HealthRules.Level(HealthKey.Updates, Now)" Text="@UpdatesText"
+               Command="@(HealthRules.Level(HealthKey.Updates, Now) == HealthLevel.Watch ? HealthWords.Command(HealthKey.Updates, Now) : null)" />
+  </ul>
+</HealthBlock>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string WorkText => Now.Conversions switch
+  {
+    { WorkBytes: 0 } => T["WorkEmpty"],
+    { ForgottenFiles: 0 } c => T["WorkUsed", Words.Size(c.WorkBytes)],
+    var c => T["WorkForgotten", Words.Size(c.WorkBytes), Words.Size(c.ForgottenBytes), Words.Many("Files", c.ForgottenFiles)],
+  };
+
+  private string UpdatesText => Now.Server.Updates switch
+  {
+    null => T["Unread"],
+    { Pending: 0 } u => T["UpToDate"] + " " + T[u.Restart ? "RestartNeeded" : "NoRestart"],
+    var u => Words.Many("Pending", u.Pending) + (u.Security > 0 ? ", " + Words.Many("OfSecurity", u.Security) : "") + ". " + T[u.Restart ? "RestartNeeded" : "NoRestart"],
+  };
+
+  private IEnumerable<(string Name, long Bytes, int Number)> Parts(DiskReading disk)
+  {
+    var (media, database, backups, work) = (Now.Conversions.LibraryBytes, Now.Database.Bytes, Now.Server.Backup.Success?.FolderBytes ?? 0, Now.Conversions.WorkBytes);
+    return
+    [
+      ("Media", media, 1), ("Database", database, 2), ("Backups", backups, 3), ("Conversions", work, 4),
+      ("Rest", Math.Max(0, disk.Used - media - database - backups - work), 5),
+    ];
+  }
+
+  private static string Width(long bytes, long total) => (100d * bytes / total).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+  private RenderFragment Light(HealthKey key) => @<span class="@HealthWords.Tag(HealthRules.Level(key, Now))">@T["Level_" + HealthRules.Level(key, Now)]</span>;
+}

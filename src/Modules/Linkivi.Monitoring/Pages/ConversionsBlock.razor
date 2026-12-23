@@ -1,0 +1,65 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The conversions of every client (rule 30): the client, the length and the weight, never the name of the video. *@
+<div class="health">
+  <HealthBlock Id="conversions" IconName="videos" Title="@T["Conversions"]" Text="@($"{Count} {T["OneAtATime"]}")">
+    <ul class="list">
+      @if (Now.Conversions.Videos.Count == 0)
+      {
+        <li class="health-row"><span class="muted">@T["NoConversion"]</span></li>
+      }
+      @foreach (var video in Now.Conversions.Videos)
+      {
+        <li class="conv-row @(video.State == ConversionState.Stuck ? "is-stuck" : "")" data-conversion="@video.State">
+          <span class="cell-main">@HealthWords.Client(video.OrganizationId, Now)<span class="cell-sub">@Words.Video(video)</span></span>
+          <span class="what">
+            @if (video.State is ConversionState.Running or ConversionState.Stuck)
+            {
+              <span class="progress"><span style="width:@video.Progress%"></span></span>
+            }
+            @What(video)
+          </span>
+          <span class="@HealthWords.Tag(video.State)">@T["State_" + video.State]</span>
+          <span class="row-actions">
+            @if (video.CanRelaunch && (video.State is ConversionState.Stuck or ConversionState.Failed))
+            {
+              <button class="btn btn-secondary btn-small" type="submit" name="Do" value="relaunch:@video.Id"><Icon Name="refresh" Class="i-sm" />@T["Relaunch"]</button>
+            }
+            @if (video.State != ConversionState.Failed)
+            {
+              <a class="btn btn-secondary btn-small" href="@HealthPage.Link($"cancel={video.Id}")">@T["Cancel"]</a>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </HealthBlock>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string Count
+  {
+    get
+    {
+      string[] parts =
+      [
+        .. new[] { ConversionState.Stuck, ConversionState.Running, ConversionState.Waiting, ConversionState.Failed }
+            .Select(state => (state, count: Now.Conversions.Videos.Count(v => v.State == state)))
+            .Where(p => p.count > 0).Select(p => Words.Many("Count_" + p.state, p.count)),
+      ];
+      return parts.Length == 0 ? T["CountNone"] : string.Join(", ", parts) + ".";
+    }
+  }
+
+  private string What(VideoConversion video) => video.State switch
+  {
+    ConversionState.Running => T["Percent", video.Progress] + " · " + (video.Left is { } left ? left.TotalMinutes < 1 ? T["LeftSoon"] : T["Left", Words.Length(left)] : T["JustStarted"]),
+    ConversionState.Stuck => T["Percent", video.Progress] + " · " + T["StuckFor", Words.Length(Now.At - video.Since), HealthWords.Hour(video.Since + IVideoConversions.SetAsideAfter)],
+    ConversionState.Waiting => T["WaitsFor", Words.Length(Now.At - video.Since)],
+    _ => T["Failure_" + (video.Failure ?? ConversionFailure.Broken)] + " " + HealthWords.Moment(video.Since) + "." + (video.CanRelaunch ? "" : " " + T["SourceGone"]),
+  };
+}

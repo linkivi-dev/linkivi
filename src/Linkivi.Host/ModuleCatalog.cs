@@ -7,6 +7,7 @@ using Linkivi.Immich;
 using Linkivi.Integrations;
 using Linkivi.Media;
 using Linkivi.Modularity;
+using Linkivi.Monitoring;
 using Linkivi.Notifications;
 using Linkivi.Organizations;
 using Linkivi.Playlists;
@@ -35,6 +36,7 @@ internal static class ModuleCatalog
         new PlaylistModule(),
         new ScreensModule(),
         new AccountsModule(),
+        new MonitoringModule(),
     ];
 
     /// <summary>Assemblies whose pages the router serves, besides the host's own.</summary>

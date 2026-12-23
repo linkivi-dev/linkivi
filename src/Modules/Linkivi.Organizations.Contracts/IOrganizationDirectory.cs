@@ -52,6 +52,9 @@ public interface IOrganizationDirectory
     /// <summary>The account of the organization's owner (organisations.md, rule 3), whatever the current organization.</summary>
     Task<Guid?> OwnerAsync(Guid organizationId, CancellationToken cancellationToken = default);
 
+    /// <summary>The names of these organizations, whatever the current one, for the platform's console; an erased one is left out.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> organizationIds, CancellationToken cancellationToken = default);
+
     /// <summary>The organization the request works in; null when none is current.</summary>
     Task<OrganizationProfile?> CurrentAsync(CancellationToken cancellationToken = default);
 

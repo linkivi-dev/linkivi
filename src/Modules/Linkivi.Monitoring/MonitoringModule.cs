@@ -1,0 +1,58 @@
+using Linkivi.Accounts.Contracts;
+using Linkivi.Modularity;
+using Linkivi.Monitoring.Alerts;
+using Linkivi.Monitoring.Data;
+using Linkivi.Monitoring.Health;
+using Linkivi.Monitoring.Pages;
+using Linkivi.Monitoring.Probes;
+using Linkivi.Ui;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Linkivi.Monitoring;
+
+/// <summary>Watches the server and tells the Linkivi team (administration.md, rules 28 to 33; ADR 0047).</summary>
+public sealed class MonitoringModule : IModule
+{
+    /// <summary>For a watch from outside: says only whether a light is red.</summary>
+    public const string OutsidePath = "/health/server";
+
+    public void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(MonitoringOptions.Section);
+        services.Configure<MonitoringOptions>(section);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddModuleDbContext<MonitoringDbContext>();
+        switch (section.GetValue<string>(nameof(MonitoringOptions.Source)) ?? "Server")
+        {
+            case "Server":
+                services.AddSingleton<CertificateReader>();
+                services.AddSingleton<IServerProbe, LinuxServerProbe>();
+                break;
+            case "Fake":
+                services.AddSingleton<FakeServerProbe>();
+                services.AddSingleton<IServerProbe>(sp => sp.GetRequiredService<FakeServerProbe>());
+                break;
+            case var other:
+                throw new InvalidOperationException($"Monitoring:Source '{other}' is unknown: use 'Server' or 'Fake'.");
+        }
+
+        services.AddSingleton<HealthChecker>();
+        services.AddSingleton<IConsoleProblems>(sp => sp.GetRequiredService<HealthChecker>());
+        services.AddSingleton<UnsavedAlerts>();
+        services.AddScoped<HealthWords>();
+        services.AddScoped<AlertWriter>();
+        services.AddScoped<AlertService>();
+        services.AddHostedService<HealthWatch>();
+    }
+
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) =>
+        endpoints.MapGet(OutsidePath, (HealthChecker checker) => checker.Healthy
+                ? Results.Text("OK")
+                : Results.Text("Problem", statusCode: StatusCodes.Status503ServiceUnavailable))
+            .AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance).ExcludeFromDescription();
+}

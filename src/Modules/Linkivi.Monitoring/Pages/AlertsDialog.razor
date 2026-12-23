@@ -1,0 +1,111 @@
+@using System.Globalization
+@inject AlertService Alerts
+@inject AlertWriter Writer
+@inject NavigationManager Navigation
+@inject IStringLocalizer<HealthText> T
+
+@* « Alertes » (rule 32): who receives them and what about, on the left; the e-mails they get, on the right. *@
+<Dialog Name="health-alerts" Title="@T["AlertsTitle"]" OnSubmit="SubmitAsync" Wide="true">
+  <ChildContent>
+    <div class="modal-split-media">
+      <div class="modal-body">
+        <div class="field @(refused ? "invalid" : "")">
+          <label for="alert-to">@T["AlertsTo"]</label>
+          <input id="alert-to" name="Input.Recipients" value="@(Input?.Recipients ?? Settings.Recipients)" maxlength="1000" />
+          @if (refused)
+          {
+            <span class="error">@T["AlertsToInvalid"]</span>
+          }
+          <span class="hint">@T["AlertsToHint"]</span>
+        </div>
+        <div class="toggle-rows">
+          @foreach (var kind in Enum.GetValues<AlertKind>())
+          {
+            <label class="toggle-row"><span><b>@T["Alert_" + kind]</b><small>@T["AlertHint_" + kind]</small></span>
+              <input type="checkbox" class="switch" role="switch" name="@($"Input.{kind}")" value="true" checked="@IsOn(kind)" /></label>
+          }
+        </div>
+        <div class="test-block">
+          <button class="btn btn-secondary btn-small" type="submit" name="Input.Do" value="test" data-alert-test><Icon Name="send" Class="i-sm" />@T["AlertTest"]</button>
+          @if (tested)
+          {
+            <p class="alert alert-success" role="status" data-alert-tested>@T["AlertTested"]</p>
+          }
+        </div>
+      </div>
+      <div class="preview">
+        <h3>@T["Preview"]</h3>
+        @foreach (var (subject, body) in examples)
+        {
+          <div class="mail"><b>@subject</b><p>@body</p></div>
+        }
+        <p class="muted">@T["AlertsRule"]</p>
+      </div>
+    </div>
+  </ChildContent>
+  <Action><button class="btn btn-primary" type="submit" name="Input.Do" value="save" data-alert-save>@T["Save"]</button></Action>
+</Dialog>
+
+@code {
+  private bool refused;
+  private bool tested;
+  private (string Subject, string Body)[] examples = [];
+
+  [Parameter, EditorRequired]
+  public AlertSettings Settings { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  [SupplyParameterFromForm(FormName = "health-alerts")]
+  private AlertInput? Input { get; set; }
+
+  protected override void OnInitialized()
+  {
+    Writer.Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var client = Guid.CreateVersion7();
+    var sample = Now with
+    {
+      Clients = new Dictionary<Guid, string> { [client] = "Horizon SA" },
+      Conversions = new ConversionOverview(
+          [new VideoConversion(Guid.CreateVersion7(), client, 4320, 0, ConversionState.Stuck, 63, Now.At - IVideoConversions.StuckAfter, null, null, true)], 0, 0, 0, 0),
+    };
+    examples = [Writer.Problem(HealthKey.Conversion, sample), Writer.Resolved(HealthKey.Conversion, TimeSpan.FromMinutes(31))];
+  }
+
+  private bool IsOn(AlertKind kind) => Input is null ? !Settings.Muted.Contains(kind) : Input.On.Contains(kind);
+
+  private async Task SubmitAsync()
+  {
+    if (Input?.Do == "test")
+    {
+      tested = await Alerts.TestAsync(Input.Recipients);
+      refused = !tested;
+      return;
+    }
+
+    refused = !await Alerts.SaveAsync(Input?.Recipients, Input?.On ?? []);
+    if (!refused)
+    {
+      Navigation.NavigateTo(HealthPage.Link("done=alerts"));
+    }
+  }
+
+  private sealed class AlertInput
+  {
+    public string? Recipients { get; set; }
+
+    public string? Do { get; set; }
+
+    public bool Disk { get; set; }
+
+    public bool Backup { get; set; }
+
+    public bool Conversion { get; set; }
+
+    public bool Web { get; set; }
+
+    public IEnumerable<AlertKind> On =>
+      new[] { (Disk, AlertKind.Disk), (Backup, AlertKind.Backup), (Conversion, AlertKind.Conversion), (Web, AlertKind.Web) }.Where(k => k.Item1).Select(k => k.Item2);
+  }
+}
