@@ -2,14 +2,14 @@
 <!--
   Maquette : page « État du serveur » de la console, version simple (six cartes, détails dans des fenêtres).
   Statut : proposée le 2026-12-23. Remplace la page de console-etat-serveur.html ; ses alertes et ses petites fenêtres ne changent pas.
-  Nouvelles classes : health-cards, health-card (card-top, card-value, card-sub, card-ok).
+  Nouvelles classes : health-cards, health-card (card-top, card-value, card-sub, card-ok), up-title, versions, pr-list, steps.
 -->
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maquette — État du serveur, version simple</title>
-<meta name="claude:search" content="Proposition de refonte de la page État du serveur de la console Linkivi : un résumé, six cartes, et le détail de chaque carte dans une fenêtre.">
+<meta name="claude:search" content="Proposition de refonte de la page État du serveur de la console Linkivi : un résumé, six cartes avec leur détail dans une fenêtre, et trois boutons pour déployer le serveur, les players et redémarrer Linkivi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -327,8 +327,23 @@ body { background: #e9edf2; }
 .live { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(11, 31, 58, .45); }
 .live[hidden] { display: none; }
 .live .modal { max-height: calc(100vh - 32px); overflow: auto; }
+.up-title { margin: 0 0 10px; font-size: 16px; font-weight: 500; }
+.modal-body h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.versions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.versions-table { width: 100%; }
+.pr-list, .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.pr-list { max-height: 260px; overflow: auto; }
+.pr-list li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.step-ok .i { color: var(--ok); }
+.step-bad { color: var(--danger-text); }
+.step-wait { color: var(--text-3); }
+.step-dot { width: 10px; height: 10px; margin: 0 3px; border-radius: 50%; border: 2px solid var(--border-strong); flex: none; }
+.step-now .step-dot { border-color: var(--accent); background: var(--accent); }
+.modal-body .field input { margin-top: 6px; }
+.btn:disabled { opacity: .5; cursor: default; }
 .modal-close { border: 0; background: none; cursor: pointer; }
-#windows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); }
+#windows, #deploys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); }
 </style>
 </head>
 <body>
@@ -357,34 +372,39 @@ body { background: #e9edf2; }
 
 <header class="doc-head">
   <h1><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>État du serveur, version simple · proposée</h1>
-  <nav aria-label="Écrans"><a href="#bien">1. Tout va bien</a><a href="#probleme">2. Un problème</a><a href="#details">3. Les détails</a><a href="#autres">4. Téléphone, sombre</a><a href="#ou">5. Où va chaque information</a><a href="#decisions">Décisions</a></nav>
+  <nav aria-label="Écrans"><a href="#bien">1. Tout va bien</a><a href="#probleme">2. Un problème</a><a href="#maj">3. Mises à jour</a><a href="#details">4. Les détails</a><a href="#autres">5. Téléphone, sombre</a><a href="#ou">6. Où va chaque information</a><a href="#decisions">Décisions</a></nav>
   <div class="theme-switch" role="group" aria-label="Thème"><button type="button" id="th-light" aria-pressed="true">Clair</button><button type="button" id="th-dark" aria-pressed="false">Sombre</button></div>
 </header>
 <div class="doc">
 <section class="chapter" id="bien"><h2>1. La page quand tout va bien</h2>
-  <p class="lead">Une réponse en haut, six cartes dessous, sans défilement sur un PC. Chaque carte donne une seule mesure. Cliquez sur une carte : son détail s'ouvre dans une fenêtre.</p>
+  <p class="lead">Une réponse en haut, six cartes dessous, puis les mises à jour. Chaque carte donne une seule mesure. Cliquez sur une carte : son détail s'ouvre dans une fenêtre.</p>
   <div class="frame wide-frame" data-page="ok"></div>
 </section>
 <section class="chapter" id="probleme"><h2>2. La page quand quelque chose ne va pas</h2>
   <p class="lead">Seul ce qui ne va pas prend de la place : une ligne par problème, avec son bouton. La carte concernée se colore.</p>
   <div class="frame wide-frame" data-page="bad"></div>
 </section>
-<section class="chapter" id="details"><h2>3. Les détails, un clic plus loin</h2>
+<section class="chapter" id="maj"><h2>3. Les mises à jour</h2>
+  <p class="lead">Trois actions, sous les cartes. Chacune ouvre une fenêtre qui dit ce qui va changer, puis demande le mot de passe de déploiement.</p>
+  <div class="modals" id="deploys"></div>
+</section>
+<section class="chapter" id="details"><h2>4. Les détails, un clic plus loin</h2>
   <p class="lead">Rien n'est perdu : tout ce que la page montre aujourd'hui se retrouve dans ces fenêtres.</p>
   <div class="modals" id="windows"></div>
 </section>
-<section class="chapter" id="autres"><h2>4. Téléphone et thème sombre</h2>
+<section class="chapter" id="autres"><h2>5. Téléphone et thème sombre</h2>
   <div class="frame-row"><div><p class="frame-label"><b>Téléphone</b></p><div class="frame frame-phone" data-page="ok" data-phone></div></div>
   <div class="dark" style="flex:1 1 600px;padding:16px;border-radius:var(--r-lg)"><p class="frame-label"><b>Sombre</b></p><div class="frame" data-page="bad" data-bare></div></div></div>
 </section>
-<section class="chapter" id="ou"><h2>5. Où va chaque information</h2>
+<section class="chapter" id="ou"><h2>6. Où va chaque information</h2>
   <div class="scroll"><table class="how"><thead><tr><th>Aujourd'hui</th><th>Dans la proposition</th></tr></thead><tbody>
     <tr><td>Conversions de vidéos, fichiers temporaires</td><td>Carte « Vidéos »</td></tr>
     <tr><td>Disque, mémoire, processeur, mises à jour de Debian, Linkivi, PostgreSQL, Caddy, certificats</td><td>Carte « Serveur »</td></tr>
     <tr><td>Sauvegarde de la nuit, copie sur le PC</td><td>Carte « Sauvegardes »</td></tr>
     <tr><td>Écrans</td><td>Carte « Écrans »</td></tr>
     <tr><td>E-mails, Stripe, stockage objet, Canva, Google, météo</td><td>Carte « Services extérieurs »</td></tr>
-    <tr><td>Dernières erreurs</td><td>Carte « Erreurs »</td></tr></tbody></table></div>
+    <tr><td>Dernières erreurs</td><td>Carte « Erreurs »</td></tr>
+    <tr><td>Rien (en ligne de commande sur le VPS)</td><td>Bloc « Mises à jour » : déployer le serveur, les players, redémarrer Linkivi</td></tr></tbody></table></div>
 </section>
 <section class="chapter" id="decisions"><h2>Décisions à prendre</h2>
   <ol class="decisions">
@@ -393,6 +413,11 @@ body { background: #e9edf2; }
     <li><b>Services non branchés ou jamais appelés.</b> Aujourd'hui, Stripe, le stockage objet et Canva prennent trois lignes grises.<span class="reco"><b>les résumer en une phrase</b> au bas de la fenêtre « Services extérieurs ». Autre choix : garder une ligne chacun.</span></li>
     <li><b>Erreurs.</b><span class="reco"><b>le nombre sur la carte, sans couleur</b> : une erreur isolée n'est pas un problème du serveur, et n'envoie toujours pas d'alerte.</span></li>
     <li><b>Heures.</b> La page affiche l'heure du serveur, en retard d'une heure sur la vôtre (deux heures en été).<span class="reco"><b>afficher l'heure de votre ordinateur</b>, sans les secondes.</span></li>
+    <li><b>Mot de passe de déploiement.</b><span class="reco"><b>un seul mot de passe pour les trois actions, différent de celui de votre compte</b>, choisi sur le VPS et vérifié par le VPS. Linkivi ne le garde pas. Après 5 erreurs, les boutons sont bloqués 15 minutes. Autre choix : un code à usage unique, reçu par e-mail ou donné par une application sur votre téléphone.</span></li>
+    <li><b>Droits sur le serveur.</b> Cela change une décision d'hier : la page ne donnait que des commandes à copier.<span class="reco"><b>Linkivi dépose une demande, et une tâche du VPS n'accepte que ces trois actions</b>. Linkivi n'a toujours aucun droit d'administration. À installer une fois sur le VPS.</span></li>
+    <li><b>Ce qui peut être déployé.</b><span class="reco"><b>seulement la branche principale, quand ses tests sont passés</b>. Tant qu'ils tournent ou s'ils échouent, le bouton est gris et dit pourquoi. Autre choix : prévenir sans bloquer.</span></li>
+    <li><b>Si la nouvelle version ne démarre pas.</b><span class="reco"><b>le VPS remet seul la version précédente</b> après 2 minutes et vous envoie un e-mail. Si la nouvelle version avait déjà modifié la base, il s'arrête et donne la marche à suivre. Autre choix : ne rien remettre, donner la commande.</span></li>
+    <li><b>Sauvegarde avant chaque déploiement du serveur.</b><span class="reco"><b>oui, toujours</b> : si elle échoue, rien n'est déployé.</span></li>
   </ol>
 </section>
 </div>
@@ -433,6 +458,21 @@ const D = {
       outside: { ...base.outside, value: '3 sur 4', sub: 'Canva ne répond pas', s: 'warn', body: outside([['warn', 'Canva', 'Les 5 derniers appels ont échoué, depuis 40 minutes. Les écrans continuent de jouer.']]) },
       errors: { ...base.errors, value: '2' } } }
 };
+const pr = (n, t) => `<li><a href="https://github.com/linkivi-dev/linkivi/pull/${n}">PR ${n}</a><span>${t}</span></li>`;
+const pass = '<div class="field"><label>Mot de passe de déploiement<input type="password" autocomplete="off"></label></div>';
+const foot = (t, i) => `<div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Annuler</button><button class="btn btn-primary" type="button">${ic(i, 'i-sm')}${t}</button></div>`;
+const step = (s, t) => `<li class="step-${s}">${s === 'ok' ? ic('check-circle', 'i-sm') : s === 'bad' ? ic('alert', 'i-sm') : '<span class="step-dot"></span>'}${t}</li>`;
+const U = {
+  app: { name: 'Déployer le serveur', body: `<p class="versions"><code>5fcfdaf</code> en place<span aria-hidden="true">→</span><b><code>03e11af</code></b> prête, tests passés</p><h3>4 PR seront installées</h3><ul class="pr-list">${pr(147, 'Garder une zone repliée avant la fin du chargement de la page')}${pr(144, 'Images et vidéos de Canva, Immich et Google Drive dans les 4 applications')}${pr(143, 'Animer chaque action au centre de l\'écran')}${pr(142, 'Lire les vidéos avec le lecteur d\'Android, menu réduit')}</ul><p class="muted">Une sauvegarde est faite avant. Linkivi s'arrête un court instant ; les écrans continuent de jouer.</p>${pass}`, foot: foot('Déployer le serveur', 'download') },
+  players: { name: 'Déployer les players', body: `<table class="how versions-table"><thead><tr><th>Player</th><th>En téléchargement</th><th>Après</th></tr></thead><tbody><tr><td>Android TV</td><td>1.0.421</td><td><b>1.0.428</b></td></tr><tr><td>Raspberry Pi</td><td>1.0.421</td><td><b>1.0.428</b></td></tr></tbody></table><p class="muted">Les Raspberry Pi se mettent à jour seuls entre 3 h et 4 h. Sur Android, la mise à jour se lance depuis les réglages du player. Les 5 dernières versions sont gardées. Le player web suit le serveur.</p>${pass}`, foot: foot('Déployer les players', 'download') },
+  restart: { name: 'Redémarrer Linkivi', body: `<p>La console et les pages des clients ne répondent pas pendant un court instant. Les écrans continuent de jouer.</p><p class="muted">Une conversion de vidéo en cours recommence depuis le début.</p>${pass}`, foot: foot('Redémarrer Linkivi', 'refresh') },
+  running: { name: 'Déploiement du serveur', body: `<ul class="steps">${step('ok', 'Sauvegarde faite')}${step('ok', 'Code récupéré')}${step('now', 'Compilation…')}${step('wait', 'Mise en place et redémarrage')}${step('wait', 'Vérification')}</ul><p class="muted">Vous pouvez fermer cette fenêtre, le déploiement continue. La page revient seule après le redémarrage.</p>`, foot: '' },
+  failed: { name: 'Le déploiement a échoué', body: `<ul class="steps">${step('ok', 'Sauvegarde faite')}${step('bad', 'La nouvelle version ne répond pas')}${step('ok', 'Version précédente remise : 5fcfdaf')}</ul><p>Linkivi marche, avec l'ancienne version.</p>`, foot: `<div class="modal-foot"><button class="btn btn-secondary" type="button" data-close>Fermer</button><button class="btn btn-primary" type="button">${ic('copy', 'i-sm')}Copier le journal pour Claude</button></div>` }
+};
+const upRow = (id, name, sub, label, icon, off) => `<li class="health-row"><span class="cell-main">${name}<span class="cell-sub">${sub}</span></span><span class="cell-state"><button class="btn btn-secondary btn-small" type="button" ${off ? 'disabled' : `data-up="${id}"`}>${ic(icon, 'i-sm')}${label}</button></span></li>`;
+const updates = k => `<div class="health"><section class="int-block"><h2 class="up-title">Mises à jour</h2><ul class="list">${k === 'ok'
+  ? upRow('app', 'Serveur', 'Version 5fcfdaf, 4 PR à installer', 'Déployer', 'download') + upRow('players', 'Players', '1.0.421 en téléchargement, 1.0.428 disponible', 'Déployer', 'download')
+  : upRow('app', 'Serveur', 'Version 03e11af, à jour', 'Déployer', 'download', true) + upRow('players', 'Players', '1.0.428 en téléchargement, à jour', 'Déployer', 'download', true)}${upRow('restart', 'Linkivi', 'Démarré aujourd\'hui à 12:16', 'Redémarrer', 'refresh')}</ul></section></div>`;
 const page = (k, d) => {
   const bad = d.points.filter(p => p[0] === 'bad').length, warn = d.points.length - bad;
   const again = `<button class="btn-ghost-inline" type="button">${ic('refresh', 'i-sm')}Vérifier à nouveau</button>`;
@@ -441,22 +481,24 @@ const page = (k, d) => {
     : `<div class="sum-head"><span class="sum-icon is-ok">${ic('check-circle')}</span><div><h2>Tout va bien</h2><p>Vérifié à 21:42. ${again}</p></div></div>`;
   const cards = Object.entries(d.cards).map(([id, c]) => `<button type="button" class="health-card is-${c.s}" data-open="${k}:${id}"><span class="card-top">${ic(c.icon)}<span>${c.name}</span>${c.s === 'bad' || c.s === 'warn' ? tag(c.s) : c.s === 'ok' ? '<span class="card-ok" role="img" aria-label="Bien"></span>' : ''}</span><span class="card-value"><b>${c.value}</b> ${c.unit}</span><span class="card-sub">${c.sub}</span></button>`).join('');
   return `<div class="page-head"><div><h1>État du serveur</h1></div><div class="actions">${btn('Alertes', 'mail').replace(' btn-small', '')}</div></div>
-  <div class="health"><div class="health-summary">${sum}</div></div><div class="health"><div class="health-cards">${cards}</div></div>`;
+  <div class="health"><div class="health-summary">${sum}</div></div><div class="health"><div class="health-cards">${cards}</div></div>${updates(k)}`;
 };
 const nav = n => `<nav class="side-nav" aria-label="Menu de la console"><span class="wordmark" role="img" aria-label="Linkivi"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span><span class="nav-group" style="padding-top:0">Console de la plateforme</span>${[['building', 'Clients'], ['credit-card', 'Offres'], ['plug', 'Intégrations'], ['mail', 'E-mails'], ['server', 'État du serveur']].map(([i, t], k) => `<a class="nav-item" href="#bien" ${k === 4 ? 'aria-current="page"' : ''}>${ic(i)}${t}${k === 4 && n ? `<span class="nav-mark">${n}</span>` : ''}</a>`).join('')}</nav>`;
 for (const f of document.querySelectorAll('[data-page]')) {
   const d = D[f.dataset.page], main = `<main class="page-full">${page(f.dataset.page, d)}</main>`;
   f.innerHTML = 'phone' in f.dataset ? `<div class="top"><span class="wordmark"><svg viewBox="0 0 536 149"><use href="#wm"/></svg></span>${ic('menu')}</div>${main}` : 'bare' in f.dataset ? main : `<div class="app">${nav(d.points.filter(p => p[0] === 'bad').length)}${main}</div>`;
 }
-const modal = c => `<div class="modal modal-wide" role="dialog" aria-label="${c.name}"><div class="modal-head"><h2>${c.name}</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div><div class="modal-body health">${c.body}</div></div>`;
+const modal = c => `<div class="modal modal-wide" role="dialog" aria-label="${c.name}"><div class="modal-head"><h2>${c.name}</h2><button class="modal-close" type="button" aria-label="Fermer">×</button></div><div class="modal-body health">${c.body}</div>${c.foot || ''}</div>`;
 document.getElementById('windows').innerHTML = [['ok', 'server'], ['bad', 'backup'], ['ok', 'videos'], ['bad', 'outside'], ['ok', 'errors'], ['ok', 'screens']].map(([k, id]) => `<div><p class="frame-label"><b>${D[k].cards[id].name}</b></p><div class="frame frame-modal"><div class="overlay">${modal(D[k].cards[id])}</div></div></div>`).join('');
+document.getElementById('deploys').innerHTML = [['app', 'Bouton « Déployer » du serveur'], ['players', 'Bouton « Déployer » des players'], ['restart', 'Bouton « Redémarrer »'], ['running', 'Pendant un déploiement'], ['failed', 'Si la nouvelle version ne démarre pas']].map(([id, t]) => `<div><p class="frame-label"><b>${t}</b></p><div class="frame frame-modal"><div class="overlay">${modal(U[id])}</div></div></div>`).join('');
 const live = document.getElementById('live');
 let from;
 const close = () => { live.hidden = true; live.innerHTML = ''; from?.focus(); };
 document.addEventListener('click', e => {
-  const card = e.target.closest('[data-open]');
-  if (card) { const [k, id] = card.dataset.open.split(':'); from = card; live.innerHTML = modal(D[k].cards[id]); live.hidden = false; live.classList.toggle('dark', !!card.closest('.dark')); live.querySelector('.modal-close').focus(); }
-  else if (!live.hidden && (e.target === live || e.target.closest('#live .modal-close'))) close();
+  const card = e.target.closest('[data-open], [data-up]');
+  if (card?.dataset.up) { from = card; live.innerHTML = modal(U[card.dataset.up]); live.hidden = false; live.classList.toggle('dark', !!card.closest('.dark')); live.querySelector('input')?.focus(); }
+  else if (card) { const [k, id] = card.dataset.open.split(':'); from = card; live.innerHTML = modal(D[k].cards[id]); live.hidden = false; live.classList.toggle('dark', !!card.closest('.dark')); live.querySelector('.modal-close').focus(); }
+  else if (!live.hidden && (e.target === live || e.target.closest('#live .modal-close, #live [data-close]'))) close();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !live.hidden) close(); });
 const set = d => { document.body.classList.toggle('dark', d); document.getElementById('th-light').setAttribute('aria-pressed', !d); document.getElementById('th-dark').setAttribute('aria-pressed', d); };
