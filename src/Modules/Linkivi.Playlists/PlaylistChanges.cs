@@ -15,6 +15,26 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
     public async Task<PlaylistOutcome> ApplyAsync(Guid id, uint version, Change change, bool touchesDraft = true, CancellationToken cancellationToken = default)
     {
         access.DemandEdit();
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await ApplyOnceAsync(id, version, change, touchesDraft, cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                db.ChangeTracker.Clear();
+                if (attempt == 5)
+                {
+                    return PlaylistOutcome.Changed;
+                }
+            }
+        }
+    }
+
+    /// <summary>Asked again when the playlist moved while it was being saved: a copy that got ready refuses nothing (applications.md, rule 135), someone's change does.</summary>
+    private async Task<PlaylistOutcome> ApplyOnceAsync(Guid id, uint version, Change change, bool touchesDraft, CancellationToken cancellationToken)
+    {
         if (await db.Playlists.SingleOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false) is not { } playlist)
         {
             return PlaylistOutcome.NotFound;
@@ -48,16 +68,7 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
         playlist.CopiedVersions = [];
         playlist.UpdatedAt = clock.GetUtcNow();
         await KeepMediaLinksAsync(playlist, items, cancellationToken).ConfigureAwait(false);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            db.ChangeTracker.Clear();
-            return PlaylistOutcome.Changed;
-        }
-
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await journal.RecordAsync(new Activity(ActivityKind.PlaylistChanged, playlist.Name, playlist.Id), cancellationToken).ConfigureAwait(false);
         return PlaylistOutcome.Done;
     }

@@ -274,6 +274,11 @@ public partial class PlaylistPage
         }
 
         var saved = await Editor.SaveAsync(Id, content.Id, PostedVersion, read.Settings, read.DurationSeconds);
+        if (saved == PlaylistOutcome.Done)
+        {
+            await PickedCopies.JoinAsync([read.Settings.MediaId]);
+        }
+
         if (saved != PlaylistOutcome.Done || !await ActOnSourceAsync(content, Form("act") ?? ""))
         {
             await AfterAsync(saved, "?done=Saved");

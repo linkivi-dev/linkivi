@@ -78,18 +78,22 @@ internal sealed class PlaylistEditor(PlaylistsDbContext db, PlaylistChanges chan
         }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The settings read and checked by <see cref="ContentForm"/>, and the duration that goes with them.</summary>
+    /// <summary>
+    /// The settings read and checked by <see cref="ContentForm"/>, and the duration that goes with them. Those of a file whose copy got ready
+    /// meanwhile are kept, and the copy takes its place again right after (rule 135).
+    /// </summary>
     public Task<PlaylistOutcome> SaveAsync(Guid id, Guid itemId, uint version, ContentSettings settings, int seconds, CancellationToken cancellationToken = default) =>
-        changes.ApplyAsync(id, version, (_, items) =>
+        changes.ApplyAsync(id, version, async (_, items) =>
         {
-            if (items.Find(i => i.Id == itemId) is not { } item || Applications.MediaOf(item.Application, item.Settings) != settings.MediaId)
+            if (items.Find(i => i.Id == itemId) is not { } item || Applications.MediaOf(item.Application, item.Settings) is not { } held
+                || (held != settings.MediaId && !await db.PickedFiles.AnyAsync(f => f.Id == settings.MediaId && f.MediaId == held, cancellationToken).ConfigureAwait(false)))
             {
-                return Task.FromResult(PlaylistOutcome.NotFound);
+                return PlaylistOutcome.NotFound;
             }
 
             item.Settings = Applications.Write(settings);
             item.DurationSeconds = seconds;
-            return Task.FromResult(PlaylistOutcome.Done);
+            return PlaylistOutcome.Done;
         }, cancellationToken: cancellationToken);
 
     /// <summary>The duration of an image or a composition changed in its row (listes.md, rule 2).</summary>
