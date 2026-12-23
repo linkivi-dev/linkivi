@@ -9,7 +9,7 @@
 .remote-row > div { flex: 1; min-width: 0; }
 .remote-row > .btn { flex: none; }
 .remote-row b { display: block; font-size: 14px; font-weight: 500; }
-.remote-set .hint { font-size: 13px; line-height: 1.4; margin: 0; }
+.remote-set .hint { display: block; font-size: 13px; line-height: 1.4; margin: 0; }
 .remote-line { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .remote-line b { font-weight: 500; }
 .remote-locked { justify-items: start; }
@@ -31,6 +31,10 @@
 .remote-ring { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.2); border-top-color: #e8eef5; animation: remote-turn 1s linear infinite; }
 @keyframes remote-turn { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .remote-ring { animation-duration: 4s; } }
+@media (max-width: 900px) {
+  /* On a phone the image comes first: it is what « Voir l'aperçu » opens the window for. */
+  .remote-shot { order: -1; border-top: 0; border-bottom: 1px solid var(--border); }
+}
 
 /* The « … » menus: the look of the Composition card's (charte, « Menus »). The card is a link: its menu sits over it, at the line of the name. */
 .screen-grid.has-menus > li { position: relative; container-type: inline-size; }

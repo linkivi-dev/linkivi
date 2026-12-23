@@ -16,9 +16,9 @@
       {
         <div class="remote-msg" data-shot-start>
           <button class="btn btn-secondary" type="button" data-shot-ask><Icon Name="eye" Class="i-sm" />@T["SeeImage"]</button>
-          <span data-shot-text role="status">@T["ShotHint"]</span>
+          <span data-shot-text aria-live="polite">@T["ShotHint"]</span>
         </div>
-        <div class="remote-msg" data-shot-wait role="status" hidden><span class="remote-ring" aria-hidden="true"></span><span>@T["ShotWait"]</span></div>
+        <div class="remote-msg" data-shot-wait aria-live="polite" hidden><span class="remote-ring" aria-hidden="true"></span><span>@T["ShotWait"]</span></div>
         <img alt="@T["ShotAlt", Screen.Name]" data-shot-image hidden />
       }
     </div>
