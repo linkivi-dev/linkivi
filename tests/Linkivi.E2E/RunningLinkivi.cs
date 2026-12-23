@@ -109,9 +109,22 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         }
     }
 
+    /// <summary>A click made before the scripts of a page ran is lost, or loads the page again: clicks wait for them, as a person would.</summary>
+    private const string ClicksWaitForTheScripts = """
+        {
+          const wait = new CSSStyleSheet();
+          wait.replaceSync("* { pointer-events: none !important; }");
+          document.adoptedStyleSheets.push(wait);
+          document.addEventListener("DOMContentLoaded", () => {
+            document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== wait);
+          });
+        }
+        """;
+
     public async Task<IPage> NewPageAsync(string locale)
     {
         var context = await Browser.NewContextAsync(new() { Locale = locale, BaseURL = BaseAddress.ToString() });
+        await context.AddInitScriptAsync(ClicksWaitForTheScripts);
         return await context.NewPageAsync();
     }
 

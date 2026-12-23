@@ -59,6 +59,7 @@ public class OfferLimitTests(RunningLinkivi linkivi)
 
             await ScreenTests.CreatePlaylistAsync(page, "Accueil");
             await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Vidéo" }).ClickAsync();
+            await page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
             await page.Locator("[data-picker-import]").SetInputFilesAsync(heavy);
             await Assertions.Expect(page.Locator("[data-picker-refused]")).ToContainTextAsync("« Tournage 4K » pèse 780 Mo : 500 Mo au plus par vidéo pendant l'essai. Choisir une offre");
             await RunningLinkivi.CaptureAsync(page, "limites-liste");
