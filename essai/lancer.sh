@@ -39,7 +39,7 @@ set +x
 echo "=== JOURNAL"; cat $D/log.txt
 echo "=== LOGCAT"; adb logcat -d | grep -iE "linkivi|chromium|MediaPlayer|AndroidRuntime|FATAL" | grep -vE "AppsFilter|PACKAGE_CHANGED" | tail -80
 for f in $D/*.png; do
-  convert "$f" -resize 480x -quality 60 "${f%.png}.jpg"
+  convert "$f" -resize 240x -quality 50 "${f%.png}.jpg"
   echo "IMG $(basename $f .png)"; base64 -w 4000 "${f%.png}.jpg" | sed 's/^/B64 /'
 done
 kill $NODE $EMU; adb kill-server; exit 0

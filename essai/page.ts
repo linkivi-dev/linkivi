@@ -22,6 +22,7 @@ const kept = async (url: string) => {
   band.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:12%;background:rgba(200,30,30,.7);color:#fff;font:bold 40px sans-serif;z-index:9";
   band.textContent = "Bandeau au-dessus";
   document.querySelector(".stage")!.append(band);
+  // @ts-ignore
   const step = async (name: string, run: () => Promise<void>, ms: number) => {
     try { await run(); log("OK " + name); } catch (error) { log("ECHEC " + name + " : " + (error as Error).message); }
     await wait(ms);
@@ -33,18 +34,20 @@ const kept = async (url: string) => {
     log(name + " " + [1, 2].map((id) => native.videoState(id)).join(" | "));
     log("fonds " + JSON.stringify([...document.querySelectorAll<HTMLElement>(".stage > .backdrop, .stage > .layer")].map((n) => [n.className, getComputedStyle(n).opacity, n.style.clipPath.slice(0, 90), n.style.backgroundImage.length])));
   };
-  await step("1a-debut", () => stage.showVideo(a, clip(2, null), {}), 2500);
-  etat("1a");
-  await step("1b-plus-tard", async () => {}, 100);
-  await step("1c-carree-floutee", () => stage.showVideo(c, clip(0, null), {}), 2500);
-  etat("1c");
-  await step("2-remplit-extrait-court", () => stage.showVideo(b, clip(1, 4), { fit: "fill" }), 6000);
-  stage.turn(90);
-  await step("3-tournee-90", () => stage.showVideo(a, clip(0, null), { background: "#1a7f37" }), 2500);
-  stage.turn(0, true);
-  await step("4-miroir", () => stage.showVideo(b, clip(0, null), {}), 2500);
-  stage.turn(0);
-  await step("5-fichier-illisible", () => stage.showVideo(faux, clip(0, null), {}), 1500);
+  await wait(45000);
+  log("SERIE");
+  let last = performance.now();
+  let worst = 0;
+  const beat = () => { const now = performance.now(); worst = Math.max(worst, now - last); last = now; requestAnimationFrame(beat); };
+  beat();
+  await stage.showVideo(a, clip(2, null), {});
+  log("OK premiere, pire image " + Math.round(worst) + " ms");
+  await wait(8000);
+  log("pire image " + Math.round(worst) + " ms");
+  etat("a");
+  await stage.showVideo(c, clip(0, null), {});
+  log("OK deuxieme");
+  await wait(5000);
   const videos = [...document.querySelectorAll(".stage > .layer")] as any[];
   log("etats " + JSON.stringify(videos.filter((v) => v.still).map((v) => [v.currentTime, v.duration, v.paused, v.ended])));
   log("FIN");

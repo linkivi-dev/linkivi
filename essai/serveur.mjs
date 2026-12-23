@@ -1,6 +1,6 @@
 import http from "node:http";
 import fs from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 const dir = process.argv[2];
 const types = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", mp4: "video/mp4" };
 http.createServer((req, res) => {
@@ -9,6 +9,18 @@ http.createServer((req, res) => {
     const text = decodeURIComponent(query);
     fs.appendFileSync(dir + "/log.txt", new Date().toISOString().slice(11, 23) + " " + text + "\n");
     res.end();
+    if (text === "SERIE") {
+      const debut = Date.now();
+      const suite = () => {
+        const t = Date.now() - debut;
+        if (t > 17000) return;
+        execFile("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1e8, encoding: "buffer" }, (_, png) => {
+          fs.writeFileSync(`${dir}/s${String(t).padStart(5, "0")}.png`, png);
+          setTimeout(suite, 300);
+        });
+      };
+      suite();
+    }
     if (text.startsWith("PHOTO ")) fs.writeFileSync(`${dir}/${text.slice(6)}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1e8 }));
     return;
   }
