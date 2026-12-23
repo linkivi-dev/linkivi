@@ -129,6 +129,8 @@ public class ViewerTests(RunningLinkivi linkivi)
             await Assertions.Expect(page.Locator(".media-card")).ToHaveCountAsync(++count, new() { Timeout = 30_000 });
         }
 
+        // Before the scripts of the page are there, a card is a plain link that opens the viewer by loading the page.
+        await page.WaitForLoadStateAsync(LoadState.Load);
         return page;
     }
 }
