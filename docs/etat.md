@@ -5,7 +5,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 ## En cours
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
-| Fin des vidéos au player | PR à venir | Codé et testé (`players.md` règle 7 bis) : une vidéo ne repart plus quelques secondes à sa fin ; le contenu suivant vient aussitôt, la dernière image restant à l'écran le temps qu'il se prépare. À voir sur un vrai écran (`verifications-reelles.md`) |
+| Fin des vidéos au player | PR 139 | Codé et testé (`players.md` règle 7 bis) : une vidéo ne repart plus quelques secondes à sa fin ; le contenu suivant vient aussitôt, la dernière image restant à l'écran le temps qu'il se prépare. À voir sur un vrai écran (`verifications-reelles.md`) |
 
 ## Fusionné
 Tout est dans `main`. La dernière colonne dit ce que la brique fait et ce qui n'a pas encore été vu en vrai (`verifications-reelles.md`).
