@@ -1,9 +1,9 @@
 # Console d'administration et revendeurs
 
-- **Statut** : règles 28 à 33 (état du serveur) codées le 2026-12-23 ; règles 21 à 23 (e-mails, langue, suppression d'un client) codées le 2026-12-21 (branche `claude/project-thread-9msm4x`) ; console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
+- **Statut** : règles 39 à 42 (accueil) codées le 2026-12-24 ; règles 28 à 33 (état du serveur) codées le 2026-12-23 ; règles 21 à 23 (e-mails, langue, suppression d'un client) codées le 2026-12-21 (branche `claude/project-thread-9msm4x`) ; console Clients validée en maquette le 2026-12-12, codée (brique `brique/console-clients`) ; Intégrations validées le 2026-12-13 (maquette `console-integrations.html`, ADR 0035) : règles 10 à 16 codées (brique `brique/integrations-console`) ; règle 17 : connexion avec les 8 fournisseurs préremplis codée (brique `brique/integrations-connexion`), « Ajouter un fournisseur » codé (brique `brique/integrations-ajout`)
 - **Plan minimum** : —
 - **Mode** : console de la plateforme
-- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12) ; `console-etat-serveur.html` (validée le 2026-12-23) ; règles 21 à 23 codées sans maquette à la demande de l'utilisateur (2026-12-21)
+- **Maquettes** : `admin-console-clients.html` (validée le 2026-12-12) ; `console-etat-serveur.html` (validée le 2026-12-23) ; `console-accueil.html` (validée le 2026-12-24) ; règles 21 à 23 codées sans maquette à la demande de l'utilisateur (2026-12-21)
 
 ## But
 Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clients : les créer, voir leur offre et leurs écrans, prolonger l'essai, changer d'offre, suspendre et réactiver.
@@ -28,14 +28,14 @@ Permettre à l'équipe Linkivi (et plus tard aux revendeurs) de gérer les clien
 
 ## Règles
 Reprises de la maquette validée le 2026-12-12.
-1. **Clients** : une seule page. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Essai, Essentiel, Pro, On premise ; sous Essai, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
+1. **Clients** : une seule page, `/console/clients`. Une ligne par client : nom et e-mail du propriétaire, offre en pastille (Essai, Essentiel, Pro, On premise ; sous Essai, les jours restants ou la date de fin), écrans en ligne sur le total (« 2 hors ligne » en rouge s'il y en a), date de création, état. Tri par nom. Recherche par nom ou e-mail ; filtres par état et par offre.
 2. **États** : Actif ; Invitation envoyée (le propriétaire ne s'est pas encore connecté) ; Suspendu · fin de l'essai (avec la date de suppression des données, `facturation.md` règle 4) ; Suspendu par l'équipe.
 3. **Créer un client** : nom, e-mail du propriétaire, offre (Essai par défaut, fin à 7 jours modifiable ; pas de date pour une offre payante). « Créer et inviter » envoie au propriétaire un e-mail pour choisir son mot de passe ; le lien vaut 7 jours, « Renvoyer l'invitation » en donne un nouveau et annule l'ancien. Les jours d'essai comptent dès la création. Un e-mail qui a déjà un compte est refusé. L'inscription libre reste possible ; les deux donnent le même client.
 4. **Prolonger l'essai** : pour un client en Essai seulement. Comptée depuis la fin prévue, ou depuis aujourd'hui si l'essai est terminé ; prolonger un essai terminé réactive le client.
 5. **Changer d'offre** : effet immédiat, pour une offre offerte sans paiement (testeurs, partenaires). Pour un client qui paie par carte, la fiche montre « Payé par carte, via Stripe » et « Changer d'offre » n'est pas proposé : son offre change depuis son compte (`facturation.md`, règles 10 et 11). Passer à une offre payante réactive un client suspendu par fin de l'essai. Repasser un client payant en Essai lui donne une nouvelle fin à 7 jours.
 5 bis. **Stockage offert** (2026-12-22) : « Stockage » sur la fiche d'un client donne de la place en plus, en Go, sans paiement (0 le retire). Effet immédiat, en plus de ce que l'offre comprend et de ce que le client achète. La fiche dit la place comprise, offerte et achetée. Pas pour On premise, qui n'a pas de limite d'offre.
 6. **Suspendre** : fenêtre de confirmation avec un motif facultatif, vu de l'équipe seule. Mêmes effets que la fin de l'essai (écrans « Compte suspendu », propriétaire et administrateurs en lecture seule), mais les données sont gardées jusqu'à la réactivation. Réactiver se fait en un clic, sans fenêtre. Ni « Suspendre » ni « Changer d'offre » ne sont rouges : rien n'est supprimé.
-7. **Accès** : la console est à `/console`, pour le super-administrateur seul (`Platform__SuperAdmin__*`, avec `__Language` facultatif). Après sa connexion, il y arrive directement ; toute autre personne est refusée, et une requête envoyée à la main est refusée par le serveur.
+7. **Accès** : la console est à `/console`, pour le super-administrateur seul (`Platform__SuperAdmin__*`, avec `__Language` facultatif). Après sa connexion, il y arrive directement, sur l'accueil (règle 39) ; toute autre personne est refusée, et une requête envoyée à la main est refusée par le serveur.
 8. **Écrans hors ligne** : un écran compte hors ligne après 6 minutes sans contact, pour ne jamais compter un écran en veille (qui se signale toutes les 5 minutes).
 9. **Client créé par l'équipe** : fuseau Europe/Zurich et langue des écrans par défaut, que le propriétaire change dans Réglages › Entreprise. Sa fin de l'essai est la fin du jour choisi, à l'heure de ce fuseau.
 
@@ -157,6 +157,25 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 **Écarts (règles 34 et 35)** : le titre d'une erreur est le texte anglais du journal, avec ses champs vides (« {Screen} ») au lieu des valeurs ; les 20 plus récentes sont montrées.
 
 **Écarts (règles 28 à 33)** : le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
+
+### Accueil (validé le 2026-12-24, maquette `console-accueil.html`)
+39. **Page « Accueil »**, à `/console`, pour le super-administrateur seul : elle dit qui a besoin de l'équipe aujourd'hui et où en est Linkivi. De haut en bas : « À faire », quatre chiffres, les derniers clients ; « Nouveau client » en haut à droite. La page se relit toutes les 30 secondes, comme « État du serveur ». Les jours sont ceux du navigateur de la personne. La liste des clients est la deuxième entrée du menu. Pas de graphique : Linkivi ne garde pas l'historique de ces chiffres.
+40. **À faire**, dans cet ordre ; une ligne part seule quand le problème est réglé, et au-delà de six, « Voir les N autres » déplie la suite :
+    - **Serveur** : chaque voyant rouge de « État du serveur » (« Voir ») ;
+    - **Paiement** : carte refusée, avec le jour de la suspension (`facturation.md`, règle 13 ; « Voir ») ;
+    - **Essai** : fin dans 2 jours ou moins, sans offre choisie, avec le nombre d'écrans connectés (« Prolonger » ouvre la fenêtre de la règle 4) ;
+    - **Invitation** : sans réponse depuis 3 jours (« Renvoyer » l'envoie tout de suite) ; elle remplace la ligne « Essai » du même client ;
+    - **Résiliation** : l'abonnement prend fin dans 30 jours ou moins (« Voir ») ;
+    - **Suppression** : les données d'un client suspendu seront effacées dans 7 jours ou moins (« Voir »).
+    Les lignes « Serveur » et « Paiement » sont les urgentes. Sans rien à faire, une phrase le dit, avec l'état du serveur, ou dit qu'il n'a pas pu être vérifié. Les écrans hors ligne d'un client n'y sont pas : beaucoup de clients éteignent leurs écrans le soir.
+41. **Quatre chiffres**, sans les clients suspendus ; chacun ouvre la page qui le détaille :
+    - **Clients** actifs, et les nouveaux en 30 jours ;
+    - **Essais** en cours, et ceux qui se terminent d'ici 2 jours, sinon la prochaine fin ;
+    - **Revenu** par mois, hors TVA, en francs entiers : ce que rapportent les abonnements payés par carte, stockage en plus compris. Un paiement par an compte pour un douzième. Un abonnement qui attend son premier paiement et une offre donnée par l'équipe comptent zéro ; un abonnement dont la carte est refusée compte jusqu'à sa fin. C'est une estimation : les montants encaissés sont chez Stripe. « Stripe n'est pas branché » ou « Mode test » le cas échéant ;
+    - **Écrans** en ligne sur le total (règle 8), et les hors ligne avec leur nombre de clients, qui ouvrent la liste filtrée.
+42. **Derniers clients** : les cinq derniers créés, avec leur offre, leurs écrans (« Aucun écran » montre qui n'a pas réussi à démarrer) et le jour de leur création.
+
+**Écarts (règles 39 à 42)** : une ligne « Serveur » reprend la phrase de « État du serveur », sans seconde ligne ; le revenu d'un paiement par an est calculé avec le nombre de mois offerts d'aujourd'hui, pas celui du jour de l'achat ; le filtre « Avec écrans hors ligne » de la liste ne montre plus les clients suspendus.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

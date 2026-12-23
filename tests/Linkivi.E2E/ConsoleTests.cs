@@ -14,7 +14,7 @@ public class ConsoleTests(RunningLinkivi linkivi)
         await team.SetViewportSizeAsync(1440, 900);
         await AccountJourneys.SignInAsync(team, RunningLinkivi.TeamEmail, AccountJourneys.Password);
         await Assertions.Expect(team).ToHaveURLAsync(new Regex("/console$"));
-        await Assertions.Expect(team.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Clients");
+        await Assertions.Expect(team.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Accueil");
 
         var email = $"julie.{Guid.NewGuid():N}@sirius.test";
         var name = $"Atelier Sirius {Guid.NewGuid().ToString("N")[..6]}";
@@ -40,6 +40,11 @@ public class ConsoleTests(RunningLinkivi linkivi)
         await Assertions.Expect(owner.Locator("[data-offer-nav]")).ToContainTextAsync("Essai");
 
         await team.GotoAsync("/console");
+        var latest = team.Locator($"[data-latest='{name}']");
+        await Assertions.Expect(latest).ToContainTextAsync("Aucun écran");
+        await Assertions.Expect(team.Locator("[data-card]")).ToHaveCountAsync(4);
+        await RunningLinkivi.CaptureAsync(team, "console-accueil");
+        await team.Locator("[data-card='Clients']").ClickAsync();
         await Assertions.Expect(row).ToContainTextAsync("Actif");
         await row.ClickAsync();
         await Assertions.Expect(team.Locator(".facts")).ToContainTextAsync("Julie Blanc");

@@ -11,7 +11,7 @@
 <PageTitle>@(client?.Row.Name ?? T["Clients"]) · Linkivi</PageTitle>
 
 <div class="page-full">
-  <a class="back" href="/console"><Icon Name="arrow-left" Class="i-sm" />@T["Back"]</a>
+  <a class="back" href="@ConsoleLayout.ClientsPath"><Icon Name="arrow-left" Class="i-sm" />@T["Back"]</a>
   @if (client is { Row: var row } && row is not null)
   {
     <div class="page-head">
@@ -141,7 +141,7 @@
     client = await Clients.FindAsync(Id);
     if (client is null)
     {
-      Navigation.NavigateTo("/console");
+      Navigation.NavigateTo(ConsoleLayout.ClientsPath);
     }
   }
 
@@ -180,11 +180,6 @@
       return;
     }
 
-    failure = T[change switch
-    {
-      ClientChange.TooManyEmails => "TooManyEmails",
-      ClientChange.HasAccount => "ResendHasAccount",
-      _ => "NotAllowed",
-    }];
+    failure = ClientWords.ResendFailure(change, T);
   }
 }

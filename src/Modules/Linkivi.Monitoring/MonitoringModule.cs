@@ -67,6 +67,7 @@ public sealed class MonitoringModule : IModule
         services.AddSingleton<IConsoleProblems>(sp => sp.GetRequiredService<HealthChecker>());
         services.AddSingleton<UnsavedAlerts>();
         services.AddScoped<HealthWords>();
+        services.AddScoped<IServerProblems, ServerProblems>();
         services.AddScoped<AlertWriter>();
         services.AddScoped<AlertService>();
         services.AddHostedService<HealthWatch>();

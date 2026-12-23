@@ -10,7 +10,7 @@
     <AntiforgeryToken />
     <div class="modal-head">
       <h2 id="new-client-title">@T["NewClient"]</h2>
-      <a class="modal-close" href="/console" aria-label="@T["Close"]"><Icon Name="x" /></a>
+      <a class="modal-close" href="@ConsoleLayout.ClientsPath" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
     <div class="modal-body">
       <div class="field @(error == CreateOutcome.NameInvalid ? "invalid" : "")">
@@ -52,7 +52,7 @@
       <p class="muted">@T["InviteNote"]</p>
     </div>
     <div class="modal-foot">
-      <a class="btn btn-secondary" href="/console">@T["Cancel"]</a>
+      <a class="btn btn-secondary" href="@ConsoleLayout.ClientsPath">@T["Cancel"]</a>
       <button class="btn btn-primary" type="submit"><Icon Name="send" Class="i-sm" />@T["CreateAndInvite"]</button>
     </div>
   </form>
@@ -75,7 +75,7 @@
     var (outcome, id) = await Actions.CreateAsync(new NewClient(Input!.Name, Input.Email, Input.Plan, Input.FreeEndsOn));
     if (outcome == CreateOutcome.Created)
     {
-      Navigation.NavigateTo($"/console?created={id}");
+      Navigation.NavigateTo($"{ConsoleLayout.ClientsPath}?created={id}");
       return;
     }
 

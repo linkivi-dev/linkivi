@@ -24,7 +24,7 @@ public class ConsoleTests(PostgresFixture postgres)
         var owner = await host.SignedInClientAsync(Owner);
 
         var home = await team.GetAsync(new Uri("/organizations", UriKind.Relative), TestContext.Current.CancellationToken);
-        var clients = await PageAsync(team, "/console");
+        var clients = await PageAsync(team, "/console/clients");
         var refused = await owner.GetAsync(new Uri("/console", UriKind.Relative), TestContext.Current.CancellationToken);
         var anonymous = await host.CreateClient().GetAsync(new Uri("/console", UriKind.Relative), TestContext.Current.CancellationToken);
 
@@ -49,12 +49,12 @@ public class ConsoleTests(PostgresFixture postgres)
         var listed = await PageAsync(team, created.Headers.Location!.PathAndQuery);
         var link = host.LastInvitationTo(Julie);
         var joined = await PostAsync(host.CreateClient(), link, "create-join", ("Input.Name", "Julie Blanc"), ("Input.Password", "horizon-2026"));
-        var after = await PageAsync(team, "/console");
+        var after = await PageAsync(team, "/console/clients");
         var sirius = await OrganizationOfAsync(host, (await AccountAsync(host, Julie))!.Value);
         var organization = await InAsync(host, sirius, db => db.Organizations.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken));
 
         Assert.Contains("This address already has a Linkivi account.", taken, StringComparison.Ordinal);
-        Assert.StartsWith("/console?created=", created.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
+        Assert.StartsWith("/console/clients?created=", created.Headers.Location?.PathAndQuery, StringComparison.Ordinal);
         Assert.Contains($"Invitation sent to {Julie}.", listed, StringComparison.Ordinal);
         Assert.Contains("tag tag-sync\">Invitation sent", listed, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Redirect, joined.StatusCode);
@@ -107,7 +107,7 @@ public class ConsoleTests(PostgresFixture postgres)
         ("Platform:SuperAdmin:Email", Team), ("Platform:SuperAdmin:Password", "horizon-2026"), ("Platform:SuperAdmin:Name", "Équipe Linkivi"));
 
     private static Task<HttpResponseMessage> NewClientAsync(HttpClient team, string name, string email, string plan, DateOnly? end) =>
-        PostAsync(team, "/console?new=1", "new-client", ("Input.Name", name), ("Input.Email", email), ("Input.Plan", plan),
+        PostAsync(team, "/console/clients?new=1", "new-client", ("Input.Name", name), ("Input.Email", email), ("Input.Plan", plan),
             ("Input.FreeEndsOn", end?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? ""));
 
     private static async Task<Guid?> AccountAsync(AccountsHost host, string email)

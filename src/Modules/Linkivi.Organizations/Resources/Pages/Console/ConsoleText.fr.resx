@@ -166,4 +166,68 @@
   <data name="GiveStorageHint" xml:space="preserve"><value>En plus des {0} Go de son offre, sans paiement. 0 le retire.</value></data>
   <data name="StorageInvalid" xml:space="preserve"><value>Un nombre entier de 0 à 100 000.</value></data>
   <data name="Done_Storage" xml:space="preserve"><value>Stockage offert enregistré.</value></data>
+  <data name="HomeTitle" xml:space="preserve"><value>Accueil</value></data>
+  <data name="Todo_0" xml:space="preserve"><value>Rien à faire</value></data>
+  <data name="Todo_1" xml:space="preserve"><value>1 chose à faire</value></data>
+  <data name="Todo_n" xml:space="preserve"><value>{0} choses à faire</value></data>
+  <data name="Urgent_0" xml:space="preserve"><value>Rien d'urgent</value></data>
+  <data name="Urgent_1" xml:space="preserve"><value>Dont 1 urgente</value></data>
+  <data name="Urgent_n" xml:space="preserve"><value>Dont {0} urgentes</value></data>
+  <data name="Calm" xml:space="preserve"><value>{0} Aucun essai ne se termine d'ici {1} jours.</value></data>
+  <data name="ServerFine" xml:space="preserve"><value>Le serveur n'a pas de problème.</value></data>
+  <data name="ServerUnknown" xml:space="preserve"><value>L'état du serveur n'a pas pu être vérifié.</value></data>
+  <data name="More" xml:space="preserve"><value>Voir les {0} autres</value></data>
+  <data name="Kind_Server" xml:space="preserve"><value>Serveur</value></data>
+  <data name="Kind_Payment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Kind_Trial" xml:space="preserve"><value>Essai</value></data>
+  <data name="Kind_Invitation" xml:space="preserve"><value>Invitation</value></data>
+  <data name="Kind_Cancellation" xml:space="preserve"><value>Résiliation</value></data>
+  <data name="Kind_Erasure" xml:space="preserve"><value>Suppression</value></data>
+  <data name="Todo_Payment" xml:space="preserve"><value>carte refusée</value></data>
+  <data name="Hint_Payment" xml:space="preserve"><value>Compte suspendu {0} sans nouvelle carte.</value></data>
+  <data name="Todo_Trial" xml:space="preserve"><value>l'essai se termine {0}</value></data>
+  <data name="Todo_Invitation" xml:space="preserve"><value>invitation sans réponse</value></data>
+  <data name="Hint_Invitation" xml:space="preserve"><value>Envoyée {0} à {1}.</value></data>
+  <data name="Todo_Cancellation" xml:space="preserve"><value>l'abonnement prend fin {0}</value></data>
+  <data name="Hint_Cancellation" xml:space="preserve"><value>Le client a résilié.</value></data>
+  <data name="Todo_Erasure" xml:space="preserve"><value>données effacées {0}</value></data>
+  <data name="Hint_Erasure" xml:space="preserve"><value>Aucune offre choisie depuis la suspension.</value></data>
+  <data name="ScreensConnected_0" xml:space="preserve"><value>Aucun écran connecté.</value></data>
+  <data name="ScreensConnected_1" xml:space="preserve"><value>1 écran connecté.</value></data>
+  <data name="ScreensConnected_n" xml:space="preserve"><value>{0} écrans connectés.</value></data>
+  <data name="See" xml:space="preserve"><value>Voir</value></data>
+  <data name="Prolong" xml:space="preserve"><value>Prolonger</value></data>
+  <data name="ResendShort" xml:space="preserve"><value>Renvoyer</value></data>
+  <data name="Day_Today" xml:space="preserve"><value>aujourd'hui</value></data>
+  <data name="Day_Tomorrow" xml:space="preserve"><value>demain</value></data>
+  <data name="Day_Yesterday" xml:space="preserve"><value>hier</value></data>
+  <data name="Day_On" xml:space="preserve"><value>le {0}</value></data>
+  <data name="Running_1" xml:space="preserve"><value>actif</value></data>
+  <data name="Running_n" xml:space="preserve"><value>actifs</value></data>
+  <data name="New_0" xml:space="preserve"><value>Aucun nouveau en {1} jours</value></data>
+  <data name="New_1" xml:space="preserve"><value>1 nouveau en {1} jours</value></data>
+  <data name="New_n" xml:space="preserve"><value>{0} nouveaux en {1} jours</value></data>
+  <data name="Trials" xml:space="preserve"><value>Essais</value></data>
+  <data name="TrialsUnit" xml:space="preserve"><value>en cours</value></data>
+  <data name="TrialsNone" xml:space="preserve"><value>Aucun essai en cours</value></data>
+  <data name="TrialsSoon_1" xml:space="preserve"><value>1 se termine d'ici {1} jours</value></data>
+  <data name="TrialsSoon_n" xml:space="preserve"><value>{0} se terminent d'ici {1} jours</value></data>
+  <data name="TrialsNext" xml:space="preserve"><value>Prochaine fin {0}</value></data>
+  <data name="Revenue" xml:space="preserve"><value>Revenu</value></data>
+  <data name="RevenueUnit" xml:space="preserve"><value>CHF par mois</value></data>
+  <data name="RevenueNone" xml:space="preserve"><value>Stripe n'est pas branché</value></data>
+  <data name="RevenueTest" xml:space="preserve"><value>Mode test : faux paiements</value></data>
+  <data name="Payers_0" xml:space="preserve"><value>Aucun client ne paie par carte</value></data>
+  <data name="Payers_1" xml:space="preserve"><value>Hors TVA, 1 client par carte</value></data>
+  <data name="Payers_n" xml:space="preserve"><value>Hors TVA, {0} clients par carte</value></data>
+  <data name="OnlineOf" xml:space="preserve"><value>en ligne sur {0}</value></data>
+  <data name="AllAnswer" xml:space="preserve"><value>Tous répondent</value></data>
+  <data name="OfflineAt_1" xml:space="preserve"><value>{0} hors ligne, chez 1 client</value></data>
+  <data name="OfflineAt_n" xml:space="preserve"><value>{0} hors ligne, chez {1} clients</value></data>
+  <data name="Latest" xml:space="preserve"><value>Derniers clients</value></data>
+  <data name="AllClients" xml:space="preserve"><value>Tous les clients</value></data>
+  <data name="ColAdded_Client" xml:space="preserve"><value>Créé</value></data>
+  <data name="NoScreen" xml:space="preserve"><value>Aucun écran</value></data>
+  <data name="ScreensOnline" xml:space="preserve"><value>{0} en ligne sur {1}</value></data>
+  <data name="Colon" xml:space="preserve"><value> : </value></data>
 </root>

@@ -47,7 +47,7 @@ public class ConsoleSettingsTests(RunningLinkivi linkivi)
         await dialog.GetByLabel($"Tapez « {name} » pour confirmer").FillAsync(name);
         await RunningLinkivi.CaptureAsync(team, "console-supprimer-client");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Supprimer le client" }).ClickAsync();
-        await Assertions.Expect(team).ToHaveURLAsync(new Regex("/console\\?deleted="));
+        await Assertions.Expect(team).ToHaveURLAsync(new Regex("/console/clients\\?deleted="));
         await Assertions.Expect(team.GetByRole(AriaRole.Status)).ToHaveTextAsync($"Client « {name} » supprimé.");
         await Assertions.Expect(team.Locator($"[data-client='{name}']")).ToHaveCountAsync(0);
     }

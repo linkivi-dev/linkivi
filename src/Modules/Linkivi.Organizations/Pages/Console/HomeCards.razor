@@ -1,0 +1,57 @@
+@using System.Globalization
+@inject IStringLocalizer<ConsoleText> T
+
+@* The four figures (administration.md, rule 41); each opens the page that gives the details. *@
+<div class="console-cards">
+  @foreach (var card in Cards)
+  {
+    <a class="health-card" href="@card.Href" data-card="@card.Key">
+      <span class="card-top"><Icon Name="@card.Icon" /><span>@T[card.Key]</span></span>
+      <span class="card-value"><b>@card.Value</b> @card.Unit</span>
+      <span class="card-sub">@card.Sub</span>
+    </a>
+  }
+</div>
+
+@code {
+  private const int NewDays = 30;
+
+  private sealed record Figure(string Key, string Icon, string Href, string Value, string? Unit, string Sub);
+
+  [Parameter, EditorRequired]
+  public ConsoleHome Home { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public HomeWords Words { get; set; } = null!;
+
+  private Figure[] Cards => [Clients(), Trials(), Revenue(), Screens()];
+
+  private Figure Clients()
+  {
+    var recent = Home.Running.Count(c => c.CreatedAt > Home.Now.AddDays(-NewDays));
+    return new("Clients", "building", ConsoleLayout.ClientsPath, Text(Home.Running.Count), T[Home.Running.Count > 1 ? "Running_n" : "Running_1"], Words.Many("New", recent, NewDays));
+  }
+
+  private Figure Trials()
+  {
+    var soon = Home.Trials.Count(c => HomeTodos.EndsSoon(c, Home.Now));
+    var next = Home.Trials.Min(c => c.Offer.FreeEndsAt);
+    var sub = soon > 0 ? Words.Many("TrialsSoon", soon, HomeTodos.TrialDays) : next is { } end ? T["TrialsNext", Words.LastDay(end)].Value : T["TrialsNone"].Value;
+    return new("Trials", "leaf", $"{ConsoleLayout.ClientsPath}?{ClientWords.PlanKey}={Plan.Free}", Text(Home.Trials.Count), T["TrialsUnit"], sub);
+  }
+
+  private Figure Revenue() => Home.Revenue is { Live: null, Clients: 0 }
+    ? new("Revenue", "credit-card", ConsoleLayout.IntegrationsPath, "–", null, T["RevenueNone"])
+    : new("Revenue", "credit-card", ConsoleLayout.OffersPath, Home.Revenue.Monthly.ToString("N0", CultureInfo.CurrentCulture), T["RevenueUnit"],
+      Home.Revenue.Live == false ? T["RevenueTest"] : Words.Many("Payers", Home.Revenue.Clients));
+
+  private Figure Screens()
+  {
+    var (total, offline, silent) = (Home.Running.Sum(c => c.Screens), Home.Running.Sum(c => c.Offline), Home.Running.Count(c => c.Offline > 0));
+    var sub = total == 0 ? T["NoScreen"].Value : offline == 0 ? T["AllAnswer"].Value : T[silent == 1 ? "OfflineAt_1" : "OfflineAt_n", offline, silent].Value;
+    var href = offline == 0 ? ConsoleLayout.ClientsPath : $"{ConsoleLayout.ClientsPath}?{ClientWords.OfflineKey}=1";
+    return new("Screens", "monitor", href, Text(total - offline), T["OnlineOf", total], sub);
+  }
+
+  private static string Text(int number) => number.ToString(CultureInfo.CurrentCulture);
+}
