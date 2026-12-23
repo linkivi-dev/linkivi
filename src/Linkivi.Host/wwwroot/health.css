@@ -42,6 +42,11 @@
 .conv-row .what { font-size: 13px; color: var(--text-2); }
 .conv-row .what .progress { margin-bottom: 6px; }
 .conv-row.is-stuck .progress > span { background: var(--danger); }
+/* Dernières erreurs */
+.errors-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 200px 80px; gap: 8px 16px; align-items: center; padding: 10px 16px; font-size: 14px; }
+.errors-row .cell-main { white-space: normal; font-weight: 400; overflow-wrap: anywhere; }
+.phone-only { display: none; }
+.error-detail { margin: 0; max-height: 280px; overflow: auto; padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @container (max-width: 900px) {
   .health-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -50,6 +55,10 @@
   .conv-row { grid-template-columns: minmax(0, 1fr) auto; }
   .conv-row .what { grid-column: 1 / -1; grid-row: 2; }
   .conv-row .row-actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .errors-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .errors-row.list-head { display: none; }
+  .errors-row .cell-main { grid-column: 1 / -1; }
+  .phone-only { display: inline; }
   .health-row:has(.cell-state .btn) { grid-template-columns: minmax(0, 1fr); }
   .health-row .cell-state { justify-content: flex-start; }
   .sum-list li { flex-wrap: wrap; } .sum-list li > span:nth-child(2) { flex: 1 1 60%; }

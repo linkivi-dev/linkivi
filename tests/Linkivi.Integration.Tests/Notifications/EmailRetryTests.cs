@@ -31,6 +31,31 @@ public class EmailRetryTests(PostgresFixture postgres)
         await Task.Delay(300, TestContext.Current.CancellationToken);
         Assert.Equal(expected, transport.Tried("Alerte"));
         Assert.Equal(1, transport.Tried("Suivant"));
+        var pulse = await host.Service<IEmailPulse>().ReadAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(
+            failure == "Rejected" ? new EmailPulse(1, 1, EmailTrouble.Rejected, false) : new EmailPulse(2, 0, null, false), pulse);
+    }
+
+    [Fact]
+    public async Task Three_failures_in_a_row_say_that_the_emails_no_longer_leave()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var journal = host.Service<Linkivi.Notifications.EmailJournal>();
+        async Task<EmailPulse> NoteAsync(EmailTrouble? trouble)
+        {
+            await journal.NoteAsync(Guid.CreateVersion7(), trouble, TestContext.Current.CancellationToken);
+            return await journal.ReadAsync(TestContext.Current.CancellationToken);
+        }
+
+        await NoteAsync(null);
+        await NoteAsync(EmailTrouble.SignInRefused);
+        var two = await NoteAsync(EmailTrouble.SignInRefused);
+        var three = await NoteAsync(EmailTrouble.Unreachable);
+        var again = await NoteAsync(null);
+
+        Assert.False(two.Broken);
+        Assert.Equal(new EmailPulse(1, 3, EmailTrouble.Unreachable, true), three);
+        Assert.Equal(new EmailPulse(2, 3, EmailTrouble.Unreachable, false), again);
     }
 
     /// <summary>Refuses « Alerte » twice.</summary>

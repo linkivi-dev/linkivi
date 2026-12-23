@@ -42,6 +42,26 @@ internal sealed class ProblemRow
     public DateTimeOffset? ResolvedAt { get; set; }
 }
 
+/// <summary>An error of the server's log on a day, with none of the values it carried (administration.md, rule 35).</summary>
+internal sealed class ErrorDay
+{
+    public string Key { get; set; } = "";
+
+    public DateOnly Day { get; set; }
+
+    public string Source { get; set; } = "";
+
+    public string Message { get; set; } = "";
+
+    public string Detail { get; set; } = "";
+
+    public string Version { get; set; } = "";
+
+    public int Count { get; set; }
+
+    public DateTimeOffset LastAt { get; set; }
+}
+
 /// <summary>The disk used on a day, to tell when it will be full (administration.md, rule 29).</summary>
 internal sealed class DiskDay
 {

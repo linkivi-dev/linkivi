@@ -6,7 +6,7 @@ Mis à jour à chaque brique terminée (skill `linkivi-clore-brique`). Une ligne
 | Brique | Branche / PR | Ce qui reste |
 |---|---|---|
 | Fin des vidéos au player | PR 139 | Codé et testé (`players.md` règle 7 bis) : une vidéo ne repart plus quelques secondes à sa fin ; le contenu suivant vient aussitôt, la dernière image restant à l'écran le temps qu'il se prépare. À voir sur un vrai écran (`verifications-reelles.md`) |
-| État du serveur, 1re livraison sur 2 | `claude/project-thread-xppvcm` ; ADR 0047 | Codé et testé (maquette `console-etat-serveur.html` validée le 2026-12-23 ; `administration.md` règles 28 à 33) : Console › État du serveur avec conversions, serveur, services et sauvegardes, alertes par e-mail, `/health/server` ; une vidéo en échec se relance pendant 7 jours, une vidéo bloquée est mise de côté après 30 minutes. Reste : installer la sauvegarde sur le VPS et y vérifier les mesures (`verifications-reelles.md`). Ensuite, 2e livraison : Application et dernières erreurs |
+| État du serveur | `claude/project-thread-xppvcm`, puis `claude/project-thread-xppvcm-2` ; ADR 0047 | Codé et testé (maquette `console-etat-serveur.html` validée le 2026-12-23 ; `administration.md` règles 28 à 35) : Console › État du serveur avec conversions, serveur, services, sauvegardes, application et dernières erreurs, alertes par e-mail, `/health/server` ; une vidéo en échec se relance pendant 7 jours, une vidéo bloquée est mise de côté après 30 minutes. Reste : installer la sauvegarde sur le VPS et y vérifier les mesures (`verifications-reelles.md`) |
 
 ## Fusionné
 Tout est dans `main`. La dernière colonne dit ce que la brique fait et ce qui n'a pas encore été vu en vrai (`verifications-reelles.md`).

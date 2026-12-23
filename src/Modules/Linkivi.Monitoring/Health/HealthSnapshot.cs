@@ -1,5 +1,7 @@
 using Linkivi.Media.Contracts;
+using Linkivi.Monitoring.Application;
 using Linkivi.Monitoring.Probes;
+using Linkivi.Screens.Contracts;
 
 namespace Linkivi.Monitoring.Health;
 
@@ -7,12 +9,19 @@ namespace Linkivi.Monitoring.Health;
 public enum HealthKey
 {
     Conversion,
+    Screens,
+    Emails,
+    Payments,
     Backup,
     Caddy,
     Certificates,
     Disk,
     Memory,
     Processor,
+    ObjectStorage,
+    Canva,
+    Google,
+    Weather,
     PcCopy,
     WorkFiles,
     Updates,
@@ -31,7 +40,7 @@ public sealed record DatabaseReading(string Version, double Milliseconds, long B
 
 /// <summary>Everything one check read; <paramref name="Clients"/>: the names of those with a conversion.</summary>
 public sealed record HealthSnapshot(
-    DateTimeOffset At, ServerReading Server, DatabaseReading Database, ConversionOverview Conversions, IReadOnlyDictionary<Guid, string> Clients,
+    DateTimeOffset At, ServerReading Server, DatabaseReading Database, ApplicationReading Application, ConversionOverview Conversions, IReadOnlyDictionary<Guid, string> Clients,
     DateOnly? CopiedOn, int? DaysToFull);
 
 /// <summary>Why the backup's light is not green.</summary>
@@ -66,6 +75,14 @@ internal static class HealthRules
     /// <summary>Twice what the processors can do, over 15 minutes: a long conversion alone stays below.</summary>
     public const int ProcessorWatch = 200;
 
+    /// <summary>Many screens lost at once: a fault of the server or of the network, not of a client.</summary>
+    public const int LostScreens = 5;
+    public const int LostShare = 40;
+    public static readonly TimeSpan LostWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>So many calls failed one after the other.</summary>
+    public const int FailedCalls = 3;
+
     public static readonly TimeSpan BackupLateAfter = TimeSpan.FromHours(26);
     public static readonly TimeSpan CertificateWatch = TimeSpan.FromDays(14);
     public static readonly TimeSpan CertificateProblem = TimeSpan.FromDays(5);
@@ -74,6 +91,25 @@ internal static class HealthRules
     public static HealthLevel Level(HealthKey key, HealthSnapshot now) => key switch
     {
         HealthKey.Conversion => now.Conversions.Videos.Any(v => v.State == ConversionState.Stuck) ? HealthLevel.Problem : HealthLevel.Good,
+        HealthKey.Screens => now.Application.Settling ? HealthLevel.Unknown : ManyLost(now.Application.Screens) ? HealthLevel.Problem : HealthLevel.Good,
+        HealthKey.Emails => now.Application.Emails switch
+        {
+            { Broken: true } => HealthLevel.Problem,
+            { Failed: > 0 } => HealthLevel.Watch,
+            _ => HealthLevel.Good,
+        },
+        HealthKey.Payments => now.Application.Payments switch
+        {
+            { Undelivered: > 0 } => HealthLevel.Watch,
+            { Undelivered: 0 } => HealthLevel.Good,
+            _ => HealthLevel.Unknown,
+        },
+        _ when IsOutside(key) => CallsOf(key, now) switch
+        {
+            null => HealthLevel.Unknown,
+            { Failures: >= FailedCalls } => HealthLevel.Watch,
+            _ => HealthLevel.Good,
+        },
         HealthKey.Backup => Backup(now) switch
         {
             BackupFinding.Good => HealthLevel.Good,
@@ -98,6 +134,15 @@ internal static class HealthRules
             : HealthLevel.Unknown,
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
+
+    public static bool ManyLost(ScreenPulse screens) =>
+        screens.Lost >= LostScreens && screens.LostClients > 1 && 100 * screens.Lost >= LostShare * (screens.Lost + screens.Online);
+
+    public static bool IsOutside(HealthKey key) => key is HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather;
+
+    /// <summary>The calls to this outside service; null when none was made since Linkivi started.</summary>
+    public static ServiceCalls? CallsOf(HealthKey key, HealthSnapshot now) =>
+        now.Application.Calls.GetValueOrDefault(Enum.Parse<OutsideService>(key.ToString()));
 
     public static BackupFinding Backup(HealthSnapshot now)
     {

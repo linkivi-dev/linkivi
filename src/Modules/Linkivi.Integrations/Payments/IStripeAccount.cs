@@ -18,6 +18,9 @@ internal interface IStripeAccount
 
     /// <summary>The customer portal: card, invoices, cancellation at the end of the period, no change of offer.</summary>
     Task<string> CreatePortalAsync(string secretKey, CancellationToken cancellationToken);
+
+    /// <summary>How many notices for Linkivi, made between these times, Stripe could not deliver (100 at most); null when it does not answer.</summary>
+    Task<int?> UndeliveredAsync(string secretKey, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken);
 }
 
 internal enum StripeOutcome
