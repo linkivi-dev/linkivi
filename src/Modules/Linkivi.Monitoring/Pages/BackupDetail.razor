@@ -1,0 +1,25 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The nightly backup, as its script tells it, and the copy on a computer, noted by hand (rule 29). *@
+<ul class="list">
+  <HealthRow Id="Backup" Name="@T["Backup"]" Level="HealthRules.Level(HealthKey.Backup, Now)" Text="@BackupText"
+             Command="@HealthWords.Command(HealthKey.Backup, Now)" Why="@(T["BackupWhy_" + finding] is { ResourceNotFound: false } why ? why.Value : null)" />
+  <HealthRow Id="PcCopy" Name="@T["PcCopy"]" Level="HealthRules.Level(HealthKey.PcCopy, Now)"
+             Text="@(Now.CopiedOn is { } day ? T["PcCopyText", day.ToString("d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture), Words.Ago(day, Now.At)] : T["PcCopyNever"])">
+    <a class="btn btn-secondary btn-small" href="@HealthPage.Link("copy=1")" data-open-copy>@T["NoteCopy"]</a>
+  </HealthRow>
+</ul>
+
+@code {
+  private BackupFinding finding;
+
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string BackupText => Now.Server.Backup.Success is { } last
+      ? T["BackupLast", Words.Moment(last.At), Words.Length(Now.At - last.At), Words.Size(last.Bytes), last.Kept]
+      : T[finding == BackupFinding.Unknown ? "Unread" : "BackupNone"];
+
+  protected override void OnParametersSet() => finding = HealthRules.Backup(Now);
+}

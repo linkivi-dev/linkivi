@@ -1,0 +1,17 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The screens of every client (rule 34). *@
+<ul class="list">
+  <HealthRow Id="Screens" Name="@T["ScreensOnline"]" Level="HealthRules.Level(HealthKey.Screens, Now)" Text="@ScreensText" />
+</ul>
+<p class="muted">@T["ScreensRule", HealthRules.LostScreens]</p>
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string ScreensText => HealthRules.Level(HealthKey.Screens, Now) == HealthLevel.Problem
+      ? Words.Point(HealthKey.Screens, Now) + ". " + T["Advice_Screens"]
+      : T["ScreensText", Now.Application.Screens.Online, Now.Application.Screens.Total];
+}

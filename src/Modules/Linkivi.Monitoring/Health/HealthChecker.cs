@@ -4,6 +4,7 @@ using Linkivi.Media.Contracts;
 using Linkivi.Monitoring.Alerts;
 using Linkivi.Monitoring.Application;
 using Linkivi.Monitoring.Data;
+using Linkivi.Monitoring.Deploy;
 using Linkivi.Monitoring.Errors;
 using Linkivi.Monitoring.Probes;
 using Linkivi.Organizations.Contracts;
@@ -21,7 +22,7 @@ namespace Linkivi.Monitoring.Health;
 /// One check: reads the server, the database and the conversions, keeps the day's disk, then hands the problems to <see cref="AlertService"/>.
 /// The last one is kept in memory for the page, the menu and « /health/server ».
 /// </summary>
-internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServerProbe probe, NpgsqlDataSource database, TimeProvider clock, ILogger<HealthChecker> logger) : IConsoleProblems, IDisposable
+internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServerProbe probe, IServerCommands commands, NpgsqlDataSource database, TimeProvider clock, ILogger<HealthChecker> logger) : IConsoleProblems, IDisposable
 {
     /// <summary>Without a check for this long, the watch itself no longer works.</summary>
     public static readonly TimeSpan SilentAfter = TimeSpan.FromMinutes(10);
@@ -66,7 +67,7 @@ internal sealed partial class HealthChecker(IServiceScopeFactory scopes, IServer
 
             await KeepErrorsAsync(cancellationToken).ConfigureAwait(false);
             var snapshot = new HealthSnapshot(
-                clock.GetUtcNow(), server, await DatabaseAsync(cancellationToken).ConfigureAwait(false), application, conversions, clients, copied, full);
+                clock.GetUtcNow(), server, await DatabaseAsync(cancellationToken).ConfigureAwait(false), application, conversions, clients, copied, full, commands.Last());
             Last = snapshot;
             await scope.ServiceProvider.GetRequiredService<AlertService>().ReportAsync(snapshot, cancellationToken).ConfigureAwait(false);
             return snapshot;

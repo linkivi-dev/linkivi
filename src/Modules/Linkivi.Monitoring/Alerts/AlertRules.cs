@@ -36,7 +36,7 @@ internal static class AlertRules
         HealthKey.Conversion => AlertKind.Conversion,
         HealthKey.Caddy or HealthKey.Certificates => AlertKind.Web,
         HealthKey.Screens or HealthKey.Emails or HealthKey.Payments
-            or HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather => AlertKind.Application,
+            or HealthKey.ObjectStorage or HealthKey.Canva or HealthKey.Google or HealthKey.Weather or HealthKey.Deployment => AlertKind.Application,
         _ => null,
     };
 

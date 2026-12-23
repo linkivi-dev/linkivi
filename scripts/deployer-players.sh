@@ -24,10 +24,23 @@ ok() { printf '\033[1;32m%s\033[0m\n' "$*"; }
 [[ $EUID -eq 0 ]] || echec "lancez le script avec sudo."
 id linkivi >/dev/null 2>&1 && [[ -f $REGLAGES ]] || echec "Linkivi n'est pas installé ici : lancez d'abord deployer.sh."
 
+# Les dossiers des players appartiennent à Linkivi : on y travaille sous son compte. En root, un lien posé par une application
+# compromise ferait lire ou écrire ailleurs.
+sous_linkivi() { runuser -u linkivi -- "$@"; }
+
+# Copie le fichier $1 à $2, sous le compte de Linkivi. Il ne peut pas lire un fichier téléchargé : root le lui passe.
+deposer() {
+  if [[ $1 == /var/lib/linkivi/* ]]; then
+    sous_linkivi install -m 644 -- "$1" "$2"
+  else
+    sous_linkivi sh -c 'umask 022; rm -f -- "$1"; cat > "$1"' _ "$2" < "$1"
+  fi
+}
+
 # Ne garde que les $2 fichiers les plus récemment mis en place du dossier $1.
 garder_recents() {
-  find "$1" -maxdepth 1 -type f -name "$3" -printf '%T@ %p\n' | sort -rn | tail -n +"$(($2 + 1))" | cut -d' ' -f2- |
-    while IFS= read -r ancien; do rm -f -- "$ancien"; done
+  sous_linkivi find "$1" -maxdepth 1 -type f -name "$3" -printf '%T@ %p\n' | sort -rn | tail -n +"$(($2 + 1))" | cut -d' ' -f2- |
+    while IFS= read -r ancien; do sous_linkivi rm -f -- "$ancien" < /dev/null; done
 }
 
 redemarrer=false
@@ -40,11 +53,11 @@ reglage() {
 android() {
   local fichier=$1 nom
   nom=$(basename "$fichier")
-  install -d -o linkivi -g linkivi "$ANDROID_DIR" "$ANDROID_DIR/versions"
-  install -o linkivi -g linkivi -m 644 "$fichier" "$ANDROID_DIR/Linkivi.apk.part"
-  [[ $fichier -ef $ANDROID_DIR/versions/$nom ]] || install -o linkivi -g linkivi -m 644 "$fichier" "$ANDROID_DIR/versions/$nom"
-  touch "$ANDROID_DIR/versions/$nom"
-  mv -f "$ANDROID_DIR/Linkivi.apk.part" "$ANDROID_DIR/Linkivi.apk"
+  sous_linkivi mkdir -p "$ANDROID_DIR/versions"
+  deposer "$fichier" "$ANDROID_DIR/Linkivi.apk.part"
+  [[ $fichier -ef $ANDROID_DIR/versions/$nom ]] || deposer "$fichier" "$ANDROID_DIR/versions/$nom"
+  sous_linkivi touch "$ANDROID_DIR/versions/$nom" || true
+  sous_linkivi mv -f "$ANDROID_DIR/Linkivi.apk.part" "$ANDROID_DIR/Linkivi.apk"
   garder_recents "$ANDROID_DIR/versions" $((GARDER + 1)) 'Linkivi-*.apk'
   reglage Android__Apk "$ANDROID_DIR/Linkivi.apk"
   ok "Android : $nom servi à /android"
@@ -53,13 +66,13 @@ android() {
 raspberry() {
   local fichier=$1 nom ancien
   nom=$(basename "$fichier")
-  install -d -o linkivi -g linkivi "$RASPBERRY_DIR" "$RASPBERRY_DIR/anciennes"
-  install -o linkivi -g linkivi -m 644 "$fichier" "$RASPBERRY_DIR/$nom.part"
+  sous_linkivi mkdir -p "$RASPBERRY_DIR/anciennes"
+  deposer "$fichier" "$RASPBERRY_DIR/$nom.part"
   for ancien in "$RASPBERRY_DIR"/linkivi-player_*_all.deb; do
-    [[ -e $ancien ]] && mv -f "$ancien" "$RASPBERRY_DIR/anciennes/"
+    [[ -e $ancien ]] && sous_linkivi mv -f "$ancien" "$RASPBERRY_DIR/anciennes/"
   done
-  mv -f "$RASPBERRY_DIR/$nom.part" "$RASPBERRY_DIR/$nom"
-  rm -f "$RASPBERRY_DIR/anciennes/$nom"
+  sous_linkivi mv -f "$RASPBERRY_DIR/$nom.part" "$RASPBERRY_DIR/$nom"
+  sous_linkivi rm -f "$RASPBERRY_DIR/anciennes/$nom"
   garder_recents "$RASPBERRY_DIR/anciennes" "$GARDER" 'linkivi-player_*_all.deb'
   reglage RaspberryPi__Folder "$RASPBERRY_DIR"
   ok "Raspberry Pi : $nom servi à /raspberrypi"

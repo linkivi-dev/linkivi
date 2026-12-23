@@ -114,11 +114,13 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 
 **Écarts (règles 24 à 27)** : la ligne « Stockage objet » ne donne pas la taille occupée dans le stockage (seulement celle restée sur le disque) ; le logo d'Infomaniak n'est pas affiché (icône nuage générique) ; la fenêtre se recharge toutes les 5 secondes pendant un déplacement.
 
-### État du serveur (validé le 2026-12-23, maquette `console-etat-serveur.html` ; ADR 0047)
-28. **Page « État du serveur »** de la console, pour le super-administrateur seul. En haut, ce qui ne va pas, le plus grave d'abord, avec le bouton ou la commande qui le règle, ou « Tout va bien ». Dessous, un voyant par élément : Bien, À surveiller (orange), Problème (rouge), Non mesuré. Le menu de la console porte le nombre de problèmes rouges sur toutes ses pages.
-    - Blocs : **Conversions de vidéos** ; **Serveur** (disque et ce qui le remplit, fichiers temporaires, mémoire, processeur, mises à jour de Debian) ; **Services** (Linkivi et sa version, PostgreSQL, Caddy, certificats) ; **Sauvegardes** (celle de la nuit, la copie sur le PC) ; **Application** (règle 34) ; **Dernières erreurs** (règle 35).
-    - Linkivi vérifie tout chaque minute (mises à jour de Debian toutes les 6 heures, certificats une fois par jour). « Vérifier maintenant » relit tout. La page ouverte se relit toutes les 30 secondes.
-    - Linkivi **lit le serveur, il ne le commande pas** : un service arrêté montre la commande à copier, sans bouton « Redémarrer ». Une mesure illisible est « Non mesuré », ni bonne ni mauvaise, et n'envoie pas d'alerte.
+### État du serveur (validé le 2026-12-23, maquettes `console-etat-serveur.html` pour les alertes et les petites fenêtres, `console-etat-serveur-simple.html` pour la page et les mises à jour ; ADR 0047 et 0050)
+28. **Page « État du serveur »** de la console, pour le super-administrateur seul. En haut, « Tout va bien », ou une ligne par problème, le plus grave d'abord, avec le bouton ou la commande qui le règle. Dessous, **six cartes** : une mesure, une précision, et un voyant qui est le plus grave de ceux qu'elle contient (point vert, « À surveiller » en orange, « Problème » en rouge, rien si ce n'est pas mesuré). Un clic ouvre le détail dans une fenêtre. Le menu de la console porte le nombre de problèmes rouges sur toutes ses pages.
+    - **Serveur** : disque et ce qui le remplit, mémoire et processeur, programmes (Linkivi et sa version, PostgreSQL, Caddy), certificats, Debian. **Sauvegardes** : celle de la nuit, la copie sur le PC. **Vidéos** : conversions (règle 30), fichiers temporaires (règle 31). **Écrans** et **Services extérieurs** (règle 34). **Erreurs** : leur nombre, sans voyant (règle 35).
+    - « Services extérieurs » ne compte que ceux dont Linkivi se sert ; les autres tiennent en une phrase au bas de la fenêtre.
+    - Les heures sont celles du navigateur de la personne, sans les secondes ; celles d'une alerte par e-mail restent celles du serveur.
+    - Linkivi vérifie tout chaque minute (mises à jour de Debian toutes les 6 heures, certificats une fois par jour). « Vérifier à nouveau » relit tout. La page ouverte se relit toutes les 30 secondes.
+    - Linkivi **n'a aucun droit d'administration** : un service arrêté montre la commande à copier. Seules les trois actions de la règle 36 passent par le VPS, qui les vérifie. Une mesure illisible est « Non mesuré », ni bonne ni mauvaise, et n'envoie pas d'alerte.
 29. **Seuils**, fixes :
     - disque : orange à 80 %, rouge à 90 %, avec une prévision (« Plein dans environ 5 mois ») tirée d'une mesure par jour sur 30 jours, dès une semaine de mesures en hausse ;
     - sauvegarde de la nuit : rouge après 26 heures sans réussite, si la tâche est désactivée ou jamais installée ; orange si son script est l'ancien, qui ne dit rien ;
@@ -141,9 +143,20 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
     - **stockage objet, Canva, Google, météo** : Linkivi suit ses vrais appels, sans en faire d'autres. Orange après 3 échecs de suite (pas de réponse, panne du service, trop d'appels) ; un refus comme « introuvable » n'est pas une panne. « Non mesuré » tant qu'aucun appel n'a eu lieu depuis le démarrage.
 35. **Dernières erreurs** : celles du journal de Linkivi, regroupées sur 7 jours, avec leur nombre et la dernière fois ; gardées 30 jours. « Détail » montre la version, l'endroit et le texte technique ; « Copier pour Claude » copie le tout. Les adresses, textes cités, identifiants, mots de passe et clés y sont remplacés par « *** ». Une erreur n'a pas de voyant et n'envoie pas d'alerte.
 
+36. **Mises à jour**, sous les cartes : une ligne et un bouton pour chacune des trois actions, les seules que le serveur accepte.
+    - **Déployer le serveur** : la fenêtre donne la version en place, celle qui est prête (la dernière de la branche principale) et la liste des PR à installer. Si les tests de cette version tournent encore ou ont échoué, elle le dit en orange, sans bloquer. C'est la version affichée qui est installée, même si une autre PR est fusionnée entre-temps. Le serveur refuse une version hors de la branche principale, ou plus ancienne que celle en place.
+    - **Déployer les players** : pour Android TV et Raspberry Pi, la version en téléchargement et celle d'après, tirée de la dernière version dont **tous** les tests sont passés. Un player déjà en place et plus récent n'est jamais remplacé par un plus ancien ; s'il n'y a rien de plus récent, le bouton est éteint.
+    - **Redémarrer Linkivi**.
+    - Le bouton est éteint quand tout est à jour, quand les versions n'ont pas pu être lues, ou pendant une autre action. Les versions sont relues toutes les 5 minutes au plus, ou avec « Vérifier à nouveau ».
+37. **Mot de passe de déploiement** : le même pour les trois actions, différent de celui du compte, choisi sur le VPS (12 caractères au moins) et vérifié par le VPS. Linkivi le transmet sans le garder ni l'écrire dans son journal. Après 5 erreurs, rien n'est accepté pendant 15 minutes, même avec le bon mot de passe. Tant que l'installation n'est pas faite sur le VPS, les boutons sont éteints et la page donne la commande.
+38. **Avancement** : une fenêtre montre les étapes et se met à jour seule, même pendant le redémarrage de Linkivi ; la fermer n'arrête rien. Une seule action à la fois.
+    - Une **sauvegarde** précède chaque déploiement du serveur ; si elle échoue, rien n'est déployé.
+    - Si la nouvelle version ne répond pas après 2 minutes, le VPS **remet la précédente**. Si la nouvelle avait déjà changé la base, il ne remet rien : l'ancienne pourrait ne plus la comprendre.
+    - Un échec donne le journal, nettoyé comme une erreur (règle 35), et « Copier le journal pour Claude ». Il reste en orange en haut de la page pendant une journée, ou jusqu'à une action réussie, et part par e-mail avec les alertes « Application », dès que Linkivi répond.
+
 **Écarts (règles 34 et 35)** : le titre d'une erreur est le texte anglais du journal, avec ses champs vides (« {Screen} ») au lieu des valeurs ; les 20 plus récentes sont montrées.
 
-**Écarts (règles 28 à 33)** : la page dit « Vérifié à 23:08:12 » au lieu de « il y a 20 secondes » ; le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
+**Écarts (règles 28 à 33)** : le bouton de la fenêtre « Annuler » une conversion est rouge ; l'alerte dit la mise de côté à venir, pas la liste des vidéos en attente ; pas de lien vers le guide quand la sauvegarde manque, la commande d'installation suffit.
 
 ## Parcours
 À rédiger une fois l'inventaire validé.

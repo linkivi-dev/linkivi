@@ -14,7 +14,7 @@ namespace Linkivi.Monitoring.Alerts;
 public sealed record AlertSettings(string Recipients, IReadOnlySet<AlertKind> Muted);
 
 /// <summary>Follows each problem from its start to its end, and tells the team by e-mail (administration.md, rule 32).</summary>
-internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender emails, AlertWriter writer, IAccountDirectory accounts, IConfiguration configuration, TimeProvider clock,
+internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender emails, AlertWriter writer, IAccountDirectory accounts, IConfiguration configuration,
     UnsavedAlerts unsaved, ILogger<AlertService> logger)
 {
     private static readonly TimeSpan Remembered = TimeSpan.FromDays(90);
@@ -70,9 +70,6 @@ internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender 
         await SendAsync(mails, null, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>When the last problem ended; null when none is known.</summary>
-    public Task<DateTimeOffset?> LastEndAsync(CancellationToken cancellationToken = default) => db.Problems.MaxAsync(p => p.ResolvedAt, cancellationToken);
-
     public async Task<AlertSettings> SettingsAsync(CancellationToken cancellationToken = default)
     {
         var row = await db.Settings.AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
@@ -106,10 +103,10 @@ internal sealed partial class AlertService(MonitoringDbContext db, IEmailSender 
         return true;
     }
 
-    /// <summary>« Noter une copie »; false for a day to come.</summary>
-    public async Task<bool> NoteCopyAsync(DateOnly day, CancellationToken cancellationToken = default)
+    /// <summary>« Noter une copie »; false for a day after <paramref name="today"/>, the day it is for the person.</summary>
+    public async Task<bool> NoteCopyAsync(DateOnly day, DateOnly today, CancellationToken cancellationToken = default)
     {
-        if (day > DateOnly.FromDateTime(clock.GetLocalNow().DateTime))
+        if (day > today)
         {
             return false;
         }

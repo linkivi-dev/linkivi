@@ -1,0 +1,53 @@
+@inject HealthWords Words
+@inject IStringLocalizer<HealthText> T
+
+@* The outside services the clients depend on (rule 34); those Linkivi does not use take one sentence. *@
+<ul class="list">
+  @foreach (var key in HealthCards.Used(Now))
+  {
+    <HealthRow Id="@key.ToString()" Name="@HealthWords.Upper(T["Name_" + key])" Level="HealthRules.Level(key, Now)" Text="@TextOf(key)">
+      @if (key == HealthKey.Emails && Now.Application.Emails.Failed > 0)
+      {
+        <a class="btn btn-secondary btn-small" href="@ConsoleLayout.EmailsPath">@T["See"]</a>
+      }
+    </HealthRow>
+  }
+</ul>
+@if (HealthCards.Unused(Now) is { Count: > 0 } unused)
+{
+  <p class="muted" data-unused>@T["OutsideUnused", string.Join(", ", unused.Select(k => T["Name_" + k].Value))]</p>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public HealthSnapshot Now { get; set; } = null!;
+
+  private string TextOf(HealthKey key) => key switch
+  {
+    HealthKey.Emails => EmailsText,
+    HealthKey.Payments => PaymentsText,
+    _ => CallsText(key),
+  };
+
+  private string EmailsText => Now.Application.Emails switch
+  {
+    { Failed: 0 } e => T["EmailsText", e.Sent],
+    var e => T["EmailsFailedText", e.Sent, e.Failed, T["Trouble_" + e.Trouble]],
+  };
+
+  private string PaymentsText => Now.Application.Payments! switch
+  {
+    { Undelivered: null } => T["PaymentsUnread"],
+    { Undelivered: > 0 } p => Words.Many("Undelivered", p.Undelivered.Value) + ". " + T["Advice_Payments"],
+    { LastAt: { } at } => T["PaymentsText", Words.Length(Now.At - at)],
+    _ => T["PaymentsQuiet"],
+  };
+
+  private string CallsText(HealthKey key) => HealthRules.CallsOf(key, Now) switch
+  {
+    null => T["CallsNone"],
+    { Failures: >= HealthRules.FailedCalls } c => T["CallsFail", c.Failures, Words.Length(Now.At - c.FailingSince!.Value)] + " " + T["Advice_Service"],
+    { WorkedAt: { } at } => T["CallsText", Words.Length(Now.At - at)],
+    _ => T["CallsOneFailed"],
+  };
+}
