@@ -53,6 +53,7 @@ public class AndroidTvTests(RunningLinkivi linkivi)
         await page.GotoAsync("/screens?connect=true");
         var dialog = page.GetByRole(AriaRole.Dialog);
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await Assertions.Expect(dialog).ToContainTextAsync("Android TV · 1280 × 720");
         await dialog.GetByLabel("Nom").FillAsync("Hall");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
@@ -183,6 +184,7 @@ public class AndroidTvTests(RunningLinkivi linkivi)
         await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
         await page.GotoAsync("/screens?connect=true");
         await dialog.GetByLabel("Code", new() { Exact = true }).FillAsync(await digits.InnerTextAsync());
+        await Assertions.Expect(dialog.Locator(".code-field.is-ok")).ToBeVisibleAsync();
         await dialog.GetByLabel("Nom").FillAsync("Borne");
         await AccountJourneys.ChooseAsync(dialog, "Liste diffusée", "Visites");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
