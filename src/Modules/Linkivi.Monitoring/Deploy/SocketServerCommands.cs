@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Linkivi.Monitoring.Errors;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -12,6 +13,9 @@ internal sealed partial class SocketServerCommands(IOptions<MonitoringOptions> o
 {
     /// <summary>A request that has not ended by then was cut, with the server for instance.</summary>
     public static readonly TimeSpan CutAfter = TimeSpan.FromHours(1);
+
+    /// <summary>Taken away from the names of the files, that would be hidden with it.</summary>
+    private const string Sources = "/opt/linkivi-src/";
 
     private const int LogLength = 60_000;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
@@ -69,7 +73,7 @@ internal sealed partial class SocketServerCommands(IOptions<MonitoringOptions> o
                     "base-changee" => RunResult.DatabaseChanged,
                     _ => RunResult.Failed,
                 },
-                File.ReadAllText(Path.Combine(folder, "etape")).Trim(), Colors().Replace(log.Length > LogLength ? log[^LogLength..] : log, "").Trim());
+                File.ReadAllText(Path.Combine(folder, "etape")).Trim(), Clean(log.Length > LogLength ? log[^LogLength..] : log));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -85,6 +89,10 @@ internal sealed partial class SocketServerCommands(IOptions<MonitoringOptions> o
         ["occupe"] => new(CommandOutcome.Busy),
         _ => new(CommandOutcome.Refused),
     };
+
+    /// <summary>It is copied for Claude, and ends with the log of Linkivi when a version does not start: cleaned as an error is (rule 35).</summary>
+    private static string Clean(string log) => string.Join(
+        '\n', Colors().Replace(log, "").Replace(Sources, "", StringComparison.Ordinal).Split('\n').Select(l => Redaction.Text(l.TrimEnd()))).Trim();
 
     private static string Word(ServerAction action) => action switch
     {

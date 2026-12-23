@@ -75,8 +75,10 @@ dotnet publish "$SOURCES/src/Linkivi.Host/Linkivi.Host.csproj" -c Release -o "$A
 
 etape "Compte du service, dossiers et réglages"
 id linkivi >/dev/null 2>&1 || useradd --system --home-dir /var/lib/linkivi --shell /usr/sbin/nologin linkivi
-mkdir -p "$MEDIAS"
+install -d -o linkivi -g linkivi /var/lib/linkivi
 chown -R linkivi:linkivi /var/lib/linkivi
+# Ce dossier appartient à Linkivi : on y travaille sous son compte. En root, un lien posé par une application compromise mènerait ailleurs.
+runuser -u linkivi -- mkdir -p "$MEDIAS" "$ANDROID_DIR" "$RASPBERRY_DIR"
 if [[ ! -f $REGLAGES ]]; then
   [[ -n ${SUPERADMIN_EMAIL:-} ]] || echec "première installation : donnez SUPERADMIN_EMAIL=adresse."
   MDP=$(openssl rand -base64 33 | tr -d '/+=')
@@ -104,13 +106,9 @@ else
   echo "$REGLAGES existe déjà : gardé tel quel."
 fi
 # L'APK de l'app Android, déposé à la main à cet endroit, est servi à /android (players.md, règle 27).
-mkdir -p "$ANDROID_DIR"
-chown linkivi:linkivi "$ANDROID_DIR"
 grep -q '^Android__Apk=' "$REGLAGES" || echo "Android__Apk=${ANDROID_DIR}/Linkivi.apk" >> "$REGLAGES"
 [[ -f $ANDROID_DIR/Linkivi.apk ]] || echo "Pas encore d'APK Android : lancez sudo bash deployer-players.sh pour déposer celui de la CI."
 # Les paquets du player Raspberry Pi (linkivi-player_<version>_all.deb), déposés à la main : le plus récent est servi à /raspberrypi (ADR 0028).
-mkdir -p "$RASPBERRY_DIR"
-chown linkivi:linkivi "$RASPBERRY_DIR"
 grep -q '^RaspberryPi__Folder=' "$REGLAGES" || echo "RaspberryPi__Folder=${RASPBERRY_DIR}" >> "$REGLAGES"
 compgen -G "$RASPBERRY_DIR/linkivi-player_*_all.deb" >/dev/null || echo "Pas encore de paquet Raspberry Pi : lancez sudo bash deployer-players.sh pour déposer ceux de la CI."
 # Le script qui dépose les players de la CI, mis à jour à côté de celui-ci : « sudo bash deployer-players.sh ».
@@ -153,8 +151,9 @@ SELECT format('SELECT %L, count(*) FROM %I.%I', schemaname, schemaname, tablenam
 FIN
 }
 repond() {
-  for _ in $(seq 1 60); do
-    ! curl -fsS "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1 || return 0
+  local fin=$((SECONDS + 120))
+  while (( SECONDS < fin )); do
+    ! curl -fsS --max-time 5 "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1 || return 0
     sleep 2
   done
   return 1
@@ -176,14 +175,16 @@ if repond; then
   exit 0
 fi
 journalctl -u linkivi -n 40 --no-pager
-[[ -d $APP.precedente ]] || echec "Linkivi ne répond pas après 2 minutes (journal ci-dessus)."
+# Arrêtée avant de compter : elle pourrait encore être en train de changer la base.
+systemctl stop linkivi || true
+[[ -d $APP.precedente ]] || { systemctl start linkivi || true; echec "Linkivi ne répond pas après 2 minutes (journal ci-dessus)."; }
 if [[ -z $avant || $avant != "$(changements)" ]]; then
+  systemctl start linkivi || true
   printf '\n\033[1;31mÉchec : Linkivi ne répond pas après 2 minutes et la base a peut-être changé. Rien n'\''est remis : voir docs/serveur.md, « Revenir à la version précédente ».\033[0m\n' >&2
   exit 4
 fi
 etape "Retour à la version précédente"
 suivre retour
-systemctl stop linkivi || true
 rm -rf "$APP.cassee"
 mv "$APP" "$APP.cassee"
 mv "$APP.precedente" "$APP"

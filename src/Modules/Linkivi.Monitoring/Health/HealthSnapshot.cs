@@ -132,7 +132,9 @@ internal static class HealthRules
         HealthKey.Disk => now.Server.Disk is { } disk ? Above(disk.Percent, DiskWatch, DiskProblem) : HealthLevel.Unknown,
         HealthKey.Memory => now.Server.Memory is { } memory ? Above(memory.Percent, MemoryWatch, int.MaxValue) : HealthLevel.Unknown,
         HealthKey.Processor => now.Server.Processor is { } processor ? Above(processor, ProcessorWatch, int.MaxValue) : HealthLevel.Unknown,
-        HealthKey.Deployment => now.LastRun is { EndedAt: { } end, Result: not (RunResult.Running or RunResult.Succeeded) } && now.At - end < RunTold
+        // Under way: a former failure is neither over nor told again.
+        HealthKey.Deployment when now.LastRun is { Result: RunResult.Running } => HealthLevel.Unknown,
+        HealthKey.Deployment => now.LastRun is { EndedAt: { } end, Result: not RunResult.Succeeded } && now.At - end < RunTold
             ? HealthLevel.Watch
             : HealthLevel.Good,
         HealthKey.PcCopy => now.CopiedOn is { } day && DaysSince(day, now.At) <= CopyWatchDays ? HealthLevel.Good : HealthLevel.Watch,

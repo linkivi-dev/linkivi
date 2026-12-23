@@ -52,13 +52,29 @@ repondre() {
     return
   fi
   rm -f "$SECRET/rates"
-  if systemd-run --quiet --collect --unit="$TACHE" --setenv=HOME=/root "$0" executer "$action" "$precision" >&2; then echo lancee; else echo occupe; fi
+  if systemctl is-active --quiet "$TACHE.service"; then echo occupe; return; fi
+  # Avant de répondre : la page qui s'ouvre ne doit pas lire la fin de l'action d'avant.
+  debuter
+  if systemd-run --quiet --collect --unit="$TACHE" --setenv=HOME=/root "$0" executer "$action" "$precision" >&2; then
+    echo lancee
+  else
+    noter echec "\"$(date --iso-8601=seconds)\""
+    echo refusee
+  fi
 }
 
 # Écrit l'état d'un coup : Linkivi ne lit jamais un fichier à moitié écrit.
 noter() { # résultat, fin
   printf '{"action":"%s","debut":"%s","fin":%s,"resultat":"%s"}\n' "$action" "$debut" "$2" "$1" > "$SUIVI/etat.json.part"
   mv -f "$SUIVI/etat.json.part" "$SUIVI/etat.json"
+}
+
+debuter() {
+  debut=$(date --iso-8601=seconds)
+  : > "$SUIVI/etape"
+  # Lisible par root et Linkivi seulement : le journal d'un déploiement n'est pas pour tout le monde.
+  install -m 640 -g "${GROUPE:-linkivi}" /dev/null "$SUIVI/journal.txt"
+  noter en-cours null
 }
 
 deployer_serveur() {
@@ -83,8 +99,9 @@ redemarrer() {
   echo redemarrage > "$SUIVI/etape"
   systemctl restart linkivi || return 1
   echo verification > "$SUIVI/etape"
-  for _ in $(seq 1 60); do
-    ! curl -fsS http://127.0.0.1:6001/health > /dev/null 2>&1 || return 0
+  local fin=$((SECONDS + 120))
+  while (( SECONDS < fin )); do
+    ! curl -fsS --max-time 5 http://127.0.0.1:6001/health > /dev/null 2>&1 || return 0
     sleep 2
   done
   journalctl -u linkivi -n 40 --no-pager
@@ -93,14 +110,11 @@ redemarrer() {
 
 executer() {
   local code=0 resultat
-  action=$1 precision=$2 debut=$(date --iso-8601=seconds)
+  action=$1 precision=$2
   demande_permise "$action" "$precision"
   # Un arrêt au milieu (serveur redémarré, tâche tuée) ne doit pas laisser « en cours » pour toujours.
   trap 'noter echec "\"$(date --iso-8601=seconds)\""; exit 1' TERM INT
-  : > "$SUIVI/etape"
-  # Lisible par root et Linkivi seulement : le journal d'un déploiement n'est pas pour tout le monde.
-  install -m 640 -g "${GROUPE:-linkivi}" /dev/null "$SUIVI/journal.txt"
-  noter en-cours null
+  debuter
   case $action in
     serveur) deployer_serveur ;;
     players) deployer_players ;;

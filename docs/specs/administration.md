@@ -152,7 +152,7 @@ Les services externes (Canva, Microsoft, Google, puis d'autres) se branchent **u
 38. **Avancement** : une fenêtre montre les étapes et se met à jour seule, même pendant le redémarrage de Linkivi ; la fermer n'arrête rien. Une seule action à la fois.
     - Une **sauvegarde** précède chaque déploiement du serveur ; si elle échoue, rien n'est déployé.
     - Si la nouvelle version ne répond pas après 2 minutes, le VPS **remet la précédente**. Si la nouvelle avait déjà changé la base, il ne remet rien : l'ancienne pourrait ne plus la comprendre.
-    - Un échec donne le journal et « Copier le journal pour Claude ». Il reste en orange en haut de la page pendant une journée, ou jusqu'à une action réussie, et part par e-mail avec les alertes « Application », dès que Linkivi répond.
+    - Un échec donne le journal, nettoyé comme une erreur (règle 35), et « Copier le journal pour Claude ». Il reste en orange en haut de la page pendant une journée, ou jusqu'à une action réussie, et part par e-mail avec les alertes « Application », dès que Linkivi répond.
 
 **Écarts (règles 34 et 35)** : le titre d'une erreur est le texte anglais du journal, avec ses champs vides (« {Screen} ») au lieu des valeurs ; les 20 plus récentes sont montrées.
 

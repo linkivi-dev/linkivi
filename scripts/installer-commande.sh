@@ -7,9 +7,9 @@ set -euo pipefail
 SECRET=/etc/linkivi-commande
 SUIVI=/var/lib/linkivi-commande
 
-read -rsp "Mot de passe de déploiement (12 caractères au moins) : " mot; echo
+IFS= read -rsp "Mot de passe de déploiement (12 caractères au moins) : " mot; echo
 (( ${#mot} >= 12 && ${#mot} <= 200 )) || { echo "Échec : 12 à 200 caractères. Rien n'a été changé." >&2; exit 1; }
-read -rsp "Encore une fois : " encore; echo
+IFS= read -rsp "Encore une fois : " encore; echo
 [[ $mot == "$encore" ]] || { echo "Échec : les deux mots de passe sont différents. Rien n'a été changé." >&2; exit 1; }
 
 install -d -m 700 "$SECRET"

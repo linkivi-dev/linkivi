@@ -70,6 +70,7 @@ public class DeployRuleTests
         Assert.Equal(new CommandAnswer(CommandOutcome.Locked, 15), await server.SendAsync(ServerAction.Restart, null, "un autre mot"));
         Assert.Equal(new CommandAnswer(CommandOutcome.Locked, 15), await server.SendAsync(ServerAction.Restart, null, Password));
         Assert.Equal([$"serveur {Commit}", "redemarrer"], server.Started);
+        Assert.Equal((ServerAction.Restart, RunResult.Running), (server.Last!.Action, server.Last.Result));
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public class DeployRuleTests
 
         var none = commands.Last();
         File.WriteAllText(Path.Combine(folder, "etape"), "compilation\n");
-        File.WriteAllText(Path.Combine(folder, "journal.txt"), "\u001b[1;34m== Compilation\u001b[0m\n");
+        File.WriteAllText(Path.Combine(folder, "journal.txt"), "\u001b[1;34m== Compilation\u001b[0m\n/opt/linkivi-src/src/A.cs(3,1): error\nHost=db;Password=abc\n");
         Write(DateTimeOffset.UtcNow, "null", "en-cours");
         var running = commands.Last();
         Write(DateTimeOffset.UtcNow.AddHours(-2), "null", "en-cours");
@@ -92,7 +93,7 @@ public class DeployRuleTests
         Directory.Delete(folder, recursive: true);
 
         Assert.Null(none);
-        Assert.Equal((ServerAction.Server, RunResult.Running, "compilation", "== Compilation"), (running!.Action, running.Result, running.Step, running.Log));
+        Assert.Equal((ServerAction.Server, RunResult.Running, "compilation", "== Compilation\nsrc/A.cs(3,1): error\nHost=db;Password=***"), (running!.Action, running.Result, running.Step, running.Log));
         Assert.Equal(RunResult.Failed, cut!.Result);
         Assert.Equal((RunResult.PutBack, true), (back!.Result, back.EndedAt is not null));
     }
@@ -112,10 +113,13 @@ public class DeployRuleTests
         {
             var starter = Path.Combine(folder, "systemd-run");
             File.WriteAllText(starter, $"#!/bin/bash\nshift 5\necho $* | sed 's/^executer //' >> {folder}/started\n");
-            Bash($"chmod +x {starter}; printf '%s\\n' '{Password}' | openssl passwd -6 -stdin > {folder}/mot-de-passe").WaitForExit();
+            File.WriteAllText(Path.Combine(folder, "systemctl"), "#!/bin/bash\nexit 3\n");
+            Bash($"chmod +x {folder}/systemd-run {folder}/systemctl; printf '%s\\n' '{Password}' | openssl passwd -6 -stdin > {folder}/mot-de-passe").WaitForExit();
             listener.Bind(new UnixDomainSocketEndPoint(Path.Combine(folder, "s.sock")));
             listener.Listen();
         }
+
+        public ServerRun? Last => Commands("", folder).Last();
 
         public string[] Started => File.ReadAllLines(Path.Combine(folder, "started"));
 
@@ -128,7 +132,7 @@ public class DeployRuleTests
             {
                 await using var stream = new NetworkStream(await accepting, ownsSocket: true);
                 using var reader = new StreamReader(stream, leaveOpen: true);
-                using var script = Bash($"SECRET={folder} SUIVI={folder} PATH={folder}:$PATH bash {Path.Combine(Root(), "scripts", "linkivi-commande.sh")}");
+                using var script = Bash($"SECRET={folder} SUIVI={folder} GROUPE=$(id -g) PATH={folder}:$PATH bash {Path.Combine(Root(), "scripts", "linkivi-commande.sh")}");
                 for (var line = 0; line < 3; line++)
                 {
                     await script.StandardInput.WriteLineAsync(await reader.ReadLineAsync(TestContext.Current.CancellationToken));
