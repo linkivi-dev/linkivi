@@ -1,6 +1,7 @@
 @* The window of a screen (rules 9, 11, 12, 15, 16, 49): settings and widgets in two tabs on the left, preview at the screen's format on the right,
    where the picked widget is placed and set. Same size whatever the format: the screen fits in its area (maquette ecrans-fenetre-refonte.html). Read only for a viewer. *@
 @inject IStringLocalizer<ScreenText> T
+@inject IStringLocalizer<RemoteText> R
 
 <div class="overlay">
   @if (CanEdit)
@@ -110,6 +111,24 @@
   [Parameter]
   public bool WidgetsTab { get; set; }
 
+  /// <summary>What the « À distance » tab shows (rules 52 to 61).</summary>
+  [Parameter]
+  public RemoteView? Remote { get; set; }
+
+  /// <summary>Open on the « À distance » tab.</summary>
+  [Parameter]
+  public bool RemoteTab { get; set; }
+
+  /// <summary>The image of the screen is asked at once: « Voir l'aperçu » of a card (rule 58).</summary>
+  [Parameter]
+  public bool See { get; set; }
+
+  /// <summary>Where the owner takes Pro (rule 61); null for everyone else.</summary>
+  [Parameter]
+  public string? UpgradeUrl { get; set; }
+
+  private bool Asleep => Screen.Sleep is not null || Screen.Agenda is { Current.Sleep: true };
+
   /// <summary>The widget picked in the Widgets tab.</summary>
   [Parameter]
   public WidgetKind? Selected { get; set; }
@@ -163,10 +182,12 @@
     <div class="modal-split-media">
       <div class="modal-body screen-body">
         <div class="screen-tabs tabs" role="tablist">
-          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-settings" value="settings" checked="@(!WidgetsTab)" />
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-settings" value="settings" checked="@(!WidgetsTab && !RemoteTab)" />
           <label for="screen-tab-settings" role="tab">@T["TabSettings"]</label>
           <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-widgets" value="widgets" checked="@WidgetsTab" />
           <label for="screen-tab-widgets" role="tab">@T["TabWidgets"] <span class="count">@Widgets.Count(w => w.On)</span></label>
+          <input class="sr-only" type="radio" name="screen-tab" id="screen-tab-remote" value="remote" checked="@(RemoteTab && !WidgetsTab)" />
+          <label for="screen-tab-remote" role="tab">@R["Tab"]</label>
         </div>
         @if (Alert is not null)
         {
@@ -177,6 +198,10 @@
           <div class="scene-widgets-note tab-widgets-note"><Icon Name="layout" Class="i-sm" /><span>@T["SceneWidgetsNote", shownScene.Name]</span><a class="link" href="/scenes?open=@shownScene.Id&tab=widgets">@T["OpenScene"]</a></div>
         }
         <ScreenWidgetsTab Widgets="Widgets" Selected="Picked" Editable="editable" CanManage="CanManage" Zone="@TimeZone" Feed="Feed" />
+        @if (Remote is not null)
+        {
+          <ScreenRemoteTab Screen="Screen" View="Remote" CanEdit="editable" Local="Local" UpgradeUrl="@UpgradeUrl" />
+        }
         <div class="tab-settings">
         <div class="field @(NameError is null ? "" : "invalid")">
           <div class="label-line">
@@ -193,6 +218,7 @@
         <ScreenShapeLine Shape="@(Shape ?? Screen.Shape)" Disabled="!editable" />
         </div>
       </div>
+      <ScreenShot Screen="Screen" Offered="@(Remote?.Offered == true)" See="See" />
       <div class="preview">
         <div class="preview-head">
           <h3>@T["Preview"]</h3>
@@ -202,7 +228,7 @@
           </span>
         </div>
         <div class="screen-stage-area">
-          @if (Screen.Agenda is { Current.Sleep: true })
+          @if (Asleep)
           {
             <div class="preview-stage screen-stage is-sleep"><Icon Name="moon" /></div>
           }
@@ -220,7 +246,7 @@
           }
           <ScreenPlaylistPick Choices="Choices" Show="Chosen" Portrait="@((Shape ?? Screen.Shape).IsPortrait)" Disabled="!editable" />
         </div>
-        @if (Screen.Agenda is { Current.Sleep: true })
+        @if (Asleep)
         {
           <span class="muted">@T["PreviewAsleep"]</span>
         }
@@ -264,13 +290,23 @@
         }
       </div>
     }
-    @if (Screen.Agenda is { Current.Sleep: true } sleep)
+    @if (Screen.Sleep is { } byHand)
+    {
+      <div class="wake-box">
+        <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@RemoteWords.Sleep(byHand, Local, R)</b></span>
+        @if (editable)
+        {
+          <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@(new RemoteAsk(RemoteAction.Wake, RemoteTarget.Screen(Screen.Id)).Value)" data-show="work" disabled="@(Screen.State == ScreenState.Offline)"><Icon Name="sun" Class="i-sm" />@R["Wake"]</button>
+        }
+      </div>
+    }
+    else if (Screen.Agenda is { Current.Sleep: true } sleep)
     {
       <div class="wake-box">
         <span class="wake-text"><Icon Name="moon" Class="i-sm" /><b>@(sleep.Until is { } until ? T["AsleepUntil", ScheduleText.Time(until)] : T["Asleep"])</b></span>
         @if (editable)
         {
-          <button class="btn btn-secondary" type="submit" form="screen-wake"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
+          <button class="btn btn-secondary" type="submit" form="screen-wake" disabled="@(Screen.State == ScreenState.Offline)"><Icon Name="power" Class="i-sm" />@T["WakeUntil", WakeAt]</button>
         }
         @if (Screen.Device.PlayerType == "web")
         {

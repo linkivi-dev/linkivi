@@ -19,7 +19,7 @@ mkdir -p "$cursors"
 printf 'Xcur\x10\0\0\0\0\0\x01\0\x01\0\0\0\x02\0\xfd\xff\x01\0\0\0\x1c\0\0\0\x24\0\0\0\x02\0\xfd\xff\x01\0\0\0\x01\0\0\0\x01\0\0\0\x01\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0' >"$cursors/left_ptr"
 for name in default arrow pointer hand2 text xterm wait watch progress; do ln -s left_ptr "$cursors/$name"; done
 chmod 755 "$work/root/DEBIAN" "$work/root/DEBIAN/postinst" "$work/root/DEBIAN/prerm" "$work/root/DEBIAN/postrm" \
-  "$work/root/usr/bin/linkivi-player" "$work/root/usr/lib/linkivi/kiosk" "$work/root/usr/lib/linkivi/network" "$work/root/usr/lib/linkivi/setup"
+  "$work/root/usr/bin/linkivi-player" "$work/root/usr/lib/linkivi/kiosk" "$work/root/usr/lib/linkivi/bridge" "$work/root/usr/lib/linkivi/network" "$work/root/usr/lib/linkivi/setup"
 mkdir -p "$here/dist"
 dpkg-deb --root-owner-group --build "$work/root" "$here/dist/linkivi-player_${version}_all.deb" >/dev/null
 echo "$here/dist/linkivi-player_${version}_all.deb"

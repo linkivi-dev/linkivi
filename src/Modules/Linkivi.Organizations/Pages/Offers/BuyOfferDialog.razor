@@ -31,7 +31,7 @@
               <span data-yearly>@Money(Yearly(plan)) CHF <small>@T["PerScreenYear"]</small></span>
             </span>
             <span class="offer-points" data-offer-points>
-              @foreach (var point in OfferWords.Points(Billing.LimitsOf(plan)!, T))
+              @foreach (var point in OfferWords.Points(plan, Billing.LimitsOf(plan)!, T))
               {
                 <span><Icon Name="check" />@point</span>
               }

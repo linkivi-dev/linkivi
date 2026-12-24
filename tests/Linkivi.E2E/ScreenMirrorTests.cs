@@ -34,7 +34,7 @@ public class ScreenMirrorTests(RunningLinkivi linkivi)
         await page.GetByRole(AriaRole.Link, new() { Name = "Hall 1", Exact = true }).ClickAsync();
         await Assertions.Expect(dialog.Locator(".screen-slide.is-on img.fit")).ToHaveJSPropertyAsync("naturalWidth", 1920);
 
-        var stage = dialog.Locator(".screen-stage");
+        var stage = dialog.Locator(".screen-stage:visible");
         await Assertions.Expect(stage).ToHaveCSSAsync("transform", "none");
         await dialog.GetByTitle("Tête en bas").ClickAsync();
         await Assertions.Expect(dialog.Locator("input[data-mirror=MirrorY]")).ToBeCheckedAsync();

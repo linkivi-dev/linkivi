@@ -1,0 +1,33 @@
+@* « Mettre en veille » (rule 53): until someone wakes the screen, or until tomorrow morning. *@
+@inject IStringLocalizer<RemoteText> T
+
+<div class="overlay">
+  <form class="modal" method="post" action="/screens" role="dialog" aria-modal="true" aria-labelledby="sleep-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="_handler" value="screen-remote" />
+    <input type="hidden" name="Do" value="@Ask.Value" />
+    <div class="modal-head">
+      <h2 id="sleep-title">@T["SleepTitle", Name]</h2>
+      <a class="modal-close" href="@Ask.Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="remote-options">
+        <label><input type="radio" name="Until" value="woken" checked /><span>@T["UntilWoken"]</span></label>
+        <label><input type="radio" name="Until" value="morning" /><span>@T["UntilMorning", ScreenRemote.Morning.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)]</span></label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Ask.Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" data-show="work"><Icon Name="moon" Class="i-sm" />@T["PutToSleep"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  /// <summary>The screen or the zone.</summary>
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public RemoteAsk Ask { get; set; } = null!;
+}

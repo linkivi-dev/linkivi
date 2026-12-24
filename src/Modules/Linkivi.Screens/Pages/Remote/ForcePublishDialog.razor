@@ -1,0 +1,58 @@
+@* « Forcer publier » while changes wait (rule 57): what leaves with it, and the other screens that will receive it. *@
+@inject IStringLocalizer<RemoteText> T
+
+<div class="overlay">
+  <form class="modal" method="post" action="/screens" role="dialog" aria-modal="true" aria-labelledby="force-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="_handler" value="screen-remote" />
+    <input type="hidden" name="Do" value="@Ask.Value" />
+    <input type="hidden" name="Confirmed" value="true" />
+    <div class="modal-head">
+      <h2 id="force-title">@T["ForceTitle", Name]</h2>
+      <a class="modal-close" href="@Ask.Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body" data-force>
+      <p>@T["ForceLead"]</p>
+      <ul class="remote-changes">
+        @foreach (var (screen, changes) in Pending.Screens)
+        {
+          @if (Ask.Target.IsZone)
+          {
+            <li><b>@screen</b> @string.Join(", ", changes.Select(c => RemoteWords.Change(c, T)))</li>
+          }
+          else
+          {
+            @foreach (var change in changes)
+            {
+              <li>@RemoteWords.Change(change, T)</li>
+            }
+          }
+        }
+      </ul>
+      @if (Pending.Others.Count > 0)
+      {
+        <p class="hint">@T[Pending.Others.Count == 1 ? "ForceOthersOne" : "ForceOthersMany", string.Join(", ", Pending.Others.Select(o => T["Quoted", o].Value))]</p>
+      }
+      @if (Pending.Preparing.Count > 0)
+      {
+        <div class="alert alert-warn">@T["ForcePreparing", string.Join(", ", Pending.Preparing.Select(p => T["Quoted", p.Content].Value))]</div>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Ask.Back">@T["Cancel"]</a>
+      <button class="btn btn-publish" type="submit"><Icon Name="send" Class="i-sm" />@T["ForcePublish"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  /// <summary>The screen or the zone.</summary>
+  [Parameter, EditorRequired]
+  public string Name { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public RemoteAsk Ask { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public PendingPublication Pending { get; set; } = null!;
+}

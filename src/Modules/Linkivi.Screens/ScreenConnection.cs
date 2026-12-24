@@ -115,6 +115,7 @@ internal sealed class ScreenConnection(
             PublishedRotation = (shape ?? ScreenShape.Landscape).Rotation,
             TokenHash = request.SecretHash,
             PublishedAgenda = Schedules.Agenda.Write(Schedules.PlaylistSchedule.AgendaOf(snapshot.Schedules, Guid.Empty, zoneId, snapshot.Today)),
+            PublishedAt = now,
             PairedAt = now,
             PairedBy = access.AccountId,
         };

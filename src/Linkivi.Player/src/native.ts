@@ -15,6 +15,16 @@ export interface NativeBridge extends Partial<VideoBridge> {
   report(json: string): void;
   /** The screen was deleted or paired again. */
   forget(): void;
+  /** The app starts again (rule 44). This and what follows are missing in an older app. */
+  restart?(): void;
+  /** Every wanted file is downloaded again, each replacing the old one once complete (rule 46). */
+  refetch?(): void;
+  /** The share of `refetch` done, from 0 to 1. */
+  refetched?(): number;
+  /** Asks for the image of the window, its longest side at most `side` pixels (rule 47). */
+  capture?(side: number): void;
+  /** The image asked, a JPEG in base64; "" while it is not ready, "-" after a failure. */
+  captured?(): string;
 }
 
 declare global {

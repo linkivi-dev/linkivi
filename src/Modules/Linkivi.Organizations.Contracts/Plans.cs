@@ -10,3 +10,11 @@ public enum Plan
     Pro,
     OnPremise,
 }
+
+public static class PlanFeatures
+{
+    /// <summary>
+    /// Driving the screens from a distance (facturation.md, rule 26): Pro, the trial, which has every feature of Pro, and On premise.
+    /// </summary>
+    public static bool HasRemoteControl(this Plan plan) => plan is not Plan.Essential;
+}

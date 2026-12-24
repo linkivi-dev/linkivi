@@ -62,7 +62,7 @@ while true; do
     offline=true
   fi
   clean_exit
-  "$(linkivi_browser)" "${flags[@]}" "$url" &
+  LINKIVI_DATA="$data" /usr/lib/linkivi/bridge "$server" "$(linkivi_browser)" "${flags[@]}" "$url" &
   browser=$!
   if $offline; then watch_server "$browser" & fi
   wait "$browser"

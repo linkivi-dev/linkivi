@@ -1,5 +1,6 @@
 using Linkivi.Organizations.Contracts;
 using Linkivi.Playlists.Contracts;
+using Linkivi.Screens.Remote;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Screens;
@@ -101,6 +102,33 @@ internal sealed class ScreenPublishing(
         return await SendAsync(screens, targets, snapshot, publication, kind, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>« Forcer publier » (rule 57): these screens now, waiting or not, scheduled or not.</summary>
+    public async Task<PublishResult> ForceAsync(IReadOnlySet<Guid> screenIds, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var screens = await db.Screens.ToListAsync(cancellationToken).ConfigureAwait(false);
+        var targets = screens.Where(s => screenIds.Contains(s.Id) && access.Sees(snapshot.ZoneOf(s))).ToList();
+        return targets.Count == 0
+            ? new(ScreenOutcome.NotFound)
+            : await SendAsync(screens, targets, snapshot, null, ActivityKind.ScreensPublished, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>What <see cref="ForceAsync"/> would send with these screens, to be told first (rule 57).</summary>
+    public async Task<PendingPublication> PendingAsync(IReadOnlyList<Screen> targets, CancellationToken cancellationToken = default)
+    {
+        access.DemandEdit();
+        var snapshot = await directory.ReadAsync(cancellationToken).ConfigureAwait(false);
+        var screens = await db.Screens.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        var playlists = targets.SelectMany(snapshot.ToSend).ToHashSet();
+        var aimed = targets.Select(s => s.Id).ToHashSet();
+        return new PendingPublication(
+            targets.Select(s => (s.Name, Changes: ScreenChange.Of(s, snapshot))).Where(s => s.Changes.Count > 0).ToList(),
+            screens.Where(s => !aimed.Contains(s.Id) && access.Sees(snapshot.ZoneOf(s)) && snapshot.Shows(s).Overlaps(playlists)).Select(s => s.Name)
+                .Order(StringComparer.CurrentCultureIgnoreCase).ToList(),
+            await preparing.FindAsync(playlists, cancellationToken).ConfigureAwait(false));
+    }
+
     /// <summary>The state of the screens the person sees, for the Screens page refreshed while open (rule 8).</summary>
     public async Task<IReadOnlyList<ScreenLive>> LiveAsync(CancellationToken cancellationToken = default)
     {
@@ -161,6 +189,7 @@ internal sealed class ScreenPublishing(
         foreach (var screen in targets)
         {
             screen.Publish(snapshot.AgendaTextOf(screen), snapshot.WidgetsTextOf(screen), snapshot.SyncOf(screen), snapshot.ScenesTextOf(screen));
+            screen.PublishedAt = snapshot.Now;
             screen.ScheduledPublicationId = null;
         }
 

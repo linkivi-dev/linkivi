@@ -1,4 +1,5 @@
 using Linkivi.Accounts.Contracts;
+using Linkivi.Screens.Remote;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -27,10 +28,20 @@ internal static class PlayerEndpoints
                 ? TypedResults.Ok(status)
                 : TypedResults.NotFound())
             .WithSummary("Whether the code was typed, with the secret as bearer token. Not found: ask for a new code.");
-        api.MapGet("/state", async Task<Results<Ok<PlayerState>, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
-            await session.ScreenAsync(http, cancellationToken) is { } screen
-                ? TypedResults.Ok(await player.StateAsync(screen, cancellationToken))
-                : TypedResults.Unauthorized())
+        api.MapGet("/state", async Task<Results<Ok<PlayerState>, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenCommands commands, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                if (await commands.StateReadAsync(screen.Id, cancellationToken) && await session.ScreenAsync(http, cancellationToken) is { } changed)
+                {
+                    screen = changed;
+                }
+
+                return TypedResults.Ok(await player.StateAsync(screen, cancellationToken));
+            })
             .WithSummary("What the screen shows, with the token. Unauthorized: the screen was deleted, forget the token.");
         api.MapPost("/heartbeat", async Task<Results<NoContent, UnauthorizedHttpResult>> (PlayerHeartbeat heartbeat, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
             {
@@ -124,17 +135,18 @@ internal static class PlayerEndpoints
                 return await tables.ReadAsync(screen, key, cancellationToken) is { } table ? TypedResults.Ok(table) : TypedResults.NotFound();
             })
             .WithSummary("The values of a table the screen shows, with the token; ask again every 2 minutes at most (the server reads the sheet every 10 minutes) and keep them. Not found: never read yet.");
-        api.MapGet("/events", async Task<Results<EmptyHttpResult, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenSignals signals, IOptions<PlayerOptions> options, HttpContext http, CancellationToken cancellationToken) =>
+        api.MapGet("/events", async Task<Results<EmptyHttpResult, UnauthorizedHttpResult>> (PlayerSession session, PlayerService player, ScreenCommands commands, ScreenSignals signals, IOptions<PlayerOptions> options, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
                 {
                     return TypedResults.Unauthorized();
                 }
 
-                await PlayerEvents.StreamAsync(http, screen, player, signals, TimeSpan.FromSeconds(options.Value.KeepAliveSeconds), cancellationToken);
+                await PlayerEvents.StreamAsync(http, screen, player, commands, signals, TimeSpan.FromSeconds(options.Value.KeepAliveSeconds), cancellationToken);
                 return TypedResults.Empty;
             })
             .Produces<string>(StatusCodes.Status200OK, "text/event-stream")
-            .WithSummary("Server-sent events: 'revision' with the revision to show, now and at each change. Ends when the screen is deleted.");
+            .WithSummary("Server-sent events: 'revision' with the revision to show, now and at each change; 'command' with an order to carry out, { id, action }, action « restart », « refresh » or « capture ». Ends when the screen is deleted.");
+        PlayerRemoteEndpoints.Map(api);
     }
 }

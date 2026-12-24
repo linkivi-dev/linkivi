@@ -113,6 +113,13 @@ Ensuite : déploiement en staging, les applications de base (`applications.md`),
 41. **Mise à jour du player chaque nuit** : à une minute tirée au hasard entre 3 h et 4 h (heure du Pi), le Pi demande au serveur la version déposée (`/raspberrypi/version`). Si elle est plus récente que la sienne, il télécharge le paquet et l'installe : Chromium redémarre (une dizaine de secondes d'écran noir), le Pi ne redémarre pas. Serveur injoignable ou pas de paquet : rien ne change, nouvel essai la nuit suivante. Le résultat est noté et montré par `linkivi-player status` (« Mise à jour ») ; `sudo linkivi-player update` fait la même chose tout de suite. Jamais de retour à une version plus ancienne.
 42. **Correctifs de sécurité de Raspberry Pi OS** : installés chaque jour, seulement ceux marqués sécurité par Debian ; jamais de changement de version de Debian ni de redémarrage forcé (un correctif du noyau attend le prochain redémarrage du Pi).
 
+### Piloté à distance (maquette `ecrans-piloter-a-distance.html`, validée le 2026-12-23 ; `ecrans.md`, règles 52 à 61 ; ADR 0051)
+43. **Actions reçues** : le player reçoit les actions par le canal qui lui annonce déjà les publications. Il dit d'abord qu'il a reçu l'action, puis la fait ; si le serveur répond que la minute est passée, il ne fait rien. La veille et le réveil font partie de l'état de l'écran : ils sont gardés sur l'appareil et tiennent après une coupure de courant ou de réseau.
+44. **Redémarrer** : l'app Android repart de zéro (page et lecteur de vidéos), le Raspberry Pi relance Chromium, un navigateur recharge la page. Les fichiers gardés restent.
+45. **Veille sur Raspberry Pi** : pour une veille programmée comme pour une veille demandée à la main, le Pi demande au téléviseur de s'éteindre (HDMI-CEC, demandé deux fois) puis coupe sa sortie HDMI ; au réveil il rétablit la sortie, rallume le téléviseur et reprend son entrée. Un téléviseur sans CEC se met en veille seul ou affiche « Pas de signal », selon le modèle. Le Pi reste allumé, garde son contact toutes les 5 minutes et se réveille à la minute, même sans réseau. Android et navigateur affichent du noir.
+46. **Reprendre tous ses fichiers** (« Forcer publier ») : chaque fichier de la version est téléchargé à nouveau et remplace l'ancien une fois complet, les contenus continuant de passer ; le player dit son avancement. Un fichier qui ne vient pas garde l'ancien.
+47. **Aperçu** : l'app Android prend l'image de sa fenêtre, vidéos comprises ; le Raspberry Pi celle de Chromium. L'image est réduite à 960 pixels au plus grand côté, en JPEG, envoyée une fois, jamais écrite sur l'appareil. Une app Android d'avant cette fonction répond qu'elle ne sait pas le faire.
+
 ## Écarts (tranche verticale, PR « Écrans et player web »)
 - Règle 10 : le hors ligne demande une adresse en https (ou `localhost`), comme tout service worker. Sur une adresse http du réseau local, le player fonctionne mais repart seulement avec le réseau.
 - Règle 10 : le délai de la pastille est réglable par le serveur (`Player:OfflineAfterSeconds`, 60 par défaut), pas encore par le client.
@@ -144,12 +151,12 @@ Dépend du contrat exposé par `ecrans`, `listes`, `applications`, `programmatio
 
 ## Hors périmètre
 - Player Windows (il suit)
-- Raspberry Pi : veille (demande du 2026-12-09), image prête à flasher, santé de l'appareil (température, sous-tension), modèle du Pi dans la fenêtre d'un écran
-- Android TV : veille réelle (endormir l'appareil, le téléviseur suit par HDMI-CEC s'il l'accepte), reportée jusqu'au choix du matériel (décision de l'utilisateur, 2026-12-09)
-- Android TV : Google Play, Fire TV, verrouillage « propriétaire de l'appareil », luminosité, capture du direct
-- Commandes à distance et capture
+- Raspberry Pi : image prête à flasher, santé de l'appareil (température, sous-tension), modèle du Pi dans la fenêtre d'un écran
+- Android : veille réelle (éteindre l'appareil ou le téléviseur) ; un écran noir suffit (décision de l'utilisateur, 2026-12-23)
+- Android TV : Google Play, Fire TV, verrouillage « propriétaire de l'appareil », luminosité
 
 ## Vérifications réelles
+- Pilotage à distance (règles 43 à 47) : extinction et rallumage d'un vrai téléviseur par un Raspberry Pi, avec et sans HDMI-CEC ; aperçu et redémarrage sur la borne ViewSonic
 - Player Raspberry Pi sur un vrai Pi, avec et sans bureau : installation, démarrage seul, vidéos gardées réseau coupé et après redémarrage, Wi-Fi qui revient, vidéo 1080p fluide, téléviseur 4K
 - Coquille Android TV sur un vrai boîtier : démarrage à l'allumage, vidéos gardées puis lues réseau coupé et après une coupure de courant, réglages cachés à la télécommande
 - Diffusion et redémarrage hors ligne sur un vrai boîtier

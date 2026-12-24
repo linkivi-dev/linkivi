@@ -88,6 +88,9 @@ internal sealed class ScreenDirectory(
         /// <summary>The company's local time now.</summary>
         public DateTime Local => TimeZoneInfo.ConvertTime(Now, TimeZone).DateTime;
 
+        /// <summary>A moment in the company's time.</summary>
+        public DateTime At(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, TimeZone).DateTime;
+
         public DateOnly Today => DateOnly.FromDateTime(Local);
 
         public Guid ZoneOf(Screen screen) =>
@@ -111,7 +114,7 @@ internal sealed class ScreenDirectory(
             ScreenRevision.Of(
                 screen.PublishedName, screen.PublishedPlaylistId, PlaylistOf(screen.PublishedPlaylistId)?.Revision, screen.PublishedShape,
                 screen.PublishedAgenda, p => PlaylistOf(p)?.Revision, screen.AwakeUntil, screen.PublishedWidgets, screen.PublishedSync,
-                screen.PublishedSceneId, screen.PublishedScenes);
+                screen.PublishedSceneId, screen.PublishedScenes, ScreenRevision.Standby(screen, Now));
 
         /// <summary>
         /// Whether « Publier » would change what the screen shows (rules 17, 36 and 50): its name, playlist, format, agenda, widgets or zone synchronization, or the
@@ -142,8 +145,12 @@ internal sealed class ScreenDirectory(
         public DateTime? AwakeOf(Screen screen) =>
             screen.AwakeUntil is { } until && until > Now ? TimeZoneInfo.ConvertTime(until, TimeZone).DateTime : null;
 
-        /// <summary>Whether the published agenda puts the screen to sleep now, « Rallumer » aside (rule 45).</summary>
+        /// <summary>Whether someone put the screen to sleep (rule 53), or its published agenda does now, « Rallumer » aside (rule 45).</summary>
         public bool IsAsleep(Screen screen) =>
+            screen.SleepsByHand(Now) || IsProgrammedAsleep(screen);
+
+        /// <summary>Whether the published agenda alone puts the screen to sleep now.</summary>
+        public bool IsProgrammedAsleep(Screen screen) =>
             Agenda.At(Agenda.Read(screen.PublishedAgenda), Local, AwakeOf(screen)) is { IsSleep: true };
 
         public ScreenState StateOf(Screen screen, ScreenContact? contact) =>

@@ -15,7 +15,7 @@ class MediaKeeperTest {
     private lateinit var server: HttpServer
     private lateinit var dir: File
     private val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
-    private val files = mapOf(
+    private val files = mutableMapOf(
         "/api/player/v1/media/1" to ("image/jpeg" to ByteArray(1_000) { 1 }),
         "/api/player/v1/media/2" to ("video/mp4" to ByteArray(300_000) { 2 }),
     )
@@ -89,6 +89,32 @@ class MediaKeeperTest {
         assertEquals("HTTP 404", keeper.lastError)
         now = 31_000
         assertEquals(0.0, keeper.share("/api/player/v1/media/9"), 0.0)
+    }
+
+    @Test
+    fun everyFileIsTakenAgainAndTheOldOneStaysUntilTheNewOneIsThere() {
+        val keeper = keeper()
+        keeper.keep("token", listOf("/api/player/v1/media/1", "/api/player/v1/media/2"))
+        waitFor { keeper.stats().bytes == 301_000L }
+        assertEquals(1.0, keeper.refetched(), 0.0)
+        files["/api/player/v1/media/1"] = "image/jpeg" to ByteArray(1_200) { 3 }
+        files.remove("/api/player/v1/media/2")
+        asked.clear()
+        keeper.refetch()
+        waitFor { keeper.refetched() == 1.0 }
+        // The first one is new; the second one no longer comes and keeps its copy.
+        assertEquals(MediaKeeper.Stats(1, 1, 301_200), keeper.stats())
+        assertEquals(listOf(1, 2), asked.map { it.substringBefore(" ").last().digitToInt() })
+        assertTrue(keeper.file("/api/player/v1/media/2").isNotEmpty())
+    }
+
+    @Test
+    fun aClosedKeeperDownloadsNothingMore() {
+        val keeper = keeper()
+        keeper.close()
+        keeper.keep("token", listOf("/api/player/v1/media/1"))
+        Thread.sleep(200)
+        assertEquals(0, asked.size)
     }
 
     @Test

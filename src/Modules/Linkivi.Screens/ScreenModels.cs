@@ -94,6 +94,18 @@ internal enum ScreenOutcome
 
     /// <summary>The scene is shown, programmed or in a playlist (scenes.md, rules 12 and 16).</summary>
     InUse,
+
+    /// <summary>Driving the screens is not in the offer (rule 61).</summary>
+    NotOffered,
+
+    /// <summary>No screen aimed at is online (rule 59).</summary>
+    Offline,
+
+    /// <summary>« Réveiller » on screens that do not sleep.</summary>
+    NotAsleep,
+
+    /// <summary>Changes wait: « Forcer publier » tells them first (rule 57).</summary>
+    ToConfirm,
 }
 
 /// <summary>What the device said last: never anything while <see cref="LastSeenAt"/> is null.</summary>
@@ -113,6 +125,9 @@ public sealed record ScreenRow(
 
     /// <summary>What it shows now and next when it has schedules (ecrans.md, rule 37).</summary>
     public Schedules.ScheduleNow? Agenda { get; init; }
+
+    /// <summary>The standby someone asked by hand (rule 53).</summary>
+    public Remote.HandSleep? Sleep { get; init; }
 
     /// <summary>The scene it shows instead of a playlist (scenes.md, rule 10).</summary>
     public string? SceneName { get; init; }
@@ -156,6 +171,9 @@ public sealed record ScreenDetails(
 
     /// <summary>What it shows now and next, from its published agenda; null without schedules.</summary>
     public Schedules.ScheduleNow? Agenda { get; init; }
+
+    /// <summary>The standby someone asked by hand (rule 53).</summary>
+    public Remote.HandSleep? Sleep { get; init; }
 
     /// <summary>The scene it shows instead of a playlist, as its preview draws it (scenes.md, rule 10).</summary>
     public Scenes.ScenePreview? Scene { get; init; }

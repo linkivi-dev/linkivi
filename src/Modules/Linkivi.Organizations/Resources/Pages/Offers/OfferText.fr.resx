@@ -94,7 +94,8 @@
   <data name="GbUnit" xml:space="preserve"><value>Go</value></data>
   <data name="PointStorage" xml:space="preserve"><value>{0} de médias</value></data>
   <data name="PointVideo" xml:space="preserve"><value>Vidéos jusqu'à {0} et {1} minutes</value></data>
-  <data name="PointAll" xml:space="preserve"><value>Toutes les fonctions</value></data>
+  <data name="PointAll" xml:space="preserve"><value>Toutes les fonctions, avec le pilotage des écrans à distance</value></data>
+  <data name="PointAllButRemote" xml:space="preserve"><value>Toutes les fonctions, sauf le pilotage des écrans à distance</value></data>
   <data name="Storage" xml:space="preserve"><value>Stockage</value></data>
   <data name="StorageIncluded" xml:space="preserve"><value>{0} compris dans {1}</value></data>
   <data name="StorageWithExtra" xml:space="preserve"><value>{0} : {1} compris dans {2}, {3} en plus</value></data>

@@ -26,7 +26,7 @@ Relier un appareil à l'organisation en quelques secondes, savoir à tout moment
 | Écran découpé en 2 ou 3 zones, une liste par zone | abandonner | Hors V1, premier candidat au retour. |
 | Murs d'écrans (grille, identification, réorganiser, dissoudre) | abandonner | Hors V1 (plan Pro). |
 | Lecture synchronisée entre écrans d'une zone | abandonner | Hors V1 ; le principe (position déduite de l'heure du serveur) est à conserver pour plus tard. |
-| Commandes à distance : pause, recharger, redémarrer, éteindre l'écran, aperçu du direct | abandonner | Hors V1 (plan Pro) ; capture jamais vérifiée sur un vrai boîtier. |
+| Commandes à distance : pause, recharger, redémarrer, éteindre l'écran, aperçu du direct | simplifier | Reprises le 2026-12-23 (règles 52 à 61, offre Pro) : redémarrer le player, veille et réveil, « Forcer publier », aperçu d'une image à la fois. Pause et arrêt complet de l'appareil abandonnés. |
 | Batterie et santé de l'appareil | abandonner | Hors V1. |
 | Écran ajouté chez un abonné : prorata payé avant l'appairage | simplifier | Délégué à Stripe (quantité d'écrans), voir `facturation.md`. |
 | Code du menu de l'écran, un par organisation, ancien code valable 24 h | simplifier | Garder un code par organisation ; voir `players.md`. |
@@ -126,6 +126,18 @@ Tranche verticale « Afficher une image sur un écran » (découpage dans `playe
 50. Les widgets publiés font partie de ce que l'écran montre : nom, réglages, place, taille et apparence de chacun. Ils changent avec « Publier » (règle 17) ; un widget ajouté, modifié, coupé ou supprimé rend « À publier » les écrans concernés.
 51. Pendant la veille, les widgets disparaissent avec le reste ; ils reviennent avec l'écran (décision 8). L'alerte d'urgence, à son arrivée, passera aussi devant eux.
 
+### Piloter un écran à distance (maquette `ecrans-piloter-a-distance.html`, validée le 2026-12-23 ; ADR 0051)
+52. **Où** : la fenêtre d'un écran a un troisième onglet, **À distance**, après Réglages et Widgets. Le menu « … » de la carte d'un écran (Voir l'aperçu, Mettre en veille ou Réveiller, Redémarrer le player, Forcer publier) fait la même chose sans ouvrir la fenêtre ; celui d'une zone (Mettre en veille, Réveiller, Redémarrer les players, Forcer publier) agit sur tous ses écrans en ligne. L'onglet se termine par les trois dernières actions : l'heure, l'action, la personne.
+53. **Mettre en veille** à la main : « Jusqu'à ce que je le réveille » (par défaut) ou « Jusqu'à demain 07:00 » (heure de l'entreprise). La veille est immédiate, sans « Publier », et passe avant toute programmation ; à son heure de fin, l'écran reprend seul ce que disent ses programmations. La carte et la fenêtre disent depuis quand et qui l'a demandée : « En veille depuis 13:20, par Claire Martin ». Ce qu'on publie pendant la veille est là au réveil.
+54. **Réveiller** : met fin à une veille demandée à la main. Pendant une veille programmée, c'est « Rallumer » (règle 46) : deux heures, puis la programmation reprend.
+55. **Ce que montre la veille**, programmée ou demandée à la main : écran noir sur Android et dans un navigateur ; sur Raspberry Pi, l'écran est vraiment éteint (`players.md`, règle 45), le Pi reste allumé et joignable.
+56. **Redémarrer le player** : une dizaine de secondes d'interruption, rien n'est effacé. Dans un navigateur, la page est rechargée.
+57. **Forcer publier** (bouton orange) : publie cet écran tout de suite, même s'il est à jour, et lui fait reprendre tous ses fichiers ; ses contenus continuent de passer pendant ce temps et l'onglet montre l'avancement (« Envoi à l'écran… 40 % »). Si des changements attendent « Publier », une fenêtre les énumère d'abord : ils partent avec, et elle nomme les autres écrans qui montrent une liste à envoyer, puisqu'ils la recevront aussi (règle 22). Un Éditeur est refusé dans le cas de la règle 19. Un écran qui attendait une publication programmée n'en fait plus partie.
+58. **Voir l'aperçu** : à droite de l'onglet, un clic demande une image de ce que l'écran montre à cet instant, avec son heure (« Image prise à 14:02:31 ») ; « Nouvel aperçu » en demande une autre. Jamais d'image automatique ni de flux (demande du 2026-12-23 : ne pas charger le réseau). L'image est réduite sur l'appareil avant l'envoi (960 pixels au plus grand côté) et n'est pas enregistrée. Pas d'aperçu pour un navigateur, un écran en veille ou hors ligne : la fenêtre dit pourquoi.
+59. **Une minute, pas plus** : une action que l'écran n'a pas reçue en une minute est abandonnée et Linkivi le dit (« pas reçue par l'écran ») ; rien ne se déclenche des heures plus tard. Une veille ou un réveil abandonné laisse l'écran comme avant. Pour « Forcer publier », la version publiée le reste (l'écran la prendra à son retour, comme avec « Publier »), seule la reprise de tous les fichiers est abandonnée. Hors ligne, les boutons sont grisés ; l'action d'une zone laisse de côté ses écrans hors ligne et le message le dit.
+60. **Droits** : le propriétaire et les administrateurs sur tous les écrans, un éditeur sur ceux de ses zones ; un lecteur peut demander un aperçu, rien d'autre.
+61. **Offre** : Pro, l'essai et On premise (`facturation.md`, règle 26). En Essentiel, l'onglet dit que le pilotage est réservé à Pro et les menus « … » n'apparaissent pas. « Rallumer » (règle 46) reste dans toutes les offres, et un écran mis en veille à la main avant un passage à Essentiel peut toujours être réveillé.
+
 ### Après la tranche
 14. Associer un nouveau code à un écran existant (changer d'appareil) garde le nom, la zone et la liste ; l'ancien appareil revient à l'écran du code.
 
@@ -151,7 +163,12 @@ Administrateur : Programmation → Programmer → Mettre en veille → modèle �
 ### P4 — Publier une liste modifiée
 Éditeur : Listes → « Bienvenue » → ajouter une image → Écrans : le bouton Publier et l'icône du menu apparaissent, « Accueil 1 » porte « À publier » → Publier → « Publié sur 1 écran. » et l'écran reçoit la nouvelle liste.
 
+### P8 — Piloter un écran à distance
+Administrateur (offre Pro) : Écrans → « Accueil 1 » → À distance → Mettre en veille → « Jusqu'à ce que je le réveille » → l'écran devient noir, la carte dit « En veille depuis 13:20, par Claire Martin » → Réveiller → l'écran rejoue sa liste → Redémarrer → l'action passe de « envoyée » à « reçue » → Forcer publier → l'avancement va jusqu'au bout → Voir l'aperçu → une image avec son heure.
+
 ## Cas limites et erreurs
+- Player d'une version d'avant le pilotage : la veille et le réveil marchent (la page du player vient du serveur) ; sur Android, « Forcer publier » publie sans reprendre les fichiers déjà gardés, l'aperçu demande la nouvelle application et la fenêtre le dit, et « Redémarrer » recharge la page.
+- Deux personnes demandent un aperçu en même temps : l'écran n'envoie qu'une image, montrée aux deux.
 - Code saisi deux fois en même temps par deux personnes : un seul écran est créé ; l'autre personne voit « Ce code n'est pas valable ».
 - Onglet du player fermé avant la fin de l'appairage : l'écran existe dans le back-office, Hors ligne ; il faudra un nouveau code (règle 14, après la tranche) ou le supprimer.
 - Appareil dont l'écran a été supprimé pendant qu'il était hors ligne : à son retour, il affiche un nouveau code.
@@ -173,7 +190,7 @@ Dépend de : `organisations`, `listes` (liste diffusée), `players` (contrat d'a
 - Écran découpé
 - Murs
 - Lecture synchronisée
-- Commandes à distance
+- À distance (règles 52 à 61) : éteindre complètement l'appareil, voir l'écran en continu, garder les images des aperçus, programmer un redémarrage
 
 ## Écarts avec la maquette et les specs (tranche verticale)
 - Pas de langue d'organisation : le player suit la langue du navigateur, avant comme après l'appairage (règle 13 de `players.md`). Après l'appairage, il n'affiche de toute façon aucun texte (écran neutre ou images).

@@ -27,6 +27,13 @@ class MediaKeeper(
     private val urls = HashMap<String, String>()
     private val shares = HashMap<String, Double>()
     private val failedAt = HashMap<String, Long>()
+
+    /** Kept files to download again, the old one staying until the new one is complete (rule 46). */
+    private val again = LinkedHashSet<String>()
+    private var againCount = 0
+
+    @Volatile
+    private var closed = false
     private var worker: Thread? = null
 
     /** The last failure, for the hidden settings: « HTTP 404 », « No space left »… */
@@ -46,6 +53,7 @@ class MediaKeeper(
             wanted = absolute.map(Kept::keyOf)
             absolute.forEach { urls[Kept.keyOf(it)] = it }
             Kept.stale(storedKeys(), wanted + front).forEach(::delete)
+            again.retainAll(wanted.toSet())
             lock.notifyAll()
         }
         start()
@@ -72,6 +80,38 @@ class MediaKeeper(
         synchronized(lock) {
             failedAt[key]?.let { if (now() - it < retryMs) return -1.0 }
             return shares[key] ?: 0.0
+        }
+    }
+
+    /** « Forcer publier » (rule 46): every kept file of the version is downloaded again. */
+    fun refetch() {
+        synchronized(lock) {
+            val kept = wanted.filter { fileOf(it).exists() }
+            failedAt.clear()
+            // What an interrupted download left is not continued: the whole file comes again. Unless one is being written right now.
+            if (again.isEmpty()) kept.forEach { File(dir, "$it.part").delete() }
+            again.clear()
+            again += kept
+            againCount = again.size
+            lock.notifyAll()
+        }
+        start()
+    }
+
+    /** The share of [refetch] done, from 0 to 1. */
+    fun refetched(): Double {
+        synchronized(lock) {
+            if (again.isEmpty()) return 1.0
+            val current = shares[again.first()] ?: 0.0
+            return (againCount - again.size + current.coerceAtMost(0.99)) / againCount
+        }
+    }
+
+    /** The app starts again: this keeper stops, another one takes over the same files. */
+    fun close() {
+        synchronized(lock) {
+            closed = true
+            lock.notifyAll()
         }
     }
 
@@ -103,6 +143,7 @@ class MediaKeeper(
             front.clear()
             shares.clear()
             failedAt.clear()
+            again.clear()
             dir.listFiles()?.forEach { it.delete() }
         }
     }
@@ -120,6 +161,7 @@ class MediaKeeper(
     private fun run() {
         while (true) {
             val key = synchronized(lock) {
+                if (closed) return
                 next() ?: run {
                     lock.wait(retryMs)
                     null
@@ -131,7 +173,7 @@ class MediaKeeper(
 
     private fun next(): String? {
         val ready = { key: String -> !fileOf(key).exists() && failedAt[key].let { it == null || now() - it >= retryMs } }
-        return front.firstOrNull(ready) ?: wanted.firstOrNull(ready)
+        return front.firstOrNull(ready) ?: wanted.firstOrNull(ready) ?: again.firstOrNull()
     }
 
     private fun download(key: String) {
@@ -157,6 +199,7 @@ class MediaKeeper(
                     while (true) {
                         val count = input.read(buffer)
                         if (count < 0) break
+                        if (closed) return
                         out.write(buffer, 0, count)
                         written += count
                         if (size != null) synchronized(lock) { shares[key] = written.toDouble() / size }
@@ -169,13 +212,15 @@ class MediaKeeper(
                 shares.remove(key)
                 failedAt.remove(key)
                 front.remove(key)
+                again.remove(key)
                 if (wanted.isNotEmpty() && key !in wanted) delete(key)
             }
         } catch (error: IOException) {
             lastError = error.message ?: error.javaClass.simpleName
             synchronized(lock) {
                 shares.remove(key)
-                failedAt[key] = now()
+                // A file taken again that does not come keeps its old copy: nothing to wait for.
+                if (!again.remove(key)) failedAt[key] = now()
                 front.remove(key)
             }
         }

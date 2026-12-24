@@ -1,7 +1,7 @@
 # Player Raspberry Pi
 
 Paquet `linkivi-player` (ADR 0028, `docs/specs/players.md` règles 31 à 40) : Chromium en plein écran sur le player web, dans `cage`.
-Rien n'est compilé : scripts bash et unités systemd.
+Rien n'est compilé : scripts bash, un programme Python (`usr/lib/linkivi/bridge`, les actions à distance, ADR 0051) et unités systemd.
 
 - `install.sh` : la commande d'installation, servie par Linkivi à `/raspberrypi/install` avec sa propre adresse.
 - `package/` : le contenu du paquet (`usr/lib/linkivi/kiosk`, `network`, `setup`, `usr/bin/linkivi-player`, services, page « Pas de connexion »).

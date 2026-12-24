@@ -2,19 +2,20 @@
 import { Unplayable } from "./video.ts";
 import { newsOf } from "./feed/news.ts";
 import { forecastOf } from "./weather/forecast.ts";
-import { activeSlot, isAwake, localTime } from "./agenda.ts";
+import { activeSlot, isAwake, localTime, sleepsByHand } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import { clockOffset } from "./sync.ts";
 import { playerVersion, type Config } from "./config.ts";
 import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
-import { backoffSeconds, readEvents } from "./schedule.ts";
+import { backoffSeconds, readEvents, type Command } from "./schedule.ts";
 import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 import { followBuild } from "./update.ts";
 import { everyImage, showingOf, type Showing } from "./parts.ts";
 import { relabel, useLanguage } from "./language.ts";
+import { obey, screenOff } from "./remote.ts";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
@@ -121,13 +122,13 @@ export class Session {
 
   /**
    * Plays the images of the slot that applies now, or the screen's own playlist (ecrans.md, rules 31 and 36);
-   * a standby shows nothing and downloads nothing (rule 44).
+   * a standby, programmed or asked by hand (rule 53), shows nothing and downloads nothing (rule 44).
    */
   private show(next: PlayerState): void {
     this.latest = next;
     this.slot = this.slotNow(next);
-    const slots = next.slots ?? [];
-    this.asleep = this.slot >= 0 && slots[this.slot].sleep;
+    this.asleep = this.sleepsNow(next);
+    screenOff(this.asleep);
     const showing = showingOf(next, this.slot);
     this.stage.lay(showing.widgets, next.timeZone, (url) => newsOf(this.token, url), (url) => forecastOf(this.token, url), this.config.texts.CountdownUnits);
     this.parts.forEach((part) => part.dispose());
@@ -172,10 +173,15 @@ export class Session {
     return activeSlot(state.slots, localTime(now, state.timeZone), isAwake(state.awakeUntil, now));
   }
 
-  /** At the minute a slot starts or ends, without network too, the other playlist takes over. */
+  private sleepsNow(state: PlayerState): boolean {
+    const slot = this.slotNow(state);
+    return sleepsByHand(state.sleep, new Date()) || (slot >= 0 && (state.slots ?? [])[slot].sleep);
+  }
+
+  /** At the minute a slot or a standby starts or ends, without network too, the other playlist takes over. */
   private followAgenda(): void {
     const latest = this.latest;
-    if (!this.stopped && latest && this.slotNow(latest) !== this.slot) {
+    if (!this.stopped && latest && (this.slotNow(latest) !== this.slot || this.sleepsNow(latest) !== this.asleep)) {
       this.show(latest);
     }
   }
@@ -223,6 +229,7 @@ export class Session {
           if (read.revisions.some((revision) => revision !== this.current)) {
             void this.load();
           }
+          read.commands.forEach((command) => void this.obey(command));
         });
       } catch (error) {
         this.fail(error);
@@ -230,6 +237,21 @@ export class Session {
       if (!this.stopped) {
         await sleep(backoffSeconds(attempt++) * 1000);
       }
+    }
+  }
+
+  /** An action asked from the back-office (rules 43 to 47); one that fails is not tried again: the person sees it and asks again. */
+  private async obey(command: Command): Promise<void> {
+    try {
+      await obey(this.token, command, {
+        files: () => (this.latest ? everyImage(this.latest).flatMap(filesOf) : []),
+        load: () => this.load(),
+        replay: () => {
+          if (!this.stopped && this.latest) this.show(this.latest);
+        },
+      });
+    } catch (error) {
+      this.fail(error);
     }
   }
 
@@ -273,6 +295,7 @@ export class Session {
       this.timers.forEach((timer) => window.clearInterval(timer));
       this.playback.stop();
       this.parts.forEach((part) => part.dispose());
+      screenOff(false);
       this.onLost();
     }
   }

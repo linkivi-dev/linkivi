@@ -347,7 +347,7 @@
         "tags": [
           "Player"
         ],
-        "summary": "Server-sent events: \u0027revision\u0027 with the revision to show, now and at each change. Ends when the screen is deleted.",
+        "summary": "Server-sent events: \u0027revision\u0027 with the revision to show, now and at each change; \u0027command\u0027 with an order to carry out, { id, action }, action \u00AB restart \u00BB, \u00AB refresh \u00BB or \u00AB capture \u00BB. Ends when the screen is deleted.",
         "responses": {
           "200": {
             "description": "OK",
@@ -358,6 +358,142 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/player/v1/commands/{id}/receipt": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The device received the order and is about to carry it out. Not found: too late or already received, it must do nothing.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/player/v1/commands/{id}/progress": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "How far the device is in taking all its files again, 100 once over.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerRefresh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/player/v1/captures/{id}": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The image of what the device shows, asked by \u0027capture\u0027: a JPEG of 1 MB at most, given to who asked and not stored.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/player/v1/captures/{id}/failure": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "The device cannot give its image: \u00AB unsupported \u00BB or \u00AB failed \u00BB.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerNoCapture"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -839,6 +975,21 @@
         },
         "description": "The articles of a feed, the most recent first, and its Title, the source of every article."
       },
+      "PlayerNoCapture": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Why a device gives no image: \u00AB unsupported \u00BB (its app does not know how) or \u00AB failed \u00BB."
+      },
       "PlayerPart": {
         "required": [
           "weight",
@@ -859,6 +1010,19 @@
         },
         "description": "A part of a scene: its share of the screen (Weight 1 or 2, counted against the others) and its loop."
       },
+      "PlayerRefresh": {
+        "required": [
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "percent": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "How far a device is, in percent, in taking all its files again (players.md, rule 46)."
+      },
       "PlayerScene": {
         "required": [
           "split",
@@ -877,6 +1041,22 @@
           }
         },
         "description": "A scene in the middle of a playlist (scenes.md, rule 18): Split \u00AB columns \u00BB or \u00AB rows \u00BB, as the screen stands, and its\nparts, one for a full scene; only the first has sound."
+      },
+      "PlayerSleep": {
+        "required": [
+          "until"
+        ],
+        "type": "object",
+        "properties": {
+          "until": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "A standby asked by hand: over at Until, or when someone wakes the screen when it is null."
       },
       "PlayerSlot": {
         "required": [
@@ -1086,6 +1266,17 @@
               "boolean"
             ],
             "description": "The organization is suspended (facturation.md, rule 4; ADR 0033): the player shows \u00AB Compte suspendu \u00BB in place of the content, with\nno widget. A player that does not know it shows its neutral screen, the loop being empty."
+          },
+          "sleep": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Someone put the screen to sleep (ecrans.md, rule 53; ADR 0051): it shows nothing, whatever its slots, until the end given or a state\nwithout it. A player that does not know it goes on showing its content.",
+                "$ref": "#/components/schemas/PlayerSleep"
+              }
+            ]
           }
         },
         "description": "What the screen shows: its name (neutral screen), its revision and its images and videos, in order.\nOrientation is \u00AB landscape \u00BB or \u00AB portrait \u00BB; Rotation is how many\ndegrees, clockwise (0, 90 or 270), the player turns its picture when its device sends a landscape one\n(players.md, rule 15). A player that does not know them shows everything in landscape.\nSlots are the schedules of the screen, the first that applies wins, at the time of\nTimeZone (IANA name; ecrans.md, rules 31 to 36; ADR 0020); outside them, the screen shows\nImages. A player that does not know them always shows Images.\nBefore AwakeUntil, the sleep slots are skipped: someone switched the screen back on (ecrans.md, rule 46;\nADR 0021). Widgets are laid over everything the screen shows, at the time of TimeZone\n(players.md, rule 19); a player that does not know them ignores them."

@@ -1,4 +1,5 @@
 using Linkivi.Modularity;
+using Linkivi.Screens.Remote;
 using Linkivi.Screens.Scenes;
 using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
     public DbSet<Screen> Screens => Set<Screen>();
 
     public DbSet<ScreenContact> Contacts => Set<ScreenContact>();
+
+    public DbSet<ScreenCommand> Commands => Set<ScreenCommand>();
 
     public DbSet<PairingRequest> PairingRequests => Set<PairingRequest>();
 
@@ -108,6 +111,16 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             contact.Property(c => c.PlayerVersion).HasMaxLength(ScreenContact.TextMaxLength);
             contact.Property(c => c.ConfirmedRevision).HasMaxLength(ScreenContact.TextMaxLength);
             contact.HasOne<Screen>().WithOne().HasForeignKey<ScreenContact>(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<ScreenCommand>(command =>
+        {
+            command.ToTable("screen_commands");
+            command.Property(c => c.Action).HasConversion<string>().HasMaxLength(16);
+            command.Property(c => c.State).HasConversion<string>().HasMaxLength(16);
+            command.Ignore(c => c.IsOrder);
+            command.HasIndex(c => new { c.ScreenId, c.AskedAt });
+            command.HasIndex(c => c.OrganizationId).HasFilter("state = 'Sent'");
+            command.HasOne<Screen>().WithMany().HasForeignKey(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PairingRequest>(request =>
         {

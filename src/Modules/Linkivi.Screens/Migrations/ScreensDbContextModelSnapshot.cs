@@ -19,7 +19,7 @@ namespace Linkivi.Screens.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("screens")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -76,6 +76,58 @@ namespace Linkivi.Screens.Migrations
                         .HasDatabaseName("ix_pairing_requests_secret_hash");
 
                     b.ToTable("pairing_requests", "screens");
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Remote.ScreenCommand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<Guid>("AskedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asked_by");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid>("ScreenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("screen_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Undo")
+                        .HasColumnType("text")
+                        .HasColumnName("undo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_screen_commands");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_screen_commands_organization_id")
+                        .HasFilter("state = 'Sent'");
+
+                    b.HasIndex("ScreenId", "AskedAt")
+                        .HasDatabaseName("ix_screen_commands_screen_id_asked_at");
+
+                    b.ToTable("screen_commands", "screens");
                 });
 
             modelBuilder.Entity("Linkivi.Screens.Scenes.Scene", b =>
@@ -366,6 +418,10 @@ namespace Linkivi.Screens.Migrations
                         .HasDefaultValue("")
                         .HasColumnName("published_agenda");
 
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
                     b.Property<bool>("PublishedMirrorX")
                         .HasColumnType("boolean")
                         .HasColumnName("published_mirror_x");
@@ -431,6 +487,18 @@ namespace Linkivi.Screens.Migrations
                     b.Property<Guid?>("ScheduledPublicationId")
                         .HasColumnType("uuid")
                         .HasColumnName("scheduled_publication_id");
+
+                    b.Property<Guid?>("SleepBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sleep_by");
+
+                    b.Property<DateTimeOffset?>("SleepSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sleep_since");
+
+                    b.Property<DateTimeOffset?>("SleepUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sleep_until");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -586,6 +654,16 @@ namespace Linkivi.Screens.Migrations
                         {
                             t.HasCheckConstraint("ck_screen_widgets_holder", "(screen_id IS NULL) <> (scene_id IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Remote.ScreenCommand", b =>
+                {
+                    b.HasOne("Linkivi.Screens.Screen", null)
+                        .WithMany()
+                        .HasForeignKey("ScreenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_screen_commands_screens_screen_id");
                 });
 
             modelBuilder.Entity("Linkivi.Screens.Screen", b =>

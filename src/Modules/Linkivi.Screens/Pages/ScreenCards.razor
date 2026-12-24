@@ -6,13 +6,17 @@
   <details class="zone-group" open data-zone-fold="@Group.Zone.Id">
     <summary class="zone-summary" data-folder-drop="@(Movable ? Group.Zone.Id : null)" data-folder-name="@Group.Zone.Name">
       <h2 class="zone-title"><Icon Name="down" Class="i-sm zone-chevron" />@Group.Zone.Name <span class="muted">@(Group.Screens.Count == 1 ? T["ScreensOne"] : T["ScreensMany", Group.Screens.Count])</span></h2>
+      @if (Remote && CanEdit && Group.Screens.Count > 0)
+      {
+        <ZoneRemoteMenu Group="Group" />
+      }
     </summary>
-    <ScreenCardGrid Screens="Group.Screens" Label="@Group.Zone.Name" Now="Now" Zone="Zone" Movable="Movable" />
+    <ScreenCardGrid Screens="Group.Screens" Label="@Group.Zone.Name" Now="Now" Zone="Zone" Movable="Movable" Remote="Remote" CanEdit="CanEdit" />
   </details>
 }
 else
 {
-  <ScreenCardGrid Screens="Group.Screens" Label="@T["Title"]" Now="Now" Zone="Zone" />
+  <ScreenCardGrid Screens="Group.Screens" Label="@T["Title"]" Now="Now" Zone="Zone" Remote="Remote" CanEdit="CanEdit" />
 }
 
 @code {
@@ -28,6 +32,13 @@ else
   /// <summary>False when the screens are sorted by name or last contact: one list, without the zone above.</summary>
   [Parameter]
   public bool Titled { get; set; } = true;
+
+  /// <summary>The « … » menus, when driving the screens is in the offer (rule 61).</summary>
+  [Parameter]
+  public bool Remote { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
 
   /// <summary>A screen is dropped on the title of a zone to move there (interface.md, rule 29).</summary>
   [Parameter]

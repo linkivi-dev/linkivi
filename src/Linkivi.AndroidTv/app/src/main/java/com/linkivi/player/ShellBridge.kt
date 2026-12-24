@@ -13,6 +13,8 @@ class ShellBridge(
     private val videos: NativeVideos,
     private val onReport: (JSONObject) -> Unit,
     private val onForget: () -> Unit,
+    private val onRestart: () -> Unit,
+    private val picture: WindowPicture,
 ) {
     @JavascriptInterface
     fun shell(): String = JSONObject().put("type", "androidtv").put("version", BuildConfig.VERSION_NAME).toString()
@@ -60,6 +62,21 @@ class ShellBridge(
 
     @JavascriptInterface
     fun videoFrame(source: String, seconds: Double): String = videos.frame(source, seconds)
+
+    @JavascriptInterface
+    fun restart() = onRestart()
+
+    @JavascriptInterface
+    fun refetch() = keeper.refetch()
+
+    @JavascriptInterface
+    fun refetched(): Double = keeper.refetched()
+
+    @JavascriptInterface
+    fun capture(side: Int) = picture.take(side)
+
+    @JavascriptInterface
+    fun captured(): String = picture.taken()
 
     @JavascriptInterface
     fun forget() {

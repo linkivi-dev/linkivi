@@ -65,6 +65,19 @@ internal sealed class Screen : IOrganizationOwned
     /// <summary>Until when « Rallumer » keeps the screen awake through its sleep (rule 46; ADR 0021); counted in its revision.</summary>
     public DateTimeOffset? AwakeUntil { get; set; }
 
+    /// <summary>Since when, until when (null: until someone wakes it) and by whom it sleeps at a person's request (rule 53; ADR 0051); counted in its revision.</summary>
+    public DateTimeOffset? SleepSince { get; set; }
+
+    public DateTimeOffset? SleepUntil { get; set; }
+
+    public Guid? SleepBy { get; set; }
+
+    /// <summary>Whether someone put it to sleep and nobody woke it since (rule 53).</summary>
+    public bool SleepsByHand(DateTimeOffset now) => SleepSince is not null && !(SleepUntil <= now);
+
+    /// <summary>When the published version was last sent (rule 57); null for a screen not published since this is kept.</summary>
+    public DateTimeOffset? PublishedAt { get; set; }
+
     /// <summary>The widgets as last published, in the player's JSON (ecrans.md, rule 50); empty without any.</summary>
     public string PublishedWidgets { get; set; } = "";
 

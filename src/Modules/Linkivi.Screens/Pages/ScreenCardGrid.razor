@@ -1,7 +1,8 @@
 @* Screens as cards (rule 8, decision 3): picture at the screen's format, name, state, playlist, last contact; « À publier » when Publier would change it (rule 17), the moment when a publication is scheduled for it (rule 23). State and contact are refreshed by screens.js, or with the whole home page (accueil.md, rule 10). *@
 @inject IStringLocalizer<ScreenText> T
+@inject IStringLocalizer<RemoteText> R
 
-<ul class="screen-grid @Class" aria-label="@Label">
+<ul class="screen-grid @Class @(Remote ? "has-menus" : "")" aria-label="@Label">
   @foreach (var screen in Screens)
   {
     <li data-screen="@screen.Id" data-folder-item="@(Movable ? screen.Id : null)" data-folder-label="@(Movable ? screen.Name : null)">
@@ -32,7 +33,11 @@
         </span>
         <span class="screen-card-body" id="screen-@screen.Id">
           <span class="screen-card-head"><b class="screen-name">@screen.Name</b><span class="@ScreenFormat.Class(screen.State)" data-live-state>@ScreenFormat.Label(screen.State, T)</span></span>
-          @if (screen.Agenda is { Current.Sleep: true } asleep)
+          @if (screen.Sleep is { } sleep)
+          {
+            <span class="screen-card-line screen-playlist"><Icon Name="moon" /><span>@RemoteWords.Sleep(sleep, TimeZoneInfo.ConvertTime(Now, Zone).DateTime, R)</span></span>
+          }
+          else if (screen.Agenda is { Current.Sleep: true } asleep)
           {
             <span class="screen-card-line screen-playlist"><Icon Name="moon" /><span>@(asleep.Until is { } wake ? T["AsleepUntil", ScheduleText.Time(wake)] : T["Asleep"])</span></span>
           }
@@ -62,18 +67,29 @@
               <span class="none">@T["NoPlaylist"]</span>
             }</span>
           }
-          @if (screen.Agenda is { } next && next.Next.Any())
+          @if (screen.Sleep is null && screen.Agenda is { } next && next.Next.Any())
           {
             <span class="screen-card-line screen-next"><Icon Name="right" /><span>@Next(next)</span></span>
           }
           <span class="screen-card-line screen-contact"><Icon Name="clock" /><span data-live-contact>@ScreenFormat.Line(screen.Device, Now, Zone, T)</span></span>
         </span>
       </a>
+      @if (Remote)
+      {
+        <RemoteMenu Screen="screen" CanEdit="CanEdit" />
+      }
     </li>
   }
 </ul>
 
 @code {
+  /// <summary>The « … » menu of each card, when driving the screens is in the offer (rules 52 and 61).</summary>
+  [Parameter]
+  public bool Remote { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
   /// <summary>The cards can be dragged onto the title of a zone.</summary>
   [Parameter]
   public bool Movable { get; set; }

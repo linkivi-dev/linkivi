@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeSlot, applies, isAwake, localTime } from "../src/agenda.ts";
+import { activeSlot, applies, isAwake, localTime, sleepsByHand } from "../src/agenda.ts";
 
 const weekdays = 0b0011111;
 const lunch = { days: weekdays, start: 690, end: 840 };
@@ -51,4 +51,12 @@ test("a screen switched back on skips its standbys until the given moment, then 
   assert.equal(isAwake("2026-12-03T22:00:00Z", new Date("2026-12-03T21:59:00Z")), true);
   assert.equal(isAwake("2026-12-03T22:00:00Z", new Date("2026-12-03T22:00:00Z")), false);
   assert.equal(isAwake(null, new Date()), false);
+});
+
+test("a standby asked by hand lasts until its end, or until someone wakes the screen", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  assert.equal(sleepsByHand(null, now), false);
+  assert.equal(sleepsByHand({}, now), true);
+  assert.equal(sleepsByHand({ until: "2026-12-24T06:00:00Z" }, now), true);
+  assert.equal(sleepsByHand({ until: "2026-12-23T12:00:00Z" }, now), false);
 });

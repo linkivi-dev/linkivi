@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tab" xml:space="preserve"><value>À distance</value></data>
+  <data name="More" xml:space="preserve"><value>Autres actions pour {0}</value></data>
+  <data name="MoreZone" xml:space="preserve"><value>Autres actions pour la zone {0}</value></data>
+  <data name="MenuOffline" xml:space="preserve"><value>Cet écran est hors ligne : il ne peut rien recevoir.</value></data>
+  <data name="SeeImage" xml:space="preserve"><value>Voir l’aperçu</value></data>
+  <data name="NewImage" xml:space="preserve"><value>Nouvel aperçu</value></data>
+  <data name="PutToSleep" xml:space="preserve"><value>Mettre en veille</value></data>
+  <data name="Wake" xml:space="preserve"><value>Réveiller</value></data>
+  <data name="WakeProgrammed" xml:space="preserve"><value>Rallumer</value></data>
+  <data name="RestartPlayer" xml:space="preserve"><value>Redémarrer le player</value></data>
+  <data name="RestartPlayers" xml:space="preserve"><value>Redémarrer les players</value></data>
+  <data name="Restart" xml:space="preserve"><value>Redémarrer</value></data>
+  <data name="ForcePublish" xml:space="preserve"><value>Forcer publier</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Quoted" xml:space="preserve"><value>« {0} »</value></data>
+  <data name="LockedTitle" xml:space="preserve"><value>Le pilotage à distance est réservé à Pro</value></data>
+  <data name="LockedText" xml:space="preserve"><value>Mettez un écran en veille, redémarrez-le, forcez une publication et voyez son aperçu sans vous déplacer.</value></data>
+  <data name="Upgrade" xml:space="preserve"><value>Passer à Pro</value></data>
+  <data name="OfflineNote" xml:space="preserve"><value>Cet écran est hors ligne. Les actions reviendront avec lui.</value></data>
+  <data name="AsleepTitle" xml:space="preserve"><value>En veille</value></data>
+  <data name="AwakeTitle" xml:space="preserve"><value>Allumé</value></data>
+  <data name="SleepSince" xml:space="preserve"><value>En veille depuis {0}</value></data>
+  <data name="SleepUntil" xml:space="preserve"><value>En veille jusqu’à {0}</value></data>
+  <data name="SleepUntilTomorrow" xml:space="preserve"><value>En veille jusqu’à demain {0}</value></data>
+  <data name="SleepBy" xml:space="preserve"><value>{0}, par {1}</value></data>
+  <data name="Programmed" xml:space="preserve"><value>Veille programmée</value></data>
+  <data name="ProgrammedUntil" xml:space="preserve"><value>Veille programmée jusqu’à {0}</value></data>
+  <data name="Showing" xml:space="preserve"><value>Diffuse « {0} »</value></data>
+  <data name="ShowingNothing" xml:space="preserve"><value>Rien à diffuser : l’écran affiche son nom</value></data>
+  <data name="SleepBlackHint" xml:space="preserve"><value>Pendant la veille, l’image est noire. L’appareil reste allumé et joignable.</value></data>
+  <data name="SleepOffHint" xml:space="preserve"><value>Pendant la veille, l’écran est vraiment éteint. Le Raspberry Pi reste allumé et joignable.</value></data>
+  <data name="WakeProgrammedHint" xml:space="preserve"><value>L’écran se rallume pour deux heures, puis reprend sa programmation.</value></data>
+  <data name="PublicationTitle" xml:space="preserve"><value>Publication</value></data>
+  <data name="ForceHint" xml:space="preserve"><value>Renvoie à cet écran tout ce qu’il doit diffuser, même s’il est à jour.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Envoi à l’écran… {0} %</value></data>
+  <data name="WaitingOne" xml:space="preserve"><value>1 changement attend « Publier »</value></data>
+  <data name="WaitingMany" xml:space="preserve"><value>{0} changements attendent « Publier »</value></data>
+  <data name="PublishedAt" xml:space="preserve"><value>À jour, publié à {0}</value></data>
+  <data name="PublishedOn" xml:space="preserve"><value>À jour, publié le {0}</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>À jour</value></data>
+  <data name="PlayerTitle" xml:space="preserve"><value>Player</value></data>
+  <data name="RestartHint" xml:space="preserve"><value>Une dizaine de secondes d’interruption, rien n’est effacé.</value></data>
+  <data name="LastActions" xml:space="preserve"><value>Dernières actions</value></data>
+  <data name="ActionSleep" xml:space="preserve"><value>Mise en veille</value></data>
+  <data name="ActionWake" xml:space="preserve"><value>Réveil</value></data>
+  <data name="ActionRestart" xml:space="preserve"><value>Redémarrage du player</value></data>
+  <data name="ActionPublish" xml:space="preserve"><value>Publication forcée</value></data>
+  <data name="StateSent" xml:space="preserve"><value>envoi…</value></data>
+  <data name="StateDropped" xml:space="preserve"><value>pas reçue par l’écran</value></data>
+  <data name="ShotLead" xml:space="preserve"><value>Ce que l’écran montre en ce moment</value></data>
+  <data name="ShotHint" xml:space="preserve"><value>Une image par clic, rien n’est enregistré.</value></data>
+  <data name="ShotWait" xml:space="preserve"><value>L’écran envoie son image…</value></data>
+  <data name="TakenAt" xml:space="preserve"><value>Image prise à {0}</value></data>
+  <data name="ShotAlt" xml:space="preserve"><value>Image de l’écran {0}</value></data>
+  <data name="ShotFailed" xml:space="preserve"><value>L’écran n’a pas pu prendre son image. Réessayez.</value></data>
+  <data name="ShotLate" xml:space="preserve"><value>L’écran n’a pas répondu. Réessayez dans un instant.</value></data>
+  <data name="ShotUnsupported" xml:space="preserve"><value>L’application de cet appareil est trop ancienne : mettez-la à jour pour voir l’aperçu.</value></data>
+  <data name="ShotGone" xml:space="preserve"><value>Cet écran ne peut pas envoyer d’image en ce moment.</value></data>
+  <data name="ShotLocked" xml:space="preserve"><value>L’aperçu est réservé à Pro.</value></data>
+  <data name="ShotOffline" xml:space="preserve"><value>Écran hors ligne : pas d’aperçu.</value></data>
+  <data name="ShotBrowser" xml:space="preserve"><value>Un écran ouvert dans un navigateur ne peut pas envoyer son image.</value></data>
+  <data name="ShotOff" xml:space="preserve"><value>L’écran est éteint.</value></data>
+  <data name="ShotBlack" xml:space="preserve"><value>L’écran est en veille : son image est noire.</value></data>
+  <data name="SleepTitle" xml:space="preserve"><value>Mettre « {0} » en veille</value></data>
+  <data name="UntilWoken" xml:space="preserve"><value>Jusqu’à ce que je le réveille</value></data>
+  <data name="UntilMorning" xml:space="preserve"><value>Jusqu’à demain {0}</value></data>
+  <data name="ForceTitle" xml:space="preserve"><value>Forcer publier sur « {0} »</value></data>
+  <data name="ForceLead" xml:space="preserve"><value>Ces changements attendaient « Publier ». Ils partent avec :</value></data>
+  <data name="ForceOthersOne" xml:space="preserve"><value>Un autre écran montre ces listes et les recevra aussi : {0}.</value></data>
+  <data name="ForceOthersMany" xml:space="preserve"><value>D’autres écrans montrent ces listes et les recevront aussi : {0}.</value></data>
+  <data name="ForcePreparing" xml:space="preserve"><value>Encore en préparation, ne partira pas cette fois : {0}.</value></data>
+  <data name="ChangeName" xml:space="preserve"><value>Nouveau nom : {0}</value></data>
+  <data name="ChangeNameNone" xml:space="preserve"><value>Nouveau nom</value></data>
+  <data name="ChangePlaylist" xml:space="preserve"><value>Liste diffusée : « {0} »</value></data>
+  <data name="ChangePlaylistNone" xml:space="preserve"><value>Plus de liste</value></data>
+  <data name="ChangePlaylistContents" xml:space="preserve"><value>Nouveaux contenus dans « {0} »</value></data>
+  <data name="ChangePlaylistContentsNone" xml:space="preserve"><value>Nouveaux contenus dans une liste</value></data>
+  <data name="ChangeScene" xml:space="preserve"><value>Scène « {0} »</value></data>
+  <data name="ChangeSceneNone" xml:space="preserve"><value>Scène modifiée</value></data>
+  <data name="ChangeFormatNone" xml:space="preserve"><value>Format de l’écran</value></data>
+  <data name="ChangeSchedulesNone" xml:space="preserve"><value>Programmations</value></data>
+  <data name="ChangeWidgetsNone" xml:space="preserve"><value>Widgets</value></data>
+  <data name="ChangeSynchronizationNone" xml:space="preserve"><value>Synchronisation avec d’autres écrans</value></data>
+  <data name="DoneSleep" xml:space="preserve"><value>« {0} » se met en veille.</value></data>
+  <data name="DoneSleepOne" xml:space="preserve"><value>1 écran se met en veille.</value></data>
+  <data name="DoneSleepMany" xml:space="preserve"><value>{0} écrans se mettent en veille.</value></data>
+  <data name="DoneWake" xml:space="preserve"><value>« {0} » se réveille.</value></data>
+  <data name="DoneWakeOne" xml:space="preserve"><value>1 écran se réveille.</value></data>
+  <data name="DoneWakeMany" xml:space="preserve"><value>{0} écrans se réveillent.</value></data>
+  <data name="DoneRestart" xml:space="preserve"><value>Le player de « {0} » redémarre.</value></data>
+  <data name="DoneRestartOne" xml:space="preserve"><value>1 player redémarre.</value></data>
+  <data name="DoneRestartMany" xml:space="preserve"><value>{0} players redémarrent.</value></data>
+  <data name="DonePublish" xml:space="preserve"><value>« {0} » publié : l’écran reprend tous ses fichiers.</value></data>
+  <data name="DonePublishOne" xml:space="preserve"><value>1 écran publié : il reprend tous ses fichiers.</value></data>
+  <data name="DonePublishMany" xml:space="preserve"><value>{0} écrans publiés : ils reprennent tous leurs fichiers.</value></data>
+  <data name="LeftOfflineOne" xml:space="preserve"><value>1 écran hors ligne n’a rien reçu.</value></data>
+  <data name="LeftOfflineMany" xml:space="preserve"><value>{0} écrans hors ligne n’ont rien reçu.</value></data>
+  <data name="NotOffered" xml:space="preserve"><value>Le pilotage à distance est réservé à Pro.</value></data>
+  <data name="ScreenOffline" xml:space="preserve"><value>Cet écran est hors ligne : il n’a rien reçu.</value></data>
+  <data name="AllOffline" xml:space="preserve"><value>Tous les écrans de cette zone sont hors ligne : aucun n’a rien reçu.</value></data>
+  <data name="AlreadyAwake" xml:space="preserve"><value>Cet écran est déjà réveillé.</value></data>
+  <data name="NoneAsleep" xml:space="preserve"><value>Aucun écran de cette zone n’est en veille.</value></data>
+</root>

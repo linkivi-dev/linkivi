@@ -1,6 +1,6 @@
 # Plans, facturation, paiement
 
-- **Statut** : modèle des offres changé le 2026-12-12 (l'offre Free devient un essai de 7 jours) ; « Free » renommé « Essai » le 2026-12-19 ; achat par le client et paiement par carte (Stripe) validés en maquette le 2026-12-19 (règles 6 à 15, ADR 0038) ; limites par offre et stockage en plus validés le 2026-12-22 (règles 19 à 25, ADR 0042)
+- **Statut** : modèle des offres changé le 2026-12-12 (l'offre Free devient un essai de 7 jours) ; « Free » renommé « Essai » le 2026-12-19 ; achat par le client et paiement par carte (Stripe) validés en maquette le 2026-12-19 (règles 6 à 15, ADR 0038) ; limites par offre et stockage en plus validés le 2026-12-22 (règles 19 à 25, ADR 0042) ; pilotage à distance réservé à Pro le 2026-12-23 (règle 26)
 - **Plan minimum** : Essai
 - **Mode** : Simple et Expert
 - **Maquettes** : `reglages-offre.html` et `admin-console-clients.html` (validées le 2026-12-12), `reglages-offre-achat.html` (validée le 2026-12-19), `medias-limites-par-offre.html` (validée le 2026-12-22) ; à reprendre du POC : `acquisition-plans.html`
@@ -23,7 +23,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 | Licence pour une instance sur site, vérification en ligne | simplifier | Offre **On premise** (2026-12-12) ; facturation et vérification de licence à définir. |
 
 ## Questions ouvertes
-1. ~~Ce que Pro a de plus qu'Essentiel~~ : tranché le 2026-12-22. Mêmes fonctions ; Pro accepte des vidéos plus lourdes et plus longues, et donne plus de stockage (règle 19).
+1. ~~Ce que Pro a de plus qu'Essentiel~~ : tranché le 2026-12-22, complété le 2026-12-23. Pro permet de piloter les écrans à distance (règle 26), accepte des vidéos plus lourdes et plus longues, et donne plus de stockage (règle 19).
 2. Devise : CHF seulement pour l'instant (décision du 2026-12-19).
 3. On premise : nom affiché, ce qui le distingue de Pro et facturation. Proposé dans les maquettes validées : mêmes fonctions que Pro, installé sur le serveur du client, licence annuelle hors Stripe ; à confirmer avant de coder.
 
@@ -44,7 +44,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 5. **Changer d'offre** : de deux façons (décision du 2026-12-19) : l'équipe Linkivi depuis la console de la plateforme (`administration.md`, règles 5 et 18), pour une offre offerte sans paiement ; le propriétaire en achetant Essentiel ou Pro depuis son compte (règles 6 à 15).
 
 ### Achat par le client (maquette `reglages-offre-achat.html`, validée le 2026-12-19 ; ADR 0038)
-6. **Choisir une offre** : fenêtre du propriétaire, depuis le bandeau de l'essai ou Réglages › Offre. Deux cartes, Essentiel et Pro, avec le nom, le prix HT par écran et par mois et trois points : le stockage, le poids et la durée d'une vidéo, « Toutes les fonctions » (règle 19). Choix « Par mois » ou « Par an » (« N mois offerts ») ; avec 0 mois offert, le paiement par an n'est pas proposé. Dessous : « <Entreprise> a N écrans connectés », le total HT (écrans × prix, au moins 1 écran) et le total TVA comprise. Pendant l'essai : « Votre essai continue : rien n'est prélevé avant le <fin de l'essai>. » On premise ne s'achète pas en ligne. « Continuer vers le paiement » ouvre la page de paiement.
+6. **Choisir une offre** : fenêtre du propriétaire, depuis le bandeau de l'essai ou Réglages › Offre. Deux cartes, Essentiel et Pro, avec le nom, le prix HT par écran et par mois et trois points : le stockage, le poids et la durée d'une vidéo, puis « Toutes les fonctions, sauf le pilotage à distance » pour Essentiel, « Toutes les fonctions, avec le pilotage des écrans à distance » pour Pro (règles 19 et 26). Choix « Par mois » ou « Par an » (« N mois offerts ») ; avec 0 mois offert, le paiement par an n'est pas proposé. Dessous : « <Entreprise> a N écrans connectés », le total HT (écrans × prix, au moins 1 écran) et le total TVA comprise. Pendant l'essai : « Votre essai continue : rien n'est prélevé avant le <fin de l'essai>. » On premise ne s'achète pas en ligne. « Continuer vers le paiement » ouvre la page de paiement.
 7. **Paiement** : sur la page sécurisée de Stripe, hors de Linkivi, qui ne voit jamais la carte. **Carte de crédit seulement**, en **CHF**. Les prix sont **hors TVA** ; la TVA suisse (8,1 %) s'ajoute sur la facture (10 CHF HT = 10,81 CHF TTC). L'e-mail du propriétaire est prérempli ; la page demande la carte, le nom de l'entreprise et l'adresse de facturation. « Retour » ramène à Réglages › Offre sans rien changer.
 8. **Acheter pendant l'essai** : l'offre s'active dès le paiement accepté ; le premier prélèvement a lieu à la fin de l'essai. Si l'essai finit dans moins de 2 jours, ou est déjà fini, le premier prélèvement a lieu tout de suite. Une entreprise suspendue à la fin de l'essai est réactivée aussitôt.
 9. **Retour dans Linkivi** : tant que Stripe n'a pas confirmé, Réglages › Offre montre « Paiement reçu, activation en cours… » et se met à jour seule ; ensuite un message « Votre offre <offre> est active. »
@@ -70,13 +70,16 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
     | Durée d'une vidéo | 5 min | 15 min | 60 min | pas de limite d'offre |
     | Stockage | 2 Go | 20 Go | 100 Go | pas de limite d'offre |
 
-    Dans tous les cas, 2 Go et 2 heures au plus par vidéo (`medias.md`, règle 11). Ce sont le poids et la durée des vidéos qui distinguent Pro d'Essentiel. Les limites se règlent dans la console (`administration.md`, règle 18) et valent tout de suite pour tous les clients ; les médias déjà importés restent utilisables, même au-delà.
+    Dans tous les cas, 2 Go et 2 heures au plus par vidéo (`medias.md`, règle 11). Le poids et la durée des vidéos distinguent Pro d'Essentiel, avec le pilotage à distance (règle 26). Les limites se règlent dans la console (`administration.md`, règle 18) et valent tout de suite pour tous les clients ; les médias déjà importés restent utilisables, même au-delà.
 20. **Stockage en plus** : en Essentiel comme en Pro, par ajouts de 50 Go à 10 CHF HT par mois (taille et prix réglés dans la console), autant de fois que nécessaire. Il donne de la place, jamais des vidéos plus lourdes ou plus longues. Il est sur le même abonnement et la même carte ; en paiement par an, les mois offerts valent aussi pour lui. Un nouveau prix vaut pour les nouveaux ajouts ; ceux en cours gardent le leur.
 21. **Ajouter** : Réglages › Offre montre une ligne « Stockage » et le bouton « Ajouter du stockage », qui ouvre la fenêtre « Stockage » : place utilisée, place comprise dans l'offre, « En plus » (− et +, par ajout), nouveau total, prix par mois, montant d'aujourd'hui au prorata et carte. L'ajout est immédiat ; pendant l'essai, rien n'est prélevé avant sa fin. En Essentiel, la fenêtre rappelle que des vidéos plus lourdes ou plus longues demandent Pro.
 22. **Retirer** : dans la même fenêtre, en baissant « En plus ». Le retrait prend effet à la fin de la période payée, sans remboursement ; d'ici là la ligne « Stockage » le dit et remettre l'ancienne valeur l'annule. Le prix restant est proportionnel à la place gardée. Si les médias dépassent alors la place, rien n'est supprimé : seuls les imports sont bloqués.
 23. **Qui achète** : le propriétaire, quand il paie par carte et que son abonnement est en règle (ni résilié, ni paiement refusé). Pendant l'essai, il choisit d'abord une offre. Pour une offre donnée par l'équipe Linkivi, sans carte, le stockage en plus se donne depuis la console, sans paiement (`administration.md`, règle 5 bis) ; la ligne « Stockage » propose « Contacter Linkivi ».
 24. **Changer d'offre** : le stockage en plus reste entièrement, en montant comme en descendant. Il s'arrête avec l'abonnement.
 25. **Place utilisée** : voir `medias.md`, règle 10.
+
+### Fonction réservée à Pro (décision du 2026-12-23)
+26. **Piloter les écrans à distance** (`ecrans.md`, règles 52 à 61) : en Pro, pendant l'essai (qui a toutes les fonctions de Pro, règle 2) et en On premise. En Essentiel, l'onglet « À distance » d'un écran explique la fonction et propose au propriétaire « Passer à Pro » ; rien ne s'arrête sur les écrans quand on descend à Essentiel.
 
 Écarts du code (brique `brique/offres-free-essai`, ADR 0033) :
 - En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient tout (y compris Membres, Zones, Entreprise et Journal), sans bouton pour modifier ; le formulaire Entreprise est désactivé.
