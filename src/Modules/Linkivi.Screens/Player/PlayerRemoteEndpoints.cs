@@ -1,4 +1,5 @@
 using Linkivi.Screens.Remote;
+using Linkivi.Screens.Updates;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 namespace Linkivi.Screens.Player;
 
 /// <summary>
-/// What a device answers to the orders of a person (players.md, rules 43 to 47; ADR 0051), with its token. Not limited per address: many
+/// What a device answers to the orders of a person (players.md, rules 43 to 49; ADR 0051 and 0052), with its token. Not limited per address: many
 /// screens of a zone answer at once from the same one.
 /// </summary>
 internal static class PlayerRemoteEndpoints
@@ -52,6 +53,17 @@ internal static class PlayerRemoteEndpoints
             })
             .DisableRateLimiting()
             .WithSummary("How far the device is in taking all its files again, 100 once over.");
+        api.MapPost("/updates/{id:guid}", async Task<Results<NoContent, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerUpdateNews news, PlayerSession session, UpdateQueue updates, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                return await updates.TellAsync(screen.Id, id, news, cancellationToken) ? TypedResults.NoContent() : TypedResults.NotFound();
+            })
+            .DisableRateLimiting()
+            .WithSummary("Where the update asked by 'update' stands. Not found: it is over for the server.");
         api.MapPost("/captures/{id:guid}", async Task<Results<NoContent, NotFound, BadRequest, UnauthorizedHttpResult>> (Guid id, PlayerSession session, ScreenShots shots, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)

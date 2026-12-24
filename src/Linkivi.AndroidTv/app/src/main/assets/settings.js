@@ -27,6 +27,7 @@
     var update = JSON.parse(app.update());
     var parts = update.state.split(":");
     var line = parts[0] === "downloading" ? tv.text("update_downloading", update.available, parts[1])
+      : parts[0] === "installing" ? tv.text("update_installing")
       : parts[0] === "confirm" ? tv.text("update_confirm")
       : parts[0] === "permission" ? tv.text("update_permission")
       : parts[0] === "failed" ? tv.text("update_failed", parts.slice(1).join(":"))

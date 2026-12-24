@@ -1,0 +1,25 @@
+@* What a version brings: « Améliorations » and « Correctifs » (ecrans.md, rule 64). *@
+@inject IStringLocalizer<UpdateText> T
+
+<div class="release-notes">
+  @foreach (var (title, notes) in new[] { ("Better", Notes.Better), ("Fixed", Notes.Fixed) })
+  {
+    if (notes.Count > 0)
+    {
+      <div>
+        <h3>@T[title]</h3>
+        <ul>
+          @foreach (var note in notes)
+          {
+            <li>@note.Text@if (note.Player is { } player) { @(" ")<span class="release-for">@UpdateWords.Family(player)</span> }</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public Release Notes { get; set; } = null!;
+}

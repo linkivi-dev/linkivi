@@ -10,7 +10,7 @@
   const SHOWN = 1200;
   const FORGET = 120000;
   // What each kind draws, when it has no picture of its own.
-  const PICTURES = { check: "test", add: "copy", install: "save", send: "publish", work: "save" };
+  const PICTURES = { check: "test", add: "copy", install: "save", update: "save", send: "publish", work: "save" };
   const ITEMS = "main li[data-folder-item], main li[data-id], main li[data-screen], main li[data-schedule]";
   const idOf = (item) => item.dataset.folderItem || item.dataset.id || item.dataset.screen || item.dataset.schedule;
   const folder = () => new URLSearchParams(window.location.search).get("folder");

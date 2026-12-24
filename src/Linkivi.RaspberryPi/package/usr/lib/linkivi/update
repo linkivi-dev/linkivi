@@ -1,5 +1,6 @@
 #!/bin/bash
-# Mise à jour du paquet (players.md, règle 41 ; ADR 0028) : chaque nuit par linkivi-update.timer, ou « sudo linkivi-player update ».
+# Mise à jour du paquet (players.md, règles 41 et 49 ; ADR 0028 et 0052) : chaque nuit par linkivi-update.timer, à la demande de Linkivi
+# (linkivi-update-ask.path), ou « sudo linkivi-player update ».
 # Demande au serveur la version déposée ; si elle est plus récente, télécharge le paquet et l'installe. L'installation relance
 # Chromium (postinst) : une dizaine de secondes de démarrage, sans redémarrer le Pi.
 set -u
@@ -10,39 +11,64 @@ server=$(linkivi_conf SERVER)
 version_url=${LINKIVI_UPDATE_VERSION_URL:-$server/raspberrypi/version}
 package_url=${LINKIVI_UPDATE_PACKAGE_URL:-$server/raspberrypi}
 journal=/var/lib/linkivi/last-update
+state=/var/lib/linkivi/update-state
 mkdir -p "$(dirname "$journal")"
+# D'abord : tant que la demande est là, systemd relance ce service.
+rm -f /run/linkivi/update-ask
+
+# Où en est la mise à jour, pour l'écran : « downloading:42 », « installing », « failed:download ». Écrit d'un coup, jamais lu à moitié.
+tell() {
+  printf '%s' "$1" >"$state.new" && mv -f "$state.new" "$state"
+}
 
 note() {
   echo "$1"
   printf '%s · %s\n' "$(date '+%d.%m.%Y %H:%M')" "$1" >"$journal"
 }
 
-answer=$(curl -fsS --max-time 30 "$version_url" 2>/dev/null) || { note "serveur injoignable"; exit 0; }
+answer=$(curl -fsS --max-time 30 "$version_url" 2>/dev/null) || { tell failed:download; note "serveur injoignable"; exit 0; }
 offered=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' <<<"$answer")
 installed=$(linkivi_version)
 if [ -z "$offered" ]; then
+  tell failed:download
   note "aucun paquet sur le serveur"
   exit 0
 fi
 if ! dpkg --compare-versions "$offered" gt "$installed"; then
+  tell failed:install
   note "à jour ($installed)"
   exit 0
 fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-if ! curl -fsS --max-time 600 -o "$work/linkivi-player.deb" "$package_url"; then
+size=$(sed -n 's/.*"size"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p' <<<"$answer")
+tell downloading:0
+curl -fsS --max-time 600 -o "$work/linkivi-player.deb" "$package_url" &
+download=$!
+while kill -0 "$download" 2>/dev/null; do
+  sleep 1
+  got=$(stat -c %s "$work/linkivi-player.deb" 2>/dev/null || echo 0)
+  if [ "${size:-0}" -gt 0 ]; then tell "downloading:$((got >= size ? 100 : got * 100 / size))"; fi
+done
+if ! wait "$download"; then
+  tell failed:download
   note "échec du téléchargement de $offered"
   exit 1
 fi
 if [ "$(dpkg-deb -f "$work/linkivi-player.deb" Package 2>/dev/null)" != linkivi-player ]; then
+  tell failed:download
   note "paquet reçu illisible"
   exit 1
 fi
+tell installing
+# Les correctifs de sécurité s'installent peut-être en ce moment : attendre leur tour.
 export DEBIAN_FRONTEND=noninteractive
-if apt-get install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
+if apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
+  tell installed
   note "$installed → $(linkivi_version)"
 else
+  tell failed:install
   note "échec de l'installation de $offered"
   cat "$work/apt.log" >&2
   exit 1

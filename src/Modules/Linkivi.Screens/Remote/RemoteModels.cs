@@ -89,7 +89,7 @@ public sealed record HandSleep(DateTime Since, DateTime? Until, string? By)
 }
 
 /// <summary>One of the last actions of a screen (rule 52), in the company's time.</summary>
-public sealed record RemoteLine(DateTime At, bool Today, RemoteAction Action, CommandState State, string? By);
+public sealed record RemoteLine(DateTime At, bool Today, RemoteAction Action, CommandState State, string? By, string? Version = null);
 
 /// <summary>What the « À distance » tab shows of a screen.</summary>
 public sealed record RemoteView(bool Offered, IReadOnlyList<RemoteLine> Lines)

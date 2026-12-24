@@ -1,6 +1,7 @@
 @* The « À distance » tab of the window of a screen (rules 52 to 61; maquette ecrans-piloter-a-distance.html). remote.js reads the page again while
    an action is on its way, and swaps this part. *@
 @inject IStringLocalizer<RemoteText> T
+@inject OfferedPlayers Offered
 
 <div class="tab-remote" data-remote-live data-moving="@(View.Moving ? "true" : null)">
   @if (!View.Offered)
@@ -58,13 +59,30 @@
       }
       <span class="hint">@T["ForceHint"]</span>
     </div>
+  }
+  @if (Restarts || Version is not null)
+  {
     <div class="remote-set">
       <div class="remote-row">
         <div>
           <b>@T["PlayerTitle"]</b>
-          <span class="hint">@T["RestartHint"]</span>
+          @if (Version is { } version)
+          {
+            <span class="hint" data-player-version>@T[Later is null ? "PlayerCurrent" : "PlayerVersion", version]</span>
+            @if (Later is { } later)
+            {
+              <span class="hint">@T["PlayerLate", later] · <a href="@UpdateWords.Path">@T["PlayerSee"]</a></span>
+            }
+          }
+          @if (Restarts)
+          {
+            <span class="hint">@T["RestartHint"]</span>
+          }
         </div>
-        <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Restart)" data-show="work" disabled="@Offline"><Icon Name="refresh" Class="i-sm" />@T["Restart"]</button>
+        @if (Restarts)
+        {
+          <button class="btn btn-secondary" type="submit" form="screen-remote" name="Do" value="@Ask(RemoteAction.Restart)" data-show="work" disabled="@Offline"><Icon Name="refresh" Class="i-sm" />@T["Restart"]</button>
+        }
       </div>
     </div>
   }
@@ -77,7 +95,7 @@
         {
           <li class="@(line.State == CommandState.Dropped ? "is-dropped" : "")" data-command="@line.State">
             <time>@RemoteWords.Moment(line.At, line.Today)</time>
-            <span>@T[$"Action{line.Action}"]@(line.By is { } by ? $" · {by}" : "")@if (line.State != CommandState.Received) {<em>@T[$"State{line.State}"]</em>}</span>
+            <span>@T[$"Action{line.Action}", line.Version ?? ""]@(line.By is { } by ? $" · {by}" : "")@if (line.State != CommandState.Received) {<em>@T[$"State{line.State}"]</em>}</span>
           </li>
         }
       </ul>
@@ -104,6 +122,13 @@
   public string? UpgradeUrl { get; set; }
 
   private RemoteTarget Target => RemoteTarget.Screen(Screen.Id);
+
+  private bool Restarts => CanEdit && View.Offered;
+
+  /// <summary>The version of the player, in every offer; a browser has none to update.</summary>
+  private string? Version => Offered.For(Screen.Device.PlayerType) is null ? null : Screen.Device.PlayerVersion;
+
+  private string? Later => Offered.For(Screen.Device.PlayerType) is { } offered && OfferedPlayers.IsLater(offered, Version) ? offered : null;
 
   private bool Offline => Screen.State == ScreenState.Offline;
 

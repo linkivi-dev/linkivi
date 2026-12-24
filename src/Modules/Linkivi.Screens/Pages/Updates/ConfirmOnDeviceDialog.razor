@@ -1,0 +1,28 @@
+@* Before the update of an Android 9 to 11 (ecrans.md, rule 67): it is not automatic, someone must be at the device. *@
+@inject IStringLocalizer<UpdateText> T
+
+<div class="overlay">
+  <form class="modal" method="post" action="@UpdateWords.Path" role="dialog" aria-modal="true" aria-labelledby="device-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="_handler" value="@PlayerUpdatesPage.FormId" />
+    <input type="hidden" name="Confirmed" value="true" />
+    <div class="modal-head">
+      <h2 id="device-title">@T["DeviceTitle", Player.Name]</h2>
+      <a class="modal-close" href="@UpdateWords.Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <div class="remote-note is-warn is-big"><Icon Name="alert" /><span><b>@T["WarnTitle"]</b>@T["WarnText"]</span></div>
+      <p>@T["DeviceAdvice"]</p>
+      <ul class="update-list"><li><span><b>@Player.Name</b> <span class="muted">@UpdateWords.Device(Player, T)</span></span><span class="muted">@Player.Version → @Player.Offered</span></li></ul>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@UpdateWords.Path">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" name="Do" value="@Player.ScreenId" data-show="update"><Icon Name="download" Class="i-sm" />@T["SendAnyway"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public PlayerStatus Player { get; set; } = null!;
+}

@@ -1,8 +1,8 @@
 #!/usr/bin/python3
-"""Lance Chromium et fait ce que la page du player ne peut pas faire seule (players.md, règles 44, 45 et 47 ; ADR 0051).
+"""Lance Chromium et fait ce que la page du player ne peut pas faire seule (players.md, règles 44, 45, 47 et 49 ; ADR 0051 et 0052).
 
 bridge <serveur> <commande de Chromium…> <adresse> : la page reçoit une fonction, linkiviShell, par le canal de débogage de Chromium. C'est un
-tube entre ce programme et Chromium : aucun port n'est ouvert. Trois ordres : relancer Chromium, allumer ou éteindre l'écran, prendre l'image.
+tube entre ce programme et Chromium : aucun port n'est ouvert. Quatre ordres : relancer Chromium, allumer ou éteindre l'écran, prendre l'image, installer une version plus récente.
 """
 
 import fcntl
@@ -21,6 +21,11 @@ import time
 BINDING = "linkiviShell"
 BLANK = "data:text/html,<body style='background:%230b1f3a'>"
 ATTACH_SECONDS = 30
+# Une vérification de la nuit déjà en cours se finit d'abord.
+UPDATE_START_SECONDS = 60
+UPDATE_STUCK_SECONDS = 600  # la même étape : téléchargement qui n'avance plus, installation trop longue
+UPDATE_ASK = "/run/linkivi/update-ask"
+UPDATE_STATE = "/var/lib/linkivi/update-state"
 
 
 def say(text):
@@ -183,6 +188,7 @@ class Bridge:
         self.url = url
         self.session = None
         self.todo = queue.Queue()
+        self.updating = threading.Lock()
 
     def follow(self):
         """Sert la page jusqu'à la fin de Chromium ; False si Chromium n'a jamais répondu."""
@@ -234,9 +240,51 @@ class Bridge:
             self.todo.put(order.get("on") is not False)
         elif order.get("do") == "capture" and isinstance(order.get("id"), int):
             self._ask("Page.captureScreenshot", {"format": "jpeg", "quality": 85}, lambda answer: self._give(order["id"], answer.get("data")))
+        elif order.get("do") == "update" and not self.updating.locked():
+            threading.Thread(target=self._update, daemon=True).start()
 
     def _give(self, number, image):
         self._ask("Runtime.evaluate", {"expression": f"window.{BINDING}Answer?.({number}, {json.dumps(image)})"})
+
+    def _update(self):
+        """Demande la mise à jour à systemd, qui a le droit d'installer, et dit à la page où elle en est ; l'installation relance Chromium."""
+        with self.updating:
+            say("mise à jour demandée")
+            before = self._update_state()
+            try:
+                with open(UPDATE_ASK, "w", encoding="utf-8"):
+                    pass
+            except OSError as error:
+                say(f"mise à jour impossible : {error}")
+                self._say_update("failed:install")
+                return
+            said, limit = None, time.monotonic() + UPDATE_START_SECONDS
+            while True:
+                time.sleep(1)
+                state = self._update_state()
+                if state is None or state == before or state[1] == said:
+                    if time.monotonic() > limit:
+                        # « update » ne travaille plus : le dire, pour laisser passer les écrans suivants.
+                        self._say_update("failed:download" if said and said.startswith("downloading") else "failed:install")
+                        return
+                    continue
+                before, limit = None, time.monotonic() + UPDATE_STUCK_SECONDS
+                said = state[1]
+                self._say_update(said)
+                if said.startswith("failed") or said == "installed":
+                    return
+
+    @staticmethod
+    def _update_state():
+        """Le dernier état écrit par « update », avec sa date : le même texte réécrit compte comme nouveau."""
+        try:
+            with open(UPDATE_STATE, encoding="utf-8") as state:
+                return os.fstat(state.fileno()).st_mtime_ns, state.read()
+        except OSError:
+            return None
+
+    def _say_update(self, state):
+        self._ask("Runtime.evaluate", {"expression": f"window.{BINDING}Update?.({json.dumps(state)})"})
 
     def _ask(self, method, params, then=None):
         self.browser.send(method, params, self.session, then)

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Player updates</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Browser" xml:space="preserve"><value>Browser</value></data>
+  <data name="To" xml:space="preserve"><value>to</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No screens yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Connect a first screen: the version of its player will show here.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect a screen</value></data>
+  <data name="LatestLabel" xml:space="preserve"><value>Latest version</value></data>
+  <data name="AllCurrent" xml:space="preserve"><value>All your players are up to date</value></data>
+  <data name="AvailableTitle" xml:space="preserve"><value>Update available · version {0}</value></data>
+  <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="ConcernedOne" xml:space="preserve"><value>1 player concerned</value></data>
+  <data name="ConcernedMany" xml:space="preserve"><value>{0} players concerned</value></data>
+  <data name="ConcernedParts" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PartReadyOne" xml:space="preserve"><value>1 ready</value></data>
+  <data name="PartReadyMany" xml:space="preserve"><value>{0} ready</value></data>
+  <data name="PartGoingOne" xml:space="preserve"><value>1 in progress</value></data>
+  <data name="PartGoingMany" xml:space="preserve"><value>{0} in progress</value></data>
+  <data name="PartOnDeviceOne" xml:space="preserve"><value>1 with a confirmation on the device</value></data>
+  <data name="PartOnDeviceMany" xml:space="preserve"><value>{0} with a confirmation on the device</value></data>
+  <data name="PartToConfirmOne" xml:space="preserve"><value>1 to confirm on the device</value></data>
+  <data name="PartToConfirmMany" xml:space="preserve"><value>{0} to confirm on the device</value></data>
+  <data name="PartByHandOne" xml:space="preserve"><value>1 not remotely yet</value></data>
+  <data name="PartByHandMany" xml:space="preserve"><value>{0} not remotely yet</value></data>
+  <data name="PartOfflineOne" xml:space="preserve"><value>1 offline</value></data>
+  <data name="PartOfflineMany" xml:space="preserve"><value>{0} offline</value></data>
+  <data name="UpdateAll" xml:space="preserve"><value>Update all ({0})</value></data>
+  <data name="Interrupts" xml:space="preserve"><value>The screen keeps playing during the download, then stops for about ten seconds.</value></data>
+  <data name="WarnTitle" xml:space="preserve"><value>Android 9 to 11: the update is not automatic</value></data>
+  <data name="NotAutomatic" xml:space="preserve"><value>The update is not automatic</value></data>
+  <data name="WarnText" xml:space="preserve"><value>Someone must touch “Install” on the device. The question stays on the screen, in place of your contents, until someone answers it.</value></data>
+  <data name="Better" xml:space="preserve"><value>Improvements</value></data>
+  <data name="Fixed" xml:space="preserve"><value>Fixes</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>You see the versions. To update a player, ask an administrator.</value></data>
+  <data name="FilterLabel" xml:space="preserve"><value>Players shown</value></data>
+  <data name="FilterLate" xml:space="preserve"><value>To update ({0})</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All ({0})</value></data>
+  <data name="ZoneLabel" xml:space="preserve"><value>Zone {0}</value></data>
+  <data name="PlayersOne" xml:space="preserve"><value>1 player</value></data>
+  <data name="PlayersMany" xml:space="preserve"><value>{0} players</value></data>
+  <data name="NoneLate" xml:space="preserve"><value>No players to update.</value></data>
+  <data name="Before" xml:space="preserve"><value>Previous versions</value></data>
+  <data name="LineCurrent" xml:space="preserve"><value>Up to date</value></data>
+  <data name="LineBrowser" xml:space="preserve"><value>Always up to date</value></data>
+  <data name="LineStore" xml:space="preserve"><value>Updated by Google Play</value></data>
+  <data name="LineNeverConnected" xml:space="preserve"><value>Never connected</value></data>
+  <data name="LineAvailable" xml:space="preserve"><value>Update available</value></data>
+  <data name="LineTooOld" xml:space="preserve"><value>Update available</value></data>
+  <data name="LineSetup" xml:space="preserve"><value>Update available</value></data>
+  <data name="LineOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="LineWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="LineDownloading" xml:space="preserve"><value>Downloading {0}%</value></data>
+  <data name="LineInstalling" xml:space="preserve"><value>Installing</value></data>
+  <data name="LineToConfirm" xml:space="preserve"><value>To confirm on the device</value></data>
+  <data name="LineFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="HintWaiting" xml:space="preserve"><value>After the current screen.</value></data>
+  <data name="HintInstalling" xml:space="preserve"><value>The screen stops for about ten seconds.</value></data>
+  <data name="HintOffline" xml:space="preserve"><value>To update when the screen is back.</value></data>
+  <data name="NoteOnDevice" xml:space="preserve"><value>The update is not automatic: someone must touch “Install” on the device.</value></data>
+  <data name="NoteToConfirm" xml:space="preserve"><value>Touch “Install” on the device. The question stays on the screen, in place of your contents, until someone answers it.</value></data>
+  <data name="NoteSetup" xml:space="preserve"><value>The device does not allow remote updates yet. On the device, open the hidden settings, then Actions, and turn on “Start at power-on” and “Install”. To do only once.</value></data>
+  <data name="NoteTooOld" xml:space="preserve"><value>This version cannot be updated remotely. On the device, open the hidden settings, then Actions › Install. To do only once.</value></data>
+  <data name="NoteTonight" xml:space="preserve"><value>Will update by itself tonight, between 3 and 4 am.</value></data>
+  <data name="WhyOffline" xml:space="preserve"><value>Offline: left aside.</value></data>
+  <data name="WhySilent" xml:space="preserve"><value>The screen did not receive the request. It keeps its version.</value></data>
+  <data name="WhyDownload" xml:space="preserve"><value>Download interrupted. The screen keeps its version.</value></data>
+  <data name="WhyInstall" xml:space="preserve"><value>The installation did not succeed. The screen keeps its version.</value></data>
+  <data name="WhyLost" xml:space="preserve"><value>The screen went silent during the update. Check it on site.</value></data>
+  <data name="WhyRefused" xml:space="preserve"><value>Refused on the device. The screen keeps its version.</value></data>
+  <data name="WhyUnanswered" xml:space="preserve"><value>Nobody answered on the device within a day.</value></data>
+  <data name="WhyUnsupported" xml:space="preserve"><value>The device does not allow remote updates.</value></data>
+  <data name="Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="UpdateOf" xml:space="preserve"><value>Update: {0}</value></data>
+  <data name="RetryOf" xml:space="preserve"><value>Try again: {0}</value></data>
+  <data name="DownloadOf" xml:space="preserve"><value>Download for {0}</value></data>
+  <data name="DeviceTitle" xml:space="preserve"><value>Update “{0}”?</value></data>
+  <data name="DeviceAdvice" xml:space="preserve"><value>Send it when someone is in front of the device.</value></data>
+  <data name="SendAnyway" xml:space="preserve"><value>Send anyway</value></data>
+  <data name="AllTitle" xml:space="preserve"><value>Update all</value></data>
+  <data name="AllLead" xml:space="preserve"><value>The screens update one after the other. Each keeps playing during the download, then stops for about ten seconds.</value></data>
+  <data name="AllAlone" xml:space="preserve"><value>Will update</value></data>
+  <data name="AllOnDevice" xml:space="preserve"><value>Android 9 to 11, with someone on site</value></data>
+  <data name="AllOffline" xml:space="preserve"><value>Offline, left aside</value></data>
+  <data name="AllGo" xml:space="preserve"><value>Update</value></data>
+  <data name="StartedOne" xml:space="preserve"><value>The player of “{0}” is updating.</value></data>
+  <data name="StartedOnDevice" xml:space="preserve"><value>Update sent to “{0}”. Someone will have to touch “Install” on the device.</value></data>
+  <data name="StartedMany" xml:space="preserve"><value>{0} players are updating, one after the other.</value></data>
+  <data name="LeftAsideOne" xml:space="preserve"><value>1 offline screen is left aside.</value></data>
+  <data name="LeftAsideMany" xml:space="preserve"><value>{0} offline screens are left aside.</value></data>
+  <data name="ErrorOffline" xml:space="preserve"><value>“{0}” is offline: it received nothing.</value></data>
+  <data name="ErrorNothing" xml:space="preserve"><value>No player to update now.</value></data>
+  <data name="TrayLabel" xml:space="preserve"><value>Player updates</value></data>
+  <data name="TrayBusy" xml:space="preserve"><value>Updating {0} players</value></data>
+  <data name="Fold" xml:space="preserve"><value>Collapse</value></data>
+  <data name="Unfold" xml:space="preserve"><value>Show</value></data>
+  <data name="TrayStopped" xml:space="preserve"><value>Update stopped</value></data>
+  <data name="TrayFailedOne" xml:space="preserve"><value>1 failed</value></data>
+  <data name="TrayFailedMany" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="TrayDoneOne" xml:space="preserve"><value>1 player up to date</value></data>
+  <data name="TrayDoneMany" xml:space="preserve"><value>{0} players up to date</value></data>
+  <data name="TrayToConfirm" xml:space="preserve"><value>{0} to confirm</value></data>
+  <data name="TrayTouch" xml:space="preserve"><value>To confirm on the device: touch “Install”.</value></data>
+  <data name="TrayCurrent" xml:space="preserve"><value>Version {0}, up to date</value></data>
+  <data name="TrayLeft" xml:space="preserve"><value>Not updated: stopped after the failure</value></data>
+</root>

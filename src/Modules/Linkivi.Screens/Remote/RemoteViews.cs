@@ -31,7 +31,7 @@ internal sealed class RemoteViews(
         return new RemoteView(
             await OfferedAsync(cancellationToken).ConfigureAwait(false),
             commands.Select(c => new RemoteLine(
-                snapshot.At(c.AskedAt), IsToday(snapshot, snapshot.At(c.AskedAt)), c.Action, c.State, people.GetValueOrDefault(c.AskedBy)?.DisplayName)).ToList())
+                snapshot.At(c.AskedAt), IsToday(snapshot, snapshot.At(c.AskedAt)), c.Action, c.State, people.GetValueOrDefault(c.AskedBy)?.DisplayName, c.Version)).ToList())
         {
             Waiting = ScreenChange.Of(screen, snapshot).Count,
             PublishedAt = published,

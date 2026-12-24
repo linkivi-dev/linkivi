@@ -5,7 +5,7 @@ import { forecastOf } from "./weather/forecast.ts";
 import { activeSlot, isAwake, localTime, sleepsByHand } from "./agenda.ts";
 import { events, heartbeat, state, Unauthorized, type PlayerState } from "./api.ts";
 import { clockOffset } from "./sync.ts";
-import { playerVersion, type Config } from "./config.ts";
+import { playerVersion, shellOfBridge, type Config } from "./config.ts";
 import { filesOf, isOffline } from "./offline.ts";
 import { Playback } from "./playback.ts";
 import { backoffSeconds, readEvents, type Command } from "./schedule.ts";
@@ -209,7 +209,14 @@ export class Session {
     }
     this.lastBeat = Date.now();
     try {
-      await heartbeat(this.token, { type: this.config.type, version: this.config.version, revision: this.shown });
+      await heartbeat(this.token, {
+        type: this.config.type,
+        version: this.config.version,
+        revision: this.shown,
+        system: this.config.system ?? null,
+        // Read again: a permission given on the device changes it.
+        update: shellOfBridge()?.update ?? this.config.update ?? null,
+      });
       this.answered();
     } catch (error) {
       this.fail(error);

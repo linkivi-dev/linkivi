@@ -16,4 +16,5 @@
   <data name="Install" xml:space="preserve"><value>Installation…</value></data>
   <data name="Send" xml:space="preserve"><value>Envoi…</value></data>
   <data name="Work" xml:space="preserve"><value>Un instant…</value></data>
+  <data name="Update" xml:space="preserve"><value>Mise à jour…</value></data>
 </root>

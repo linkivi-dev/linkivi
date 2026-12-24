@@ -54,6 +54,8 @@ check "Linkivi au démarrage" test -L /etc/systemd/system/multi-user.target.want
 check "réseau surveillé" test -L /etc/systemd/system/multi-user.target.wants/linkivi-network.service
 check "pas de chien de garde" test ! -e /etc/systemd/system.conf.d/linkivi.conf
 check "mise à jour chaque nuit" test -L /etc/systemd/system/timers.target.wants/linkivi-update.timer
+check "mise à jour demandée depuis Linkivi : écoutée" test -L /etc/systemd/system/multi-user.target.wants/linkivi-update-ask.path
+check "mise à jour demandée : l'écran peut poser sa demande" grep -q "^RuntimeDirectory=linkivi$" /usr/lib/systemd/system/linkivi-kiosk.service
 check "correctifs de sécurité seulement, sans redémarrage" grep -q 'Automatic-Reboot "false"' /etc/apt/apt.conf.d/52linkivi-unattended-upgrades
 check "journal gardé, petit" grep -q "SystemMaxUse=30M" /etc/systemd/journald.conf.d/linkivi.conf
 check "Wi-Fi sans économie d'énergie" grep -q "wifi.powersave=2" /etc/NetworkManager/conf.d/linkivi-wifi.conf
@@ -82,7 +84,10 @@ newer=$(bash "$here/build.sh" 99.0.0)
 cp "$newer" /tmp/serveur/paquet.deb
 printf '{"version":"99.0.0","size":1}' >/tmp/serveur/version
 export LINKIVI_UPDATE_VERSION_URL=file:///tmp/serveur/version LINKIVI_UPDATE_PACKAGE_URL=file:///tmp/serveur/paquet.deb
+mkdir -p /run/linkivi && touch /run/linkivi/update-ask
 linkivi-player update >/dev/null
+check "mise à jour : la demande est prise" test ! -e /run/linkivi/update-ask
+check "mise à jour : l'écran sait où elle en est" test "$(cat /var/lib/linkivi/update-state)" = installed
 check "mise à jour : version plus récente installée" test "$(linkivi-player version)" = 99.0.0
 check "mise à jour : notée" grep -q "$version → 99.0.0" /var/lib/linkivi/last-update
 linkivi-player update >/dev/null

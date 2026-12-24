@@ -117,6 +117,11 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("text")
                         .HasColumnName("undo");
 
+                    b.Property<string>("Version")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("version");
+
                     b.HasKey("Id")
                         .HasName("pk_screen_commands");
 
@@ -564,10 +569,95 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("player_version");
 
+                    b.Property<string>("System")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("system");
+
+                    b.Property<string>("UpdateMode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("update_mode");
+
                     b.HasKey("ScreenId")
                         .HasName("pk_contacts");
 
                     b.ToTable("contacts", "screens");
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Updates.PlayerUpdate", b =>
+                {
+                    b.Property<Guid>("ScreenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("screen_id");
+
+                    b.Property<DateTimeOffset>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<Guid>("AskedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asked_by");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid?>("CommandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("command_id");
+
+                    b.Property<string>("Failure")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("failure");
+
+                    b.Property<bool>("Followed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("followed");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("integer")
+                        .HasColumnName("percent");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("version");
+
+                    b.HasKey("ScreenId")
+                        .HasName("pk_player_updates");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_player_updates_organization_id")
+                        .HasFilter("state not in ('Done', 'Failed', 'Stopped')");
+
+                    b.ToTable("player_updates", "screens");
                 });
 
             modelBuilder.Entity("Linkivi.Screens.Widgets.EnabledWidget", b =>
@@ -683,6 +773,16 @@ namespace Linkivi.Screens.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contacts_screens_screen_id");
+                });
+
+            modelBuilder.Entity("Linkivi.Screens.Updates.PlayerUpdate", b =>
+                {
+                    b.HasOne("Linkivi.Screens.Screen", null)
+                        .WithOne()
+                        .HasForeignKey("Linkivi.Screens.Updates.PlayerUpdate", "ScreenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_updates_screens_screen_id");
                 });
 
             modelBuilder.Entity("Linkivi.Screens.Widgets.PlacedWidget", b =>

@@ -107,4 +107,9 @@
   <data name="AllOffline" xml:space="preserve"><value>Tous les écrans de cette zone sont hors ligne : aucun n’a rien reçu.</value></data>
   <data name="AlreadyAwake" xml:space="preserve"><value>Cet écran est déjà réveillé.</value></data>
   <data name="NoneAsleep" xml:space="preserve"><value>Aucun écran de cette zone n’est en veille.</value></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Mise à jour en {0}</value></data>
+  <data name="PlayerVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="PlayerCurrent" xml:space="preserve"><value>Version {0}, à jour</value></data>
+  <data name="PlayerLate" xml:space="preserve"><value>La {0} est disponible</value></data>
+  <data name="PlayerSee" xml:space="preserve"><value>Voir</value></data>
 </root>

@@ -32,12 +32,14 @@ public class RemoteRightsTests(PostgresFixture postgres)
         await DoAsync(claire, RemoteAction.Restart, screen);
         var command = (await CommandsAsync(host, horizon))[0].Id;
 
-        foreach (var action in Enum.GetValues<RemoteAction>())
+        foreach (var action in Enum.GetValues<RemoteAction>().Where(a => a != RemoteAction.Update))
         {
             Assert.Contains("Cet écran n'existe plus.", await TextAsync(await DoAsync(paul, action, screen)), StringComparison.Ordinal);
             Assert.Null((await DoAsync(paul, action, zone, zone: true)).Headers.Location);
         }
 
+        // The updates are asked in their own tab only.
+        Assert.Null((await DoAsync(claire, RemoteAction.Update, screen)).Headers.Location);
         Assert.Equal(HttpStatusCode.Conflict, (await ShotAsync(paul, screen)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await ReceiveAsync(Device(host, other), command)).StatusCode);
         Assert.Empty(await CommandsAsync(host, atlas));

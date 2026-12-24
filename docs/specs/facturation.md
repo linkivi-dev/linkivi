@@ -79,7 +79,7 @@ Choisir un plan, payer par écran et par mois ou par an, et ajouter des écrans 
 25. **Place utilisée** : voir `medias.md`, règle 10.
 
 ### Fonction réservée à Pro (décision du 2026-12-23)
-26. **Piloter les écrans à distance** (`ecrans.md`, règles 52 à 61) : en Pro, pendant l'essai (qui a toutes les fonctions de Pro, règle 2) et en On premise. En Essentiel, l'onglet « À distance » d'un écran explique la fonction et propose au propriétaire « Passer à Pro » ; rien ne s'arrête sur les écrans quand on descend à Essentiel.
+26. **Piloter les écrans à distance** (`ecrans.md`, règles 52 à 61) : en Pro, pendant l'essai (qui a toutes les fonctions de Pro, règle 2) et en On premise. En Essentiel, l'onglet « À distance » d'un écran explique la fonction et propose au propriétaire « Passer à Pro » ; rien ne s'arrête sur les écrans quand on descend à Essentiel. La mise à jour des players (`ecrans.md`, règles 62 à 68) est dans toutes les offres.
 
 Écarts du code (brique `brique/offres-free-essai`, ADR 0033) :
 - En lecture seule, les boutons qui modifient sont retirés et non grisés : le propriétaire et les administrateurs voient tout (y compris Membres, Zones, Entreprise et Journal), sans bouton pour modifier ; le formulaire Entreprise est désactivé.

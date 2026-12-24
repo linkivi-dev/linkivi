@@ -3,7 +3,7 @@
 import type { VideoBridge } from "./nativeVideo.ts";
 
 export interface NativeBridge extends Partial<VideoBridge> {
-  /** The shell's type and version, as JSON: { "type": "androidtv", "version": "1.0" }. */
+  /** What the shell is, as JSON: { "type": "androidtv", "version": "1.0", "system": "Android 14", "update": "auto" }. */
   shell(): string;
   /** Every file of the received version; the shell downloads the missing ones and deletes the others. */
   keep(token: string, urls: string): void;
@@ -25,6 +25,10 @@ export interface NativeBridge extends Partial<VideoBridge> {
   capture?(side: number): void;
   /** The image asked, a JPEG in base64; "" while it is not ready, "-" after a failure. */
   captured?(): string;
+  /** The app updates itself from Linkivi (rule 49). */
+  update?(): void;
+  /** Where it stands: « downloading:<percent> », « installing », « confirm » or « failed:<reason> ». */
+  updated?(): string;
 }
 
 declare global {

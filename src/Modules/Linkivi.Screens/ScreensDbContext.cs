@@ -1,6 +1,7 @@
 using Linkivi.Modularity;
 using Linkivi.Screens.Remote;
 using Linkivi.Screens.Scenes;
+using Linkivi.Screens.Updates;
 using Linkivi.Screens.Widgets;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
     public DbSet<ScreenContact> Contacts => Set<ScreenContact>();
 
     public DbSet<ScreenCommand> Commands => Set<ScreenCommand>();
+
+    public DbSet<PlayerUpdate> Updates => Set<PlayerUpdate>();
 
     public DbSet<PairingRequest> PairingRequests => Set<PairingRequest>();
 
@@ -109,6 +112,8 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             contact.HasKey(c => c.ScreenId);
             contact.Property(c => c.PlayerType).HasMaxLength(ScreenContact.TextMaxLength);
             contact.Property(c => c.PlayerVersion).HasMaxLength(ScreenContact.TextMaxLength);
+            contact.Property(c => c.System).HasMaxLength(ScreenContact.TextMaxLength);
+            contact.Property(c => c.UpdateMode).HasMaxLength(16);
             contact.Property(c => c.ConfirmedRevision).HasMaxLength(ScreenContact.TextMaxLength);
             contact.HasOne<Screen>().WithOne().HasForeignKey<ScreenContact>(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -117,10 +122,22 @@ internal sealed class ScreensDbContext(DbContextOptions<ScreensDbContext> option
             command.ToTable("screen_commands");
             command.Property(c => c.Action).HasConversion<string>().HasMaxLength(16);
             command.Property(c => c.State).HasConversion<string>().HasMaxLength(16);
+            command.Property(c => c.Version).HasMaxLength(ScreenContact.TextMaxLength);
             command.Ignore(c => c.IsOrder);
             command.HasIndex(c => new { c.ScreenId, c.AskedAt });
             command.HasIndex(c => c.OrganizationId).HasFilter("state = 'Sent'");
             command.HasOne<Screen>().WithMany().HasForeignKey(c => c.ScreenId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PlayerUpdate>(update =>
+        {
+            update.ToTable("player_updates");
+            update.HasKey(u => u.ScreenId);
+            update.Property(u => u.State).HasConversion<string>().HasMaxLength(16);
+            update.Property(u => u.Failure).HasConversion<string>().HasMaxLength(16);
+            update.Property(u => u.Version).HasMaxLength(ScreenContact.TextMaxLength);
+            update.Property(u => u.RowVersion).IsRowVersion();
+            update.HasIndex(u => u.OrganizationId).HasFilter("state not in ('Done', 'Failed', 'Stopped')");
+            update.HasOne<Screen>().WithOne().HasForeignKey<PlayerUpdate>(u => u.ScreenId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PairingRequest>(request =>
         {

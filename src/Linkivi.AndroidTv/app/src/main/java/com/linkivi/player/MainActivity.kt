@@ -54,7 +54,8 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
         prefs = Prefs(this)
         keeper = MediaKeeper(File(filesDir, "kept"), prefs.server)
         videos = NativeVideos(this, keeper)
-        update = AppUpdate(this, prefs).also(AppUpdate::start)
+        update = AppUpdate.of(this).also(AppUpdate::start)
+        update.onQuestion = { runOnUiThread { if (isInLockTaskMode()) stopLockTask() } }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         root = FrameLayout(this).apply { setBackgroundColor(NIGHT) }
         setContentView(root)
@@ -168,8 +169,6 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
             "update" -> {
                 if (!packageManager.canRequestPackageInstalls()) {
                     open(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-                } else if (isInLockTaskMode()) {
-                    stopLockTask()
                 }
                 update.install()
             }
@@ -196,6 +195,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
             // The whole app page, videos included, starts again; the kept files stay (rule 44).
             onRestart = { runOnUiThread(::recreate) },
             picture = WindowPicture(this),
+            update = update,
         )
         val web = PlayerWeb.create(this, prefs, keeper, bridge, this)
         // Above the videos, under the app's own pages.

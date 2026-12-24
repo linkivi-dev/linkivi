@@ -219,7 +219,7 @@ public class AndroidTvTests(RunningLinkivi linkivi)
 
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
         await page.GotoAsync("/settings/widgets");
-        await page.GetByRole(AriaRole.Link, new() { Name = "Players" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Players", Exact = true }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/players$"));
         await Assertions.Expect(page.GetByRole(AriaRole.Region, new() { Name = "Android" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText(new Regex(@"version 1\.0\.42 · 2[,.]0 Mo"))).ToBeVisibleAsync();

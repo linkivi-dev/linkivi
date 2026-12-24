@@ -423,6 +423,43 @@
         }
       }
     },
+    "/api/player/v1/updates/{id}": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Where the update asked by \u0027update\u0027 stands. Not found: it is over for the server.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerUpdateNews"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/player/v1/captures/{id}": {
       "post": {
         "tags": [
@@ -780,9 +817,21 @@
               "null",
               "string"
             ]
+          },
+          "system": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "update": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "Sign of life: the player\u0027s type (web, Android TV\u2026) and version, and the revision it shows."
+        "description": "Sign of life: the player\u0027s type (web, Android TV\u2026) and version, and the revision it shows. System is that of the device,\nsuch as \u00AB Android 14 \u00BB; Update how it can update its player when asked: \u00AB auto \u00BB, \u00AB confirm \u00BB (someone must touch\n\u00AB Install \u00BB on the device), \u00AB setup \u00BB (a permission is missing), \u00AB store \u00BB (Google Play does it), or null when it does not know how."
       },
       "PlayerImage": {
         "required": [
@@ -1341,6 +1390,29 @@
           }
         },
         "description": "How a Google Sheets content shows its table (applications.md, rule 128): the values are at Url, with the token, asked\nagain without \u00AB Publier \u00BB; Title above; the first row gives the titles of the columns with Header;\npages of RowsPerPage rows, titles not counted and repeated, each for SecondsPerPage; the time of the\nreading shown or not; Look \u00AB dark \u00BB, \u00AB light \u00BB, \u00AB color \u00BB or \u00AB sheet \u00BB (the colours of the cells). No row to show: the\ncontent is skipped."
+      },
+      "PlayerUpdateNews": {
+        "required": [
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Where the update of the player stands: \u00AB downloading \u00BB with its Percent, \u00AB installing \u00BB, \u00AB confirm \u00BB (the question is on the\ndevice) or \u00AB failed \u00BB with its Reason, \u00AB download \u00BB, \u00AB install \u00BB, \u00AB refused \u00BB or \u00AB unsupported \u00BB."
       },
       "PlayerWeather": {
         "required": [

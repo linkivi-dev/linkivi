@@ -1,0 +1,107 @@
+@* The updates the person asked for together, at the bottom right of every page until they close them (ecrans.md, rule 66). remote.js reads the
+   page again while one goes on. *@
+@inject IStringLocalizer<UpdateText> T
+@inject NavigationManager Navigation
+
+<div data-remote-live data-moving="@(busy ? "true" : null)">
+  @if (Updates.Count > 0)
+  {
+    <aside class="copy-tray update-tray" aria-label="@T["TrayLabel"]">
+      @if (busy)
+      {
+        <details open>
+          <summary><b>@T["TrayBusy", Updates.Count]</b><span class="copy-fold when-open">@T["Fold"]</span><span class="copy-fold when-closed">@T["Unfold"]</span></summary>
+          @Rows
+        </details>
+      }
+      else
+      {
+        <div class="copy-tray-head">
+          <b>@Summary</b>
+          <button class="icon-btn" type="submit" form="close-updates" data-show="none" title="@T["Close"]" aria-label="@T["Close"]"><Icon Name="x" Class="i-sm" /></button>
+        </div>
+        @Rows
+      }
+    </aside>
+  }
+</div>
+@if (Updates.Count > 0)
+{
+  <form id="close-updates" method="post" action="@UpdateTrayEndpoint.Path" hidden>
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@("/" + Navigation.ToBaseRelativePath(Navigation.Uri))" />
+  </form>
+}
+
+@code {
+  private bool busy;
+
+  [Parameter, EditorRequired]
+  public IReadOnlyList<FollowedUpdate> Updates { get; set; } = [];
+
+  protected override void OnParametersSet() =>
+    busy = Updates.Any(u => u.State is UpdateState.Waiting or UpdateState.Sent or UpdateState.Downloading or UpdateState.Installing);
+
+  /// <summary>« Mise à jour arrêtée, 1 player à jour, 1 à confirmer ».</summary>
+  private string Summary
+  {
+    get
+    {
+      int Of(UpdateState state) => Updates.Count(u => u.State == state);
+      var parts = new List<string>();
+      if (Of(UpdateState.Stopped) > 0)
+      {
+        parts.Add(T["TrayStopped"]);
+      }
+      else if (Of(UpdateState.Failed) is > 0 and var failed)
+      {
+        parts.Add(UpdateWords.Count("TrayFailed", failed, T));
+      }
+
+      if (Of(UpdateState.Done) is > 0 and var done)
+      {
+        parts.Add(UpdateWords.Count("TrayDone", done, T));
+      }
+
+      if (Of(UpdateState.ToConfirm) is > 0 and var toConfirm)
+      {
+        parts.Add(T["TrayToConfirm", toConfirm]);
+      }
+
+      return string.Join(", ", parts);
+    }
+  }
+
+  private RenderFragment Rows => @<ul>
+    @foreach (var update in Updates)
+    {
+      <li @key="update.ScreenId">
+        <span class="copy-name" title="@update.Name">@update.Name</span>
+        <span class="copy-status @Look(update.State)">@Words(update)</span>
+        @if (update.State is UpdateState.Sent or UpdateState.Downloading)
+        {
+          <span class="progress" role="progressbar" aria-label="@T["DownloadOf", update.Name]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@update.Percent"><span style="width: @(update.Percent)%"></span></span>
+        }
+      </li>
+    }
+  </ul>;
+
+  private static string Look(UpdateState state) => state switch
+  {
+    UpdateState.Done => "is-done",
+    UpdateState.ToConfirm => "is-wait",
+    UpdateState.Failed => "is-failed",
+    _ => "",
+  };
+
+  private string Words(FollowedUpdate update) => update.State switch
+  {
+    UpdateState.Waiting => T["LineWaiting"],
+    UpdateState.Sent or UpdateState.Downloading => T["LineDownloading", update.Percent],
+    UpdateState.Installing => T["LineInstalling"],
+    UpdateState.ToConfirm => T["TrayTouch"],
+    UpdateState.Done => T["TrayCurrent", update.Version],
+    UpdateState.Stopped => T["TrayLeft"],
+    _ => UpdateWords.Why(update.Failure, T),
+  };
+}

@@ -1,4 +1,5 @@
-// The « À distance » tab of a screen (ecrans.md, rules 52 to 61): one image per click, and the tab read again while an action is on its way.
+// The « À distance » tab of a screen (ecrans.md, rules 52 to 61): one image per click. While an action or the update of a player (rules 62 to 68)
+// is on its way, the parts that show it are read again.
 {
   const shot = document.querySelector("[data-shot]");
   if (shot) {
@@ -53,6 +54,16 @@
   }
 
   const PARTS = "[data-remote-live], .screen-modal .screen-status";
+  const FOCUS = "a, button, input, summary";
+  // What changed only; a folded part stays folded, and the keyboard stays where it is.
+  const swap = (old, fresh) => {
+    if (old.outerHTML === fresh.outerHTML) return;
+    const folds = old.querySelectorAll("details");
+    fresh.querySelectorAll("details").forEach((part, i) => { if (folds[i]) part.open = folds[i].open; });
+    const focused = Array.from(old.querySelectorAll(FOCUS)).indexOf(document.activeElement);
+    old.replaceWith(fresh);
+    if (focused >= 0) fresh.querySelectorAll(FOCUS)[focused]?.focus({ preventScroll: true });
+  };
   const moving = () => document.querySelector("[data-remote-live][data-moving]");
   const look = async () => {
     if (!moving()) return;
@@ -62,7 +73,7 @@
         const page = response.ok ? new DOMParser().parseFromString(await response.text(), "text/html") : null;
         const fresh = page ? Array.from(page.querySelectorAll(PARTS)) : [];
         const shown = Array.from(document.querySelectorAll(PARTS));
-        if (fresh.length === shown.length) shown.forEach((element, i) => element.replaceWith(fresh[i]));
+        if (fresh.length === shown.length) shown.forEach((element, i) => swap(element, fresh[i]));
       } catch {
         window.linkiviDown?.();
       }

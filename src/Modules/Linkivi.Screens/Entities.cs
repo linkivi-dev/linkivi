@@ -124,6 +124,12 @@ internal sealed class ScreenContact : IOrganizationOwned
 
     public string? PlayerVersion { get; set; }
 
+    /// <summary>The system of the device, such as « Android 14 »; null when it does not say it.</summary>
+    public string? System { get; set; }
+
+    /// <summary>How the device can update its player (<see cref="Updates.UpdateMode"/>); null for one older than this function.</summary>
+    public string? UpdateMode { get; set; }
+
     /// <summary>The revision the device says it shows.</summary>
     public string? ConfirmedRevision { get; set; }
 }

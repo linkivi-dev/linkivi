@@ -142,10 +142,14 @@ internal sealed class PlayerService(
         var type = Cut(heartbeat.Type);
         var version = Cut(heartbeat.Version);
         var revision = Cut(heartbeat.Revision);
+        var system = Cut(heartbeat.System);
+        var update = heartbeat.Update is { Length: <= 16 } mode ? mode : null;
         return db.Contacts.Where(c => c.ScreenId == screen.Id).ExecuteUpdateAsync(
             set => set.SetProperty(c => c.LastSeenAt, now)
                 .SetProperty(c => c.PlayerType, type)
                 .SetProperty(c => c.PlayerVersion, version)
+                .SetProperty(c => c.System, system)
+                .SetProperty(c => c.UpdateMode, update)
                 .SetProperty(c => c.ConfirmedRevision, revision),
             cancellationToken);
     }
