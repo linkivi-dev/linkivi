@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asView, combine, holeIn, pictureIn } from "../src/frame.ts";
+import { asView, combine, holeIn, pictureIn, undo } from "../src/frame.ts";
 import { videoBridge } from "../src/nativeVideo.ts";
 import type { NativeBridge } from "../src/native.ts";
 
@@ -39,4 +39,18 @@ test("the shell plays the videos only when it can and the browser reads no H.264
   assert.equal(videoBridge(older, () => false), null);
   assert.equal(videoBridge(newer, () => true), null);
   assert.equal(videoBridge(newer, () => false), newer);
+});
+
+test("undoing a turn gives the picture back as it was, flipped or not", () => {
+  const quarter = (degrees: number) => {
+    const [cos, sin] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+    return { a: cos, b: sin, c: -sin, d: cos };
+  };
+  for (const degrees of [0, 90, -90]) {
+    for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const shown = combine(quarter(degrees), { a: x, b: 0, c: 0, d: y });
+      const back = combine(undo(shown), shown);
+      assert.deepEqual([back.a, back.b, back.c, back.d].map((v) => Math.round(v) + 0), [1, 0, 0, 1]);
+    }
+  }
 });

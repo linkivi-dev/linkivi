@@ -46,6 +46,12 @@ export function combine(outer: Turn, inner: Turn): Turn {
   };
 }
 
+/** The turn that undoes a quarter turn and flips. */
+export function undo(turn: Turn): Turn {
+  const whole = (value: number) => Math.round(value) + 0;
+  return { a: whole(turn.a), b: whole(turn.c), c: whole(turn.b), d: whole(turn.d) };
+}
+
 /** The same turn as a scale followed by a rotation, in degrees: what an Android view takes. */
 export function asView(turn: Turn): { angle: number; scaleX: number; scaleY: number } {
   const scaleX = Math.hypot(turn.a, turn.b) || 1;
