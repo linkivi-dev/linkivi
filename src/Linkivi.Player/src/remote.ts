@@ -1,6 +1,7 @@
 // What a person asks of this device from the back-office (players.md, rules 43 to 49; ADR 0051): start the player again, take every file
 // again, give an image, install a later version. The device says it received the order first; a server that answers « too late » leaves it undone.
 import { captureFailed, download, progress, receive, sendCapture } from "./api.ts";
+import { undo, type Turn } from "./frame.ts";
 import { nativeBridge, uniqueFiles, type NativeBridge } from "./native.ts";
 import { piShell, type PiShell } from "./pi.ts";
 import { updatePlayer } from "./shellUpdate.ts";
@@ -106,9 +107,9 @@ async function capture(token: string, id: string): Promise<void> {
   const pi = piShell();
   try {
     if (bridge?.capture && bridge.captured) {
-      await sendCapture(token, id, jpeg(await capturedByShell(bridge as Capturing, wait)));
+      await sendCapture(token, id, await upright(await capturedByShell(bridge as Capturing, wait)));
     } else if (pi) {
-      await sendCapture(token, id, await reduced(await pi.capture()));
+      await sendCapture(token, id, await upright(await pi.capture()));
     } else {
       await captureFailed(token, id, "unsupported");
     }
@@ -144,14 +145,27 @@ export function captureSize(width: number, height: number): { width: number; hei
   return { width: Math.round(width * ratio), height: Math.round(height * ratio) };
 }
 
-/** Chromium gives the picture at the size of the screen: it is made smaller here, before it leaves. */
-async function reduced(base64: string): Promise<Blob> {
+/** How the stage is turned and flipped to suit the way the screen is hung; the style sheet decides, by the window's shape. */
+function turnOfStage(): Turn {
+  const stage = document.querySelector(".stage");
+  return new DOMMatrixReadOnly(stage ? getComputedStyle(stage).transform : "none");
+}
+
+/**
+ * The image as people see it in front of the screen (rule 47): the device gives what it sends to a screen hung on its side or flipped. Made
+ * smaller too, since Chromium gives it at the size of the screen.
+ */
+async function upright(base64: string): Promise<Blob> {
+  const back = undo(turnOfStage());
   const picture = await createImageBitmap(jpeg(base64));
+  const { width, height } = captureSize(picture.width, picture.height);
   const canvas = document.createElement("canvas");
-  Object.assign(canvas, captureSize(picture.width, picture.height));
-  canvas.getContext("2d")!.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  Object.assign(canvas, back.a === 0 ? { width: height, height: width } : { width, height });
+  const context = canvas.getContext("2d")!;
+  context.setTransform(back.a, back.b, back.c, back.d, canvas.width / 2, canvas.height / 2);
+  context.drawImage(picture, -width / 2, -height / 2, width, height);
   picture.close();
-  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error("capture"))), "image/jpeg", 0.75));
+  return new Promise((done, fail) => canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error("capture"))), "image/jpeg", 0.8));
 }
 
 /** On a Raspberry Pi, the screen is really off during a standby (rule 45). */
