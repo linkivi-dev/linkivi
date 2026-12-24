@@ -10,6 +10,7 @@
   @Action
 </div>
 <nav class="tabs" aria-label="@T["Settings"]">
+  <a href="@Updates" aria-current="@Current(Updates)">@T["UpdatesTab"]<UpdateMark Count="PlayersToUpdate" /></a>
   <a href="@Account" aria-current="@Current(Account)">@T["AccountTab"]</a>
   <a href="@Applications" aria-current="@Current(Applications)">@T["ApplicationsTab"]</a>
   <a href="@Widgets" aria-current="@Current(Widgets)">@T["WidgetsTab"]</a>
@@ -29,6 +30,7 @@
 </nav>
 
 @code {
+  public const string Updates = "/settings/updates";
   public const string Account = "/account";
   public const string Applications = "/settings/apps";
   public const string Widgets = "/settings/widgets";
@@ -38,6 +40,10 @@
   public const string Company = "/organization/settings";
   public const string Journal = "/organization/journal";
   public const string Offer = "/organization/offer";
+
+  /// <summary>The players a later version waits for, given by the layout (ecrans.md, rule 63).</summary>
+  [CascadingParameter(Name = UpdateMark.Players)]
+  public int PlayersToUpdate { get; set; }
 
   /// <summary>The owner and the administrators also see the company's tabs.</summary>
   [Parameter]

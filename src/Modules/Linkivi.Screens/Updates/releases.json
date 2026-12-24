@@ -1,0 +1,31 @@
+[
+  {
+    "version": null,
+    "date": "2026-12-24",
+    "better": [
+      { "fr": "Mise à jour du player depuis Linkivi, sans se déplacer", "en": "Player updates from Linkivi, without going to the screen" },
+      { "fr": "Mise à jour automatique la nuit, entre 3 h et 4 h, après une première mise à jour réussie depuis Linkivi (Android 12 ou plus)", "en": "Automatic updates at night, between 3 and 4 am, after a first successful update from Linkivi (Android 12 or later)", "player": "androidtv" }
+    ],
+    "fixed": []
+  },
+  {
+    "version": "1.0.478",
+    "date": "2026-12-24",
+    "better": [
+      { "fr": "La mise en veille éteint vraiment l’écran", "en": "Standby really switches the screen off", "player": "raspberry" },
+      { "fr": "Aperçu de l’écran depuis Linkivi", "en": "Preview of the screen from Linkivi" },
+      { "fr": "Redémarrage du player à distance", "en": "Remote restart of the player" }
+    ],
+    "fixed": [
+      { "fr": "Un écran en veille retrouve seul sa connexion après une coupure", "en": "A sleeping screen gets its connection back by itself after a network cut" }
+    ]
+  },
+  {
+    "version": "1.0.457",
+    "date": "2026-12-23",
+    "better": [
+      { "fr": "Les vidéos passent par le lecteur de l’appareil quand son navigateur ne sait pas les lire", "en": "Videos use the device’s own player when its browser cannot read them", "player": "androidtv" }
+    ],
+    "fixed": []
+  }
+]

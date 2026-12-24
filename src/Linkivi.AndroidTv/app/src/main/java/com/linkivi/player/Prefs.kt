@@ -19,6 +19,16 @@ class Prefs(context: Context) {
         get() = store.getBoolean("askedAutostart", false)
         set(value) = store.edit().putBoolean("askedAutostart", value).apply()
 
+    /** The version being installed without a question; if the app comes back in it, updates at night are allowed (players.md, rule 50). */
+    var silentVersion: String?
+        get() = store.getString("silentVersion", null)
+        set(value) = store.edit().putString("silentVersion", value).commit().let { }
+
+    /** This device already updated the app by itself, without asking anyone. */
+    var silentWorks: Boolean
+        get() = store.getBoolean("silentWorks", false)
+        set(value) = store.edit().putBoolean("silentWorks", value).apply()
+
     val playerUrl: String get() = server.trimEnd('/') + "/player"
 
     companion object {

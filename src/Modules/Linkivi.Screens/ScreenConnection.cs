@@ -186,8 +186,12 @@ internal sealed class ScreenConnection(
             set => set.SetProperty(c => c.LastSeenAt, (DateTimeOffset?)null)
                 .SetProperty(c => c.PlayerType, (string?)null)
                 .SetProperty(c => c.PlayerVersion, (string?)null)
+                .SetProperty(c => c.System, (string?)null)
+                .SetProperty(c => c.UpdateMode, (string?)null)
                 .SetProperty(c => c.ConfirmedRevision, (string?)null),
             cancellationToken).ConfigureAwait(false);
+        // The update asked for the device before it does not concern this one.
+        await db.Updates.Where(u => u.ScreenId == screenId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         signals.Close(screenId);
         await journal.RecordAsync(new Activity(ActivityKind.ScreenDeviceReplaced, screen.Name, screen.Id, Zones: [screen.ZoneId]), cancellationToken).ConfigureAwait(false);
         return ScreenOutcome.Done;

@@ -50,6 +50,7 @@
     <string name="update">Mise à jour de l\'app</string>
     <string name="update_available">Version {0} disponible · Installer</string>
     <string name="update_downloading">Téléchargement de la version {0}… {1} %</string>
+    <string name="update_installing">Installation…</string>
     <string name="update_confirm">Confirmez l\'installation dans la fenêtre d\'Android</string>
     <string name="update_permission">Autorisez Linkivi à installer des applications, puis revenez ici et appuyez à nouveau</string>
     <string name="update_failed">La mise à jour a échoué ({0}) · Réessayer</string>

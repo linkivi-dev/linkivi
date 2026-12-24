@@ -10,6 +10,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 
 sys.dont_write_bytecode = True
 BRIDGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../package/usr/lib/linkivi/bridge")
@@ -122,6 +123,47 @@ class ChannelTest(unittest.TestCase):
         # La relance demandée par l'autre site n'a rien fait : l'image a pu être prise et donnée ensuite.
         self.assertIn(json.dumps('window.linkiviShellAnswer?.(7, "aW1hZ2U=")'), said)
         self.assertEqual(said.count("relance demandée"), 1)
+
+
+class UpdateTest(unittest.TestCase):
+    """L'écran pose sa demande, puis dit à la page ce que « update » écrit."""
+
+    def follow(self, states, folder):
+        bridge.UPDATE_ASK, bridge.UPDATE_STATE = os.path.join(folder, "update-ask"), os.path.join(folder, "update-state")
+        with open(bridge.UPDATE_STATE, "w", encoding="utf-8") as state:
+            state.write("failed:download")
+        os.utime(bridge.UPDATE_STATE, ns=(1, 1))
+        clock = [0]
+
+        def sleep(_):
+            clock[0] += 1
+            if states:
+                with open(bridge.UPDATE_STATE, "w", encoding="utf-8") as state:
+                    state.write(states.pop(0))
+                os.utime(bridge.UPDATE_STATE, ns=(clock[0] * 10, clock[0] * 10))
+
+        told = []
+        page = bridge.Bridge("https://app.exemple.test", None, None, "")
+        page._say_update = told.append
+        with unittest.mock.patch.object(bridge.time, "sleep", sleep), unittest.mock.patch.object(bridge.time, "monotonic", lambda: clock[0]):
+            page._update()
+        return told, clock[0]
+
+    def test_the_page_follows_the_update_and_an_old_failure_is_not_taken_for_a_new_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            told, _ = self.follow(["downloading:0", "downloading:0", "downloading:60", "installing", "failed:install"], folder)
+            self.assertEqual(told, ["downloading:0", "downloading:60", "installing", "failed:install"])
+            self.assertTrue(os.path.exists(bridge.UPDATE_ASK))
+
+    def test_the_same_failure_again_is_told_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.follow(["failed:download"], folder)[0], ["failed:download"])
+
+    def test_nothing_that_starts_within_a_minute_is_a_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            told, waited = self.follow([], folder)
+            self.assertEqual(told, ["failed:install"])
+            self.assertLess(waited, 65)
 
 
 if __name__ == "__main__":

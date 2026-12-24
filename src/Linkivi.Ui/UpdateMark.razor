@@ -1,0 +1,14 @@
+@* How many players wait for an update, on « Réglages » and on its tab (ecrans.md, rule 63). Always there, even empty: remote.js swaps it when an
+   update ends. *@
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SettingsTabs> T
+
+<span class="update-mark" data-remote-live>@if (Count > 0) {<span class="nav-count"><span aria-hidden="true">@Count</span><span class="sr-only">@T[Count == 1 ? "ToUpdateOne" : "ToUpdateMany", Count]</span></span>}</span>
+
+@code {
+  /// <summary>The name of the value the layout gives to the page, for the tabs of Réglages.</summary>
+  public const string Players = "PlayersToUpdate";
+
+  [Parameter, EditorRequired]
+  public int Count { get; set; }
+}

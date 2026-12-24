@@ -28,13 +28,23 @@ export interface Config {
   browserLanguage: string;
   type: string;
   version: string;
+  /** The system of the device, such as « Android 14 », and how it can update its player (players.md, rule 48); undefined when it does not say. */
+  system: string | undefined;
+  update: string | undefined;
   /** The build of this page's player, to compare with the one the server serves (players.md, rule 11 bis). */
   build: string;
 }
 
+interface Shell {
+  type?: string;
+  version?: string;
+  system?: string;
+  update?: string;
+}
+
 declare global {
   interface Window {
-    LinkiviShell?: { type?: string; version?: string };
+    LinkiviShell?: Shell;
   }
 }
 
@@ -57,29 +67,35 @@ export function readConfig(): Config {
     browserLanguage: document.documentElement.lang,
     type: shell?.type ?? "web",
     version: shell?.version ?? playerVersion,
+    system: shell?.system,
+    update: shell?.update,
     build: data["build"] ?? "",
   };
 }
 
 /**
  * A shell that only opens a browser on the player gives its type and version in the address (Raspberry Pi, players.md, rule 31;
- * ADR 0028): « /player?shell=raspberry&version=1.0.12 ». Only short plain words are taken.
+ * ADR 0028): « /player?shell=raspberry&version=1.0.12&update=auto ». Only short plain words are taken.
  */
-export function shellOfAddress(search: string): { type: string; version?: string } | undefined {
+export function shellOfAddress(search: string): (Shell & { type: string }) | undefined {
   const query = new URLSearchParams(search);
   const type = query.get("shell");
   const version = query.get("version");
   if (!type || !/^[a-z]{1,20}$/.test(type)) {
     return undefined;
   }
-  return version && /^[0-9][0-9.]{0,19}$/.test(version) ? { type, version } : { type };
+  return {
+    type,
+    ...(version && /^[0-9][0-9.]{0,19}$/.test(version) ? { version } : {}),
+    ...(query.get("update") === "auto" ? { update: "auto" } : {}),
+  };
 }
 
 /** A shell that cannot set window.LinkiviShell before the page (Android TV, ADR 0023) gives it through its bridge. */
-function shellOfBridge(): { type?: string; version?: string } | undefined {
+export function shellOfBridge(): Shell | undefined {
   try {
     const text = window.LinkiviNative?.shell();
-    return text ? (JSON.parse(text) as { type?: string; version?: string }) : undefined;
+    return text ? (JSON.parse(text) as Shell) : undefined;
   } catch {
     return undefined;
   }

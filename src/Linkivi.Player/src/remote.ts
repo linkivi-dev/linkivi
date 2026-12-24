@@ -1,8 +1,9 @@
-// What a person asks of this device from the back-office (players.md, rules 43 to 47; ADR 0051): start the player again, take every file
-// again, give an image. The device says it received the order first; a server that answers « too late » leaves it undone.
+// What a person asks of this device from the back-office (players.md, rules 43 to 49; ADR 0051): start the player again, take every file
+// again, give an image, install a later version. The device says it received the order first; a server that answers « too late » leaves it undone.
 import { captureFailed, download, progress, receive, sendCapture } from "./api.ts";
 import { nativeBridge, uniqueFiles, type NativeBridge } from "./native.ts";
 import { piShell, type PiShell } from "./pi.ts";
+import { updatePlayer } from "./shellUpdate.ts";
 import { renew } from "./store.ts";
 import type { Command } from "./schedule.ts";
 
@@ -31,6 +32,8 @@ export async function obey(token: string, command: Command, playing: Playing): P
     restart();
   } else if (command.action === "refresh") {
     await refresh(token, command.id, playing);
+  } else if (command.action === "update") {
+    await updatePlayer(token, command.id);
   }
 }
 

@@ -1,0 +1,10 @@
+# La mise à jour demandée depuis Linkivi (players.md, règle 49 ; ADR 0052) : l'écran n'a pas le droit d'installer, il pose ce fichier.
+[Unit]
+Description=Linkivi : mise à jour demandée depuis Linkivi
+
+[Path]
+PathExists=/run/linkivi/update-ask
+Unit=linkivi-update.service
+
+[Install]
+WantedBy=multi-user.target

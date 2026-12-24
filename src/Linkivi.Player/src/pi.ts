@@ -1,9 +1,10 @@
-// What Chromium's launcher on a Raspberry Pi does for the page (players.md, rules 44, 45 and 47; ADR 0051): `linkiviShell` takes an order as
+// What Chromium's launcher on a Raspberry Pi does for the page (players.md, rules 44, 45, 47 and 49; ADR 0051 and 0052): `linkiviShell` takes an order as
 // JSON, `linkiviShellAnswer` receives the answer. Absent in a browser, in the Android app and on a Pi whose package is older.
 declare global {
   interface Window {
     linkiviShell?: (order: string) => void;
     linkiviShellAnswer?: (id: number, image: string | null) => void;
+    linkiviShellUpdate?: (state: string) => void;
   }
 }
 
@@ -14,6 +15,8 @@ export interface PiShell {
   screen(on: boolean): void;
   /** The picture of the page, a JPEG in base64. */
   capture(): Promise<string>;
+  /** The Pi installs the package that Linkivi serves; `tell` receives where it stands, as `updated` of the Android app gives it. */
+  update(tell: (state: string) => void): void;
 }
 
 const waiting = new Map<number, { done: (image: string) => void; fail: (error: Error) => void }>();
@@ -34,6 +37,10 @@ export function piShell(): PiShell | null {
       return true;
     },
     screen: (on) => send(JSON.stringify({ do: "screen", on })),
+    update(tell) {
+      window.linkiviShellUpdate = tell;
+      send(JSON.stringify({ do: "update" }));
+    },
     capture: () =>
       new Promise((done, fail) => {
         const id = ++last;

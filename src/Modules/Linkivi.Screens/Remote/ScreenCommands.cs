@@ -9,17 +9,22 @@ namespace Linkivi.Screens.Remote;
 /// </summary>
 internal sealed class ScreenCommands(ScreensDbContext db, ScreenDirectory directory, ScreenSignals signals, TimeProvider clock)
 {
-    /// <summary>What the device reads on its stream: « restart », « refresh » (take every file again) or « capture ».</summary>
+    /// <summary>What the device reads on its stream: « restart », « refresh » (take every file again), « update » or « capture ».</summary>
     public static string OrderOf(Guid id, string action) => JsonSerializer.Serialize(new { id, action });
 
-    public static string OrderOf(ScreenCommand command) => OrderOf(command.Id, command.Action == RemoteAction.Restart ? "restart" : "refresh");
+    public static string OrderOf(ScreenCommand command) => OrderOf(command.Id, command.Action switch
+    {
+        RemoteAction.Restart => "restart",
+        RemoteAction.Update => "update",
+        _ => "refresh",
+    });
 
     /// <summary>The orders a device that opens its stream has not received yet, those of the last minute only.</summary>
     public async Task<IReadOnlyList<string>> WaitingAsync(Guid screenId, CancellationToken cancellationToken = default)
     {
         var since = clock.GetUtcNow() - ScreenCommand.ValidFor;
         var waiting = await db.Commands.AsNoTracking()
-            .Where(c => c.ScreenId == screenId && c.State == CommandState.Sent && c.AskedAt > since && (c.Action == RemoteAction.Restart || c.Action == RemoteAction.Publish))
+            .Where(c => c.ScreenId == screenId && c.State == CommandState.Sent && c.AskedAt > since && c.Action != RemoteAction.Sleep && c.Action != RemoteAction.Wake)
             .OrderBy(c => c.AskedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
         return waiting.Select(OrderOf).ToList();
     }
@@ -134,15 +139,24 @@ internal sealed class ScreenCommands(ScreensDbContext db, ScreenDirectory direct
         }).ToList();
         db.Commands.AddRange(commands);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var screen in screens)
+        foreach (var command in commands)
         {
-            var kept = await db.Commands.Where(c => c.ScreenId == screen.Id).OrderByDescending(c => c.AskedAt).Select(c => c.AskedAt)
-                .Skip(ScreenCommand.Kept - 1).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            await db.Commands.Where(c => c.ScreenId == screen.Id && c.AskedAt < kept).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await SendAsync(command, cancellationToken).ConfigureAwait(false);
         }
 
-        commands.Where(c => c.IsOrder).ToList().ForEach(c => signals.Order(c.ScreenId, OrderOf(c)));
         return commands;
+    }
+
+    /// <summary>A saved action leaves for the device, unless it is in its state; only the last ones of the screen are kept.</summary>
+    public async Task SendAsync(ScreenCommand command, CancellationToken cancellationToken = default)
+    {
+        var kept = await db.Commands.Where(c => c.ScreenId == command.ScreenId).OrderByDescending(c => c.AskedAt).Select(c => c.AskedAt)
+            .Skip(ScreenCommand.Kept - 1).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        await db.Commands.Where(c => c.ScreenId == command.ScreenId && c.AskedAt < kept).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        if (command.IsOrder)
+        {
+            signals.Order(command.ScreenId, OrderOf(command));
+        }
     }
 
     /// <summary>The next sleep or wake asked after a late one, unless it is dropped too: the screen already follows it.</summary>

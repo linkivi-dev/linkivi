@@ -328,8 +328,18 @@ public sealed record PlayerWeatherHour(DateTimeOffset At, double Temperature, st
 /// <summary>A day: its date (« 2026-12-11 »), lowest and highest temperatures in °C, its sky.</summary>
 public sealed record PlayerWeatherDay(string Date, double Min, double Max, string Sky);
 
-/// <summary>Sign of life: the player's type (web, Android TV…) and version, and the revision it shows.</summary>
-public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision);
+/// <summary>
+/// Sign of life: the player's type (web, Android TV…) and version, and the revision it shows. <paramref name="System"/> is that of the device,
+/// such as « Android 14 »; <paramref name="Update"/> how it can update its player when asked: « auto », « confirm » (someone must touch
+/// « Install » on the device), « setup » (a permission is missing), « store » (Google Play does it), or null when it does not know how.
+/// </summary>
+public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision, string? System = null, string? Update = null);
+
+/// <summary>
+/// Where the update of the player stands: « downloading » with its <paramref name="Percent"/>, « installing », « confirm » (the question is on the
+/// device) or « failed » with its <paramref name="Reason"/>, « download », « install », « refused » or « unsupported ».
+/// </summary>
+public sealed record PlayerUpdateNews(string State, int Percent = 0, string? Reason = null);
 
 /// <summary>The delays of the player, in seconds; shorter in the tests.</summary>
 public sealed class PlayerOptions

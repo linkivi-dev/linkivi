@@ -6,6 +6,7 @@ export type PlayerState = components["schemas"]["PlayerState"];
 export type PlayerImage = components["schemas"]["PlayerImage"];
 export type PlayerHeartbeat = components["schemas"]["PlayerHeartbeat"];
 export type PairingDevice = components["schemas"]["PairingDevice"];
+export type PlayerUpdateNews = components["schemas"]["PlayerUpdateNews"];
 export type PlayerFeed = components["schemas"]["PlayerFeed"];
 
 const prefix = "/api/player/v1";
@@ -66,6 +67,18 @@ export async function receive(token: string, id: string): Promise<boolean> {
 /** How far the device is in taking all its files again, from 0 to 100 (rule 46). */
 export async function progress(token: string, id: string, percent: number): Promise<void> {
   await send(token, `commands/${id}/progress`, { percent } satisfies components["schemas"]["PlayerRefresh"]);
+}
+
+/** Where the update of the player stands (rule 49); false when it is over for the server. */
+export async function tellUpdate(token: string, id: string, news: PlayerUpdateNews): Promise<boolean> {
+  const response = await fetch(`${prefix}/updates/${id}`, {
+    method: "POST",
+    headers: { ...bearer(token), "Content-Type": "application/json" },
+    body: JSON.stringify(news),
+  });
+  if (response.status === 404) return false;
+  await checked(response);
+  return true;
 }
 
 export async function sendCapture(token: string, id: string, image: Blob): Promise<void> {

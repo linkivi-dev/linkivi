@@ -53,7 +53,7 @@ watch_server() {
 /usr/lib/linkivi/network wait
 starts=()
 while true; do
-  url="$server/player?shell=raspberry&version=$version"
+  url="$server/player?shell=raspberry&version=$version&update=auto"
   offline=false
   if reachable; then
     touch "$loaded"

@@ -1,0 +1,57 @@
+@* « Tout mettre à jour » (ecrans.md, rules 66 and 67): those that need nobody, those to tick, those left aside. *@
+@inject IStringLocalizer<UpdateText> T
+
+<div class="overlay">
+  <form class="modal" method="post" action="@UpdateWords.Path" role="dialog" aria-modal="true" aria-labelledby="all-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="_handler" value="@PlayerUpdatesPage.FormId" />
+    <div class="modal-head">
+      <h2 id="all-title">@T["AllTitle"]</h2>
+      <a class="modal-close" href="@UpdateWords.Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-body">
+      <p>@T["AllLead"]</p>
+      <div>
+        <h3>@T["AllAlone"]</h3>
+        <ul class="update-list">
+          @foreach (var player in Players.Where(p => p.Ready && !p.OnDevice))
+          {
+            <li><span><b>@player.Name</b> <span class="muted">@UpdateWords.Device(player, T)</span></span><span class="muted">@player.Version → @player.Offered</span></li>
+          }
+        </ul>
+      </div>
+      @if (Players.Where(p => p.Ready && p.OnDevice).ToList() is { Count: > 0 } onDevice)
+      {
+        <div>
+          <h3>@T["AllOnDevice"]</h3>
+          @foreach (var player in onDevice)
+          {
+            <label class="update-pick"><input type="checkbox" name="Pick" value="@player.ScreenId" /><span><b>@player.Name</b> <span class="muted">@UpdateWords.Device(player, T)</span></span><span class="muted">@player.Version → @player.Offered</span></label>
+          }
+          <div class="remote-note is-warn"><Icon Name="alert" Class="i-sm" /><span><b>@T["NotAutomatic"]</b>@T["WarnText"]</span></div>
+        </div>
+      }
+      @if (Players.Where(p => p.Line == PlayerLine.Offline && p.IsLate).ToList() is { Count: > 0 } offline)
+      {
+        <div>
+          <h3>@T["AllOffline"]</h3>
+          <ul class="update-list">
+            @foreach (var player in offline)
+            {
+              <li><span><b>@player.Name</b> <span class="muted">@UpdateWords.Device(player, T)</span></span><span class="muted">@player.Version</span></li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@UpdateWords.Path">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" name="Do" value="all" data-show="update"><Icon Name="download" Class="i-sm" />@T["AllGo"]</button>
+    </div>
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public IReadOnlyList<PlayerStatus> Players { get; set; } = [];
+}

@@ -7,8 +7,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Android 10 et plus ne laissent démarrer l'app seule à l'allumage qu'avec « afficher par-dessus les autres applications ». -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Mise à jour hors Google Play (players.md, règle 27 bis) : Android demande toujours la confirmation de la personne. -->
+    <!-- Mise à jour hors Google Play (players.md, règle 27 bis) : avant Android 12, Android demande toujours la confirmation de la personne. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12 et plus : l'app se met à jour elle-même sans question (players.md, règles 49 et 50 ; ADR 0052). -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

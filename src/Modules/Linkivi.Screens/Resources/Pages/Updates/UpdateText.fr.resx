@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Mise à jour des players</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Browser" xml:space="preserve"><value>Navigateur</value></data>
+  <data name="To" xml:space="preserve"><value>vers</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucun écran pour l’instant</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Connectez un premier écran : la version de son player s’affichera ici.</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connecter un écran</value></data>
+  <data name="LatestLabel" xml:space="preserve"><value>Dernière version</value></data>
+  <data name="AllCurrent" xml:space="preserve"><value>Tous vos players sont à jour</value></data>
+  <data name="AvailableTitle" xml:space="preserve"><value>Mise à jour disponible · version {0}</value></data>
+  <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="ConcernedOne" xml:space="preserve"><value>1 player concerné</value></data>
+  <data name="ConcernedMany" xml:space="preserve"><value>{0} players concernés</value></data>
+  <data name="ConcernedParts" xml:space="preserve"><value>{0} : {1}</value></data>
+  <data name="PartReadyOne" xml:space="preserve"><value>1 prêt</value></data>
+  <data name="PartReadyMany" xml:space="preserve"><value>{0} prêts</value></data>
+  <data name="PartGoingOne" xml:space="preserve"><value>1 en cours</value></data>
+  <data name="PartGoingMany" xml:space="preserve"><value>{0} en cours</value></data>
+  <data name="PartOnDeviceOne" xml:space="preserve"><value>1 avec confirmation sur l’appareil</value></data>
+  <data name="PartOnDeviceMany" xml:space="preserve"><value>{0} avec confirmation sur l’appareil</value></data>
+  <data name="PartToConfirmOne" xml:space="preserve"><value>1 à confirmer sur l’appareil</value></data>
+  <data name="PartToConfirmMany" xml:space="preserve"><value>{0} à confirmer sur l’appareil</value></data>
+  <data name="PartByHandOne" xml:space="preserve"><value>1 pas encore à distance</value></data>
+  <data name="PartByHandMany" xml:space="preserve"><value>{0} pas encore à distance</value></data>
+  <data name="PartOfflineOne" xml:space="preserve"><value>1 hors ligne</value></data>
+  <data name="PartOfflineMany" xml:space="preserve"><value>{0} hors ligne</value></data>
+  <data name="UpdateAll" xml:space="preserve"><value>Tout mettre à jour ({0})</value></data>
+  <data name="Interrupts" xml:space="preserve"><value>L’écran continue de diffuser pendant le téléchargement, puis s’interrompt une dizaine de secondes.</value></data>
+  <data name="WarnTitle" xml:space="preserve"><value>Android 9 à 11 : la mise à jour n’est pas automatique</value></data>
+  <data name="NotAutomatic" xml:space="preserve"><value>La mise à jour n’est pas automatique</value></data>
+  <data name="WarnText" xml:space="preserve"><value>Quelqu’un doit toucher « Installer » sur l’appareil. La question reste à l’écran, à la place de vos contenus, tant que personne n’y répond.</value></data>
+  <data name="Better" xml:space="preserve"><value>Améliorations</value></data>
+  <data name="Fixed" xml:space="preserve"><value>Correctifs</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Vous voyez les versions. Pour mettre à jour un player, demandez à un administrateur.</value></data>
+  <data name="FilterLabel" xml:space="preserve"><value>Players montrés</value></data>
+  <data name="FilterLate" xml:space="preserve"><value>À mettre à jour ({0})</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Tous ({0})</value></data>
+  <data name="ZoneLabel" xml:space="preserve"><value>Zone {0}</value></data>
+  <data name="PlayersOne" xml:space="preserve"><value>1 player</value></data>
+  <data name="PlayersMany" xml:space="preserve"><value>{0} players</value></data>
+  <data name="NoneLate" xml:space="preserve"><value>Aucun player à mettre à jour.</value></data>
+  <data name="Before" xml:space="preserve"><value>Versions précédentes</value></data>
+  <data name="LineCurrent" xml:space="preserve"><value>À jour</value></data>
+  <data name="LineBrowser" xml:space="preserve"><value>Toujours à jour</value></data>
+  <data name="LineStore" xml:space="preserve"><value>Mis à jour par Google Play</value></data>
+  <data name="LineNeverConnected" xml:space="preserve"><value>Jamais connecté</value></data>
+  <data name="LineAvailable" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="LineTooOld" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="LineSetup" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="LineOffline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="LineWaiting" xml:space="preserve"><value>En attente</value></data>
+  <data name="LineDownloading" xml:space="preserve"><value>Téléchargement {0} %</value></data>
+  <data name="LineInstalling" xml:space="preserve"><value>Installation</value></data>
+  <data name="LineToConfirm" xml:space="preserve"><value>À confirmer sur l’appareil</value></data>
+  <data name="LineFailed" xml:space="preserve"><value>Échec</value></data>
+  <data name="HintWaiting" xml:space="preserve"><value>Après l’écran en cours.</value></data>
+  <data name="HintInstalling" xml:space="preserve"><value>L’écran s’interrompt une dizaine de secondes.</value></data>
+  <data name="HintOffline" xml:space="preserve"><value>À mettre à jour quand l’écran reviendra.</value></data>
+  <data name="NoteOnDevice" xml:space="preserve"><value>La mise à jour n’est pas automatique : quelqu’un doit toucher « Installer » sur l’appareil.</value></data>
+  <data name="NoteToConfirm" xml:space="preserve"><value>Touchez « Installer » sur l’appareil. La question reste à l’écran, à la place de vos contenus, tant que personne n’y répond.</value></data>
+  <data name="NoteSetup" xml:space="preserve"><value>L’appareil n’autorise pas encore la mise à jour à distance. Sur l’appareil, ouvrez les réglages cachés, puis Actions, et activez « Démarrer à l’allumage » et « Installer ». À faire une seule fois.</value></data>
+  <data name="NoteTooOld" xml:space="preserve"><value>Cette version ne peut pas être mise à jour à distance. Sur l’appareil, ouvrez les réglages cachés, puis Actions › Installer. À faire une seule fois.</value></data>
+  <data name="NoteTonight" xml:space="preserve"><value>Se mettra à jour seul cette nuit, entre 3 h et 4 h.</value></data>
+  <data name="WhyOffline" xml:space="preserve"><value>Hors ligne : laissé de côté.</value></data>
+  <data name="WhySilent" xml:space="preserve"><value>L’écran n’a pas reçu la demande. Il garde sa version.</value></data>
+  <data name="WhyDownload" xml:space="preserve"><value>Téléchargement interrompu. L’écran garde sa version.</value></data>
+  <data name="WhyInstall" xml:space="preserve"><value>L’installation n’a pas abouti. L’écran garde sa version.</value></data>
+  <data name="WhyLost" xml:space="preserve"><value>L’écran n’a plus donné de nouvelles pendant la mise à jour. Vérifiez-le sur place.</value></data>
+  <data name="WhyRefused" xml:space="preserve"><value>Refusée sur l’appareil. L’écran garde sa version.</value></data>
+  <data name="WhyUnanswered" xml:space="preserve"><value>Personne n’a répondu sur l’appareil en une journée.</value></data>
+  <data name="WhyUnsupported" xml:space="preserve"><value>L’appareil n’autorise pas la mise à jour à distance.</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="UpdateOf" xml:space="preserve"><value>Mettre à jour : {0}</value></data>
+  <data name="RetryOf" xml:space="preserve"><value>Réessayer : {0}</value></data>
+  <data name="DownloadOf" xml:space="preserve"><value>Téléchargement pour {0}</value></data>
+  <data name="DeviceTitle" xml:space="preserve"><value>Mettre à jour « {0} » ?</value></data>
+  <data name="DeviceAdvice" xml:space="preserve"><value>Envoyez-la quand quelqu’un est devant l’appareil.</value></data>
+  <data name="SendAnyway" xml:space="preserve"><value>Envoyer quand même</value></data>
+  <data name="AllTitle" xml:space="preserve"><value>Tout mettre à jour</value></data>
+  <data name="AllLead" xml:space="preserve"><value>Les écrans se mettent à jour l’un après l’autre. Chacun continue de diffuser pendant le téléchargement, puis s’interrompt une dizaine de secondes.</value></data>
+  <data name="AllAlone" xml:space="preserve"><value>Se mettent à jour</value></data>
+  <data name="AllOnDevice" xml:space="preserve"><value>Android 9 à 11, avec quelqu’un sur place</value></data>
+  <data name="AllOffline" xml:space="preserve"><value>Hors ligne, laissés de côté</value></data>
+  <data name="AllGo" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="StartedOne" xml:space="preserve"><value>Le player de « {0} » se met à jour.</value></data>
+  <data name="StartedOnDevice" xml:space="preserve"><value>Mise à jour envoyée à « {0} ». Il faudra toucher « Installer » sur l’appareil.</value></data>
+  <data name="StartedMany" xml:space="preserve"><value>{0} players se mettent à jour, l’un après l’autre.</value></data>
+  <data name="LeftAsideOne" xml:space="preserve"><value>1 écran hors ligne est laissé de côté.</value></data>
+  <data name="LeftAsideMany" xml:space="preserve"><value>{0} écrans hors ligne sont laissés de côté.</value></data>
+  <data name="ErrorOffline" xml:space="preserve"><value>« {0} » est hors ligne : il n’a rien reçu.</value></data>
+  <data name="ErrorNothing" xml:space="preserve"><value>Aucun player à mettre à jour maintenant.</value></data>
+  <data name="TrayLabel" xml:space="preserve"><value>Mise à jour des players</value></data>
+  <data name="TrayBusy" xml:space="preserve"><value>Mise à jour de {0} players</value></data>
+  <data name="Fold" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Unfold" xml:space="preserve"><value>Afficher</value></data>
+  <data name="TrayStopped" xml:space="preserve"><value>Mise à jour arrêtée</value></data>
+  <data name="TrayFailedOne" xml:space="preserve"><value>1 échec</value></data>
+  <data name="TrayFailedMany" xml:space="preserve"><value>{0} échecs</value></data>
+  <data name="TrayDoneOne" xml:space="preserve"><value>1 player à jour</value></data>
+  <data name="TrayDoneMany" xml:space="preserve"><value>{0} players à jour</value></data>
+  <data name="TrayToConfirm" xml:space="preserve"><value>{0} à confirmer</value></data>
+  <data name="TrayTouch" xml:space="preserve"><value>À confirmer sur l’appareil : touchez « Installer ».</value></data>
+  <data name="TrayCurrent" xml:space="preserve"><value>Version {0}, à jour</value></data>
+  <data name="TrayLeft" xml:space="preserve"><value>Pas mis à jour : arrêt après l’échec</value></data>
+</root>

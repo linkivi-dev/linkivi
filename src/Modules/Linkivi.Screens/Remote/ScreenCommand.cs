@@ -10,6 +10,9 @@ public enum RemoteAction
     Wake,
     Restart,
     Publish,
+
+    /// <summary>The player installs a later version (rule 62), asked in Réglages and not in the menus of a screen.</summary>
+    Update,
 }
 
 /// <summary>Where an action stands: sent, received by the screen, or dropped after a minute (rule 59).</summary>
@@ -46,8 +49,11 @@ internal sealed class ScreenCommand : IOrganizationOwned
     /// <summary>For a sleep or a wake: the standby before it, put back when the screen did not receive it.</summary>
     public string? Undo { get; set; }
 
-    /// <summary>A restart and a publication are orders sent on the stream; a sleep and a wake are in the state of the screen.</summary>
-    public bool IsOrder => Action is RemoteAction.Restart or RemoteAction.Publish;
+    /// <summary>For an update: the version to install.</summary>
+    public string? Version { get; set; }
+
+    /// <summary>A sleep and a wake are in the state of the screen; the others are orders sent on the stream.</summary>
+    public bool IsOrder => Action is not (RemoteAction.Sleep or RemoteAction.Wake);
 }
 
 /// <summary>The standby of a screen at a moment: the one asked by hand, and « Rallumer ».</summary>

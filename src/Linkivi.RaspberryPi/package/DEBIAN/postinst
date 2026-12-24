@@ -6,6 +6,7 @@ if [ "$1" = configure ]; then
     /usr/lib/linkivi/setup
     if [ -n "${2:-}" ] && [ -d /run/systemd/system ]; then
       systemctl daemon-reload || true
+      systemctl restart linkivi-update-ask.path || true
       systemctl try-restart linkivi-kiosk.service linkivi-network.service || true
     fi
   else

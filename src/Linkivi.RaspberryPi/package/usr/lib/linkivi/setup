@@ -69,6 +69,7 @@ unit daemon-reload
 unit reload NetworkManager.service
 unit enable linkivi-network.service
 unit enable linkivi-update.timer
+unit enable linkivi-update-ask.path
 if [ "$(linkivi_conf MODE)" = desktop ]; then
   exit 0
 fi

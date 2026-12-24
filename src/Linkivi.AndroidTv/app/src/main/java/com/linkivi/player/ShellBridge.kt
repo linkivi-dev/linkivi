@@ -1,5 +1,6 @@
 package com.linkivi.player
 
+import android.os.Build
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,9 +16,15 @@ class ShellBridge(
     private val onForget: () -> Unit,
     private val onRestart: () -> Unit,
     private val picture: WindowPicture,
+    private val update: AppUpdate,
 ) {
     @JavascriptInterface
-    fun shell(): String = JSONObject().put("type", "androidtv").put("version", BuildConfig.VERSION_NAME).toString()
+    fun shell(): String = JSONObject()
+        .put("type", "androidtv")
+        .put("version", BuildConfig.VERSION_NAME)
+        .put("system", "Android ${Build.VERSION.RELEASE}")
+        .put("update", update.mode())
+        .toString()
 
     @JavascriptInterface
     fun keep(token: String, urls: String) {
@@ -77,6 +84,12 @@ class ShellBridge(
 
     @JavascriptInterface
     fun captured(): String = picture.taken()
+
+    @JavascriptInterface
+    fun update() = update.installFromLinkivi()
+
+    @JavascriptInterface
+    fun updated(): String = update.told()
 
     @JavascriptInterface
     fun forget() {

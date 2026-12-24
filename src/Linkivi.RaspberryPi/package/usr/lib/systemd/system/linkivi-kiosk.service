@@ -11,6 +11,9 @@ Type=simple
 PAMName=login
 # Le téléviseur s'éteint et s'allume par /dev/cec* (players.md, règle 45).
 SupplementaryGroups=video
+# /run/linkivi, où l'écran peut demander sa mise à jour (players.md, règle 49) ; gardé pendant que l'installation relance ce service.
+RuntimeDirectory=linkivi
+RuntimeDirectoryPreserve=yes
 TTYPath=/dev/tty1
 StandardInput=tty
 StandardOutput=journal

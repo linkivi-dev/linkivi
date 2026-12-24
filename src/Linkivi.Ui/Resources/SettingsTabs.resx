@@ -14,4 +14,7 @@
   <data name="CompanyTab" xml:space="preserve"><value>Company</value></data>
   <data name="JournalTab" xml:space="preserve"><value>Journal</value></data>
   <data name="OfferTab" xml:space="preserve"><value>Offer</value></data>
+  <data name="UpdatesTab" xml:space="preserve"><value>Player updates</value></data>
+  <data name="ToUpdateOne" xml:space="preserve"><value>1 player to update</value></data>
+  <data name="ToUpdateMany" xml:space="preserve"><value>{0} players to update</value></data>
 </root>

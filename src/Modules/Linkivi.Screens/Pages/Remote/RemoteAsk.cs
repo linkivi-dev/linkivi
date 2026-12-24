@@ -12,7 +12,7 @@ public sealed record RemoteAsk(RemoteAction Action, RemoteTarget Target, bool Fr
 
     public static RemoteAsk? Read(string? posted) =>
         posted?.Split(':') is [var action, ("zone" or "screen") and var kind, var id, .. var rest]
-        && Enum.TryParse<RemoteAction>(action, out var asked) && Enum.IsDefined(asked) && Guid.TryParse(id, out var target)
+        && Enum.TryParse<RemoteAction>(action, out var asked) && Enum.IsDefined(asked) && asked != RemoteAction.Update && Guid.TryParse(id, out var target)
             ? new(asked, new(target, kind == "zone"), rest is ["tab"])
             : null;
 

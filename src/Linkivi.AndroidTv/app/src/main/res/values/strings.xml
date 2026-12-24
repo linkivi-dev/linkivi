@@ -50,6 +50,7 @@
     <string name="update">App update</string>
     <string name="update_available">Version {0} available · Install</string>
     <string name="update_downloading">Downloading version {0}… {1} %</string>
+    <string name="update_installing">Installing…</string>
     <string name="update_confirm">Confirm the install on Android\'s window</string>
     <string name="update_permission">Allow Linkivi to install apps, then come back here and press again</string>
     <string name="update_failed">The update failed ({0}) · Try again</string>

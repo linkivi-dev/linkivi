@@ -15,9 +15,14 @@
 .nav-item:hover { background: var(--hover); color: var(--text); }
 .nav-mark { margin-left: auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #b45309; color: #fff; }
 .nav-mark .i { width: 12px; height: 12px; }
+.nav-count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 500; background: var(--warn-bg); color: var(--warn-text); font-variant-numeric: tabular-nums; }
+.nav-item .update-mark { margin-left: auto; }
+.update-mark:empty { display: none; }
+.tabs .nav-count { min-width: 20px; height: 20px; padding: 0 6px; }
 .tabbar a.has-mark::after { content: ""; position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #b45309; }
 .nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
 .nav-item[aria-current="page"]::before { content: ""; position: absolute; left: -12px; top: 15px; width: 8px; height: 8px; background: var(--brand); }
+.nav-bottom > .sep { border-top: 1px solid var(--border); margin: 6px 0; }
 .nav-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
 
 /* Menus déroulants (details/summary, sans script). */
@@ -112,7 +117,7 @@ main { min-width: 0; }
   .toolbar .count-right { margin-left: 0; }
 }
 .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; }
-.tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--text-2); text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs a { display: inline-flex; flex: none; align-items: center; gap: 8px; padding: 10px 0; color: var(--text-2); text-decoration: none; font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs a:hover { color: var(--text); }
 .tabs a[aria-current] { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
 .tabs .count { font-weight: 400; }
@@ -159,6 +164,8 @@ main { min-width: 0; }
   .app { grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 56px); padding-bottom: 64px; }
   .top { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 25; height: 56px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
   .top .nav-button { margin-left: auto; width: 40px; height: 40px; }
+  .top .nav-button.has-mark { position: relative; }
+  .top .nav-button.has-mark::after { content: ""; position: absolute; top: 7px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
   .nav-check:focus-visible ~ .top .nav-button { outline: 2px solid var(--focus); outline-offset: 2px; }
   .side-nav { display: none; position: fixed; inset: 56px 0 64px 0; height: auto; z-index: 24; border-right: 0; }
   .side-nav > .wordmark { display: none; }

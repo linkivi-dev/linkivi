@@ -25,6 +25,12 @@ public sealed class ScreensModule : IModule
         services.AddScoped<Remote.ScreenCommands>();
         services.AddScoped<Remote.ScreenRemote>();
         services.AddScoped<Remote.RemoteViews>();
+        services.AddSingleton<Updates.OfferedPlayers>();
+        services.AddScoped<Updates.UpdateQueue>();
+        services.AddScoped<Updates.PlayerUpdates>();
+        services.AddScoped<Updates.IPlayerUpdates>(provider => provider.GetRequiredService<Updates.PlayerUpdates>());
+        services.AddSingleton<Updates.PlayerUpdater>();
+        services.AddHostedService(provider => provider.GetRequiredService<Updates.PlayerUpdater>());
         services.AddSingleton<PlayerBuild>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenCensus, ScreenCensus>();
         services.AddScoped<Linkivi.Screens.Contracts.IScreenPulse, ScreenPulseReader>();
@@ -79,6 +85,7 @@ public sealed class ScreensModule : IModule
         Pages.ScreenLiveEndpoint.Map(endpoints);
         Pages.ScreenCodeEndpoint.Map(endpoints);
         Pages.Remote.ScreenShotEndpoint.Map(endpoints);
+        Pages.Updates.UpdateTrayEndpoint.Map(endpoints);
         endpoints.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous().WithMetadata(WithoutSignedInPerson.Instance);
     }
 }
