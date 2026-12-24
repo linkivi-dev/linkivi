@@ -118,6 +118,8 @@ class AppUpdate private constructor(private val context: Context) {
 
     @Synchronized
     private fun begin(night: Boolean, look: Boolean = false) {
+        // Asked while the night's update downloads: someone waits for it, Android may ask its question.
+        if (!night) atNight = false
         if (state.startsWith("downloading") || state == "installing" || (!look && available == null)) return
         if (!context.packageManager.canRequestPackageInstalls()) {
             state = "permission"

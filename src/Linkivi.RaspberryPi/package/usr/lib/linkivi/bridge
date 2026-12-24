@@ -23,6 +23,7 @@ BLANK = "data:text/html,<body style='background:%230b1f3a'>"
 ATTACH_SECONDS = 30
 # Une vérification de la nuit déjà en cours se finit d'abord.
 UPDATE_START_SECONDS = 60
+UPDATE_STUCK_SECONDS = 600  # la même étape : téléchargement qui n'avance plus, installation trop longue
 UPDATE_ASK = "/run/linkivi/update-ask"
 UPDATE_STATE = "/var/lib/linkivi/update-state"
 
@@ -261,17 +262,17 @@ class Bridge:
             while True:
                 time.sleep(1)
                 state = self._update_state()
-                if state == before:
+                if state is None or state == before or state[1] == said:
                     if time.monotonic() > limit:
-                        self._say_update("failed:install")
+                        # « update » ne travaille plus : le dire, pour laisser passer les écrans suivants.
+                        self._say_update("failed:download" if said and said.startswith("downloading") else "failed:install")
                         return
                     continue
-                before, limit = None, float("inf")
-                if state and state[1] != said:
-                    said = state[1]
-                    self._say_update(said)
-                    if said.startswith("failed") or said == "installed":
-                        return
+                before, limit = None, time.monotonic() + UPDATE_STUCK_SECONDS
+                said = state[1]
+                self._say_update(said)
+                if said.startswith("failed") or said == "installed":
+                    return
 
     @staticmethod
     def _update_state():

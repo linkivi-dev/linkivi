@@ -10,7 +10,7 @@ namespace Linkivi.Screens.Updates;
 /// </summary>
 internal sealed class UpdateQueue(ScreensDbContext db, ScreenDirectory directory, ScreenCommands commands, OfferedPlayers offered, TimeProvider clock)
 {
-    /// <summary>A device that downloads speaks at least every 30 seconds.</summary>
+    /// <summary>A download that no longer moves; the device saying the same again does not count.</summary>
     public static readonly TimeSpan DownloadSilence = TimeSpan.FromMinutes(5);
 
     /// <summary>Time to install and come back; a Raspberry Pi may first install what the new version needs.</summary>
@@ -43,7 +43,8 @@ internal sealed class UpdateQueue(ScreensDbContext db, ScreenDirectory directory
         };
         var (now, percent) = (clock.GetUtcNow(), Math.Clamp(news.Percent, 0, 100));
         var told = await db.Updates.Where(u => u.ScreenId == screenId && u.CommandId == commandId && PlayerUpdate.Open.Contains(u.State)).ExecuteUpdateAsync(
-            set => set.SetProperty(u => u.State, next).SetProperty(u => u.Failure, failure).SetProperty(u => u.Percent, percent).SetProperty(u => u.ChangedAt, now),
+            set => set.SetProperty(u => u.ChangedAt, u => u.State == next && u.Percent == percent ? u.ChangedAt : now)
+                .SetProperty(u => u.State, next).SetProperty(u => u.Failure, failure).SetProperty(u => u.Percent, percent),
             cancellationToken).ConfigureAwait(false) > 0;
         if (told && next is UpdateState.Failed or UpdateState.ToConfirm)
         {
@@ -116,7 +117,7 @@ internal sealed class UpdateQueue(ScreensDbContext db, ScreenDirectory directory
         }
     }
 
-    /// <summary>A screen that left before its turn is only passed over: nothing was tried on it.</summary>
+    /// <summary>A screen that left before its turn is only passed over: nothing was tried on it. A failure stops what was asked before it, not after.</summary>
     private async Task StopAfterFailureAsync(List<PlayerUpdate> open, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var waiting = open.Where(u => u.State == UpdateState.Waiting).ToList();
@@ -128,9 +129,9 @@ internal sealed class UpdateQueue(ScreensDbContext db, ScreenDirectory directory
         var batches = waiting.Select(u => u.BatchId).Distinct().ToList();
         var failed = await db.Updates.AsNoTracking()
             .Where(u => batches.Contains(u.BatchId) && u.State == UpdateState.Failed && u.Failure != UpdateFailure.Offline)
-            .Select(u => u.BatchId).ToListAsync(cancellationToken).ConfigureAwait(false);
-        failed.AddRange(open.Where(u => u.State == UpdateState.Failed && u.Failure != UpdateFailure.Offline).Select(u => u.BatchId));
-        foreach (var update in waiting.Where(u => failed.Contains(u.BatchId)))
+            .Select(u => new { u.BatchId, u.ChangedAt }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        failed.AddRange(open.Where(u => u.State == UpdateState.Failed && u.Failure != UpdateFailure.Offline).Select(u => new { u.BatchId, u.ChangedAt }));
+        foreach (var update in waiting.Where(u => failed.Any(f => f.BatchId == u.BatchId && f.ChangedAt >= u.AskedAt)))
         {
             (update.State, update.ChangedAt) = (UpdateState.Stopped, now);
         }

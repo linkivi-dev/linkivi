@@ -17,8 +17,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await ScreenTests.CreatePlaylistAsync(page, "Bienvenue");
         var playlist = page.Url;
 
-        await page.Locator(".account-button").ClickAsync();
-        await page.Locator(".account-menu").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
+        await page.Locator(".nav-bottom").GetByRole(AriaRole.Link, new() { Name = "Réglages" }).ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/account$"));
         var tabs = page.GetByRole(AriaRole.Navigation, new() { Name = "Réglages" });
         await tabs.GetByRole(AriaRole.Link, new() { Name = "Applications" }).ClickAsync();

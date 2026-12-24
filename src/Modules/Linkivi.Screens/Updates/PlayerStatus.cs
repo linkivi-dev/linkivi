@@ -77,7 +77,8 @@ public sealed record PlayerStatus(Guid ScreenId, string Name, ZoneSummary Zone, 
             Online = online,
             OnDevice = contact?.UpdateMode == UpdateMode.Confirm,
             Remote = contact?.UpdateMode is UpdateMode.Auto or UpdateMode.Confirm,
-            JustDone = update is { State: UpdateState.Done } && now - update.ChangedAt < TimeSpan.FromMinutes(15),
+            // Back in the new version, a few seconds may pass before the queue sees it.
+            JustDone = update is not null && (PlayerUpdate.Open.Contains(update.State) || (update.State == UpdateState.Done && now - update.ChangedAt < TimeSpan.FromMinutes(15))),
         };
         return status with { Line = LineOf(status, contact, update) };
     }

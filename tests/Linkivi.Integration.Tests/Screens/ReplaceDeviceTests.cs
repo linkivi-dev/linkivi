@@ -90,6 +90,6 @@ public class ReplaceDeviceTests(PostgresFixture postgres)
         Assert.DoesNotContain("?replace=", opened, StringComparison.Ordinal);
     }
 
-    private static Task<HttpResponseMessage> ReplaceAsync(HttpClient client, Guid screen, string code) =>
+    internal static Task<HttpResponseMessage> ReplaceAsync(HttpClient client, Guid screen, string code) =>
         PostAsync(client, $"/screens?replace={screen}", "replace-device", ("Input.Code", code));
 }

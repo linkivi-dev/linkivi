@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Linkivi.Screens.Updates;
 
@@ -96,8 +97,8 @@ internal sealed class PlayerUpdates(
             return new(AskOutcome.ToConfirm, Player: player);
         }
 
-        await AddAsync([player], cancellationToken).ConfigureAwait(false);
-        return new(AskOutcome.Started, 1, player);
+        var added = await AskAsync([player], cancellationToken).ConfigureAwait(false);
+        return new(added > 0 ? AskOutcome.Started : AskOutcome.Nothing, added, player);
     }
 
     /// <summary>« Tout mettre à jour »: every player that needs nobody, and those the person ticked among the others (rule 67).</summary>
@@ -111,11 +112,30 @@ internal sealed class PlayerUpdates(
             return new(AskOutcome.Nothing);
         }
 
-        await AddAsync(ready, cancellationToken).ConfigureAwait(false);
-        return new(AskOutcome.Started, ready.Count, ready[0]);
+        var added = await AskAsync(ready, cancellationToken).ConfigureAwait(false);
+        return new(added > 0 ? AskOutcome.Started : AskOutcome.Nothing, added, ready[0]);
     }
 
-    private async Task AddAsync(IReadOnlyList<PlayerStatus> players, CancellationToken cancellationToken)
+    /// <summary>Puts them in the queue and tells how many: someone else may ask for some of them at the same time, theirs go on and the others are asked again.</summary>
+    private async Task<int> AskAsync(List<PlayerStatus> players, CancellationToken cancellationToken)
+    {
+        for (var tries = 0; players.Count > 0 && tries < 3; tries++)
+        {
+            if (await AddAsync(players, cancellationToken).ConfigureAwait(false))
+            {
+                await queue.AdvanceAsync(cancellationToken).ConfigureAwait(false);
+                return players.Count;
+            }
+
+            var ids = players.Select(p => p.ScreenId).ToHashSet();
+            players = (await ListAsync(cancellationToken).ConfigureAwait(false)).Where(p => p.Ready && ids.Contains(p.ScreenId)).OrderBy(p => p.OnDevice).ToList();
+        }
+
+        return 0;
+    }
+
+    /// <summary>False when one of them was changed meanwhile: nothing was added.</summary>
+    private async Task<bool> AddAsync(List<PlayerStatus> players, CancellationToken cancellationToken)
     {
         var (now, me) = (clock.GetUtcNow(), access.AccountId);
         var ids = players.Select(p => p.ScreenId).ToList();
@@ -143,13 +163,13 @@ internal sealed class PlayerUpdates(
         try
         {
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return true;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException error) when (error is DbUpdateConcurrencyException
+            || error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            // Someone else asked for the same screens at the same time: theirs go on.
             db.ChangeTracker.Clear();
+            return false;
         }
-
-        await queue.AdvanceAsync(cancellationToken).ConfigureAwait(false);
     }
 }

@@ -62,8 +62,9 @@ if [ "$(dpkg-deb -f "$work/linkivi-player.deb" Package 2>/dev/null)" != linkivi-
   exit 1
 fi
 tell installing
+# Les correctifs de sécurité s'installent peut-être en ce moment : attendre leur tour.
 export DEBIAN_FRONTEND=noninteractive
-if apt-get install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
+if apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
   tell installed
   note "$installed → $(linkivi_version)"
 else

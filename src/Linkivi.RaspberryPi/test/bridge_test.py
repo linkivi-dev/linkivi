@@ -165,6 +165,12 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(told, ["failed:install"])
             self.assertLess(waited, 65)
 
+    def test_a_download_that_stops_moving_is_a_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            told, waited = self.follow(["downloading:0", "downloading:60"], folder)
+            self.assertEqual(told, ["downloading:0", "downloading:60", "failed:download"])
+            self.assertLess(waited, 610)
+
 
 if __name__ == "__main__":
     unittest.main()
