@@ -94,11 +94,15 @@ public class PlaylistTests(RunningLinkivi linkivi)
         var second = await rows.Nth(1).BoundingBoxAsync();
         await page.Mouse.MoveAsync(app!.X + 60, app.Y + (app.Height / 2));
         await page.Mouse.DownAsync();
-        await page.Mouse.MoveAsync(second!.X + 200, second.Y + 4, new() { Steps = 8 });
+        await page.Mouse.MoveAsync(app.X - 30, second!.Y + 4, new() { Steps = 4 });
+        await Assertions.Expect(page.Locator(".carried")).ToHaveCountAsync(1);
+        await page.WaitForTimeoutAsync(300);
+        await Assertions.Expect(rows.Nth(1)).ToHaveCSSAsync("transform", "none");
+        await page.Mouse.MoveAsync(second.X + 200, second.Y + 4, new() { Steps = 8 });
         await page.Mouse.MoveAsync(second.X + 200, second.Y + 6);
         await Assertions.Expect(rows.Nth(1)).ToHaveCSSAsync("transform", new Regex(@"^matrix\(1, 0, 0, 1, 0, [1-9]"));
         await Assertions.Expect(rows.First).ToHaveCSSAsync("transform", "none");
-        var carried = page.Locator(".carried.is-row .new-row");
+        var carried = page.Locator(".carried .new-row");
         await Assertions.Expect(carried).ToContainTextAsync("Nouvelle image");
         await Assertions.Expect(carried.Locator(".content-pos")).ToHaveTextAsync("2");
         await Assertions.Expect(rows.Nth(1).Locator(".content-pos")).ToHaveTextAsync("3");
@@ -113,6 +117,8 @@ public class PlaylistTests(RunningLinkivi linkivi)
         await addButton.ClickAsync();
         await Assertions.Expect(rows).ToHaveCountAsync(3);
         await Assertions.Expect(rows.Nth(1)).ToContainTextAsync("Parvis");
+        await Assertions.Expect(rows.Nth(1)).ToHaveClassAsync(new Regex(@"\barrived\b"));
+        await Assertions.Expect(rows.First).Not.ToHaveClassAsync(new Regex(@"\barrived\b"));
         await RunningLinkivi.CaptureAsync(page, "listes-liste");
 
         await page.Locator("a.back").ClickAsync();

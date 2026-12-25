@@ -72,21 +72,23 @@
 .app-item .icon-btn { width: var(--h-sm); height: var(--h-sm); border: 1px solid var(--border-strong); color: var(--text); }
 .app-item.dragging { opacity: 0.4; }
 @media (min-width: 961px) { .app-item[data-add-url] { touch-action: none; } }
-/* The application carried by the pointer (maquettes/listes-glisser-nouvelle-ligne.html): its tile, then the whole new row over the page. */
-.carried { position: fixed; left: 0; top: 0; z-index: 4000; pointer-events: none; will-change: transform; transition: width 160ms ease; }
-.carried > .content-list { display: none; border: 0; background: transparent; }
-.carried.is-row > .content-list { display: block; }
-.carried.is-row > .carried-tile { display: none; }
-.carried .content-row { background: var(--surface); border-radius: var(--r); box-shadow: 0 20px 44px rgba(11, 31, 58, .32), 0 4px 10px rgba(11, 31, 58, .18), 0 0 0 1.5px var(--focus); }
+/* The application carried by the pointer (maquettes/listes-glisser-fluide.html): its tile fading out over the whole new row growing in. */
+.carried { position: fixed; left: 0; top: 0; z-index: 4000; pointer-events: none; will-change: transform; }
+.carried.fade { opacity: 0; transition: opacity 200ms; }
+.carried-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+.carried-row > .content-list { border: 0; background: transparent; }
+.carried .content-row, .content-row.arrived { position: relative; z-index: 1; background: var(--surface); border-radius: var(--r); box-shadow: 0 18px 40px rgba(11, 31, 58, .22), 0 3px 8px rgba(11, 31, 58, .12); }
+.content-list > li.arrived, .content-list > li.arrived + li { border-top-color: transparent; }
+.content-row.arrived.just-changed { animation: none; }
+.content-row.arrived.settling { box-shadow: none; border-radius: 0; transition: box-shadow 900ms ease, border-radius 900ms ease; }
 .carried .grip { cursor: grabbing; }
 .new-row-thumb { display: grid; place-items: center; }
-.carried-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 20px 44px rgba(11, 31, 58, .32), 0 4px 10px rgba(11, 31, 58, .18); }
+.carried-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 18px 40px rgba(11, 31, 58, .22), 0 3px 8px rgba(11, 31, 58, .12); }
+.carried-tile > span { min-width: 0; }
 .carried-tile b { display: block; font-weight: 500; font-size: 14px; }
 .carried-tile small { display: block; font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.carried.land { transition: transform 250ms cubic-bezier(.2, .8, .2, 1), opacity 250ms; }
-.carried.fade { opacity: 0; transition: opacity 200ms; }
 body.dragging-app, body.dragging-app * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
-@media (prefers-reduced-motion: reduce) { .carried, .carried.land, .content-list.parting > .content-row, .content-list.parting { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .carried.fade, .content-row.arrived.settling, .content-list.parting > .content-row, .content-list.parting { transition: none; } }
 .app-panel-foot { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); display: flex; gap: 8px; align-items: flex-start; }
 
 /* Add window of a media application (charte « Fenêtre d'ajout »). */
