@@ -30,8 +30,11 @@ function update() {
   const day = (d.getDay() + 6) % 7;
   const time = d.toTimeString().slice(0, 5);
   const [start, end] = hours[day];
-  const open = Boolean(start) && time >= start && time < end;
-  let detail = "{{Jusqu’à |Until }}" + end;
+  // {{Une fermeture après minuit compte encore le lendemain matin|Closing after midnight still counts the next morning}}
+  const [lateStart, lateEnd] = hours[(day + 6) % 7];
+  const late = Boolean(lateStart) && lateEnd < lateStart && time < lateEnd;
+  const open = late || (Boolean(start) && time >= start && (time < end || end < start));
+  let detail = "{{Jusqu’à |Until }}" + (late ? lateEnd : end);
   if (!open) {
     let n = start && time < start ? 0 : 1;
     while (n < 8 && !hours[(day + n) % 7].length) n++;

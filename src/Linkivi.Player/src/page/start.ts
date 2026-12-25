@@ -17,6 +17,7 @@ export function startWindow(root: HTMLElement): void {
   const choose = find("[data-choose] span");
   const label = choose.textContent;
   let read: Read | null = null;
+  let reading = false;
 
   const refuse = (text: string) => {
     refused.textContent = text;
@@ -25,13 +26,14 @@ export function startWindow(root: HTMLElement): void {
   };
 
   const take = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || reading) return;
     refused.hidden = true;
     if (file.size > maxBytes) {
       refuse(t("JsTooHeavy", weight(file.size)));
       return;
     }
     choose.textContent = t("JsLoading");
+    reading = true;
     try {
       const body = new FormData();
       body.append("file", file);
@@ -45,6 +47,7 @@ export function startWindow(root: HTMLElement): void {
     } catch {
       refuse(t("JsNoNetwork"));
     } finally {
+      reading = false;
       choose.textContent = label;
     }
   };
@@ -52,9 +55,10 @@ export function startWindow(root: HTMLElement): void {
 
   // Dropped anywhere in the window, until a file is there to look at.
   const dropped = (event: DragEvent) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
     event.preventDefault();
     root.classList.toggle("is-over", event.type === "dragover" && !read);
-    if (event.type === "drop" && !read) void take(event.dataTransfer?.files[0]);
+    if (event.type === "drop" && !read) void take(event.dataTransfer.files[0]);
   };
   root.addEventListener("dragover", dropped);
   root.addEventListener("dragleave", dropped);

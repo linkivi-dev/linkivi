@@ -31,6 +31,9 @@ export class PageEditor {
   private error: PreviewError | "silent" | null = null;
   private refusal: string | null = null;
   private timer = 0;
+  /** Counts the models asked for: only the last one is taken. */
+  private asked = 0;
+  private drawing: Promise<void> = Promise.resolve();
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -72,15 +75,18 @@ export class PageEditor {
   /** Starts again from a model, chosen in the window of the models or in the editor. */
   private async start(model: string, first = false): Promise<void> {
     const button = this.find<HTMLButtonElement>("[data-save]");
-    button.disabled = first;
+    if (first) button.disabled = true;
+    const turn = ++this.asked;
     let page: PagePackage;
     try {
       page = await modelOf(model);
     } catch {
-      this.refusal = t("JsLoadFailed");
+      if (turn !== this.asked) return;
+      this.refusal = t(button.disabled ? "JsLoadFailed" : "JsModelFailed");
       this.tell();
       return;
     }
+    if (turn !== this.asked) return;
     button.disabled = false;
     const kept = this.changed ? { name: this.name.value, page: this.page, model: this.model } : this.before;
     this.changed = false;
@@ -110,7 +116,7 @@ export class PageEditor {
     this.name.value = name;
     this.open(tab);
     window.clearTimeout(this.timer);
-    void this.preview.show(page);
+    this.draw();
   }
 
   private open(tab: Tab): void {
@@ -152,12 +158,17 @@ export class PageEditor {
     this.find(".code-lines div").style.transform = `translateY(${-this.area.scrollTop}px)`;
   }
 
+  private draw(calm = false): void {
+    this.timer = 0;
+    this.drawing = this.preview.show(this.page, calm);
+  }
+
   private change(): void {
     this.changed = true;
     this.before = null;
     this.refusal = null;
     window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => void this.preview.show(this.page, true), pauseMs);
+    this.timer = window.setTimeout(() => this.draw(true), pauseMs);
   }
 
   /** The line under the code: a refusal, the first error, what needs the Internet, or that all is well. */
@@ -252,6 +263,9 @@ export class PageEditor {
 
   private async save(): Promise<void> {
     window.clearTimeout(this.timer);
+    // The picture kept is the one of this code, not of what was there before the last keys or the last model.
+    if (this.timer) this.draw(true);
+    await this.drawing;
     const whole = isWhole(this.page.html);
     const still = await this.preview.still(whole);
     this.leaving = true;
@@ -293,7 +307,7 @@ export class PageEditor {
     });
     root.querySelectorAll<HTMLElement>("[data-tab]").forEach((button) => button.addEventListener("click", () => this.open(button.dataset.tab as Tab)));
     this.name.addEventListener("input", () => (this.changed = true));
-    this.find("[data-restart]").addEventListener("click", () => void this.preview.show(this.page));
+    this.find("[data-restart]").addEventListener("click", () => this.draw());
     this.find("[data-save]").addEventListener("click", () => void this.save());
     this.find<HTMLInputElement>("[data-add-files]").addEventListener("change", (event) => {
       const input = event.target as HTMLInputElement;
@@ -318,7 +332,7 @@ export class PageEditor {
       });
     }
     window.addEventListener("beforeunload", (event) => {
-      if (this.changed && !this.leaving) event.preventDefault();
+      if ((this.changed || this.before) && !this.leaving) event.preventDefault();
     });
   }
 }

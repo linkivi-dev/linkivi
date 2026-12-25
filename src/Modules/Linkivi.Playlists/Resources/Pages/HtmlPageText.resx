@@ -144,6 +144,7 @@
   <data name="JsTooHeavy" xml:space="preserve"><value>This page is {0}, the maximum is 20 MB. Reduce the images or videos.</value></data>
   <data name="JsNoNetwork" xml:space="preserve"><value>No connection. Your code is still here: try again.</value></data>
   <data name="JsLoading" xml:space="preserve"><value>Reading the file…</value></data>
+  <data name="JsModelFailed" xml:space="preserve"><value>This template could not be loaded. Your code is still here.</value></data>
   <data name="JsLoadFailed" xml:space="preserve"><value>The page could not be opened. Reload this window.</value></data>
   <data name="JsNewName" xml:space="preserve"><value>New page</value></data>
   <data name="JsTplTitle" xml:space="preserve"><value>Your title</value></data>

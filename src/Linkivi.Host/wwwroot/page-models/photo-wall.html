@@ -36,5 +36,9 @@ function place(frame) {
 }
 frames.forEach(place);
 let round = 0;
-setInterval(() => place(frames[round++ % frames.length]), 3000);
+setInterval(() => {
+  // {{Autant de photos que de cadres : on décale, pour que chaque cadre change|As many photos as frames: shift by one, so that every frame changes}}
+  if (round % frames.length === 0 && frames.length % images.length === 0) n++;
+  place(frames[round++ % frames.length]);
+}, 3000);
 </script>

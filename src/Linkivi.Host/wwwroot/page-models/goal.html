@@ -22,5 +22,5 @@ const part = Math.min(100, Math.round((reached / goal) * 100));
 // {{Le niveau reste entre 60 et 72 % de l’écran pour que tout se lise|The level stays between 60 and 72% of the screen so that everything can be read}}
 document.getElementById("water").style.setProperty("--level", Math.min(72, Math.max(60, part)) + "%");
 document.getElementById("part").textContent = part + "\u00a0%";
-document.getElementById("detail").textContent = reached.toLocaleString("{{fr|en-GB}}") + " " + unit + "{{ parcourus, encore | done, }}" + {{(goal - reached).toLocaleString("fr")|(goal - reached).toLocaleString("en-GB") + " to go"}};
+document.getElementById("detail").textContent = reached >= goal ? "{{Objectif atteint, merci à tous|Goal reached, thank you all}}" : reached.toLocaleString("{{fr|en-GB}}") + " " + unit + "{{ parcourus, encore | done, }}" + {{(goal - reached).toLocaleString("fr")|(goal - reached).toLocaleString("en-GB") + " to go"}};
 </script>

@@ -15,8 +15,9 @@ li { position: absolute; transform: translateX(-50%); }
 <header><h1 id="total"></h1><p>{{d’inscriptions en un an|registrations in a year}}</p></header>
 <ul id="month"></ul>
 <script>
-// {{Vos valeurs, mois par mois|Your values, month by month}}
+// {{Vos valeurs, mois par mois, et la lettre de chaque mois|Your values, month by month, and the letter of each month}}
 const values = [120, 135, 128, 160, 172, 168, 150, 185, 214, 236, 251, 288];
+const months = "JFMAMJJASOND";
 
 const max = Math.max(...values);
 const step = 1000 / (values.length - 1);
@@ -27,10 +28,10 @@ for (let i = 1; i < values.length; i++) {
   line += "C" + (x0 + step / 2) + " " + y0 + " " + (x - step / 2) + " " + y + " " + x + " " + y;
 }
 document.getElementById("area").setAttribute("d", line + "V500z");
-"JFMAMJJASOND".split("").forEach((letter, i) => {
+[...months].slice(0, values.length).forEach((letter, i) => {
   const li = document.createElement("li");
   li.textContent = letter;
-  li.style.left = 3 + (i * 94) / 11 + "%";
+  li.style.left = 3 + (i * 94) / (values.length - 1) + "%";
   document.getElementById("month").append(li);
 });
 const growth = Math.round((values[values.length - 1] / values[0] - 1) * 100);
