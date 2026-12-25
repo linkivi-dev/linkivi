@@ -269,9 +269,9 @@ export class Stage {
   }
 
   /** Brings in a page of the customer once it is drawn (applications.md, rule 147); the same page, kept on, stays as it is. */
-  async showHtml(url: string, reload: boolean, read: () => Promise<PagePackage>, transition: Transition, onBlocked: () => void): Promise<void> {
+  async showHtml(url: string, options: { reload: boolean; muted: boolean }, read: () => Promise<PagePackage>, transition: Transition, onBlocked: () => void): Promise<void> {
     const turn = ++this.asked;
-    const layer = await this.html.ready(url, reload, read, onBlocked);
+    const layer = await this.html.ready(url, options, read, onBlocked);
     if (turn !== this.asked) throw overtaken();
     if (!layer.classList.contains("visible")) this.reveal(layer, transition);
   }
@@ -411,7 +411,10 @@ export class Stage {
   }
 
   /** What it shows no longer moves on: the stage of a part that ends. */
-  rest = (): void => window.clearInterval(this.feedTimer);
+  rest(): void {
+    window.clearInterval(this.feedTimer);
+    this.html.dispose();
+  }
 
   /** Standby (ecrans.md, rule 44): black, no note, the videos stop. */
   blank(): void {

@@ -266,7 +266,7 @@ export class Playback {
     const read = async () => (await (await fetch(await this.source(url))).json()) as PagePackage;
     try {
       if (blocked) throw new PageBlocked("The page froze the player.");
-      await this.stage.showHtml(url, page.reload, read, transitionOf(item), () => {
+      await this.stage.showHtml(url, { reload: page.reload, muted: (item.volume ?? 0) === 0 }, read, transitionOf(item), () => {
         block();
         this.next?.(true);
       });
@@ -275,7 +275,7 @@ export class Playback {
       throw error;
     }
     window.setTimeout(() => {
-      if (!blocked && ticket === this.showing) setBlocked(url, false);
+      if (!blocked && !this.stage.html.isBlocked(url) && ticket === this.showing) setBlocked(url, false);
     }, item.durationSeconds * 900);
   }
 
@@ -389,6 +389,12 @@ export class Playback {
     this.endScene();
   }
 
+  /** Stops, and nothing goes on behind what takes the screen: a standby, or a scene. */
+  leave(): void {
+    this.stop();
+    this.stage.html.only([]);
+  }
+
   /** Stops for good, the files it read leaving the memory: a part of a scene that ends. */
   dispose(): void {
     this.stop();
@@ -402,7 +408,7 @@ export class Playback {
 
   /** Standby: nothing on the screen until the next state or slot (ecrans.md, rule 44). */
   sleep(revision: string): void {
-    this.stop();
+    this.leave();
     this.stage.blank();
     this.onShown(revision);
   }

@@ -6,29 +6,33 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PageSilenceTest {
-    private val silence = PageSilence(20)
+    private val silence = PageSilence(2)
 
     @Test
-    fun aPageThatAnswersIsNeverTooLong() {
-        silence.watch("page", 0)
-        silence.answered(15)
-        assertFalse(silence.isTooLong(30))
-        assertTrue(silence.isTooLong(35))
+    fun aPageThatAnswersIsNeverTooSilent() {
+        silence.watch("page")
+        repeat(10) {
+            assertTrue(silence.mayAsk())
+            silence.answered()
+        }
+        assertTrue(silence.mayAsk())
+        assertTrue(silence.mayAsk())
+        assertFalse(silence.mayAsk())
     }
 
     @Test
     fun withoutAPageTheSilenceDoesNotCount() {
-        assertFalse(silence.isTooLong(1_000))
-        silence.watch("page", 0)
-        silence.watch("", 5)
-        assertFalse(silence.isTooLong(1_000))
+        repeat(10) { assertTrue(silence.mayAsk()) }
+        silence.watch("page")
+        silence.watch("")
+        repeat(10) { assertTrue(silence.mayAsk()) }
     }
 
     @Test
     fun thePageThatFrozeIsToldOnce() {
-        silence.watch("page", 0)
+        silence.watch("page")
         silence.freeze()
-        assertFalse(silence.isTooLong(1_000))
+        assertTrue(silence.mayAsk())
         assertEquals("page", silence.takeFrozen())
         assertEquals("", silence.takeFrozen())
     }

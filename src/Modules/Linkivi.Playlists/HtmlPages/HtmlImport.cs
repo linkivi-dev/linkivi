@@ -116,7 +116,7 @@ internal static partial class HtmlImport
     /// <summary>What a computer adds to a zip without telling.</summary>
     private static bool IsIgnored(string path) =>
         path.Replace('\\', '/').Split('/') is var parts
-        && (parts.Contains("__MACOSX") || parts.Any(p => p.StartsWith('.')) || Ignored.Contains(parts[^1].ToLowerInvariant()) || parts[^1].EndsWith(".map", StringComparison.OrdinalIgnoreCase));
+        && (parts.Contains("__MACOSX") || parts.Any(p => p.StartsWith('.') && p != ".") || Ignored.Contains(parts[^1].ToLowerInvariant()) || parts[^1].EndsWith(".map", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The bytes, or null past <paramref name="limit"/>.</summary>
     private static async Task<byte[]?> BytesAsync(Stream content, long limit, CancellationToken cancellationToken)
@@ -146,7 +146,7 @@ internal static partial class HtmlImport
         }
         catch (DecoderFallbackException)
         {
-            return Encoding.Latin1.GetString(bytes);
+            return CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetString(bytes);
         }
     }
 

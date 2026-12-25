@@ -17,6 +17,7 @@ export interface PagePackage {
 }
 
 export interface PageOptions {
+  muted?: boolean;
   /** The « @font-face » of the font of Linkivi (fonts.ts), its files inside. */
   fonts?: string;
   /** The animations are shown at their end: the preview while someone writes, the thumbnails. */
@@ -62,12 +63,16 @@ export function usesInternet(page: PagePackage): boolean {
   return /(?:src(?:set)?=|<link[^>]*href=|url\(|fetch\(|import\b[^"'`\n]*)\s*["'`]?\s*(?:https?:)?\/\/\w/i.test(`${page.html}\n${page.css}\n${page.js}`);
 }
 
+/** In a part of a scene without sound: whatever the page plays is muted as it starts. */
+const silence = `<script data-linkivi>(function(){var P=HTMLMediaElement.prototype,play=P.play;P.play=function(){this.muted=true;return play.apply(this,arguments)};
+["play","volumechange"].forEach(function(n){document.addEventListener(n,function(e){if(!e.target.muted)e.target.muted=true},true)})})()</script>`;
+
 export function buildPage(page: PagePackage, options: PageOptions = {}): BuiltPage {
   const files = new Files(page.files);
   const whole = isWhole(page.html);
   const styles = `${(options.fonts ?? "").replace(/\s*\n\s*/g, " ")}${whole ? "" : base}`;
   const calm = options.calm ? "*,*::before,*::after{animation-delay:-60s!important;transition:none!important}" : "";
-  const first = `<script data-linkivi>${spy.replace(/\n/g, "")}</script><style data-linkivi>${styles}</style>${calm ? `<style data-linkivi>${calm}</style>` : ""}`;
+  const first = `<script data-linkivi>${spy.replace(/\n/g, "")}</script>${options.muted ? silence.replace(/\n/g, "") : ""}<style data-linkivi>${styles}</style>${calm ? `<style data-linkivi>${calm}</style>` : ""}`;
   const css = page.css.trim() ? `<style data-linkivi>${files.inside(page.css, "", "css").replace(/<\/style/gi, "<\\/style")}</style>` : "";
   const js = files.inside(page.js, "", "js").replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
   const html = files.inside(page.html, "", "html");

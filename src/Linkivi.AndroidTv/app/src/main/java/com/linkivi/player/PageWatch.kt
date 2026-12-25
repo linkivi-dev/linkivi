@@ -3,7 +3,6 @@ package com.linkivi.player
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.webkit.WebView
 
 /**
@@ -12,11 +11,11 @@ import android.webkit.WebView
  */
 class PageWatch(private val web: () -> WebView?) {
     private val main = Handler(Looper.getMainLooper())
-    private val silence = PageSilence(LIMIT_MS)
+    private val silence = PageSilence(UNANSWERED)
     private val ask = Runnable(::askPlayer)
 
     fun watch(page: String) {
-        silence.watch(page, SystemClock.elapsedRealtime())
+        silence.watch(page)
         main.removeCallbacks(ask)
         if (page.isNotEmpty()) main.postDelayed(ask, EVERY_MS)
     }
@@ -28,40 +27,44 @@ class PageWatch(private val web: () -> WebView?) {
 
     private fun askPlayer() {
         val player = web() ?: return
-        if (silence.isTooLong(SystemClock.elapsedRealtime())) {
+        if (!silence.mayAsk()) {
             silence.freeze()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) player.webViewRenderProcess?.terminate()
             return
         }
-        player.evaluateJavascript("1") { silence.answered(SystemClock.elapsedRealtime()) }
+        player.evaluateJavascript("1") { silence.answered() }
         main.postDelayed(ask, EVERY_MS)
     }
 
     private companion object {
         const val EVERY_MS = 3_000L
-        const val LIMIT_MS = 20_000L
+        const val UNANSWERED = 7
     }
 }
 
-/** Since when the player has not answered while a page runs. Called from the bridge and from the main thread. */
-class PageSilence(private val limitMs: Long) {
+/**
+ * How many questions in a row the player has left without an answer while a page runs. Questions and not seconds: a device that slept
+ * for an hour asked nothing, and its page is not to blame. Called from the bridge and from the main thread.
+ */
+class PageSilence(private val limit: Int) {
     private var page = ""
-    private var last = 0L
+    private var unanswered = 0
     private var frozen = ""
 
     @Synchronized
-    fun watch(page: String, now: Long) {
+    fun watch(page: String) {
         this.page = page
-        last = now
+        unanswered = 0
     }
 
     @Synchronized
-    fun answered(now: Long) {
-        last = now
+    fun answered() {
+        unanswered = 0
     }
 
+    /** False once enough questions are left without an answer; counts the one about to be asked. */
     @Synchronized
-    fun isTooLong(now: Long): Boolean = page.isNotEmpty() && now - last >= limitMs
+    fun mayAsk(): Boolean = page.isEmpty() || unanswered++ < limit
 
     @Synchronized
     fun freeze() {

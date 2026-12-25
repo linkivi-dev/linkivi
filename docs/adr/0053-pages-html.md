@@ -13,7 +13,7 @@ L'application Page HTML (`applications.md`, règles 139 à 150) fait tourner du 
 - **Cadre isolé** : `<iframe sandbox="allow-scripts" srcdoc>` sans `allow-same-origin`, dans l'éditeur, l'aperçu et le player. La page a une origine vide : ni cookies, ni stockage, ni accès à Linkivi.
 - **Un seul assembleur** (`src/Linkivi.Player/src/page/document.ts`) pour le back-office et le player : les fichiers nommés dans le code y deviennent des adresses `data:`. Un seul fichier à garder hors ligne, et le même rendu partout.
 - **Signe de vie** : un petit script, ajouté en tête, parle toutes les 500 ms. Cinq secondes de silence, comptées par le parent avec sa propre horloge, et la page est retirée. Un player lui-même en retard n'accuse pas la page.
-- **Android** : la WebView n'a qu'un moteur pour tout l'affichage, donc une boucle sans fin le fige. L'app interroge l'affichage toutes les 3 secondes et le redémarre après 20 secondes de silence (Android 10 et plus) ; le player sait alors quelle page tournait.
+- **Android** : la WebView n'a qu'un moteur pour tout l'affichage, donc une boucle sans fin le fige. L'app interroge l'affichage toutes les 3 secondes et le redémarre après 7 questions sans réponse, soit 20 secondes environ (Android 10 et plus) ; compter les questions et non le temps évite d'accuser une page après une veille de l'appareil ; le player sait alors quelle page tournait.
 - **Miniatures sans code** : à l'enregistrement, l'éditeur garde ce que la page montrait. Les vignettes dessinent cette image fixe dans un cadre où aucun script ne tourne : vingt cartes ne font pas tourner vingt pages.
 
 ## Options écartées

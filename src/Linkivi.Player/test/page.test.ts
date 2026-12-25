@@ -14,6 +14,14 @@ test("the three codes make one document, the script last", () => {
   assert.ok(text.indexOf("<h1>Été</h1>") < text.indexOf("go()"));
 });
 
+test("a page is muted only in a part of a scene without sound, its errors still in their place", () => {
+  const sound = page({ html: "<audio autoplay></audio>", js: "go()" });
+  assert.ok(!buildPage(sound).text.includes("muted"));
+  const built = buildPage(sound, { muted: true });
+  assert.ok(built.text.indexOf("muted=true") < built.text.indexOf("<audio"));
+  assert.equal(built.text.split("\n")[built.jsAt], "go()");
+});
+
 test("an error is placed in the code of the person", () => {
   const built = buildPage(page({ html: "a\nb\nTHIRD", css: "x{}\ny{}", js: "one\ntwo" }));
   const lines = built.text.split("\n");

@@ -288,7 +288,7 @@ internal sealed class PlayerService(
                 }
                 : c.Html is { } html
                 ? new PlayerImage(
-                    "", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Media: [PageUrl(html.DocumentId)], Transition: c.Transition, TransitionSpeed: c.TransitionSpeed)
+                    "", c.DurationSeconds, Volume: 100, From: c.Look.From, To: c.Look.To, Media: [PageUrl(html.DocumentId)], Transition: c.Transition, TransitionSpeed: c.TransitionSpeed)
                 {
                     Html = new PlayerHtmlPage(PageUrl(html.DocumentId), html.Reload),
                 }

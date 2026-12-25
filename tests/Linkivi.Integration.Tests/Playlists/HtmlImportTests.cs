@@ -27,7 +27,11 @@ public class HtmlImportTests
 
     [Fact]
     public async Task An_old_page_keeps_its_accents() =>
-        Assert.Equal("<p>Été</p>", (await ReadAsync("page.htm", Encoding.Latin1.GetBytes("<p>Été</p>"))).Package!.Html);
+        Assert.Equal("<p>Été, l’œuvre à 5 €</p>", (await ReadAsync("page.htm", CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes("<p>Été, l’œuvre à 5 €</p>"))).Package!.Html);
+
+    [Fact]
+    public async Task A_zip_made_on_a_command_line_is_read() =>
+        Assert.Equal(["a.png"], (await ReadAsync("site.zip", Zip(("./index.html", "<h1/>"), ("./a.png", "x")))).Package!.Files.Keys);
 
     [Fact]
     public async Task A_path_that_leaves_the_folder_is_never_kept() =>

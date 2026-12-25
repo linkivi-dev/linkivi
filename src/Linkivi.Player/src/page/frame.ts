@@ -77,6 +77,8 @@ export class PageFrame {
     window.removeEventListener("message", this.hear);
     this.size.disconnect();
     this.node.remove();
+    this.settle?.fail(new Error("The page is gone."));
+    this.settle = null;
   }
 
   private fit(host: HTMLElement): void {

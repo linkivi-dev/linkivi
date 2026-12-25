@@ -153,7 +153,7 @@ export class Session {
    * the screen shows the revision. Only the first part has sound: the server mutes the others.
    */
   private playScene(next: PlayerState, parts: Showing["parts"] & object, rows: boolean): void {
-    this.playback.stop();
+    this.playback.leave();
     this.stage.turn(next.rotation, next.mirrorX, next.mirrorY);
     const roots = this.stage.parts(parts.map((part) => part.weight), rows);
     this.parts = parts.map((part, index) => {
