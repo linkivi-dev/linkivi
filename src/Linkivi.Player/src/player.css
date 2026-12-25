@@ -59,7 +59,6 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 /* Transitions d'un diaporama (applications.md, règles 39 et 39 bis), au temps que dit --transition : aucune, par le noir, glisser ; le fondu est la règle de base. */
 .stage[data-transition="none"] .layer, .stage[data-transition="none"] .backdrop { transition: none; }
 .stage[data-transition="fade-black"] .layer, .stage[data-transition="fade-black"] .backdrop { transition: opacity calc(var(--transition, 1s) / 2) ease; }
-.stage[data-transition="fade-black"] .layer.visible, .stage[data-transition="fade-black"] .backdrop.visible { transition-delay: calc(var(--transition, 1s) / 2); }
 .stage[data-transition="slide"] .layer { transition: translate var(--transition, 0.6s) ease, opacity var(--transition, 0.6s) ease; }
 .stage.asleep { cursor: none; }
 .stage.asleep .status-note, .stage.asleep .offline-badge { display: none; }
