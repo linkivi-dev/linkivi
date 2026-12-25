@@ -74,6 +74,8 @@ export class Stage {
   /** Told when the video in front ends its last play. */
   private clipOver: (() => void) | undefined;
   private split: HTMLElement | null = null;
+  /** How the layer in front goes out when it came in through black, whatever comes after it (players.md, rule 7 ter). */
+  private outThroughBlack: Transition | null = null;
 
   constructor(root: HTMLElement, offline: string) {
     const stage = element("section", "stage");
@@ -269,6 +271,7 @@ export class Stage {
     this.split?.remove();
     this.split = null;
     if (!weights) return [];
+    const black = this.outThroughBlack !== null;
     this.reveal(null);
     this.neutral.classList.remove("visible");
     this.stage.classList.remove("asleep");
@@ -280,6 +283,11 @@ export class Stage {
     });
     split.append(...parts);
     this.stage.insertBefore(split, this.neutral);
+    if (black) {
+      split.style.opacity = "0";
+      void split.offsetWidth;
+      split.style.opacity = "";
+    }
     this.split = split;
     return parts;
   }
@@ -307,9 +315,9 @@ export class Stage {
    */
   async showVideo(source: string, clip: Clip, look: Look, transition: Transition): Promise<void> {
     const turn = ++this.asked;
-    const black = transition.mode === "fade-black";
+    const black = transition.mode === "fade-black" ? transition : this.outThroughBlack;
     if (black) {
-      await this.goOut(transition);
+      await this.goOut(black);
       if (turn !== this.asked) throw overtaken();
     }
     const back = this.videos[1 - this.frontVideo];
@@ -419,10 +427,13 @@ export class Stage {
 
   /**
    * Shows this layer alone, with its backdrop; the videos no longer shown stop. `transition` is how it comes in (applications.md,
-   * rule 39): « fade » (the default), « fade-black » (it comes in from the black `goOut` left), « none », or « slide »
-   * (the new one pushes the old one to the left), in `milliseconds` (rule 39 bis).
+   * rule 39): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
+   * (the new one pushes the old one to the left), in `milliseconds` (rule 39 bis). What came in through black goes out through it too,
+   * whatever the new one asks: the last video of a slideshow.
    */
-  private reveal(layer: HTMLElement | null, { mode, milliseconds }: Transition = plainFade): void {
+  private reveal(layer: HTMLElement | null, transition: Transition = plainFade): void {
+    const { mode, milliseconds } = this.outThroughBlack ?? transition;
+    this.outThroughBlack = layer && transition.mode === "fade-black" ? transition : null;
     // Whatever was moving on its own stops drawing in a layer that may show something else; the one that comes in starts its own after.
     window.clearInterval(this.feedTimer);
     this.clipOver = undefined;
@@ -430,6 +441,7 @@ export class Stage {
     this.stage.dataset.transition = mode;
     this.stage.style.setProperty("--transition", `${milliseconds}ms`);
     const leaving = layers.filter((other) => other !== layer && other.classList.contains("visible"));
+    this.stage.toggleAttribute("data-leaving", leaving.length > 0);
     if (layer && mode === "slide") {
       layer.style.transition = "none";
       layer.style.translate = "100% 0";
