@@ -278,6 +278,7 @@ function paint(g, geo, p, x, y) {
   const scale = lerp(geo.tileW / geo.rowW, 1, e);
   g.querySelector(".row-layer").style.transform = `scale(${scale})`;
   g.querySelector(".row-layer").style.opacity = smooth(0.3, 0.6, p);
+  g.querySelector(".tile-layer").style.width = `${geo.tileW}px`;
   g.querySelector(".tile-layer").style.opacity = 1 - smooth(0.3, 0.6, p);
   g.style.transform = `translate(${x}px, ${y}px)`;
 }
