@@ -79,6 +79,18 @@ check "kiosk : Linkivi revient" test -L /etc/systemd/system/multi-user.target.wa
 again=$(SUDO_USER=pi LINKIVI_ANY_HARDWARE=1 LINKIVI_NO_REBOOT=1 LINKIVI_SERVER=https://app.exemple.test LINKIVI_DEB="$deb" bash "$here/install.sh" 2>&1)
 check "relancer l'installation met à jour" grep -q "Paquet linkivi-player installé" <<<"$again"
 
+# Un player resté d'avant la relance, hors du groupe de linkivi-kiosk.service (session PAM) : arrêté avant le suivant.
+# Chromium est ici un programme qui ne fait rien, avec les mêmes arguments.
+runuser -u pi -- /bin/bash /usr/lib/linkivi/kiosk >/dev/null 2>&1 &
+runuser -u pi -- bash -c 'exec -a "chromium --user-data-dir=/home/pi/.local/share/linkivi-player/chromium" sleep 300' &
+runuser -u pi -- bash -c 'exec -a "chromium --user-data-dir=/home/pi/.config/chromium" sleep 300' &
+sleep 2
+check "ancien player : bien en marche avant le ménage" bash -c 'pgrep -u pi -f "^/bin/bash /usr/lib/linkivi/kiosk" >/dev/null && pgrep -u pi -f "linkivi-player/chromium" >/dev/null'
+/usr/lib/linkivi/sweep
+check "ancien player : arrêté" bash -c '! pgrep -u pi -f "/usr/lib/linkivi/(kiosk|bridge)|linkivi-player/chromium" >/dev/null'
+check "ancien player : le Chromium du bureau reste" bash -c 'pgrep -u pi -f "[.]config/chromium" >/dev/null'
+check "ancien player : ménage avant chaque démarrage" grep -q "^ExecStartPre=+/usr/lib/linkivi/sweep$" /usr/lib/systemd/system/linkivi-kiosk.service
+
 mkdir -p /tmp/serveur
 newer=$(bash "$here/build.sh" 99.0.0)
 cp "$newer" /tmp/serveur/paquet.deb
