@@ -32,6 +32,7 @@
 .app-tile .brand-logo { width: 100%; height: 100%; display: block; }
 .app-tile.is-logo { background: #fff; }
 .app-tile.is-logo .brand-logo { width: 92%; height: 92%; }
+.app-tile.is-logo img.brand-logo { width: 66%; height: 66%; }
 .app-tile.is-canva { background: linear-gradient(135deg, #00c4cc, #7d2ae8); }
 .store-body { padding: 12px 14px 14px; display: flex; flex-direction: column; min-width: 0; }
 .store-name { font-weight: 500; font-size: 15px; line-height: 20px; color: var(--text); text-decoration: none; }
@@ -197,8 +198,8 @@
 .pv-teams .msg:nth-child(2) { top: 39%; left: 26%; background-color: #e3e5fa; }
 .pv-teams .msg:nth-child(3) { top: 67%; }
 .pv-agenda { background: #0b1f3a; }
-.pv-agenda .day { left: 7%; top: 14%; width: 22%; bottom: 14%; border-radius: 4px; background: linear-gradient(#2fa66a 0 28%, #fff 28%); }
-.pv-agenda .ev { left: 36%; right: 7%; height: 19%; border-radius: 3px; background: #27405f; border-left: 4px solid #2fa66a; }
+.pv-agenda .day { left: 7%; top: 14%; width: 22%; bottom: 14%; border-radius: 4px; background: linear-gradient(var(--app) 0 28%, #fff 28%); }
+.pv-agenda .ev { left: 36%; right: 7%; height: 19%; border-radius: 3px; background: #27405f; border-left: 4px solid var(--app); }
 .pv-agenda .ev:nth-child(2) { top: 14%; }
 .pv-agenda .ev:nth-child(3) { top: 40%; border-left-color: #f2a81d; }
 .pv-agenda .ev:nth-child(4) { top: 66%; right: 24%; }

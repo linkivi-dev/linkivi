@@ -21,7 +21,11 @@
       <ImmichLogo />
       break;
     default:
-      @if (Item.Letters is { } letters)
+      @if (Item.Logo is { } logo)
+      {
+        <img class="brand-logo" src="@Assets[$"app-logos/{logo}"]" alt="" />
+      }
+      else if (Item.Letters is { } letters)
       {
         <b>@letters</b>
       }
@@ -36,5 +40,5 @@
   [Parameter, EditorRequired]
   public CatalogueItem Item { get; set; } = null!;
 
-  private bool Logo => Item.Installed is Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich;
+  private bool Logo => Item.Logo is not null || Item.Installed is Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich;
 }

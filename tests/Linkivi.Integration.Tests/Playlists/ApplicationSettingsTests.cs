@@ -144,10 +144,11 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         foreach (var key in new[] { "PowerPoint", "Excel", "Word", "OneDrive", "Teams", "OutlookCalendar" })
         {
             var page = Shown(await PageAsync(owner, $"/settings/apps?add=true&app={key}"));
-            var head = page[..page.IndexOf("</article>", StringComparison.Ordinal)];
-            Assert.Contains("store-page is-soon", head, StringComparison.Ordinal);
-            Assert.Contains("Compte Microsoft", head, StringComparison.Ordinal);
-            Assert.DoesNotContain("data-show=\"install\"", head[head.IndexOf("store-page is-soon", StringComparison.Ordinal)..], StringComparison.Ordinal);
+            Assert.Contains("store-page is-soon", page, StringComparison.Ordinal);
+            var sheet = page[page.IndexOf("store-page is-soon", StringComparison.Ordinal)..page.IndexOf("</article>", StringComparison.Ordinal)];
+            Assert.Contains("Compte Microsoft", sheet, StringComparison.Ordinal);
+            Assert.Contains("app-logos/", sheet[..sheet.IndexOf("</header>", StringComparison.Ordinal)], StringComparison.Ordinal);
+            Assert.DoesNotContain("data-show=\"install\"", sheet, StringComparison.Ordinal);
         }
 
         // What the search looks in comes after, in a template.
