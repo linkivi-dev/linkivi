@@ -14,6 +14,8 @@ journal=/var/lib/linkivi/last-update
 state=/var/lib/linkivi/update-state
 mkdir -p "$(dirname "$journal")"
 # D'abord : tant que la demande est là, systemd relance ce service.
+asked=false
+[ -e /run/linkivi/update-ask ] && asked=true
 rm -f /run/linkivi/update-ask
 
 # Où en est la mise à jour, pour l'écran : « downloading:42 », « installing », « failed:download ». Écrit d'un coup, jamais lu à moitié.
@@ -26,17 +28,43 @@ note() {
   printf '%s · %s\n' "$(date '+%d.%m.%Y %H:%M')" "$1" >"$journal"
 }
 
+# Le paquet est-il installé jusqu'au bout ? Le fichier de version, lui, est en place avant la fin de l'installation.
+installed_fully() {
+  [ "$(dpkg-query -W -f '${db:Status-Abbrev}' linkivi-player 2>/dev/null)" = "ii " ]
+}
+
+# Une installation interrompue (courant coupé, étape en échec), la nôtre ou celle d'un autre paquet, bloque toutes les suivantes :
+# la terminer d'abord. Un échec ici n'arrête rien, l'installation dira ce qui manque.
+finish_interrupted() {
+  if [ -n "$(dpkg --audit 2>/dev/null)" ] || [ -n "$(ls /var/lib/dpkg/updates 2>/dev/null)" ]; then
+    echo "installation interrompue : reprise"
+    tell installing
+    dpkg --force-confdef --force-confold --configure -a </dev/null || true
+  fi
+}
+
+# Pourquoi l'installation a échoué : ce que dit « setup » d'abord, sinon apt.
+reason() {
+  grep -m 1 -E '^(Linkivi : |/usr/lib/linkivi/)' "$1" || grep -m 1 -E '^E: ' "$1" || echo "voir journalctl -u linkivi-update"
+}
+
+export DEBIAN_FRONTEND=noninteractive
+# Reprendre notre propre installation relance déjà Chromium (postinst).
+installed_fully || asked=false
+finish_interrupted
 answer=$(curl -fsS --max-time 30 "$version_url" 2>/dev/null) || { tell failed:download; note "serveur injoignable"; exit 0; }
 offered=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.]*\)".*/\1/p' <<<"$answer")
-installed=$(linkivi_version)
 if [ -z "$offered" ]; then
   tell failed:download
   note "aucun paquet sur le serveur"
   exit 0
 fi
-if ! dpkg --compare-versions "$offered" gt "$installed"; then
-  tell failed:install
+installed=$(linkivi_version)
+if installed_fully && ! dpkg --compare-versions "$offered" gt "$installed"; then
+  tell installed
   note "à jour ($installed)"
+  # Linkivi ne demande une mise à jour qu'à un écran resté sur une ancienne version : le paquet est à jour, Chromium pas encore relancé.
+  if $asked; then systemctl try-restart linkivi-kiosk.service || true; fi
   exit 0
 fi
 
@@ -63,13 +91,14 @@ if [ "$(dpkg-deb -f "$work/linkivi-player.deb" Package 2>/dev/null)" != linkivi-
 fi
 tell installing
 # Les correctifs de sécurité s'installent peut-être en ce moment : attendre leur tour.
-export DEBIAN_FRONTEND=noninteractive
 if apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends "$work/linkivi-player.deb" </dev/null >"$work/apt.log" 2>&1; then
   tell installed
   note "$installed → $(linkivi_version)"
+  # Un réglage de confort impossible n'arrête pas l'installation, mais il se lit dans le journal.
+  grep '^Linkivi : ' "$work/apt.log" >&2 || true
 else
   tell failed:install
-  note "échec de l'installation de $offered"
+  note "échec de l'installation de $offered : $(reason "$work/apt.log")"
   cat "$work/apt.log" >&2
   exit 1
 fi

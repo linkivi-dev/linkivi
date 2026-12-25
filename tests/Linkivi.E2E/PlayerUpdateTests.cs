@@ -42,9 +42,8 @@ public class PlayerUpdateTests(RunningLinkivi linkivi)
         var dialog = page.GetByRole(AriaRole.Dialog);
 
         // The mark of the side menu leads to the tab.
-        await page.GotoAsync("/media");
         var settings = page.Locator(".nav-bottom").GetByRole(AriaRole.Link, new() { NameRegex = new Regex("^Réglages") });
-        await Assertions.Expect(settings).ToContainTextAsync("3");
+        await CountedAsync(page, settings, "3");
         await settings.ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/updates$"));
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Mise à jour disponible · version 1.0.42" })).ToBeVisibleAsync();
@@ -103,6 +102,23 @@ public class PlayerUpdateTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "maj-players-menu-telephone");
         await settings.ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/account$"));
+    }
+
+    /// <summary>A device just paired gives its version with its first sign of life; the page counts the players when it loads.</summary>
+    private static async Task CountedAsync(IPage page, ILocator settings, string count)
+    {
+        for (var tries = 0; tries < 10; tries++)
+        {
+            await page.GotoAsync("/media");
+            if ((await settings.InnerTextAsync()).Contains(count, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            await Task.Delay(1000);
+        }
+
+        await Assertions.Expect(settings).ToContainTextAsync(count);
     }
 
     private static ILocator Row(IPage page, string name) => page.Locator(".player-row").Filter(new() { HasText = name });
