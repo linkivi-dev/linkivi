@@ -1,4 +1,5 @@
-@* The featured application at the top of « Toutes » (rule 18): one the company has not installed, drawn at each opening of the Store. *@
+@* The featured application at the top of « Toutes » (rule 18): one the company has not installed, or one to come when all are,
+   drawn at each opening of the Store. *@
 @inject IStringLocalizer<PlaylistText> T
 
 <section class="store-feature" style="--app:@Item.Tint" data-featured="@Item.Key">
@@ -6,7 +7,11 @@
     <span class="eyebrow">@T["Featured"]</span>
     <span class="store-feature-name"><StoreTile Item="Item" /><h3><a class="store-name" href="@Href">@T["Cat" + Item.Key]</a></h3></span>
     <p>@T["Cat" + Item.Key + "Hint"]</p>
-    @if (CanInstall)
+    @if (Item.Installed is null)
+    {
+      <StoreStatus State="StoreState.Soon" />
+    }
+    else if (CanInstall)
     {
       <button class="btn btn-primary" type="submit" data-show="install" name="app" value="@Item.Installed" aria-label="@T["InstallApp", T["Cat" + Item.Key]]"
               data-busy="@T["Installing"]"><Icon Name="download" Class="i-sm" />@T["Install"]</button>

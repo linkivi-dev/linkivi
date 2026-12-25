@@ -128,7 +128,7 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task The_microsoft_applications_are_announced_without_anything_to_install()
+    public async Task The_announced_applications_have_a_card_and_a_page_without_anything_to_install()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
         await host.VerifiedAccountAsync(Owner, "Horizon SA");
@@ -138,16 +138,21 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         var team = Shown(await PageAsync(owner, "/settings/apps?add=true&cat=GroupTeam"));
 
         Assert.All(["PowerPoint", "Excel", "Word", "OneDrive"], name => Assert.Contains($">{name}</a>", documents, StringComparison.Ordinal));
-        Assert.All(["Microsoft Teams", "Calendrier Outlook"], name => Assert.Contains($">{name}</a>", team, StringComparison.Ordinal));
+        Assert.All(["Calendrier ICS", "Google Agenda", "Microsoft Teams", "Calendrier Outlook"], name => Assert.Contains($">{name}</a>", team, StringComparison.Ordinal));
         Assert.Contains("Équipe et agenda", team, StringComparison.Ordinal);
         Assert.DoesNotContain("store-install", team, StringComparison.Ordinal);
-        foreach (var key in new[] { "PowerPoint", "Excel", "Word", "OneDrive", "Teams", "OutlookCalendar" })
+        foreach (var (key, fact) in new[]
+        {
+            ("PowerPoint", "Compte Microsoft"), ("Excel", "Compte Microsoft"), ("Word", "Compte Microsoft"), ("OneDrive", "Compte Microsoft"),
+            ("Teams", "Compte Microsoft"), ("OutlookCalendar", "Compte Microsoft"), ("GoogleCalendar", "Compte Google"), ("CalendarLink", "Un lien ICS"),
+        })
         {
             var page = Shown(await PageAsync(owner, $"/settings/apps?add=true&app={key}"));
             Assert.Contains("store-page is-soon", page, StringComparison.Ordinal);
             var sheet = page[page.IndexOf("store-page is-soon", StringComparison.Ordinal)..page.IndexOf("</article>", StringComparison.Ordinal)];
-            Assert.Contains("Compte Microsoft", sheet, StringComparison.Ordinal);
-            Assert.Contains("app-logos/", sheet[..sheet.IndexOf("</header>", StringComparison.Ordinal)], StringComparison.Ordinal);
+            Assert.Contains(fact, sheet, StringComparison.Ordinal);
+            // ICS is a file format: it has no logo of its own.
+            Assert.Equal(key != "CalendarLink", sheet[..sheet.IndexOf("</header>", StringComparison.Ordinal)].Contains("app-logos/", StringComparison.Ordinal));
             Assert.DoesNotContain("data-show=\"install\"", sheet, StringComparison.Ordinal);
         }
 
@@ -209,14 +214,25 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
         var left = Featured(await PageAsync(owner, "/settings/apps?add=true&top=Weather"));
         var again = Featured(await PageAsync(owner, "/settings/apps?add=true"));
         using var immich = await PostAsync(owner, "/settings/apps?add=true&app=Immich", "install-app", ("app", "immich"));
-        var none = Featured(await PageAsync(owner, "/settings/apps?add=true"));
+        var allInstalled = await PageAsync(owner, "/settings/apps?add=true");
+        var soon = Featured(allInstalled);
+        var nextSoon = Featured(await PageAsync(owner, "/settings/apps?add=true"));
 
         Assert.Equal(["Immich", "Weather"], new[] { first, second }.Order());
         Assert.Equal(first, inside);
         Assert.Equal(first, third);
         Assert.Equal("Immich", left);
         Assert.Equal("Immich", again);
-        Assert.Null(none);
+
+        // Nothing left to install: an announced application takes the place, without a button.
+        string[] announced = ["LinkedIn", "Instagram", "PowerPoint", "Excel", "Word", "OneDrive", "CalendarLink", "GoogleCalendar", "Teams", "OutlookCalendar"];
+        Assert.Contains(soon, announced);
+        Assert.Contains(nextSoon, announced);
+        Assert.NotEqual(soon, nextSoon);
+        var feature = allInstalled[allInstalled.IndexOf("class=\"store-feature\"", StringComparison.Ordinal)..];
+        feature = feature[..feature.IndexOf("</section>", StringComparison.Ordinal)];
+        Assert.Contains("Bientôt", feature, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-show=\"install\"", feature, StringComparison.Ordinal);
     }
 
     private static string? Featured(string page) =>

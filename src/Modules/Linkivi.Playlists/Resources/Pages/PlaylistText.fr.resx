@@ -657,6 +657,15 @@
   <data name="CatOneDriveSub" xml:space="preserve"><value>Images, vidéos et PDF</value></data>
   <data name="CatOneDriveHint" xml:space="preserve"><value>Des images, vidéos et PDF rangés dans OneDrive.</value></data>
   <data name="CatOneDriveLong" xml:space="preserve"><value>Des images, des vidéos et des PDF choisis dans votre OneDrive, qui passent l’un après l’autre sur vos écrans.</value></data>
+  <data name="HintCalendarLink" xml:space="preserve"><value>Un lien ICS</value></data>
+  <data name="CatCalendarLink" xml:space="preserve"><value>Calendrier ICS</value></data>
+  <data name="CatCalendarLinkSub" xml:space="preserve"><value>Outlook, iCloud, Infomaniak…</value></data>
+  <data name="CatCalendarLinkHint" xml:space="preserve"><value>Les événements d’un calendrier, à partir de son lien.</value></data>
+  <data name="CatCalendarLinkLong" xml:space="preserve"><value>Les événements d’un ou de plusieurs calendriers, à partir de leur lien ICS : la journée en cours et les jours suivants.</value></data>
+  <data name="CatGoogleCalendar" xml:space="preserve"><value>Google Agenda</value></data>
+  <data name="CatGoogleCalendarSub" xml:space="preserve"><value>Événements de vos agendas</value></data>
+  <data name="CatGoogleCalendarHint" xml:space="preserve"><value>Les événements des agendas de votre compte Google.</value></data>
+  <data name="CatGoogleCalendarLong" xml:space="preserve"><value>Les événements d’un ou de plusieurs agendas de votre compte Google : la journée en cours et les jours suivants.</value></data>
   <data name="CatTeams" xml:space="preserve"><value>Microsoft Teams</value></data>
   <data name="CatTeamsSub" xml:space="preserve"><value>Annonces d’un canal</value></data>
   <data name="CatTeamsHint" xml:space="preserve"><value>Les dernières annonces d’un canal.</value></data>

@@ -127,6 +127,8 @@ internal static class Catalogue
         ]),
         new("GroupTeam", "message",
         [
+            new("CalendarLink", "calendar", "#2FA66A", "pv-agenda") { Hints = [("link", "HintCalendarLink")] },
+            new("GoogleCalendar", "calendar", "#4285F4", "pv-agenda") { Logo = "google-calendar.svg", Hints = [("lock", "HintGoogle")] },
             new("Teams", "message", "#5059C9", "pv-teams") { Logo = "teams.svg", Hints = [("lock", "HintMicrosoft")] },
             new("OutlookCalendar", "calendar", "#0F6CBD", "pv-agenda") { Logo = "outlook.svg", Hints = [("lock", "HintMicrosoft")] },
         ]),

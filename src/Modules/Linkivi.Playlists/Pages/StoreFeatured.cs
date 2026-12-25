@@ -4,7 +4,7 @@ namespace Linkivi.Playlists.Pages;
 
 /// <summary>
 /// « À la une » (applications.md, rule 18): one application the company can install and has not, drawn at random each time the Store is opened,
-/// never twice in a row when there is a choice. A cookie of the browser session remembers the last one. The one drawn is carried by the links
+/// never twice in a row when there is a choice; when nothing is left to install, one that is announced (« Bientôt »). A cookie of the browser session remembers the last one. The one drawn is carried by the links
 /// of the Store (« kept »), until it is installed.
 /// </summary>
 internal static class StoreFeatured
@@ -13,9 +13,13 @@ internal static class StoreFeatured
 
     public static string? Choose(HttpContext http, IReadOnlySet<string> notInstalled, IReadOnlySet<string> locked, string? kept)
     {
-        var candidates = Catalogue.Applications.SelectMany(g => g.Items)
-            .Where(i => i.Installed is { } app && notInstalled.Contains(app) && !locked.Contains(app))
-            .Select(i => i.Key).ToList();
+        var items = Catalogue.Applications.SelectMany(g => g.Items).ToList();
+        var candidates = items.Where(i => i.Installed is { } app && notInstalled.Contains(app) && !locked.Contains(app)).Select(i => i.Key).ToList();
+        if (candidates.Count == 0)
+        {
+            candidates = items.Where(i => i.Installed is null).Select(i => i.Key).ToList();
+        }
+
         if (kept is not null && candidates.Contains(kept))
         {
             return kept;
