@@ -1,7 +1,7 @@
 @* « Installée », « Disponible », « Bientôt » (rule 18), or a padlock with « Pas encore disponible » / « Indisponible pour le moment » (rule 98). *@
 @inject IStringLocalizer<PlaylistText> T
 
-<span class="store-state @(State == StoreState.Installed ? "is-ok" : "")">@if (Mark is { } mark)
+<span class="@(State == StoreState.Soon ? "tag" : State == StoreState.Installed ? "store-state is-ok" : "store-state")">@if (Mark is { } mark)
   {
     <Icon Name="@mark" Class="i-sm" />
   }@T[State switch

@@ -67,6 +67,10 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
+        await store.GetByRole(AriaRole.Link, new() { Name = "Équipe et agenda" }).ClickAsync();
+        await Assertions.Expect(tiles).ToHaveCountAsync(2);
+        await Assertions.Expect(tiles.Filter(new() { HasText = "Calendrier Outlook" })).ToContainTextAsync("Bientôt");
+
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
         await Assertions.Expect(tiles).ToHaveCountAsync(2);
         await store.Locator(".store-card .store-name", new() { HasText = "Flux RSS" }).ClickAsync();

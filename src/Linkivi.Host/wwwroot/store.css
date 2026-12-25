@@ -32,6 +32,7 @@
 .app-tile .brand-logo { width: 100%; height: 100%; display: block; }
 .app-tile.is-logo { background: #fff; }
 .app-tile.is-logo .brand-logo { width: 92%; height: 92%; }
+.app-tile.is-logo img.brand-logo { width: 66%; height: 66%; }
 .app-tile.is-canva { background: linear-gradient(135deg, #00c4cc, #7d2ae8); }
 .store-body { padding: 12px 14px 14px; display: flex; flex-direction: column; min-width: 0; }
 .store-name { font-weight: 500; font-size: 15px; line-height: 20px; color: var(--text); text-decoration: none; }
@@ -45,8 +46,8 @@
 .store-install:hover { background: var(--hover); }
 .store-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .store-state.is-ok { color: var(--ok-text); font-weight: 500; }
-.store-card:is(.is-soon, .is-locked, .is-unavailable) .store-art { background: var(--surface-2); }
-.store-card:is(.is-soon, .is-locked, .is-unavailable) .app-tile { filter: grayscale(0.55); opacity: 0.75; }
+.store-card:is(.is-locked, .is-unavailable) .store-art { background: var(--surface-2); }
+.store-card:is(.is-locked, .is-unavailable) .app-tile { filter: grayscale(0.55); opacity: 0.75; }
 
 /* Featured application */
 .store-shot { position: relative; display: block; aspect-ratio: 16 / 9; flex: none; background: #000; border: 5px solid #11161d; border-radius: 8px; overflow: hidden; }
@@ -191,6 +192,17 @@
 .pv-drive .p3 { left: 77%; right: 5%; background: #fff; padding: 5% 3%; }
 .pv-drive .p3 i { position: static; display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: #c4c7cc; }
 .pv-drive .p3 i.s { width: 55%; }
+.pv-teams { background: #2b2d5b; }
+.pv-teams .msg { left: 8%; width: 66%; height: 21%; border-radius: 4px; background: linear-gradient(#5b5fc7, #5b5fc7) 10% 32% / 34% 3px no-repeat, linear-gradient(#c4c7cc, #c4c7cc) 24% 70% / 72% 3px no-repeat, #fff; }
+.pv-teams .msg:nth-child(1) { top: 11%; }
+.pv-teams .msg:nth-child(2) { top: 39%; left: 26%; background-color: #e3e5fa; }
+.pv-teams .msg:nth-child(3) { top: 67%; }
+.pv-agenda { background: #0b1f3a; }
+.pv-agenda .day { left: 7%; top: 14%; width: 22%; bottom: 14%; border-radius: 4px; background: linear-gradient(var(--app) 0 28%, #fff 28%); }
+.pv-agenda .ev { left: 36%; right: 7%; height: 19%; border-radius: 3px; background: #27405f; border-left: 4px solid var(--app); }
+.pv-agenda .ev:nth-child(2) { top: 14%; }
+.pv-agenda .ev:nth-child(3) { top: 40%; border-left-color: #f2a81d; }
+.pv-agenda .ev:nth-child(4) { top: 66%; right: 24%; }
 .pv-sheet { background: #0b1f3a; }
 .pv-sheet .line { position: static; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 6%; margin: 0 9%; height: 17%; align-items: center; border-bottom: 1px solid #27405f; }
 .pv-sheet .line:first-child { margin-top: 5%; }
@@ -200,7 +212,7 @@
 .pv-slide { background: #fff; }
 .pv-slide .t { left: 9%; top: 12%; width: 40%; height: 7px; border-radius: 2px; background: #202124; }
 .pv-slide .bars { left: 9%; bottom: 14%; width: 40%; height: 50%; display: flex; align-items: flex-end; gap: 8%; }
-.pv-slide .bars i { position: static; flex: 1; background: #f4b400; border-radius: 2px 2px 0 0; }
+.pv-slide .bars i { position: static; flex: 1; background: var(--app); border-radius: 2px 2px 0 0; }
 .pv-slide .kpi { right: 12%; bottom: 24%; width: 26%; height: 14%; border-radius: 3px; background: #188038; }
 .pv-rss { background: #0b1f3a; }
 .pv-rss .tag { left: 8%; top: 14%; width: 16%; height: 4px; border-radius: 2px; background: #f2a07a; }
