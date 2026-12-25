@@ -9,6 +9,9 @@ public sealed partial class ScreensPage
 {
     private bool remoteOffered;
     private RemoteView? remoteView;
+
+    /// <summary>When the schedules next wake each screen to put to sleep, while its window is open.</summary>
+    private IReadOnlyList<DateTime?> wakes = [];
     private string? upgradeUrl;
 
     /// <summary>« Forcer publier » that waits to be confirmed, and what it would send.</summary>
@@ -47,6 +50,7 @@ public sealed partial class ScreensPage
     private async Task ReadRemoteAsync()
     {
         remoteOffered = await RemoteViews.OfferedAsync();
+        wakes = Sleeping is { } sleeping ? await Remote.NextWakesAsync(sleeping.Target) : [];
         if (selected is null || OpenId is null)
         {
             return;
@@ -65,7 +69,7 @@ public sealed partial class ScreensPage
 
         var result = ask.Action switch
         {
-            RemoteAction.Sleep => await Remote.SleepAsync(ask.Target, untilMorning: Form("Until") == "morning"),
+            RemoteAction.Sleep => await Remote.SleepAsync(ask.Target, Form("Until") switch { "schedule" => SleepEnd.Schedule, "morning" => SleepEnd.Morning, _ => SleepEnd.Woken }),
             RemoteAction.Wake => await Remote.WakeAsync(ask.Target),
             RemoteAction.Restart => await Remote.RestartAsync(ask.Target),
             _ => await Remote.PublishAsync(ask.Target, confirmed: Form("Confirmed") == "true"),

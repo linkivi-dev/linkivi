@@ -128,6 +128,18 @@ public class RemoteTests(RunningLinkivi linkivi)
         await Assertions.Expect(dialog.Locator("[data-shot-image]")).ToBeVisibleAsync(new() { Timeout = 20_000 });
         Assert.DoesNotContain("see=", page.Url, StringComparison.Ordinal);
 
+        // With a programmed standby, « Mettre en veille » proposes first to wake with it.
+        await page.GotoAsync("/schedules?new=true&kind=sleep&preset=nights");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Programmer", Exact = true }).ClickAsync();
+        await page.GotoAsync("/screens");
+        await ScreenTests.PublishScreensAsync(page, "Publié sur 1 écran.");
+        await page.GotoAsync("/screens?sleep=" + await page.Locator("[data-screen]").First.GetAttributeAsync("data-screen"));
+        await Assertions.Expect(dialog.GetByLabel(new Regex(@"^Jusqu’au prochain réveil programmé \((demain )?06:00\)$"))).ToBeCheckedAsync();
+        await RunningLinkivi.CaptureAsync(page, "distance-veille-programmee");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Mettre en veille" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".screen-card")).ToContainTextAsync(new Regex("En veille jusqu’à (demain )?06:00, par Claire"));
+        await RunningLinkivi.CaptureAsync(page, "distance-en-veille-programmee");
+
         await page.SetViewportSizeAsync(375, 812);
         await RunningLinkivi.AssertFitsAPhoneAsync(page);
         await RunningLinkivi.CaptureAsync(page, "distance-telephone");

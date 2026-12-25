@@ -1,4 +1,4 @@
-@* « Mettre en veille » (rule 53): until someone wakes the screen, or until tomorrow morning. *@
+@* « Mettre en veille » (rule 53): until its schedules wake the screen when it has a programmed standby, until tomorrow morning, or until someone wakes it. *@
 @inject IStringLocalizer<RemoteText> T
 
 <div class="overlay">
@@ -12,9 +12,17 @@
     </div>
     <div class="modal-body">
       <div class="remote-options">
-        <label><input type="radio" name="Until" value="woken" checked /><span>@T["UntilWoken"]</span></label>
+        @if (Scheduled)
+        {
+          <label><input type="radio" name="Until" value="schedule" checked /><span>@(Ask.Target.IsZone ? T["UntilScheduleZone"] : T["UntilSchedule", RemoteWords.Coming(Wakes[0]!.Value, Now, T)])</span></label>
+        }
+        <label><input type="radio" name="Until" value="woken" checked="@(!Scheduled)" /><span>@(Scheduled ? T["UntilWokenOnly"] : T["UntilWoken"])</span></label>
         <label><input type="radio" name="Until" value="morning" /><span>@T["UntilMorning", ScreenRemote.Morning.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)]</span></label>
       </div>
+      @if (Scheduled && Wakes.Contains(null))
+      {
+        <p class="hint">@T["UntilScheduleHint"]</p>
+      }
     </div>
     <div class="modal-foot">
       <a class="btn btn-secondary" href="@Ask.Back">@T["Cancel"]</a>
@@ -30,4 +38,14 @@
 
   [Parameter, EditorRequired]
   public RemoteAsk Ask { get; set; } = null!;
+
+  /// <summary>When its schedules next wake each screen, in the company's time; null for one without a programmed standby.</summary>
+  [Parameter, EditorRequired]
+  public IReadOnlyList<DateTime?> Wakes { get; set; } = [];
+
+  /// <summary>The company's local time.</summary>
+  [Parameter, EditorRequired]
+  public DateTime Now { get; set; }
+
+  private bool Scheduled => Wakes.Any(w => w is not null);
 }

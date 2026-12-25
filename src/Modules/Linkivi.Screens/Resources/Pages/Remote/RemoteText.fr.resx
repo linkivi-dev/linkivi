@@ -71,6 +71,12 @@
   <data name="SleepTitle" xml:space="preserve"><value>Mettre « {0} » en veille</value></data>
   <data name="UntilWoken" xml:space="preserve"><value>Jusqu’à ce que je le réveille</value></data>
   <data name="UntilMorning" xml:space="preserve"><value>Jusqu’à demain {0}</value></data>
+  <data name="UntilSchedule" xml:space="preserve"><value>Jusqu’au prochain réveil programmé ({0})</value></data>
+  <data name="UntilScheduleZone" xml:space="preserve"><value>Jusqu’au prochain réveil programmé de chaque écran</value></data>
+  <data name="UntilScheduleHint" xml:space="preserve"><value>Un écran sans veille programmée reste en veille jusqu’à ce que vous le réveilliez.</value></data>
+  <data name="UntilWokenOnly" xml:space="preserve"><value>Jusqu’à ce que je le réveille, sans suivre la programmation</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>demain {0}</value></data>
+  <data name="SleepUntilDay" xml:space="preserve"><value>En veille jusqu’au {0}</value></data>
   <data name="ForceTitle" xml:space="preserve"><value>Forcer publier sur « {0} »</value></data>
   <data name="ForceLead" xml:space="preserve"><value>Ces changements attendaient « Publier ». Ils partent avec :</value></data>
   <data name="ForceOthersOne" xml:space="preserve"><value>Un autre écran montre ces listes et les recevra aussi : {0}.</value></data>

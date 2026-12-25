@@ -71,6 +71,12 @@
   <data name="SleepTitle" xml:space="preserve"><value>Put “{0}” to sleep</value></data>
   <data name="UntilWoken" xml:space="preserve"><value>Until I wake it up</value></data>
   <data name="UntilMorning" xml:space="preserve"><value>Until tomorrow {0}</value></data>
+  <data name="UntilSchedule" xml:space="preserve"><value>Until the next scheduled wake-up ({0})</value></data>
+  <data name="UntilScheduleZone" xml:space="preserve"><value>Until the next scheduled wake-up of each screen</value></data>
+  <data name="UntilScheduleHint" xml:space="preserve"><value>A screen without a scheduled standby sleeps until you wake it up.</value></data>
+  <data name="UntilWokenOnly" xml:space="preserve"><value>Until I wake it up, whatever the schedule</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>tomorrow {0}</value></data>
+  <data name="SleepUntilDay" xml:space="preserve"><value>Asleep until {0}</value></data>
   <data name="ForceTitle" xml:space="preserve"><value>Force publish on “{0}”</value></data>
   <data name="ForceLead" xml:space="preserve"><value>These changes were waiting for “Publish”. They will be published too:</value></data>
   <data name="ForceOthersOne" xml:space="preserve"><value>Another screen shows these playlists and will receive them too: {0}.</value></data>

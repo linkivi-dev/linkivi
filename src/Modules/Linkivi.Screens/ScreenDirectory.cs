@@ -153,6 +153,13 @@ internal sealed class ScreenDirectory(
         public bool IsProgrammedAsleep(Screen screen) =>
             Agenda.At(Agenda.Read(screen.PublishedAgenda), Local, AwakeOf(screen)) is { IsSleep: true };
 
+        /// <summary>When the published agenda next brings the screen back from a standby, in the company's time (rule 53); null without one.</summary>
+        public DateTime? NextWakeOf(Screen screen) => Agenda.NextWake(Agenda.Read(screen.PublishedAgenda), Local);
+
+        /// <summary>The moment of a time of the company; one that the change to summer time skips comes an hour later.</summary>
+        public DateTimeOffset MomentOf(DateTime local) =>
+            new(TimeZoneInfo.ConvertTimeToUtc(TimeZone.IsInvalidTime(local) ? local.AddHours(1) : local, TimeZone));
+
         public ScreenState StateOf(Screen screen, ScreenContact? contact) =>
             contact?.LastSeenAt is { } asleep && Now - asleep < AsleepFor && IsAsleep(screen) ? ScreenState.Asleep
             : contact?.LastSeenAt is not { } seen || Now - seen >= OnlineFor ? ScreenState.Offline
