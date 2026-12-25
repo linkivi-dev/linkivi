@@ -26,12 +26,51 @@
   <data name="Model_announcement" xml:space="preserve"><value>Announcement</value></data>
   <data name="Model_figures" xml:space="preserve"><value>Key figures</value></data>
   <data name="Model_welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Model_big-announcement" xml:space="preserve"><value>Big announcement</value></data>
+  <data name="Model_countdown" xml:space="preserve"><value>Countdown</value></data>
+  <data name="Model_offer" xml:space="preserve"><value>Current offer</value></data>
+  <data name="Model_notice" xml:space="preserve"><value>Important notice</value></data>
+  <data name="Model_news" xml:space="preserve"><value>Something new</value></data>
+  <data name="Model_visitors" xml:space="preserve"><value>Visitors of the day</value></data>
+  <data name="Model_hello-world" xml:space="preserve"><value>Hello in 12 languages</value></data>
+  <data name="Model_clock" xml:space="preserve"><value>Big clock</value></data>
+  <data name="Model_world-clock" xml:space="preserve"><value>World clock</value></data>
+  <data name="Model_time-of-day" xml:space="preserve"><value>Greeting by time of day</value></data>
+  <data name="Model_schedule" xml:space="preserve"><value>Schedule of the day</value></data>
+  <data name="Model_opening-hours" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Model_directions" xml:space="preserve"><value>Directions</value></data>
+  <data name="Model_meeting-rooms" xml:space="preserve"><value>Meeting rooms</value></data>
+  <data name="Model_steps" xml:space="preserve"><value>Step by step</value></data>
+  <data name="Model_prices" xml:space="preserve"><value>Prices</value></data>
+  <data name="Model_departures" xml:space="preserve"><value>Departure board</value></data>
+  <data name="Model_curve" xml:space="preserve"><value>Curve of the year</value></data>
+  <data name="Model_ranking" xml:space="preserve"><value>Ranking</value></data>
+  <data name="Model_goal" xml:space="preserve"><value>Shared goal</value></data>
+  <data name="Model_safe-days" xml:space="preserve"><value>Days without accident</value></data>
+  <data name="Model_birthdays" xml:space="preserve"><value>Birthdays</value></data>
+  <data name="Model_team" xml:space="preserve"><value>Our team</value></data>
+  <data name="Model_quotes" xml:space="preserve"><value>Client quotes</value></data>
+  <data name="Model_quiz" xml:space="preserve"><value>Quiz</value></data>
+  <data name="Model_did-you-know" xml:space="preserve"><value>Did you know?</value></data>
+  <data name="Model_waves" xml:space="preserve"><value>Waves of colour</value></data>
+  <data name="Model_season" xml:space="preserve"><value>Season’s greetings</value></data>
+  <data name="Model_photo-wall" xml:space="preserve"><value>Photo wall</value></data>
+  <data name="Model_bubbles" xml:space="preserve"><value>Bubbles</value></data>
+  <data name="ChangeModel" xml:space="preserve"><value>Change template</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Import a file</value></data>
+  <data name="Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Group_all" xml:space="preserve"><value>All</value></data>
+  <data name="Group_announce" xml:space="preserve"><value>Announce</value></data>
+  <data name="Group_greet" xml:space="preserve"><value>Greet</value></data>
+  <data name="Group_inform" xml:space="preserve"><value>Inform</value></data>
+  <data name="Group_figures" xml:space="preserve"><value>Show figures</value></data>
+  <data name="Group_team" xml:space="preserve"><value>Team life</value></data>
+  <data name="Group_mood" xml:space="preserve"><value>Mood</value></data>
   <data name="Keys" xml:space="preserve"><value>Tab adds an indent. Escape, then Tab, to leave the code.</value></data>
   <data name="FilesNone" xml:space="preserve"><value>Add images, fonts, videos or sounds, then insert them in the page.</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Add…</value></data>
   <data name="Drop" xml:space="preserve"><value>Drop your page here</value></data>
   <data name="DropHint" xml:space="preserve"><value>An .html file, or a .zip with its images. 20 MB at most.</value></data>
-  <data name="Choose" xml:space="preserve"><value>Choose…</value></data>
   <data name="ImportTitle" xml:space="preserve"><value>Import a page</value></data>
   <data name="Import" xml:space="preserve"><value>Import</value></data>
   <data name="Weight" xml:space="preserve"><value>Size</value></data>
@@ -105,24 +144,8 @@
   <data name="JsTooHeavy" xml:space="preserve"><value>This page is {0}, the maximum is 20 MB. Reduce the images or videos.</value></data>
   <data name="JsNoNetwork" xml:space="preserve"><value>No connection. Your code is still here: try again.</value></data>
   <data name="JsLoading" xml:space="preserve"><value>Reading the file…</value></data>
+  <data name="JsModelFailed" xml:space="preserve"><value>This template could not be loaded. Your code is still here.</value></data>
   <data name="JsLoadFailed" xml:space="preserve"><value>The page could not be opened. Reload this window.</value></data>
   <data name="JsNewName" xml:space="preserve"><value>New page</value></data>
-  <data name="JsTplEdit" xml:space="preserve"><value>Change the texts below</value></data>
-  <data name="JsTplColors" xml:space="preserve"><value>The two colours of the page</value></data>
-  <data name="JsTplPortrait" xml:space="preserve"><value>Portrait screen</value></data>
-  <data name="JsTplNoJs" xml:space="preserve"><value>This page does not need JavaScript.</value></data>
-  <data name="JsTplFigures" xml:space="preserve"><value>Change the figures here</value></data>
-  <data name="JsTplCount" xml:space="preserve"><value>The figures rise for one second</value></data>
-  <data name="JsTplClock" xml:space="preserve"><value>The time and date of the screen</value></data>
   <data name="JsTplTitle" xml:space="preserve"><value>Your title</value></data>
-  <data name="JsTplEvent" xml:space="preserve"><value>Open day</value></data>
-  <data name="JsTplPlace" xml:space="preserve"><value>Head office, reception</value></data>
-  <data name="JsTplDay" xml:space="preserve"><value>Thursday</value></data>
-  <data name="JsTplDate" xml:space="preserve"><value>January, 10 am</value></data>
-  <data name="JsTplReview" xml:space="preserve"><value>Horizon SA in 2026</value></data>
-  <data name="JsTplClients" xml:space="preserve"><value>satisfied clients</value></data>
-  <data name="JsTplVisitors" xml:space="preserve"><value>visitors welcomed</value></data>
-  <data name="JsTplProjects" xml:space="preserve"><value>projects completed</value></data>
-  <data name="JsTplWelcome" xml:space="preserve"><value>Welcome to Head office</value></data>
-  <data name="JsTplFiguresName" xml:space="preserve"><value>Key figures</value></data>
 </root>

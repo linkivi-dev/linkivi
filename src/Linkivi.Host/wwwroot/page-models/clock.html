@@ -1,0 +1,36 @@
+<style>
+body { display: grid; grid-template-columns: 100vh 1fr; background: #f2f0ea; color: #16181d; }
+.dial { background: #e4002b; display: grid; place-items: center; }
+svg { width: 88%; }
+section { display: flex; flex-direction: column; justify-content: flex-end; padding: 7vmin; line-height: 1; }
+#day { font-size: 9vmin; }
+#number { font-size: 44vmin; font-weight: 700; letter-spacing: -0.07em; line-height: 0.9; }
+#month { font-size: 9vmin; }
+@media (orientation: portrait) { body { grid-template-columns: 1fr; grid-template-rows: 100vw 1fr; } }
+</style>
+<div class="dial"><svg viewBox="-100 -100 200 200">
+  <circle r="98" fill="#fff"/><g id="marks" stroke="#16181d"></g>
+  <path id="hour" d="M0 16V-56" stroke="#16181d" stroke-width="9"/>
+  <path id="minute" d="M0 18V-84" stroke="#16181d" stroke-width="6"/>
+  <g id="second"><path d="M0 24V-58" stroke="#e4002b" stroke-width="2.4"/><circle cy="-60" r="7" fill="#e4002b"/></g>
+</svg></div>
+<section><span id="day"></span><span id="number"></span><span id="month"></span></section>
+<script>
+const id = (name) => document.getElementById(name);
+for (let i = 0; i < 60; i++) {
+  const big = i % 5 === 0;
+  id("marks").insertAdjacentHTML("beforeend", '<path d="M0 -92v' + (big ? 20 : 6) + '" stroke-width="' + (big ? 6 : 2.2) + '" transform="rotate(' + i * 6 + ')"/>');
+}
+function tick() {
+  const d = new Date();
+  const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = d.getHours() + m / 60;
+  id("hour").setAttribute("transform", "rotate(" + h * 30 + ")");
+  id("minute").setAttribute("transform", "rotate(" + m * 6 + ")");
+  id("second").setAttribute("transform", "rotate(" + s * 6 + ")");
+  id("day").textContent = d.toLocaleDateString("{{fr|en-GB}}", { weekday: "long" });
+  id("number").textContent = d.getDate();
+  id("month").textContent = d.toLocaleDateString("{{fr|en-GB}}", { month: "long", year: "numeric" });
+}
+tick();
+setInterval(tick, 1000);
+</script>

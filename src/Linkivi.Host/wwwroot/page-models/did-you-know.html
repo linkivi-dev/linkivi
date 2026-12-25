@@ -1,0 +1,38 @@
+<style>
+body { display: grid; grid-template-columns: 100vh 1fr; background: #ff7f6b; color: #3b0b12; }
+svg { width: 100%; height: 100%; }
+section { display: flex; flex-direction: column; justify-content: center; padding: 6vmin 7vmin 6vmin 2vmin; }
+p { margin: 0 0 3vmin; font-size: 5vmin; }
+h1 { margin: 0; font-size: 9.5vmin; font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; }
+.bulb { transform-origin: 50px 90px; animation: swing 5s ease-in-out infinite; }
+.ray { stroke: #fff1a8; stroke-width: 3.5; stroke-linecap: round; animation: glow 2.5s ease-in-out infinite; }
+@keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes glow { 50% { opacity: 0.25; } }
+@media (orientation: portrait) { body { grid-template-columns: 1fr; grid-template-rows: 80vw 1fr; } section { padding: 0 7vmin; justify-content: flex-start; } h1 { font-size: 11vmin; } }
+</style>
+<svg viewBox="0 0 100 100"><g class="bulb">
+  <g class="ray"><path d="M50 4v7M16 18l5 5M84 18l-5 5M4 50h7M96 50h-7M17 79l4-4M83 79l-4-4"/></g>
+  <path fill="#ffd94a" d="M50 17a29 29 0 0 0-17 52c4 3 6 6 6 10h22c0-4 2-7 6-10a29 29 0 0 0-17-52z"/>
+  <path fill="#ffb81f" d="M50 17a29 29 0 0 1 17 52c-4 3-6 6-6 10H50c12-14 16-40 0-62z"/>
+  <path fill="#fff6cf" d="M31 42c2-9 8-14 15-16-6 5-9 11-10 19z"/>
+  <path fill="none" stroke="#3b0b12" stroke-width="2" d="M44 79V56l6-6 6 6v23"/>
+  <path fill="#3b0b12" d="M39 81h22v4H39zM40 87h20v4H40zM44 93h12l-3 4h-6z"/>
+</g></svg>
+<section><p>{{Le saviez-vous ?|Did you know?}}</p><h1 id="fact"></h1></section>
+<script>
+// {{Un fait différent chaque jour, puis on recommence|A different fact every day, then it starts again}}
+const facts = [
+  "{{La lumière du Soleil met environ 8 minutes pour arriver jusqu’à nous.|Sunlight takes about 8 minutes to reach us.}}",
+  "{{Le miel bien fermé se conserve presque sans limite de temps.|Well-sealed honey keeps almost for ever.}}",
+  "{{La tour Eiffel gagne quelques centimètres par forte chaleur.|The Eiffel Tower grows a few centimetres in very hot weather.}}",
+  "{{Un colibri sait voler en marche arrière.|A hummingbird can fly backwards.}}",
+  "{{Les bananes sont des baies, mais pas les fraises.|Bananas are berries, but strawberries are not.}}"
+];
+function choose() {
+  const d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  document.getElementById("fact").textContent = facts[day % facts.length];
+}
+choose();
+setInterval(choose, 60000);
+</script>

@@ -1,0 +1,48 @@
+<style>
+body { display: flex; flex-direction: column; justify-content: space-evenly; padding: 4vmin 5vw; background: #1a1a1a; color: #fff6d6; }
+h1 { margin: 0; font-size: 7vmin; font-weight: 500; }
+.row { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.35vw; }
+i { position: relative; display: grid; place-items: center; height: 10.5vmin; border-radius: 0.6vmin; background: linear-gradient(#353535 49%, #0b0b0b 49% 51%, #2a2a2a 51%); font: 700 3.6vw "IBM Plex Sans", sans-serif; }
+i.time { color: #ffd000; }
+@media (orientation: portrait) { .row { gap: 0.3vw; } i { height: 9.5vh; font-size: 5.2vw; } h1 { font-size: 8vmin; } body { padding: 4vmin 3vw; } }
+</style>
+<h1>{{Prochaines navettes|Next shuttles}}</h1>
+<script>
+// {{Heure, destination, information. 11 lettres au plus pour la destination, 6 pour l’information.|Time, destination, information. Up to 11 letters for the destination, 6 for the information.}}
+const rows = [
+  ["10:20", "{{GARE SUD|SOUTH STN}}", "{{QUAI 2|BAY 2}}"], ["10:35", "{{SIÈGE|HEAD OFFICE}}", "{{QUAI 1|BAY 1}}"], ["10:50", "{{PARC NORD|NORTH PARK}}", "{{QUAI 4|BAY 4}}"],
+  ["11:05", "{{AÉROPORT|AIRPORT}}", "{{QUAI 3|BAY 3}}"], ["11:20", "{{VIEUX PORT|OLD HARBOUR}}", "{{QUAI 2|BAY 2}}"]
+];
+
+const letters = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-";
+const flaps = [];
+rows.forEach(([time, place, info], y) => {
+  const text = time + " " + place.slice(0, 11).padEnd(12) + info.slice(0, 6).padStart(6);
+  const row = document.createElement("div");
+  row.className = "row";
+  [...text.padEnd(24)].forEach((letter, x) => {
+    const flap = document.createElement("i");
+    if (x < 5) flap.className = "time";
+    row.append(flap);
+    flaps.push({ flap, letter, wait: x + y * 5 });
+  });
+  document.body.append(row);
+});
+function turn() {
+  let round = 0;
+  const timer = setInterval(() => {
+    round++;
+    let busy = false;
+    for (const { flap, letter, wait } of flaps) {
+      if (round < wait) { busy = true; continue; }
+      if (round < wait + 14) {
+        busy = true;
+        flap.textContent = letters[Math.floor(Math.random() * letters.length)];
+      } else flap.textContent = letter;
+    }
+    if (!busy) clearInterval(timer);
+  }, 55);
+}
+turn();
+setInterval(turn, 15000);
+</script>

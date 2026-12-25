@@ -1,0 +1,34 @@
+<style>
+body { display: grid; grid-template-rows: 1fr auto; background: #00703c; color: #fff; }
+main { display: flex; align-items: center; gap: 6vmin; padding: 0 7vmin; }
+#days { display: flex; gap: 2vmin; }
+i { display: grid; place-items: center; width: 36vmin; height: 52vmin; background: linear-gradient(#fff 49.6%, #b9d8c8 49.6% 50.4%, #f1f7f3 50.4%); color: #00331b; border-radius: 3vmin; font-style: normal; font-size: 46vmin; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+h1 { margin: 0; font-size: 10.5vmin; font-weight: 700; line-height: 0.98; letter-spacing: -0.04em; }
+footer { display: flex; justify-content: space-between; gap: 6vmin; padding: 5vmin 7vmin; background: #ffd200; color: #00331b; font-size: 5vmin; }
+footer b { font-weight: 700; }
+@media (orientation: portrait) { main { flex-direction: column; align-items: flex-start; justify-content: center; } i { width: 27vmin; height: 44vmin; font-size: 38vmin; } h1 { font-size: 13vmin; } footer { flex-direction: column; gap: 2vmin; } }
+</style>
+<main><div id="days"></div><h1>{{jours sans accident|days without an accident}}</h1></main>
+<footer><span id="record"></span><b>{{Merci à tous|Thank you all}}</b></footer>
+<script>
+// {{Date du dernier accident (année-mois-jour), et votre record en jours|Date of the last accident (year-month-day), and your record in days}}
+const last = "%day-108%";
+const record = 143;
+
+let seen = null;
+function count() {
+  const [a, m, j] = last.split("-").map(Number);
+  const d = new Date();
+  const days = Math.max(0, Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(a, m - 1, j)) / 86400000));
+  if (days === seen) return;
+  seen = days;
+  document.getElementById("days").replaceChildren(...[...String(days)].map((digit) => {
+    const i = document.createElement("i");
+    i.textContent = digit;
+    return i;
+  }));
+  document.getElementById("record").textContent = days > record ? "{{Nouveau record !|A new record!}}" : "{{Record à battre : |Record to beat: }}" + record + "{{ jours| days}}";
+}
+count();
+setInterval(count, 60000);
+</script>

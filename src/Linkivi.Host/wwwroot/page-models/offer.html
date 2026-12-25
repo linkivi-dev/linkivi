@@ -1,0 +1,21 @@
+<style>
+body { position: relative; background: #ffcc00; color: #d6001c; }
+.rays { position: absolute; left: 72%; top: 50%; width: 260vmax; height: 260vmax; margin: -130vmax; background: repeating-conic-gradient(#ffcc00 0 10deg, #ffdb4d 10deg 20deg); animation: turn 60s linear infinite; }
+.text { position: absolute; left: 7vmin; top: 7vmin; bottom: 7vmin; width: 48%; display: flex; flex-direction: column; justify-content: space-between; color: #4a0010; }
+h1 { margin: 0; font-size: 12.5vmin; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
+p { margin: 0; font-size: 5vmin; line-height: 1.2; }
+.price { position: absolute; left: 72%; top: 50%; width: 82vmin; height: 82vmin; margin: -41vmin; display: grid; place-items: center; border-radius: 50%; background: #d6001c; color: #fff; font-size: 38vmin; font-weight: 700; letter-spacing: -0.07em; animation: beat 3s ease-in-out infinite; }
+.price small { font-size: 0.5em; vertical-align: 0.55em; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes beat { 50% { transform: scale(1.05) rotate(-3deg); } }
+@media (orientation: portrait) {
+  .text { width: auto; right: 7vmin; }
+  .rays, .price { left: 50%; top: 56%; }
+}
+</style>
+<div class="rays"></div>
+<div class="text">
+  <h1>{{Tout à moitié prix|Everything half price}}</h1>
+  <p>{{Jusqu’au samedi 30 janvier<br>dans la limite des stocks|Until Saturday 30 January<br>while stocks last}}</p>
+</div>
+<div class="price"><span>50<small>%</small></span></div>

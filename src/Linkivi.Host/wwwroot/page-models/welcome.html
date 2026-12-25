@@ -1,0 +1,70 @@
+<style>
+body {
+  position: relative;
+  background: #f6c6b0;
+  color: #1e2243;
+}
+.logo { position: absolute; left: 8vmin; top: 8vmin; width: 9vmin; }
+h1 {
+  position: absolute;
+  z-index: 1;
+  left: 8vmin;
+  top: 21vmin;
+  width: 90vmin;
+  margin: 0;
+  font-size: 15vmin;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.sun {
+  position: absolute;
+  right: 12vmin;
+  bottom: calc(38% - 30vmin);
+  width: 62vmin;
+  height: 62vmin;
+  border-radius: 50%;
+  background: #e4503a;
+  animation: rise 1.2s ease-out;
+}
+footer {
+  position: absolute;
+  inset: 62% 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8vmin;
+  background: #1e2243;
+  color: #fff;
+}
+strong { font-size: 27vmin; font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
+span { font-size: 6vmin; }
+@keyframes rise {
+  from { transform: translateY(50%); }
+}
+/* {{Écran en portrait|Portrait screen}} */
+@media (orientation: portrait) {
+  footer { flex-direction: column; justify-content: center; align-items: flex-start; gap: 3vmin; }
+  strong { font-size: 34vmin; }
+}
+</style>
+<img class="logo" src="logo.svg" alt="Horizon SA">
+<h1>{{Bienvenue au Siège|Welcome to Head office}}</h1>
+<div class="sun"></div>
+<footer>
+  <strong id="time"></strong>
+  <span id="date"></span>
+</footer>
+<script>
+// {{L’heure et la date de l’écran|The time and date of the screen}}
+function show() {
+  const now = new Date();
+  document.getElementById("time").textContent =
+    now.toLocaleTimeString("{{fr|en-GB}}", { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("{{fr|en-GB}}", { weekday: "long", day: "numeric", month: "long" });
+}
+show();
+setInterval(show, 1000);
+</script>
+<template data-file="logo.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52"><path fill="#1e2243" d="M2 24a22 22 0 0 1 44 0z"/><path fill="#1e2243" d="M2 28a22 22 0 0 0 44 0z"/></svg></template>

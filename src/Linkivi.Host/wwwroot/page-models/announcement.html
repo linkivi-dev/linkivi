@@ -1,0 +1,62 @@
+<style>
+/* {{Les deux couleurs de la page|The two colours of the page}} */
+:root {
+  --background: #ffd23f;
+  --ink: #14213d;
+}
+body {
+  display: grid;
+  grid-template-columns: 58% 42%;
+  background: var(--background);
+  color: var(--ink);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  padding: 8vmin;
+}
+.logo { width: 9vmin; }
+h1 {
+  margin: auto 0 4vmin;
+  font-size: 18vmin;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+p { margin: 0; font-size: 5.5vmin; }
+.date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--ink);
+  color: var(--background);
+  font-size: 7vmin;
+  animation: enter 0.7s ease-out;
+}
+.date strong {
+  font-size: 54vmin;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+@keyframes enter {
+  from { transform: translateX(100%); }
+}
+/* {{Écran en portrait|Portrait screen}} */
+@media (orientation: portrait) {
+  body { grid-template-columns: 100%; grid-template-rows: 50% 50%; }
+}
+</style>
+<!-- {{Changez les textes ci-dessous|Change the texts below}} -->
+<section class="text">
+  <img class="logo" src="logo.svg" alt="Horizon SA">
+  <h1>{{Portes ouvertes|Open day}}</h1>
+  <p>{{Siège, hall d’accueil|Head office, reception}}</p>
+</section>
+<section class="date">
+  <span>{{Jeudi|Thursday}}</span>
+  <strong>14</strong>
+  <span>{{janvier, 10 h|January, 10 am}}</span>
+</section>
+<template data-file="logo.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52"><path fill="#14213d" d="M2 24a22 22 0 0 1 44 0z"/><path fill="#14213d" d="M2 28a22 22 0 0 0 44 0z"/></svg></template>
