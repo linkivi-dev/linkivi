@@ -86,7 +86,12 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Texte / annonce | `#4F6BED` | Aa |
 | Flux RSS | `#F2541B` | ondes RSS |
 | Calendrier partagé et sources de calendriers | `#2FA66A` | calendrier |
-| Dossier Drive · sources Google Drive, OneDrive | `#0F6CBD` | dossier |
+| Dossier Drive · sources Google Drive | `#0F6CBD` | dossier |
+| OneDrive | `#0F6CBD` | nuage |
+| PowerPoint | `#C43E1C` | P |
+| Excel | `#107C41` | X |
+| Word | `#185ABD` | W |
+| Microsoft Teams | `#5059C9` | T |
 | Horloge | `#0B1F3A` (Nuit) | horloge |
 | Météo | `#3D63F2` | soleil |
 | Football | `#2F8F5B` | ballon |

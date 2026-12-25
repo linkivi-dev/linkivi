@@ -128,6 +128,33 @@ public class ApplicationSettingsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task The_microsoft_applications_are_announced_without_anything_to_install()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        await host.VerifiedAccountAsync(Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+
+        var documents = Shown(await PageAsync(owner, "/settings/apps?add=true&cat=GroupDocuments"));
+        var team = Shown(await PageAsync(owner, "/settings/apps?add=true&cat=GroupTeam"));
+
+        Assert.All(["PowerPoint", "Excel", "Word", "OneDrive"], name => Assert.Contains($">{name}</a>", documents, StringComparison.Ordinal));
+        Assert.All(["Microsoft Teams", "Calendrier Outlook"], name => Assert.Contains($">{name}</a>", team, StringComparison.Ordinal));
+        Assert.Contains("Équipe et agenda", team, StringComparison.Ordinal);
+        Assert.DoesNotContain("store-install", team, StringComparison.Ordinal);
+        foreach (var key in new[] { "PowerPoint", "Excel", "Word", "OneDrive", "Teams", "OutlookCalendar" })
+        {
+            var page = Shown(await PageAsync(owner, $"/settings/apps?add=true&app={key}"));
+            var head = page[..page.IndexOf("</article>", StringComparison.Ordinal)];
+            Assert.Contains("store-page is-soon", head, StringComparison.Ordinal);
+            Assert.Contains("Compte Microsoft", head, StringComparison.Ordinal);
+            Assert.DoesNotContain("data-show=\"install\"", head[head.IndexOf("store-page is-soon", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        }
+
+        // What the search looks in comes after, in a template.
+        static string Shown(string html) => html[..html.IndexOf("<template", StringComparison.Ordinal)];
+    }
+
+    [Fact]
     public async Task The_store_opens_a_rubric_and_a_sheet_and_Installer_turns_an_application_back_on()
     {
         await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());

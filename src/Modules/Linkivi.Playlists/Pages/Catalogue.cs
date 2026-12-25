@@ -117,6 +117,15 @@ internal static class Catalogue
                 Hints = [("lock", "HintGoogle"), Offline, ("rotate-cw", "HintAuto")],
                 Settings = ["DriveFiles", "Order", "Duration", "Sound", "Transition", "Period", "Framing", "ContentName"],
             },
+            new("PowerPoint", "landscape", "#C43E1C", "pv-slide", "P") { Hints = [("lock", "HintMicrosoft")] },
+            new("Excel", "layout", "#107C41", "pv-sheet", "X") { Hints = [("lock", "HintMicrosoft")] },
+            new("Word", "journal", "#185ABD", "pv-doc", "W") { Hints = [("lock", "HintMicrosoft")] },
+            new("OneDrive", "cloud", "#0F6CBD", "pv-drive") { Hints = [("lock", "HintMicrosoft")] },
+        ]),
+        new("GroupTeam", "message",
+        [
+            new("Teams", "message", "#5059C9", "pv-teams", "T") { Hints = [("lock", "HintMicrosoft")] },
+            new("OutlookCalendar", "calendar", "#2FA66A", "pv-agenda") { Hints = [("lock", "HintMicrosoft")] },
         ]),
         new("GroupWeb", "globe",
         [

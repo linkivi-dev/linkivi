@@ -639,4 +639,30 @@
   <data name="AccountAutoOf" xml:space="preserve"><value>Automatic update of {0}</value></data>
   <data name="AppAccountLost" xml:space="preserve"><value>Account to reconnect</value></data>
   <data name="AppAccountNone" xml:space="preserve"><value>Account to connect</value></data>
+  <data name="GroupTeam" xml:space="preserve"><value>Team and calendar</value></data>
+  <data name="HintMicrosoft" xml:space="preserve"><value>Microsoft account</value></data>
+  <data name="CatPowerPoint" xml:space="preserve"><value>PowerPoint</value></data>
+  <data name="CatPowerPointSub" xml:space="preserve"><value>Presentations</value></data>
+  <data name="CatPowerPointHint" xml:space="preserve"><value>A presentation, slide by slide.</value></data>
+  <data name="CatPowerPointLong" xml:space="preserve"><value>Your PowerPoint presentations in full screen, one slide after the other.</value></data>
+  <data name="CatExcel" xml:space="preserve"><value>Excel</value></data>
+  <data name="CatExcelSub" xml:space="preserve"><value>Tables</value></data>
+  <data name="CatExcelHint" xml:space="preserve"><value>A table that reads well from afar.</value></data>
+  <data name="CatExcelLong" xml:space="preserve"><value>The tables of your Excel workbooks, readable from afar on your screens.</value></data>
+  <data name="CatWord" xml:space="preserve"><value>Word</value></data>
+  <data name="CatWordSub" xml:space="preserve"><value>Documents</value></data>
+  <data name="CatWordHint" xml:space="preserve"><value>A document that scrolls, or page by page.</value></data>
+  <data name="CatWordLong" xml:space="preserve"><value>Your Word documents on your screens: the text scrolls in large, or the pages play whole.</value></data>
+  <data name="CatOneDrive" xml:space="preserve"><value>OneDrive</value></data>
+  <data name="CatOneDriveSub" xml:space="preserve"><value>Images, videos, PDFs</value></data>
+  <data name="CatOneDriveHint" xml:space="preserve"><value>Images, videos and PDFs kept in OneDrive.</value></data>
+  <data name="CatOneDriveLong" xml:space="preserve"><value>Images, videos and PDFs chosen in your OneDrive, one after the other on your screens.</value></data>
+  <data name="CatTeams" xml:space="preserve"><value>Microsoft Teams</value></data>
+  <data name="CatTeamsSub" xml:space="preserve"><value>Posts of a channel</value></data>
+  <data name="CatTeamsHint" xml:space="preserve"><value>The latest posts of a channel.</value></data>
+  <data name="CatTeamsLong" xml:space="preserve"><value>The latest posts of a Teams channel, large on your screens.</value></data>
+  <data name="CatOutlookCalendar" xml:space="preserve"><value>Outlook Calendar</value></data>
+  <data name="CatOutlookCalendarSub" xml:space="preserve"><value>Upcoming events</value></data>
+  <data name="CatOutlookCalendarHint" xml:space="preserve"><value>The events of today and the next days.</value></data>
+  <data name="CatOutlookCalendarLong" xml:space="preserve"><value>The events of an Outlook calendar: today and the next days.</value></data>
 </root>
