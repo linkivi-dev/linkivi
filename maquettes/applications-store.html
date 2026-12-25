@@ -86,9 +86,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .store-act{height:30px;display:flex;align-items:center;font-size:13px}
 .store-act .btn{position:relative;z-index:1;width:100%}
 .st{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:13px}.st.ok{color:var(--ok-text);font-weight:500}
-.is-soon .store-art,.is-locked .store-art{background:var(--surface-2)}
-.is-soon .app-tile,.is-locked .app-tile{filter:grayscale(.55);opacity:.75}
-.is-soon .pv{filter:saturate(.35) brightness(.85)}
+.is-locked .store-art{background:var(--surface-2)}
+.is-locked .app-tile{filter:grayscale(.55);opacity:.75}
+.st.soon{height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--surface-2)}.st.soon::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 
 /* Featured */
@@ -348,7 +348,7 @@ const A=[
 const core=['image','video','imgs','vids','compo','rss'];
 const by=k=>A.find(a=>a.k===k);
 const tile=a=>`<span class="app-tile ${LOGO[a.k]?a.k==='canva'?'full':'logo':''}" style="--c:${a.c}" aria-hidden="true">${LOGO[a.k]||(a.k==='li'?'<em>in</em>':I(a.icon))}</span>`;
-const act=(a,st)=>({in:`<span class="st ok">${I('check','i-sm')}Installée</span>`,get:`<button class="btn btn-get" data-get="${a.k}" aria-label="Installer ${a.name}">Installer</button>`,busy:`<button class="btn btn-get" disabled>${I('rotate-cw','i-sm spin')}Installation…</button>`,soon:'<span class="st">Bientôt</span>',locked:`<span class="st">${I('lock','i-sm')}Pas encore disponible</span>`,off:`<span class="st">${I('lock','i-sm')}Indisponible</span>`,read:'<span class="st">Disponible</span>'})[st];
+const act=(a,st)=>({in:`<span class="st ok">${I('check','i-sm')}Installée</span>`,get:`<button class="btn btn-get" data-get="${a.k}" aria-label="Installer ${a.name}">Installer</button>`,busy:`<button class="btn btn-get" disabled>${I('rotate-cw','i-sm spin')}Installation…</button>`,soon:'<span class="st soon">Bientôt</span>',locked:`<span class="st">${I('lock','i-sm')}Pas encore disponible</span>`,off:`<span class="st">${I('lock','i-sm')}Indisponible</span>`,read:'<span class="st">Disponible</span>'})[st];
 let style='a';
 const card=(a,st=a.st)=>`<li class="store-card is-${st==='off'?'locked':st}" style="--c:${a.c}"><span class="store-art">${style==='a'?tile(a):pv(a.p)}</span><div class="store-body"><div class="store-id">${style==='b'?tile(a):''}<div><button class="store-name" data-open="${a.k}">${a.name}</button><small>${a.sub}</small></div></div><div class="store-act">${act(a,st)}</div></div></li>`;
 const grid=l=>`<ul class="store-grid">${l.map(a=>card(a)).join('')}</ul>`;

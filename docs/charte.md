@@ -103,7 +103,7 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Google Slides | `#F4B400` (repli) | logo officiel de Google Slides sur un rond blanc (`GoogleSlidesLogo.razor`), tel quel |
 | Autre / inconnue | `#5A6B80` (Acier) | emoji du manifeste |
 
-**Dans le Store seulement** (validé le 2026-12-22, `maquettes/applications-store.html`), la même couleur et le même pictogramme sont sur une **icône carrée aux coins arrondis** (`app-tile`, rayon 24 %) : 68 px sur une carte, 112 px sur la page de l'application ; les logos officiels sont posés sur un carré blanc, Canva remplit le sien. Le fond de la carte est la couleur de l'application à 15 % sur la surface, celui d'« À la une » à 26 %. Diaporama images et Diaporama vidéos y ont une pile d'images et une pile de vidéos. Partout ailleurs, la pastille reste ronde.
+**Dans le Store seulement** (validé le 2026-12-22, `maquettes/applications-store.html`), la même couleur et le même pictogramme sont sur une **icône carrée aux coins arrondis** (`app-tile`, rayon 24 %) : 68 px sur une carte, 112 px sur la page de l'application ; les logos officiels sont posés sur un carré blanc, Canva remplit le sien. Le fond de la carte est la couleur de l'application à 15 % sur la surface, celui d'« À la une » à 26 % ; une application « Bientôt » garde ces couleurs et porte la pastille d'état grise (`tag`), seule une application verrouillée ou indisponible est atténuée. Diaporama images et Diaporama vidéos y ont une pile d'images et une pile de vidéos. Partout ailleurs, la pastille reste ronde.
 
 ## Player (fond Nuit)
 Code d'appairage en grand ; cases à rayon fin ; point du logo `#F2A81D` ; texte secondaire `#9AAABD`.

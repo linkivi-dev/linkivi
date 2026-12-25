@@ -46,8 +46,8 @@
 .store-install:hover { background: var(--hover); }
 .store-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .store-state.is-ok { color: var(--ok-text); font-weight: 500; }
-.store-card:is(.is-soon, .is-locked, .is-unavailable) .store-art { background: var(--surface-2); }
-.store-card:is(.is-soon, .is-locked, .is-unavailable) .app-tile { filter: grayscale(0.55); opacity: 0.75; }
+.store-card:is(.is-locked, .is-unavailable) .store-art { background: var(--surface-2); }
+.store-card:is(.is-locked, .is-unavailable) .app-tile { filter: grayscale(0.55); opacity: 0.75; }
 
 /* Featured application */
 .store-shot { position: relative; display: block; aspect-ratio: 16 / 9; flex: none; background: #000; border: 5px solid #11161d; border-radius: 8px; overflow: hidden; }
