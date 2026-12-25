@@ -1,0 +1,28 @@
+<style>
+body { display: flex; flex-direction: column; background: #fff; color: #101010; }
+h1 { margin: 0; padding: 5vmin 6vmin 4vmin; font-size: 9vmin; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+main { flex: 1; display: flex; flex-direction: column; }
+div { flex: 1; position: relative; display: flex; align-items: center; justify-content: space-between; padding: 0 6vmin; font-size: 6.4vmin; font-weight: 500; }
+div::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--l); background: var(--c); transform-origin: left; animation: push 1.4s both cubic-bezier(0.2, 0.8, 0.2, 1); animation-delay: var(--d); }
+div:first-child { flex: 1.5; font-size: 10vmin; font-weight: 700; letter-spacing: -0.04em; }
+span, b { position: relative; }
+b { font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes push { from { transform: scaleX(0); } }
+</style>
+<h1>{{Le tournoi des équipes|The team tournament}}</h1>
+<main id="ranking"></main>
+<script>
+// {{Équipe et points : l’ordre se fait tout seul|Team and points: they sort themselves}}
+const teams = { "{{Les Lynx|The Lynxes}}": 312, "{{Les Hiboux|The Owls}}": 287, "{{Les Castors|The Beavers}}": 354, "{{Les Renards|The Foxes}}": 241, "{{Les Hérons|The Herons}}": 198 };
+const colors = ["#ff7a00", "#ff9a3d", "#ffb673", "#ffd0a6", "#ffe6d0"];
+
+const sorted = Object.entries(teams).sort((a, b) => b[1] - a[1]);
+sorted.forEach(([name, points], i) => {
+  const row = document.createElement("div");
+  row.innerHTML = "<span></span><b></b>";
+  row.firstChild.textContent = name;
+  row.lastChild.textContent = points;
+  row.style.cssText = "--l:" + (points / sorted[0][1]) * 100 + "%;--c:" + colors[i % colors.length] + ";--d:" + i * 0.12 + "s";
+  document.getElementById("ranking").append(row);
+});
+</script>

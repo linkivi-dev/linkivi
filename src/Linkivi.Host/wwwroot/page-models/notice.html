@@ -1,0 +1,17 @@
+<style>
+:root { --band: #111; --background: #ffe600; }
+body { display: grid; grid-template-rows: 13vmin 1fr 13vmin; background: var(--background); color: var(--band); }
+.band { overflow: hidden; }
+.band::before { content: ""; display: block; width: calc(100% + 40vmin); height: 100%; background: repeating-linear-gradient(-45deg, var(--band) 0 7.071vmin, var(--background) 7.071vmin 14.142vmin); animation: scroll 4s linear infinite; }
+main { display: flex; flex-direction: column; justify-content: center; padding: 0 8vmin; }
+h1 { margin: 0; font-size: 17vmin; font-weight: 700; line-height: 0.95; letter-spacing: -0.045em; }
+p { margin: 4vmin 0 0; font-size: 6vmin; line-height: 1.2; max-width: 22em; }
+@keyframes scroll { to { transform: translateX(-20vmin); } }
+@media (orientation: portrait) { h1 { font-size: 16vmin; } p { font-size: 7vmin; } }
+</style>
+<div class="band"></div>
+<main>
+  <h1>{{Ascenseur en panne|Lift out of order}}</h1>
+  <p>{{Prenez l’escalier B, au fond du couloir à droite. Retour prévu à 16 h.|Take staircase B, on the right at the end of the corridor. Back at 4 pm.}}</p>
+</main>
+<div class="band"></div>

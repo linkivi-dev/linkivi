@@ -52,6 +52,14 @@ export class Preview {
     if (!failed) this.onState(null);
   }
 
+  /** Nothing is shown any more. */
+  clear(): void {
+    this.asked++;
+    this.back?.dispose();
+    this.front?.dispose();
+    this.back = this.front = null;
+  }
+
   /** What the page shows, for its thumbnail. */
   async still(whole: boolean): Promise<string | null> {
     return this.front && !this.front.blocked ? this.front.still(whole) : null;
@@ -60,9 +68,7 @@ export class Preview {
   /** The page is stopped: it would go on using the computer for nothing. */
   private silent(turn: number): void {
     if (turn !== this.asked) return;
-    this.back?.dispose();
-    this.front?.dispose();
-    this.back = this.front = null;
+    this.clear();
     this.onState("silent");
   }
 }

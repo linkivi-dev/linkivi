@@ -6,9 +6,12 @@
 button.modal-close { border: 0; background: none; padding: 0; cursor: pointer; }
 .modal-preview.html-window .modal-split-media { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 .html-code { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.html-models { display: flex; align-items: center; gap: 12px; padding: 14px 24px 6px; }
-.html-models > span { font-size: 13px; color: var(--text-2); }
-.html-models > .seg-field { flex: 1; }
+.model-current { display: flex; align-items: center; gap: 12px; padding: 12px 24px 6px; }
+.model-current img { width: 64px; height: 36px; object-fit: cover; border-radius: 4px; }
+.model-current > span { flex: 1; min-width: 0; }
+.model-current b, .model-current small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-current b { font-size: 14px; font-weight: 500; }
+.model-current small { font-size: 13px; color: var(--text-2); }
 .html-tabs { padding: 0 24px; flex: none; }
 .html-tabs button { font: inherit; font-size: 14px; padding: 10px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); cursor: pointer; white-space: nowrap; }
 .html-tabs button:hover { color: var(--text); }
@@ -60,34 +63,48 @@ button.modal-close { border: 0; background: none; padding: 0; cursor: pointer; }
   .modal-split-media { grid-template-columns: minmax(0, 1fr) !important; }
   .modal-split-media[data-view=code] > .preview, .modal-split-media[data-view=page] > .html-code { display: none; }
   .modal-split-media .preview { border: 0 !important; padding: 14px 16px 16px !important; }
-  .html-models { padding: 12px 16px 4px; }
-  .html-models > span { display: none; }
+  .model-current { padding: 12px 16px 4px; }
   .html-tabs, .code-state { padding-inline: 16px; }
   .html-tabs { gap: 20px; }
   .html-files { padding: 16px; }
 }
 
-/* Starting a page (.html-start) */
-.html-start .picker-body { max-height: none; gap: 20px; }
-.html-start .tile { padding: 0; font: inherit; text-align: left; color: var(--text); }
+/* Starting a page (.html-start), and taking another model in the editor (dialog) */
+.html-start { position: relative; height: min(800px, calc(100dvh - 64px)); overflow: hidden; color: var(--text); }
+dialog.html-start { position: fixed; margin: auto; padding: 0; border: 0; }
+dialog.html-start:not([open]) { display: none; }
+dialog.html-start::backdrop { background: var(--veil); }
+.html-choices { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.html-start .picker-bar { flex-wrap: nowrap; padding-block: 14px; }
+.html-start .picker-bar .chips { flex: 1; min-width: 0; flex-wrap: nowrap; padding: 3px; margin: -3px; overflow-x: auto; scrollbar-width: none; }
+.html-start .chip { flex: none; height: 32px; font-family: inherit; cursor: pointer; }
+.html-start .chip[aria-pressed=true] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.html-start .picker-bar .btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.html-start .feed-err { margin: 16px 24px 0; }
+.html-start .picker-body { flex: 1; min-height: 0; max-height: none; gap: 30px; }
+.html-start .picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.model-group h3 { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+.html-start .tile { color: var(--text); text-decoration: none; }
 .html-start .tile:hover { border-color: var(--focus); }
 .html-start .tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.html-start .picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .html-start .tile-thumb { aspect-ratio: 16 / 9; }
+.html-start .tile-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .html-start .tile-name { padding: 10px 12px; }
-.html-start .tile { text-decoration: none; }
 .html-start [hidden] { display: none; }
-/* The file read, looked at before it is kept: a smaller window. */
-.html-start:has([data-choices][hidden]) { width: min(640px, 100%); }
 .blank-thumb { display: grid; place-items: center; color: var(--text-2); }
 .blank-thumb .i { width: 32px; height: 32px; }
-.html-start .file-drop { flex-direction: row; text-align: left; gap: 16px; padding: 18px 20px; flex-wrap: wrap; }
-.html-start .file-drop > span:nth-child(2) { flex: 1; min-width: 180px; }
-.html-start .file-drop b, .html-start .file-drop small { display: block; }
-.html-start .file-drop small { font-size: 13px; color: var(--text-2); }
-.html-start .file-drop .btn { margin: 0; }
+.drop-here { display: none; }
+.html-start.is-over .drop-here { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: 6px; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--surface) 94%, transparent); outline: 2px dashed var(--focus); outline-offset: -12px; }
+.drop-here b { font-size: 20px; font-weight: 500; }
+.drop-here span { color: var(--text-2); }
+/* The file read, looked at before it is kept: a smaller window. */
+.html-start:has([data-choices][hidden]) { width: min(640px, 100%); height: auto; }
 @media (max-width: 720px) {
   .html-start .picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .html-start .picker-bar { flex-wrap: wrap; padding-inline: 16px; }
+  .html-start .picker-bar .chips { order: 2; flex-basis: 100%; }
+  .html-start .picker-bar .btn { width: 100%; }
+  .html-start .picker-body { padding-inline: 16px; }
 }
 
 /* In a list: the window that adds pages, and the one of a content */

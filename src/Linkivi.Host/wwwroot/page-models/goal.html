@@ -1,0 +1,26 @@
+<style>
+body { position: relative; background: #ffe3d3; color: #1d2a6b; }
+.water { position: absolute; left: 0; right: 0; bottom: 0; height: var(--level); background: #2f49d1; animation: rise 2.5s both cubic-bezier(0.2, 0.7, 0.2, 1); }
+.water::before, .water::after { content: ""; position: absolute; left: 0; bottom: calc(100% - 1px); width: 200%; height: 7vmin; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%232f49d1' d='M0 10Q25-6 50 10T100 10T150 10T200 10V20H0z'/%3E%3C/svg%3E") 0 0 / 100vw 100%; animation: sway 7s linear infinite; }
+.water::after { opacity: 0.45; animation-duration: 11s; animation-direction: reverse; height: 10vmin; }
+main { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 6vmin 7vmin; }
+h1 { margin: 0; font-size: 8.5vmin; font-weight: 700; line-height: 1; letter-spacing: -0.035em; }
+strong { font-size: 40vmin; font-weight: 700; line-height: 0.8; letter-spacing: -0.07em; color: #fff; }
+p { margin: 5vmin 0 0; font-size: 5.5vmin; color: #fff; }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes sway { to { transform: translateX(-50%); } }
+</style>
+<div class="water" id="water"></div>
+<main><h1>{{100 000 km à vélo tous ensemble|100,000 km by bike, all together}}</h1><div><strong id="part"></strong><p id="detail"></p></div></main>
+<script>
+// {{Où vous en êtes, et l’objectif|Where you are, and the goal}}
+const reached = 68400;
+const goal = 100000;
+const unit = "km";
+
+const part = Math.min(100, Math.round((reached / goal) * 100));
+// {{Le niveau reste entre 60 et 72 % de l’écran pour que tout se lise|The level stays between 60 and 72% of the screen so that everything can be read}}
+document.getElementById("water").style.setProperty("--level", Math.min(72, Math.max(60, part)) + "%");
+document.getElementById("part").textContent = part + "\u00a0%";
+document.getElementById("detail").textContent = reached >= goal ? "{{Objectif atteint, merci à tous|Goal reached, thank you all}}" : reached.toLocaleString("{{fr|en-GB}}") + " " + unit + "{{ parcourus, encore | done, }}" + {{(goal - reached).toLocaleString("fr")|(goal - reached).toLocaleString("en-GB") + " to go"}};
+</script>

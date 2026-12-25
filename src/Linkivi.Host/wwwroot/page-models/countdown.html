@@ -1,0 +1,47 @@
+<style>
+body { display: flex; flex-direction: column; background: #2b0a3d; color: #ffe1f0; }
+header { padding: 7vmin 7vmin 0; font-size: 9vmin; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+header small { display: block; margin-top: 2vmin; font-size: 4.2vmin; font-weight: 400; letter-spacing: 0; color: #ff8fc2; }
+main { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; }
+div { display: flex; flex-direction: column; justify-content: space-between; padding: 4vmin; color: #2b0a3d; }
+div:nth-child(1) { height: 100%; background: #ff4f9a; }
+div:nth-child(2) { height: 86%; background: #ff83b8; }
+div:nth-child(3) { height: 72%; background: #ffb3d3; }
+div:nth-child(4) { height: 58%; background: #ffe1f0; }
+strong { font-size: 24vmin; font-weight: 700; line-height: 0.9; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+span { font-size: 4.5vmin; }
+main { margin-top: 5vmin; }
+@media (orientation: portrait) {
+  main { grid-template-columns: 1fr; align-items: stretch; }
+  div:nth-child(n) { height: auto; flex-direction: row; align-items: center; padding: 0 7vmin; }
+  strong { font-size: 27vmin; }
+  span { font-size: 6vmin; }
+}
+</style>
+<header id="title"></header>
+<main id="blocks"></main>
+<script>
+// {{Ce que vous attendez, et quand (année, mois, jour, heure)|What you are waiting for, and when (year, month, day, time)}}
+const event = "{{Lancement de la nouvelle gamme|Launch of the new range}}";
+const date = new Date("%day+83%T18:00");
+
+const title = document.getElementById("title");
+title.textContent = event;
+const when = document.createElement("small");
+when.textContent = date.toLocaleDateString("{{fr|en-GB}}", { weekday: "long", day: "numeric", month: "long" }) + "{{ à | at }}" + date.toLocaleTimeString("{{fr|en-GB}}", { hour: "2-digit", minute: "2-digit" });
+title.append(when);
+
+const blocks = ["{{jours|days}}", "{{heures|hours}}", "minutes", "{{secondes|seconds}}"].map((name) => {
+  const block = document.createElement("div");
+  block.innerHTML = "<strong></strong><span>" + name + "</span>";
+  document.getElementById("blocks").append(block);
+  return block.firstChild;
+});
+function count() {
+  const s = Math.max(0, Math.floor((date - Date.now()) / 1000));
+  [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
+    .forEach((value, i) => (blocks[i].textContent = String(value).padStart(2, "0")));
+}
+count();
+setInterval(count, 1000);
+</script>

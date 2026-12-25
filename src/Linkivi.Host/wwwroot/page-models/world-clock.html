@@ -1,0 +1,39 @@
+<style>
+body { display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); background: #111d4a; }
+article { display: flex; flex-direction: column; justify-content: space-between; padding: 5vmin; }
+article.day { background: #ffd9a0; color: #111d4a; }
+article.day:nth-child(even) { background: #ffc26b; }
+article.night { background: #111d4a; color: #dfe6ff; }
+article.night:nth-child(even) { background: #1b2b66; }
+b { font-size: 6vmin; font-weight: 500; }
+strong { font-size: 19vmin; font-weight: 500; line-height: 0.9; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+small { font-size: 3.8vmin; }
+@media (orientation: portrait) { body { grid-template: repeat(3, 1fr) / repeat(2, 1fr); } strong { font-size: 17vmin; } }
+</style>
+<script>
+// {{Vos villes et leur fuseau horaire|Your cities and their time zone}}
+const cities = [
+  ["{{Genève|Geneva}}", "Europe/Zurich"], ["New York", "America/New_York"], ["São Paulo", "America/Sao_Paulo"],
+  ["{{Dubaï|Dubai}}", "Asia/Dubai"], ["{{Singapour|Singapore}}", "Asia/Singapore"], ["Sydney", "Australia/Sydney"]
+];
+
+const tiles = cities.map(([name]) => {
+  const block = document.createElement("article");
+  block.innerHTML = "<b></b><div><strong></strong><br><small></small></div>";
+  block.querySelector("b").textContent = name;
+  document.body.append(block);
+  return block;
+});
+function tick() {
+  const d = new Date();
+  cities.forEach(([, timeZone], i) => {
+    const time = d.toLocaleTimeString("{{fr|en-GB}}", { hour: "2-digit", minute: "2-digit", timeZone });
+    const day = parseInt(time, 10) >= 7 && parseInt(time, 10) < 19;
+    tiles[i].className = day ? "day" : "night";
+    tiles[i].querySelector("strong").textContent = time;
+    tiles[i].querySelector("small").textContent = d.toLocaleDateString("{{fr|en-GB}}", { weekday: "long", day: "numeric", timeZone });
+  });
+}
+tick();
+setInterval(tick, 1000);
+</script>

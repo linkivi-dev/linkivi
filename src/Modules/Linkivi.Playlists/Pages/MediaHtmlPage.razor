@@ -76,7 +76,7 @@
 {
   <form id="html-page-act" method="post" @formname="html-page-act" @onsubmit="DuplicateAsync"><AntiforgeryToken /></form>
   <script type="application/json" data-html-texts data-sprite="@Assets["icons.svg"]">@((MarkupString)Texts)</script>
-  @if (New && Model is { } model && (model == "blank" || HtmlStartDialog.Models.Contains(model)))
+  @if (New && Model is { } model && HtmlModels.Has(model))
   {
     <HtmlEditorDialog Model="@model" PlaylistId="PlaylistId" Position="At" Back="@Back" Done="@After("Added")" />
   }

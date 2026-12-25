@@ -1,0 +1,40 @@
+<style>
+body { display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+article { display: flex; flex-direction: column; justify-content: space-between; padding: 5.5vmin; }
+.free { background: #b8f2c2; color: #06391d; }
+.free:nth-child(2), .free:nth-child(3) { background: #9ce8ab; }
+.taken { background: #ff6b57; color: #3b0500; }
+.taken:nth-child(2), .taken:nth-child(3) { background: #ff8068; }
+h2 { margin: 0; font-size: 6vmin; font-weight: 500; }
+strong { display: block; font-size: 14vmin; font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+p { margin: 1.5vmin 0 0; font-size: 4.4vmin; line-height: 1.2; }
+@media (orientation: portrait) { strong { font-size: 10vmin; } }
+</style>
+<script>
+// {{Chaque salle et ses réunions du jour : début, fin, sujet|Each room and its meetings of the day: start, end, subject}}
+const rooms = {
+  "{{Lac|Lake}}": [["09:30", "11:00", "{{Budget 2027|2027 budget}}"], ["14:00", "15:00", "{{Recrutement|Recruitment}}"]],
+  "{{Forêt|Forest}}": [["13:30", "16:00", "{{Formation|Training}}"]],
+  "{{Montagne|Mountain}}": [["11:15", "12:00", "{{Point projet|Project update}}"]],
+  "{{Rivière|River}}": [["08:00", "10:45", "{{Comité de direction|Management meeting}}"]]
+};
+
+function draw() {
+  const now = new Date().toTimeString().slice(0, 5);
+  document.body.replaceChildren(...Object.entries(rooms).map(([name, meetings]) => {
+    const current = meetings.find(([start, end]) => start <= now && now < end);
+    const next = meetings.find(([start]) => start > now);
+    const block = document.createElement("article");
+    block.className = current ? "taken" : "free";
+    block.innerHTML = "<h2></h2><div><strong></strong><p></p></div>";
+    block.querySelector("h2").textContent = name;
+    block.querySelector("strong").textContent = current ? "{{Occupée|In use}}" : "{{Libre|Free}}";
+    block.querySelector("p").textContent = current
+      ? current[2] + "{{, jusqu’à |, until }}" + current[1]
+      : next ? "{{Jusqu’à |Until }}" + next[0] + "{{, puis |, then }}" + next[2] : "{{Jusqu’à ce soir|For the rest of the day}}";
+    return block;
+  }));
+}
+draw();
+setInterval(draw, 10000);
+</script>

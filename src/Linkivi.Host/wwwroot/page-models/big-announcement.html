@@ -1,0 +1,31 @@
+<style>
+/* {{Vos couleurs|Your colours}} */
+:root { --background: #ff5a36; --ink: #1b1030; }
+body { display: flex; align-items: center; padding: 8vmin; background: var(--background); color: var(--ink); transition: background 0.6s, color 0.6s; }
+body.inverse { background: var(--ink); color: var(--background); }
+h1 { margin: 0; font-size: 21vmin; font-weight: 700; line-height: 0.95; letter-spacing: -0.045em; }
+h1 span { display: inline-block; margin-right: 0.22em; animation: rise 0.6s both cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes rise { from { transform: translateY(60%) rotate(4deg); opacity: 0; } }
+@media (orientation: portrait) { h1 { font-size: 19vmin; } }
+</style>
+<h1 id="sentence"></h1>
+<script>
+// {{Vos phrases, et le temps d’affichage de chacune en secondes|Your sentences, and how long each one stays, in seconds}}
+const sentences = ["{{Nos bureaux font peau neuve|Our offices are getting a new look}}", "{{Rendez-vous le lundi 11 janvier|See you on Monday 11 January}}", "{{On vous garde un café|The coffee will be waiting}}"];
+const seconds = 5;
+
+let n = 0;
+function show() {
+  const title = document.getElementById("sentence");
+  title.replaceChildren(...sentences[n % sentences.length].split(" ").map((word, i) => {
+    const s = document.createElement("span");
+    s.textContent = word;
+    s.style.animationDelay = i * 0.13 + "s";
+    return s;
+  }));
+  document.body.classList.toggle("inverse", n % 2 === 1);
+  n++;
+}
+show();
+setInterval(show, seconds * 1000);
+</script>

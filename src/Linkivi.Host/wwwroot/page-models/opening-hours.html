@@ -1,0 +1,51 @@
+<style>
+body { display: grid; grid-template-columns: 1fr 1fr; background: #ff9f1c; color: #2d1600; transition: background 0.5s; }
+body.closed { background: #c9c2b8; }
+section { display: flex; flex-direction: column; justify-content: space-between; padding: 7vmin; }
+h1 { margin: 0; font-size: 24vmin; font-weight: 700; line-height: 1.05; letter-spacing: -0.06em; }
+p { margin: 0; font-size: 6vmin; line-height: 1.15; }
+table { width: 100%; height: 100%; border-collapse: collapse; background: #2d1600; color: #ffe9cc; font-size: 4.8vmin; }
+td { padding: 0 6vmin; }
+td + td { padding-left: 0; text-align: right; font-variant-numeric: tabular-nums; }
+tr.day { background: #ffe9cc; color: #2d1600; font-weight: 700; }
+@media (orientation: portrait) { body { grid-template-columns: 1fr; grid-template-rows: 42% 58%; } }
+</style>
+<section><p>Horizon SA</p><div><h1 id="state"></h1><br><p id="detail"></p></div></section>
+<table id="week"></table>
+<script>
+// {{Vos horaires, du lundi au dimanche. Laissez vide pour un jour de fermeture.|Your hours, from Monday to Sunday. Leave empty for a day when you are closed.}}
+const hours = [
+  ["08:30", "18:00"], ["08:30", "18:00"], ["08:30", "18:00"], ["08:30", "20:00"], ["08:30", "18:00"], ["09:00", "12:00"], []
+];
+const days = [{{"Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"|"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}}];
+
+const rows = hours.map((h, i) => {
+  const tr = document.getElementById("week").insertRow();
+  tr.insertCell().textContent = days[i];
+  tr.insertCell().textContent = h.length ? h.join(" – ") : "{{Fermé|Closed}}";
+  return tr;
+});
+function update() {
+  const d = new Date();
+  const day = (d.getDay() + 6) % 7;
+  const time = d.toTimeString().slice(0, 5);
+  const [start, end] = hours[day];
+  // {{Une fermeture après minuit compte encore le lendemain matin|Closing after midnight still counts the next morning}}
+  const [lateStart, lateEnd] = hours[(day + 6) % 7];
+  const late = Boolean(lateStart) && lateEnd < lateStart && time < lateEnd;
+  const open = late || (Boolean(start) && time >= start && (time < end || end < start));
+  let detail = "{{Jusqu’à |Until }}" + (late ? lateEnd : end);
+  if (!open) {
+    let n = start && time < start ? 0 : 1;
+    while (n < 8 && !hours[(day + n) % 7].length) n++;
+    const upcoming = (day + n) % 7;
+    detail = "{{On rouvre |Open again }}" + (n === 0 ? "{{aujourd’hui|today}}" : n === 1 ? "{{demain|tomorrow}}" : {{days[upcoming].toLowerCase()|"on " + days[upcoming]}}) + "{{ à | at }}" + hours[upcoming][0];
+  }
+  document.getElementById("state").textContent = open ? "{{Ouvert|Open}}" : "{{Fermé|Closed}}";
+  document.getElementById("detail").textContent = detail;
+  document.body.classList.toggle("closed", !open);
+  rows.forEach((tr, i) => tr.classList.toggle("day", i === day));
+}
+update();
+setInterval(update, 10000);
+</script>

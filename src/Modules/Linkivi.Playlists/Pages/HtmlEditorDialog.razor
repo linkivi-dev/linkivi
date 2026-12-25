@@ -16,8 +16,11 @@
       <div class="html-code">
         @if (PageId is null)
         {
-          <div class="html-models"><span aria-hidden="true">@T["Model"]</span>
-            <SegmentedChoice Name="html-model" Legend="@T["Model"]" LegendClass="sr-only" Value="@Model" Options="@(HtmlStartDialog.Models.Select(m => (m, T["Model_" + m].Value)).ToList())" /></div>
+          <div class="model-current">
+            <img alt="" hidden data-model-picture />
+            <span><small>@T["Model"]</small><b data-model-name>@T["Model_" + Model]</b></span>
+            <button type="button" class="btn btn-secondary" data-change-model>@T["ChangeModel"]</button>
+          </div>
         }
         <div class="tabs html-tabs" role="tablist" aria-label="@T["Parts"]">
           @foreach (var (part, label) in new[] { ("html", "HTML"), ("css", "CSS"), ("js", "JavaScript"), ("files", T["Files"].Value) })
@@ -58,6 +61,16 @@
       <button type="button" class="btn btn-primary" data-save>@T["Save"]</button>
     </div>
   </div>
+  @if (PageId is null)
+  {
+    <dialog class="modal modal-picker html-start" aria-labelledby="models-title" data-models>
+      <div class="modal-head">
+        <h2 id="models-title" class="with-dot"><AppDot App="@Applications.HtmlPage" Small />@T["ChangeModel"]</h2>
+        <button type="button" class="modal-close" aria-label="@T["Close"]" data-models-close><Icon Name="x" /></button>
+      </div>
+      <div class="html-choices"><HtmlModelGallery Href="@(model => $"{HtmlPageEndpoints.Path}?new=true&model={model}")" /></div>
+    </dialog>
+  }
 </div>
 
 @code {
@@ -75,7 +88,7 @@
   [Parameter]
   public uint Version { get; set; }
 
-  /// <summary>What a new page starts from (<see cref="HtmlStartDialog.Models"/>).</summary>
+  /// <summary>What a new page starts from (<see cref="HtmlModels"/>).</summary>
   [Parameter]
   public string? Model { get; set; }
 
