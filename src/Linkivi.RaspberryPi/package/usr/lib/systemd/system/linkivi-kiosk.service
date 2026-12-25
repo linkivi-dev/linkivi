@@ -23,6 +23,12 @@ UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
 # Pointeur invisible, même sans souris (players.md, règle 11 bis) : thème transparent du paquet.
 Environment=XCURSOR_PATH=/usr/share/linkivi/cursors XCURSOR_THEME=default
+# PAM range cage et Chromium dans une session à part, que systemd n'arrête pas avec ce service : sans ce ménage, l'ancien player
+# continue à côté du nouveau, avec son ancienne version (players.md, règle 49). ExecStop : cage attend la fin de « kiosk » pour
+# sortir ; sans lui, chaque relance laisserait l'écran noir jusqu'au délai de systemd.
+ExecStartPre=+/usr/lib/linkivi/sweep
+ExecStop=+/usr/lib/linkivi/sweep
+ExecStopPost=+/usr/lib/linkivi/sweep
 ExecStart=/usr/bin/cage -s -- /usr/lib/linkivi/kiosk
 Restart=always
 RestartSec=2

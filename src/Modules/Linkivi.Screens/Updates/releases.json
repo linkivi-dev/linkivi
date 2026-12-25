@@ -4,6 +4,14 @@
     "date": "2026-12-25",
     "better": [],
     "fixed": [
+      { "fr": "Après une mise à jour ou un redémarrage du player, l’ancienne version s’arrête toujours", "en": "After an update or a restart of the player, the old version always stops", "player": "raspberry" }
+    ]
+  },
+  {
+    "version": "1.0.497",
+    "date": "2026-12-25",
+    "better": [],
+    "fixed": [
       { "fr": "Une mise à jour interrompue se termine seule à l’essai suivant, au lieu d’échouer à chaque fois", "en": "An interrupted update finishes by itself on the next try, instead of failing every time", "player": "raspberry" }
     ]
   },

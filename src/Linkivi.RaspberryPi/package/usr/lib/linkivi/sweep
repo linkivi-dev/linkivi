@@ -1,0 +1,26 @@
+#!/bin/bash
+# Arrête ce qui reste d'un player précédent (linkivi-kiosk.service, à chaque arrêt et avant chaque démarrage) : la boucle qui
+# relance Chromium d'abord, sinon elle le relancerait. Lancé en root.
+set -u
+# shellcheck source=common.sh
+. /usr/lib/linkivi/common.sh
+
+user=$(linkivi_conf USER)
+[ -n "$user" ] || exit 0
+leftovers=("^(/usr)?/bin/bash /usr/lib/linkivi/kiosk" "^/usr/bin/python3 /usr/lib/linkivi/bridge " "--user-data-dir=$(linkivi_home)/chromium")
+
+running() {
+  local pattern
+  for pattern in "${leftovers[@]}"; do pgrep -u "$user" -f -- "$pattern" >/dev/null && return 0; done
+  return 1
+}
+
+for signal in TERM KILL; do
+  for pattern in "${leftovers[@]}"; do pkill "-$signal" -u "$user" -f -- "$pattern"; done
+  # Chromium a cinq secondes pour écrire son profil sur la carte.
+  for _ in {1..25}; do
+    running || exit 0
+    sleep 0.2
+  done
+done
+exit 0

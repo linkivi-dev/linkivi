@@ -195,7 +195,7 @@ jobs:
       - uses: actions/checkout@v4
       # « bridge » est en Python, que ShellCheck ne lit pas : test/bridge_test.py l'éprouve pendant l'installation.
       - name: Scripts
-        run: shellcheck -x -P SCRIPTDIR -P SCRIPTDIR/../lib/linkivi build.sh install.sh test/install-test.sh package/usr/bin/linkivi-player $(grep -L python3 package/usr/lib/linkivi/*) package/DEBIAN/postinst package/DEBIAN/prerm package/DEBIAN/postrm
+        run: shellcheck -x -P SCRIPTDIR -P SCRIPTDIR/../lib/linkivi build.sh install.sh test/install-test.sh package/usr/bin/linkivi-player $(grep -L '^#!/usr/bin/python3' package/usr/lib/linkivi/*) package/DEBIAN/postinst package/DEBIAN/prerm package/DEBIAN/postrm
       - name: Paquet
         run: ./build.sh "1.0.$GITHUB_RUN_NUMBER"
       - name: Installation dans Debian 13
