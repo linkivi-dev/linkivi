@@ -54,6 +54,7 @@ public class FolderPagesTests(RunningLinkivi linkivi)
         await page.GotoAsync("/playlists");
         await page.Locator(".playlist-open", new() { HasText = "Siège" }).ClickAsync();
         await page.Locator("#apps").GetByRole(AriaRole.Link, new() { Name = "Ajouter : Composition" }).ClickAsync();
+        await Assertions.Expect(page).ToHaveURLAsync(new Regex("add=composition"));
         var picker = page.GetByRole(AriaRole.Dialog);
         var tile = picker.Locator(".tile[data-name='Composition 1']");
         await Assertions.Expect(tile).ToBeHiddenAsync();
