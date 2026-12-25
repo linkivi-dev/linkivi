@@ -10,6 +10,19 @@ public sealed record RemoteTarget(Guid Id, bool IsZone)
     public static RemoteTarget Zone(Guid id) => new(id, true);
 }
 
+/// <summary>When a standby asked by hand ends (ecrans.md, rule 53).</summary>
+public enum SleepEnd
+{
+    /// <summary>When someone wakes the screen, whatever its schedules.</summary>
+    Woken,
+
+    /// <summary>Tomorrow morning.</summary>
+    Morning,
+
+    /// <summary>When the screen's schedules next bring it back from a standby; a screen without any waits for someone.</summary>
+    Schedule,
+}
+
 /// <summary>
 /// What an action did: on how many screens, how many offline ones of the zone were left out, the screen outside the person's zones that refused a
 /// publication (rule 19), or what a publication would send, to be confirmed first (rule 57).

@@ -102,7 +102,7 @@ else if (forcing is var (forced, waiting))
 }
 else if (Sleeping is { } sleeping)
 {
-  <SleepDialog Name="@TargetName(sleeping.Target)" Ask="sleeping" />
+  <SleepDialog Name="@TargetName(sleeping.Target)" Ask="sleeping" Wakes="wakes" Now="TimeZoneInfo.ConvertTime(now, zone).DateTime" />
 }
 else if (ConnectOpen && CanConnect && loaded)
 {

@@ -86,4 +86,20 @@ internal static class Agenda
 
         return changes;
     }
+
+    /// <summary>
+    /// When the agenda next brings the screen back from a programmed standby, the one under way or the next one (rule 53); null when none ends
+    /// within eight days, a whole week from any moment.
+    /// </summary>
+    public static DateTime? NextWake(IReadOnlyList<AgendaSlot> slots, DateTime local)
+    {
+        if (!slots.Any(s => s.IsSleep))
+        {
+            return null;
+        }
+
+        var changes = Changes(slots, local, 8 * AgendaSlot.DayMinutes);
+        return changes.Zip(changes.Skip(1)).Where(c => c.First.Slot is { IsSleep: true } && c.Second.Slot is not { IsSleep: true })
+            .Select(c => (DateTime?)c.Second.At).FirstOrDefault();
+    }
 }

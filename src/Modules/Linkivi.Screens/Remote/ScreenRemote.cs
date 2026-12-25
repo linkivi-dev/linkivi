@@ -13,8 +13,8 @@ internal sealed class ScreenRemote(
     /// <summary>« Jusqu'à demain 07:00 », at the company's time.</summary>
     public static readonly TimeOnly Morning = new(7, 0);
 
-    /// <summary>The screens sleep at once, until someone wakes them or until tomorrow morning (rule 53).</summary>
-    public async Task<RemoteResult> SleepAsync(RemoteTarget target, bool untilMorning, CancellationToken cancellationToken = default)
+    /// <summary>The screens sleep at once, until the end asked, each at its own time (rule 53).</summary>
+    public async Task<RemoteResult> SleepAsync(RemoteTarget target, SleepEnd end, CancellationToken cancellationToken = default)
     {
         if (await RefusedAsync(cancellationToken).ConfigureAwait(false) is { } refused)
         {
@@ -22,9 +22,27 @@ internal sealed class ScreenRemote(
         }
 
         var aimed = await AimAsync(target, cancellationToken).ConfigureAwait(false);
-        var morning = aimed.Snapshot.Today.AddDays(1).ToDateTime(Morning);
-        DateTimeOffset? until = untilMorning ? new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(morning, aimed.Snapshot.TimeZone)) : null;
-        return await ChangeAsync(aimed, aimed.Online, RemoteAction.Sleep, new(aimed.Snapshot.Now, until, access.AccountId, null), cancellationToken).ConfigureAwait(false);
+        var snapshot = aimed.Snapshot;
+        Standby SleepOf(Screen screen)
+        {
+            DateTime? until = end switch
+            {
+                SleepEnd.Morning => snapshot.Today.AddDays(1).ToDateTime(Morning),
+                SleepEnd.Schedule => snapshot.NextWakeOf(screen),
+                _ => null,
+            };
+            return new(snapshot.Now, until is { } local ? snapshot.MomentOf(local) : null, access.AccountId, null);
+        }
+
+        return await ChangeAsync(aimed, aimed.Online, RemoteAction.Sleep, SleepOf, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>For each screen of the target the person sees, when its schedules next bring it back from a standby, in the company's time.</summary>
+    public async Task<IReadOnlyList<DateTime?>> NextWakesAsync(RemoteTarget target, CancellationToken cancellationToken = default)
+    {
+        access.DemandView();
+        var aimed = await AimAsync(target, cancellationToken).ConfigureAwait(false);
+        return aimed.All.Select(aimed.Snapshot.NextWakeOf).ToList();
     }
 
     /// <summary>
@@ -126,7 +144,7 @@ internal sealed class ScreenRemote(
 
     /// <summary>Changes the standby of the screens, tells them at once, and keeps the one before in case they do not receive it (rule 59).</summary>
     private async Task<RemoteResult> ChangeAsync(
-        Aimed aimed, IReadOnlyList<Screen> screens, RemoteAction action, Standby? sleep, CancellationToken cancellationToken)
+        Aimed aimed, IReadOnlyList<Screen> screens, RemoteAction action, Func<Screen, Standby>? sleep, CancellationToken cancellationToken)
     {
         if (screens.Count == 0)
         {
@@ -137,7 +155,7 @@ internal sealed class ScreenRemote(
         foreach (var screen in screens)
         {
             var awake = aimed.Snapshot.IsProgrammedAsleep(screen) ? aimed.Snapshot.Now.Add(ScreenService.AwakeFor) : screen.AwakeUntil;
-            (sleep ?? new Standby(null, null, null, awake)).GiveTo(screen);
+            (sleep?.Invoke(screen) ?? new Standby(null, null, null, awake)).GiveTo(screen);
         }
 
         try
