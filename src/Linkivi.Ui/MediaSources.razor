@@ -1,10 +1,14 @@
-@* The tabs of the page Médias (medias.md, rules 17, 24 and 25): the library, then one per application tied to an account, installed and on
+@* The tabs of the page Médias (medias.md, rules 17, 24, 25 and 27): the library, the pages of Page HTML, then one per application tied to an account, installed and on
    (Canva, Immich, and Google for its four applications). Named after the application only, never the account; no storage counter. *@
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<MediaSources> T
 
 <nav class="tabs media-sources" aria-label="@T["Sources"]">
   <a href="@LibraryPath" aria-current="@Here(MediaSource.Library)"><Icon Name="image" Class="i-sm" />@T["Library"]</a>
+  @if (Html)
+  {
+    <a href="@HtmlPath" aria-current="@Here(MediaSource.Html)"><Icon Name="code" Class="i-sm" />@T["Html"]</a>
+  }
   @if (Canva)
   {
     <a href="@CanvaPath" aria-current="@Here(MediaSource.Canva)"><CanvaLogo />Canva</a>
@@ -22,6 +26,8 @@
 @code {
   public const string LibraryPath = "/media";
 
+  public const string HtmlPath = "/media/pages";
+
   public const string CanvaPath = "/media/canva";
 
   public const string ImmichPath = "/media/immich";
@@ -31,6 +37,10 @@
   /// <summary>The tab open.</summary>
   [Parameter]
   public MediaSource Current { get; set; }
+
+  /// <summary>Page HTML installed, on, and in the offer.</summary>
+  [Parameter]
+  public bool Html { get; set; }
 
   /// <summary>Canva installed and on.</summary>
   [Parameter]
@@ -44,8 +54,8 @@
   [Parameter]
   public bool Google { get; set; }
 
-  /// <summary>Whether the page shows the tabs at all: only when an application tied to an account is on.</summary>
-  public static bool Shown(bool canva, bool immich, bool google) => canva || immich || google;
+  /// <summary>Whether the page shows the tabs at all: only when an application that adds one is on.</summary>
+  public static bool Shown(bool html, bool canva, bool immich, bool google) => html || canva || immich || google;
 
   private string? Here(MediaSource source) => source == Current ? "page" : null;
 }

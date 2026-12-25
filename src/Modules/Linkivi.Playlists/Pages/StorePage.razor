@@ -23,6 +23,10 @@
       {
         <StoreStatus State="State" />
       }
+      @if (State == StoreState.NeedsPro && CanInstall)
+      {
+        <a class="btn btn-primary" href="/organization/offer">@T["ProSee"]</a>
+      }
       @if (State == StoreState.Installed && Manage is not null)
       {
         <a class="btn btn-secondary" href="@Manage"><Icon Name="sliders" Class="i-sm" />@T["ManageInSettings"]</a>
@@ -106,6 +110,7 @@
   {
     StoreState.Soon => "SoonShort",
     StoreState.Locked => "StoreLockedHint",
+    StoreState.NeedsPro => "ProHint",
     StoreState.Unavailable => "AppUnavailableHint",
     _ => null,
   };

@@ -132,6 +132,9 @@ internal sealed class ScreenContact : IOrganizationOwned
 
     /// <summary>The revision the device says it shows.</summary>
     public string? ConfirmedRevision { get; set; }
+
+    /// <summary>The packages of the pages it could not show the last time they came (applications.md, rule 149); null when all went well.</summary>
+    public Guid[]? BlockedPages { get; set; }
 }
 
 /// <summary>

@@ -13,6 +13,7 @@ import { nativeBridge, type ShellReport } from "./native.ts";
 import { keptImage, purge, savedState, saveState } from "./store.ts";
 import { Stage } from "./views.ts";
 import { followBuild } from "./update.ts";
+import { blockedPages, onBlockedChange } from "./page/blocked.ts";
 import { everyImage, showingOf, type Showing } from "./parts.ts";
 import { relabel, useLanguage } from "./language.ts";
 import { obey, screenOff } from "./remote.ts";
@@ -80,6 +81,7 @@ export class Session {
       }, this.config.statePollMs),
     );
     this.timers.push(window.setInterval(() => this.followAgenda(), 20_000));
+    onBlockedChange(() => void this.beat());
     void this.listen();
   }
 
@@ -151,7 +153,7 @@ export class Session {
    * the screen shows the revision. Only the first part has sound: the server mutes the others.
    */
   private playScene(next: PlayerState, parts: Showing["parts"] & object, rows: boolean): void {
-    this.playback.stop();
+    this.playback.leave();
     this.stage.turn(next.rotation, next.mirrorX, next.mirrorY);
     const roots = this.stage.parts(parts.map((part) => part.weight), rows);
     this.parts = parts.map((part, index) => {
@@ -216,6 +218,7 @@ export class Session {
         system: this.config.system ?? null,
         // Read again: a permission given on the device changes it.
         update: shellOfBridge()?.update ?? this.config.update ?? null,
+        blockedPages: this.latest ? blockedPages(everyImage(this.latest).flatMap(filesOf)) : [],
       });
       this.answered();
     } catch (error) {

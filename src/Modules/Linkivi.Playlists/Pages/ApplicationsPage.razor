@@ -51,7 +51,7 @@
   }
   <form class="apps-settings" method="post" @formname="apps" @onsubmit="SwitchAsync">
     <AntiforgeryToken />
-    <InstalledApplications Apps="apps" Locked="locked" WithoutAccount="withoutAccount" LostAccount="lostAccount" CanManage="Access.CanManage" Counts="Counts" />
+    <InstalledApplications Apps="apps" Locked="locked" NeedPro="needPro" WithoutAccount="withoutAccount" LostAccount="lostAccount" CanManage="Access.CanManage" Counts="Counts" />
     @if (removable.Contains(Applications.Canva) || removable.Contains(Applications.Immich) || googleInstalled.Count > 0)
     {
       <ConnectedAccounts CanManage="Access.CanManage" Zone="zone"
@@ -65,7 +65,7 @@
 @if (Add)
 {
   <StoreDialog Groups="Catalogue.Applications" Back="@Path" Category="@Cat" Opened="@App" Featured="@featured" Disabled="disabled" Uses="uses"
-               CanInstall="Access.CanManage" OnInstall="InstallAsync" NotInstalled="notInstalled" Removable="removable" Locked="locked" />
+               CanInstall="Access.CanManage" OnInstall="InstallAsync" NotInstalled="notInstalled" Removable="removable" Locked="locked" NeedPro="needPro" />
 }
 else if (Access.CanManage && Uninstall is { } removed && removable.Contains(removed))
 {
@@ -206,6 +206,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
   private IReadOnlySet<string> notInstalled = new HashSet<string>();
   private IReadOnlySet<string> removable = new HashSet<string>();
   private IReadOnlySet<string> locked = new HashSet<string>();
+  private IReadOnlySet<string> needPro = new HashSet<string>();
   private string? featured;
   private Linkivi.Canva.Contracts.CanvaAccountView? canvaAccount;
   private bool canvaAuto;
@@ -236,6 +237,7 @@ else if (Access.CanManage && apps.FirstOrDefault(a => a.Application == Disable &
 
     apps = await Apps.ListAsync();
     locked = await Apps.LockedAsync();
+    needPro = await Apps.NeedProAsync();
     disabled = apps.Where(a => !a.Enabled).Select(a => a.Application).ToHashSet();
     uses = apps.ToDictionary(a => a.Application, Use);
     removable = ApplicationSettings.ToInstall.Where(a => apps.Any(u => u.Application == a)).ToHashSet();

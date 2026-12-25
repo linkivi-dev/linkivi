@@ -29,6 +29,7 @@ public partial class MediaGooglePage
 
     private string? error;
     private string? dialogError;
+    private bool html;
     private bool canva;
     private bool immich;
 
@@ -134,6 +135,7 @@ public partial class MediaGooglePage
 
         var installed = await Settings.AllAsync();
         missing = AllKinds.Where(k => !installed.Contains(GoogleWords.ApplicationOf(k))).ToList();
+        html = await Installed.IsOnAsync(Applications.HtmlPage);
         canva = await Installed.IsOnAsync(Applications.Canva);
         immich = await Installed.IsOnAsync(Applications.Immich);
         files = await Files.ListAsync(kinds);

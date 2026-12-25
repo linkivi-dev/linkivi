@@ -674,4 +674,19 @@
   <data name="CatOutlookCalendarSub" xml:space="preserve"><value>Événements à venir</value></data>
   <data name="CatOutlookCalendarHint" xml:space="preserve"><value>Les événements du jour et à venir.</value></data>
   <data name="CatOutlookCalendarLong" xml:space="preserve"><value>Les événements d’un calendrier Outlook : la journée en cours et les jours suivants.</value></data>
+  <data name="AppHtmlPage" xml:space="preserve"><value>Page HTML</value></data>
+  <data name="AppHtmlPageHint" xml:space="preserve"><value>Vos propres pages web</value></data>
+  <data name="AppHtmlPageNew" xml:space="preserve"><value>Nouvelle page</value></data>
+  <data name="CatHtmlPage" xml:space="preserve"><value>Page HTML</value></data>
+  <data name="CatHtmlPageSub" xml:space="preserve"><value>Vos propres pages web</value></data>
+  <data name="CatHtmlPageHint" xml:space="preserve"><value>Écrivez ou importez une page web, et montrez-la sur vos écrans.</value></data>
+  <data name="CatHtmlPageLong" xml:space="preserve"><value>Une page web faite par vous : partez d’un modèle, écrivez le code avec l’aperçu à côté, ou importez une page déjà prête avec ses images. La même page peut servir dans plusieurs listes.</value></data>
+  <data name="HintOwnPage" xml:space="preserve"><value>Rien, ou votre page</value></data>
+  <data name="HintPublish" xml:space="preserve"><value>Avec « Publier »</value></data>
+  <data name="SetPageCode" xml:space="preserve"><value>Code HTML, CSS et JavaScript</value></data>
+  <data name="SetPageReload" xml:space="preserve"><value>Recharger à chaque passage</value></data>
+  <data name="ProPill" xml:space="preserve"><value>Pro</value></data>
+  <data name="ProHint" xml:space="preserve"><value>Cette application fait partie de l’offre Pro.</value></data>
+  <data name="ProSee" xml:space="preserve"><value>Voir les offres</value></data>
+  <data name="AppNeedsPro" xml:space="preserve"><value>Avec l’offre Pro</value></data>
 </root>

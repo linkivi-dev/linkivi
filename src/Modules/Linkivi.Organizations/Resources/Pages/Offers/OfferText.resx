@@ -95,7 +95,7 @@
   <data name="PointStorage" xml:space="preserve"><value>{0} of media</value></data>
   <data name="PointVideo" xml:space="preserve"><value>Videos up to {0} and {1} minutes</value></data>
   <data name="PointAll" xml:space="preserve"><value>All features, with remote control of the screens</value></data>
-  <data name="PointAllButRemote" xml:space="preserve"><value>All features, except remote control of the screens</value></data>
+  <data name="PointAllButRemote" xml:space="preserve"><value>All features, except remote control of the screens and the HTML page application</value></data>
   <data name="Storage" xml:space="preserve"><value>Storage</value></data>
   <data name="StorageIncluded" xml:space="preserve"><value>{0} included in {1}</value></data>
   <data name="StorageWithExtra" xml:space="preserve"><value>{0}: {1} included in {2}, {3} extra</value></data>

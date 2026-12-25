@@ -29,6 +29,10 @@ export interface NativeBridge extends Partial<VideoBridge> {
   update?(): void;
   /** Where it stands: « downloading:<percent> », « installing », « confirm » or « failed:<reason> ». */
   updated?(): string;
+  /** The page of a customer now shown, or "": the app starts the player again when that page freezes it (rule 21). */
+  watch?(page: string): void;
+  /** The page that froze the player before this start, or ""; told once. */
+  frozen?(): string;
 }
 
 declare global {

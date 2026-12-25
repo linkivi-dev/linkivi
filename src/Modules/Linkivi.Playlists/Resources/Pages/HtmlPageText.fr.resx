@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tab" xml:space="preserve"><value>Pages HTML</value></data>
+  <data name="Media" xml:space="preserve"><value>Médias</value></data>
+  <data name="New" xml:space="preserve"><value>Nouvelle page</value></data>
+  <data name="Editor" xml:space="preserve"><value>Éditeur de page</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom de la page</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="View" xml:space="preserve"><value>Afficher</value></data>
+  <data name="ViewCode" xml:space="preserve"><value>Code</value></data>
+  <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="Restart" xml:space="preserve"><value>Relancer la page</value></data>
+  <data name="landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Parts" xml:space="preserve"><value>Parties de la page</value></data>
+  <data name="Files" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="Model" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Model_blank" xml:space="preserve"><value>Page vide</value></data>
+  <data name="Model_announcement" xml:space="preserve"><value>Annonce</value></data>
+  <data name="Model_figures" xml:space="preserve"><value>Chiffres clés</value></data>
+  <data name="Model_welcome" xml:space="preserve"><value>Bienvenue</value></data>
+  <data name="Keys" xml:space="preserve"><value>Tab ajoute un retrait. Échap, puis Tab, pour sortir du code.</value></data>
+  <data name="FilesNone" xml:space="preserve"><value>Ajoutez des images, des polices, des vidéos ou des sons, puis insérez-les dans la page.</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Ajouter…</value></data>
+  <data name="Drop" xml:space="preserve"><value>Déposez votre page ici</value></data>
+  <data name="DropHint" xml:space="preserve"><value>Un fichier .html, ou un .zip avec ses images. 20 Mo au plus.</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Importer une page</value></data>
+  <data name="Import" xml:space="preserve"><value>Importer</value></data>
+  <data name="Weight" xml:space="preserve"><value>Poids</value></data>
+  <data name="Search" xml:space="preserve"><value>Rechercher une page</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aucune page ne correspond.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Aucune page pour l’instant</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Partez d’un modèle, écrivez la vôtre ou importez-la.</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir {0}</value></data>
+  <data name="More" xml:space="preserve"><value>Plus d’actions pour {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="Download" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="CopyOf" xml:space="preserve"><value>Copie de {0}</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>Dans aucune liste</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>Dans 1 liste</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>Dans {0} listes</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>Page enregistrée.</value></data>
+  <data name="DoneImported" xml:space="preserve"><value>Page importée.</value></data>
+  <data name="DoneDuplicated" xml:space="preserve"><value>Page dupliquée.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>Page supprimée.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Supprimer « {0} » ?</value></data>
+  <data name="DeleteFree" xml:space="preserve"><value>Aucune liste ne l’utilise. La page est supprimée pour de bon.</value></data>
+  <data name="DeleteUsedOne" xml:space="preserve"><value>Elle est aussi retirée de la liste « {0} ». Les écrans changent après « Publier ».</value></data>
+  <data name="DeleteUsedMany" xml:space="preserve"><value>Elle est aussi retirée de {0} listes : {1}. Les écrans changent après « Publier ».</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Ajouter une page</value></data>
+  <data name="PickedNone" xml:space="preserve"><value>Choisissez une ou plusieurs pages</value></data>
+  <data name="Picked" xml:space="preserve"><value>Pages choisies : {0}, {1} secondes chacune</value></data>
+  <data name="PickAt" xml:space="preserve"><value>à la position {0} de « {1} »</value></data>
+  <data name="PickAtEnd" xml:space="preserve"><value>à la fin de « {0} »</value></data>
+  <data name="EditPage" xml:space="preserve"><value>Modifier la page</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recharger la page à chaque passage</value></data>
+  <data name="ReloadHint" xml:space="preserve"><value>Les animations repartent du début.</value></data>
+  <data name="Blocked" xml:space="preserve"><value>Page bloquée</value></data>
+  <data name="BlockedOn" xml:space="preserve"><value>« {0} » se bloque sur l’écran « {1} ». Le contenu suivant passe à sa place.</value></data>
+  <data name="SaveChanged" xml:space="preserve"><value>Quelqu’un d’autre a enregistré cette page entre-temps. Copiez votre code, puis rouvrez la page.</value></data>
+  <data name="SaveGone" xml:space="preserve"><value>Cette page n’existe plus.</value></data>
+  <data name="SaveNameMissing" xml:space="preserve"><value>Donnez un nom à la page.</value></data>
+  <data name="SaveUnreadable" xml:space="preserve"><value>Un des fichiers ne peut pas être utilisé dans une page.</value></data>
+  <data name="SaveFull" xml:space="preserve"><value>Votre espace de stockage est plein. Supprimez des médias, puis réessayez.</value></data>
+  <data name="ImportNoIndex" xml:space="preserve"><value>Il manque le fichier index.html. C’est la page qui s’ouvre en premier. Ajoutez-la dans le zip.</value></data>
+  <data name="ImportFileRefused" xml:space="preserve"><value>« {0} » ne peut pas être importé. Retirez-le du zip. Une page contient du code, des images, des polices, des vidéos ou des sons.</value></data>
+  <data name="ImportUnreadable" xml:space="preserve"><value>Ce fichier ne peut pas être lu. Choisissez un fichier .html ou un .zip.</value></data>
+  <data name="ImportTooHeavy" xml:space="preserve"><value>Ce fichier pèse {0} Mo, le maximum est 20 Mo. Réduisez les images ou les vidéos.</value></data>
+  <data name="ImportTooMuch" xml:space="preserve"><value>Cette page est trop grande : 500 fichiers et 2 Mo de code au plus.</value></data>
+  <data name="JsOk" xml:space="preserve"><value>Aucune erreur</value></data>
+  <data name="JsNet" xml:space="preserve"><value>Une partie de la page vient d’Internet : elle manquera hors ligne.</value></data>
+  <data name="JsLine" xml:space="preserve"><value>Ligne {0} : {1}</value></data>
+  <data name="JsLineOf" xml:space="preserve"><value>Ligne {0} de {1} : {2}</value></data>
+  <data name="JsError" xml:space="preserve"><value>Erreur : {0}</value></data>
+  <data name="JsUndo" xml:space="preserve"><value>Reprendre mon code</value></data>
+  <data name="JsSilent" xml:space="preserve"><value>La page ne répond plus. Une boucle sans fin l’a peut-être bloquée.</value></data>
+  <data name="JsNotDefined" xml:space="preserve"><value>« {0} » n’existe pas.</value></data>
+  <data name="JsNotFunction" xml:space="preserve"><value>« {0} » n’est pas une action connue.</value></data>
+  <data name="JsNotFound" xml:space="preserve"><value>cet élément est introuvable dans la page.</value></data>
+  <data name="JsTwice" xml:space="preserve"><value>« {0} » est écrit deux fois.</value></data>
+  <data name="JsBrace" xml:space="preserve"><value>il manque une parenthèse ou une accolade.</value></data>
+  <data name="JsUnexpected" xml:space="preserve"><value>« {0} » n’est pas attendu ici. Regardez aussi la ligne d’avant.</value></data>
+  <data name="JsQuote" xml:space="preserve"><value>il manque un guillemet.</value></data>
+  <data name="JsStops" xml:space="preserve"><value>le code s’arrête ici. {0}</value></data>
+  <data name="JsCode" xml:space="preserve"><value>Code {0}</value></data>
+  <data name="JsInsert" xml:space="preserve"><value>Insérer</value></data>
+  <data name="JsRemove" xml:space="preserve"><value>Supprimer {0}</value></data>
+  <data name="JsMb" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="JsKb" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="JsWeight" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="JsFirst" xml:space="preserve"><value>S’ouvre en premier</value></data>
+  <data name="JsIndex" xml:space="preserve"><value>Page de départ</value></data>
+  <data name="JsImages" xml:space="preserve"><value>Images : {0}</value></data>
+  <data name="JsOthers" xml:space="preserve"><value>Autres fichiers : {0}</value></data>
+  <data name="JsTooHeavy" xml:space="preserve"><value>Cette page pèse {0}, le maximum est 20 Mo. Réduisez les images ou les vidéos.</value></data>
+  <data name="JsNoNetwork" xml:space="preserve"><value>Pas de connexion. Votre code est toujours là : réessayez.</value></data>
+  <data name="JsLoading" xml:space="preserve"><value>Lecture du fichier…</value></data>
+  <data name="JsLoadFailed" xml:space="preserve"><value>La page n’a pas pu être ouverte. Rechargez cette fenêtre.</value></data>
+  <data name="JsNewName" xml:space="preserve"><value>Nouvelle page</value></data>
+  <data name="JsTplEdit" xml:space="preserve"><value>Changez les textes ci-dessous</value></data>
+  <data name="JsTplColors" xml:space="preserve"><value>Les deux couleurs de la page</value></data>
+  <data name="JsTplPortrait" xml:space="preserve"><value>Écran en portrait</value></data>
+  <data name="JsTplNoJs" xml:space="preserve"><value>Cette page n’a pas besoin de JavaScript.</value></data>
+  <data name="JsTplFigures" xml:space="preserve"><value>Changez les chiffres ici</value></data>
+  <data name="JsTplCount" xml:space="preserve"><value>Les chiffres montent pendant une seconde</value></data>
+  <data name="JsTplClock" xml:space="preserve"><value>L’heure et la date de l’écran</value></data>
+  <data name="JsTplTitle" xml:space="preserve"><value>Votre titre</value></data>
+  <data name="JsTplEvent" xml:space="preserve"><value>Portes ouvertes</value></data>
+  <data name="JsTplPlace" xml:space="preserve"><value>Siège, hall d’accueil</value></data>
+  <data name="JsTplDay" xml:space="preserve"><value>Jeudi</value></data>
+  <data name="JsTplDate" xml:space="preserve"><value>janvier, 10 h</value></data>
+  <data name="JsTplReview" xml:space="preserve"><value>Horizon SA en 2026</value></data>
+  <data name="JsTplClients" xml:space="preserve"><value>de clients satisfaits</value></data>
+  <data name="JsTplVisitors" xml:space="preserve"><value>visiteurs accueillis</value></data>
+  <data name="JsTplProjects" xml:space="preserve"><value>projets terminés</value></data>
+  <data name="JsTplWelcome" xml:space="preserve"><value>Bienvenue au Siège</value></data>
+  <data name="JsTplFiguresName" xml:space="preserve"><value>Chiffres clés</value></data>
+</root>

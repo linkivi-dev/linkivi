@@ -1,0 +1,95 @@
+@* The page editor (applications.md, rules 141 and 143; maquette applications-page-html.html, section 1): the code on the left, the page on the
+   right as it is written. src/Linkivi.Player/src/page/editor.ts makes it work, and saves. *@
+@inject IStringLocalizer<HtmlPageText> T
+
+<div class="overlay">
+  <div class="modal modal-preview html-window" role="dialog" aria-modal="true" aria-label="@T["Editor"]" data-html-editor="@(PageId is { } id ? id : "new")" data-version="@Version" data-name="@Name" data-model="@Model"
+       data-playlist="@PlaylistId" data-at="@(Position - 1)" data-done="@Done">
+    <form hidden><AntiforgeryToken /></form>
+    <div class="modal-head">
+      <h2 class="with-dot html-name"><AppDot App="@Applications.HtmlPage" Small />
+        <label class="sr-only" for="page-name">@T["Name"]</label><input id="page-name" class="input" maxlength="@HtmlPage.NameMaxLength" autocomplete="off" data-page-name /></h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]" data-leave><Icon Name="x" /></a>
+    </div>
+    <div class="html-view"><SegmentedChoice Name="html-view" Legend="@T["View"]" LegendClass="sr-only" Value="code" Options="@([("code", T["ViewCode"].Value), ("page", T["Preview"].Value)])" /></div>
+    <div class="modal-split-media" data-view="code">
+      <div class="html-code">
+        @if (PageId is null)
+        {
+          <div class="html-models"><span aria-hidden="true">@T["Model"]</span>
+            <SegmentedChoice Name="html-model" Legend="@T["Model"]" LegendClass="sr-only" Value="@Model" Options="@(HtmlStartDialog.Models.Select(m => (m, T["Model_" + m].Value)).ToList())" /></div>
+        }
+        <div class="tabs html-tabs" role="tablist" aria-label="@T["Parts"]">
+          @foreach (var (part, label) in new[] { ("html", "HTML"), ("css", "CSS"), ("js", "JavaScript"), ("files", T["Files"].Value) })
+          {
+            <button type="button" role="tab" id="html-tab-@part" aria-controls="@(part == "files" ? "html-files" : "html-editor")" aria-selected="@(part == "html" ? "true" : "false")" tabindex="@(part == "html" ? 0 : -1)" data-tab="@part">@label</button>
+          }
+        </div>
+        <div class="code-editor" id="html-editor" role="tabpanel" data-code>
+          <div class="code-lines" aria-hidden="true"><div></div></div>
+          <div class="code-zone"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="html-keys"></textarea></div>
+          <span class="sr-only" id="html-keys">@T["Keys"]</span>
+        </div>
+        <div class="html-files" id="html-files" role="tabpanel" aria-labelledby="html-tab-files" hidden>
+          <ul class="file-list" data-files></ul>
+          <p class="muted" data-files-none>@T["FilesNone"]</p>
+          <label class="btn btn-secondary"><Icon Name="plus" Class="i-sm" />@T["AddFiles"]<input class="sr-only" type="file" multiple accept="@Accept" data-add-files /></label>
+        </div>
+        <p class="code-state" role="status" data-state></p>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@T["Preview"]</h3>
+          <span class="preview-tools">
+            <button type="button" class="icon-btn" title="@T["Restart"]" aria-label="@T["Restart"]" data-restart><Icon Name="refresh" Class="i-sm" /></button>
+            <span class="chips preview-formats">
+              @foreach (var format in new[] { "landscape", "portrait" })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" /><Icon Name="@format" Class="i-sm" />@T[format]</label>
+              }
+            </span>
+          </span>
+        </div>
+        <div class="page-room"><div class="preview-stage" data-stage></div></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" href="@Back" data-leave>@T["Cancel"]</a>
+      <button type="button" class="btn btn-primary" data-save>@T["Save"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  /// <summary>What the files of a page may be, for the window that chooses them; the server decides.</summary>
+  private const string Accept = "image/*,video/mp4,video/webm,audio/*,.woff,.woff2,.ttf,.otf,.css,.js,.json,.csv,.txt,.xml,.html";
+
+  /// <summary>Null for a new page.</summary>
+  [Parameter]
+  public Guid? PageId { get; set; }
+
+  /// <summary>The name of the page as saved.</summary>
+  [Parameter]
+  public string? Name { get; set; }
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  /// <summary>What a new page starts from (<see cref="HtmlStartDialog.Models"/>).</summary>
+  [Parameter]
+  public string? Model { get; set; }
+
+  /// <summary>The list a new page joins, and where, from 1.</summary>
+  [Parameter]
+  public Guid? PlaylistId { get; set; }
+
+  [Parameter]
+  public int? Position { get; set; }
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  /// <summary>Where it goes once saved.</summary>
+  [Parameter, EditorRequired]
+  public string Done { get; set; } = "";
+}

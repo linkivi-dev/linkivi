@@ -20,6 +20,7 @@
 @inject IStringLocalizer<PlaylistText> T
 @inject IStringLocalizer<CanvaPageText> CanvaText
 @inject IStringLocalizer<GooglePageText> GoogleText
+@inject IStringLocalizer<HtmlPageText> HtmlText
 @inject NavigationManager Navigation
 @inject IGettingStarted Start
 
@@ -60,9 +61,18 @@
       {
         <div class="alert alert-info canva-prep-band" role="status" data-canva-preparing><span class="spinner" aria-hidden="true"></span><span><b>@(preparations == 1 ? CanvaText["PreparingOne"] : CanvaText["PreparingMany", preparations])</b> @CanvaText[preparations == 1 ? "PreparingHint" : "PreparingHintMany"]</span></div>
       }
+      @foreach (var (blocked, screen) in blockedContents)
+      {
+        <div class="alert alert-warn html-blocked" role="status" data-html-blocked-screen><Icon Name="alert" /><span>@HtmlText["BlockedOn", blocked.Name, screen]</span>
+          @if (Access.CanEdit && htmlOn)
+          {
+            <a class="btn btn-secondary btn-small" href="@HtmlPageDialog.EditHref(blocked, view.Id)">@HtmlText["EditPage"]</a>
+          }
+        </div>
+      }
       @if (view.Contents.Count > 0)
       {
-        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" GoogleCopies="googleCopies" GoogleChecks="googleChecks" SheetProblems="sheetProblems" ImmichCopies="immichCopies" CanvaChecks="canvaChecks" CanvaZone="canvaZone" />
+        <ContentRows View="view" CanEdit="Access.CanEdit" OnAct="ActAsync" FeedsDown="feedsDown" WeatherDown="weatherDown" Parts="parts" CanvaExports="canvaExports" GoogleCopies="googleCopies" GoogleChecks="googleChecks" SheetProblems="sheetProblems" ImmichCopies="immichCopies" CanvaChecks="canvaChecks" CanvaZone="canvaZone" BlockedPages="blockedPages" />
         <div class="list-foot">
           <span></span>
           <span class="muted">@T["Loop", Durations.Long(view.LoopSeconds, T)]</span>
@@ -119,6 +129,10 @@ else if (view is not null && Access.CanEdit && AddApp == Applications.Immich)
   <ImmichPicker Back="@Back" Version="view.Version" Albums="immichAlbums" Position="Position" CanManage="Access.CanManage" Error="@dialogError" OnSubmit="PickImmichAsync"
                 ContentId="@(Opened is { IsImmich: true } changing ? changing.Id : null)" Chosen="@(Form("AlbumId") ?? (Opened is { Immich: { } was } ? was.AlbumId : null))" />
 }
+else if (view is not null && Access.CanEdit && AddApp == Applications.HtmlPage)
+{
+  <HtmlPagePicker Back="@Back" ListId="view.Id" ListName="@view.Name" Version="view.Version" Cards="htmlCards" Position="Position" Error="@dialogError" OnSubmit="PickPagesAsync" />
+}
 else if (view is not null && Access.CanEdit && AddApp == Applications.Weather)
 {
   <WeatherDialog IsNew CanEdit Title="@T["WeatherNew"]" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
@@ -147,6 +161,11 @@ else if (view is not null && Opened is { IsWeather: true } weather)
 {
   <WeatherDialog CanEdit="Access.CanEdit" Title="@weather.Name" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)" Zone="@zone"
                  Values="@(weatherPosted ?? WeatherValues.Of(weather.Weather!, weather.DurationSeconds))" Errors="contentErrors" OnSubmit="() => SaveWeatherAsync(weather)" />
+}
+else if (view is not null && Opened is { HtmlPage: { } } written)
+{
+  <HtmlPageDialog Content="written" ListId="view.Id" CanEdit="Access.CanEdit" CanWrite="htmlOn" Back="@Back" Version="view.Version" Formats="PreviewFormat.Of(view.Screens)"
+                  Values="@(htmlPosted ?? HtmlPageValues.Of(written))" Errors="contentErrors" OnSubmit="() => SaveHtmlAsync(written)" />
 }
 else if (view is not null && Opened is { Canva: { } canva } designed)
 {

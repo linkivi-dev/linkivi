@@ -17,6 +17,7 @@ class ShellBridge(
     private val onRestart: () -> Unit,
     private val picture: WindowPicture,
     private val update: AppUpdate,
+    private val pages: PageWatch,
 ) {
     @JavascriptInterface
     fun shell(): String = JSONObject()
@@ -90,6 +91,12 @@ class ShellBridge(
 
     @JavascriptInterface
     fun updated(): String = update.told()
+
+    @JavascriptInterface
+    fun watch(page: String) = pages.watch(page)
+
+    @JavascriptInterface
+    fun frozen(): String = pages.frozen()
 
     @JavascriptInterface
     fun forget() {

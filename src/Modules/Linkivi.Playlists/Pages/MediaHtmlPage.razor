@@ -1,0 +1,115 @@
+@page "/media/pages"
+@* The tab « Pages HTML » of the page Médias (medias.md, rule 27; applications.md, rules 141 to 144; maquette applications-page-html.html,
+   section 4): the pages of the company, and the windows that start, write and delete one. *@
+@inject IStringLocalizer<HtmlPageText> T
+@inject IStringLocalizer<CompositionsText> C
+
+<PageTitle>@T["Tab"] · Linkivi</PageTitle>
+
+<div class="page-full">
+  <div class="page-head">
+    <h1>@T["Media"]</h1>
+    @if (Access.CanEdit)
+    {
+      <a class="btn btn-primary" href="@HtmlPageEndpoints.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+    }
+  </div>
+  <MediaSources Current="MediaSource.Html" Html Canva="canva" Immich="immich" Google="google" />
+  @if (Done is "Saved" or "Imported" or "Duplicated" or "Deleted")
+  {
+    <div class="alert alert-success" role="status">@T["Done" + Done]</div>
+  }
+  @if (error is not null)
+  {
+    <div class="alert alert-error" role="alert">@error</div>
+  }
+  @if (cards.Count > 0)
+  {
+    <ul class="comp-grid" aria-label="@T["Tab"]">
+      @foreach (var card in cards)
+      {
+        <li class="comp-card" data-id="@card.Id" data-testid="html-page-card">
+          @if (Access.CanEdit)
+          {
+            <a class="comp-thumb" href="@Edit(card)" aria-label="@T["Open", card.Name]"><HtmlThumb PageId="card.Id" DocumentId="card.DocumentId" /></a>
+          }
+          else
+          {
+            <span class="comp-thumb"><HtmlThumb PageId="card.Id" DocumentId="card.DocumentId" /></span>
+          }
+          <div class="comp-name" title="@card.Name">@card.Name</div>
+          <div class="comp-meta">@CompositionWords.Updated(card.UpdatedAt, Clock.GetUtcNow(), C)</div>
+          <span class="usage"><span class="tag usage-tag @(card.Lists.Count > 0 ? "tag-ok" : "")" title="@string.Join(", ", card.Lists.Select(l => l.Name))">@Uses(card)</span></span>
+          <details class="row-menu comp-more">
+            <summary class="icon-btn" title="@T["More", card.Name]" aria-label="@T["More", card.Name]"><Icon Name="more" Class="i-sm" /></summary>
+            <nav class="menu" aria-label="@T["More", card.Name]">
+              @if (Access.CanEdit)
+              {
+                <a href="@Edit(card)"><Icon Name="edit" Class="i-sm" />@T["Edit"]</a>
+                <button type="submit" form="html-page-act" name="duplicate" value="@card.Id"><Icon Name="copy" Class="i-sm" />@T["Duplicate"]</button>
+              }
+              <a href="@HtmlPageEndpoints.Path/@card.Id/download" download><Icon Name="download" Class="i-sm" />@T["Download"]</a>
+              @if (Access.CanEdit)
+              {
+                <div class="sep"></div>
+                <a class="danger" href="@HtmlPageEndpoints.Path?delete=@card.Id"><Icon Name="trash" Class="i-sm" />@T["Delete"]</a>
+              }
+            </nav>
+          </details>
+        </li>
+      }
+    </ul>
+  }
+  else
+  {
+    <div class="empty"><span class="empty-icon"><Icon Name="code" /></span><b>@T["EmptyTitle"]</b>
+      @if (Access.CanEdit)
+      {
+        <p>@T["EmptyText"]</p>
+        <a class="btn btn-primary" href="@HtmlPageEndpoints.Path?new=true"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      }
+    </div>
+  }
+</div>
+
+@if (Access.CanEdit)
+{
+  <form id="html-page-act" method="post" @formname="html-page-act" @onsubmit="DuplicateAsync"><AntiforgeryToken /></form>
+  <script type="application/json" data-html-texts data-sprite="@Assets["icons.svg"]">@((MarkupString)Texts)</script>
+  @if (New && Model is { } model && (model == "blank" || HtmlStartDialog.Models.Contains(model)))
+  {
+    <HtmlEditorDialog Model="@model" PlaylistId="PlaylistId" Position="At" Back="@Back" Done="@After("Added")" />
+  }
+  else if (New)
+  {
+    <HtmlStartDialog PlaylistId="PlaylistId" Position="At" Back="@Back" Done="@(PlaylistId is null ? $"{HtmlPageEndpoints.Path}?done=Imported" : After("Added"))" />
+  }
+  else if (cards.FirstOrDefault(c => c.Id == EditId) is { } edited)
+  {
+    <HtmlEditorDialog PageId="edited.Id" Version="edited.Version" Name="@edited.Name" Back="@Back" Done="@After("Saved")" />
+  }
+  else if (cards.FirstOrDefault(c => c.Id == DeleteId) is { } deleted)
+  {
+    <div class="overlay">
+      <form class="modal" method="post" role="dialog" aria-modal="true" aria-labelledby="delete-title" @formname="delete-html-page" @onsubmit="() => DeleteAsync(deleted)">
+        <AntiforgeryToken />
+        <div class="modal-head">
+          <h2 id="delete-title">@T["DeleteTitle", deleted.Name]</h2>
+          <a class="modal-close" href="@HtmlPageEndpoints.Path" aria-label="@T["Close"]"><Icon Name="x" /></a>
+        </div>
+        <div class="modal-body">
+          <p>@(deleted.Lists.Count switch
+          {
+            0 => T["DeleteFree"],
+            1 => T["DeleteUsedOne", deleted.Lists[0].Name],
+            var n => T["DeleteUsedMany", n, string.Join(", ", deleted.Lists.Select(l => l.Name))],
+          })</p>
+        </div>
+        <div class="modal-foot">
+          <a class="btn btn-secondary" href="@HtmlPageEndpoints.Path">@T["Cancel"]</a>
+          <button class="btn btn-danger" type="submit"><Icon Name="trash" Class="i-sm" />@T["Delete"]</button>
+        </div>
+      </form>
+    </div>
+  }
+}

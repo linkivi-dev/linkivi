@@ -37,9 +37,9 @@
       }
     }
   </div>
-  @if (MediaSources.Shown(canva, immich, google))
+  @if (MediaSources.Shown(html, canva, immich, google))
   {
-    <MediaSources Canva="canva" Immich="immich" Google="google" />
+    <MediaSources Html="html" Canva="canva" Immich="immich" Google="google" />
   }
   @if (folderDone is not null)
   {
@@ -242,6 +242,9 @@ else if (target is not null && Delete is not null && Access.CanEdit)
   /// <summary>Canva installed and on: the page shows its tabs (rule 17).</summary>
   private bool canva;
 
+  /// <summary>Page HTML installed, on, and in the offer: its tab is shown (rule 27).</summary>
+  private bool html;
+
   /// <summary>Immich installed and on (rule 24).</summary>
   private bool immich;
 
@@ -283,6 +286,7 @@ else if (target is not null && Delete is not null && Access.CanEdit)
     }
 
     await LoadFoldersAsync();
+    html = await Installed.IsOnAsync(Linkivi.Playlists.Contracts.IInstalledApplications.HtmlPage);
     canva = await Installed.IsOnAsync(Linkivi.Playlists.Contracts.IInstalledApplications.Canva);
     immich = await Installed.IsOnAsync(Linkivi.Playlists.Contracts.IInstalledApplications.Immich);
     google = await Linkivi.Playlists.Contracts.GoogleApplicationsOn.AnyGoogleOnAsync(Installed, CancellationToken.None);

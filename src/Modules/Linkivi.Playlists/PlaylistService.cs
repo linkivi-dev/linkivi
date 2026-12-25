@@ -54,6 +54,9 @@ internal sealed class PlaylistService(
         var scenes = items.Any(i => i.Application == Applications.Scene)
             ? (await sceneContents.ListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(s => s.Id)
             : [];
+        var webPages = items.Any(i => i.Application == Applications.HtmlPage)
+            ? await db.HtmlPages.AsNoTracking().ToDictionaryAsync(p => p.Id, cancellationToken).ConfigureAwait(false)
+            : [];
         var contents = new List<ContentView>();
         var startsAt = 0;
         foreach (var item in items)
@@ -67,6 +70,8 @@ internal sealed class PlaylistService(
             var sheet = Applications.ReadGoogleSheets(item.Application, item.Settings);
             var drive = Applications.ReadGoogleDrive(item.Application, item.Settings);
             var album = Applications.ReadImmich(item.Application, item.Settings);
+            var html = Applications.ReadHtmlPage(item.Application, item.Settings);
+            var written = html is null ? null : webPages.GetValueOrDefault(html.PageId);
             var mediaId = Applications.MediaOf(item.Application, item.Settings);
             var image = mediaId is { } known && media.TryGetValue(known, out var found) ? found : null;
             var origin = mediaId is { } shown && (slides is not null || item.Application is Applications.Image or Applications.Video) ? origins.GetValueOrDefault(shown) : null;
@@ -76,7 +81,7 @@ internal sealed class PlaylistService(
             var scene = SceneContents.SceneOf(item.Application, item.Settings) is { } sid ? scenes.GetValueOrDefault(sid) : null;
             var page = composition is null ? null : Applications.ReadDocument(composition.Document);
             contents.Add(new ContentView(
-                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? canva?.NameShown ?? google?.NameShown ?? sheet?.NameShown ?? drive?.NameShown ?? album?.NameShown ?? slides?.Name ?? settings.Name ?? mediaName,
+                item.Id, item.Application, item.DurationSeconds, startsAt, mediaId, scene?.Name ?? composition?.Name ?? rss?.NameShown ?? weather?.Name ?? weather?.Location ?? canva?.NameShown ?? google?.NameShown ?? sheet?.NameShown ?? drive?.NameShown ?? album?.NameShown ?? html?.Name ?? written?.Name ?? slides?.Name ?? settings.Name ?? mediaName,
                 image?.Width ?? page?.W ?? canva?.Width ?? google?.Width ?? 0, image?.Height ?? page?.H ?? canva?.Height ?? google?.Height ?? 0,
                 image?.Duration, mediaName, settings)
             {
@@ -93,6 +98,9 @@ internal sealed class PlaylistService(
                 GoogleSheets = sheet,
                 GoogleDrive = drive,
                 Immich = album,
+                HtmlPage = html,
+                HtmlPageName = written?.Name,
+                HtmlDocumentId = written?.DocumentId,
                 Clips = slides is null ? [] : slides.Media.Select(m => ClipOf(m, media.GetValueOrDefault(m.MediaId), origins.GetValueOrDefault(m.MediaId))).OfType<SlideClip>().ToList(),
                 Page = composition?.Document,
                 AlsoIn = compositionId is { } shared ? (uses.GetValueOrDefault(shared) ?? []).Where(l => l.Id != id).Select(l => l.Name).ToList() : [],

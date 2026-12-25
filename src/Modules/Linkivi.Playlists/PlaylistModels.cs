@@ -65,6 +65,9 @@ public sealed record ContentView(
     /// <summary>Files of the company's Google Drive (applications.md, rule 130).</summary>
     public bool IsGoogleDrive => Application == Applications.GoogleDrive;
 
+    /// <summary>A web page written or imported by the company (applications.md, rules 139 to 150).</summary>
+    public bool IsHtmlPage => Application == Applications.HtmlPage;
+
     /// <summary>An album of the company's Immich server (applications.md, rules 108 to 117).</summary>
     public bool IsImmich => Application == Applications.Immich;
 
@@ -105,6 +108,14 @@ public sealed record ContentView(
 
     /// <summary>The settings of an « Album Immich » content; null for another content.</summary>
     public ImmichSettings? Immich { get; init; }
+
+    /// <summary>The settings of a Page HTML content; null for another content.</summary>
+    public HtmlPages.HtmlPageSettings? HtmlPage { get; init; }
+
+    /// <summary>The name of the page it shows and its package as last saved; null once the page is gone.</summary>
+    public string? HtmlPageName { get; init; }
+
+    public Guid? HtmlDocumentId { get; init; }
 
     /// <summary>The settings of a slideshow; null for another content.</summary>
     public SlideshowSettings? Slides { get; init; }

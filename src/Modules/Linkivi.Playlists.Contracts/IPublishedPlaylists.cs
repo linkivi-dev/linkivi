@@ -36,6 +36,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
     /// <summary>A scene played as a content of a playlist, for its duration (scenes.md, rule 18).</summary>
     public const string Scene = "scene";
 
+    /// <summary>A web page written or imported by the company (applications.md, rules 139 to 150).</summary>
+    public const string HtmlPage = "html-page";
+
     /// <summary>The scene a Scene content plays; null otherwise.</summary>
     public Guid? SceneId { get; init; }
 
@@ -59,6 +62,9 @@ public sealed record PublishedContent(string Application, int DurationSeconds, G
 
     /// <summary>A Google Docs content: its pages and how they are shown (applications.md, rule 129); null otherwise.</summary>
     public DocumentShow? Document { get; init; }
+
+    /// <summary>A Page HTML content: the package of the page as published and how it is shown (applications.md, rule 146); null otherwise.</summary>
+    public HtmlShow? Html { get; init; }
 
     public IReadOnlyList<Guid> Media { get; init; } = MediaId is { } media ? [media] : [];
 }
@@ -113,6 +119,28 @@ public sealed record DocumentShow(IReadOnlyList<DocumentPage> Pages, string Layo
 /// the whole page).
 /// </summary>
 public sealed record DocumentPage(Guid MediaId, double Ratio, double Left, double Top, double Right, double Bottom);
+
+/// <summary>
+/// The page of a Page HTML content (applications.md, rule 146): <paramref name="DocumentId"/> is its package, which never changes (ADR 0053);
+/// <paramref name="Reload"/> says that it starts again each time the content comes.
+/// </summary>
+public sealed record HtmlShow(Guid DocumentId, bool Reload);
+
+/// <summary>The packages of the pages the company wrote or imported, for its screens (ADR 0053).</summary>
+public interface IHtmlDocuments
+{
+    /// <summary>The package, as JSON, or null when it does not exist.</summary>
+    Task<Stream?> OpenAsync(Guid documentId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>A page that a screen could not show the last time it tried (applications.md, rule 149).</summary>
+public sealed record BlockedPage(Guid DocumentId, string Screen, Guid ZoneId);
+
+/// <summary>What the screens say of the pages they show.</summary>
+public interface IBlockedPages
+{
+    Task<IReadOnlyList<BlockedPage>> ListAsync(CancellationToken cancellationToken = default);
+}
 
 /// <summary>The published version of a playlist, the only one screens show (spec listes.md, rule 7).</summary>
 public sealed record PublishedPlaylist(Guid Id, string Name, int Revision, IReadOnlyList<PublishedContent> Contents);

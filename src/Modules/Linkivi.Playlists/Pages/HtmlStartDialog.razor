@@ -1,0 +1,60 @@
+@* « Nouvelle page » (applications.md, rules 141 and 142; maquette applications-page-html.html, sections 2 and 3): a blank page, a model, or a file
+   to import, looked at before it is kept (src/Linkivi.Player/src/page/start.ts). *@
+@inject IStringLocalizer<HtmlPageText> T
+
+<div class="overlay">
+  <div class="modal modal-picker html-start" role="dialog" aria-modal="true" aria-labelledby="start-title" data-html-start data-playlist="@PlaylistId" data-at="@(Position - 1)" data-done="@Done">
+    <form hidden><AntiforgeryToken /></form>
+    <div class="modal-head">
+      <h2 id="start-title" class="with-dot"><AppDot App="@Applications.HtmlPage" Small /><span data-title data-import-title="@T["ImportTitle"]">@T["New"]</span></h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="picker-body" data-choices>
+      <ul class="picker-grid">
+        <li><a class="tile" href="@Start("blank")" data-start-model="blank"><span class="tile-thumb blank-thumb"><Icon Name="plus" /></span><span class="tile-name">@T["Model_blank"]</span></a></li>
+        @foreach (var model in Models)
+        {
+          <li><a class="tile" href="@Start(model)" data-start-model="@model"><span class="tile-thumb html-thumb" data-model-thumb="@model" aria-hidden="true"></span><span class="tile-name">@T["Model_" + model]</span></a></li>
+        }
+      </ul>
+      <label class="file-drop" data-drop>
+        <span class="empty-icon"><Icon Name="upload" /></span>
+        <span><b>@T["Drop"]</b><small>@T["DropHint"]</small></span>
+        <span class="btn btn-secondary">@T["Choose"]</span>
+        <input type="file" accept=".html,.htm,.zip" data-import-file />
+      </label>
+      <div class="feed-err" role="alert" data-refused hidden></div>
+    </div>
+    <div class="modal-body" data-imported hidden>
+      <div class="field"><label for="import-name">@T["Name"]</label><input id="import-name" maxlength="@HtmlPage.NameMaxLength" autocomplete="off" data-import-name /></div>
+      <ul class="file-list" data-import-files></ul>
+      <div class="field"><span class="row-inline html-weight"><span class="field-label">@T["Weight"]</span><span class="muted" data-weight></span></span><span class="progress"><span data-weight-bar></span></span></div>
+      <div class="feed-err" role="alert" data-import-refused hidden></div>
+    </div>
+    <div class="modal-foot" data-import-foot hidden>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button type="button" class="btn btn-primary" data-import>@T["Import"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  /// <summary>The models proposed, drawn by src/Linkivi.Player/src/page/models.ts.</summary>
+  public static readonly IReadOnlyList<string> Models = ["announcement", "figures", "welcome"];
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public string Done { get; set; } = "";
+
+  [Parameter]
+  public Guid? PlaylistId { get; set; }
+
+  /// <summary>Where the page goes in the list, from 1.</summary>
+  [Parameter]
+  public int? Position { get; set; }
+
+  private string Start(string model) =>
+    $"{HtmlPageEndpoints.Path}?new=true&model={model}" + (PlaylistId is { } list ? $"&playlist={list}" : "") + (Position is { } at ? $"&at={at}" : "");
+}

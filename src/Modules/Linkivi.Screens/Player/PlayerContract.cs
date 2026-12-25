@@ -140,6 +140,8 @@ public sealed record PlayerPart(int Weight, IReadOnlyList<PlayerImage> Images);
 /// not know it skips it.
 /// A Google Docs content (applications.md, rule 129; ADR 0045) has an empty <paramref name="Url"/> and its <see cref="Document"/>, the
 /// addresses of its pages being also in <paramref name="Media"/>; a player that does not know it skips it.
+/// A Page HTML content (applications.md, rules 146 to 149; ADR 0053) has an empty <paramref name="Url"/> and its <see cref="Html"/>, the
+/// address of its package being also in <paramref name="Media"/>; a player that does not know it skips it.
 /// </summary>
 public sealed record PlayerImage(
     string Url, int DurationSeconds, bool Video = false, string Fit = "whole", string Background = "blur", int FocusX = 50, int FocusY = 50,
@@ -158,7 +160,23 @@ public sealed record PlayerImage(
 
     /// <summary>A Google Docs content: its pages and how to show them.</summary>
     public PlayerDocument? Document { get; init; }
+
+    /// <summary>A Page HTML content: where its package is and how to show it.</summary>
+    public PlayerHtmlPage? Html { get; init; }
 }
+
+/// <summary>
+/// A web page written by the customer (ADR 0053): its package at <paramref name="Url"/>, with the token, never changes (<see cref="PlayerHtmlPackage"/>).
+/// The player builds the page from it and shows it apart from everything else, without the token within its reach: in a browser, a frame with
+/// scripts and nothing more allowed. With <paramref name="Reload"/> the page starts again each time the content comes. A page that gives no
+/// sign for 5 seconds is skipped, and tried again a minute later.
+/// </summary>
+public sealed record PlayerHtmlPage(string Url, bool Reload);
+
+/// <summary>The three codes of a page and its files by path; <see cref="PlayerHtmlFile.Data"/> is in base 64.</summary>
+public sealed record PlayerHtmlPackage(string Html, string Css, string Js, IReadOnlyDictionary<string, PlayerHtmlFile> Files);
+
+public sealed record PlayerHtmlFile(string Type, string Data);
 
 /// <summary>
 /// How a Google Docs content shows its document (applications.md, rule 129): <paramref name="Layout"/> « scroll » (the page as wide as the
@@ -333,7 +351,11 @@ public sealed record PlayerWeatherDay(string Date, double Min, double Max, strin
 /// such as « Android 14 »; <paramref name="Update"/> how it can update its player when asked: « auto », « confirm » (someone must touch
 /// « Install » on the device), « setup » (a permission is missing), « store » (Google Play does it), or null when it does not know how.
 /// </summary>
-public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision, string? System = null, string? Update = null);
+public sealed record PlayerHeartbeat(string? Type, string? Version, string? Revision, string? System = null, string? Update = null)
+{
+    /// <summary>The packages of the pages (« /pages/{id} ») that could not be shown the last time they came; empty when all went well.</summary>
+    public IReadOnlyList<Guid>? BlockedPages { get; init; }
+}
 
 /// <summary>
 /// Where the update of the player stands: « downloading » with its <paramref name="Percent"/>, « installing », « confirm » (the question is on the

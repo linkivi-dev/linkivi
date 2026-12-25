@@ -32,6 +32,11 @@ internal static class ContentBadges
             return WeatherBadges.Of(weather, text);
         }
 
+        if (content.HtmlPage is { } page)
+        {
+            return new[] { Transition(page.Transition, page.TransitionSpeed, text), Period(page.From, page.To, text) }.OfType<string>().ToList();
+        }
+
         if (content.Slides is { } slides)
         {
             return Slideshow(content, slides, text);

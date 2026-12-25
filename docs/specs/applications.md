@@ -19,7 +19,8 @@ Afficher autre chose que des médias (heure, météo, flux, documents…) en rem
 | Image, vidéo, diaporama d'images, diaporama de vidéos | garder |  |
 | Horloge (numérique ou à aiguilles), date et heure (quelques styles), météo, texte | garder | Un seul élément « Date et heure » avec quelques styles, pas une vingtaine. |
 | YouTube (muet, sans overlays, jusqu'à la fin de la vidéo, motif affiché si refus) | abandonner | Retirée du Store le 2026-12-22 (demande de l'utilisateur). |
-| Page web | abandonner | Retirée du Store le 2026-12-22 (demande de l'utilisateur). |
+| Page web | abandonner | Retirée du Store le 2026-12-22 (demande de l'utilisateur) ; confirmé le 2026-12-25 : le client ne montre que des pages qu'il a faites. |
+| Page HTML (page faite par le client) | garder | Nouvelle, après la V1 : éditeur et import (règles 139 à 150). |
 | Flux RSS (bandeau ou pleine page, sans DTD, HTML retiré) | garder |  |
 | QR code, compte à rebours, citation | simplifier | QR code en widget de coin, compte à rebours en widget de coin ou de bandeau, tous deux en éléments de composition, sans contenu de liste (2026-12-12) ; citation hors V1. Widget Logo abandonné. |
 | Comptage des scans de QR code | abandonner | Hors V1 ; jamais essayé derrière le vrai domaine. |
@@ -251,6 +252,20 @@ Maquette `applications-sources-medias.html`, validée le 2026-12-23 avec ses hui
 137. **Fenêtres du contenu et de l'élément** : « Depuis Google Drive · Copié le 23.12.2026 » avec ce que devient la copie, « Ouvrir dans Google Drive », et « Changer d'image… ». Un petit logo dit la source sur la ligne et sur les vignettes. Un média de la médiathèque n'a pas ce bloc.
 138. **Désinstaller une source** : ce qui est déjà placé dans les quatre applications continue de passer, sans mise à jour ; seul l'onglet disparaît.
 
+### Page HTML (maquette `applications-page-html.html`, validée le 2026-12-25 ; ADR 0053)
+139. **À quoi elle sert** : montrer sur les écrans une page web **faite par le client**, écrite dans Linkivi ou importée. Afficher un site existant par son adresse n'est pas proposé (décision du 2026-12-25 ; « Page web » reste retirée).
+140. **Offre** : s'installe depuis le Store, rubrique « Web et infos », **à partir de Pro**, pendant l'essai et en On premise (`facturation.md`, règle 27). En Essentiel, sa carte et sa page du Store portent la pastille « Pro » et « Voir les offres » à la place de « Installer ». En descendant à Essentiel, rien ne s'arrête sur les écrans : les contenus déjà en place continuent, mais les pages ne se modifient plus et ne s'ajoutent plus ; l'onglet de Médias disparaît et l'application a un cadenas « Avec l'offre Pro ». Tout revient en repassant à Pro.
+141. **Commencer une page** : page vide, un des trois modèles (Annonce, Chiffres clés, Bienvenue) montrés tels qu'ils passeront, ou un fichier à importer. Commencée depuis une liste, la page y est ajoutée à l'enregistrement et la fenêtre revient à la liste.
+142. **Importer** : un `.html`, ou un `.zip` avec un `index.html` (le plus haut dans ses dossiers ; ce qui est à côté garde sa place). **20 Mo au plus** une fois ouvert, 500 fichiers, 2 Mo de code. Acceptés : code, images, polices, vidéos, sons ; un autre fichier est refusé par son nom, et ce qu'un ordinateur ajoute sans le dire (fichiers cachés, `__MACOSX`) est ignoré. Avant de garder la page, une fenêtre montre le nom, la page de départ, les images, les autres fichiers et le poids. Un refus dit quoi faire.
+143. **Éditeur** : à gauche, quatre onglets HTML, CSS, JavaScript et Fichiers ; à droite, la page telle qu'elle passera, redessinée à la fin de la frappe, en paysage ou en portrait, avec « Relancer la page ». Sous le code, une seule ligne : la première erreur avec sa ligne, en clair ; sinon « Une partie de la page vient d'Internet : elle manquera hors ligne » ; sinon « Aucune erreur ». Une erreur n'empêche pas d'enregistrer. « Insérer » place un fichier dans la page. Changer de modèle propose « Reprendre mon code » jusqu'à la prochaine frappe. Quitter la page avec du code non enregistré demande confirmation. Si quelqu'un d'autre a enregistré entre-temps, l'enregistrement est refusé et le code reste à l'écran.
+144. **Onglet « Pages HTML » de Médias** (`medias.md`, règle 27) : une carte par page (image de la page, nom, date, « Dans N listes »), avec Modifier, Dupliquer, Télécharger (un `.zip` que Linkivi sait relire) et Supprimer. L'image montre la page comme elle était à l'enregistrement, sans faire tourner son code. Supprimer retire la page de ses listes, nommées dans la question ; les écrans changent après « Publier ».
+145. **Ajouter à une liste** : une ou plusieurs pages à la fois, dans l'ordre des clics, 20 secondes chacune. La même page peut être dans plusieurs listes : la modifier fait passer toutes ces listes « À publier ».
+146. **Réglages du contenu** : nom dans la liste, durée, transition et vitesse (règles 39 à 39 ter), « Recharger la page à chaque passage » (coché au départ : les animations repartent du début ; décoché, la page continue pendant les autres contenus), période de diffusion, « Modifier la page ».
+147. **Sur l'écran** : la page passe en plein écran, dessinée sur un plan dont le grand côté fait 1920 points puis mise à l'échelle : même rendu dans l'aperçu et sur tous les écrans. Un écran 4K agrandit donc une page prévue pour 1920 points ; textes et dessins restent nets. Les fichiers sont copiés sur l'appareil avec la page : elle passe sans Internet, sauf ce qu'elle va chercher elle-même.
+148. **Une page est isolée** : son code ne voit ni Linkivi, ni l'écran, ni les autres pages, dans l'éditeur comme sur les écrans. Elle n'a donc pas de mémoire entre deux passages (`localStorage`, cookies).
+149. **Page bloquée** : une page qui ne répond plus pendant 5 secondes est retirée, le contenu suivant passe, et elle est réessayée une minute plus tard (`players.md`, règle 12). La liste montre « Page bloquée » sur la ligne, nomme l'écran et propose « Modifier la page ». L'avertissement part quand l'écran arrive à montrer la page ou reçoit une nouvelle version.
+150. **Droits** : tout le monde sauf les lecteurs écrit, importe, duplique et supprime des pages. Un lecteur voit l'onglet et peut télécharger.
+
 ## Parcours
 ### P1 — Régler une image
 Éditeur : liste « Bienvenue » → + de l'application Image → choisir « Façade » → Ajouter → ouvrir « Façade » → Remplir l'écran, zoom avant, période du 1er au 31 décembre → Enregistrer → la ligne montre « Remplir », « Zoom avant » et la période.
@@ -294,6 +309,9 @@ Propriétaire : Store → Documents → Google Slides → Installer → « Conne
 ### P14 — Une image ou une vidéo venue d'Immich, de Google Drive ou de Canva
 Diaporama images → « + » → onglet « Immich », un album, deux photos cochées → onglet « Canva », un design → la bande montre les trois choix → « Créer le diaporama » → la ligne dit « Préparation · copie », puis montre le nombre d'images → « Publier ».
 
+### P15 — Écrire ou importer une page HTML
+Éditeur : liste « Accueil » → Ajouter : Page HTML → « Nouvelle page » → « Annonce » → changer le titre, l'aperçu suit → Enregistrer → la page est dans la liste → « Nouvelle page » → déposer un `.zip` → Importer → « Publier » : les deux pages passent sur l'écran. Une page qui se bloque est sautée, et la liste le dit.
+
 ## Cas limites et erreurs
 - Google Slides : aucune présentation choisie, plus de 100 diapositives ou de 60 minutes, présentation supprimée, Google qui ne répond pas, compte à reconnecter : refusé dans la fenêtre, rien n'est ajouté. Fenêtre de Google bloquée par le navigateur ou fichier illisible : dit dans la fenêtre d'ajout. Reprise échouée : l'ancienne version continue de passer, la ligne dit pourquoi, « Mettre à jour depuis Google » recommence.
 - Durée d'image hors limites, extrait vide ou inversé, durée de vidéo calculée au-delà de 60 min, date de fin avant la date de début, date mal écrite, couleur mal écrite, nom trop long : refusé sous le champ, rien n'est enregistré.
@@ -305,6 +323,7 @@ Diaporama images → « + » → onglet « Immich », un album, deux photos coch
 - Canva, dossiers et mise à jour automatique (règles 100 et 101) : dossier supprimé dans Canva → la fenêtre revient en haut ; Canva refuse de montrer les dossiers → le compte est noté « à reconnecter pour les dossiers » et tous les designs sont montrés ; Canva qui ne répond pas → la mise à jour automatique attend le tour suivant ; design supprimé dans Canva → rien n’est refait, la ligne dit « Supprimé dans Canva ».
 - Sources dans les applications de base : source qui ne répond pas ou à reconnecter → son onglet le dit, les autres marchent ; fichier supprimé entre le choix et la copie, refusé par l'offre ou illisible → la ligne le dit, le reste du diaporama passe ; plus de 100 éléments ou de 60 minutes → refusé dans la fenêtre.
 - Immich : adresse vide, mal écrite, en http ou sur le réseau local, serveur injoignable ou au certificat non valide, clé refusée, droits manquants, Immich 2 ou plus ancien : refusé dans la fenêtre de connexion avec la raison, rien n'est enregistré. Deux connexions au même moment pour la même entreprise : la dernière gagne.
+- Page HTML : sans nom, trop lourde, stockage de l'offre plein, zip sans `index.html`, fichier refusé, plus de réseau : dit dans la fenêtre, le code reste à l'écran. Un fichier que le code appelle par un nom **fabriqué en route** (`"img/" + n + ".png"`) n'est pas trouvé : écrire son nom en entier. Une page dont les fichiers dépassent 60 Mo une fois répétés dans le code perd les derniers. Les pages d'un `.zip` autres que celle de départ ne s'ouvrent pas.
 - Les dates s'écrivent jour, mois, année (« 1.12.2026 » ; « 1/12/2026 » et « 2026-12-01 » sont acceptés).
 
 ## Écarts avec la maquette
@@ -326,6 +345,7 @@ Diaporama images → « + » → onglet « Immich », un album, deux photos coch
 - Google Sheets (règles 128 et suivantes) : « pages » au lieu d'« écrans » dans les mots de la fenêtre (« Lignes par page »), pour ne pas confondre avec les écrans ; la ligne de la liste montre l'onglet et l'apparence, pas l'heure de la dernière lecture (elle est dans la fenêtre) ; en portrait, toutes les colonnes restent.
 - Google Docs (règles 129 et suivantes) : le défilement est dessiné par l'écran et non par une vidéo, pour un texte net et des réglages immédiats ; la durée du défilement dépend de ce qui est écrit, elle n'est pas la même pour toutes les pages ; « Deux pages » compte une durée par paire (« 2 × 0:20 ») ; un clic sur l'aperçu avance dans le document.
 - Google Drive (règles 130 et suivantes) : l'aperçu d'une vidéo est son image, pas une lecture ; un PDF a une seule vignette (sa première page) et passe en entier ; « Au hasard » mélange aussi les pages d'un PDF ; la durée d'une vidéo est celle du fichier copié, arrondie à la seconde du dessus. Une vidéo copiée mais que Linkivi n'arrive pas à convertir est sautée par l'écran sans que la ligne le dise. Au-delà d'environ 200 fichiers suivis, la mise à jour automatique peut prendre plus de 10 minutes (20 fichiers relus par minute).
+- Page HTML : la fenêtre d'import remplace le contenu de « Nouvelle page » au lieu de s'ouvrir par-dessus ; « Choisir un autre fichier… » d'un refus est le bouton « Choisir… » de la zone de dépôt, qui reste à l'écran.
 
 ## Droits
 Propriétaire, Administrateur et Éditeur : créent et configurent des contenus d'applications. Lecteur : voit seulement. Seuls Propriétaire et Administrateur gèrent les comptes connectés, qui relèvent des réglages.
@@ -335,11 +355,13 @@ Dépend de : `medias`, `connexions` (pour les applications à compte). Expose : 
 
 ## Hors périmètre
 - Réseaux sociaux
+- Page HTML : données reliées, anciennes versions d'une page, aide de l'IA (plus tard)
 - Football
 - Versions d'applications
 
 ## Vérifications réelles
 - Météo réelle (MET Norway et Nominatim) depuis le serveur de prod ; un vrai écran hors ligne 24 h garde la météo ; widget taille S lisible à 3 m
+- Page HTML : une page animée fluide et une page en boucle sans fin sautée sur un vrai Raspberry Pi et une vraie borne Android (voir `docs/verifications-reelles.md`)
 - Flux RSS : de vrais flux (presse, site d'entreprise, Atom) lus depuis le serveur de prod ; hors ligne, un vrai écran garde les articles et leurs images ; la mise à jour arrive en moins de 20 minutes sans republier
 - Immich : un vrai serveur Immich 3 et un Immich 4 publiés en https ; clé aux seuls droits de lecture ; album de photos HEIC et de vidéos 4K sur un vrai écran hors ligne
 - QR code et compte à rebours : le QR code d’un widget S se scanne à 2 m sur un vrai téléviseur ; le compte à rebours compte réseau coupé et se masque après la date

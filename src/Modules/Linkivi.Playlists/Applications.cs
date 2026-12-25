@@ -48,6 +48,9 @@ internal static class Applications
     /// <summary>The images, videos and PDFs of the company's Google account (applications.md, rule 130), installed from the Store.</summary>
     public const string GoogleDrive = Contracts.IInstalledApplications.GoogleDrive;
 
+    /// <summary>The web pages the company writes or imports (applications.md, rules 139 to 150), installed from the Store.</summary>
+    public const string HtmlPage = Contracts.IInstalledApplications.HtmlPage;
+
     public const int MinSeconds = 1;
 
     /// <summary>The longest content, except a video, which may last as long as it is (rule 2).</summary>
@@ -139,6 +142,12 @@ internal static class Applications
 
     public static string Write(ImmichSettings settings) => JsonSerializer.Serialize(settings, Json);
 
+    /// <summary>The settings of a Page HTML content; null for another application.</summary>
+    public static HtmlPages.HtmlPageSettings? ReadHtmlPage(string application, string settings) =>
+        application == HtmlPage ? JsonSerializer.Deserialize<HtmlPages.HtmlPageSettings>(settings, Json) : null;
+
+    public static string Write(HtmlPages.HtmlPageSettings settings) => JsonSerializer.Serialize(settings, Json);
+
     /// <summary>The first and last day, and the name, of a content of the media applications, of Flux RSS, of Météo and of the Google applications; null for a composition.</summary>
     public static (DateOnly? From, DateOnly? To, string? Name)? PeriodOf(string application, string settings) =>
         ReadRss(application, settings) is { } rss ? (rss.From, rss.To, rss.NameShown)
@@ -148,6 +157,7 @@ internal static class Applications
         : ReadGoogleSheets(application, settings) is { } sheet ? (sheet.From, sheet.To, sheet.NameShown)
         : ReadGoogleDrive(application, settings) is { } drive ? (drive.From, drive.To, drive.NameShown)
         : ReadImmich(application, settings) is { } album ? (album.From, album.To, album.NameShown)
+        : ReadHtmlPage(application, settings) is { } page ? (page.From, page.To, page.Name)
         : IsSlideshow(application)
             ? ReadSlideshow(application, settings) is { } slides ? (slides.From, slides.To, slides.Name) : null
             : Read(application, settings) is { } one ? (one.From, one.To, one.Name) : null;

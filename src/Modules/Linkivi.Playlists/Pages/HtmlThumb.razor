@@ -1,0 +1,14 @@
+@* A page as a small picture (applications.md, rule 144): pages.js draws it when it comes into view, without its script. *@
+<span class="@Class html-thumb" data-page-thumb="@($"{HtmlPageEndpoints.Path}/{PageId}/content?thumb=true&v={DocumentId:N}")" aria-hidden="true"></span>
+
+@code {
+  [Parameter, EditorRequired]
+  public Guid PageId { get; set; }
+
+  /// <summary>The save it shows: the browser keeps the picture until the next one.</summary>
+  [Parameter, EditorRequired]
+  public Guid DocumentId { get; set; }
+
+  [Parameter]
+  public string? Class { get; set; }
+}

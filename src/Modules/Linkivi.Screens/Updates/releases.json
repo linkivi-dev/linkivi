@@ -2,7 +2,9 @@
   {
     "version": null,
     "date": "2026-12-25",
-    "better": [],
+    "better": [
+      { "fr": "Les écrans affichent vos propres pages web, même sans Internet", "en": "Screens show your own web pages, even without Internet" }
+    ],
     "fixed": [
       { "fr": "Après une mise à jour ou un redémarrage du player, l’ancienne version s’arrête toujours", "en": "After an update or a restart of the player, the old version always stops", "player": "raspberry" }
     ]

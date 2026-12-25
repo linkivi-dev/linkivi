@@ -1,0 +1,87 @@
+@* The add window of the Page HTML application (applications.md, rule 145): several pages at once, in the order they are chosen. *@
+@inject IStringLocalizer<HtmlPageText> T
+
+<div class="overlay">
+  <div class="modal modal-picker pages-picker" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-head">
+      <h2 id="add-title" class="with-dot"><AppDot App="@Applications.HtmlPage" Small />@T["PickTitle"]</h2>
+      <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
+    </div>
+    @if (Cards.Count > 0)
+    {
+      <div class="picker-bar">
+        <div class="field search">
+          <label for="page-search" class="sr-only">@T["Search"]</label>
+          <Icon Name="search" Class="i-sm" />
+          <input id="page-search" type="search" placeholder="@T["Search"]" autocomplete="off" data-page-search />
+        </div>
+        <span class="spacer"></span>
+        <a class="btn btn-secondary" href="@NewHref"><Icon Name="plus" Class="i-sm" />@T["New"]</a>
+      </div>
+    }
+    <form id="add-pages" class="picker-body" method="post" @formname="add-pages" @onsubmit="OnSubmit" data-picker data-multiple="true">
+      <AntiforgeryToken />
+      <input type="hidden" name="Input.Version" value="@Version" />
+      @if (Error is not null)
+      {
+        <div class="alert alert-error" role="alert">@Error</div>
+      }
+      @if (Cards.Count == 0)
+      {
+        <div class="empty"><span class="empty-icon"><Icon Name="code" /></span><b>@T["EmptyTitle"]</b><p>@T["EmptyText"]</p>
+          <a class="btn btn-primary" href="@NewHref"><Icon Name="plus" Class="i-sm" />@T["New"]</a></div>
+      }
+      <ul class="picker-grid" aria-label="@T["Tab"]">
+        @foreach (var card in Cards)
+        {
+          <li>
+            <label class="tile" data-name="@card.Name" data-seconds="0">
+              <input class="sr-only" type="checkbox" name="PageIds" value="@card.Id" aria-label="@card.Name" />
+              <HtmlThumb Class="tile-thumb" PageId="card.Id" DocumentId="card.DocumentId" />
+              <span class="check" aria-hidden="true"></span>
+              <span class="tile-name" title="@card.Name">@card.Name</span>
+            </label>
+          </li>
+        }
+      </ul>
+      <p class="muted" data-page-none hidden>@T["NoMatch"]</p>
+    </form>
+    <div class="modal-foot">
+      <span class="picker-foot-note" aria-live="polite">
+        <b data-picker-chosen data-none="@T["PickedNone"]" data-each="@HtmlPageSettings.DefaultSeconds" data-format="@T["Picked", "{0}", "{1}"]">@T["PickedNone"]</b>
+        · @(Position is { } at ? T["PickAt", at, ListName] : T["PickAtEnd", ListName])
+      </span>
+      <a class="btn btn-secondary" href="@Back">@T["Cancel"]</a>
+      <button class="btn btn-primary" type="submit" data-show="add" form="add-pages" disabled="@(Cards.Count == 0)">@T["Add"]</button>
+    </div>
+  </div>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter, EditorRequired]
+  public Guid ListId { get; set; }
+
+  [Parameter, EditorRequired]
+  public string ListName { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public IReadOnlyList<HtmlPageCard> Cards { get; set; } = [];
+
+  /// <summary>Where the pages go, from 1; null for the end.</summary>
+  [Parameter]
+  public int? Position { get; set; }
+
+  [Parameter]
+  public string? Error { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  private string NewHref => $"{HtmlPageEndpoints.Path}?new=true&playlist={ListId}" + (Position is { } at ? $"&at={at}" : "");
+}

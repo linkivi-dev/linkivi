@@ -13,8 +13,11 @@ namespace Linkivi.Screens.Player;
 /// <summary>What a paired device reads and tells, within its screen's organization (ADR 0010).</summary>
 internal sealed class PlayerService(
     ScreensDbContext db, IPublishedPlaylists playlists, IMediaLibrary library, IOrganizationDirectory organizations, IFeeds feeds, TimeProvider clock, PlayerBuild build,
-    IOffers offers)
+    IOffers offers, IHtmlDocuments pages)
 {
+    /// <summary>The most blocked pages a sign of life may name.</summary>
+    private const int BlockedMax = 50;
+
     /// <summary>
     /// The published name, format, playlist or scene and agenda: the programmed playlists come with their images (ADR 0020), a scene with the
     /// loop of each part and its widgets in place of the screen's (scenes.md, rules 11 and 15; ADR 0027); a scene played as a content comes
@@ -144,12 +147,14 @@ internal sealed class PlayerService(
         var revision = Cut(heartbeat.Revision);
         var system = Cut(heartbeat.System);
         var update = heartbeat.Update is { Length: <= 16 } mode ? mode : null;
+        var blocked = heartbeat.BlockedPages is { Count: > 0 } said ? said.Distinct().Take(BlockedMax).ToArray() : null;
         return db.Contacts.Where(c => c.ScreenId == screen.Id).ExecuteUpdateAsync(
             set => set.SetProperty(c => c.LastSeenAt, now)
                 .SetProperty(c => c.PlayerType, type)
                 .SetProperty(c => c.PlayerVersion, version)
                 .SetProperty(c => c.System, system)
                 .SetProperty(c => c.UpdateMode, update)
+                .SetProperty(c => c.BlockedPages, blocked)
                 .SetProperty(c => c.ConfirmedRevision, revision),
             cancellationToken);
     }
@@ -168,6 +173,12 @@ internal sealed class PlayerService(
         return shown.Values.Any(p => p.Contents.Any(c => c.MediaId == mediaId || c.Media.Contains(mediaId)))
             || SceneRules.Read(screen.PublishedScenes).Any(s => s.Media.Contains(mediaId));
     }
+
+    /// <summary>The package of a page that a playlist of the screen shows, and nothing else (ADR 0053).</summary>
+    public async Task<Stream?> PageAsync(Screen screen, Guid documentId, CancellationToken cancellationToken = default) =>
+        (await PlaylistsAsync(screen, cancellationToken).ConfigureAwait(false)).Values.Any(p => p.Contents.Any(c => c.Html?.DocumentId == documentId))
+            ? await pages.OpenAsync(documentId, cancellationToken).ConfigureAwait(false)
+            : null;
 
     /// <summary>Where the screen downloads a media it shows (ADR 0041); null for any other.</summary>
     public async Task<PlayerMediaLink?> MediaLinkAsync(Screen screen, Guid mediaId, CancellationToken cancellationToken = default) =>
@@ -251,7 +262,8 @@ internal sealed class PlayerService(
                 || (c.Application == PublishedContent.Rss && c.Feed is not null)
                 || c.Weather is not null
                 || c.Table is not null
-                || c.Document is not null)
+                || c.Document is not null
+                || c.Html is not null)
             .Select(c => c.Application == PublishedContent.Composition
                 ? new PlayerImage("", c.DurationSeconds, Composition: PlayerPages.WithAddresses(c.Page!, MediaUrl, FeedUrl), Media: c.Media.Select(MediaUrl).ToList())
                 : c.Weather is { } weather
@@ -274,6 +286,12 @@ internal sealed class PlayerService(
                         document.Pages.Select(p => new PlayerDocumentPage(MediaUrl(p.MediaId), p.Ratio, p.Left, p.Top, p.Right, p.Bottom)).ToList(),
                         document.Layout, document.SecondsPerView, document.Background),
                 }
+                : c.Html is { } html
+                ? new PlayerImage(
+                    "", c.DurationSeconds, Volume: 100, From: c.Look.From, To: c.Look.To, Media: [PageUrl(html.DocumentId)], Transition: c.Transition, TransitionSpeed: c.TransitionSpeed)
+                {
+                    Html = new PlayerHtmlPage(PageUrl(html.DocumentId), html.Reload),
+                }
                 : c.Feed is { } feed
                 ? new PlayerImage("", c.DurationSeconds, From: c.Look.From, To: c.Look.To, Feed: new PlayerFeed(
                     FeedUrl(feed.Address), feed.Presentation, feed.Articles, feed.SecondsPerArticle, feed.Image, feed.Summary, feed.Date, feed.Source, feed.Qr, feed.Look))
@@ -281,6 +299,8 @@ internal sealed class PlayerService(
                     MediaUrl(c.MediaId!.Value), c.DurationSeconds, c.Application == PublishedContent.Video, c.Look.Fit, c.Look.Background,
                     c.Look.FocusX, c.Look.FocusY, c.Look.Motion, c.Look.Start, c.Look.End, c.Look.Volume, c.Look.From, c.Look.To,
                     Transition: c.Transition, Shuffle: c.Shuffle, TransitionSpeed: c.TransitionSpeed));
+
+    private static string PageUrl(Guid document) => $"{PlayerEndpoints.Prefix}/pages/{document:D}";
 
     private static string MediaUrl(Guid media) => $"{PlayerEndpoints.Prefix}/media/{media:D}";
 

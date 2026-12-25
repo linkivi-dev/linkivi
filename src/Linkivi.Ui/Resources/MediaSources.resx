@@ -6,4 +6,5 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Sources" xml:space="preserve"><value>Where the media come from</value></data>
   <data name="Library" xml:space="preserve"><value>Library</value></data>
+  <data name="Html" xml:space="preserve"><value>HTML pages</value></data>
 </root>
