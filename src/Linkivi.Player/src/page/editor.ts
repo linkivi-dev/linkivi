@@ -2,7 +2,7 @@
 import { h, icon, t } from "../composer/dom.ts";
 import { colored, escape, explain, type Part } from "./colors.ts";
 import { fold, isWhole, usesInternet, type PagePackage } from "./document.ts";
-import { modelOf } from "./models.ts";
+import { blank, modelOf, textsOf } from "./models.ts";
 import { Preview, type PreviewError } from "./preview.ts";
 import { bytesOf, save, weight } from "./send.ts";
 
@@ -24,13 +24,17 @@ export class PageEditor {
   private changed = false;
   private leaving = false;
   /** The code written before another model was chosen. */
-  private before: { name: string; page: PagePackage } | null = null;
+  private before: { name: string; page: PagePackage; model: string } | null = null;
+  private model = blank;
+  /** The window of the models, beside the editor of a new page only. */
+  private readonly models: HTMLDialogElement | null;
   private error: PreviewError | "silent" | null = null;
   private refusal: string | null = null;
   private timer = 0;
 
   constructor(root: HTMLElement) {
     this.root = root;
+    this.models = root.parentElement!.querySelector("[data-models]");
     this.area = this.find("textarea");
     this.name = this.find("[data-page-name]");
     this.preview = new Preview(this.find("[data-stage]"), (error) => {
@@ -39,8 +43,7 @@ export class PageEditor {
     });
     this.listen();
     if (root.dataset.htmlEditor === "new") {
-      this.use(modelOf(root.dataset.model ?? "blank"));
-      if (root.dataset.model === "blank") this.name.select();
+      void this.start(root.dataset.model!, true);
     } else {
       void this.load(root.dataset.htmlEditor!);
     }
@@ -66,11 +69,46 @@ export class PageEditor {
     }
   }
 
-  private use({ name, page }: { name: string; page: PagePackage }): void {
+  /** Starts again from a model, chosen in the window of the models or in the editor. */
+  private async start(model: string, first = false): Promise<void> {
+    const button = this.find<HTMLButtonElement>("[data-save]");
+    button.disabled = first;
+    let page: PagePackage;
+    try {
+      page = await modelOf(model);
+    } catch {
+      this.refusal = t("JsLoadFailed");
+      this.tell();
+      return;
+    }
+    button.disabled = false;
+    const kept = this.changed ? { name: this.name.value, page: this.page, model: this.model } : this.before;
+    this.changed = false;
+    this.refusal = null;
+    this.use({ name: this.showModel(model), page }, textsOf(page));
+    this.before = first ? null : kept;
+    this.tell();
+    if (first && model === blank) this.name.select();
+  }
+
+  /** The picture and the name of the model beside « Changer de modèle »; the name that the page takes. */
+  private showModel(model: string): string {
+    this.model = model;
+    const tile = this.models!.querySelector<HTMLElement>(`[data-model="${model}"]`)!;
+    const name = tile.querySelector(".tile-name")!.textContent!;
+    this.find("[data-model-name]").textContent = name;
+    const picture = tile.querySelector("img");
+    const shown = this.find<HTMLImageElement>("[data-model-picture]");
+    shown.hidden = !picture;
+    if (picture) shown.src = picture.src;
+    return model === blank ? t("JsNewName") : name;
+  }
+
+  private use({ name, page }: { name: string; page: PagePackage }, tab: Tab = "html"): void {
     this.page = page;
     this.error = null;
     this.name.value = name;
-    this.open("html");
+    this.open(tab);
     window.clearTimeout(this.timer);
     void this.preview.show(page);
   }
@@ -147,7 +185,10 @@ export class PageEditor {
   private takeBack(): void {
     const before = this.before;
     this.before = null;
-    if (before) this.use(before);
+    if (before) {
+      this.showModel(before.model);
+      this.use(before, textsOf(before.page));
+    }
     this.changed = true;
   }
 
@@ -262,14 +303,20 @@ export class PageEditor {
       const input = event.target as HTMLInputElement;
       if (input.name === "preview-format") this.find("[data-stage]").classList.toggle("is-portrait", input.value === "portrait");
       if (input.name === "html-view") this.find(".modal-split-media").dataset.view = input.value;
-      if (input.name === "html-model") {
-        const kept = this.changed ? { name: this.name.value, page: this.page } : this.before;
-        this.changed = false;
-        this.use(modelOf(input.value));
-        this.before = kept;
-        this.tell();
-      }
     });
+    const models = this.models;
+    if (models) {
+      this.find("[data-change-model]").addEventListener("click", () => models.showModal());
+      models.addEventListener("click", (event) => {
+        const target = event.target as HTMLElement;
+        const tile = target.closest<HTMLElement>("[data-model]");
+        if (tile) {
+          event.preventDefault();
+          void this.start(tile.dataset.model!);
+        }
+        if (tile || target === models || target.closest("[data-models-close]")) models.close();
+      });
+    }
     window.addEventListener("beforeunload", (event) => {
       if (this.changed && !this.leaving) event.preventDefault();
     });

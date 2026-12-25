@@ -1,0 +1,70 @@
+<style>
+body {
+  display: flex;
+  flex-direction: column;
+  background: #0a2434;
+  color: #fff;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6vmin;
+}
+h1 { margin: 0; font-size: 8vmin; font-weight: 500; letter-spacing: -0.02em; }
+header img { width: 8vmin; }
+main { flex: 1; display: flex; }
+article {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6vmin;
+}
+article:nth-child(1) { background: #1b4965; }
+article:nth-child(2) { background: #62b6cb; color: #06202f; }
+article:nth-child(3) { background: #cae9ff; color: #06202f; }
+strong { font-size: 19vmin; font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
+span { margin-top: 2vmin; font-size: 5vmin; line-height: 1.15; }
+
+/* {{Écran en portrait|Portrait screen}} */
+@media (orientation: portrait) {
+  main { flex-direction: column; }
+  strong { font-size: 24vmin; }
+}
+</style>
+<header>
+  <h1>{{Horizon SA en 2026|Horizon SA in 2026}}</h1>
+  <img src="logo.svg" alt="Horizon SA">
+</header>
+<main id="figures"></main>
+<script>
+// {{Changez les chiffres ici|Change the figures here}}
+const figures = [
+  { value: 98, unit: " %", text: "{{de clients satisfaits|satisfied clients}}" },
+  { value: 1240, unit: "", text: "{{visiteurs accueillis|visitors welcomed}}" },
+  { value: 12, unit: "", text: "{{projets terminés|projects completed}}" }
+];
+
+const board = document.getElementById("figures");
+
+for (const c of figures) {
+  const block = document.createElement("article");
+  block.innerHTML = "<strong></strong><span>" + c.text + "</span>";
+  board.append(block);
+  count(block.firstChild, c);
+}
+
+// {{Les chiffres montent pendant une seconde|The figures rise for one second}}
+function count(element, c) {
+  const start = performance.now();
+  function frame(now) {
+    const share = Math.min((now - start) / 1000, 1);
+    const value = Math.round(c.value * share);
+    element.textContent = value.toLocaleString("{{fr|en-GB}}") + c.unit;
+    if (share < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<template data-file="logo.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52"><path fill="#62b6cb" d="M2 24a22 22 0 0 1 44 0z"/><path fill="#cae9ff" d="M2 28a22 22 0 0 0 44 0z"/></svg></template>

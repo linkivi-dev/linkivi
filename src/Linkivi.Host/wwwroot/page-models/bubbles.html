@@ -1,0 +1,39 @@
+<style>
+body { position: relative; background: #ff3d2e; color: #fff; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46vmin; font-weight: 700; letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+@media (orientation: portrait) { strong { font-size: 34vmin; } }
+</style>
+<canvas id="canvas"></canvas>
+<strong id="time"></strong>
+<script>
+// {{Les couleurs des bulles|The colours of the bubbles}}
+const colors = ["#ff6a3d", "#e01f45", "#ff8a1f", "#c4163f", "#ff5463", "#ffa336"];
+
+const canvas = document.getElementById("canvas"), pen = canvas.getContext("2d");
+const bubbles = colors.map((c, i) => ({ c, x: 0.15 + i * 0.14, y: 0.2 + ((i * 37) % 60) / 100, r: 0.34 - i * 0.04, vx: 0.05 - i * 0.017, vy: 0.04 + i * 0.008 }));
+let before = performance.now();
+function move(now) {
+  const elapsed = Math.min(0.05, (now - before) / 1000);
+  before = now;
+  const l = (canvas.width = canvas.clientWidth), h = (canvas.height = canvas.clientHeight);
+  for (const b of bubbles) {
+    b.x += b.vx * elapsed;
+    b.y += b.vy * elapsed;
+    if (b.x < 0 || b.x > 1) b.vx = Math.abs(b.vx) * (b.x < 0 ? 1 : -1);
+    if (b.y < 0 || b.y > 1) b.vy = Math.abs(b.vy) * (b.y < 0 ? 1 : -1);
+    pen.fillStyle = b.c;
+    pen.beginPath();
+    pen.arc(b.x * l, b.y * h, b.r * Math.min(l, h), 0, 7);
+    pen.fill();
+  }
+  requestAnimationFrame(move);
+}
+requestAnimationFrame(move);
+
+function time() {
+  document.getElementById("time").textContent = new Date().toLocaleTimeString("{{fr|en-GB}}", { hour: "2-digit", minute: "2-digit" });
+}
+time();
+setInterval(time, 1000);
+</script>

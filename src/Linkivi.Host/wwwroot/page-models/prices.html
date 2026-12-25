@@ -1,0 +1,30 @@
+<style>
+body { display: flex; flex-direction: column; padding: 6vmin 7vmin; background: #7a1631; color: #ffe9dc; }
+header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4vmin; }
+h1 { margin: 0; font-size: 13vmin; font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+header span { font-size: 4.2vmin; color: #ffb59c; }
+main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 9vmin; }
+div { display: flex; align-items: center; gap: 2vmin; border-top: 0.3vmin solid #b34a5f; font-size: 5.4vmin; animation: show 0.5s both; }
+div::before { content: ""; order: 1; flex: 1; }
+div b { order: 2; font-size: 6.6vmin; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes show { from { opacity: 0; transform: translateY(3vmin); } }
+@media (orientation: portrait) { main { grid-template-columns: 1fr; } header { flex-direction: column; gap: 2vmin; } div { font-size: 6vmin; } }
+</style>
+<header><h1>{{Nos tarifs|Our prices}}</h1><span>{{Prix en francs, TVA comprise|In francs, VAT included}}</span></header>
+<main id="prices"></main>
+<script>
+// {{Ce que vous proposez, et son prix|What you offer, and its price}}
+const prices = [
+  ["{{Carte journée|Day pass}}", 18], ["{{Carte semaine|Week pass}}", 75], ["{{Carte mois|Month pass}}", 220], ["{{Carte année|Year pass}}", 1950], ["{{Salle, une heure|Room, one hour}}", 35],
+  ["{{Salle, demi-journée|Room, half day}}", 120], ["{{Casier, un mois|Locker, one month}}", 15], ["{{Impression, 10 pages|Printing, 10 pages}}", 2.5], ["{{Café ou thé|Coffee or tea}}", 3], ["{{Parking, un jour|Parking, one day}}", 12]
+];
+
+prices.forEach(([name, price], i) => {
+  const row = document.createElement("div");
+  row.innerHTML = "<span></span><b></b>";
+  row.firstChild.textContent = name;
+  row.lastChild.textContent = price.toLocaleString("{{fr-CH|en-GB}}", { minimumFractionDigits: 2 });
+  row.style.animationDelay = i * 0.08 + "s";
+  document.getElementById("prices").append(row);
+});
+</script>

@@ -1,0 +1,38 @@
+<style>
+body { display: flex; flex-direction: column; background: #0057b8; color: #fff; }
+a { flex: 1; display: grid; grid-template-columns: 26vmin 1fr 24vmin; align-items: center; border-top: 0.5vmin solid #fff; }
+a:first-child { border: 0; }
+a.here { flex: 1.35; background: #fff; color: #0057b8; }
+b { padding-left: 6vmin; font-size: 17vmin; font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+span { font-size: 7vmin; font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+small { display: block; margin-top: 1vmin; font-size: 4.2vmin; font-weight: 400; letter-spacing: 0; }
+svg { width: 13vmin; justify-self: center; fill: none; stroke: currentColor; stroke-width: 3; }
+a:not(.here) svg { animation: push 2s ease-in-out infinite; }
+@keyframes push { 50% { translate: var(--x) var(--y); } }
+@media (orientation: portrait) { b { font-size: 19vmin; } }
+</style>
+<script>
+// {{Étage, nom, détail, direction : haut, bas, droite, gauche ou ici|Floor, name, detail, direction: up, down, right, left or here}}
+const floors = [
+  ["3", "{{Direction|Management}}", "{{Finances, juridique|Finance, legal}}", "{{haut|up}}"],
+  ["2", "{{Salles de réunion|Meeting rooms}}", "{{Lac, Forêt, Montagne|Lake, Forest, Mountain}}", "{{haut|up}}"],
+  ["1", "{{Ateliers|Workshops}}", "{{Vestiaires, infirmerie|Changing rooms, first aid}}", "{{haut|up}}"],
+  ["0", "{{Vous êtes ici|You are here}}", "{{Accueil, cafétéria à droite|Reception, cafeteria on the right}}", "{{ici|here}}"],
+  ["P", "{{Parking|Car park}}", "{{Places visiteurs 1 à 12|Visitor spaces 1 to 12}}", "{{bas|down}}"]
+];
+
+const angles = { {{haut: 0, droite: 90, bas: 180, gauche: 270|up: 0, right: 90, down: 180, left: 270}} };
+for (const [floor, name, detail, way] of floors) {
+  const row = document.createElement("a");
+  row.innerHTML = "<b></b><span></span>" + (way === "{{ici|here}}"
+    ? '<svg viewBox="0 0 24 24"><path d="M12 22s8-7.5 8-13A8 8 0 0 0 4 9c0 5.5 8 13 8 13z"/><circle cx="12" cy="9" r="2"/></svg>'
+    : '<svg viewBox="0 0 24 24" style="rotate:' + angles[way] + "deg;--x:" + ({ {{droite: "1.5vmin", gauche: "-1.5vmin"|right: "1.5vmin", left: "-1.5vmin"}} }[way] || 0) + ";--y:" + ({ {{haut: "-1.5vmin", bas: "1.5vmin"|up: "-1.5vmin", down: "1.5vmin"}} }[way] || 0) + '"><path d="M12 22V3M3 12l9-9 9 9"/></svg>');
+  row.children[0].textContent = floor;
+  row.children[1].textContent = name;
+  const small = document.createElement("small");
+  small.textContent = detail;
+  row.children[1].append(small);
+  if (way === "{{ici|here}}") row.className = "here";
+  document.body.append(row);
+}
+</script>

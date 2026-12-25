@@ -1,0 +1,33 @@
+<style>
+body { position: relative; display: grid; place-items: center; background: #1f3bff; color: #fff; transition: background 1s; }
+h1 { margin: 0; font-size: 26vmin; font-weight: 700; letter-spacing: -0.05em; line-height: 1.1; white-space: nowrap; }
+h1.moving { animation: slide 0.7s both cubic-bezier(0.2, 0.9, 0.3, 1); }
+p { position: absolute; left: 0; right: 0; bottom: 8vmin; margin: 0; text-align: center; font-size: 5vmin; }
+@keyframes slide { from { transform: translateY(35%); opacity: 0; } }
+@media (orientation: portrait) { h1 { font-size: 21vmin; } }
+</style>
+<h1 id="word"></h1>
+<p id="language"></p>
+<script>
+// {{Les mots, leur langue et la couleur du fond|The words, their language and the background colour}}
+const words = [
+  ["Bonjour", "{{Français|French}}", "#1f3bff"], ["Hello", "{{Anglais|English}}", "#e0245e"], ["Guten Tag", "{{Allemand|German}}", "#111111"],
+  ["Buongiorno", "{{Italien|Italian}}", "#0a7d4b"], ["Hola", "{{Espagnol|Spanish}}", "#c2410c"], ["Olá", "{{Portugais|Portuguese}}", "#005f73"],
+  ["Allegra", "{{Romanche|Romansh}}", "#9b1d2e"], ["Merhaba", "{{Turc|Turkish}}", "#0f766e"], ["Hej", "{{Suédois|Swedish}}", "#1e4e8c"],
+  ["Ahoj", "{{Tchèque|Czech}}", "#7a1f5c"], ["Dzień dobry", "{{Polonais|Polish}}", "#b91c1c"], ["Aloha", "{{Hawaïen|Hawaiian}}", "#a3400f"]
+];
+
+let n = 0;
+function change() {
+  const [word, language, color] = words[n++ % words.length];
+  const title = document.getElementById("word");
+  title.textContent = word;
+  title.classList.remove("moving");
+  void title.offsetWidth;
+  title.classList.add("moving");
+  document.getElementById("language").textContent = language;
+  document.body.style.background = color;
+}
+change();
+setInterval(change, 3000);
+</script>

@@ -2,7 +2,7 @@
 import { setup, type Texts } from "../composer/dom.ts";
 import type { PagePackage } from "./document.ts";
 import { PageEditor } from "./editor.ts";
-import { modelOf } from "./models.ts";
+import { followGallery } from "./gallery.ts";
 import { Preview } from "./preview.ts";
 import { startWindow } from "./start.ts";
 import { followThumbs } from "./thumbs.ts";
@@ -13,9 +13,6 @@ const texts = document.querySelector<HTMLElement>("[data-html-texts]");
 if (texts) setup(JSON.parse(texts.textContent ?? "{}") as Texts, texts.dataset.sprite!);
 
 followThumbs(all("[data-page-thumb]"));
-
-// The models are written by Linkivi: they run as they will on the screen.
-all("[data-model-thumb]").forEach((thumb) => void new Preview(thumb, () => undefined).show(modelOf(thumb.dataset.modelThumb!).page));
 
 for (const host of all("[data-page-preview]")) {
   const preview = new Preview(host, (error) => {
@@ -31,6 +28,7 @@ for (const host of all("[data-page-preview]")) {
   follow(host);
 }
 
+all(".html-start").forEach(followGallery);
 all("[data-html-start]").forEach(startWindow);
 all("[data-html-editor]").forEach((root) => new PageEditor(root));
 

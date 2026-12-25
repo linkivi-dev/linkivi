@@ -1,0 +1,37 @@
+<style>
+body { display: grid; grid-template-columns: repeat(4, 1fr); background: #15302f; color: #fff; }
+article { position: relative; overflow: hidden; background: var(--c); }
+article svg, article img { position: absolute; left: 0; bottom: 0; width: 100%; height: 76%; object-fit: cover; animation: rise 1s both cubic-bezier(0.2, 0.9, 0.3, 1); animation-delay: var(--d); }
+h2 { position: relative; margin: 0; padding: 4vmin 4vmin 0; color: #15302f; font-size: 7vmin; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+small { display: block; margin-top: 1.5vmin; font-size: 3.8vmin; font-weight: 400; line-height: 1.15; letter-spacing: 0; }
+@keyframes rise { from { transform: translateY(100%); } }
+@media (orientation: portrait) { body { grid-template: repeat(2, 1fr) / repeat(2, 1fr); } }
+</style>
+<script>
+// {{Prénom, rôle, couleur, photo. Ajoutez vos photos dans l’onglet Fichiers et écrivez leur nom, par exemple "lea.jpg".|First name, role, colour, photo. Add your photos in the Files tab and write their name, for example "lea.jpg".}}
+const team = [
+  ["Léa", "{{Accueil et visites|Reception and tours}}", "#f7c548", ""],
+  ["Karim", "{{Service technique|Technical service}}", "#f28f79", ""],
+  ["Sofia", "{{Relation clients|Client relations}}", "#8fd3c1", ""],
+  ["Paul", "{{Logistique|Logistics}}", "#a9b8f0", ""]
+];
+
+const skins = ["#f2c5a0", "#a9694a", "#e3a67c", "#f6d3b8"], hairs = ["#7b2d12", "#1a1210", "#2b1a14", "#c98a2b"], clothes = ["#15302f", "#1f4e79", "#8c2f39", "#3d5a3a"];
+const cuts = [
+  "M46 78C40 30 70 18 100 18s60 12 54 60c6 30 4 60-4 78H50c-8-18-10-48-4-78z",
+  "M52 74C46 34 74 20 100 20s54 14 48 54c-8-16-20-22-48-22s-40 6-48 22z",
+  "M54 90C46 42 74 24 100 24s54 18 46 66c-6-24-22-34-46-34s-40 10-46 34zM82 14a18 18 0 1 1 36 0 18 18 0 1 1-36 0z",
+  "M50 72C50 34 76 24 104 22c30-2 50 18 46 50-14-4-24-14-30-22-14 14-44 20-70 22z"
+];
+team.forEach(([name, role, color, photo], i) => {
+  const block = document.createElement("article");
+  block.style.cssText = "--c:" + color + ";--d:" + i * 0.12 + "s";
+  block.innerHTML = "<h2></h2>" + (photo ? "<img alt=''>" : '<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMax meet"><path fill="' + hairs[i % 4] + '" d="' + (i % 4 === 0 ? cuts[0] : "") + '"/><path fill="' + clothes[i % 4] + '" d="M10 250c0-52 34-72 90-72s90 20 90 72z"/><path fill="' + skins[i % 4] + '" d="M82 140h36v42a18 18 0 0 1-36 0z"/><path fill="#0002" d="M82 150c12 12 24 12 36 0v14c-10 10-26 10-36 0z"/><ellipse cx="100" cy="96" rx="44" ry="54" fill="' + skins[i % 4] + '"/><path fill="' + hairs[i % 4] + '" d="' + (i % 4 === 0 ? "M54 84C52 40 80 30 100 30s48 10 46 54c-10-10-18-20-24-30-16 16-44 26-68 30z" : cuts[i % 4]) + '"/><g fill="#1a1210"><circle cx="84" cy="98" r="4"/><circle cx="116" cy="98" r="4"/></g><path fill="none" stroke="#1a1210" stroke-width="3.5" stroke-linecap="round" d="M86 122q14 12 28 0"/></svg>');
+  block.firstChild.textContent = name;
+  const small = document.createElement("small");
+  small.textContent = role;
+  block.firstChild.append(small);
+  if (photo) block.querySelector("img").src = photo;
+  document.body.append(block);
+});
+</script>

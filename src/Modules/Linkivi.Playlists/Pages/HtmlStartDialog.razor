@@ -1,4 +1,4 @@
-@* « Nouvelle page » (applications.md, rules 141 and 142; maquette applications-page-html.html, sections 2 and 3): a blank page, a model, or a file
+@* « Nouvelle page » (applications.md, rules 141 and 142; maquettes applications-page-html-modeles.html and applications-page-html.html, section 3): a blank page, a model, or a file
    to import, looked at before it is kept (src/Linkivi.Player/src/page/start.ts). *@
 @inject IStringLocalizer<HtmlPageText> T
 
@@ -9,21 +9,16 @@
       <h2 id="start-title" class="with-dot"><AppDot App="@Applications.HtmlPage" Small /><span data-title data-import-title="@T["ImportTitle"]">@T["New"]</span></h2>
       <a class="modal-close" href="@Back" aria-label="@T["Close"]"><Icon Name="x" /></a>
     </div>
-    <div class="picker-body" data-choices>
-      <ul class="picker-grid">
-        <li><a class="tile" href="@Start("blank")" data-start-model="blank"><span class="tile-thumb blank-thumb"><Icon Name="plus" /></span><span class="tile-name">@T["Model_blank"]</span></a></li>
-        @foreach (var model in Models)
-        {
-          <li><a class="tile" href="@Start(model)" data-start-model="@model"><span class="tile-thumb html-thumb" data-model-thumb="@model" aria-hidden="true"></span><span class="tile-name">@T["Model_" + model]</span></a></li>
-        }
-      </ul>
-      <label class="file-drop" data-drop>
-        <span class="empty-icon"><Icon Name="upload" /></span>
-        <span><b>@T["Drop"]</b><small>@T["DropHint"]</small></span>
-        <span class="btn btn-secondary">@T["Choose"]</span>
-        <input type="file" accept=".html,.htm,.zip" data-import-file />
-      </label>
-      <div class="feed-err" role="alert" data-refused hidden></div>
+    <div class="html-choices" data-choices>
+      <HtmlModelGallery Href="Start">
+        <Actions>
+          <label class="btn btn-secondary" title="@T["DropHint"]" data-choose><Icon Name="upload" Class="i-sm" /><span>@T["ImportFile"]</span>
+            <input class="sr-only" type="file" accept=".html,.htm,.zip" aria-describedby="import-hint" data-import-file /></label>
+          <span class="sr-only" id="import-hint">@T["DropHint"]</span>
+        </Actions>
+        <Notice><div class="feed-err" role="alert" data-refused hidden></div></Notice>
+      </HtmlModelGallery>
+      <div class="drop-here" aria-hidden="true"><b>@T["Drop"]</b><span>@T["DropHint"]</span></div>
     </div>
     <div class="modal-body" data-imported hidden>
       <div class="field"><label for="import-name">@T["Name"]</label><input id="import-name" maxlength="@HtmlPage.NameMaxLength" autocomplete="off" data-import-name /></div>
@@ -39,9 +34,6 @@
 </div>
 
 @code {
-  /// <summary>The models proposed, drawn by src/Linkivi.Player/src/page/models.ts.</summary>
-  public static readonly IReadOnlyList<string> Models = ["announcement", "figures", "welcome"];
-
   [Parameter, EditorRequired]
   public string Back { get; set; } = "";
 

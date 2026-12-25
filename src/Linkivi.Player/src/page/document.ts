@@ -43,14 +43,15 @@ export const beatMs = 500;
 
 /**
  * What runs before the code of the page: it hides what the apps of the screens add to every page, says that the page is alive, tells its
- * errors, and hands over what it shows when asked.
+ * errors, and hands over what it shows when asked, what a script drew in a canvas included.
  */
 const spy = `(function(){var w=window,p=w.parent,s=function(m){m.linkiviPage=1;p.postMessage(m,"*")};
 ["LinkiviNative","linkiviShell"].forEach(function(n){try{Object.defineProperty(w,n,{value:undefined})}catch(e){}});
 s({beat:1});setInterval(function(){s({beat:1})},${beatMs});
 w.addEventListener("error",function(e){if(e.message)s({error:e.message,line:/^about:srcdoc/.test(e.filename)?e.lineno:0})});
 w.addEventListener("unhandledrejection",function(e){s({error:String(e.reason&&e.reason.message||e.reason),line:0})});
-w.addEventListener("message",function(e){if(e.source!==p||!e.data||e.data.linkiviPage!=="still")return;var c=document.documentElement.cloneNode(true);
+w.addEventListener("message",function(e){if(e.source!==p||!e.data||e.data.linkiviPage!=="still")return;var c=document.documentElement.cloneNode(true),d=document.querySelectorAll("canvas");
+c.querySelectorAll("canvas").forEach(function(n,i){try{n.style.background="url("+d[i].toDataURL("image/webp",.6)+") 0 0/100% 100%"}catch(e){}});
 c.querySelectorAll("script,[data-linkivi]").forEach(function(n){n.remove()});s({still:e.data.whole?c.outerHTML:c.querySelector("body").innerHTML})})})();`;
 
 /** A whole document, and not only what goes in its body. */

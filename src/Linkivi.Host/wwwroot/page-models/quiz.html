@@ -1,0 +1,46 @@
+<style>
+body { display: flex; flex-direction: column; background: #06283d; color: #fff; }
+h1 { flex: 1; display: flex; align-items: center; margin: 0; padding: 5vmin 7vmin; font-size: 11vmin; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+.timer { height: 2.5vmin; background: #ffd23f; transform-origin: left; }
+main { height: 46%; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+div { display: flex; align-items: center; gap: 4vmin; padding: 0 7vmin; font-size: 6.5vmin; font-weight: 500; line-height: 1.05; transition: opacity 0.5s, background 0.5s; }
+div:nth-child(1) { background: #ef476f; } div:nth-child(2) { background: #118ab2; }
+div:nth-child(3) { background: #7b5cd6; } div:nth-child(4) { background: #d35f14; }
+b { font-size: 10vmin; }
+.end div { opacity: 0.18; }
+.end div.correct { opacity: 1; background: #06a56b; }
+@keyframes empty { to { transform: scaleX(0); } }
+@media (orientation: portrait) { main { grid-template: repeat(4, 1fr) / 1fr; height: 54%; } }
+</style>
+<h1 id="question"></h1><section class="timer" id="timer"></section><main id="answers"></main>
+<script>
+// {{La question, quatre réponses, et le numéro de la bonne (de 1 à 4)|The question, four answers, and the number of the right one (1 to 4)}}
+const quiz = [
+  ["{{Combien d’os compte le corps d’un adulte ?|How many bones are there in an adult body?}}", ["106", "206", "306", "406"], 2],
+  ["{{Quelle planète est la plus grande du système solaire ?|Which is the largest planet in the solar system?}}", ["{{Saturne|Saturn}}", "Neptune", "{{La Terre|Earth}}", "Jupiter"], 4],
+  ["{{Combien de cœurs a une pieuvre ?|How many hearts does an octopus have?}}", [{{"Trois", "Un", "Deux", "Huit"|"Three", "One", "Two", "Eight"}}], 1]
+];
+const seconds = 10;
+
+const timer = document.getElementById("timer"), answers = document.getElementById("answers");
+let n = 0;
+function ask() {
+  const [question, choices, correct] = quiz[n++ % quiz.length];
+  document.getElementById("question").textContent = question;
+  answers.className = "";
+  answers.replaceChildren(...choices.map((text, i) => {
+    const block = document.createElement("div");
+    block.innerHTML = "<b></b><span></span>";
+    block.firstChild.textContent = "ABCD"[i];
+    block.lastChild.textContent = text;
+    if (i === correct - 1) block.className = "correct";
+    return block;
+  }));
+  timer.style.animation = "none";
+  void timer.offsetWidth;
+  timer.style.animation = "empty " + seconds + "s linear both";
+  setTimeout(() => (answers.className = "end"), seconds * 1000);
+  setTimeout(ask, (seconds + 5) * 1000);
+}
+ask();
+</script>

@@ -1,0 +1,40 @@
+<style>
+body { display: grid; grid-template: repeat(2, 1fr) / 2fr 1fr 1fr; background: #14110f; }
+figure { position: relative; margin: 0; overflow: hidden; }
+figure:first-child { grid-row: span 2; }
+figure > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: zoom 14s ease-out both; transition: opacity 1.2s; }
+h1 { position: absolute; left: 0; bottom: 0; margin: 0; padding: 4vmin 6vmin; background: #14110f; color: #fff; font-size: 9vmin; font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+@keyframes zoom { from { transform: scale(1.18); } }
+@media (orientation: portrait) { body { grid-template: 2fr 1fr 1fr / repeat(2, 1fr); } figure:first-child { grid-row: auto; grid-column: span 2; } h1 { bottom: 50%; } }
+</style>
+<figure></figure><figure></figure><figure></figure><figure></figure><figure></figure>
+<h1>{{Notre année en images|Our year in pictures}}</h1>
+<script>
+// {{Ajoutez vos photos dans l’onglet Fichiers et écrivez leur nom ici, par exemple : ["equipe.jpg", "fete.jpg", "chantier.jpg"]|Add your photos in the Files tab and write their names here, for example: ["team.jpg", "party.jpg", "site.jpg"]}}
+const photos = [];
+
+// {{Sans photo, des paysages dessinés prennent la place|Without photos, drawn landscapes take their place}}
+const skies = [["#f9b77a", "#e2606d", "#7a2f5d", "#3d1840"], ["#9fdcf2", "#4aa3c7", "#22717f", "#123f4c"], ["#ffe08f", "#8bbf6a", "#3f8757", "#1d4d3a"], ["#cdb7f6", "#8a72d6", "#4c3c9c", "#251c5a"], ["#ffc9c2", "#ee7f86", "#a83f63", "#4f1a3c"], ["#b8f0dc", "#4fbfa5", "#1e7d7a", "#0d4349"], ["#ffd2a1", "#f28a4b", "#b3472c", "#571d1c"]];
+function landscape([sky, far, middle, near], n) {
+  const d = n * 23;
+  return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" width="400" height="400"><path fill="' + sky + '" d="M0 0h400v400H0z"/><circle cx="' + (110 + (d * 3) % 190) + '" cy="130" r="42" fill="#fff" opacity=".8"/><path fill="' + far + '" d="M0 240L' + (70 + d % 60) + ' 150 170 225 270 130 400 250V400H0z"/><path fill="' + middle + '" d="M0 290C90 230 170 310 250 270S360 240 400 280V400H0z"/><path fill="' + near + '" d="M0 350C120 300 240 370 400 330V400H0z"/></svg>');
+}
+const images = photos.length ? photos : skies.map(landscape);
+
+const frames = [...document.querySelectorAll("figure")];
+let n = 0;
+function place(frame) {
+  const image = new Image();
+  image.src = images[n++ % images.length];
+  image.alt = "";
+  const old = frame.lastElementChild;
+  frame.prepend(image);
+  if (old) {
+    old.style.opacity = 0;
+    setTimeout(() => old.remove(), 1300);
+  }
+}
+frames.forEach(place);
+let round = 0;
+setInterval(() => place(frames[round++ % frames.length]), 3000);
+</script>

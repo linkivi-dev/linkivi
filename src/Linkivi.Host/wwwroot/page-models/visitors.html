@@ -1,0 +1,49 @@
+<style>
+body { display: grid; grid-template-columns: 62% 38%; background: #0f4c3a; color: #eafbe7; }
+section { display: flex; flex-direction: column; justify-content: space-between; padding: 8vmin; }
+section > span { font-size: 6vmin; }
+h1 { margin: 0; font-size: 16vmin; font-weight: 500; line-height: 0.98; letter-spacing: -0.04em; }
+h1 small { display: block; margin-top: 3vmin; font-size: 5.5vmin; font-weight: 400; letter-spacing: 0; color: #a8e6a1; }
+.entering { animation: enter 0.8s both cubic-bezier(0.2, 0.9, 0.3, 1); }
+ul { margin: 0; padding: 4vmin 0; list-style: none; display: flex; flex-direction: column; justify-content: center; background: #a8e6a1; color: #0f4c3a; }
+li { padding: 3.2vmin 6vmin; font-size: 4.6vmin; line-height: 1.2; }
+li b { display: block; font-size: 3.6vmin; font-weight: 400; }
+li.active { background: #eafbe7; font-weight: 500; }
+@keyframes enter { from { transform: translateX(-6vmin); opacity: 0; } }
+@media (orientation: portrait) { body { grid-template-columns: 1fr; grid-template-rows: 52% 48%; } h1 { font-size: 15vmin; } }
+</style>
+<section><span>{{Bienvenue chez Horizon SA|Welcome to Horizon SA}}</span><h1 id="name"></h1></section>
+<ul id="list"></ul>
+<script>
+// {{Vos visiteurs : heure, nom, avec qui|Your visitors: time, name, who they meet}}
+const visitors = [
+  ["09:00", "Camille Rochat", "{{Avec Nadia, salle Lac|With Nadia, Lake room}}"],
+  ["10:30", "{{Équipe Solaris|Solaris team}}", "{{Avec Marc, salle Forêt|With Marc, Forest room}}"],
+  ["14:00", "Inès Favre", "{{Avec Julien, 2e étage|With Julien, 2nd floor}}"],
+  ["16:15", "Tom Keller", "{{Avec Nadia, salle Lac|With Nadia, Lake room}}"]
+];
+
+let n = 0;
+const name = document.getElementById("name");
+const rows = visitors.map(([time, who]) => {
+  const li = document.createElement("li");
+  li.innerHTML = "<b></b><span></span>";
+  li.firstChild.textContent = time;
+  li.lastChild.textContent = who;
+  document.getElementById("list").append(li);
+  return li;
+});
+function next() {
+  const [, who, place] = visitors[n];
+  const small = document.createElement("small");
+  small.textContent = place;
+  name.replaceChildren(who, small);
+  name.classList.remove("entering");
+  void name.offsetWidth;
+  name.classList.add("entering");
+  rows.forEach((li, i) => li.classList.toggle("active", i === n));
+  n = (n + 1) % visitors.length;
+}
+next();
+setInterval(next, 5000);
+</script>

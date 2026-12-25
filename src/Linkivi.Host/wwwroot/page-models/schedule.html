@@ -1,0 +1,38 @@
+<style>
+body { display: flex; flex-direction: column; background: #fff; color: #1a1446; }
+h1 { margin: 0; padding: 5vmin 6vmin; font-size: 8vmin; font-weight: 700; letter-spacing: -0.03em; }
+ol { flex: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+li { flex: 1; display: grid; grid-template-columns: 27vmin 1fr auto; align-items: center; padding: 0 6vmin; font-size: 5vmin; border-top: 0.3vmin solid #d9d6ea; font-variant-numeric: tabular-nums; }
+li.done { color: #8a86a8; }
+li.current { flex: 2.2; border: 0; background: #5b3df5; color: #fff; font-size: 8vmin; font-weight: 500; letter-spacing: -0.02em; }
+li small { font-size: 4.2vmin; font-weight: 400; letter-spacing: 0; }
+@media (orientation: portrait) { li { grid-template-columns: 25vmin 1fr; } li small { grid-column: 2; align-self: start; } li.current { align-content: center; font-size: 7.4vmin; } }
+</style>
+<h1>{{Journée portes ouvertes|Open day}}</h1>
+<ol id="schedule"></ol>
+<script>
+// {{Heure de début, étape, lieu (dans l’ordre)|Start time, step, place (in order)}}
+const schedule = [
+  ["09:00", "{{Accueil et café|Welcome and coffee}}", "Hall"],
+  ["10:00", "{{Visite des ateliers|Workshop tour}}", "{{Départ du hall|From the hall}}"],
+  ["11:30", "{{Démonstration|Demonstration}}", "{{Salle Lac|Lake room}}"],
+  ["12:30", "{{Repas partagé|Shared lunch}}", "{{Terrasse|Terrace}}"],
+  ["14:00", "{{Questions et réponses|Questions and answers}}", "{{Salle Forêt|Forest room}}"],
+  ["16:00", "{{Verre de clôture|Closing drink}}", "Hall"]
+];
+
+const rows = schedule.map((step) => {
+  const li = document.createElement("li");
+  li.innerHTML = "<span></span><span></span><small></small>";
+  step.forEach((text, i) => (li.children[i].textContent = text));
+  document.getElementById("schedule").append(li);
+  return li;
+});
+function follow() {
+  const now = new Date().toTimeString().slice(0, 5);
+  const current = schedule.filter(([time]) => time <= now).length - 1;
+  rows.forEach((li, i) => (li.className = i < current ? "done" : i === current ? "current" : ""));
+}
+follow();
+setInterval(follow, 10000);
+</script>

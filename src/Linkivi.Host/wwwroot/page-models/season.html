@@ -1,0 +1,54 @@
+<style>
+body { position: relative; background: linear-gradient(#0b2149, #3c5c9c 75%); color: #fff; }
+svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 52vmin; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+main { position: absolute; left: 7vmin; right: 7vmin; top: 7vmin; }
+h1 { margin: 0; font-size: 18vmin; font-weight: 700; line-height: 0.95; letter-spacing: -0.045em; }
+p { margin: 3vmin 0 0; font-size: 5.5vmin; line-height: 1.25; }
+@media (orientation: portrait) { svg { height: 70vmin; } }
+</style>
+<svg viewBox="0 0 960 520" preserveAspectRatio="xMidYMax slice">
+  <path fill="#6f8dc4" d="M0 340L150 250 260 310 430 246 610 325 740 245 960 330V520H0z"/>
+  <path fill="#e6eefc" d="M390 263L430 246 474 265 452 261 432 274 412 260z"/>
+  <g id="trees"></g>
+  <path fill="#c9d8f2" d="M0 400C200 350 420 410 620 380S860 360 960 385V520H0z"/>
+  <g id="houses"></g>
+  <path fill="#fff" d="M0 470C240 430 480 490 720 455S900 450 960 460V520H0z"/>
+</svg>
+<canvas id="snow"></canvas>
+<main><h1>{{Bonnes fêtes|Season’s greetings}}</h1><p>{{Nos bureaux rouvrent le lundi 4 janvier.|Our offices open again on Monday 4 January.}}</p></main>
+<script>
+// {{Nombre de flocons|Number of snowflakes}}
+const amount = 120;
+
+const trees = document.getElementById("trees"), houses = document.getElementById("houses");
+[40, 110, 300, 365, 560, 610, 840, 915].forEach((x, i) => {
+  const t = 1 + (i % 3) * 0.22;
+  trees.insertAdjacentHTML("beforeend", '<g transform="translate(' + x + ' 405) scale(' + t + ')"><path fill="#16375f" d="M0-110L30-62H18L42-26H26L52 10H-52L-26-26H-42L-18-62H-30z"/><path fill="#fff" d="M0-110L18-81 6-86 0-78-7-86-18-81z"/></g>');
+});
+[[190, "#c8443c"], [455, "#e0a03a"], [720, "#4f8a7b"]].forEach(([x, color]) => {
+  houses.insertAdjacentHTML("beforeend", '<g transform="translate(' + x + ' 455)"><path fill="' + color + '" d="M-55-75H55V20H-55z"/><path fill="#0002" d="M15-75H55V20H15z"/><path fill="#5a2a22" d="M28-138h16v40H28z"/><path fill="#fff" d="M25-144h22v9H25zM0-130L72-68H-72z"/><path fill="#d8e4f8" d="M0-130L72-68H40z"/><path fill="#ffe08a" d="M-40-55h24v26h-24zM18-55h24v26H18z"/><path fill="#5a2a22" d="M-10-32H10V20H-10z"/></g>');
+});
+
+const canvas = document.getElementById("snow"), pen = canvas.getContext("2d");
+const flakes = Array.from({ length: amount }, () => ({ x: Math.random(), y: Math.random(), r: 0.3 + Math.random() * 0.7, a: Math.random() * 6 }));
+let before = performance.now();
+function fall(now) {
+  const elapsed = Math.min(0.05, (now - before) / 1000);
+  before = now;
+  const l = (canvas.width = canvas.clientWidth), h = (canvas.height = canvas.clientHeight), side = Math.min(l, h);
+  pen.fillStyle = "#b9cbef";
+  pen.beginPath();
+  for (const f of flakes) {
+    f.y += f.r * 0.09 * elapsed;
+    f.a += elapsed;
+    if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+    const x = (f.x + Math.sin(f.a) * 0.008) * l, y = f.y * h, r = f.r * side * 0.009;
+    pen.moveTo(x + r, y);
+    pen.arc(x, y, r, 0, 7);
+  }
+  pen.fill();
+  requestAnimationFrame(fall);
+}
+requestAnimationFrame(fall);
+</script>

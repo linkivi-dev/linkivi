@@ -1,0 +1,50 @@
+@* The models by group (applications.md, rule 141; maquette applications-page-html-modeles.html): in the window that starts a page, and in the
+   editor to take another one. src/Linkivi.Player/src/page/gallery.ts filters them and plays the one pointed at. *@
+@using System.Globalization
+@inject IStringLocalizer<HtmlPageText> T
+
+<div class="picker-bar">
+  <div class="chips" role="group" aria-label="@T["Groups"]">
+    <button type="button" class="chip" aria-pressed="true" data-model-group="">@T["Group_all"]</button>
+    @foreach (var (group, _) in HtmlModels.Groups)
+    {
+      <button type="button" class="chip" aria-pressed="false" data-model-group="@group">@T["Group_" + group]</button>
+    }
+  </div>
+  @Actions
+</div>
+@Notice
+<div class="picker-body">
+  <ul class="picker-grid">
+    <li><a class="tile" href="@Href(HtmlModels.Blank)" data-model="@HtmlModels.Blank"><span class="tile-thumb blank-thumb"><Icon Name="plus" /></span><span class="tile-name">@T["Model_blank"]</span></a></li>
+  </ul>
+  @foreach (var (group, models) in HtmlModels.Groups)
+  {
+    <section class="model-group" data-models-of="@group">
+      <h3>@T["Group_" + group]</h3>
+      <ul class="picker-grid">
+        @foreach (var model in models)
+        {
+          <li><a class="tile" href="@Href(model)" data-model="@model"><span class="tile-thumb html-thumb" aria-hidden="true"><img src="@Picture(model)" alt="" loading="lazy" /></span><span class="tile-name">@T["Model_" + model]</span></a></li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+@code {
+  /// <summary>The address that starts a page from a model.</summary>
+  [Parameter, EditorRequired]
+  public Func<string, string> Href { get; set; } = _ => "";
+
+  /// <summary>Beside the groups.</summary>
+  [Parameter]
+  public RenderFragment? Actions { get; set; }
+
+  /// <summary>Under the groups.</summary>
+  [Parameter]
+  public RenderFragment? Notice { get; set; }
+
+  public static string Picture(string model) =>
+    $"/page-models/{model}.{(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : "en")}.webp";
+}

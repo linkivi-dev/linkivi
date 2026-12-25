@@ -14,7 +14,7 @@ export function startWindow(root: HTMLElement): void {
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const input = find<HTMLInputElement>("[data-import-file]");
   const refused = find("[data-refused]");
-  const choose = find("[data-drop] .btn");
+  const choose = find("[data-choose] span");
   const label = choose.textContent;
   let read: Read | null = null;
 
@@ -24,8 +24,7 @@ export function startWindow(root: HTMLElement): void {
     input.value = "";
   };
 
-  const take = async () => {
-    const file = input.files?.[0];
+  const take = async (file: File | undefined) => {
     if (!file) return;
     refused.hidden = true;
     if (file.size > maxBytes) {
@@ -49,7 +48,17 @@ export function startWindow(root: HTMLElement): void {
       choose.textContent = label;
     }
   };
-  input.addEventListener("change", () => void take());
+  input.addEventListener("change", () => void take(input.files?.[0]));
+
+  // Dropped anywhere in the window, until a file is there to look at.
+  const dropped = (event: DragEvent) => {
+    event.preventDefault();
+    root.classList.toggle("is-over", event.type === "dragover" && !read);
+    if (event.type === "drop" && !read) void take(event.dataTransfer?.files[0]);
+  };
+  root.addEventListener("dragover", dropped);
+  root.addEventListener("dragleave", dropped);
+  root.addEventListener("drop", dropped);
 
   const present = (page: Read) => {
     const title = find("[data-title]");
@@ -66,7 +75,7 @@ export function startWindow(root: HTMLElement): void {
   };
 
   // Chosen before this script was ready.
-  void take();
+  void take(input.files?.[0]);
 
   find("[data-import]").addEventListener("click", async () => {
     if (!read) return;
