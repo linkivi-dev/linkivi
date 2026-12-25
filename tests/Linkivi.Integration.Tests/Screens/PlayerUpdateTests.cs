@@ -45,7 +45,7 @@ public class PlayerUpdateTests(PostgresFixture postgres)
         await TakeAsync(host, horizon, second, two);
         await BeatAsync(two, "raspberry", New);
         await TurnAsync(host);
-        var end = await PageAsync(owner, "/settings/updates?show=all");
+        var end = await PageAsync(owner, "/settings/updates");
         var history = await PageAsync(owner, $"/screens?open={first}&tab=remote");
 
         Assert.Equal("/settings/updates?started=2", asked.Headers.Location?.PathAndQuery);
@@ -75,7 +75,7 @@ public class PlayerUpdateTests(PostgresFixture postgres)
         var again = await UpdateAllAsync(owner);
 
         Assert.Equal(("Failed", "Available"), (LineOf(page, first), LineOf(page, second)));
-        Assert.Contains("Téléchargement interrompu. L’écran garde sa version.", page, StringComparison.Ordinal);
+        Assert.Contains("Téléchargement interrompu.", page, StringComparison.Ordinal);
         Assert.Contains("Pas mis à jour : arrêt après l’échec", page, StringComparison.Ordinal);
         Assert.Equal("/settings/updates?started=2", again.Headers.Location?.PathAndQuery);
         Assert.Equal(UpdateState.Sent, (await UpdateOfAsync(host, horizon, first)).State);
@@ -151,7 +151,7 @@ public class PlayerUpdateTests(PostgresFixture postgres)
 
         Assert.Equal(UpdateState.Sent, (await UpdateOfAsync(host, horizon, third)).State);
         Assert.Equal("Offline", LineOf(page, second));
-        Assert.Contains("À mettre à jour quand l’écran reviendra.", page, StringComparison.Ordinal);
+        Assert.Contains("Hors ligne", page, StringComparison.Ordinal);
         Assert.Equal("Current", LineOf(page, first));
     }
 
@@ -173,8 +173,8 @@ public class PlayerUpdateTests(PostgresFixture postgres)
         var asking = await PageAsync(owner, "/settings/updates");
         await SilenceAsync(host, horizon, TimeSpan.FromDays(2));
 
-        Assert.Contains("Android 9 à 11 : la mise à jour n’est pas automatique", page, StringComparison.Ordinal);
-        Assert.Contains("Tout mettre à jour (1)", page, StringComparison.Ordinal);
+        Assert.Contains("Quelqu’un doit toucher « Installer » sur l’appareil.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Tout mettre à jour", page, StringComparison.Ordinal);
         Assert.Contains("Envoyer quand même", warned, StringComparison.Ordinal);
         Assert.Empty(untouched);
         Assert.Equal($"/settings/updates?started=1&screen={old}", sent.Headers.Location?.PathAndQuery);

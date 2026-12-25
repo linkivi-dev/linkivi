@@ -1,5 +1,5 @@
 @page "/settings/updates"
-@* Réglages › Mise à jour des players (ecrans.md, rules 62 to 68; maquettes/ecrans-mettre-a-jour-player.html): in every offer. *@
+@* Réglages › Mise à jour des players (ecrans.md, rules 62 to 68; maquettes/reglages-mise-a-jour-players.html): in every offer. *@
 @inject Linkivi.Accounts.Contracts.ISignedInPerson Person
 @inject ScreenAccess Access
 @inject PlayerUpdates Updates
@@ -34,78 +34,61 @@
   else
   {
     <div class="players" data-remote-live data-moving="@(players.Any(p => p.Busy || p.Line == PlayerLine.ToConfirm) ? "true" : null)">
-      <section class="section" aria-label="@T["LatestLabel"]">
-        <div class="release-head">
-          <div>
-            @if (late.Count == 0)
-            {
-              <h2 class="release-ok"><Icon Name="check-circle" />@T["AllCurrent"]</h2>
-              <span class="muted">@Dated(null)</span>
-            }
-            else
-            {
-              <h2>@T["AvailableTitle", Versions(late)]</h2>
-              <span class="muted">@Dated(Concerned)</span>
-            }
-          </div>
-          @if (Access.CanEdit && players.Count(p => p.Ready && !p.OnDevice) is > 0 and var alone)
+      <div class="release-head">
+        <div>
+          @if (late == 0)
           {
-            <a class="btn btn-primary" href="@($"{UpdateWords.Path}?all=true")"><Icon Name="download" Class="i-sm" />@T["UpdateAll", alone]</a>
+            <h2 class="release-ok"><Icon Name="check-circle" />@T["AllCurrent"]</h2>
           }
+          else
+          {
+            <h2>@UpdateWords.Count("Late", late, T)</h2>
+          }
+          <p class="release-line">
+            @if (Offer is { } offer)
+            {
+              <span>@offer</span>
+            }
+            @if (Offer is not null && HasNews)
+            {
+              <span class="dot" aria-hidden="true">·</span>
+            }
+            @if (HasNews)
+            {
+              <a href="@($"{UpdateWords.Path}?news=true")">@T["SeeNews"]</a>
+            }
+          </p>
         </div>
-        @if (late.Count > 0)
+        @if (Access.CanEdit && players.Count(p => p.Ready && !p.OnDevice) is > 1 and var alone)
         {
-          <p>@T["Interrupts"]</p>
+          <a class="btn btn-primary" href="@($"{UpdateWords.Path}?all=true")"><Icon Name="download" Class="i-sm" />@T["UpdateAll", alone]</a>
         }
-        @if (late.Any(p => p.OnDevice))
-        {
-          <div class="remote-note is-warn is-big"><Icon Name="alert" /><span><b>@T["WarnTitle"]</b>@T["WarnText"]</span></div>
-        }
-        @if (notes.Latest is { } latest)
-        {
-          <ReleaseNotesView Notes="latest" />
-        }
-      </section>
+      </div>
       @if (!Access.CanEdit)
       {
         <div class="remote-note"><Icon Name="eye" Class="i-sm" /><span>@T["ReadOnly"]</span></div>
       }
-      <nav class="seg player-filter" aria-label="@T["FilterLabel"]">
-        <a class="seg-opt" href="@($"{UpdateWords.Path}?show=late")" aria-current="@(ShowsAll ? null : "true")">@T["FilterLate", late.Count]</a>
-        <a class="seg-opt" href="@($"{UpdateWords.Path}?show=all")" aria-current="@(ShowsAll ? "true" : null)">@T["FilterAll", players.Count]</a>
-      </nav>
-      @foreach (var zone in players.Where(p => ShowsAll || p.IsLate || p.JustDone).GroupBy(p => p.Zone.Id).OrderByDescending(z => z.First().Zone.IsDefault).ThenBy(z => z.First().Zone.Name, StringComparer.CurrentCultureIgnoreCase))
-      {
-        <section aria-label="@T["ZoneLabel", zone.First().Zone.Name]">
-          <h2 class="zone-title">@zone.First().Zone.Name<span class="muted">@UpdateWords.Count("Players", zone.Count(), T)</span></h2>
-          <ul class="list player-list">
-            @foreach (var player in zone)
-            {
-              <PlayerUpdateRow Player="player" CanEdit="Access.CanEdit" />
-            }
-          </ul>
-        </section>
-      }
-      @if (!ShowsAll && !players.Any(p => p.IsLate || p.JustDone))
-      {
-        <div class="remote-note"><Icon Name="check" Class="i-sm" /><span>@T["NoneLate"]</span></div>
-      }
-    </div>
-    @if (notes.Before.Count > 0)
-    {
-      <section aria-label="@T["Before"]">
-        <h2 class="zone-title">@T["Before"]</h2>
-        <div class="release-before">
-          @foreach (var before in notes.Before)
+      <div class="list player-list">
+        @if (players.Count <= FoldedFrom)
+        {
+          @Rows(first.Concat(settled))
+        }
+        else
+        {
+          @if (first.Count > 0)
           {
-            <details>
-              <summary><Icon Name="chevron-right" Class="i-sm" /><b>@T["Version", before.Version ?? ""]</b><span class="muted">@UpdateWords.Day(before.Date)</span></summary>
-              <ReleaseNotesView Notes="before" />
+            @Rows(first)
+          }
+          @if (settled.Count > 0)
+          {
+            <details class="player-more">
+              <summary><Icon Name="chevron-right" Class="i-sm" />@UpdateWords.Count("Current", settled.Count, T)</summary>
+              @Rows(settled)
             </details>
           }
-        </div>
-      </section>
-    }
+        }
+      </div>
+    </div>
   }
 </div>
 
@@ -120,4 +103,17 @@
 else if (All && Access.CanEdit && error is null && players.Any(p => p.Ready))
 {
   <UpdatePlayersDialog Players="players" />
+}
+else if (News && HasNews)
+{
+  <ReleaseNotesDialog Releases="releases" />
+}
+
+@code {
+  private RenderFragment Rows(IEnumerable<PlayerStatus> among) => @<ul>
+    @foreach (var player in among)
+    {
+      <PlayerUpdateRow @key="player.ScreenId" Player="player" ShowsZone="severalZones" CanEdit="Access.CanEdit" />
+    }
+  </ul>;
 }

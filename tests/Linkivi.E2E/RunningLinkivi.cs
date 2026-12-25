@@ -46,7 +46,7 @@ public sealed partial class RunningLinkivi : IAsyncLifetime
         {
             await using (var version = new StreamWriter(zip.CreateEntry("assets/version.txt").Open()))
             {
-                await version.WriteAsync("1.0.42");
+                await version.WriteAsync("1.0.1042");
             }
 
             await using var filler = zip.CreateEntry("classes.dex", CompressionLevel.NoCompression).Open();

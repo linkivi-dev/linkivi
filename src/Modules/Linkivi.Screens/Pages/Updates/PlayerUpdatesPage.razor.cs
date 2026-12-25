@@ -8,9 +8,17 @@ public sealed partial class PlayerUpdatesPage
 {
     public const string FormId = "player-update";
 
+    /// <summary>With more players than this, those up to date are folded.</summary>
+    private const int FoldedFrom = 10;
+
     private IReadOnlyList<PlayerStatus> players = [];
-    private List<PlayerStatus> late = [];
-    private (Release? Latest, IReadOnlyList<Release> Before) notes = (null, []);
+    private IReadOnlyList<Release> releases = [];
+
+    /// <summary>Those that ask for something or were updated a moment ago, then those never connected; and those up to date (rule 65).</summary>
+    private List<PlayerStatus> first = [];
+    private List<PlayerStatus> settled = [];
+    private int late;
+    private bool severalZones;
 
     /// <summary>The Android 9 to 11 whose update the person asked: they must know first (rule 67).</summary>
     private PlayerStatus? confirming;
@@ -20,8 +28,9 @@ public sealed partial class PlayerUpdatesPage
     [CascadingParameter]
     private HttpContext? Http { get; set; }
 
-    [SupplyParameterFromQuery(Name = "show")]
-    private string? Show { get; set; }
+    /// <summary>The window « Nouveautés ».</summary>
+    [SupplyParameterFromQuery(Name = "news")]
+    private bool News { get; set; }
 
     /// <summary>The window « Tout mettre à jour ».</summary>
     [SupplyParameterFromQuery(Name = "all")]
@@ -34,8 +43,7 @@ public sealed partial class PlayerUpdatesPage
     [SupplyParameterFromQuery(Name = "screen")]
     private Guid? StartedScreen { get; set; }
 
-    /// <summary>Those to update first; every player when none is.</summary>
-    private bool ShowsAll => Show == "all" || (Show != "late" && !players.Any(p => p.IsLate || p.JustDone));
+    private bool HasNews => releases.Count > 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -50,9 +58,12 @@ public sealed partial class PlayerUpdatesPage
 
     private async Task ReadAsync()
     {
-        players = await Updates.ListAsync();
-        late = players.Where(p => p.IsLate).ToList();
-        notes = ReleaseNotes.For(Newest(players), players.Select(p => p.Type).OfType<string>().Where(t => Offered.For(t) is not null).ToHashSet());
+        players = [.. (await Updates.ListAsync()).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+        first = players.Where(p => p.JustDone || !IsSettled(p)).OrderBy(p => p.Line == PlayerLine.NeverConnected).ToList();
+        settled = players.Except(first).ToList();
+        late = players.Count(p => p.IsLate);
+        severalZones = players.Select(p => p.Zone.Id).Distinct().Count() > 1;
+        releases = ReleaseNotes.For(Newest(players), players.Select(p => p.Type).OfType<string>().Where(t => Offered.For(t) is not null).ToHashSet());
     }
 
     private async Task AskAsync()
@@ -96,47 +107,29 @@ public sealed partial class PlayerUpdatesPage
                 return T[one.OnDevice ? "StartedOnDevice" : "StartedOne", one.Name];
             }
 
-            var offline = late.Count(p => p.Line == PlayerLine.Offline);
+            var offline = players.Count(p => p.IsLate && p.Line == PlayerLine.Offline);
             return offline == 0 ? T["StartedMany", Started] : $"{T["StartedMany", Started]} {UpdateWords.Count("LeftAside", offline, T)}";
         }
     }
 
-    /// <summary>« 5 players concernés : 3 prêts, 1 avec confirmation sur l'appareil, 1 hors ligne ».</summary>
-    private string Concerned
+    /// <summary>« Version 1.0.499 · 25 décembre 2026 », or one version per device when the server does not hold the same; the date when the notes say it.</summary>
+    private string? Offer
     {
         get
         {
-            var parts = new (string Key, int Count)[]
+            var offered = players.Where(p => p.Offered is not null).Select(p => (Type: p.Type!, Version: p.Offered!)).Distinct().OrderBy(o => o.Type).ToList();
+            if (offered.Select(o => o.Version).Distinct().Count() != 1)
             {
-                ("PartReady", late.Count(p => p.Ready && !p.OnDevice)),
-                ("PartGoing", late.Count(p => p.Busy)),
-                ("PartOnDevice", late.Count(p => p.Ready && p.OnDevice)),
-                ("PartToConfirm", late.Count(p => p.Line == PlayerLine.ToConfirm)),
-                ("PartByHand", late.Count(p => p.Line is PlayerLine.TooOld or PlayerLine.Setup)),
-                ("PartOffline", late.Count(p => p.Line == PlayerLine.Offline)),
-            };
-            var text = string.Join(", ", parts.Where(p => p.Count > 0).Select(p => UpdateWords.Count(p.Key, p.Count, T)));
-            var concerned = UpdateWords.Count("Concerned", late.Count, T);
-            return text.Length == 0 ? concerned : T["ConcernedParts", concerned, text];
+                return offered.Count == 0 ? null : T["Version", string.Join(", ", offered.Select(o => $"{o.Version} ({UpdateWords.Family(o.Type)})"))].Value;
+            }
+
+            var version = T["Version", offered[0].Version].Value;
+            return ReleaseNotes.DateOf(offered[0].Version) is { } date ? $"{version} · {UpdateWords.Day(date)}" : version;
         }
     }
 
-    /// <summary>The date of the version, when its notes say it, then the rest.</summary>
-    private string Dated(string? rest)
-    {
-        var version = Newest(players) is { } newest ? T["Version", newest].Value : null;
-        var date = notes.Latest is { } latest ? UpdateWords.Day(latest.Date) : null;
-        return string.Join(" · ", new[] { rest is null ? version : null, date, rest }.OfType<string>());
-    }
+    private static bool IsSettled(PlayerStatus player) => player.Line is PlayerLine.Current or PlayerLine.Browser or PlayerLine.Store;
 
     private static string? Newest(IEnumerable<PlayerStatus> among) =>
         among.Select(p => p.Offered).OfType<string>().Distinct().OrderByDescending(v => Version.TryParse(v, out var read) ? read : new Version()).FirstOrDefault();
-
-    /// <summary>« version 1.0.478 », or one per device when the server does not hold the same.</summary>
-    private static string Versions(IEnumerable<PlayerStatus> among)
-    {
-        var offered = among.Select(p => (p.Type, p.Offered)).Distinct().ToList();
-        return offered.Select(o => o.Offered).Distinct().Count() == 1 ? offered[0].Offered!
-            : string.Join(", ", offered.Select(o => $"{o.Offered} ({UpdateWords.Family(o.Type!)})"));
-    }
 }

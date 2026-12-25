@@ -32,19 +32,68 @@ public class PlayerUpdatePageTests(PostgresFixture postgres)
         await BeatAsync(Device(host, piToken), "raspberry", "1.0.412", null);
         var (never, _) = await PairAsync(host, owner, "Accueil 7", zone);
 
-        var page = await PageAsync(owner, "/settings/updates?show=all");
+        var page = await PageAsync(owner, "/settings/updates");
+        var news = await PageAsync(owner, "/settings/updates?news=true");
         var refused = await TextAsync(await UpdateAsync(owner, old));
 
         Assert.Equal(
             ["Available", "TooOld", "Setup", "Store", "Browser", "TooOld", "NeverConnected"],
             new[] { auto, old, setup, store, browser, oldPi, never }.Select(s => LineOf(page, s)));
         Assert.Contains("Android 14", page, StringComparison.Ordinal);
-        Assert.Contains("Cette version ne peut pas être mise à jour à distance.", page, StringComparison.Ordinal);
-        Assert.Contains("Se mettra à jour seul cette nuit, entre 3 h et 4 h.", page, StringComparison.Ordinal);
-        Assert.Contains($"Mise à jour disponible · version {New}", page, StringComparison.Ordinal);
-        Assert.Contains("4 players concernés : 1 prêt, 3 pas encore à distance", page, StringComparison.Ordinal);
-        Assert.Contains("Redémarrage du player à distance", page, StringComparison.Ordinal);
+        Assert.Contains("Une seule fois, sur l’appareil : réglages cachés, Actions, « Installer ».", page, StringComparison.Ordinal);
+        Assert.Contains("Se mettra à jour seul cette nuit.", page, StringComparison.Ordinal);
+        Assert.Contains($"Version {New} · 24 décembre 2026", page, StringComparison.Ordinal);
+        Assert.Contains("4 players à mettre à jour", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Tout mettre à jour", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Redémarrage du player à distance", page, StringComparison.Ordinal);
+        Assert.Contains("Redémarrage du player à distance", news, StringComparison.Ordinal);
         Assert.Contains("Aucun player à mettre à jour maintenant.", refused, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Both_versions_are_named_when_the_devices_are_not_offered_the_same()
+    {
+        await using var host = await HostAsync(postgres, raspberry: "1.0.479");
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        var zone = (await ZonesAsync(host, horizon))[0];
+        await LateAndroidAsync(host, owner, "Accueil 1", zone, "auto", "Android 14");
+        await LatePiAsync(host, owner, "Accueil 2", zone);
+
+        var page = await PageAsync(owner, "/settings/updates");
+
+        Assert.Contains($"Version {New} (Android), 1.0.479 (Raspberry Pi)", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Late_players_come_first_and_the_others_are_folded_from_eleven_on()
+    {
+        await using var host = await HostAsync(postgres);
+        var horizon = await OrganizationOfAsync(host, await host.VerifiedAccountAsync(Owner, "Horizon SA"));
+        var owner = await host.SignedInClientAsync(Owner);
+        var zone = (await ZonesAsync(host, horizon))[0];
+        for (var i = 1; i < 10; i++)
+        {
+            var (_, token) = await PairAsync(host, owner, $"Accueil {i}", zone);
+            await BeatAsync(Device(host, token), "raspberry", New);
+        }
+
+        var (late, _) = await LatePiAsync(host, owner, "Salle 1", zone);
+        var ten = await PageAsync(owner, "/settings/updates");
+        var siege = await AddZoneAsync(host, horizon, "Siège");
+        var (other, _) = await LatePiAsync(host, owner, "Salle 2", siege);
+        var (never, _) = await PairAsync(host, owner, "Accueil 0", zone);
+        var eleven = await PageAsync(owner, "/settings/updates");
+
+        Assert.DoesNotContain("player-more", ten, StringComparison.Ordinal);
+        Assert.DoesNotContain("Raspberry Pi · ", ten, StringComparison.Ordinal);
+        Assert.True(ten.IndexOf($"data-player=\"{late}\"", StringComparison.Ordinal) < ten.IndexOf("data-line=\"Current\"", StringComparison.Ordinal));
+        Assert.Contains("9 players à jour", eleven, StringComparison.Ordinal);
+        Assert.Contains("Raspberry Pi · Siège", eleven, StringComparison.Ordinal);
+        Assert.Contains("Tout mettre à jour (2)", eleven, StringComparison.Ordinal);
+        int[] order = [.. new[] { $"data-player=\"{late}\"", $"data-player=\"{other}\"", $"data-player=\"{never}\"", "player-more" }.Select(mark => eleven.IndexOf(mark, StringComparison.Ordinal))];
+        Assert.DoesNotContain(-1, order);
+        Assert.Equal(order.Order(), order);
     }
 
     [Fact]
@@ -95,6 +144,9 @@ public class PlayerUpdatePageTests(PostgresFixture postgres)
         Assert.Contains("1 player à mettre à jour", seen, StringComparison.Ordinal);
         Assert.Null(outside.Headers.Location);
         Assert.Equal($"/settings/updates?started=1&screen={hall}", all.Headers.Location?.PathAndQuery);
+        Assert.DoesNotContain("Raspberry Pi · ", seen, StringComparison.Ordinal);
+        Assert.Contains("Raspberry Pi · Siège", read, StringComparison.Ordinal);
+        Assert.Contains("Mise à jour disponible", read, StringComparison.Ordinal);
         Assert.Contains("Vous voyez les versions.", read, StringComparison.Ordinal);
         Assert.DoesNotContain("nav-count", read, StringComparison.Ordinal);
         Assert.DoesNotContain("form=\"player-update\"", read, StringComparison.Ordinal);
@@ -137,7 +189,7 @@ public class PlayerUpdatePageTests(PostgresFixture postgres)
 
         await ReplaceDeviceTests.ReplaceAsync(owner, screen, (await RequestCodeAsync(host)).Code);
 
-        Assert.Equal("NeverConnected", LineOf(await PageAsync(owner, "/settings/updates?show=all"), screen));
+        Assert.Equal("NeverConnected", LineOf(await PageAsync(owner, "/settings/updates"), screen));
         Assert.Empty(await InScreensAsync(host, horizon, db => db.Updates.ToListAsync(TestContext.Current.CancellationToken)));
     }
 }

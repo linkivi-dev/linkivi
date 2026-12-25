@@ -102,6 +102,8 @@
     UpdateState.ToConfirm => T["TrayTouch"],
     UpdateState.Done => T["TrayCurrent", update.Version],
     UpdateState.Stopped => T["TrayLeft"],
+    _ when update.Failure is UpdateFailure.Silent or UpdateFailure.Download or UpdateFailure.Install or UpdateFailure.Refused =>
+      $"{UpdateWords.Why(update.Failure, T)} {T["TrayKept"]}",
     _ => UpdateWords.Why(update.Failure, T),
   };
 }
