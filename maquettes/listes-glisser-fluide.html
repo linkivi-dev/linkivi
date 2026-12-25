@@ -277,8 +277,8 @@ function paint(g, geo, p, x, y) {
   const e = smooth(0, 1, p);
   const scale = lerp(geo.tileW / geo.rowW, 1, e);
   g.querySelector(".row-layer").style.transform = `scale(${scale})`;
-  g.querySelector(".row-layer").style.opacity = smooth(0.2, 0.7, p);
-  g.querySelector(".tile-layer").style.opacity = 1 - smooth(0.15, 0.55, p);
+  g.querySelector(".row-layer").style.opacity = smooth(0.3, 0.6, p);
+  g.querySelector(".tile-layer").style.opacity = 1 - smooth(0.3, 0.6, p);
   g.style.transform = `translate(${x}px, ${y}px)`;
 }
 // Où l'application doit être pour un pointeur en (px, py) : sous la souris en tuile, alignée sur la liste en ligne.
