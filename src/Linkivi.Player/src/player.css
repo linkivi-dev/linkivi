@@ -57,9 +57,10 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 .native-video, .native-video body, .native-video .stage, .native-video .stage .parts { background: transparent; }
 .stage .layer.visible { opacity: 1; }
 /* Transitions d'un diaporama (applications.md, règles 39 et 39 bis), au temps que dit --transition : aucune, par le noir, glisser ; le fondu est la règle de base. */
-.stage[data-transition="none"] .layer, .stage[data-transition="none"] .backdrop { transition: none; }
-.stage[data-transition="fade-black"] .layer, .stage[data-transition="fade-black"] .backdrop { transition: opacity calc(var(--transition, 1s) / 2) ease; }
-.stage[data-transition="slide"] .layer { transition: translate var(--transition, 0.6s) ease, opacity var(--transition, 0.6s) ease; }
+.stage[data-transition="none"] > .layer, .stage[data-transition="none"] > .backdrop { transition: none; }
+.stage[data-transition="fade-black"] > .layer, .stage[data-transition="fade-black"] > .backdrop { transition: opacity calc(var(--transition, 1s) / 2) ease; }
+.stage[data-transition="fade-black"][data-leaving] > .layer.visible, .stage[data-transition="fade-black"][data-leaving] > .backdrop.visible { transition-delay: calc(var(--transition, 1s) / 2); }
+.stage[data-transition="slide"] > .layer { transition: translate var(--transition, 0.6s) ease, opacity var(--transition, 0.6s) ease; }
 .stage.asleep { cursor: none; }
 .stage.asleep .status-note, .stage.asleep .offline-badge { display: none; }
 .stage .backdrop { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity var(--transition, 0.8s) ease; }

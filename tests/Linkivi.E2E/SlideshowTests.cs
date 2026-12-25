@@ -184,19 +184,21 @@ public class SlideshowTests(RunningLinkivi linkivi)
         })()
         """;
 
-    /// <summary>Counts the videos that go dark by steps, and those emptied while they are still seen.</summary>
+    /// <summary>Counts the videos that go dark by steps, and those emptied, or under another content, while they are still seen.</summary>
     private const string WatchFades = """
         (() => {
           window.fadedOut = 0;
           window.cut = 0;
           const before = new Map();
           const watch = () => {
+            const other = [...document.querySelectorAll("img.layer")].some((image) => Number(getComputedStyle(image).opacity) > 0.05);
             document.querySelectorAll("video.layer").forEach((video) => {
               const now = { opacity: Number(getComputedStyle(video).opacity), full: !!video.getAttribute("src"), steps: 0 };
               const last = before.get(video) ?? now;
               const leaving = now.opacity < last.opacity;
               now.steps = leaving ? last.steps + 1 : now.opacity > last.opacity ? 0 : last.steps;
               if (last.full && !now.full && last.opacity > 0.05) window.cut++;
+              if (other && now.opacity > 0.05) window.cut++;
               if (leaving && now.opacity === 0 && now.steps > 2) window.fadedOut++;
               before.set(video, now);
             });
@@ -221,6 +223,7 @@ public class SlideshowTests(RunningLinkivi linkivi)
         [
             new FilePayload { Name = "Visite.webm", MimeType = "video/webm", Buffer = video },
             new FilePayload { Name = "Hall.webm", MimeType = "video/webm", Buffer = video },
+            new FilePayload { Name = "Façade.jpg", MimeType = "image/jpeg", Buffer = MediaTests.Image(1920, 1080, SKColors.SteelBlue, SKEncodedImageFormat.Jpeg) },
         ]);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Importer" }).ClickAsync();
         await Assertions.Expect(page.Locator(".media-card", new() { HasText = "Visite" })).ToContainTextAsync("0:13 · ", new() { Timeout = 20_000 });
@@ -240,6 +243,10 @@ public class SlideshowTests(RunningLinkivi linkivi)
             await dialog.GetByText("Fondu au noir", new() { Exact = true }).ClickAsync();
             await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
             await Assertions.Expect(page.Locator(".content-row")).ToContainTextAsync("Fondu au noir");
+            // An image after the slideshow: its last video goes out through black too.
+            await page.GetByRole(AriaRole.Link, new() { Name = "Ajouter : Image" }).ClickAsync();
+            await dialog.Locator(".tile").First.DblClickAsync();
+            await Assertions.Expect(page.Locator(".content-row")).ToHaveCountAsync(2);
             await player.AddInitScriptAsync(OneDecoder);
         }
 
