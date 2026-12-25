@@ -5,6 +5,8 @@ export const videoNudgeMs = 5_000;
 export const videoGiveUpMs = 30_000;
 /** How long a ready video may take to start playing before it is skipped. */
 const videoPlayMs = 10_000;
+/** How long the first picture of a video that plays is waited for: a hidden layer may never tell it. */
+const firstPictureMs = 500;
 
 /** Empties a video no longer shown, so it gives back the device's video decoder (a Raspberry Pi has few). */
 export function release(video: HTMLVideoElement): void {
@@ -43,4 +45,16 @@ export async function playOrSkip(video: HTMLVideoElement): Promise<void> {
   } finally {
     window.clearTimeout(timer);
   }
+}
+
+/** The first picture is drawn: a fade that starts before it would be over, or cut, once a slow device draws. */
+export function firstPicture(video: HTMLVideoElement): Promise<void> {
+  if (typeof video.requestVideoFrameCallback !== "function") return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, firstPictureMs);
+    video.requestVideoFrameCallback(() => {
+      window.clearTimeout(timer);
+      resolve();
+    });
+  });
 }

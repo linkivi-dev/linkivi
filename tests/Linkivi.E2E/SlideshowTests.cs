@@ -167,8 +167,49 @@ public class SlideshowTests(RunningLinkivi linkivi)
         })()
         """;
 
-    [Fact]
-    public async Task A_video_at_its_end_gives_way_to_the_next_one_without_starting_again()
+    /// <summary>A device that decodes one video at a time, as a Raspberry Pi may: a video waits to load until the others are emptied.</summary>
+    private const string OneDecoder = """
+        (() => {
+          const own = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+          Object.defineProperty(HTMLMediaElement.prototype, "src", {
+            get: own.get,
+            set(source) {
+              const load = () => {
+                if ([...document.querySelectorAll("video")].some((other) => other !== this && other.getAttribute("src"))) setTimeout(load, 20);
+                else own.set.call(this, source);
+              };
+              load();
+            },
+          });
+        })()
+        """;
+
+    /// <summary>Counts the videos that go dark by steps, and those emptied while they are still seen.</summary>
+    private const string WatchFades = """
+        (() => {
+          window.fadedOut = 0;
+          window.cut = 0;
+          const before = new Map();
+          const watch = () => {
+            document.querySelectorAll("video.layer").forEach((video) => {
+              const now = { opacity: Number(getComputedStyle(video).opacity), full: !!video.getAttribute("src"), steps: 0 };
+              const last = before.get(video) ?? now;
+              const leaving = now.opacity < last.opacity;
+              now.steps = leaving ? last.steps + 1 : now.opacity > last.opacity ? 0 : last.steps;
+              if (last.full && !now.full && last.opacity > 0.05) window.cut++;
+              if (leaving && now.opacity === 0 && now.steps > 2) window.fadedOut++;
+              before.set(video, now);
+            });
+            requestAnimationFrame(watch);
+          };
+          watch();
+        })()
+        """;
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_video_at_its_end_gives_way_to_the_next_one_without_starting_again(bool throughBlack)
     {
         var page = await linkivi.NewPageAsync("fr-CH");
         await AccountJourneys.SignUpAndVerifyAsync(linkivi, page, AccountJourneys.NewEmail());
@@ -192,8 +233,16 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await dialog.Locator(".tile", new() { HasText = "Hall" }).ClickAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Créer le diaporama" }).ClickAsync();
         await Assertions.Expect(page.Locator(".content-row")).ToContainTextAsync("2 vidéos");
-
         var player = await linkivi.NewPageAsync("fr-CH");
+        if (throughBlack)
+        {
+            await page.Locator(".content-row").GetByRole(AriaRole.Link).First.ClickAsync();
+            await dialog.GetByText("Fondu au noir", new() { Exact = true }).ClickAsync();
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Enregistrer" }).ClickAsync();
+            await Assertions.Expect(page.Locator(".content-row")).ToContainTextAsync("Fondu au noir");
+            await player.AddInitScriptAsync(OneDecoder);
+        }
+
         await player.GotoAsync("/player");
         var digits = player.Locator(".code-screen .digits");
         await Assertions.Expect(digits).ToHaveTextAsync(new Regex(@"^\d{3} \d{3}$"));
@@ -205,9 +254,15 @@ public class SlideshowTests(RunningLinkivi linkivi)
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Connecter" }).ClickAsync();
         await Assertions.Expect(player.Locator("video.layer.visible")).ToHaveCountAsync(1);
         await player.EvaluateAsync(WatchVideos);
+        await player.EvaluateAsync(WatchFades);
 
         await player.WaitForFunctionAsync("() => window.videosShown >= 3", null, new() { Timeout = 40_000 });
         Assert.Equal(0, await player.EvaluateAsync<int>("() => window.restarts"));
+        if (throughBlack)
+        {
+            Assert.Equal(2, await player.EvaluateAsync<int>("() => window.fadedOut"));
+            Assert.Equal(0, await player.EvaluateAsync<int>("() => window.cut"));
+        }
     }
 
     /// <summary>Rules 39 to 39 ter: the speed goes with the transition, and each choice plays the next image in the preview; « Glisser » and « Lent » at the end.</summary>

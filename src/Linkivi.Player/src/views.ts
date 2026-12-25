@@ -2,10 +2,10 @@
 import type { News } from "./feed/news.ts";
 import type { Forecast } from "./weather/forecast.ts";
 import { dress, frameOf, move, type Clip } from "./dress.ts";
-import { clipAt, playClip, playsOf } from "./clip.ts";
+import { playClip } from "./clip.ts";
 import { framing, motionOf, type Look } from "./look.ts";
 import { logoLetters } from "./boot.ts";
-import { plainFade, type Transition } from "./transition.ts";
+import { faded, plainFade, type Transition } from "./transition.ts";
 import { mirrorClasses, turnClass } from "./turn.ts";
 import { WidgetLayer, type Widget } from "./widgets.ts";
 import { fitInto, drawPage, fontsReady } from "./composition/render.ts";
@@ -13,7 +13,8 @@ import { fontsOf, type Page } from "./composition/page.ts";
 import type { FeedState } from "./composition/rss.ts";
 import { drawFeed, type FeedArticle, type FeedShow } from "./feed/render.ts";
 import { articleAt, type FeedTexts } from "./feed/when.ts";
-import { playOrSkip, release, Unplayable, videoFailure, videoGiveUpMs, videoNudgeMs } from "./video.ts";
+import { prepareVideo } from "./prepareVideo.ts";
+import { firstPicture, release } from "./video.ts";
 import { nativeBridge } from "./native.ts";
 import { browserReadsH264, nativeVideo, videoBridge } from "./nativeVideo.ts";
 import { drawDocument, type PageSource } from "./document/render.ts";
@@ -302,9 +303,15 @@ export class Stage {
   /**
    * Loads the video in a hidden layer from the start of its clip, with its sound when it has some and the device lets
    * it (otherwise without), dresses it, then fades it in; the clip plays as many times as chosen, then stays on its last picture (rules 4 and 7).
+   * Through black, what is shown goes out first (players.md, rule 7 ter).
    */
   async showVideo(source: string, clip: Clip, look: Look, transition: Transition): Promise<void> {
     const turn = ++this.asked;
+    const black = transition.mode === "fade-black";
+    if (black) {
+      await this.goOut(transition);
+      if (turn !== this.asked) throw overtaken();
+    }
     const back = this.videos[1 - this.frontVideo];
     back.dataset.start = String(clip.start);
     back.dataset.end = clip.end === null ? "" : String(clip.end);
@@ -314,7 +321,9 @@ export class Stage {
     back.dataset.loading = mine;
     const own = () => back.dataset.loading === mine;
     try {
-      await this.prepare(back, source, clip);
+      // The video in front is emptied when the one in the back never gets ready: a Raspberry Pi may not decode two videos at once.
+      await prepareVideo(back, source, clip, () => release(this.videos[this.frontVideo]));
+      if (black) await firstPicture(back);
     } catch (error) {
       if (own()) {
         delete back.dataset.loading;
@@ -333,62 +342,6 @@ export class Stage {
     this.reveal(back, transition);
     // A video of a single picture keeps the second of its content, instead of coming back without pause.
     this.clipOver = back.duration - clip.start >= 1 ? clip.over : undefined;
-  }
-
-  /** Loads the video at the start of its clip (or where a synchronized zone stands) and starts it, or fails. */
-  private async prepare(back: HTMLVideoElement, source: string, clip: Clip): Promise<void> {
-    await new Promise<void>((resolve, reject) => {
-      // A video waiting in the back may never get ready on its own (Chromium of a Raspberry Pi): it is asked to play after a moment,
-      // and given up after a while, so the loop goes on instead of the video in front playing again and again (players.md, rule 12).
-      // The video in front is emptied too: a Raspberry Pi may not decode two videos at once.
-      const nudge = window.setTimeout(() => {
-        release(this.videos[this.frontVideo]);
-        back.muted = true;
-        void back.play().catch(() => undefined);
-      }, videoNudgeMs);
-      const giveUp = window.setTimeout(() => failed(), videoGiveUpMs);
-      const done = () => {
-        window.clearTimeout(nudge);
-        window.clearTimeout(giveUp);
-        back.removeEventListener("canplay", ready);
-        back.removeEventListener("loadeddata", ready);
-        back.removeEventListener("error", failed);
-      };
-      const ready = () => {
-        done();
-        resolve();
-      };
-      const failed = () => {
-        done();
-        reject(new Unplayable(videoFailure("load", back)));
-      };
-      back.addEventListener("canplay", ready);
-      back.addEventListener("loadeddata", ready);
-      back.addEventListener("error", failed);
-      const at = clip.start + Math.max(0, clip.elapsed?.() ?? 0);
-      if (back.src === source) {
-        back.currentTime = at;
-        if (back.readyState >= 2) ready();
-      } else {
-        back.src = source;
-        back.currentTime = at;
-      }
-    });
-    const fileEnd = Number.isFinite(back.duration) ? back.duration : clip.start + clip.seconds;
-    const length = Math.min(clip.end ?? fileEnd, fileEnd) - clip.start;
-    const plays = playsOf(clip.seconds, clip.end === null ? length : clip.end - clip.start);
-    const now = clipAt(clip.start, length, plays, clip.elapsed?.() ?? 0);
-    if (clip.elapsed && Math.abs(back.currentTime - now.at) > 0.25) back.currentTime = now.at;
-    back.dataset.left = String(now.left);
-    back.muted = clip.volume <= 0;
-    back.volume = Math.min(1, Math.max(0, clip.volume / 100));
-    try {
-      await playOrSkip(back);
-    } catch (error) {
-      if (back.muted || !(error instanceof Error) || error.name !== "NotAllowedError") throw error;
-      back.muted = true;
-      await playOrSkip(back);
-    }
   }
 
   /** The note at the bottom of the screen: what is loading (with a spinner when `busy`), or nothing. */
@@ -449,8 +402,24 @@ export class Stage {
   }
 
   /**
+   * First half of a transition through black: what is shown goes out while nothing else is asked of the device, then the videos give
+   * back their decoder, so that the next one gets ready in the black (players.md, rule 7 ter).
+   */
+  private async goOut({ mode, milliseconds }: Transition): Promise<void> {
+    this.clipOver = undefined;
+    this.stage.dataset.transition = mode;
+    this.stage.style.setProperty("--transition", `${milliseconds}ms`);
+    const leaving = [...this.stage.querySelectorAll<HTMLElement>(":scope > .layer.visible:not(.parts), :scope > .backdrop.visible")];
+    leaving.forEach((layer) => layer.classList.remove("visible"));
+    await faded(leaving, milliseconds / 2);
+    this.videos.forEach((video) => {
+      if (!video.classList.contains("visible") && !video.dataset.loading) release(video);
+    });
+  }
+
+  /**
    * Shows this layer alone, with its backdrop; the videos no longer shown stop. `transition` is how it comes in (applications.md,
-   * rule 39): « fade » (the default), « fade-black » (the old one goes out before the new one comes in), « none », or « slide »
+   * rule 39): « fade » (the default), « fade-black » (it comes in from the black `goOut` left), « none », or « slide »
    * (the new one pushes the old one to the left), in `milliseconds` (rule 39 bis).
    */
   private reveal(layer: HTMLElement | null, { mode, milliseconds }: Transition = plainFade): void {
