@@ -68,7 +68,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await RunningLinkivi.CaptureAsync(page, "reglages-catalogue");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Équipe et agenda" }).ClickAsync();
-        await Assertions.Expect(tiles).ToHaveCountAsync(2);
+        await Assertions.Expect(tiles).ToHaveCountAsync(4);
         await Assertions.Expect(tiles.Filter(new() { HasText = "Calendrier Outlook" })).ToContainTextAsync("Bientôt");
 
         await store.GetByRole(AriaRole.Link, new() { Name = "Web et infos" }).ClickAsync();
@@ -82,7 +82,7 @@ public class SettingsAppsTests(RunningLinkivi linkivi)
         await Assertions.Expect(featured).ToHaveAttributeAsync("data-featured", first!);
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.Locator("[data-store-search]").FillAsync("google");
-        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(4);
+        await Assertions.Expect(tiles.Locator("visible=true")).ToHaveCountAsync(5);
         await Assertions.Expect(featured).ToBeHiddenAsync();
         await store.GetByRole(AriaRole.Link, new() { Name = "Médias" }).ClickAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);

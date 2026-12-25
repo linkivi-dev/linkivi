@@ -657,6 +657,15 @@
   <data name="CatOneDriveSub" xml:space="preserve"><value>Images, videos, PDFs</value></data>
   <data name="CatOneDriveHint" xml:space="preserve"><value>Images, videos and PDFs kept in OneDrive.</value></data>
   <data name="CatOneDriveLong" xml:space="preserve"><value>Images, videos and PDFs chosen in your OneDrive, one after the other on your screens.</value></data>
+  <data name="HintCalendarLink" xml:space="preserve"><value>An ICS link</value></data>
+  <data name="CatCalendarLink" xml:space="preserve"><value>ICS calendar</value></data>
+  <data name="CatCalendarLinkSub" xml:space="preserve"><value>Outlook, iCloud, Infomaniak…</value></data>
+  <data name="CatCalendarLinkHint" xml:space="preserve"><value>The events of a calendar, from its link.</value></data>
+  <data name="CatCalendarLinkLong" xml:space="preserve"><value>The events of one or more calendars, from their ICS link: today and the next days.</value></data>
+  <data name="CatGoogleCalendar" xml:space="preserve"><value>Google Calendar</value></data>
+  <data name="CatGoogleCalendarSub" xml:space="preserve"><value>Events of your calendars</value></data>
+  <data name="CatGoogleCalendarHint" xml:space="preserve"><value>The events of the calendars of your Google account.</value></data>
+  <data name="CatGoogleCalendarLong" xml:space="preserve"><value>The events of one or more calendars of your Google account: today and the next days.</value></data>
   <data name="CatTeams" xml:space="preserve"><value>Microsoft Teams</value></data>
   <data name="CatTeamsSub" xml:space="preserve"><value>Posts of a channel</value></data>
   <data name="CatTeamsHint" xml:space="preserve"><value>The latest posts of a channel.</value></data>
