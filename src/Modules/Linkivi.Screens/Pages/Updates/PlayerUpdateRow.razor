@@ -1,8 +1,8 @@
-@* The line of a player: its device, its version, where its update stands (ecrans.md, rule 65). *@
+@* The line of a player: its device, its version, then where its update stands or its button (ecrans.md, rule 65). *@
 @inject IStringLocalizer<UpdateText> T
 
 <li class="player-row" data-player="@Player.ScreenId" data-line="@Player.Line">
-  <div class="player-name">@Player.Name<span class="hint">@UpdateWords.Device(Player, T)</span></div>
+  <div class="player-name">@Player.Name@if (Place.Length > 0) { <span class="hint">@Place</span> }</div>
   <div class="player-version">
     @if (Player.IsLate)
     {
@@ -10,66 +10,76 @@
     }
     else if (Player.Line is not (PlayerLine.Browser or PlayerLine.NeverConnected))
     {
-      <b>@Player.Version</b>
+      @Player.Version
     }
   </div>
-  <div class="player-state">
-    <span class="tag @Look">@(Player.Line == PlayerLine.Downloading ? T["LineDownloading", Player.Percent] : T["Line" + Player.Line])</span>
+  <div class="player-end">
     @if (Player.Line == PlayerLine.Downloading)
     {
-      <span class="progress" role="progressbar" aria-label="@T["DownloadOf", Player.Name]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Player.Percent"><span style="width: @(Player.Percent)%"></span></span>
+      <div class="player-state is-wide">
+        <span class="player-quiet">@T["LineDownloading", Player.Percent]</span>
+        <span class="progress" role="progressbar" aria-label="@T["DownloadOf", Player.Name]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Player.Percent"><span style="width: @(Player.Percent)%"></span></span>
+      </div>
     }
-    else if (Hint is { } hint)
+    else if (Look is not null || Hint is not null)
     {
-      <span class="hint">@hint</span>
+      <div class="player-state @(Hint is null ? null : "is-wide")">
+        @if (Look is { } look)
+        {
+          <span class="@look">@T["Line" + Player.Line]</span>
+        }
+        @if (Hint is { } hint)
+        {
+          <span class="hint">@hint</span>
+        }
+      </div>
     }
-  </div>
-  <div class="player-act">
-    @if (CanEdit && Player.Ready)
+    @if (CanAsk)
     {
       var again = Player.Line == PlayerLine.Failed;
-      <button class="btn btn-secondary" type="submit" form="@PlayerUpdatesPage.FormId" name="Do" value="@Player.ScreenId" data-show="@(Player.OnDevice ? "none" : "update")"
-              aria-label="@T[again ? "RetryOf" : "UpdateOf", Player.Name]"><Icon Name="@(again ? "refresh" : "download")" Class="i-sm" />@T[again ? "Retry" : "Update"]</button>
+      <div class="player-act">
+        <button class="btn btn-secondary" type="submit" form="@PlayerUpdatesPage.FormId" name="Do" value="@Player.ScreenId" data-show="@(Player.OnDevice ? "none" : "update")"
+                aria-label="@T[again ? "RetryOf" : "UpdateOf", Player.Name]"><Icon Name="@(again ? "refresh" : "download")" Class="i-sm" />@T[again ? "Retry" : "Update"]</button>
+      </div>
     }
   </div>
-  @if (Note is var (icon, look, text))
-  {
-    <div class="remote-note @look"><Icon Name="@icon" Class="i-sm" /><span>@text</span></div>
-  }
 </li>
 
 @code {
   [Parameter, EditorRequired]
   public PlayerStatus Player { get; set; } = null!;
 
+  /// <summary>Several zones on the page: each line says its own.</summary>
+  [Parameter]
+  public bool ShowsZone { get; set; }
+
   [Parameter]
   public bool CanEdit { get; set; }
 
-  private string Look => Player.Line switch
+  private bool CanAsk => CanEdit && Player.Ready;
+
+  /// <summary>« Raspberry Pi · Accueil ».</summary>
+  private string Place => string.Join(" · ", new[] { UpdateWords.Device(Player, T), ShowsZone ? Player.Zone.Name : "" }.Where(part => part.Length > 0));
+
+  /// <summary>None where the button or the hint says it all.</summary>
+  private string? Look => Player.Line switch
   {
-    PlayerLine.Current => "tag-ok",
-    PlayerLine.Available or PlayerLine.TooOld or PlayerLine.Setup or PlayerLine.ToConfirm => "tag-warn",
-    PlayerLine.Waiting or PlayerLine.Downloading or PlayerLine.Installing => "tag-sync",
-    PlayerLine.Failed or PlayerLine.Offline => "tag-off",
-    _ => "",
+    PlayerLine.Current or PlayerLine.Browser or PlayerLine.Store or PlayerLine.NeverConnected => "player-quiet",
+    PlayerLine.Available when !CanAsk => "tag tag-warn",
+    PlayerLine.ToConfirm => "tag tag-warn",
+    PlayerLine.Waiting or PlayerLine.Installing => "tag tag-sync",
+    PlayerLine.Failed or PlayerLine.Offline => "tag tag-off",
+    _ => null,
   };
 
   private string? Hint => Player.Line switch
   {
-    PlayerLine.Waiting => T["HintWaiting"],
+    PlayerLine.Available when Player.OnDevice => T["HintOnDevice"],
     PlayerLine.Installing => T["HintInstalling"],
+    PlayerLine.ToConfirm => T["HintToConfirm"],
     PlayerLine.Failed => UpdateWords.Why(Player.Failure, T),
-    PlayerLine.Offline when Player.IsLate => T["HintOffline"],
-    _ => null,
-  };
-
-  private (string Icon, string Look, string Text)? Note => Player.Line switch
-  {
-    PlayerLine.Available when Player.OnDevice => ("alert", "is-warn", T["NoteOnDevice"]),
-    PlayerLine.ToConfirm => ("alert", "is-warn", T["NoteToConfirm"]),
-    PlayerLine.Setup => ("info", "", T["NoteSetup"]),
-    PlayerLine.TooOld when Player.Type == OfferedPlayers.RaspberryPi => ("moon", "", T["NoteTonight"]),
-    PlayerLine.TooOld => ("info", "", T["NoteTooOld"]),
+    PlayerLine.Setup => T["HintSetup"],
+    PlayerLine.TooOld => T[Player.Type == OfferedPlayers.RaspberryPi ? "HintTonight" : "HintTooOld"],
     _ => null,
   };
 }

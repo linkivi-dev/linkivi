@@ -28,25 +28,33 @@ public class ReleaseNotesTests
         var now = ReleaseNotes.For(known, Both);
         var later = ReleaseNotes.For("9.0.1", Both);
 
-        Assert.Equal(known, now.Latest?.Version);
-        Assert.DoesNotContain(now.Before, r => r.Version == known);
-        Assert.All(now.Before, r => Assert.False(OfferedPlayers.IsLater(r.Version, known)));
+        Assert.Equal(known, now[0].Version);
+        Assert.DoesNotContain(now.Skip(1), r => r.Version == known);
+        Assert.All(now.Skip(1), r => Assert.False(OfferedPlayers.IsLater(r.Version, known)));
         if (ReleaseNotes.All[0].Version is null)
         {
-            Assert.Equal("9.0.1", later.Latest?.Version);
-            Assert.Equal(known, later.Before[0].Version);
+            Assert.Equal("9.0.1", later[0].Version);
+            Assert.Equal(known, later[1].Version);
         }
     }
 
     [Fact]
     public void Only_what_concerns_the_players_of_the_client_is_said()
     {
-        var (latest, before) = ReleaseNotes.For("9.0.1", new HashSet<string> { OfferedPlayers.RaspberryPi });
-        var notes = before.Append(latest).OfType<Release>().SelectMany(r => r.Better.Concat(r.Fixed)).ToList();
+        var releases = ReleaseNotes.For("9.0.1", new HashSet<string> { OfferedPlayers.RaspberryPi });
+        var notes = releases.SelectMany(r => r.Better.Concat(r.Fixed)).ToList();
 
         Assert.NotEmpty(notes);
         Assert.DoesNotContain(notes, n => n.Player == OfferedPlayers.Android);
-        Assert.Null(ReleaseNotes.For("9.0.1", new HashSet<string>()).Latest);
+        Assert.Empty(ReleaseNotes.For("9.0.1", new HashSet<string>()));
+    }
+
+    [Fact]
+    public void A_version_has_its_day_whatever_players_its_notes_concern()
+    {
+        Assert.All(ReleaseNotes.All.Where(r => r.Version is not null), r => Assert.Equal(r.Date, ReleaseNotes.DateOf(r.Version!)));
+        Assert.Equal(ReleaseNotes.All[0].Version is null ? ReleaseNotes.All[0].Date : null, ReleaseNotes.DateOf("9.0.1"));
+        Assert.Null(ReleaseNotes.DateOf("0.1"));
     }
 
     [Theory]

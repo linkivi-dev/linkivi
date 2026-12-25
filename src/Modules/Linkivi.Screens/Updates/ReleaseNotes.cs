@@ -11,17 +11,19 @@ internal static class ReleaseNotes
 {
     public static readonly IReadOnlyList<Release> All = Read();
 
-    /// <summary>The notes of the version offered, and those before it, with only what concerns these types of players.</summary>
-    public static (Release? Latest, IReadOnlyList<Release> Before) For(string? version, IReadOnlySet<string> types)
-    {
-        var known = All.Where(r => r.Version is null
-                ? OfferedPlayers.IsLater(version, All.FirstOrDefault(o => o.Version is not null)?.Version ?? "0.0")
-                : !OfferedPlayers.IsLater(r.Version, version))
+    /// <summary>The notes of the version offered, then those before it, with only what concerns these types of players.</summary>
+    public static IReadOnlyList<Release> For(string? version, IReadOnlySet<string> types) =>
+        All.Where(r => r.Version is null ? IsUnnumbered(version) : !OfferedPlayers.IsLater(r.Version, version))
             .Select(r => r with { Version = r.Version ?? version, Better = Only(r.Better, types), Fixed = Only(r.Fixed, types) })
             .Where(r => r.Better.Count + r.Fixed.Count > 0).ToList();
-        var latest = known.FirstOrDefault() is { } first && first.Version == version ? first : null;
-        return (latest, latest is null ? known : known.Skip(1).ToList());
-    }
+
+    /// <summary>The day of this version, whatever players its notes concern.</summary>
+    public static DateOnly? DateOf(string version) =>
+        All.FirstOrDefault(r => r.Version is null ? IsUnnumbered(version) : r.Version == version)?.Date;
+
+    /// <summary>Later than every version with a number: the notes without one are its own.</summary>
+    private static bool IsUnnumbered(string? version) =>
+        OfferedPlayers.IsLater(version, All.FirstOrDefault(r => r.Version is not null)?.Version ?? "0.0");
 
     private static List<ReleaseNote> Only(IReadOnlyList<ReleaseNote> notes, IReadOnlySet<string> types) =>
         notes.Where(n => n.Player is null ? types.Count > 0 : types.Contains(n.Player)).ToList();

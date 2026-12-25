@@ -12,68 +12,33 @@
   <data name="EmptyTitle" xml:space="preserve"><value>Aucun écran pour l’instant</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Connectez un premier écran : la version de son player s’affichera ici.</value></data>
   <data name="Connect" xml:space="preserve"><value>Connecter un écran</value></data>
-  <data name="LatestLabel" xml:space="preserve"><value>Dernière version</value></data>
   <data name="AllCurrent" xml:space="preserve"><value>Tous vos players sont à jour</value></data>
-  <data name="AvailableTitle" xml:space="preserve"><value>Mise à jour disponible · version {0}</value></data>
   <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="ConcernedOne" xml:space="preserve"><value>1 player concerné</value></data>
-  <data name="ConcernedMany" xml:space="preserve"><value>{0} players concernés</value></data>
-  <data name="ConcernedParts" xml:space="preserve"><value>{0} : {1}</value></data>
-  <data name="PartReadyOne" xml:space="preserve"><value>1 prêt</value></data>
-  <data name="PartReadyMany" xml:space="preserve"><value>{0} prêts</value></data>
-  <data name="PartGoingOne" xml:space="preserve"><value>1 en cours</value></data>
-  <data name="PartGoingMany" xml:space="preserve"><value>{0} en cours</value></data>
-  <data name="PartOnDeviceOne" xml:space="preserve"><value>1 avec confirmation sur l’appareil</value></data>
-  <data name="PartOnDeviceMany" xml:space="preserve"><value>{0} avec confirmation sur l’appareil</value></data>
-  <data name="PartToConfirmOne" xml:space="preserve"><value>1 à confirmer sur l’appareil</value></data>
-  <data name="PartToConfirmMany" xml:space="preserve"><value>{0} à confirmer sur l’appareil</value></data>
-  <data name="PartByHandOne" xml:space="preserve"><value>1 pas encore à distance</value></data>
-  <data name="PartByHandMany" xml:space="preserve"><value>{0} pas encore à distance</value></data>
-  <data name="PartOfflineOne" xml:space="preserve"><value>1 hors ligne</value></data>
-  <data name="PartOfflineMany" xml:space="preserve"><value>{0} hors ligne</value></data>
   <data name="UpdateAll" xml:space="preserve"><value>Tout mettre à jour ({0})</value></data>
-  <data name="Interrupts" xml:space="preserve"><value>L’écran continue de diffuser pendant le téléchargement, puis s’interrompt une dizaine de secondes.</value></data>
   <data name="WarnTitle" xml:space="preserve"><value>Android 9 à 11 : la mise à jour n’est pas automatique</value></data>
   <data name="NotAutomatic" xml:space="preserve"><value>La mise à jour n’est pas automatique</value></data>
   <data name="WarnText" xml:space="preserve"><value>Quelqu’un doit toucher « Installer » sur l’appareil. La question reste à l’écran, à la place de vos contenus, tant que personne n’y répond.</value></data>
   <data name="Better" xml:space="preserve"><value>Améliorations</value></data>
   <data name="Fixed" xml:space="preserve"><value>Correctifs</value></data>
   <data name="ReadOnly" xml:space="preserve"><value>Vous voyez les versions. Pour mettre à jour un player, demandez à un administrateur.</value></data>
-  <data name="FilterLabel" xml:space="preserve"><value>Players montrés</value></data>
-  <data name="FilterLate" xml:space="preserve"><value>À mettre à jour ({0})</value></data>
-  <data name="FilterAll" xml:space="preserve"><value>Tous ({0})</value></data>
-  <data name="ZoneLabel" xml:space="preserve"><value>Zone {0}</value></data>
-  <data name="PlayersOne" xml:space="preserve"><value>1 player</value></data>
-  <data name="PlayersMany" xml:space="preserve"><value>{0} players</value></data>
-  <data name="NoneLate" xml:space="preserve"><value>Aucun player à mettre à jour.</value></data>
-  <data name="Before" xml:space="preserve"><value>Versions précédentes</value></data>
   <data name="LineCurrent" xml:space="preserve"><value>À jour</value></data>
   <data name="LineBrowser" xml:space="preserve"><value>Toujours à jour</value></data>
   <data name="LineStore" xml:space="preserve"><value>Mis à jour par Google Play</value></data>
   <data name="LineNeverConnected" xml:space="preserve"><value>Jamais connecté</value></data>
   <data name="LineAvailable" xml:space="preserve"><value>Mise à jour disponible</value></data>
-  <data name="LineTooOld" xml:space="preserve"><value>Mise à jour disponible</value></data>
-  <data name="LineSetup" xml:space="preserve"><value>Mise à jour disponible</value></data>
   <data name="LineOffline" xml:space="preserve"><value>Hors ligne</value></data>
   <data name="LineWaiting" xml:space="preserve"><value>En attente</value></data>
   <data name="LineDownloading" xml:space="preserve"><value>Téléchargement {0} %</value></data>
   <data name="LineInstalling" xml:space="preserve"><value>Installation</value></data>
-  <data name="LineToConfirm" xml:space="preserve"><value>À confirmer sur l’appareil</value></data>
+  <data name="LineToConfirm" xml:space="preserve"><value>À confirmer</value></data>
   <data name="LineFailed" xml:space="preserve"><value>Échec</value></data>
-  <data name="HintWaiting" xml:space="preserve"><value>Après l’écran en cours.</value></data>
-  <data name="HintInstalling" xml:space="preserve"><value>L’écran s’interrompt une dizaine de secondes.</value></data>
-  <data name="HintOffline" xml:space="preserve"><value>À mettre à jour quand l’écran reviendra.</value></data>
-  <data name="NoteOnDevice" xml:space="preserve"><value>La mise à jour n’est pas automatique : quelqu’un doit toucher « Installer » sur l’appareil.</value></data>
-  <data name="NoteToConfirm" xml:space="preserve"><value>Touchez « Installer » sur l’appareil. La question reste à l’écran, à la place de vos contenus, tant que personne n’y répond.</value></data>
-  <data name="NoteSetup" xml:space="preserve"><value>L’appareil n’autorise pas encore la mise à jour à distance. Sur l’appareil, ouvrez les réglages cachés, puis Actions, et activez « Démarrer à l’allumage » et « Installer ». À faire une seule fois.</value></data>
-  <data name="NoteTooOld" xml:space="preserve"><value>Cette version ne peut pas être mise à jour à distance. Sur l’appareil, ouvrez les réglages cachés, puis Actions › Installer. À faire une seule fois.</value></data>
-  <data name="NoteTonight" xml:space="preserve"><value>Se mettra à jour seul cette nuit, entre 3 h et 4 h.</value></data>
+  <data name="HintInstalling" xml:space="preserve"><value>Coupure d’une dizaine de secondes.</value></data>
   <data name="WhyOffline" xml:space="preserve"><value>Hors ligne : laissé de côté.</value></data>
-  <data name="WhySilent" xml:space="preserve"><value>L’écran n’a pas reçu la demande. Il garde sa version.</value></data>
-  <data name="WhyDownload" xml:space="preserve"><value>Téléchargement interrompu. L’écran garde sa version.</value></data>
-  <data name="WhyInstall" xml:space="preserve"><value>L’installation n’a pas abouti. L’écran garde sa version.</value></data>
+  <data name="WhySilent" xml:space="preserve"><value>L’écran n’a pas reçu la demande.</value></data>
+  <data name="WhyDownload" xml:space="preserve"><value>Téléchargement interrompu.</value></data>
+  <data name="WhyInstall" xml:space="preserve"><value>L’installation n’a pas abouti.</value></data>
   <data name="WhyLost" xml:space="preserve"><value>L’écran n’a plus donné de nouvelles pendant la mise à jour. Vérifiez-le sur place.</value></data>
-  <data name="WhyRefused" xml:space="preserve"><value>Refusée sur l’appareil. L’écran garde sa version.</value></data>
+  <data name="WhyRefused" xml:space="preserve"><value>Refusée sur l’appareil.</value></data>
   <data name="WhyUnanswered" xml:space="preserve"><value>Personne n’a répondu sur l’appareil en une journée.</value></data>
   <data name="WhyUnsupported" xml:space="preserve"><value>L’appareil n’autorise pas la mise à jour à distance.</value></data>
   <data name="Update" xml:space="preserve"><value>Mettre à jour</value></data>
@@ -110,4 +75,16 @@
   <data name="TrayTouch" xml:space="preserve"><value>À confirmer sur l’appareil : touchez « Installer ».</value></data>
   <data name="TrayCurrent" xml:space="preserve"><value>Version {0}, à jour</value></data>
   <data name="TrayLeft" xml:space="preserve"><value>Pas mis à jour : arrêt après l’échec</value></data>
+  <data name="TrayKept" xml:space="preserve"><value>L’écran garde sa version.</value></data>
+  <data name="LateOne" xml:space="preserve"><value>1 player à mettre à jour</value></data>
+  <data name="LateMany" xml:space="preserve"><value>{0} players à mettre à jour</value></data>
+  <data name="CurrentOne" xml:space="preserve"><value>1 player à jour</value></data>
+  <data name="CurrentMany" xml:space="preserve"><value>{0} players à jour</value></data>
+  <data name="SeeNews" xml:space="preserve"><value>Voir les nouveautés</value></data>
+  <data name="News" xml:space="preserve"><value>Nouveautés</value></data>
+  <data name="HintOnDevice" xml:space="preserve"><value>Quelqu’un doit toucher « Installer » sur l’appareil.</value></data>
+  <data name="HintToConfirm" xml:space="preserve"><value>Touchez « Installer » sur l’appareil.</value></data>
+  <data name="HintSetup" xml:space="preserve"><value>Une seule fois, sur l’appareil : réglages cachés, Actions, activez « Démarrer à l’allumage » et « Installer ».</value></data>
+  <data name="HintTooOld" xml:space="preserve"><value>Une seule fois, sur l’appareil : réglages cachés, Actions, « Installer ».</value></data>
+  <data name="HintTonight" xml:space="preserve"><value>Se mettra à jour seul cette nuit.</value></data>
 </root>

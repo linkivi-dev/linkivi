@@ -10,7 +10,7 @@ namespace Linkivi.E2E;
 [Trait("Category", "E2E")]
 public class PlayerUpdateTests(RunningLinkivi linkivi)
 {
-    /// <summary>The app installs what the server offers, 1.0.42; the test says each step with <c>window.__state</c> and <c>window.__installed</c>.</summary>
+    /// <summary>The app installs what the server offers, 1.0.1042; the test says each step with <c>window.__state</c> and <c>window.__installed</c>.</summary>
     private static string Shell(string system, string update) => $$"""
         (() => {
           let state = "";
@@ -26,7 +26,7 @@ public class PlayerUpdateTests(RunningLinkivi linkivi)
             updated: () => state,
           };
           window.__state = (said) => { state = said; };
-          window.__installed = () => { localStorage.setItem("version", "1.0.42"); location.reload(); };
+          window.__installed = () => { localStorage.setItem("version", "1.0.1042"); location.reload(); };
         })();
         """;
 
@@ -46,9 +46,16 @@ public class PlayerUpdateTests(RunningLinkivi linkivi)
         await CountedAsync(page, settings, "3");
         await settings.ClickAsync();
         await Assertions.Expect(page).ToHaveURLAsync(new Regex("/settings/updates$"));
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Mise à jour disponible · version 1.0.42" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("Android 9 à 11 : la mise à jour n’est pas automatique")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "3 players à mettre à jour" })).ToBeVisibleAsync();
+        await Assertions.Expect(Row(page, "Accueil 3")).ToContainTextAsync("Quelqu’un doit toucher « Installer » sur l’appareil.");
         await RunningLinkivi.CaptureAsync(page, "maj-players-onglet");
+
+        // What the version brings, in a window.
+        await page.GetByRole(AriaRole.Link, new() { Name = "Voir les nouveautés" }).ClickAsync();
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Heading, new() { NameRegex = new Regex("^Version 1\\.0\\.480") })).ToBeVisibleAsync();
+        await RunningLinkivi.CaptureAsync(page, "maj-players-nouveautes");
+        await dialog.GetByRole(AriaRole.Link, new() { Name = "Fermer" }).ClickAsync();
+        await Assertions.Expect(dialog).ToHaveCountAsync(0);
 
         // The old Android stays out until ticked; the two others go, the second after the first.
         await page.GetByRole(AriaRole.Link, new() { Name = "Tout mettre à jour (2)" }).ClickAsync();
