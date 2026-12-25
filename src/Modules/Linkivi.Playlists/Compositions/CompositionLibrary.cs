@@ -155,24 +155,7 @@ internal sealed class CompositionLibrary(
             return PlaylistOutcome.NotFound;
         }
 
-        var items = await db.Items.Where(i => i.Application == Applications.Composition).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var gone = items.Where(i => Applications.CompositionOf(i.Application, i.Settings) == id).ToList();
-        var lists = gone.Select(i => i.PlaylistId).Distinct().ToList();
-        db.Items.RemoveRange(gone);
-        foreach (var playlist in await db.Playlists.Where(p => lists.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
-        {
-            var kept = await db.Items.Where(i => i.PlaylistId == playlist.Id).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
-            kept = kept.Except(gone).ToList();
-            for (var position = 0; position < kept.Count; position++)
-            {
-                kept[position].Position = position;
-            }
-
-            playlist.DraftRevision++;
-            playlist.UpdatedAt = clock.GetUtcNow();
-            await changes.KeepMediaLinksAsync(playlist, kept, cancellationToken).ConfigureAwait(false);
-        }
-
+        await changes.TakeOutAsync(Applications.Composition, i => Applications.CompositionOf(i.Application, i.Settings) == id, cancellationToken).ConfigureAwait(false);
         db.Library.Remove(found);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return PlaylistOutcome.Done;

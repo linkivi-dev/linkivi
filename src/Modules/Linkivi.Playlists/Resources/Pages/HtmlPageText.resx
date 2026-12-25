@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tab" xml:space="preserve"><value>HTML pages</value></data>
+  <data name="Media" xml:space="preserve"><value>Media</value></data>
+  <data name="New" xml:space="preserve"><value>New page</value></data>
+  <data name="Editor" xml:space="preserve"><value>Page editor</value></data>
+  <data name="Name" xml:space="preserve"><value>Page name</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="View" xml:space="preserve"><value>Show</value></data>
+  <data name="ViewCode" xml:space="preserve"><value>Code</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Restart" xml:space="preserve"><value>Restart the page</value></data>
+  <data name="landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Parts" xml:space="preserve"><value>Parts of the page</value></data>
+  <data name="Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Model" xml:space="preserve"><value>Template</value></data>
+  <data name="Model_blank" xml:space="preserve"><value>Blank page</value></data>
+  <data name="Model_announcement" xml:space="preserve"><value>Announcement</value></data>
+  <data name="Model_figures" xml:space="preserve"><value>Key figures</value></data>
+  <data name="Model_welcome" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Keys" xml:space="preserve"><value>Tab adds an indent. Escape, then Tab, to leave the code.</value></data>
+  <data name="FilesNone" xml:space="preserve"><value>Add images, fonts, videos or sounds, then insert them in the page.</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Add…</value></data>
+  <data name="Drop" xml:space="preserve"><value>Drop your page here</value></data>
+  <data name="DropHint" xml:space="preserve"><value>An .html file, or a .zip with its images. 20 MB at most.</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Import a page</value></data>
+  <data name="Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Weight" xml:space="preserve"><value>Size</value></data>
+  <data name="Search" xml:space="preserve"><value>Search for a page</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No page matches.</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No page yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Start from a template, write your own or import it.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="More" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="CopyOf" xml:space="preserve"><value>Copy of {0}</value></data>
+  <data name="UsedNone" xml:space="preserve"><value>In no playlist</value></data>
+  <data name="UsedOne" xml:space="preserve"><value>In 1 playlist</value></data>
+  <data name="UsedMany" xml:space="preserve"><value>In {0} playlists</value></data>
+  <data name="DoneSaved" xml:space="preserve"><value>Page saved.</value></data>
+  <data name="DoneImported" xml:space="preserve"><value>Page imported.</value></data>
+  <data name="DoneDuplicated" xml:space="preserve"><value>Page duplicated.</value></data>
+  <data name="DoneDeleted" xml:space="preserve"><value>Page deleted.</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="DeleteFree" xml:space="preserve"><value>No playlist uses it. The page is deleted for good.</value></data>
+  <data name="DeleteUsedOne" xml:space="preserve"><value>It is also removed from the playlist “{0}”. The screens change after “Publish”.</value></data>
+  <data name="DeleteUsedMany" xml:space="preserve"><value>It is also removed from {0} playlists: {1}. The screens change after “Publish”.</value></data>
+  <data name="PickTitle" xml:space="preserve"><value>Add a page</value></data>
+  <data name="PickedNone" xml:space="preserve"><value>Choose one or more pages</value></data>
+  <data name="Picked" xml:space="preserve"><value>Pages chosen: {0}, {1} seconds each</value></data>
+  <data name="PickAt" xml:space="preserve"><value>at position {0} of “{1}”</value></data>
+  <data name="PickAtEnd" xml:space="preserve"><value>at the end of “{0}”</value></data>
+  <data name="EditPage" xml:space="preserve"><value>Edit the page</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload the page each time</value></data>
+  <data name="ReloadHint" xml:space="preserve"><value>The animations start again.</value></data>
+  <data name="Blocked" xml:space="preserve"><value>Page stuck</value></data>
+  <data name="BlockedOn" xml:space="preserve"><value>“{0}” gets stuck on the screen “{1}”. The next content plays instead.</value></data>
+  <data name="SaveChanged" xml:space="preserve"><value>Someone else saved this page in the meantime. Copy your code, then open the page again.</value></data>
+  <data name="SaveGone" xml:space="preserve"><value>This page no longer exists.</value></data>
+  <data name="SaveNameMissing" xml:space="preserve"><value>Give the page a name.</value></data>
+  <data name="SaveUnreadable" xml:space="preserve"><value>One of the files cannot be used in a page.</value></data>
+  <data name="SaveFull" xml:space="preserve"><value>Your storage is full. Delete some media, then try again.</value></data>
+  <data name="ImportNoIndex" xml:space="preserve"><value>The index.html file is missing. It is the page that opens first. Add it to the zip.</value></data>
+  <data name="ImportFileRefused" xml:space="preserve"><value>“{0}” cannot be imported. Remove it from the zip. A page contains code, images, fonts, videos or sounds.</value></data>
+  <data name="ImportUnreadable" xml:space="preserve"><value>This file cannot be read. Choose an .html file or a .zip.</value></data>
+  <data name="ImportTooHeavy" xml:space="preserve"><value>This file is {0} MB, the maximum is 20 MB. Reduce the images or videos.</value></data>
+  <data name="ImportTooMuch" xml:space="preserve"><value>This page is too large: 500 files and 2 MB of code at most.</value></data>
+  <data name="JsOk" xml:space="preserve"><value>No error</value></data>
+  <data name="JsNet" xml:space="preserve"><value>Part of the page comes from the Internet: it will be missing offline.</value></data>
+  <data name="JsLine" xml:space="preserve"><value>Line {0}: {1}</value></data>
+  <data name="JsLineOf" xml:space="preserve"><value>Line {0} of {1}: {2}</value></data>
+  <data name="JsError" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="JsUndo" xml:space="preserve"><value>Get my code back</value></data>
+  <data name="JsSilent" xml:space="preserve"><value>The page no longer responds. An endless loop may have blocked it.</value></data>
+  <data name="JsNotDefined" xml:space="preserve"><value>“{0}” does not exist.</value></data>
+  <data name="JsNotFunction" xml:space="preserve"><value>“{0}” is not a known action.</value></data>
+  <data name="JsNotFound" xml:space="preserve"><value>this element cannot be found in the page.</value></data>
+  <data name="JsTwice" xml:space="preserve"><value>“{0}” is written twice.</value></data>
+  <data name="JsBrace" xml:space="preserve"><value>a bracket or brace is missing.</value></data>
+  <data name="JsUnexpected" xml:space="preserve"><value>“{0}” is not expected here. Check the line before too.</value></data>
+  <data name="JsQuote" xml:space="preserve"><value>a quotation mark is missing.</value></data>
+  <data name="JsStops" xml:space="preserve"><value>the code stops here. {0}</value></data>
+  <data name="JsCode" xml:space="preserve"><value>{0} code</value></data>
+  <data name="JsInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="JsRemove" xml:space="preserve"><value>Delete {0}</value></data>
+  <data name="JsMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="JsKb" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="JsWeight" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="JsFirst" xml:space="preserve"><value>Opens first</value></data>
+  <data name="JsIndex" xml:space="preserve"><value>Start page</value></data>
+  <data name="JsImages" xml:space="preserve"><value>Images: {0}</value></data>
+  <data name="JsOthers" xml:space="preserve"><value>Other files: {0}</value></data>
+  <data name="JsTooHeavy" xml:space="preserve"><value>This page is {0}, the maximum is 20 MB. Reduce the images or videos.</value></data>
+  <data name="JsNoNetwork" xml:space="preserve"><value>No connection. Your code is still here: try again.</value></data>
+  <data name="JsLoading" xml:space="preserve"><value>Reading the file…</value></data>
+  <data name="JsLoadFailed" xml:space="preserve"><value>The page could not be opened. Reload this window.</value></data>
+  <data name="JsNewName" xml:space="preserve"><value>New page</value></data>
+  <data name="JsTplEdit" xml:space="preserve"><value>Change the texts below</value></data>
+  <data name="JsTplColors" xml:space="preserve"><value>The two colours of the page</value></data>
+  <data name="JsTplPortrait" xml:space="preserve"><value>Portrait screen</value></data>
+  <data name="JsTplNoJs" xml:space="preserve"><value>This page does not need JavaScript.</value></data>
+  <data name="JsTplFigures" xml:space="preserve"><value>Change the figures here</value></data>
+  <data name="JsTplCount" xml:space="preserve"><value>The figures rise for one second</value></data>
+  <data name="JsTplClock" xml:space="preserve"><value>The time and date of the screen</value></data>
+  <data name="JsTplTitle" xml:space="preserve"><value>Your title</value></data>
+  <data name="JsTplEvent" xml:space="preserve"><value>Open day</value></data>
+  <data name="JsTplPlace" xml:space="preserve"><value>Head office, reception</value></data>
+  <data name="JsTplDay" xml:space="preserve"><value>Thursday</value></data>
+  <data name="JsTplDate" xml:space="preserve"><value>January, 10 am</value></data>
+  <data name="JsTplReview" xml:space="preserve"><value>Horizon SA in 2026</value></data>
+  <data name="JsTplClients" xml:space="preserve"><value>satisfied clients</value></data>
+  <data name="JsTplVisitors" xml:space="preserve"><value>visitors welcomed</value></data>
+  <data name="JsTplProjects" xml:space="preserve"><value>projects completed</value></data>
+  <data name="JsTplWelcome" xml:space="preserve"><value>Welcome to Head office</value></data>
+  <data name="JsTplFiguresName" xml:space="preserve"><value>Key figures</value></data>
+</root>

@@ -73,6 +73,30 @@ internal sealed class PlaylistChanges(PlaylistsDbContext db, PlaylistAccess acce
         return PlaylistOutcome.Done;
     }
 
+    /// <summary>
+    /// Takes the contents of an application that match out of every playlist, which then waits for « Publier »: what they show is being
+    /// deleted. Saved with the next change.
+    /// </summary>
+    public async Task TakeOutAsync(string application, Func<PlaylistItem, bool> matches, CancellationToken cancellationToken)
+    {
+        var gone = (await db.Items.Where(i => i.Application == application).ToListAsync(cancellationToken).ConfigureAwait(false)).Where(matches).ToList();
+        var lists = gone.Select(i => i.PlaylistId).Distinct().ToList();
+        db.Items.RemoveRange(gone);
+        foreach (var playlist in await db.Playlists.Where(p => lists.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var kept = await db.Items.Where(i => i.PlaylistId == playlist.Id).OrderBy(i => i.Position).ToListAsync(cancellationToken).ConfigureAwait(false);
+            kept = kept.Except(gone).ToList();
+            for (var position = 0; position < kept.Count; position++)
+            {
+                kept[position].Position = position;
+            }
+
+            playlist.DraftRevision++;
+            playlist.UpdatedAt = clock.GetUtcNow();
+            await KeepMediaLinksAsync(playlist, kept, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>The media of the draft and of the published version, read by <see cref="PlaylistMediaUsage"/>; saved with the next change.</summary>
     public async Task KeepMediaLinksAsync(Playlist playlist, List<PlaylistItem> items, CancellationToken cancellationToken)
     {

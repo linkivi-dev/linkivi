@@ -1,0 +1,127 @@
+@* The window of a Page HTML content (applications.md, rule 146; maquette applications-page-html.html, section 5): settings on the left, the page
+   itself on the right (pages.js). *@
+@inject IStringLocalizer<PlaylistText> P
+@inject IStringLocalizer<HtmlPageText> T
+
+<div class="overlay">
+  <form class="modal modal-preview content-window page-content" method="post" role="dialog" aria-modal="true" aria-labelledby="content-title" @formname="html-settings" @onsubmit="OnSubmit">
+    <AntiforgeryToken />
+    <input type="hidden" name="Input.Version" value="@Version" />
+    <div class="modal-head">
+      <h2 id="content-title" class="with-dot"><AppDot App="@Applications.HtmlPage" Small />@Content.Name</h2>
+      <a class="modal-close" href="@Back" aria-label="@P["Close"]"><Icon Name="x" /></a>
+    </div>
+    <div class="modal-split-media">
+      <div class="modal-body settings">
+        <fieldset class="rss-fields" disabled="@(!CanEdit)">
+        <div class="set">
+          <div class="media-pick">
+            @if (Content.HtmlDocumentId is { } saved)
+            {
+              <HtmlThumb Class="media-pick-thumb" PageId="Content.HtmlPage!.PageId" DocumentId="saved" />
+            }
+            <span class="media-pick-text"><b>@Content.HtmlPageName</b>
+              @if (CanEdit && CanWrite)
+              {
+                <a href="@EditHref(Content, ListId)">@T["EditPage"]</a>
+              }
+            </span>
+          </div>
+        </div>
+        <div class="set field @(Errors.ContainsKey("Name") ? "invalid" : "")">
+          <label for="content-name">@P["NameInPlaylist"]</label>
+          <input id="content-name" name="Name" value="@Values.Name" placeholder="@Content.HtmlPageName" maxlength="@ContentSettings.NameMaxLength" autocomplete="off" />
+          @if (Errors.ContainsKey("Name"))
+          {
+            <span class="error">@P["NameTooLong", ContentSettings.NameMaxLength]</span>
+          }
+        </div>
+        <div class="set line @(Errors.ContainsKey("Duration") ? "invalid" : "")">
+          <label class="line-label" for="html-duration">@P["Duration"]</label>
+          <span class="row-inline"><Stepper Id="html-duration" Name="Duration" Value="@Values.Duration" Kind="duration" Min="Applications.MinSeconds" Max="Applications.MaxSeconds" Step="5"
+                   MinusLabel="@P["DurationLess"]" PlusLabel="@P["DurationMore"]" /></span>
+          @if (Errors.ContainsKey("Duration"))
+          {
+            <span class="error">@P["DurationInvalid"]</span>
+          }
+        </div>
+        <TransitionField Transition="@Values.Transition" Speed="@Values.TransitionSpeed" />
+        <div class="set field">
+          <label class="switch"><span>@T["Reload"]</span><input class="sr-only" type="checkbox" name="Reload" value="on" checked="@Values.Reload" /><span class="track" aria-hidden="true"></span></label>
+          <span class="hint">@T["ReloadHint"]</span>
+        </div>
+        <PeriodFields On="Values.Period" From="@Values.From" To="@Values.To" Errors="Errors" />
+        </fieldset>
+      </div>
+      <div class="preview">
+        <div class="preview-toolbar">
+          <h3>@P["Preview"]</h3>
+          @if (Formats == PreviewFormats.Both)
+          {
+            <fieldset class="chips preview-formats">
+              <legend class="sr-only">@P["PreviewFormat"]</legend>
+              @foreach (var (format, key) in new[] { ("landscape", "Landscape"), ("portrait", "Portrait") })
+              {
+                <label class="chip"><input class="sr-only" type="radio" name="preview-format" value="@format" checked="@(format == "landscape")" />
+                  <Icon Name="@format" Class="i-sm" />@P[key]</label>
+              }
+            </fieldset>
+          }
+        </div>
+        <div class="page-room">
+          <div class="preview-stage @(Formats == PreviewFormats.Portrait ? "is-portrait" : "")" data-page-preview="@($"{HtmlPageEndpoints.Path}/{Content.HtmlPage!.PageId}/content")" data-silent="@T["JsSilent"]"></div>
+        </div>
+      </div>
+    </div>
+    @if (!CanEdit)
+    {
+      <div class="modal-foot"><span class="muted">@P["ReadOnlyNote"]</span><a class="btn btn-secondary" href="@Back">@P["Close"]</a></div>
+    }
+    else
+    {
+    <div class="modal-foot split">
+      <button class="btn btn-danger-outline" type="submit" name="act" value="remove" formnovalidate><Icon Name="trash" Class="i-sm" />@P["RemoveFromPlaylist"]</button>
+      <span class="row-actions">
+        <a class="btn btn-secondary" href="@Back">@P["Cancel"]</a>
+        <button class="btn btn-primary" type="submit" name="act" value="save">@P["Save"]</button>
+      </span>
+    </div>
+    }
+  </form>
+</div>
+
+@code {
+  [Parameter, EditorRequired]
+  public ContentView Content { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public Guid ListId { get; set; }
+
+  [Parameter]
+  public bool CanEdit { get; set; }
+
+  /// <summary>The application is on and the offer has it: the page can be changed.</summary>
+  [Parameter]
+  public bool CanWrite { get; set; }
+
+  [Parameter, EditorRequired]
+  public HtmlPageValues Values { get; set; } = null!;
+
+  [Parameter]
+  public IReadOnlyDictionary<string, ContentError> Errors { get; set; } = new Dictionary<string, ContentError>();
+
+  [Parameter, EditorRequired]
+  public string Back { get; set; } = "";
+
+  [Parameter]
+  public uint Version { get; set; }
+
+  [Parameter]
+  public PreviewFormats Formats { get; set; }
+
+  [Parameter]
+  public EventCallback OnSubmit { get; set; }
+
+  /// <summary>The editor of the page a content shows; it comes back to the list.</summary>
+  public static string EditHref(ContentView content, Guid list) => $"{HtmlPageEndpoints.Path}?edit={content.HtmlPage?.PageId}&playlist={list}&content={content.Id}";
+}

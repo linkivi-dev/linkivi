@@ -1,6 +1,12 @@
-@* « Installée », « Disponible », « Bientôt » (rule 18), or a padlock with « Pas encore disponible » / « Indisponible pour le moment » (rule 98). *@
+@* « Installée », « Disponible », « Bientôt » (rule 18), or a padlock with « Pas encore disponible » / « Indisponible pour le moment » (rule 98), or « Pro » (rule 140). *@
 @inject IStringLocalizer<PlaylistText> T
 
+@if (State == StoreState.NeedsPro)
+{
+  <span class="plan plan-pro" data-needs-pro><Icon Name="star" />@T["ProPill"]</span>
+}
+else
+{
 <span class="@(State == StoreState.Soon ? "tag" : State == StoreState.Installed ? "store-state is-ok" : "store-state")">@if (Mark is { } mark)
   {
     <Icon Name="@mark" Class="i-sm" />
@@ -12,6 +18,7 @@
   StoreState.Unavailable => "AppUnavailable",
   _ => "Soon",
 }]</span>
+}
 
 @code {
   [Parameter, EditorRequired]

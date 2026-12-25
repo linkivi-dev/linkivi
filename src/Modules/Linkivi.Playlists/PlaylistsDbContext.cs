@@ -25,6 +25,10 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
 
     public DbSet<Compositions.SavedComposition> Library => Set<Compositions.SavedComposition>();
 
+    public DbSet<HtmlPages.HtmlPage> HtmlPages => Set<HtmlPages.HtmlPage>();
+
+    public DbSet<HtmlPages.HtmlPageDocument> HtmlPageDocuments => Set<HtmlPages.HtmlPageDocument>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Playlist>(playlist =>
@@ -88,6 +92,19 @@ internal sealed class PlaylistsDbContext(DbContextOptions<PlaylistsDbContext> op
             composition.Property(c => c.Document).HasColumnType("jsonb");
             composition.Property(c => c.Version).IsRowVersion();
             composition.HasIndex(c => new { c.OrganizationId, c.UpdatedAt });
+        });
+        modelBuilder.Entity<HtmlPages.HtmlPage>(page =>
+        {
+            page.ToTable("html_pages");
+            page.Property(p => p.Name).HasMaxLength(global::Linkivi.Playlists.HtmlPages.HtmlPage.NameMaxLength);
+            page.Property(p => p.Version).IsRowVersion();
+            page.HasIndex(p => new { p.OrganizationId, p.UpdatedAt });
+        });
+        modelBuilder.Entity<HtmlPages.HtmlPageDocument>(document =>
+        {
+            document.ToTable("html_page_documents");
+            document.Property(d => d.Id).ValueGeneratedNever();
+            document.HasIndex(d => new { d.OrganizationId, d.CreatedAt });
         });
     }
 }

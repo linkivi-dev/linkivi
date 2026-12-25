@@ -19,6 +19,7 @@ public partial class MediaImmichPage
     private ImmichAccountView? server;
     private ImmichItem? opened;
     private string? error;
+    private bool html;
     private bool canva;
     private bool google;
 
@@ -88,6 +89,7 @@ public partial class MediaImmichPage
             return;
         }
 
+        html = await Installed.IsOnAsync(Applications.HtmlPage);
         canva = await Installed.IsOnAsync(Applications.Canva);
         google = await Installed.AnyGoogleOnAsync(CancellationToken.None);
         server = await Account.GetAsync();

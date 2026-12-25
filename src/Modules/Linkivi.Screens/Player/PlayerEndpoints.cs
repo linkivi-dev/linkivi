@@ -84,6 +84,24 @@ internal static class PlayerEndpoints
                 return await player.MediaLinkAsync(screen, id, cancellationToken) is { } link ? TypedResults.Ok(link) : TypedResults.NotFound();
             })
             .WithSummary("Where to download a media the screen shows: a signed address of the object store, or null for « /media/{id} ».");
+        api.MapGet("/pages/{id:guid}", async Task<Results<FileStreamHttpResult, NotFound, UnauthorizedHttpResult>> (Guid id, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
+            {
+                if (await session.ScreenAsync(http, cancellationToken) is not { } screen)
+                {
+                    return TypedResults.Unauthorized();
+                }
+
+                if (await player.PageAsync(screen, id, cancellationToken) is not { } package)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                http.Response.Headers.CacheControl = "private, no-cache";
+                http.Response.Headers.XContentTypeOptions = "nosniff";
+                return TypedResults.Stream(package, "application/json", entityTag: new EntityTagHeaderValue($"\"{id:N}\""));
+            })
+            .Produces<PlayerHtmlPackage>()
+            .WithSummary("The package of a page the screen shows, with the token. It never changes: keep it to play without network.");
         api.MapGet("/feeds/{key}", async Task<Results<Ok<PlayerNews>, NotFound, UnauthorizedHttpResult>> (string key, PlayerSession session, PlayerService player, HttpContext http, CancellationToken cancellationToken) =>
             {
                 if (await session.ScreenAsync(http, cancellationToken) is not { } screen)

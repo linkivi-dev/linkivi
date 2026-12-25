@@ -38,6 +38,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     private lateinit var root: FrameLayout
     private lateinit var overlay: WebView
     private var player: WebView? = null
+    private val pages = PageWatch { player }
     private val taps = TapCounter()
     private val guard = PinGuard(SystemClock::elapsedRealtime)
 
@@ -88,6 +89,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
     }
 
     override fun onDestroy() {
+        pages.stop()
         videos.closeAll()
         keeper.close()
         player?.destroy()
@@ -196,6 +198,7 @@ class MainActivity : Activity(), PlayerEvents, AppActions {
             onRestart = { runOnUiThread(::recreate) },
             picture = WindowPicture(this),
             update = update,
+            pages = pages,
         )
         val web = PlayerWeb.create(this, prefs, keeper, bridge, this)
         // Above the videos, under the app's own pages.

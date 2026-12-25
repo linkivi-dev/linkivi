@@ -15,7 +15,7 @@
       <GooglePlaces Menu Kinds="kinds" />
     }
   </div>
-  <MediaSources Current="MediaSource.Google" Canva="canva" Immich="immich" Google />
+  <MediaSources Current="MediaSource.Google" Html="html" Canva="canva" Immich="immich" Google />
   @if (Access.CanEdit)
   {
     <form method="post" @formname="google-picked" @onsubmit="KeepAsync" data-google-picked data-types="@IGoogleFiles.TypesOf(kinds)" data-failed="@G["PickerFailed"]" data-blocked="@G["PickerBlocked"]" hidden>

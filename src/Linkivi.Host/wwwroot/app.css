@@ -115,6 +115,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .app-video, .app-slideshow-videos { background: #7b5cc4; }
 .app-composition { background: #4f6bed; }
 .app-rss { background: #f2541b; }
+.app-html-page { background: #8a3f7c; }
 .app-weather { background: #3d63f2; }
 .app-canva { background: #00a3b4; }
 .app-google-slides { background: #f4b400; }

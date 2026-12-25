@@ -184,6 +184,22 @@
     close.focus();
   };
 
+  // A script that sends itself what a form would (the page editor): the same card, until the page it opens next or a refusal.
+  window.linkiviAction = {
+    begin(kind) {
+      if (running) return false;
+      const show = draw(kind, host.dataset[kind] ?? host.dataset.work);
+      running = { show, late: 0 };
+      return true;
+    },
+    leave(kind) {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({ kind, at: Date.now(), path: "", folder: null, about: "", known: [], waiting: [] }));
+      } catch {}
+    },
+    stop,
+  };
+
   const last = take();
   if (last) finish(last);
 })();

@@ -92,6 +92,7 @@ Chaque application a une **pastille ronde de couleur** avec un pictogramme blanc
 | Microsoft Teams | `#5059C9` (fond) | icône officielle de Teams, telle quelle, sur blanc |
 | Horloge | `#0B1F3A` (Nuit) | horloge |
 | Météo | `#3D63F2` | soleil |
+| Page HTML | `#8A3F7C` (prune) | code « </> » |
 | Football | `#2F8F5B` | ballon |
 | Image · Diaporama images | `#F0A92E` | image · pile d'images |
 | Composition | `#4F6BED` | grille |

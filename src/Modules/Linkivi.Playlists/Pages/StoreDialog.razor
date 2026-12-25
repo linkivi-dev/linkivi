@@ -108,6 +108,10 @@
   [Parameter]
   public IReadOnlySet<string> Locked { get; set; } = new HashSet<string>();
 
+  /// <summary>The applications the offer of the company does not have (rule 140).</summary>
+  [Parameter]
+  public IReadOnlySet<string> NeedPro { get; set; } = new HashSet<string>();
+
   [Parameter]
   public EventCallback OnInstall { get; set; }
 
@@ -139,7 +143,7 @@
 
       return
       [
-        (T["StoreToInstall"], All.Where(i => StateOf(i) == StoreState.Available)),
+        (T["StoreToInstall"], All.Where(i => StateOf(i) is StoreState.Available or StoreState.NeedsPro)),
         (T["StoreAlready"], All.Where(IsInstalled)),
         (T["Soon"], All.Where(IsSoon)),
       ];
@@ -168,6 +172,7 @@
 
   private StoreState StateOf(CatalogueItem item) =>
     item.Installed is not { } app ? StoreState.Soon
+    : NeedPro.Contains(app) ? StoreState.NeedsPro
     : Locked.Contains(app) ? NotInstalled.Contains(app) ? StoreState.Locked : StoreState.Unavailable
     : NotInstalled.Contains(app) || Disabled.Contains(app) ? StoreState.Available : StoreState.Installed;
 

@@ -50,6 +50,11 @@ public sealed class PlaylistModule : IModule
         services.AddScoped<Compositions.CompositionPlacement>();
         services.AddScoped<ICompositionShapes, Compositions.CompositionShapes>();
         services.AddScoped<ICompositionCatalog, Compositions.CompositionCatalog>();
+        services.AddScoped<HtmlPages.HtmlPageStore>();
+        services.AddScoped<HtmlPages.HtmlPageLibrary>();
+        services.AddScoped<HtmlPages.HtmlPageContents>();
+        services.AddScoped<IHtmlDocuments>(provider => provider.GetRequiredService<HtmlPages.HtmlPageStore>());
+        services.AddScoped<IStoredSpace, HtmlPages.HtmlPageSpace>();
         services.AddScoped<IPlaylistOverview, PlaylistOverviewReader>();
         services.AddScoped<IMediaUsage, PlaylistMediaUsage>();
         services.AddScoped<IMediaUsage, Compositions.CompositionMediaUsage>();
@@ -65,5 +70,6 @@ public sealed class PlaylistModule : IModule
     {
         Compositions.CompositionEndpoints.Map(endpoints);
         PickedEndpoints.Map(endpoints);
+        HtmlPages.HtmlPageEndpoints.Map(endpoints);
     }
 }

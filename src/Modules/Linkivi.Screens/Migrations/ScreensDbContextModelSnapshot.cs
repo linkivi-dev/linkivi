@@ -546,6 +546,10 @@ namespace Linkivi.Screens.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("screen_id");
 
+                    b.PrimitiveCollection<Guid[]>("BlockedPages")
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("blocked_pages");
+
                     b.Property<string>("ConfirmedRevision")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")

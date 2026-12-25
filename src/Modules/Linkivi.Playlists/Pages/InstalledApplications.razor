@@ -57,6 +57,10 @@
   [Parameter, EditorRequired]
   public IReadOnlySet<string> Locked { get; set; } = new HashSet<string>();
 
+  /// <summary>The applications the offer of the company does not have any more (rule 140).</summary>
+  [Parameter]
+  public IReadOnlySet<string> NeedPro { get; set; } = new HashSet<string>();
+
   /// <summary>The applications whose account is missing, then those whose account is refused.</summary>
   [Parameter]
   public IReadOnlySet<string> WithoutAccount { get; set; } = new HashSet<string>();
@@ -73,7 +77,8 @@
 
   /// <summary>The one line under the name; nothing for an application not used yet.</summary>
   private (string Text, bool Warn)? State(ApplicationUse use, bool locked) =>
-    locked ? (T["AppUnavailable"], false)
+    NeedPro.Contains(use.Application) ? (T["AppNeedsPro"], false)
+    : locked ? (T["AppUnavailable"], false)
     : !use.Enabled ? (CanManage ? (T["AppDisabled"], false) : null)
     : LostAccount.Contains(use.Application) ? (T["AppAccountLost"], true)
     : WithoutAccount.Contains(use.Application) ? (T["AppAccountNone"], true)

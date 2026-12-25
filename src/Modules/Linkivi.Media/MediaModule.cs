@@ -51,6 +51,7 @@ public sealed class MediaModule : IModule
         services.AddScoped<Linkivi.Media.Contracts.ILibraryCopies, LibraryCopies>();
         services.AddScoped<IMediaOverview, MediaOverviewReader>();
         services.AddScoped<Linkivi.Media.Contracts.IMediaSpace, MediaSpace>();
+        services.AddScoped<Linkivi.Media.Contracts.IStoredFiles, StoredFiles>();
         switch (configuration.GetValue<string>("Media:Converter") ?? "Ffmpeg")
         {
             case "Ffmpeg":

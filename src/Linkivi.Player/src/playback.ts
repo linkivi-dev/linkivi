@@ -8,37 +8,19 @@ import { dropOldFeedImages, kept } from "./store.ts";
 import { keptByShell, nativeBridge, uniqueFiles } from "./native.ts";
 import { Unplayable } from "./video.ts";
 import { Stage } from "./views.ts";
-import { feedsOfPage, sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
-import type { FeedState } from "./composition/rss.ts";
+import { sourcesOf, weathersOfPage, type Page } from "./composition/page.ts";
+import { NoArticle, TooLate, watched } from "./showing.ts";
+import { feedsFor } from "./composition/feeds.ts";
 import { newsOf } from "./feed/news.ts";
+import { frozeThePlayer, setBlocked } from "./page/blocked.ts";
+import type { PagePackage } from "./page/document.ts";
+import { PageBlocked } from "./page/frame.ts";
 import { momentAt } from "./sync.ts";
 import { transitionOf } from "./transition.ts";
 import type { FeedArticle } from "./feed/render.ts";
 import { firstPages } from "./document/pages.ts";
 import { pagesOf, tableOf } from "./sheet/table.ts";
 import { forecastOf, type Forecast } from "./weather/forecast.ts";
-
-/**
- * A feed without any article, a weather without the current hour or a table without any row: its content is skipped, without counting as broken (applications.md,
- * rules 52, 75 and 128).
- */
-class NoArticle extends Error {}
-
-/** A content that got ready after the loop moved on (its file came too late): it is not shown over the one that came after it. */
-class TooLate extends Error {}
-
-
-/** How long a content may take to show (download included) before it is skipped, then tried again a minute later (players.md, rule 12). */
-const showingTimeoutMs = 3 * 60_000;
-
-/** The content shown, or an error once it took too long: a content that never shows must not stop the loop. */
-function watched<T>(showing: Promise<T>): Promise<T> {
-  let timer = 0;
-  const late = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new Error("The content took too long to show.")), showingTimeoutMs);
-  });
-  return Promise.race([showing, late]).finally(() => window.clearTimeout(timer));
-}
 
 export class Playback {
   private readonly stage: Stage;
@@ -52,8 +34,8 @@ export class Playback {
   /** The content asked last; one asked before that is no longer shown once ready. */
   private showing = 0;
   private timer: number | undefined;
-  /** Moves on to the next content, while one is shown outside a synchronized zone; null otherwise. */
-  private next: (() => void) | null = null;
+  /** Moves on to the next content, while one is shown outside a synchronized zone; null otherwise. A content that broke is not tried again at once. */
+  private next: ((broke?: boolean) => void) | null = null;
   private sources = new Map<string, string>();
   /** The parts of a scene played as a content (scenes.md, rule 18), each with its own loop; empty otherwise. */
   private scene: Playback[] = [];
@@ -84,6 +66,7 @@ export class Playback {
     this.zone = state.timeZone ?? undefined;
     window.clearTimeout(this.timer);
     this.stage.turn(state.rotation, state.mirrorX, state.mirrorY);
+    this.stage.html.only(state.images.flatMap((image) => (image.html && !image.html.reload ? [image.html.url] : [])));
     const previous = this.sources;
     this.sources = new Map();
     let first = true;
@@ -147,14 +130,15 @@ export class Playback {
         return;
       }
       shown();
-      this.next = () => {
+      this.next = (broke) => {
         this.next = null;
+        if (broke) failed.set(index, Date.now());
         window.clearTimeout(this.timer);
         const next = after();
         if (next !== null) void show(next);
         else neutral();
       };
-      this.timer = window.setTimeout(this.next, seconds * 1000);
+      this.timer = window.setTimeout(() => this.next?.(), seconds * 1000);
     };
     const start = count === 0 ? null : after();
     if (start === null) {
@@ -241,13 +225,17 @@ export class Playback {
       await this.stage.showDocument(item.document, item.durationSeconds * 1000, elapsed, (url) => this.quietly(url));
       return undefined;
     }
+    if (item.html) {
+      await this.showHtml(item, item.html, ticket);
+      return undefined;
+    }
     if (item.composition) {
       const page = JSON.parse(item.composition) as Page;
       const sources = new Map<string, string>();
       for (const url of sourcesOf(page)) sources.set(url, await this.source(url));
       const forecasts = new Map<string, Forecast | null>();
       for (const url of weathersOfPage(page)) forecasts.set(url, await forecastOf(this.token, url));
-      const feeds = await this.feedsOf(page);
+      const feeds = await feedsFor(page, (url) => newsOf(this.token, url), (url) => this.source(url));
       this.onTime(ticket);
       await this.stage.showComposition(page, sources, feeds, this.texts, { forecasts, zone: this.zone });
       return undefined;
@@ -265,6 +253,30 @@ export class Playback {
       await this.stage.showImage(source, item, item.durationSeconds, transitionOf(item));
     }
     return undefined;
+  }
+
+  /** A page of the customer (applications.md, rules 147 and 149): the next content comes when it blocks, and the server is told. */
+  private async showHtml(item: PlayerState["images"][number], page: NonNullable<PlayerState["images"][number]["html"]>, ticket: number): Promise<void> {
+    const url = page.url;
+    let blocked = frozeThePlayer(url);
+    const block = () => {
+      blocked = true;
+      setBlocked(url, true);
+    };
+    const read = async () => (await (await fetch(await this.source(url))).json()) as PagePackage;
+    try {
+      if (blocked) throw new PageBlocked("The page froze the player.");
+      await this.stage.showHtml(url, page.reload, read, transitionOf(item), () => {
+        block();
+        this.next?.(true);
+      });
+    } catch (error) {
+      if (error instanceof PageBlocked) block();
+      throw error;
+    }
+    window.setTimeout(() => {
+      if (!blocked && ticket === this.showing) setBlocked(url, false);
+    }, item.durationSeconds * 900);
   }
 
   /**
@@ -357,32 +369,6 @@ export class Playback {
     return pages * show.secondsPerPage;
   }
 
-  /**
-   * The articles of the Flux RSS elements of a page (compositions.md, rule 11 ter), their pictures kept on the device; a feed without
-   * article leaves its element empty.
-   */
-  private async feedsOf(page: Page): Promise<Map<string, FeedState>> {
-    const feeds = new Map<string, FeedState>();
-    for (const url of feedsOfPage(page)) {
-      const news = await newsOf(this.token, url);
-      const pictured = page.els.some((el) => el.feed === url && el.showImage && el.pres !== "ticker");
-      const articles: FeedArticle[] = [];
-      for (const article of (news?.articles ?? []).slice(0, 20)) {
-        let image: string | null = null;
-        if (pictured && article.image) {
-          try {
-            image = await this.source(article.image);
-          } catch {
-            // Shown without its picture.
-          }
-        }
-        articles.push({ ...article, image });
-      }
-      feeds.set(url, { status: news && articles.length > 0 ? "found" : "empty", title: news?.title ?? "", articles });
-    }
-    return feeds;
-  }
-
   /** The pictures of articles gone from the feed leave the device and the memory. */
   private async dropOld(feed: string, current: readonly string[]): Promise<void> {
     const prefix = `${feed}/images/`;
@@ -424,7 +410,7 @@ export class Playback {
   /** The file of the next entry of a synchronized loop, fetched without a note so that it is ready at its time. */
   private prefetch(item: PlayerState["images"][number]): void {
     if (item.feed || item.weather || item.table || item.composition || item.scene) return;
-    const url = item.document ? item.document.pages[0]?.url : item.url;
+    const url = item.document?.pages[0]?.url ?? item.html?.url ?? item.url;
     if (!url || this.sources.has(url)) return;
     const bridge = nativeBridge();
     if (bridge) {

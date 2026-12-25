@@ -22,6 +22,7 @@ public partial class MediaCanvaPage
     private CanvaDesign? adding;
     private string? error;
     private string? dialogError;
+    private bool html;
     private bool immich;
     private bool google;
 
@@ -98,6 +99,7 @@ public partial class MediaCanvaPage
             return;
         }
 
+        html = await Installed.IsOnAsync(Applications.HtmlPage);
         immich = await Installed.IsOnAsync(Applications.Immich);
         google = await Installed.AnyGoogleOnAsync(CancellationToken.None);
         designs = string.IsNullOrWhiteSpace(Search) && Type is null ? await Canva.BrowseAsync(Folder) : await Canva.ListAsync(Search);

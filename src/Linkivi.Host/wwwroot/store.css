@@ -46,6 +46,7 @@
 .store-install:hover { background: var(--hover); }
 .store-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .store-state.is-ok { color: var(--ok-text); font-weight: 500; }
+.store-card .plan-pro { height: 28px; }
 .store-card:is(.is-locked, .is-unavailable) .store-art { background: var(--surface-2); }
 .store-card:is(.is-locked, .is-unavailable) .app-tile { filter: grayscale(0.55); opacity: 0.75; }
 
@@ -222,6 +223,11 @@
 .pv-clock, .pv-weather { background: radial-gradient(120% 90% at 30% 20%, #2f4157, #0b1f3a); }
 .pv-clock b, .pv-weather b { right: 8%; top: 10%; font: 500 22px/1 "IBM Plex Sans", sans-serif; color: #fff; }
 .pv-weather .sun { right: 38%; top: 9%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #f6d58a; }
+.pv-html { background: #ffd23f; }
+.pv-html .side { right: 0; top: 0; bottom: 0; width: 42%; background: #14213d; }
+.pv-html .t1, .pv-html .t2 { left: 8%; bottom: 34%; width: 40%; height: 14%; border-radius: 2px; background: #14213d; }
+.pv-html .t2 { bottom: 14%; width: 28%; }
+.pv-html b { right: 0; top: 30%; width: 42%; text-align: center; letter-spacing: -0.05em; font: 500 26px/1 "IBM Plex Sans", sans-serif; color: #ffd23f; }
 .pv-ticker { background: linear-gradient(180deg, #8fb6d9, #2a3a4f); }
 .pv-ticker .tick { left: 0; right: 0; bottom: 0; height: 18%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 18%, transparent 18% 22%) 30% 50% / 80% 18% no-repeat, #4f6bed; }
 .pv-composition { background: #0b1f3a; }

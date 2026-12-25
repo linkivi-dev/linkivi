@@ -30,6 +30,9 @@ public interface IInstalledApplications
     /// <summary>The Google Drive application, installed from the Store (applications.md, rules 120, 121 and 130).</summary>
     const string GoogleDrive = "google-drive";
 
+    /// <summary>The Page HTML application, installed from the Store, not offered with Essentiel (applications.md, rules 139 to 150).</summary>
+    const string HtmlPage = PublishedContent.HtmlPage;
+
     /// <summary>The applications that share the company's Google account (applications.md, rule 121).</summary>
     static readonly IReadOnlyList<string> GoogleApplications = [GoogleSlides, GoogleSheets, GoogleDocs, GoogleDrive];
 

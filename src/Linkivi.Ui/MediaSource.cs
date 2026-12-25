@@ -4,6 +4,7 @@ namespace Linkivi.Ui;
 public enum MediaSource
 {
     Library,
+    Html,
     Canva,
     Immich,
     Google,

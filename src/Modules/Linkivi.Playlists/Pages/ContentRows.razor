@@ -4,6 +4,7 @@
 @inject IStringLocalizer<CanvaPageText> CanvaText
 @inject IStringLocalizer<GooglePageText> GoogleText
 @inject IStringLocalizer<ImmichListText> ImmichText
+@inject IStringLocalizer<HtmlPageText> HtmlText
 
 <ul class="content-list" aria-label="@T["Contents"]" data-drop-list="@(CanEdit ? "true" : null)" data-moved-label="@T["MovedTo", "{0}", "{1}"]" data-loop="@View.LoopSeconds">
   @for (var index = 0; index < View.Contents.Count; index++)
@@ -23,6 +24,14 @@
       else if (content.IsScene)
       {
         <span class="content-thumb scene-row-thumb"><SceneMini Scene="content.Scene" /></span>
+      }
+      else if (content.HtmlPage is { } page && content.HtmlDocumentId is { } saved)
+      {
+        <HtmlThumb Class="content-thumb" PageId="page.PageId" DocumentId="saved" />
+      }
+      else if (content.IsHtmlPage)
+      {
+        <span class="content-thumb canva-row-thumb" aria-hidden="true"><AppDot App="@Applications.HtmlPage" /></span>
       }
       else if (content.IsRss)
       {
@@ -157,6 +166,9 @@
           }@if (WeatherDownFor(content) is { } late)
           {
             <span class="badge badge-warn">@T["BadgeWeatherDown", late]</span>
+          }@if (content.HtmlDocumentId is { } shown && BlockedPages.Contains(shown))
+          {
+            <span class="badge badge-warn" data-html-blocked>@HtmlText["Blocked"]</span>
           }</small></a>
       }
       <span class="content-time">
@@ -258,6 +270,10 @@
 
     return null;
   }
+
+  /// <summary>The pages that a screen could not show, by their package (applications.md, rule 149).</summary>
+  [Parameter]
+  public IReadOnlySet<Guid> BlockedPages { get; set; } = new HashSet<Guid>();
 
   [Parameter]
   public bool CanEdit { get; set; }

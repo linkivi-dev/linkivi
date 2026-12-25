@@ -1,4 +1,5 @@
 using Linkivi.Integrations.Contracts;
+using Linkivi.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Linkivi.Playlists;
@@ -14,7 +15,7 @@ public enum InstallOutcome
     /// <summary>Not an application to install.</summary>
     Unknown,
 
-    /// <summary>Locked: its provider is not plugged in the console (rule 98).</summary>
+    /// <summary>Locked: its provider is not plugged in the console (rule 98), or the offer does not have it (rule 140).</summary>
     Locked,
 }
 
@@ -22,7 +23,7 @@ public enum InstallOutcome
 /// The applications the organization offers in its playlists (applications.md, rules 15 to 17 ter; ADR 0019 and 0031): the standard ones
 /// unless the owner or an administrator turned one off, and those installed from the Store. Turning one off never touches the contents already placed.
 /// </summary>
-internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IIntegrations integrations, TimeProvider clock)
+internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess access, IIntegrations integrations, IOffers offers, TimeProvider clock)
     : Linkivi.Playlists.Contracts.IInstalledApplications
 {
     /// <summary>A locked application is never on: nothing connects nor adds it (rule 98).</summary>
@@ -42,8 +43,9 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     };
 
     /// <summary>
-    /// The applications locked for every company: their provider is not plugged in the console with « Applications » on (rule 98). Their
-    /// card in the Store, their line in Réglages and in the column of the playlists show a padlock; their contents keep playing.
+    /// The applications locked: for every company when their provider is not plugged in the console with « Applications » on (rule 98), for this
+    /// one when its offer does not have them (rule 140). Their line in Réglages and in the column of the playlists shows a padlock; their contents
+    /// keep playing.
     /// </summary>
     public async Task<IReadOnlySet<string>> LockedAsync(CancellationToken cancellationToken = default)
     {
@@ -56,17 +58,26 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
             }
         }
 
+        locked.UnionWith(await NeedProAsync(cancellationToken).ConfigureAwait(false));
         return locked;
     }
 
     public async Task<bool> IsLockedAsync(string application, CancellationToken cancellationToken = default) =>
-        Providers.TryGetValue(application, out var provider) && !await integrations.IsOnAsync(provider, ProviderUse.Apps, cancellationToken).ConfigureAwait(false);
+        (Providers.TryGetValue(application, out var provider) && !await integrations.IsOnAsync(provider, ProviderUse.Apps, cancellationToken).ConfigureAwait(false))
+        || (ProOnly.Contains(application) && (await NeedProAsync(cancellationToken).ConfigureAwait(false)).Contains(application));
+
+    /// <summary>The applications that Essentiel does not have (rule 140; facturation.md, rule 27).</summary>
+    public static readonly IReadOnlyList<string> ProOnly = [Applications.HtmlPage];
+
+    /// <summary>The applications the offer of the company does not have: the Store shows them with « Pro » (rule 140).</summary>
+    public async Task<IReadOnlySet<string>> NeedProAsync(CancellationToken cancellationToken = default) =>
+        await offers.CurrentAsync(cancellationToken).ConfigureAwait(false) is { } offer && !offer.Plan.HasHtmlPages() ? ProOnly.ToHashSet() : new HashSet<string>();
 
     /// <summary>The standard applications, installed for every company (rule 17 ter), in the order of the playlists' column.</summary>
     public static readonly IReadOnlyList<string> Installed = [Applications.Image, Applications.Video, Applications.ImageSlides, Applications.VideoSlides, Applications.Composition, Applications.Rss];
 
     /// <summary>The applications installed and uninstalled in the Store only (rule 17 ter; ADR 0031).</summary>
-    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.GoogleDrive, Applications.Immich];
+    public static readonly IReadOnlyList<string> ToInstall = [Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.GoogleDrive, Applications.Immich, Applications.HtmlPage];
 
     /// <summary>The standard applications, then those the organization installed.</summary>
     public async Task<IReadOnlyList<string>> AllAsync(CancellationToken cancellationToken = default)
@@ -102,7 +113,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
 
     /// <summary>
     /// The applications whose contents leave the screens at « Publier » while they are off or uninstalled (applications.md, rules 57 and 63):
-    /// Flux RSS turned off, Météo, Canva, Google Slides, Google Sheets, Google Docs, Google Drive and Immich not installed or turned off.
+    /// Flux RSS turned off, Météo, Canva, Google Slides, Google Sheets, Google Docs, Google Drive, Immich and Page HTML not installed or turned off.
     /// </summary>
     public static async Task<IReadOnlySet<string>> LeavingAsync(PlaylistsDbContext db, CancellationToken cancellationToken = default)
     {
@@ -112,7 +123,7 @@ internal sealed class ApplicationSettings(PlaylistsDbContext db, PlaylistAccess 
     }
 
     /// <summary>The applications whose contents and elements leave the screens with them (rule 57, an exception to rule 17).</summary>
-    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.GoogleDrive, Applications.Immich];
+    public static readonly IReadOnlyList<string> Leaving = [Applications.Rss, Applications.Weather, Applications.Canva, Applications.GoogleSlides, Applications.GoogleSheets, Applications.GoogleDocs, Applications.GoogleDrive, Applications.Immich, Applications.HtmlPage];
 
     /// <summary>
     /// « Installer » in the Store (rules 17 ter and 61): the application is installed for the company, on at once; what it had brought to the

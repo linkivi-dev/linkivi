@@ -19,6 +19,8 @@ import { nativeBridge } from "./native.ts";
 import { browserReadsH264, nativeVideo, videoBridge } from "./nativeVideo.ts";
 import { drawDocument, type PageSource } from "./document/render.ts";
 import type { DocumentShow } from "./document/pages.ts";
+import { HtmlLayers } from "./page/layers.ts";
+import type { PagePackage } from "./page/document.ts";
 import { drawTable, type TableShow } from "./sheet/render.ts";
 import { pagesOf, tableRefreshMs, type SheetTable, type SheetTexts } from "./sheet/table.ts";
 import { drawWeatherPage, type WeatherPageShow, type WeatherTexts } from "./weather/page.ts";
@@ -59,6 +61,8 @@ export class Stage {
   private readonly images: HTMLImageElement[];
   private readonly videos: HTMLVideoElement[];
   private readonly pages: HTMLElement[];
+  /** The pages written by the customer (applications.md, rule 147). */
+  readonly html: HtmlLayers;
   private readonly backdrops = new Map<HTMLElement, HTMLElement>();
   private readonly neutral: HTMLElement;
   private readonly name: HTMLElement;
@@ -121,6 +125,7 @@ export class Stage {
     this.note.append(element("span", "spinner"), this.noteText);
     this.note.hidden = true;
     stage.append(this.neutral);
+    this.html = new HtmlLayers(stage, this.neutral);
     this.widgets = new WidgetLayer(stage);
     stage.append(this.badge, this.note);
     root.replaceChildren(stage);
@@ -261,6 +266,14 @@ export class Stage {
     if (!(await drawDocument(back, { show, totalMs, elapsedMs: elapsed, source, wanted: () => turn === this.asked }))) throw overtaken();
     this.frontPage = 1 - this.frontPage;
     this.reveal(back);
+  }
+
+  /** Brings in a page of the customer once it is drawn (applications.md, rule 147); the same page, kept on, stays as it is. */
+  async showHtml(url: string, reload: boolean, read: () => Promise<PagePackage>, transition: Transition, onBlocked: () => void): Promise<void> {
+    const turn = ++this.asked;
+    const layer = await this.html.ready(url, reload, read, onBlocked);
+    if (turn !== this.asked) throw overtaken();
+    if (!layer.classList.contains("visible")) this.reveal(layer, transition);
   }
 
   /**
@@ -437,7 +450,7 @@ export class Stage {
     // Whatever was moving on its own stops drawing in a layer that may show something else; the one that comes in starts its own after.
     window.clearInterval(this.feedTimer);
     this.clipOver = undefined;
-    const layers = [...this.images, ...this.videos, ...this.pages];
+    const layers = [...this.images, ...this.videos, ...this.pages, ...this.html.layers];
     this.stage.dataset.transition = mode;
     this.stage.style.setProperty("--transition", `${milliseconds}ms`);
     const leaving = layers.filter((other) => other !== layer && other.classList.contains("visible"));
@@ -469,6 +482,7 @@ export class Stage {
       this.pages.forEach((page) => {
         if (page !== layer && !page.classList.contains("visible")) page.replaceChildren();
       });
+      this.html.tidy();
     }, Math.max(800, milliseconds));
   }
 }

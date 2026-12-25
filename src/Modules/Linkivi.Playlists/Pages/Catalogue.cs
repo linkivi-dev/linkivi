@@ -134,6 +134,11 @@ internal static class Catalogue
         ]),
         new("GroupWeb", "globe",
         [
+            new("HtmlPage", "code", "#8A3F7C", "pv-html", Installed: Playlists.Applications.HtmlPage)
+            {
+                Hints = [("link", "HintOwnPage"), Offline, ("rotate-cw", "HintPublish")],
+                Settings = ["PageCode", "Duration", "Transition", "PageReload", "Period", "ContentName"],
+            },
             new("Rss", "rss", "#F2541B", "pv-rss", Installed: Playlists.Applications.Rss) { Hints = [Address, ("rotate-cw", "HintQuarter")] },
             new("Weather", "cloud-sun", "#3D63F2", "pv-weather", Installed: Playlists.Applications.Weather)
             {
@@ -157,6 +162,9 @@ public enum StoreState
 
     /// <summary>Exists, but its provider is not plugged in the console: padlock, no « Installer » (rule 98).</summary>
     Locked,
+
+    /// <summary>The offer of the company does not have it: « Pro », no « Installer » (rule 140).</summary>
+    NeedsPro,
 
     /// <summary>Installed, but its provider was unplugged: padlock, « Désinstaller » stays (rule 98).</summary>
     Unavailable,

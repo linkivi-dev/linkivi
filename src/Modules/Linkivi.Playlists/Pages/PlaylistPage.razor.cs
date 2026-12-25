@@ -156,6 +156,7 @@ public partial class PlaylistPage
         await ReadSheetsAsync();
         await ReadImmichCopiesAsync();
         await ReadLinksAsync();
+        await ReadBlockedPagesAsync();
         if (view is null || !Access.CanEdit)
         {
             return;
@@ -195,7 +196,11 @@ public partial class PlaylistPage
         {
             sceneChoices = await SceneContents.ListAsync();
         }
-        else if (AddApp is not (Applications.Rss or Applications.Weather or Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich) && (Add || Changed is not null || Appended is not null))
+        else if (AddApp == Applications.HtmlPage)
+        {
+            htmlCards = await HtmlLibrary.ListAsync();
+        }
+        else if (AddApp is not (Applications.Rss or Applications.Weather or Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive or Applications.Immich or Applications.HtmlPage) && (Add || Changed is not null || Appended is not null))
         {
             library = await Library.ListAsync(Search, 120, AddType);
             chosen = Replaced;

@@ -25,8 +25,8 @@
           {
             <li class="app-item is-locked" aria-disabled="true" data-app-locked="@app">
               <AppDot App="@app" />
-              <span><b>@name</b><small>@T["AppUnavailable"]</small></span>
-              <span class="lock-mark" title="@T["AppUnavailable"]"><Icon Name="lock" Class="i-sm" /></span>
+              <span><b>@name</b><small>@T[LockedText(app)]</small></span>
+              <span class="lock-mark" title="@T[LockedText(app)]"><Icon Name="lock" Class="i-sm" /></span>
             </li>
           }
           else
@@ -72,9 +72,11 @@
   [Parameter, EditorRequired]
   public IReadOnlyList<string> Enabled { get; set; } = [];
 
-  /// <summary>Installed applications whose provider is unplugged in the console: a padlock, neither + nor dragging (applications.md, rule 98).</summary>
+  /// <summary>Installed applications whose provider is unplugged in the console (applications.md, rule 98), or that the offer no longer has (rule 140): a padlock, neither + nor dragging.</summary>
   [Parameter]
   public IReadOnlyList<string> Locked { get; set; } = [];
+
+  private static string LockedText(string app) => app == Applications.HtmlPage ? "AppNeedsPro" : "AppUnavailable";
 
   private string Installed => Enabled.Count switch
   {
@@ -89,7 +91,7 @@
     {
       ("GroupMedia", Enabled.Where(a => a is Applications.Image or Applications.Video or Applications.ImageSlides or Applications.VideoSlides or Applications.Immich).ToList()),
       ("GroupCreate", Enabled.Where(a => a == Applications.Composition).ToList()),
-      ("GroupWeb", Enabled.Where(a => a is Applications.Rss or Applications.Weather).ToList()),
+      ("GroupWeb", Enabled.Concat(Locked).Where(a => a is Applications.Rss or Applications.HtmlPage or Applications.Weather).ToList()),
       ("GroupDocuments", Enabled.Concat(Locked).Where(a => a is Applications.Canva or Applications.GoogleSlides or Applications.GoogleSheets or Applications.GoogleDocs or Applications.GoogleDrive).ToList()),
     }.Where(g => g.Apps.Count > 0);
 

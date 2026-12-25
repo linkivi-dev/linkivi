@@ -674,4 +674,19 @@
   <data name="CatOutlookCalendarSub" xml:space="preserve"><value>Upcoming events</value></data>
   <data name="CatOutlookCalendarHint" xml:space="preserve"><value>The events of today and the next days.</value></data>
   <data name="CatOutlookCalendarLong" xml:space="preserve"><value>The events of an Outlook calendar: today and the next days.</value></data>
+  <data name="AppHtmlPage" xml:space="preserve"><value>HTML page</value></data>
+  <data name="AppHtmlPageHint" xml:space="preserve"><value>Your own web pages</value></data>
+  <data name="AppHtmlPageNew" xml:space="preserve"><value>New page</value></data>
+  <data name="CatHtmlPage" xml:space="preserve"><value>HTML page</value></data>
+  <data name="CatHtmlPageSub" xml:space="preserve"><value>Your own web pages</value></data>
+  <data name="CatHtmlPageHint" xml:space="preserve"><value>Write or import a web page, and show it on your screens.</value></data>
+  <data name="CatHtmlPageLong" xml:space="preserve"><value>A web page of your own: start from a template, write the code with the preview beside it, or import a ready-made page with its images. The same page can be used in several playlists.</value></data>
+  <data name="HintOwnPage" xml:space="preserve"><value>Nothing, or your page</value></data>
+  <data name="HintPublish" xml:space="preserve"><value>With “Publish”</value></data>
+  <data name="SetPageCode" xml:space="preserve"><value>HTML, CSS and JavaScript code</value></data>
+  <data name="SetPageReload" xml:space="preserve"><value>Reload each time</value></data>
+  <data name="ProPill" xml:space="preserve"><value>Pro</value></data>
+  <data name="ProHint" xml:space="preserve"><value>This application is part of the Pro offer.</value></data>
+  <data name="ProSee" xml:space="preserve"><value>See the offers</value></data>
+  <data name="AppNeedsPro" xml:space="preserve"><value>With the Pro offer</value></data>
 </root>
