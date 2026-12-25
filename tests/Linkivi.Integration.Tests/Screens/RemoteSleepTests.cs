@@ -1,3 +1,4 @@
+using System.Globalization;
 using Linkivi.Integration.Tests.Accounts;
 using Linkivi.Screens.Remote;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +71,47 @@ public class RemoteSleepTests(PostgresFixture postgres)
         Assert.Equal(new TimeSpan(7, 0, 0), local.TimeOfDay);
         Assert.Equal(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).Date.AddDays(1), local.Date);
         Assert.Contains("En veille jusqu’à demain 07:00", await PageAsync(owner, "/screens"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Put_back_to_sleep_during_a_programmed_night_a_screen_wakes_at_the_programmed_time()
+    {
+        await using var host = new AccountsHost(await postgres.CreateDatabaseAsync());
+        var horizon = await ProAsync(host, Owner, "Horizon SA");
+        var owner = await host.SignedInClientAsync(Owner);
+        var zoneId = (await ZonesAsync(host, horizon))[0];
+        var (screen, token) = await PairAsync(host, owner, "Accueil 1", zoneId);
+        var (other, otherToken) = await PairAsync(host, owner, "Accueil 2", zoneId);
+        var (device, second) = (Device(host, token), Device(host, otherToken));
+        var zone = await InAsync(host, horizon, db => Task.FromResult(TimeZoneInfo.FindSystemTimeZoneById(db.Organizations.Single().TimeZone)));
+        // A standby under way that ends in three hours, and lasts twenty.
+        var end = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).DateTime.AddHours(3);
+        await SleepScheduleTests.SleepAsync(owner, "screens", [screen], ("hours-mode", "some"),
+            ("start", end.AddHours(-20).ToString("HH:mm", CultureInfo.InvariantCulture)), ("end", end.ToString("HH:mm", CultureInfo.InvariantCulture)));
+        await PublishScreensAsync(owner);
+        await AliveAsync(device);
+        await AliveAsync(second);
+
+        var window = await PageAsync(owner, $"/screens?sleep={screen}");
+        var without = await PageAsync(owner, $"/screens?sleep={other}");
+        var whole = await PageAsync(owner, $"/screens?sleepzone={zoneId}");
+        await DoAsync(owner, RemoteAction.Wake, screen);
+        await DoAsync(owner, RemoteAction.Sleep, screen, more: ("Until", "schedule"));
+        var asleep = await StateAsync(device);
+        await DoAsync(owner, RemoteAction.Sleep, zoneId, zone: true, more: ("Until", "schedule"));
+
+        Assert.Contains("Jusqu’au prochain réveil programmé (", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("réveil programmé", without, StringComparison.Ordinal);
+        Assert.Contains("prochain réveil programmé de chaque écran", whole, StringComparison.Ordinal);
+        Assert.Contains("Un écran sans veille programmée reste en veille", whole, StringComparison.Ordinal);
+        Assert.Null(asleep.AwakeUntil);
+        Assert.NotNull(asleep.Sleep?.Until);
+        Assert.Equal(end.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            TimeZoneInfo.ConvertTime(asleep.Sleep.Until.Value, zone).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+        Assert.Equal(asleep.Sleep.Until, (await StateAsync(device)).Sleep?.Until);
+        var waits = (await StateAsync(second)).Sleep;
+        Assert.NotNull(waits);
+        Assert.Null(waits.Until);
     }
 
     [Fact]

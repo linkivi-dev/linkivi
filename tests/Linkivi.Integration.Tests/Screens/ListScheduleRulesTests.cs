@@ -63,6 +63,22 @@ public class ListScheduleRulesTests
     }
 
     [Fact]
+    public void The_next_wake_is_the_end_of_the_standby_under_way_or_of_the_next_one()
+    {
+        var night = new AgendaSlot(null, AgendaSlot.AllDays, 22 * 60, 6 * 60);
+        var weekend = new AgendaSlot(null, 0b110_0000, 0, AgendaSlot.DayMinutes);
+        var message = new AgendaSlot(Promo, AgendaSlot.AllDays, 23 * 60, (23 * 60) + 30);
+
+        Assert.Equal(At(4, 6), Agenda.NextWake([night], At(3, 23, 15)));
+        Assert.Equal(At(4, 6), Agenda.NextWake([night], At(4, 5, 59)));
+        Assert.Equal(At(4, 6), Agenda.NextWake([night], At(3, 13)));
+        Assert.Equal(At(7, 6), Agenda.NextWake([night, weekend], At(5, 9)));
+        Assert.Equal(At(3, 23), Agenda.NextWake([message, night], At(3, 22, 30)));
+        Assert.Null(Agenda.NextWake([message], At(3, 13)));
+        Assert.Null(Agenda.NextWake([new(null, AgendaSlot.AllDays, 0, AgendaSlot.DayMinutes)], At(3, 13)));
+    }
+
+    [Fact]
     public void An_agenda_is_written_as_JSON_and_a_finished_slot_no_longer_counts()
     {
         var ended = new AgendaSlot(Promo, AgendaSlot.AllDays, 0, AgendaSlot.DayMinutes, null, new DateOnly(2026, 12, 2));
