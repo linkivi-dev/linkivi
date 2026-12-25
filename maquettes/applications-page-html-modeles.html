@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Maquette : les 33 modèles de l'application Page HTML, rangés par rubrique (fenêtre « Nouvelle page », choix du modèle dans l'éditeur).
-  Statut : proposée.
+  Statut : proposée ; « Page vide » en premier et seule sur sa ligne dans toutes les rubriques (demande du 2026-12-25).
   Styles repris tels quels de wwwroot (app, shell, playlists, contents, pages). Nouvelles classes : html-start .picker-bar (rubriques et import), model-group, model-current.
 -->
 <html lang="fr" data-theme="system"><head><meta charset="utf-8"><title>Modèles de pages HTML</title>
@@ -1062,9 +1062,10 @@ ol.dec{max-width:80ch;padding-left:22px}ol.dec li{margin:12px 0}
 <h2 class="sec">Décisions à prendre</h2>
 <ol class="dec">
 <li><b>33 modèles en tout.</b> Les trois actuels (Annonce, Chiffres clés, Bienvenue) rejoignent les 30 nouveaux dans leur rubrique. Je recommande de les garder.</li>
+<li><b>« Page vide » est en premier, seule sur sa ligne, dans toutes les rubriques.</b> Demandé le 25 décembre.</li>
 <li><b>Le modèle pointé s'anime.</b> Les autres restent en image, pour une fenêtre qui s'ouvre vite. Sur téléphone, tout reste en image. Je recommande oui.</li>
 <li><b>Un clic ouvre l'éditeur</b>, sans étape de confirmation. Rien n'est enregistré tant qu'on ne clique pas sur « Enregistrer ». Je recommande oui.</li>
-<li><b>« Page vide » et « Importer un fichier » passent en boutons en haut</b>, et on peut déposer un .html ou un .zip n'importe où dans la fenêtre. Je recommande oui.</li>
+<li><b>« Importer un fichier » passe en bouton en haut</b>, et on peut déposer un .html ou un .zip n'importe où dans la fenêtre. Je recommande oui.</li>
 <li><b>Dans l'éditeur, « Changer de modèle » rouvre cette fenêtre</b> et remplace les trois boutons actuels. « Reprendre mon code » reste proposé après un changement. Je recommande oui.</li>
 <li><b>L'éditeur s'ouvre sur l'onglet où sont les textes à changer</b> : HTML pour une annonce, JavaScript pour un programme ou un quiz. Je recommande oui.</li>
 <li><b>Textes en anglais</b> pour les comptes en anglais : les 33 modèles sont traduits. Je recommande oui.</li>
@@ -1082,8 +1083,8 @@ const E=(s)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const page=(m)=>{const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.tabIndex=-1;f.title=m.name;f.srcdoc=m.run.replace("<head>",()=>"<head>"+(m.at?C:"")+F);return f};
 function start(host,go){
   host.innerHTML='<div class="modal modal-picker html-start" style="position:relative"><div class="modal-head"><h2 class="with-dot">'+dot+'<span>Nouvelle page</span></h2><button type="button" class="modal-close" aria-label="Fermer">'+I("x")+'</button></div>'
-  +'<div class="picker-bar"><div class="chips">'+["Tous",...G].map((g,i)=>'<button type="button" class="chip" aria-pressed="'+(i===0)+'">'+g+'</button>').join("")+'</div><button type="button" class="btn btn-secondary">'+I("plus","i-sm")+'Page vide</button><button type="button" class="btn btn-secondary">'+I("upload","i-sm")+'Importer un fichier</button></div>'
-  +'<div class="picker-body">'+G.map((g,i)=>'<section class="model-group" data-g="'+g+'"><h3>'+g+'</h3><ul class="picker-grid">'+M.filter(m=>m.group===g).map(m=>'<li><button type="button" class="tile" data-m="'+m.id+'"><span class="tile-thumb"><img alt="" src="'+T[m.id]+'"></span><span class="tile-name">'+m.name+'</span></button></li>').join("")+'</ul></section>').join("")+'</div></div>';
+  +'<div class="picker-bar"><div class="chips">'+["Tous",...G].map((g,i)=>'<button type="button" class="chip" aria-pressed="'+(i===0)+'">'+g+'</button>').join("")+'</div><button type="button" class="btn btn-secondary">'+I("upload","i-sm")+'Importer un fichier</button></div>'
+  +'<div class="picker-body"><ul class="picker-grid"><li><button type="button" class="tile"><span class="tile-thumb blank-thumb">'+I("plus")+'</span><span class="tile-name">Page vide</span></button></li></ul>'+G.map((g,i)=>'<section class="model-group" data-g="'+g+'"><h3>'+g+'</h3><ul class="picker-grid">'+M.filter(m=>m.group===g).map(m=>'<li><button type="button" class="tile" data-m="'+m.id+'"><span class="tile-thumb"><img alt="" src="'+T[m.id]+'"></span><span class="tile-name">'+m.name+'</span></button></li>').join("")+'</ul></section>').join("")+'</div></div>';
   const w=host.firstChild,chips=[...w.querySelectorAll(".chip")],body=w.querySelector(".picker-body");
   chips.forEach((c)=>c.onclick=()=>{chips.forEach((x)=>x.setAttribute("aria-pressed",x===c));w.querySelectorAll(".model-group").forEach((s)=>s.hidden=c!==chips[0]&&s.dataset.g!==c.textContent);body.scrollTop=0});
   w.querySelectorAll("[data-m]").forEach((b)=>{
