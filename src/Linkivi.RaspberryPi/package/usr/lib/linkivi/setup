@@ -6,13 +6,19 @@ set -eu
 . /usr/lib/linkivi/common.sh
 
 backup() {
-  [ -f "$1" ] && [ ! -f "$1.avant-linkivi" ] && cp -p "$1" "$1.avant-linkivi"
-  return 0
+  if [ ! -f "$1" ] || [ -f "$1.avant-linkivi" ]; then return 0; fi
+  cp -p "$1" "$1.avant-linkivi"
 }
 
 # systemctl sans systemd en marche (conteneur de test, image en préparation) : les liens sont posés, rien n'est démarré.
 unit() {
   systemctl "$@" >/dev/null 2>&1 || true
+}
+
+# Un confort qui échoue (carte de démarrage en lecture seule, Wi-Fi récalcitrant) ne doit pas faire échouer l'installation du
+# player : l'écran resterait sur son ancienne version.
+optional() {
+  "$@" || echo "Linkivi : réglage « $1 » impossible, le player s'installe sans." >&2
 }
 
 user=$(linkivi_conf USER)
@@ -24,19 +30,29 @@ fi
 mkdir -p /etc/systemd/system/linkivi-kiosk.service.d
 printf '[Service]\nUser=%s\n' "$user" >/etc/systemd/system/linkivi-kiosk.service.d/user.conf
 
-# Écran jamais en veille, HDMI en 1920 × 1080, démarrage silencieux : une seule ligne dans cmdline.txt.
+# Écran jamais en veille, HDMI en 1920 × 1080, démarrage silencieux : une seule ligne dans cmdline.txt. Écrite à côté puis mise en
+# place d'un coup, et seulement si elle change : sans ce fichier entier, le Pi ne démarre plus.
+boot_line() {
+  local kept line
+  [ -f "$cmdline" ] || return 0
+  kept=$(tr ' ' '\n' <"$cmdline" | grep -v -E '^(video=HDMI-A-[12]:.*|consoleblank=.*|logo\.nologo|loglevel=.*|vt\.global_cursor_default=.*|quiet|splash|plymouth\.ignore-serial-consoles)$' | grep -v '^$' | tr '\n' ' ')
+  [ -n "$kept" ] || return 1
+  line="${kept}video=HDMI-A-1:1920x1080@60 video=HDMI-A-2:1920x1080@60 consoleblank=0 logo.nologo quiet loglevel=3 vt.global_cursor_default=0"
+  [ "$line" != "$(cat "$cmdline")" ] || return 0
+  backup "$cmdline" && echo "$line" >"$cmdline.linkivi" && sync "$cmdline.linkivi" && mv -f "$cmdline.linkivi" "$cmdline" && sync -f "$cmdline"
+}
+
+boot_splash() {
+  local config
+  config=$(dirname "$cmdline")/config.txt
+  if [ ! -f "$config" ] || grep -q '^disable_splash=1' "$config"; then return 0; fi
+  backup "$config" && printf '\n# Linkivi : sans écran arc-en-ciel au démarrage\ndisable_splash=1\n' >>"$config"
+}
+
 cmdline=/boot/firmware/cmdline.txt
 [ -f "$cmdline" ] || cmdline=/boot/cmdline.txt
-if [ -f "$cmdline" ]; then
-  backup "$cmdline"
-  kept=$(tr ' ' '\n' <"$cmdline" | grep -v -E '^(video=HDMI-A-[12]:.*|consoleblank=.*|logo\.nologo|loglevel=.*|vt\.global_cursor_default=.*|quiet|splash|plymouth\.ignore-serial-consoles)$' | grep -v '^$' | tr '\n' ' ')
-  echo "${kept}video=HDMI-A-1:1920x1080@60 video=HDMI-A-2:1920x1080@60 consoleblank=0 logo.nologo quiet loglevel=3 vt.global_cursor_default=0" >"$cmdline"
-fi
-config=$(dirname "$cmdline")/config.txt
-if [ -f "$config" ] && ! grep -q '^disable_splash=1' "$config"; then
-  backup "$config"
-  printf '\n# Linkivi : sans écran arc-en-ciel au démarrage\ndisable_splash=1\n' >>"$config"
-fi
+optional boot_line
+optional boot_splash
 
 # Pas de chien de garde (un Pi un moment surchargé redémarrerait en boucle, players.md règle 34) ; le journal est gardé sur la carte, petit (30 Mo), pour retrouver
 # la cause d'un arrêt ou d'un redémarrage.
@@ -48,7 +64,8 @@ unit restart systemd-journald.service
 
 # Wi-Fi dont le mot de passe n'est gardé que pour l'utilisateur du bureau : enregistré pour le système (leçon du POC).
 # --escape no : sans lui, nmcli ajoute une barre oblique devant « : » et « \ », et le mot de passe enregistré serait faux.
-if command -v nmcli >/dev/null 2>&1; then
+system_wifi() {
+  command -v nmcli >/dev/null 2>&1 || return 0
   nmcli -t -f UUID,TYPE connection show 2>/dev/null | while IFS=: read -r uuid type; do
     [ "$type" = 802-11-wireless ] || continue
     name=$(nmcli -g connection.id connection show "$uuid" 2>/dev/null || true)
@@ -63,7 +80,8 @@ if command -v nmcli >/dev/null 2>&1; then
       echo "  sudo nmcli connection modify \"$name\" 802-11-wireless-security.psk-flags 0 802-11-wireless-security.psk \"<mot de passe>\""
     fi
   done
-fi
+}
+optional system_wifi
 
 unit daemon-reload
 unit reload NetworkManager.service

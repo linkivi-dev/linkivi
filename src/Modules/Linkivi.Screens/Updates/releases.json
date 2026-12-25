@@ -1,6 +1,14 @@
 [
   {
     "version": null,
+    "date": "2026-12-25",
+    "better": [],
+    "fixed": [
+      { "fr": "Une mise à jour interrompue se termine seule à l’essai suivant, au lieu d’échouer à chaque fois", "en": "An interrupted update finishes by itself on the next try, instead of failing every time", "player": "raspberry" }
+    ]
+  },
+  {
+    "version": "1.0.480",
     "date": "2026-12-24",
     "better": [
       { "fr": "Mise à jour du player depuis Linkivi, sans se déplacer", "en": "Player updates from Linkivi, without going to the screen" },

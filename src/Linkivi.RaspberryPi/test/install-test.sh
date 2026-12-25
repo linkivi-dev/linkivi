@@ -92,7 +92,42 @@ check "mise à jour : version plus récente installée" test "$(linkivi-player v
 check "mise à jour : notée" grep -q "$version → 99.0.0" /var/lib/linkivi/last-update
 linkivi-player update >/dev/null
 check "mise à jour : rien quand c'est à jour" grep -q "à jour (99.0.0)" /var/lib/linkivi/last-update
+check "mise à jour : à jour n'est pas un échec" test "$(cat /var/lib/linkivi/update-state)" = installed
 check "status : dernière mise à jour" grep -q "^Mise à jour.*à jour (99.0.0)" <<<"$(linkivi-player status)"
+
+# Une installation interrompue après la copie des fichiers : la version est déjà la nouvelle, le paquet n'est pas fini.
+interrupted=$(bash "$here/build.sh" 99.0.1)
+dpkg --unpack "$interrupted" >/dev/null
+printf '{"version":"99.0.1","size":1}' >/tmp/serveur/version
+linkivi-player update >/dev/null
+check "installation interrompue : terminée à l'essai suivant" test "$(dpkg-query -W -f '${db:Status-Abbrev}${Version}' linkivi-player)" = "ii 99.0.1"
+check "installation interrompue : l'écran le sait" test "$(cat /var/lib/linkivi/update-state)" = installed
+
+# La carte de démarrage refuse l'écriture (ici un dossier à la place du fichier de travail) : le player s'installe quand même.
+unwritable=$(bash "$here/build.sh" 99.0.2)
+cp "$unwritable" /tmp/serveur/paquet.deb
+printf '{"version":"99.0.2","size":1}' >/tmp/serveur/version
+sed -i 's/ quiet / /' /boot/firmware/cmdline.txt
+mkdir /boot/firmware/cmdline.txt.linkivi
+line=$(cat /boot/firmware/cmdline.txt)
+linkivi-player update >/dev/null
+check "démarrage non modifiable : le player s'installe" test "$(dpkg-query -W -f '${db:Status-Abbrev}${Version}' linkivi-player)" = "ii 99.0.2"
+check "démarrage non modifiable : cmdline.txt intact" test "$line" = "$(cat /boot/firmware/cmdline.txt)"
+rmdir /boot/firmware/cmdline.txt.linkivi
+
+# Une vraie panne d'installation : la raison est notée, et l'essai suivant réussit une fois la cause levée.
+broken=$(bash "$here/build.sh" 99.0.3)
+cp "$broken" /tmp/serveur/paquet.deb
+printf '{"version":"99.0.3","size":1}' >/tmp/serveur/version
+linkivi_user=$(grep '^USER=' /etc/linkivi/player.conf)
+sed -i 's/^USER=.*/USER=absent/' /etc/linkivi/player.conf
+linkivi-player update >/dev/null 2>&1 || true
+check "installation en échec : l'écran le sait" test "$(cat /var/lib/linkivi/update-state)" = failed:install
+check "installation en échec : raison notée" grep -q "échec de l'installation de 99.0.3 : Linkivi : utilisateur introuvable" /var/lib/linkivi/last-update
+sed -i "s/^USER=.*/$linkivi_user/" /etc/linkivi/player.conf
+linkivi-player update >/dev/null
+check "installation en échec : réussie à l'essai suivant" test "$(dpkg-query -W -f '${db:Status-Abbrev}${Version}' linkivi-player)" = "ii 99.0.3"
+rm -f "$interrupted" "$unwritable" "$broken"
 unset LINKIVI_UPDATE_VERSION_URL LINKIVI_UPDATE_PACKAGE_URL
 rm -f "$newer"
 
